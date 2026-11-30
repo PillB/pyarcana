@@ -3160,6 +3160,956 @@
       "reason": "Codex review on #202: a URL with a backslash (evil.test\\a.example.pe) has a urlparse hostname ending in .example.pe, but a browser reads the backslash as / and opens evil.test. The exercise adds that URL and blocks URLs with a backslash or @. Same task: allowlist by real host.",
       "decided_by": "owner 2026-11-21 (proposal 12, S22 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 317,
+      "id": "S23-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "7f8b44d43fbb02d2f3bac3f085e026e356fdf5980b22b7fcff1691ad0b58e458",
+      "to_fp": "d04d29bf2856ade5c61277bb02590406460bbcea0497b20c0a9e8d77f44f3dec",
+      "reason": "Proposal 12 S23 (WEDO-03.1): a second page that has a button, so the button branch is tested and print('need_testid') no longer passes. Same task: fail closed without a usable control.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 318,
+      "id": "S23-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "52c8b4ce6a30652b29ba051ac398c3fa009b60c764de64b699be8d7bf308c777",
+      "to_fp": "2808ac8c2b34c8f7f66fe7faf862dc7f9fc9967a223ef48c7c5541b63c1484d7",
+      "reason": "Proposal 12 S23 (WEDO-06.1): a third page with the wrong title and buttons must fail, so a check on buttons alone no longer passes. Same task: assert title and a usable control.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 319,
+      "id": "S23-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "e6eb81ec6a300e82c72249c5899bc972a7ef145114c20b436b465bc0d7e3a5ac",
+      "to_fp": "34063ca975077d0ef86d5a3eb9ba0e5059c56ad8f74ca699d1423a11c7148ddc",
+      "reason": "Proposal 12 S23 (WEDO-09.1): an empty token must give login, so 'token' in state no longer passes. Same task: reuse or login from the stored state.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 320,
+      "id": "S23-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "9f05586d07a80b3eb39f83f90e0644777cf2c8a68915561ef5e7d55a85f4b267",
+      "to_fp": "c37c53cc89bf69c6b6cfb73431601941a0128c9e8337e236c298144802d22252",
+      "reason": "Proposal 12 S23 (WEDO-10.1, THEORY-06.1): the theory's signature, LoginPage(ctx).submit(user, password), and its string state 'authenticated'. Same task: the Page Object sets auth in the context.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 321,
+      "id": "S23-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "c72d15f05fb1cabfd5b956d7e41794145e24d757036d8382df4a558e0c9ef0bc",
+      "to_fp": "fbf1961a2872fda0ffbc241f3212868f19c7dde761e5f23ead50a62a30cae42b",
+      "reason": "Proposal 12 S23 (WEDO-12.1): a failed login from authenticated keeps its state, so returning anonymous on any failure no longer passes. Same task: the anonymous to authenticated transition.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 322,
+      "id": "S23-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "964e8f0029c74cf35713b439731921894b212d0bf44ac1b575ed2724918fb57f",
+      "to_fp": "0c80e4aa06b6e96b074cc721b2658e80757fa4355c818fcf1bac19a995e79723",
+      "reason": "Proposal 12 S23 (WEDO-16.1): 403 and tos are printed and must be False, so a blocklist that removes only captcha no longer passes. Same task: retry only transient errors.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 323,
+      "id": "S23-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "5a31e60e097fe85c61ce461240439971dab7adccc3d1f23b38c6eb798692cd66",
+      "to_fp": "537e395d06d3b6c2a0b9c805519687f67644b139b385a2ad2ca884298a3e5a1b",
+      "reason": "Proposal 12 S23 (WEDO-17.1): the default branch sends unknown errors, captcha included, to a person, and recover('captcha') is printed. Same task: stale renavigates, timeout retries.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 324,
+      "id": "S23-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "c65762491537e0055a88554e319f23cb7407d2d02f22bad4bf410e4fb2abc9dc",
+      "to_fp": "0e257db0b06e987ecbe5cf5c75cf9e774d73e455ef25a92a1992b5ab0f3f2682",
+      "reason": "Proposal 12 S23 (WEDO-21.1, WEDO-20.1): the api branch is printed, and the flag is named rpa as in the theory. Same task: decide the channel with method and reason.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 325,
+      "id": "S23-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "ce9abeea82f51eb810b5ef1b3ae1f4a6465557248935477c59baea6221f156b4",
+      "to_fp": "6bc03a9b0915a46c96a998a02a15964cdddfa76b261a1bb92b62762471ba6462",
+      "reason": "Proposal 12 S23 (WEDO-15.2): a second run that succeeds must print no trace, so an unconditional trace no longer passes. Same task: attach the trace path only on failure.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 326,
+      "id": "S23-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "6f2216d3ba1a23778ac32d79f26f16a1aaa52ce2df5c0f9f887aa97aa8cc360e",
+      "to_fp": "ee0f96ae377efb91afe43bc072a4d97514685e623328c8e215416c1d0be7897d",
+      "reason": "Codex review on #203: E1 now stores auth as 'authenticated' or 'anonymous', and E2 still guarded with not ctx.get('auth'), which lets the truthy 'anonymous' through. E2 compares with 'authenticated' and runs both states (denied, ok). Same task: catch PermissionError and deny the report without a session.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S23 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 327,
+      "id": "S24-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "65a9b57eb0d5afee866a1869022012b6ef3c3377bcf484005316e24c841d14e3",
+      "to_fp": "dc108f0ac58ad8281cbd32df24c6b4e169818873f63805d7cfeead682fd70940",
+      "reason": "WEDO-01 / THEORY-03.1 (P1): the old task raised 96 to 200 with max(), the upscale the theory says recovers nothing. Same subtopic, corrected rule: flag rescan_needed when the captured dpi is below 200, on two captures.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 328,
+      "id": "S24-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "b69a4848fb6e0e9af4fa096f25219baf6e57f9d8306c0feec1cea33d6659f917",
+      "to_fp": "7f5588f884dd784dfd56a1d6072636f2f724aa624aded5daae6b820a2114a564",
+      "reason": "Proposal 12 S24 (two-fixture rule): sesgos 1.2, -0.8 and 0.3, so a missing abs() or a constant fails. Same task: deskew when abs(skew) >= 0.5.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 329,
+      "id": "S24-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "1d16df2a1c247bb69e72a4c78894fd423a0383056390fcc9e76db75e5737a267",
+      "to_fp": "fbdd6684e7b58d8ef2b78a55583c42cdd737aef891c414ccba065ba1d933ec7b",
+      "reason": "THEORY-03.1 (P1), WEDO-03.1: preprocess_meta is now a function, keeps the source dpi and returns rescan_needed, run on two images. Same contract: dpi gate, deskew flag and crop box.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 330,
+      "id": "S24-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "532e07371ff7ffb5f188656500ab5264930dd950333c29733108bce99442309f",
+      "to_fp": "93794b002d8f011c0d81abf4e52ff51a00036d49213f628dd37e8111dd888687",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second page whose best rotation is 180. Same task: the key of the max score, not min.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 331,
+      "id": "S24-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "3dd50cf1b361a2995e4840e1700c523f40926b9ab4a4b291737a4fd709963dd1",
+      "to_fp": "467b4028f49610ace9e2af71e5de0c8efe12fd99f3c34784d3f19ccb46236b6d",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second vector with no noise. Same task: count flags with sum, not len.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 332,
+      "id": "S24-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "d43f04931c04d5ef0d1a4e0dea4867daf7a6150903c303c38bccfc2ae3118e14",
+      "to_fp": "218809a23cdc8357344402db0ea661742159e6da2180df09225c3742acacc4b9",
+      "reason": "WEDO-04.2: a tie in the best score now goes to manual_orient, with a second page that ties. Same task: best, score and action.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 333,
+      "id": "S24-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "b4d44bd4eb92a73bab6cf5c4c762e7c0d787b09e0095a791818412eb526e322a",
+      "to_fp": "166bba58f54d7d87f5e3844a849ccc21eef1947126757e4a1369e52fa9d485bb",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second batch with a token at exactly 0.85 and one at 0.84. Same task: keep conf >= 0.85.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 334,
+      "id": "S24-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "f1d08ee960bb144373357d99bb18e457ca738c43f24ff3989a7af4ad7aa4c2cb",
+      "to_fp": "e00a3d376c73f8c0b0889fa1cb0fc2ac30f827c0952434c3cdd8ccf51ec24abc",
+      "reason": "WEDO-08.1: the fixture now has Total and its value, so sorting by (x0, y0) gives a different order and fails. Same task: reading order by (y0, x0).",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 335,
+      "id": "S24-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "bd969462ffa80d8b84fee71691d649cdf59f215a2e7b00a75609f2bc48598850",
+      "to_fp": "b633f7eac8c39573ab4446f91da96624f9c8b654c11e4dd4e13f5922c3089e7c",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second document that passes. Same task: min conf, status and weak list, no average.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 336,
+      "id": "S24-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "d6cdc1d3cb0d9717bcedefbc63e1e05c8c75604790230297fe9ec4ce54cf8761",
+      "to_fp": "190c3fde4678a6a0190f61e5ff59a41cd64087ffca63885ae51fe56c290d4cb0",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second line whose value has a colon. Same task: split once and strip both sides.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 337,
+      "id": "S24-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "981614a0b3973dc0192bde39a799522c3c042621b45f1afae0ca22b983b0ddf8",
+      "to_fp": "efa5968b3e1198d5d881adaa9e1c1e5bee53262b5f20f0b28d21845ed0f53560",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second table with three data rows. Same task: data rows are len(table) - 1.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 338,
+      "id": "S24-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "f96a2b28df70ddf5ed7bce052d7a31bfbe93dcb797091267fb0b342132d29f1e",
+      "to_fp": "bea3a5a8c33658fd1f9dcc15b402b050e53cec4bb188008fab43022a3ddf866e",
+      "reason": "WEDO-12.1/12.2: each key now has a label box and a value box, and one key has no box, so the label box or a KeyError fails. Same task: fields with the value's bbox.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 339,
+      "id": "S24-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "e7ae41b7e9adea3e0729ee671c682f2891fb9cb429350ef13bb50b7c13e2aedf",
+      "to_fp": "6b6eec597def3d31c5ebc2da43dc417a8646d0accdb4df488541ac2951c052d0",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second identifier with dots and a space. Same task: keep digits only.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 340,
+      "id": "S24-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "d627cb01b7dae2ea1cc64bfdde926a79dfd634ca2c97c0c85cb083b113e185f1",
+      "to_fp": "7673468006dd2a1e25d2f8612edad1cfdef0eb4c9d8682133a3eb63a49debbae",
+      "reason": "WEDO-14.1: 05/01/2026 added, the date the US format swaps in silence. Same task: day-first to ISO.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 341,
+      "id": "S24-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "46d4a0a6cee4eb436278064265ba510feb7f6a7eb76b7854106522458d0979e0",
+      "to_fp": "9545ae2cc7bb7653330c4c0a25dfff48fb66fbb3b087d10f72bf4c6cbc1612e4",
+      "reason": "THEORY-07.1 (P1), WEDO-15.1: the total is S/ 1,150.50 under the S16 rule (the last separator is the decimal; 1,150 raises), and the letter and short RUC cases are printed. Same task: RUC 11 and total normalised.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 342,
+      "id": "S24-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "bc7d3a2f7c783ada5af96812190e62ef90dfe0935541e013b914c697a972982e",
+      "to_fp": "24c45badb2d5b1c163767a174ccf8fb8f8104dcbf77d9af99d0ba24d8ca16f7c",
+      "reason": "Proposal 12 S24 (two-fixture rule): a second document inside the 0.01 tolerance. Same task: mismatch to needs_review.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 343,
+      "id": "S24-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "b0114140b3b229d7f772f8f536cb712ee219a475daac31f03b44240237f02276",
+      "to_fp": "b91af12638d06846d527a8bde41a06b768212b1e638c54e5805db149dfd14b59",
+      "reason": "Proposal 12 S24 (two-fixture rule), WEDO-17.2: a second document with a RUC; 'rules' is now 'reglas'. Same task: accumulate ruc_missing.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 344,
+      "id": "S24-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "def355a5defcf3176ee546938e8867d859ef35038f2d2ac9924feee70338016f",
+      "to_fp": "5161b33d6e96698aee89a58f5d47ecf106bafd09ea2e97a01a9897dd39bc3a05",
+      "reason": "WEDO-18.1: d3 without conf_ruc is added, so a default of 1.0 fails. Same task: validate with reasons and review_not_fraud.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 345,
+      "id": "S24-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "2279eb58ff2583b8e0d0ff30566988e1b2884c8aa6f012adc0de16f06ef460eb",
+      "to_fp": "3a59bdd45f43a8c87d350c3297df6414c163a2107bfd4f579a787d1d9b1962eb",
+      "reason": "WEDO-19.1: a second pair (2 of 5), so a printed constant fails. Same task: correct / n.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 346,
+      "id": "S24-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "426e5bf93f8c082a1ca27fcd0254bbf8a696fda86bc83bded71a81682f634b8a",
+      "to_fp": "c255aaa4e554f0ab58c543e4b75c2126b9c27b5307ebf3764163903ead3f4ce6",
+      "reason": "WEDO-20.1: the accuracy is printed for the rows and for the rows plus one hit, so a constant fails. Same task: field accuracy over the golden.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 347,
+      "id": "S24-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "54df8130c82a1521990d601a000c48a4c7eef435cd1adcc748ff94837abf3a2f",
+      "to_fp": "121d06ea86d487f140c540a2e59147eea2dd6fe5ff26a40cc3b9931415db7c20",
+      "reason": "WEDO-21.1: a second batch with a different accuracy and coverage. Same task: acc_ruc and coverage_auto together.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 348,
+      "id": "S24-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "59836293a7fabbaac078bb3bc69d7375323cda8140b270cb02d0135f1674079d",
+      "to_fp": "027403dd7cf2e63e2f1df5053a4b9881a3cb89e66ced3901ed604c6f53b2efab",
+      "reason": "Proposal 12 S24 (two-fixture rule): a PDF that passes next to the zip. Same task: reject a mime outside the allowlist.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 349,
+      "id": "S24-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "6da66a1a4dfdac56da33383f391727a348afdc513a768cc0005ee7764de4a451",
+      "to_fp": "3be9f517a761298f4b1604012371ff4127c8ef1db41e8a66cf051cdf207512f7",
+      "reason": "WEDO-23.1: a file of exactly 5_000_000 bytes is admitted, so >= fails. Same task: reject above the cap.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 350,
+      "id": "S24-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "88f3a585b86eaba9701cc6fe7aacda7bb78fd8a23091b54f583656606c488a06",
+      "to_fp": "b075c7942c5fc733c19557d30a09b9db3f148f946dc34a030b0cd6de8d675692",
+      "reason": "WEDO-24.1, IDO-08.2: a zip with ocr_fail must be rejected at admission, and the size field is n_bytes. Same task: mime, size, then the OCR fallback.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 351,
+      "id": "S24-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "121d06ea86d487f140c540a2e59147eea2dd6fe5ff26a40cc3b9931415db7c20",
+      "to_fp": "88ecd45e47b6f9b6d2ab5b94608a053f92ad9cbdb952f37a2cd460b2c1ff4a9f",
+      "reason": "Codex review on #204: the second batch used 20600000001, a new RUC-shaped value (sections/AGENTS.md D2). It reuses 20123456789, a placeholder the section already had; outputs are unchanged. Same task.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S24 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 352,
+      "id": "S25-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "f43ebab16d65578d1365942936bf28562bf767351608082f621f07a7fed7633e",
+      "to_fp": "5b23d308e8d6106717fa8cbd896dab07c1f85891a93fbcbbf3d1330c51dd3ea4",
+      "reason": "WEDO-01.1: a second ticket without known patterns prints human, so one flag is not enough. Same task: the rules/specialized/llm/human tree.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 353,
+      "id": "S25-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "e4d3b9a82da208efc91a8344d9ce0a5afa179f784af21e5ee62e2398190cc0cf",
+      "to_fp": "9ec736d9dff2fdc09185cc6e9222cf4b194c6a3160947979e1ef9caa03b1a860",
+      "reason": "WEDO-02.1/02.2: n_train 800 and 499 test the 500 boundary; the hint names the theory threshold. Same task: the specialized_model branch.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 354,
+      "id": "S25-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "292272941b3d6940e26d5024f944cc24dd43ac7cd84572eca122b3096d141997",
+      "to_fp": "88df903820c14ff72dbe350130ca0d1acdf2efeaba306b06f46c238f5c5aa152",
+      "reason": "WEDO-03.1, YOUDO-01.4: the metadata key is auto_fraud_label in every place. Same task: run metadata for the chosen stack.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 355,
+      "id": "S25-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "fbe9ad01d75c9cc1deb6efc58ee46dbfe4df28d163bd853432140083e48c9b41",
+      "to_fp": "15db39e3fa124b9f25941d4657e7429a0324208c4ca3c3fb14458348d66a4cb2",
+      "reason": "WEDO-04.1: three licences (mit, apache-2.0, gpl-3.0) so a constant answer fails. Same task: a licence gate.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 356,
+      "id": "S25-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "4a21a2eadafde5d57c1280b268f16b41d67acfeb288ca2b4542502cdba93624b",
+      "to_fp": "31a81c01ea642e786f26e6f37984b66bd27c4825de0663a43c53c9d8aa23cb0d",
+      "reason": "WEDO-05.1: a True and a False case. Same task: the hosting check.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 357,
+      "id": "S25-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "c515c54103404ca62d82e120d18aeb6c6ccead7e6ec0fec71c8cb5eabd62bca0",
+      "to_fp": "c4044c83a7f8a642667af5fa6a6a9643b717a4591f539fce721ad88dbd8a52ca",
+      "reason": "WEDO-06.1/06.2: two model cards and a biometric intended-use question. Same task: the model card gate.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 358,
+      "id": "S25-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "8164afaf5bda858a96da255eccd8b001da9847defb7256576695f591be15a722",
+      "to_fp": "1fa0d8182f30efd536b00a277cc672c5892fc205313e8f22d722424c6812248b",
+      "reason": "WEDO-07.1: two texts so the output depends on the input. Same task: pipeline-style inference.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 359,
+      "id": "S25-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "7a199bb007a3c0bac5e122ebbebbdf7adb511c34eeda3fbf36b12c9200695229",
+      "to_fp": "e5b650a9ea5a05e31c0f8ffe5712e4a740c62a9f7f74b3da595be3c3a4ca67c6",
+      "reason": "WEDO-08.1/08.2: model_id demo-cls-v1, two labels, edge case and hint fixed. Same task: the versioned classifier contract.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 360,
+      "id": "S25-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "350acb813a9be416a469a9dd6432d5a490368b486d9b3430c6e7142eb7b6fc1a",
+      "to_fp": "42498878d8a5d4bf9074804161a302c602e32d9b25e201c41c1e5b820de85056",
+      "reason": "WEDO-09.1/09.2: three texts printed per item; the 0.9 and 0.6 constants explained. Same task: score bands.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 361,
+      "id": "S25-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "e0c7bbacb067623fe835f373c28bb4a7330da8a593848731588d312743bce11d",
+      "to_fp": "eb447c2d67c5b1f54678f7d820bc968db22dd2f6c2622adf4396c9774d2f1642",
+      "reason": "WEDO-10.1: a get('b') miss added after the hit. Same task: the cache by hash(input+model).",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 362,
+      "id": "S25-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "d48589427f42acba1d69e9ff49853f19d429b46f25d0a4bc3e77ff2fc9ddbf88",
+      "to_fp": "c68ff2363e85e274b8159746f2680600c5d21eac0e027c647dc645c7b5e41a98",
+      "reason": "WEDO-11.1: 500 and 2000 tokens so the cost scales. Same task: the cost estimate.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 363,
+      "id": "S25-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "72609bc0b3d2f16da98c5bc1edebc9f60a8f27319469a2c2409675eb24ce89bd",
+      "to_fp": "787740af8fa33ce0205abbc079c50202c99ce7018b28d3b702e810776b8aa6dd",
+      "reason": "WEDO-12.1: timeout_route for failures 2 and 0 prints circuit_open and rules_or_human. Same task: the circuit breaker.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 364,
+      "id": "S25-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "d1fa5d97a1e7f573112a5942eb1542df0c3abc9c57a93b453f86c09a061847dd",
+      "to_fp": "8f78572b5ce9fd750962f8bbee70ca4552b4fdd90cb3ef7f1e33ed5f56a72f12",
+      "reason": "WEDO-13.1/13.2: five narrative keys, the subset symbol defined, a second raw missing evidence_ids prints False. Same task: loads plus the schema flag.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 365,
+      "id": "S25-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "8a8c28da9ba395f6506a9a474ac151b688cb93103f09e28c3e3cbbacf5d11fc5",
+      "to_fp": "9cb8b0cff452080cde90e34993bc3c07f2b7a1512e7cac79a16a158913f1da82",
+      "reason": "WEDO-14.1: a second raw without n prints False; the first hint is a concrete step. Same task: required subset of keys.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 366,
+      "id": "S25-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "724c1f3e67bbc29d704ebbed24ad23d6aacec6d8de905d6c2063c0ff62ada36e",
+      "to_fp": "ae990931b10401da3a7788b2ea323218a426bac5a6c9b6ad1e799f17092d9887",
+      "reason": "WEDO-15.1/15.2/15.3: feedback names the JSON as the cause, an ok raw is printed, the unused prompt list is gone. Same task: ok or schema_fail.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 367,
+      "id": "S25-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "b1efc48d7f5f20896296ab8e07017ea86ab5698be3424d5f854ca621ccf082e9",
+      "to_fp": "d42f4df9a97b54c14374506d45d8493716395a1edc43dad6265e685d879a4d8b",
+      "reason": "WEDO-16.1: gate('calc_sum') prints the ok shape. Same task: default deny with an audit dict.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 368,
+      "id": "S25-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "9e3085d7240104775e254c3063ba126dc755a94fa0741a0beb0896de2408bc18",
+      "to_fp": "bccf9a0522f50a211c4dbc5101e63383f64e337dd79479fc5d1d2f7e1d760961",
+      "reason": "WEDO-17.1/17.2: a second plan with shell_rm prints 1; think is explained. Same task: the checkpoint log.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 369,
+      "id": "S25-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "2e5710d3d52dca46027bd4f9038ce8b7a0a95764684ff34ac9736b1cc82279fd",
+      "to_fp": "6a55617663fbf6edbafc02d05e43613429cb1ce3b7f11013c8008903db9883b2",
+      "reason": "WEDO-18.1/18.2: lookup_metric after shell_rm shows the plan stops; the question is clear. Same task: stop and break on deny.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 370,
+      "id": "S25-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "86221bd835f988e26433b21ae3658faa408ef9fa5e84febaf754469a9270fc83",
+      "to_fp": "47e82b12f515c2f1f973bf6564d59abb0638eb1b01f6cfe639b9cc635a0a01f1",
+      "reason": "WEDO-19.1/19.2: a second pair prints exact False; the hint wording fixed. Same task: exact and schema_ok.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 371,
+      "id": "S25-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "8c9526bb210232794cb483b6b6c68ea5b4694e4d14fede5dabc2d50536811071",
+      "to_fp": "6d4b7c989a7e820701b698837b5ac49208c0e190a3647fcc5b341228e1626f10",
+      "reason": "WEDO-20.1/20.2: pred has a key gold lacks, so the union matters (0.333). Same task: field_match_rate.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 372,
+      "id": "S25-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "8106cc69f235d9607e83f87bf2735d550ee1a166a7ec70ef20b6136045f88975",
+      "to_fp": "ff13838d442b31c8a2cc35d5ac9ad43f5215757c815b4f532c66a2e548894177",
+      "reason": "WEDO-21.1: a second pred with three keys but no n prints human_review. Same task: fail-closed promote.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 373,
+      "id": "S25-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "8b1088843dcbc41e1eaf88b88d8573472748c26068da87f699ff64399bee7c5f",
+      "to_fp": "96077546ae8b90ca0532fc27e5aff7b11c88cb32e2edda2e27416255f199ad62",
+      "reason": "WEDO-22.1/22.2: the placement under untrusted_document is printed; edge cases defined. Same task: the injection signal and the safe request.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 374,
+      "id": "S25-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "e45100422eb87d4be3a1bd36ba1580de77122c0d528a392f829214b611846d63",
+      "to_fp": "0ea8326afceab6e72a46d88fa30b99f86021bf1f66b40fc2bee2944ff46bea18",
+      "reason": "WEDO-23.1: an allow list with an absent fecha shows the key is omitted. Same task: minimize.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 375,
+      "id": "S25-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "c6256138ebf8b8073a4f460279f73036d0f590c0bd1055f9f4152e392489c152",
+      "to_fp": "07bcbba3c97ec19372fcc23ba7973ab9a2621deda553caa92621ed5f2d3f78e2",
+      "reason": "WEDO-24.1/24.2: decision(0.99, False) prints human_review; roadmap removed and the score role explained. Same task: score is not fraud.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S25 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 376,
+      "id": "S26-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "d23084c87c030e24f3e743d40602e5ae2b1e8a3356be4f3f5983caa6e93608fe",
+      "to_fp": "3323f616c9ea83006e5414aa8b7d05b19c07d1385ebd581def1e54ddcd0d2bc0",
+      "reason": "WEDO-01.1: a second, shorter partial path, so a literal list fails. Same task: derive the order from edges.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 377,
+      "id": "S26-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "63b46b6f6ca9cf6f4894f757f233be97b55ae5e895a642860dc4a3b5519b0a8f",
+      "to_fp": "1069994e955a03d689f99b814ac122d35a5ef0a20cb3f788139f3c2b5ca05096",
+      "reason": "A second node list prints 1 edge. Same task: consecutive edges with zip.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 378,
+      "id": "S26-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "8e774f729bdd9f0954c720846cb05a774de0cb435d1b1baa91317faee324528f",
+      "to_fp": "4ce1ed80edbca28b9beb82ac4c1ad668331a622ecd722111582c0c7021bc009a",
+      "reason": "WEDO-03.1: a run with skipped prints success. Same task: the global flow state.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 379,
+      "id": "S26-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "53a985c3e74ec33caae822b8fe2291b653e4be336863a2881d4080591deb0a75",
+      "to_fp": "290dba9ae9c7627f8853c8412a3421f151a1a237ab510274bf7d06237af4fcff",
+      "reason": "A second run's metadata. Same task: the two-key start snapshot.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 380,
+      "id": "S26-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "fd47ed353af05275534c606f073c724ea24750dfc404b4425516c65a65ad06f1",
+      "to_fp": "451f1b600000badc5e328103ddce25f653ae0f7f1e518fd1caac80108914fa01",
+      "reason": "WEDO-05.1/05.2: 60 and 61 pin the strict boundary; the English starter note is gone. Same task: the rpm preflight.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 381,
+      "id": "S26-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "a9afa3b169ee0c3d6655b66cd84ee709eb3473d3048346d2929d3e52734453bb",
+      "to_fp": "dca9f84604d990030ac25fe15a1ae1bbc06d7ee94c5c28386710d1e5931dd977",
+      "reason": "WEDO-06.1: a 06:00 UTC control schedule prints blocked; the DST edge case says Lima has none. Same task: cron with the Lima zone.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 382,
+      "id": "S26-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "95fbae64b453d9602ae477769ec202f0de0ea48e5589b7d766282199a3b03a32",
+      "to_fp": "6f091196dd653fff790689fbb42f9fad3ceebf0e3c4729a55c09e220ab901ef1",
+      "reason": "WEDO-07.1: attempts 1, 3 and 4 separate linear from exponential. Same task: the backoff formula.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 383,
+      "id": "S26-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "9b18cb09bf041cee09ed1b99ca64ce13738b20a7aa4e5f1981fe3b5dd312c50d",
+      "to_fp": "18056b586a523c038b49873ed9f9bf86f4f40c014e0fd7d8fc8719db384ef8ce",
+      "reason": "WEDO-08.1: attempts=1 keeps the DLQ empty. Same task: DLQ with owner after the last attempt.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 384,
+      "id": "S26-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "7ba2b87ee7b706994f68cf45817ca277da512f11513894fb88b6215b738bcad5",
+      "to_fp": "ea056618f79a8bf66ce6149cde770d6ac4a1f75d18e02f34c0ddacecbdb07996",
+      "reason": "WEDO-09.1: a second checkpoint. Same task: pending items after a crash.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 385,
+      "id": "S26-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "ebe2ee9abdbb9196812eea93dae8e1a39e245c1a112bc4ccc1f98688e510ab21",
+      "to_fp": "0ebb138a5b80c7f493b9847e47e86df0e929457b03d872fc5670feda45d0706e",
+      "reason": "WEDO-11.1/11.2: the report is the theory's dict and keeps its body; a run without a draft. Same task: compensation.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 386,
+      "id": "S26-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "e7d57783f257d3fe95dfd8992915d3bc2cf8f65f50d4abde54bbee0fe0dfa33a",
+      "to_fp": "39499b5396dece7ffea663b7733dd388711c7232d9b202015c964e242a840e1d",
+      "reason": "WEDO-12.1: an unlocked entity prints enter. Same task: the fail-closed lock.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 387,
+      "id": "S26-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "9e52955bc3d7761f75b737b6a2b15067a3d6d91e3459c8370ede94c3033776f6",
+      "to_fp": "624c3cd6224f3741b3ed9c9672f8c01c9073c316a85f33eab5ffca79102a4c11",
+      "reason": "WEDO-14.1: report=2 and an all-clear state. Same task: any() blocks.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 388,
+      "id": "S26-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "a2dfcd709307fc603e728c2330e054970986865a6228bcf42e397692850f1ae5",
+      "to_fp": "438f649dfc4f6a8fd38dd2ea84da30eaccc586755b1f0b80352c5c72a887ad20",
+      "reason": "WEDO-15.1: a second queue state. Same task: list the pending queues.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 389,
+      "id": "S26-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "bba3dcc206af21b60273d52030fc533f40621217e9bc9bc9a329a429b979b068",
+      "to_fp": "8dbd4c3ba20d87db35f9740385b33283a67a64f8bb02ce7a279cba4853bab849",
+      "reason": "Two approve events from synthetic actors. Same task: append-only audit.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 390,
+      "id": "S26-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "63f6937602bad225047b6cac1c18b5cf0f5e33a5e4dd023660f0704d9bcfd1a7",
+      "to_fp": "5c338d4d8bcdb4a4d2c2adbde766aa72dc3635492cf01e8c7a4c928da0c74da4",
+      "reason": "WEDO-17.1/17.2: an empty reason is invalid too. Same task: reject needs a reason.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 391,
+      "id": "S26-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "6c247827a1f91c4dc5f1ec67a28fd28b248eaba3c8e1719f1fe49710f1f75e19",
+      "to_fp": "e229ca332aaebb1d5a7490d061e7bde299d313e1331d1b1d51dfbd64f0285fcb",
+      "reason": "WEDO-18.1/18.2/18.3: from and to are printed; actor r1. Same task: a versioned edit.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 392,
+      "id": "S26-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "b5931932f289d1c81b51feb05f6a6750d76c7f4958bf283fe4fb53e8746e32fc",
+      "to_fp": "91be6c9625dfdd942fa94a257344a9d5e135d8b2028803cdb0db565b3012abd7",
+      "reason": "WEDO-19.1: 0.97 and 0.95 print ok. Same task: the success-rate alert.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 393,
+      "id": "S26-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "5cea2c0f4e19970923e2dfbd7a865d160194a74ddf894562b538962a7f1d8daf",
+      "to_fp": "6efc0bbaa53259ea45bce790d4ae862b42f469fb2c31cc3e0e51f2adf5b3cdb7",
+      "reason": "WEDO-20.1/20.2: n=0 prints ok. Same task: the P0 for an unapproved send.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 394,
+      "id": "S26-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "f50923c26d27677943c22d516a2eb974cbee13b6cea2899097ef3c29ad9fd647",
+      "to_fp": "6c586e06cc857dfcca84180176471b2a5ed5acb24c519d3cebdb5ad5c3671859",
+      "reason": "WEDO-23.1: an unapproved package and one with a label print fail. Same task: fraud_labels and approved.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 395,
+      "id": "S26-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "eac6a0e06e27ec04cb644ce2a74290340a8dea9418b5a062891c72feae2aaee8",
+      "to_fp": "38db1eee2ec7184c3f5bf2ae3ccb30030bf6f247ae21edcfe753ad790fff14bd",
+      "reason": "WEDO-24.1/24.2: n2_regression comes from a regression log (pass or not_run); cf2 names the three interfaces. Same task: the defence package.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S26 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 396,
+      "id": "S27-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "ed6362f8ae51404a530924cfc8ff0c8b51032a7c6ee152d24853b1553da588ac",
+      "to_fp": "cd5b2262484d08ea4cc98e49ae338c13fe167ef92669549e15ba9739e01b9e96",
+      "reason": "WEDO-02.1: three areas whose order by impact alone and by sum differ from the order by product. Same task: sort by risk, descending.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 397,
+      "id": "S27-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "095f41dae25d96cd4041e49762a8ee1ca051bd3e0b14f85c09168a5a77621ce2",
+      "to_fp": "3072574c04ab456583ab8f7fa5fc9195e009fa692ed8c61cf60c50e8428c23c9",
+      "reason": "WEDO-03.1/03.2: the top row is not first and the learner writes the score key. Same task: the layer of the top-risk area.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 398,
+      "id": "S27-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "fdd16dd716087ff4cea52533e909164a53aaa7caa3c8a4069996e8292cd7340c",
+      "to_fp": "66797d0c58e5902181235a79895b7da1be90d1f431f71404c954f302cc551077",
+      "reason": "WEDO-05.1: a second call with a broken oracle must stop at the assert. Same task: report pass after the assert.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 399,
+      "id": "S27-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "e9544a5446fc26d2e1cc4a289f0665082478fca7669f341d710e0afbacc6e5b1",
+      "to_fp": "17750350b3d305e5fe78788fc87087b96898e0057d29d7ed57d9ef104b66f538",
+      "reason": "WEDO-07.1: latest_score contains test but does not start with it. Same task: keep the test_ names.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 400,
+      "id": "S27-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "1845f06da7df29b5fbc9521dbf2825249222f19e145a8f6ce14c3d16f6c7f861",
+      "to_fp": "1f2d91b6ac711d7a0204034a656aaaf00e55a54bb53a6fce6deb5a54e6610d46",
+      "reason": "WEDO-08.1: retitled as a comparison; a second, equal pair must print ok. Same task: ok or fail by equality.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 401,
+      "id": "S27-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "ad327a1f8edd2f74d1175997b0689062e83e08f24217da21c4a437c3de0d5fac",
+      "to_fp": "2dc2cc840fefffcd30b19b5be1deac42ce09a8b4ec922244fedc5952bf971dbb",
+      "reason": "A third row the strip oracle must reject. Same task: apply the oracle to each row of the table.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 402,
+      "id": "S27-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "d1160b8e78eeb0b025f9ad8fa9a469e8a4b537076517178d658235bd26adc2ac",
+      "to_fp": "ca514d83f1e5d3885e806d27353d2be25e403b1c6d48fbe4c5f177e34c95ffe2",
+      "reason": "WEDO-12.1: sizes 3 and 0 from make, and a new list does not see a mutation. Same task: the factory.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 403,
+      "id": "S27-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "10b79b82e9f2f618b34a2213171455dccccbba8f26b498755d66719dd5994d81",
+      "to_fp": "dd068a5f801949c375032c39be7b4352a9bbb0a394b7e9dbae6b675eeeb3aeba",
+      "reason": "WEDO-13.1: a near-zero comparison with and without abs_tol. Same task: isclose instead of ==.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 404,
+      "id": "S27-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "fc56d9734a5c929b83a814b12776d5152550cd8a04b56e03a19e7aded6ad09eb",
+      "to_fp": "5eb21dd2dc70090274147152435bb30515f4b43446ad482a7fd57b57085c6d55",
+      "reason": "WEDO-14.1: the same type with another message must give False. Same task: type and message fragment.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 405,
+      "id": "S27-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "5c3bce23f1625a9fb8248d01e36f39b70872681c131551e0b7034daf4f9d5175",
+      "to_fp": "02b0fb27e8d03db89b36c4368724be244ad70980f933c0179b52a8d0d0a2b2cc",
+      "reason": "WEDO-15.1/15.2: a computed text is read back and the file is deleted in finally. Same task: read the temporary file.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 406,
+      "id": "S27-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "4d4929a621370f7c5324f86b2cc5d4e21bb5b62dfc8b2dad1375727f2e2b7531",
+      "to_fp": "c3e545b30cd7f59813b5f7d6bf954314a8ce2cb81f4b141c4468d6544d7b182e",
+      "reason": "A second input with an at sign must print ok. Same task: the at-sign check.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 407,
+      "id": "S27-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "25b5289e9abe1e3e2cb81537e92ed81f7419343983f033384f5bc9024ace9174",
+      "to_fp": "95e78927709dddcf984011bb6086f6e64078f17f91e2c09dfc21b3a88d68fd52",
+      "reason": "WEDO-18.1: a text value where !r shows the quotes and spaces. Same task: a message with field and value.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 408,
+      "id": "S27-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "fadd336418bfebc29121dddca04ec52a5f12e4193a9127db965683da1dbb271d",
+      "to_fp": "18196144901d87515c395305b2d144df857788d31a652ed2ee3ba9805dd73491",
+      "reason": "The border 0 is added. Same task: exercise both branches.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 409,
+      "id": "S27-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "4b099fe1e3defef77b32f4430534d03ebd3264637cd9f04fb2abb932376769cf",
+      "to_fp": "c7bff3c157fb46984e70cd95462a11832ddcfa50de9fcd73d7fb473bf5e817b5",
+      "reason": "Band names from classify_pair; two sets, missing bands as a list. Same task: detect the missing band.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 410,
+      "id": "S27-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "fa87fc51409a023af4b875a826739a1d58fb7cc31b53b79c5457b29ded4032d2",
+      "to_fp": "0a7ddaa89398535a4670a8de892fc36aaae1a7650f5d392f5215a41117a4fb82",
+      "reason": "WEDO-22.1/22.2: both conditions printed as a tuple; the mutant is a function. Same task: the mutant must fail the oracle.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
+    },
+    {
+      "row": 411,
+      "id": "S27-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "ff664aada0c2dad3affc281f5eef8b78628bb759b9d251fe487b13d67e73de99",
+      "to_fp": "974959f7476c499356471889f3695edc1c8f06c14a018ab0bfd575ecb6795519",
+      "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
+      "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
+      "date": "2026-11-25"
     }
   ]
 }

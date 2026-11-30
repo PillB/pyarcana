@@ -90,15 +90,15 @@ const PASSABLE = 0.05
 // and 7 of 24, longest to shortest), and oop-domain leaves the "longest" list. 46 -> 45.
 const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'advanced-models', 'ai-apis-advanced', 'ai-governance',
-  'architecture-ddd-decisions', 'async-concurrency', 'career-strategy', 'collections',
-  'computer-vision', 'cv-ai-integration', 'data-contracts',
+  'architecture-ddd-decisions', 'career-strategy', 'collections',
+  'cv-ai-integration', 'data-contracts',
   'dbt-bigquery', 'exceptions-logging',
   'files-ingestion', 'gpu-computing', 'graph-rag', 'iac',
-  'integrator-final', 'integrator-phase1', 'integrator-phase2', 'iteration-summaries',
+  'integrator-final', 'integrator-phase2', 'iteration-summaries',
   'llm-agents', 'llm-finetuning', 'llmops', 'microservices', 'mlops',
   'multimodal', 'opensource', 'performance-extreme',
-  'rpa-advanced', 'security-infra', 'setup',
-  'streaming-data', 'streamlit-dashboards', 'system-design', 'tech-leadership',
+  'security-infra', 'setup',
+  'streaming-data', 'system-design', 'tech-leadership',
   'text-unicode-regex',
 ]
 // Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
@@ -129,11 +129,24 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 38 -> 37 longest, 10 -> 9 clang.
 // 2026-11-25, proposal 12 S22: rapidfuzz-entity (email and human approval) leaves "longest" the same
 // way. 37 -> 36.
+// 2026-11-25, proposal 12 S23: computer-vision (browser RPA with Playwright) leaves "longest" the
+// same way; a first draft of its bank joined "clang" (8.0%) until four distractors took the stem
+// word the key shared. 36 -> 35.
+// 2026-11-25, proposal 12 S24: rpa-advanced (OCR and Document AI) leaves "longest" the same
+// way, with no clang cue after one distractor took the stem word the key shared. 35 -> 34.
+// 2026-11-25, proposal 12 S25: streamlit-dashboards (AI assistant) leaves "longest" and "clang"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and three draft
+// keys that shared the most stem words were reworded. 34 -> 33 longest, 9 -> 8 clang.
+// 2026-11-25, proposal 12 S26: integrator-phase1 (orchestration and the VP) leaves "longest" the
+// same way, after one distractor took the stem word the key shared. 33 -> 32.
+// 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
+// keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
-  'advanced-models', 'architecture-ddd-decisions', 'async-concurrency',
+  'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',
   'iteration-summaries', 'setup',
-  'streamlit-dashboards', 'text-unicode-regex',
+  'text-unicode-regex',
 ]
 // Every key in these two banks contains its concept's slug.
 const BANKS_PASSABLE_BY_SLUG_OWED: string[] = []

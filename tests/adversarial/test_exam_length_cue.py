@@ -129,7 +129,29 @@ import exam_bank  # noqa: E402
 #: rewritten; distractors are misconceptions (BCC read as encryption, an expired draft still usable at
 #: expires_at, approve from draft accepted, a similarity score read as fraud), the key is longest on 6
 #: of 24, and the ranks are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 863
+#: 2026-11-25: 863 -> 846. Proposal 12 S23: every computer-vision (browser RPA with Playwright) item
+#: was rewritten; distractors are misconceptions (a fixed sleep read as a wait, the download's own hash
+#: as the expected digest, the checkpoint read as idempotence, a handoff that overrides ToS), the key is
+#: longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 846 -> 828. Proposal 12 S24: every rpa-advanced (OCR and Document AI) item was
+#: rewritten; distractors are misconceptions (an upscaled dpi read as a passed gate, the Peruvian
+#: comma read as a decimal, a missing confidence read as 1.0, a size cap read as a zip-bomb guard),
+#: the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 828 -> 811. Proposal 12 S25: every streamlit-dashboards (AI assistant: model choice,
+#: inference ops, structured prompts, golden eval, injection) item was rewritten; distractors are
+#: misconceptions (499 read as 500, TLS read as keeping PII local, a stale cached answer read as a
+#: fallback, a regex read as the injection control), the key is longest on 6 of 24, and the ranks
+#: are 6/6/6/6.
+#: 2026-11-25: 811 -> 794. Proposal 12 S26: every integrator-phase1 (orchestration and the VP
+#: project) item was rewritten; distractors are misconceptions (a cycle read as a shorter order, a
+#: downstream task left pending after a failure, 60 read as over a strict 60 limit, a report replaced
+#: by a status dict in a rollback), the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 794 -> 779. Proposal 12 S27: every async-concurrency (pytest strategy) item was
+#: rewritten; distractors are misconceptions (impact alone read as risk, a name containing test read
+#: as collected, -x read as reordering, delete=False read as cleaned up, deleting asserts read as
+#: mutation testing, which was the keyed answer before), the key is longest on 6 of 24, and the ranks
+#: are 6/6/6/6.
+LONGEST_IS_CORRECT_OWED = 779
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.
@@ -139,9 +161,10 @@ LONGEST_IS_CORRECT_OWED = 863
 #: 2026-11-25: proposal 12 S17 repaired packaging (joins, reshape, groupby); it leaves the set.
 #: 2026-11-25: proposal 12 S20 repaired rag (Excel automation); it leaves the set.
 #: 2026-11-25: proposal 12 S22 repaired rapidfuzz-entity (email and approval); it leaves the set.
+#: 2026-11-25: proposal 12 S24 repaired rpa-advanced (OCR and Document AI); it leaves the set.
 PERFECT_CUE_BANKS_OWED = frozenset({
     "architecture-ddd-decisions", "career-strategy",
-    "rpa-advanced", "security-infra",
+    "security-infra",
 })
 
 

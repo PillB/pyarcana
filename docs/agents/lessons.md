@@ -1132,6 +1132,108 @@ back. Read this list before a section round; every item cost at least one failed
   four files, not the repository. Fix: copy `src/`, `scripts/exam_bank.py`, `package.json` and
   `tsconfig.json`, take the section and `prisma/seed.ts` from `git show HEAD:`, and symlink
   `node_modules` and `.venv-content`. Check `df` before any extract.
+- **A lab model that is stricter than the real API teaches the wrong habit (proposal 12 S23, 25 Nov
+  2026).** The S23 lab compared a locator's `name` with `==`. Playwright's `get_by_role` matches
+  `name` as a case-insensitive substring unless `exact=True` is passed, so `name="Enviar"` also
+  finds «Enviar y guardar», and because locators are strict the click then fails
+  ([Playwright, get_by_role](https://playwright.dev/python/docs/api/class-page#page-get-by-role)).
+  Root cause: the dict model was written from the intent of the API, not its documented default.
+  Fix: the theory demo models both behaviours and prints both counts; the sketch passes
+  `exact=True`. A second API fact found on the way: a download's temporary file is deleted when the
+  browser context that produced it closes, so the sketch calls `download.save_as()` before
+  `browser.close()` instead of returning `download.path()`, which is a `Path` and not a `str`
+  ([Playwright, Download](https://playwright.dev/python/docs/api/class-download)). Guard:
+  `tests/adversarial/test_proposal12_s23.py`. Check a modelled API against its reference page,
+  default arguments first, before writing the model.
+- **Removing the length cue can create a word-overlap cue (S23, 25 Nov 2026).** After the S23 bank
+  reached key-length ranks 6/6/6/6, the "clang" strategy (pick the option sharing the most content
+  words with the stem) passed it for 8.0% of simulated learners, because on four items the key was
+  the only option that repeated a stem word. Root cause: the keys were reworded to answer the stem,
+  and the distractors were lengthened without reusing its words. Fix: one stem word moved into a
+  distractor on each of those items. Guard: `exam-strategy-simulation.test.ts` holds the owed list;
+  run it on a rewritten bank before calling the bank done, not only the length ratchets.
+- **A rule fixed in one section survived in another (proposal 12 S24, 25 Nov 2026).** S16 had
+  already been corrected to the es-PE money rule above, and S24 still taught the inverted one
+  ("coma decimal": `1,150.00` → 1.15 with no error, `S/ 1,150.50` → a crash on the symbol). Root
+  cause: the S16 fix searched S16, not the course; the two sections each carried their own parser.
+  Fix: S24 uses the S16 rule verbatim (the last separator is the decimal; a lone separator before
+  exactly three digits raises and the document goes to review as `total_unparsed`), and strips
+  `S/` and `PEN`. Guard: `test_proposal12_s24.PeruvianAmounts` parses the string Node prints for
+  `Intl.NumberFormat('es-PE', {style: 'currency', currency: 'PEN'})` and runs the old rule as a
+  negative control. When a fact about a locale, an API default or a unit is corrected, grep every
+  section for the old statement and the old code before closing the finding.
+- **A quality gate that can be met by editing the number teaches the opposite of the gate (S24,
+  25 Nov 2026).** The S24 prose said an upscale from 96 to 200 DPI recovers nothing, and the code
+  then did `dpi = max(dpi, 200)`, so the "dpi >= 200" check passed on every capture. Root cause:
+  the gate read a field the pipeline itself wrote. Fix: the gate reads the captured value and sets
+  `rescan_needed`; the value is never raised. The metadata key stays `dpi` because Pillow stores a
+  file's resolution as `img.info["dpi"]` even though, for a captured image, it measures pixels per
+  inch ([Pillow, image file formats](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)).
+  Guard: no lesson code in S24 may match `max(...dpi`, and the theory test plants the upscale and
+  sees the gate pass.
+- **A contract written in prose drifted from the code that enforces it (proposal 12 S25, 25 Nov
+  2026).** S25's contract block named five narrative keys (hallazgo, n, mediana, evidence_ids,
+  model). The prompt, the demo gate and three exercises checked four, with `limite` in place of
+  evidence_ids and model, so the gate a learner copies accepted a draft with no evidence. Root
+  cause: each snippet typed its own `REQUIRED` literal; nothing tied them to the prose. Fix: one
+  set, written the same way in every snippet and the You Do (`SCHEMA_KEYS`). Guard:
+  `test_proposal12_s25.OneNarrativeContract` reads every `REQUIRED`/`SCHEMA_KEYS` literal that holds
+  hallazgo or mediana and compares it with the contract, and runs the old four-key set as a
+  negative control (it accepts the draft without evidence). When a section states a schema, find
+  every literal that restates it before closing the finding.
+- **A sentence boundary hidden by Markdown is not a boundary for the prose audit (S25, 25 Nov
+  2026).** `prose_quality_audit.sentences` splits after `.`, `!` or `?` followed by whitespace, so
+  `**¿...no?** La respuesta...` is one sentence: the `?` is followed by `**`. A 35-word "sentence"
+  was two short ones on screen. Fix: end the question outside the bold run or start the next
+  sentence after a full stop. Writing `?**.` to force a split leaves a stray full stop the learner
+  sees; reword instead.
+- **A word search is not a key search (S25, 25 Nov 2026).** The test for one metadata key first
+  searched `\bauto_fraud\b` and failed on the starter's `'policy': 'auto_fraud'`, a value the
+  exercise asks the learner to fix, not a second key. Root cause: the anchor matched the word, not
+  the syntax that makes it a key. Fix: match `'auto_fraud':` or `auto_fraud =` only. Anchor a
+  check on the structure it is about.
+- **A function whose output is a literal cannot be evidence (proposal 12 S26, 25 Nov 2026).** The
+  S26 E2E function took no input and returned `"success"` for every step and
+  `"n2_regression": "pass"`, with a comment saying "re-run real"; the demo printed the same
+  literals and the You Do starter shipped them, so a failing step could not change the defence
+  package. The same section's warning ("todo success hardcodeado" is the classic error) described
+  the code. Root cause: the example was written to print the target state instead of computing it.
+  Fix: `e2e_vp(run_state, audit, regression_log)` derives every value, and `n2_regression` is
+  `pass` only when a log of commands exists and every exit code is 0 (`not_run` otherwise). Guard:
+  `test_proposal12_s26` forbids any `n2_regression` literal `pass` in lesson code and runs the E2E
+  with a failed step. When a value is called evidence, check that some input can change it.
+- **A guard the prose promises must be in the code that the prose describes (S26, 25 Nov 2026).**
+  The DAG block said a cycle stops the pipeline; Kahn's algorithm returns a shorter order on a
+  cycle, with no error, so a runner trusting it skips steps. Root cause: the guard is a separate
+  line after the loop that the example left out. Fix: compare the length of the order with the
+  number of nodes and raise `ValueError` naming the nodes left out (the standard check:
+  [Kahn 1962](https://doi.org/10.1145/368996.369025); Python's `graphlib.TopologicalSorter` raises
+  `CycleError` the same way, [docs](https://docs.python.org/3/library/graphlib.html)). Guard: the
+  test removes the check and sees the cycle return `[]` without an error.
+- **`str.isdigit()` and `\d` are not "the digits 0 to 9" (proposal 12 S27, 25 Nov 2026).** The S27
+  RUC validator checked `s.isdigit() and len(s) == 11` for an "11 digits" contract, and accepted
+  `2012345678²`. Root cause: `isdigit()` is true for every character with a Unicode digit value,
+  "such as the compatibility superscript digits"
+  ([str.isdigit](https://docs.python.org/3/library/stdtypes.html#str.isdigit)); `isdecimal()`
+  rejects `²` but accepts Arabic-Indic digits, and so does `re` `\d` unless `re.ASCII` is set
+  ([re syntax](https://docs.python.org/3/library/re.html#regular-expression-syntax)). Checked under 3.12:
+  `'٢٠١٢٣٤٥٦٧٨٩'` passes `isdigit()`, `isdecimal()` and `\d{11}`. Fix: `re.fullmatch(r"[0-9]{11}", s)`,
+  with the superscript case in the negative table. When a format means ASCII digits, write the class.
+- **A mutation that breaks two tests cannot show which one guards the code (S27, 25 Nov 2026).**
+  The S27 test broke `normalize_name` and expected the demo to stop, to prove the email test now
+  calls it. The base demo stopped too, on the other test, so the check passed on the code it was
+  meant to reject. Root cause: the mutation was observed at the level of the whole script. Fix:
+  find the email test by name, check its body calls `normalize_name(`, and run that test alone with
+  the broken function. The negative control (the test run on the base files) is what showed it: a
+  check that passes on the old code is not testing the fix.
+- **A tool's name in a code comment is a worked example to the concept map (S27, 25 Nov 2026).**
+  The S27 band counter carried the comment "esto no es cobertura de código (eso lo mide
+  coverage.py)". `scripts/concept_map.py` matches glossary aliases in code, so the comment counted
+  as a worked example of `coverage`: the concept went from L1 to L2, became load-bearing (3
+  sections) and raised the figure and D3 ratchets, while the code still exemplifies nothing about
+  coverage. Root cause: the warning that a block is *not* X used X's alias. Fix: the comment says
+  the count does not measure the real code, and coverage.py is named only in the prose. A ratchet
+  that rises after an edit is a measurement to read, not a constant to raise.
 - **A guard that read before it awaited (billing ledger, 25 Nov 2026).** `applyChange` checked that
   a webhook was not older than the stored row and that `canceled` was terminal, then awaited
   more reads and wrote without checking again. A cancel at +300 s and an older past_due at +200 s
@@ -1142,3 +1244,31 @@ back. Read this list before a section round; every item cost at least one failed
   re-read. Guard: `workers/billing/tests/ledger-concurrency.test.mjs` races both orders and checks
   that the status events form one chain. Any new read-decide-write on shared rows gets a
   `Promise.all` test over the D1 fake, which yields between statements the way D1 does.
+- **A rewritten exam item keeps the concept tag of the item it replaced (S21, S22, S25; 25 Nov 2026).**
+  Bank rewrites replaced question, options and explanation in place, so a new item about DOCX
+  headings stayed under `conditions-tables-safe-format`, and S22 lost its only idempotency items.
+  Root cause: `concept` is the first field of each item and nobody reads it while rewriting, yet
+  `src/lib/exam-draw.ts` draws exactly one variant per concept, so a mislabelled item lets an
+  attempt test one concept twice and skip another. Every per-bank test (counts, ranks, cues)
+  passed. Fix: after a rewrite, list `[concept] question || key` and read each row against its
+  concept; move items (stable regroup) and pin the moves in a test that fails on the base.
+- **`assertTrue(caught(...))` fails as "False is not true" (S24, 25 Nov 2026).** The proposal 12
+  mutation tests threw away what a surviving mutant printed. Root cause: a bool helper inside a
+  bare assertTrue. Fix: `escaped()` returns "" when the mistake shows, otherwise the mutant's
+  output, and the call is `assertEqual(escaped(...), "", msg)`; `test_assertion_messages.py`
+  rejects assertTrue/assertFalse/assertIsNone/assertIsNotNone/assert without a message.
+- **Python's `urlsplit` and a browser disagree on `\` (S22, 25 Nov 2026).** For
+  `https://evil.test\a.example.pe/x`, `urlsplit(...).hostname` is `evil.test\a.example.pe`, which
+  ends in `.example.pe`, but the WHATWG URL parser treats `\` as `/` in http(s) URLs and opens
+  `evil.test` ([WHATWG URL](https://url.spec.whatwg.org), [bpo-40338](https://bugs.python.org/issue40338),
+  [URL interop](https://daniel.haxx.se/docs/URL-interop.html)). Fix: an allowlist that feeds a link
+  rejects `\` and `@` before parsing the host, with that URL in the negative table.
+- **`"\n"` in Python inside a TS template literal is a real newline (S26, 25 Nov 2026).** A starter
+  edit wrote `f.write(json.dumps(entry) + "\n")` into the `.ts` file; the template literal turned it
+  into a line break and the starter failed with "unterminated string literal". Root cause: two
+  escaping layers. Fix: write `\\n` in the `.ts` source, and run the extracted code (the section
+  test does) after every starter edit.
+- **Stacked branches each append to the exercise-meaning ledger (S22 to S27, 25 Nov 2026).** Rows
+  must number 1..n, so a row added to S22 collides with S23's first row on the next merge. Fix:
+  resolve with the base branch's rows in full, then ours-only rows renumbered after them (matched
+  by id, from_fp, to_fp), and check `exercise_meaning.mjs --ledger-base origin/<base>`.
