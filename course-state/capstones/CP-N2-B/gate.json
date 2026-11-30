@@ -1,14 +1,14 @@
 {
   "id": "CP-N2-B",
   "gate_section": "S21",
-  "name": "Accessible Insights Dashboard & Reporting Factory",
+  "name": "Traceable Reporting Factory",
   "level": 2,
   "acceptance_criteria": [
-    "Genera reporte estructurado (tablas/secciones) con trazabilidad de fuente.",
-    "Checklist de accesibilidad mínima (labels, contraste conceptual, no solo color).",
-    "Fábrica de reportes con plantilla y parámetros.",
-    "Métricas de cobertura de secciones y filas renderizadas.",
-    "Demo local sin PII real; exit 0."
+    "cp_n2_b.cargar() lee tickets.csv (ticket_id,region,canal,monto) y falla con ValueError ante otras columnas, un monto vacío o no numérico, o una fila con campos de más.",
+    "construir_context() filtra canal web y monto > 0 y da n y mediana por región; una región sin tickets tiene mediana None, escrita — por fmt_pen (un decimal, half-up, PEN).",
+    "build_docx() y build_pdf() escriben archivos reales con las mismas líneas; el DOCX usa Heading reales y una tabla, y el PDF tiene capa de texto.",
+    "paridad() compara cada fila del context con el DOCX reabierto y el texto del PDF y nombra la primera diferencia; run devuelve 1 sin manifest.json si la paridad falla o hay needs_ocr.",
+    "manifest() guarda el SHA-256 de cada archivo y checks medidos, y approval es siempre pending_review; las 13 pruebas pasan contra la referencia y fallan contra el starter sin completar."
   ],
   "rubric_0_3": {
     "correctness": {
@@ -20,7 +20,7 @@
         "2": "Cumple casos normales; bordes incompletos.",
         "3": "Correcto en normal, borde y error documentado."
       },
-      "focus": "Secciones del reporte completas según plantilla."
+      "focus": "Medianas, n y paridad entre context, DOCX y PDF."
     },
     "robustness": {
       "weight_hint": 0.2,
@@ -31,7 +31,7 @@
         "2": "Bordes y errores no críticos manejados.",
         "3": "Resiliente y con mensajes accionables."
       },
-      "focus": "Entradas vacías producen reporte degradado, no crash."
+      "focus": "Montos vacíos, filas mal formadas, regiones sin datos y PDF sin texto se detectan, no se ocultan."
     },
     "maintainability": {
       "weight_hint": 0.25,
@@ -42,7 +42,7 @@
         "2": "Módulos/funciones claros y legibles.",
         "3": "Diseño limpio, testeable y documentado."
       },
-      "focus": "Plantilla separada de datos."
+      "focus": "Un solo context y un solo fmt_pen para todos los archivos; funciones pequeñas y probadas."
     },
     "responsible_use": {
       "weight_hint": 0.2,
@@ -53,9 +53,9 @@
         "2": "Controles y límites presentes.",
         "3": "Controles, límites y comunicación impecables."
       },
-      "focus": "Accesibilidad y límites de interpretación documentados."
+      "focus": "Hallazgos con evidencia y decision None; pending_review; límites visibles en el informe."
     },
-    "gate_rule": "Promedio ponderado conceptual ≥ 2.4/3 y ningún criterio crítico < 2; cero P0 de seguridad/privacidad/fraude-inference."
+    "gate_rule": "Promedio ponderado >= 2.4/3 y ningún criterio crítico < 2; cero P0."
   },
   "dependencies": [
     "CP-N2-A",
@@ -64,22 +64,14 @@
     "S20",
     "S21"
   ],
-  "wow_factor_definition": "Reporting factory que produce un informe accesible y trazable a partir de métricas sintéticas, con checklist a11y y JSON de calidad.",
-  "scoring_weights_reference": {
-    "correctness": 0.35,
-    "edge_cases_data": 0.2,
-    "tests": 0.15,
-    "design": 0.1,
-    "reproducibility": 0.1,
-    "communication_limits": 0.1,
-    "pass_threshold": 0.8
-  },
+  "wow_factor_definition": "Fábrica de reportes que escribe DOCX, PDF y PNG desde un solo context, comprueba la paridad reabriendo los archivos y deja un manifiesto con huellas en pending_review; datos 100% sintéticos.",
   "prohibitions": [
     "No real PII",
     "No fraud inference as automatic decision",
     "No hardcoded production secrets",
     "Synthetic or legally reusable data only"
   ],
-  "package_version": "2.0.0",
-  "generated_at": "2026-07-20T14:53:43Z"
+  "package_version": "3.0.0",
+  "generated_at": "2026-07-20T14:53:43Z",
+  "rubric_source": "RUBRIC.json: los pesos y la regla de aprobación son los de ese archivo; tests/adversarial/test_cp_n2_b_contract.py comprueba que coinciden."
 }
