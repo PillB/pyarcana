@@ -1,11 +1,11 @@
 {
   "credential_id": "integrated_python_ai_capstone_independent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "active",
   "credential_class": "D",
   "credential_class_name": "Verified PyArcana Credential",
   "public_name": "Integrated Python and AI Capstone — Independent",
-  "capability_statement": "El aprendiz demostró independientemente Python and AI Capstone — Independent mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.1.0.",
+  "capability_statement": "El aprendiz completó los tres capstones de la Fase 1 (CP-N2-A, CP-N2-B y CP-N2-C) y una síntesis, con al menos 85% en cada uno, y los defendió. También completó el You Do, la autoevaluación y el examen de cada sección de S14 a S26, bajo la especificación PyArcana 1.2.0. El servidor emite esta credencial solo cuando cada parte está registrada. Hoy registra los exámenes; las demás partes todavía no, así que aún no se emite.",
   "boundary": "This assertion covers the capabilities and assessment conditions shown in its verification record.",
   "market_task_mappings": [],
   "prerequisites": [
@@ -80,5 +80,5 @@
   "non_compensatory": true,
   "minimum_overall_score": 85,
   "verification_mode": "server_authoritative",
-  "specification_hash": "sha256:integrated_python_ai_capstone_independent:1.1.0"
+  "specification_hash": "sha256:integrated_python_ai_capstone_independent:1.2.0"
 }
