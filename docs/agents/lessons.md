@@ -1272,3 +1272,28 @@ back. Read this list before a section round; every item cost at least one failed
   must number 1..n, so a row added to S22 collides with S23's first row on the next merge. Fix:
   resolve with the base branch's rows in full, then ours-only rows renumbered after them (matched
   by id, from_fp, to_fp), and check `exercise_meaning.mjs --ledger-base origin/<base>`.
+- **Stacked PRs merged into their base branches, not into main (#203 to #207, 26 Nov 2026).** Each
+  PR targeted the branch below it, and GitHub merges a PR into the branch it targets. Merging the
+  stack bottom-up put S23 to S27 into `p12-s22` … `p12-s26`, and `main` got only S22. Every merge
+  showed "merged", so nothing looked wrong. Fix: when a PR of a stack merges, retarget the next
+  one to `main` at once (`PATCH pulls/N base=main`). To land a stack that already merged
+  sideways, open one PR from its top branch, which holds every lower one. Check with
+  `git merge-base --is-ancestor origin/<top> origin/main`.
+- **An unquoted `5,00` in a CSV raises `ParserError`, a subclass of `ValueError` (CP-N2-A, 30 Nov
+  2026).** A test that compared the exception's type name with `"ValueError"` failed on the
+  reference. The comma makes a fifth field, so pandas stops in the parser before `to_numeric`
+  runs. The quoted `"5,00"` is the case that reaches `to_numeric`, and only it catches code that
+  swaps the comma for a point. Fix: test both lines, and accept `ParserError` as the
+  `ValueError` it is ([pandas.errors.ParserError](https://pandas.pydata.org/docs/reference/api/pandas.errors.ParserError.html)).
+  Related: `pivot_table` sorts its index, so dropping `sort_values` cannot fail a test. A mutant
+  that cannot change behaviour is not a negative control.
+- **`pd.to_numeric("")` is `NaN` and `pd.to_datetime("")` is `NaT`, with no error (CP-N2-A and
+  CP-N2-B, 30 Nov 2026).** CP-N2-A's `cargar` read with `dtype=str, keep_default_na=False`, so an
+  empty `monto` reached `to_numeric` as `""`. It came back `NaN` even under the default
+  `errors="raise"`, and `.sum()` skipped it. The brief promised that a bad amount stops the run.
+  The CP-N2-B tests found the hole when the reference passed a test for an empty `monto`. A
+  whitespace cell `" "` does raise ("Unable to parse string"). Root cause: an empty string counts as
+  missing inside pandas' numeric and date parsers. `keep_default_na=False` changes only `read_csv`,
+  not the converters after it. Reproduced on the pinned pandas 3.0.5. Fix: check
+  `col.str.strip() == ""` before converting, and add an empty-cell case to the tests and a mutant
+  that drops the check ([pandas.to_numeric](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)).
