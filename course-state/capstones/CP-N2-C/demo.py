@@ -1,80 +1,52 @@
 #!/usr/bin/env python3
-"""CP-N2-C — VP RPA + AI Analyst (synthetic flow with rollback)."""
-from __future__ import annotations
+"""CP-N2-C: ejecuta la SOLUCIÓN DE REFERENCIA (reference/rpa.py) sobre data/.
+
+Corre tres veces: con todo en orden, sin aprobación y con una falla permanente en draft_email.
+Imprime una línea METRICS_JSON con los tres resultados. Nunca envía. Tu propio código va en
+STARTER/rpa.py; para probarlo, corre las pruebas (RUN.md).
+"""
 import json
+import os
 import sys
-from copy import deepcopy
+from pathlib import Path
 
-CAPSTONE_ID = "CP-N2-C"
-STAGES = [
-    "ingest_excel",
-    "validate",
-    "analyze",
-    "draft_report",
-    "human_approval",
-    "email_draft",
-    "completed",
-]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, os.path.join(HERE, "reference"))
+sys.path.insert(1, os.path.join(HERE, "data"))
+
+import generate  # noqa: E402
+import rpa as ref  # noqa: E402  (the reference, not the learner's STARTER/rpa.py)
 
 
-def run_pipeline(fail_at: str | None = None) -> dict:
-    state = {"stage": "start", "history": [], "artifacts": {}, "approved": False}
-    snapshots = []
-    for stage in STAGES:
-        snapshots.append(deepcopy(state))
-        if fail_at and stage == fail_at:
-            state["stage"] = f"failed_at_{stage}"
-            state["history"].append({"event": "fail", "stage": stage})
-            # rollback to previous snapshot
-            state = snapshots[-1]
-            state["history"].append({"event": "rollback", "to": state["stage"]})
-            state["rolled_back"] = True
-            return state
-        state["stage"] = stage
-        state["history"].append({"event": "advance", "stage": stage})
-        if stage == "ingest_excel":
-            state["artifacts"]["rows"] = 12
-        elif stage == "validate":
-            state["artifacts"]["valid_rows"] = 11
-            state["artifacts"]["invalid_rows"] = 1
-        elif stage == "analyze":
-            state["artifacts"]["insight"] = "segment_sme_growth_synthetic"
-        elif stage == "draft_report":
-            state["artifacts"]["report"] = "report_v1_synthetic.md"
-        elif stage == "human_approval":
-            state["approved"] = True
-        elif stage == "email_draft":
-            state["artifacts"]["email"] = {
-                "to": "manager@example.test",
-                "subject": "Informe sintético listo para revisión",
-                "body": "Adjunto hallazgos sintéticos. No enviado.",
-                "sent": False,
-            }
-    return state
+def _job(**extra):
+    job = {"run_id": generate.RUN_ID, "data_dir": HERE / "data", "destinatario": "C001",
+           "permitidos": list(generate.PERMITIDOS), "ahora": generate.AHORA,
+           "aprobacion": dict(generate.APROBACION)}
+    job.update(extra)
+    return job
 
 
-def main() -> int:
-    # Simulate failure + recovery then full success
-    failed = run_pipeline(fail_at="analyze")
-    assert failed.get("rolled_back") is True
-    ok = run_pipeline(fail_at=None)
-    assert ok["stage"] == "completed"
-    assert ok["approved"] is True
-    assert ok["artifacts"]["email"]["sent"] is False
+def main():
+    ok = ref.run(_job())
+    sin_aprobacion = ref.run(_job(aprobacion=None))
+    falla = ref.run(_job(fallas={"draft_email": ["permanente"]}))
+    corridas = (ok, sin_aprobacion, falla)
+    passed = (all(e == "success" for e in ok["states"].values())
+              and ok["draft"] is not None and not ok["draft"]["sent"]
+              and sin_aprobacion["draft"] is None and falla["rollback"]["aplicado"]
+              and all(r["logs_redacted"] for r in corridas))
     metrics = {
-        "capstone_id": CAPSTONE_ID,
-        "status": "pass",
-        "pipeline_status": ok["stage"],
-        "stages": STAGES,
-        "approved": ok["approved"],
-        "email_sent": ok["artifacts"]["email"]["sent"],
-        "rollback_demo": True,
-        "rollback_restored_stage": failed["stage"],
-        "n_history_ok": len(ok["history"]),
+        "capstone_id": ref.CAPSTONE_ID,
+        "status": "pass" if passed else "fail",
+        "ok": {"states": ok["states"], "draft": ok["draft"], "analisis": ok["analisis"],
+               "rechazadas": ok["rechazadas"], "audit_trail": ok["audit_trail"]},
+        "sin_aprobacion": {"states": sin_aprobacion["states"], "draft": sin_aprobacion["draft"]},
+        "falla_draft_email": {"states": falla["states"], "rollback": falla["rollback"]},
+        "logs_redacted": all(r["logs_redacted"] for r in corridas),
     }
-    print(f"METRICS_JSON: {json.dumps(metrics, ensure_ascii=False)}")
-    print(f"{CAPSTONE_ID} RPA flow OK — status={ok['stage']}")
-    return 0
+    print("METRICS_JSON: " + json.dumps(metrics, ensure_ascii=False, sort_keys=True))
+    print(ok["reporte"]["body"])
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":

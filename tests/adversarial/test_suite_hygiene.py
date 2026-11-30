@@ -220,9 +220,9 @@ CAPSTONE_PACKAGES = ROOT / "course-state" / "capstones"
 # Capstone test files that still held `assert True` placeholders on 2026-11-09 (B2, proposals-03).
 # This is a ratchet: a file that is not listed may not gain a placeholder, and a listed file must
 # leave the list in the same change that replaces its placeholders. CP-N1-B and CP-N1-C left on
-# 2026-11-21 (proposal 11, steps 3 and 4), and CP-N2-B on 2026-11-30 (proposal 12, item 6).
+# 2026-11-21 (proposal 11, steps 3 and 4), and CP-N2-B and CP-N2-C on 2026-11-30 (proposal 12,
+# item 6).
 PLACEHOLDER_ALLOWLIST = frozenset({
-    "course-state/capstones/CP-N2-C/tests/test_demo.py",
     "course-state/capstones/CP-N3-A/tests/test_demo.py",
     "course-state/capstones/CP-N3-B/tests/test_demo.py",
     "course-state/capstones/CP-N3-C/tests/test_demo.py",
