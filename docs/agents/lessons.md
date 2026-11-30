@@ -1297,3 +1297,14 @@ back. Read this list before a section round; every item cost at least one failed
   not the converters after it. Reproduced on the pinned pandas 3.0.5. Fix: check
   `col.str.strip() == ""` before converting, and add an empty-cell case to the tests and a mutant
   that drops the check ([pandas.to_numeric](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)).
+- **A first data row with one extra field becomes the index, silently (CP-N2-B, 30 Nov 2026).** With
+  the header `ticket_id,region,canal,monto` and the row `T001,Lima,web,5,00`, `read_csv` raises
+  nothing. It takes `T001` as the row label, shifts the rest left, and `monto` becomes `"00"`. Later
+  rows with four fields shift too. The C parser raises "Expected 4 fields, saw 5" only when the long
+  row comes after the column count is set, which is why CP-N2-A's appended-line test passed. Root
+  cause: pandas uses the first columns as the index when the data has more fields than the header
+  ([IO guide, index columns and trailing delimiters](https://pandas.pydata.org/docs/user_guide/io.html#index-columns-and-trailing-delimiters)).
+  `index_col=False` is not the fix: it drops the extra field and only warns. Fix: after reading,
+  raise if `df.index` is not a `RangeIndex`. CP-N2-A needs no change, because a shifted `tx.csv`
+  puts amounts in `fecha`, and the strict date format rejects them. A test that put the line first
+  in CP-N2-A passed with or without the check, so it was not added.

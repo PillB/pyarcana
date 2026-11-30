@@ -1,7 +1,9 @@
 # Requisitos de privacidad
 
-Datos sintéticos. Los reportes no incluyen PII.
+Los datos son sintéticos: ids `T0xx`, regiones de laboratorio y montos, sin nombres ni correos. El
+informe habla de regiones y medianas, nunca de una persona.
 
-- Solo datos sintéticos (example.test).
-- No se recopila PII real.
-- proveniencia (esto es, de dónde viene cada dato: qué archivo, qué fuente, qué fecha) y mecanismo de corrección cuando aplica.
+- No uses datos de clientes reales, ni siquiera para probar.
+- El manifiesto registra la *procedencia* (de dónde viene cada archivo): la corrida, la huella de
+  los datos y el SHA-256 de cada archivo, sin rutas de tu equipo.
+- Si encuentras un error en los datos, corrígelo en `data/generate.py` y vuelve a generarlos.

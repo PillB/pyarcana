@@ -1,7 +1,7 @@
 {
   "id": "CP-N2-B",
-  "version": "2.0.0",
-  "name": "Fábrica de Reportes y Tablero Accesible",
+  "version": "3.0.0",
+  "name": "Fábrica de Reportes Trazables",
   "level": 2,
   "gate_section": "S21",
   "scale": "0-3",
@@ -25,10 +25,11 @@
   },
   "gate_rule": "Promedio ponderado >= 2.4/3 y ningún criterio crítico < 2; cero P0.",
   "critical_failures": [
-    "Ejes engañosos",
-    "Codificación solo por color",
-    "Denominadores ocultos",
-    "Claims ejecutivos no soportados"
+    "Missing escrito como 0",
+    "Denominadores ocultos: mediana sin n",
+    "Claims ejecutivos no soportados o con decisión",
+    "Aprobación escrita por el script",
+    "Paridad rota publicada"
   ],
   "prohibitions": [
     "No real PII",
@@ -36,12 +37,15 @@
     "Synthetic or legally reusable data only",
     "No unsupported adverse/fraud inference"
   ],
-  "package_version": "2.0.0",
+  "package_version": "3.0.0",
   "tests_required": [
-    "render produce report bundle",
-    "estado vacío manejado",
-    "eje engañoso detectado por check",
-    "codificación no es solo color",
-    "cada claim tiene source_ref"
+    "cargar se detiene ante otras columnas, un monto vacío o no numérico y una fila con campos de más",
+    "solo cuentan los tickets web con monto > 0; una región sin ellos tiene n 0 y mediana —",
+    "fmt_pen: un decimal, half-up y PEN; None es — y 0.0 es 0.0 PEN",
+    "DOCX y PDF reales, comprobados reabriéndolos",
+    "la paridad nombra la primera fila que no cuadra, en el DOCX o en el PDF",
+    "el manifiesto guarda SHA-256 y checks medidos y nunca dice approved",
+    "un PDF sin texto marca needs_ocr y detiene la corrida",
+    "repetir la corrida da el mismo contenido y el mismo PNG"
   ]
 }
