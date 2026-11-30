@@ -1,11 +1,11 @@
 {
   "credential_id": "applied_rag_llm_service_development",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "active",
   "credential_class": "B",
   "credential_class_name": "Assessed Skill Badge",
-  "public_name": "Applied RAG and LLM Service Development",
-  "capability_statement": "El aprendiz demostró independientemente RAG and LLM Service Development mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0.",
+  "public_name": "Applied AI Endpoints and Prompt Evaluation",
+  "capability_statement": "El aprendiz demostró independientemente AI Endpoints and Prompt Evaluation mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0.",
   "boundary": "This assertion covers the capabilities and assessment conditions shown in its verification record.",
   "market_task_mappings": [],
   "prerequisites": [
@@ -13,7 +13,8 @@
   ],
   "required_sections": [
     "S20",
-    "S21"
+    "S21",
+    "S25"
   ],
   "required_activities": [
     "S20-YOUDO",
@@ -21,7 +22,10 @@
     "S20-SELFCHECK",
     "S21-YOUDO",
     "S21-EXAM",
-    "S21-SELFCHECK"
+    "S21-SELFCHECK",
+    "S25-YOUDO",
+    "S25-EXAM",
+    "S25-SELFCHECK"
   ],
   "critical_gates": [
     "reproducibility_determinism"
@@ -29,5 +33,5 @@
   "non_compensatory": true,
   "minimum_overall_score": 85,
   "verification_mode": "server_verified",
-  "specification_hash": "sha256:applied_rag_llm_service_development:1.1.0"
+  "specification_hash": "sha256:applied_rag_llm_service_development:1.2.0"
 }
