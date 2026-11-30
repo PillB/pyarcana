@@ -1,6 +1,6 @@
 {
   "id": "CP-N2-A",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "name": "Portafolio Ejecutivo de Calidad de Datos y EDA",
   "level": 2,
   "gateSection": "S17",
@@ -20,7 +20,7 @@
   ],
   "summary": "Portafolio Ejecutivo de Calidad de Datos y EDA",
   "badgeId": "capstone_independent",
-  "finalIntegrationInterface": "eda.profile(dataset) -> EdaReport",
+  "finalIntegrationInterface": "cp_n2_a.run(data_dir, out_dir, cutoff, meses) -> int",
   "criticalFailures": [
     "Interpretación causal no soportada",
     "Sin reproducibilidad",
