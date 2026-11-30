@@ -1287,3 +1287,13 @@ back. Read this list before a section round; every item cost at least one failed
   `ValueError` it is ([pandas.errors.ParserError](https://pandas.pydata.org/docs/reference/api/pandas.errors.ParserError.html)).
   Related: `pivot_table` sorts its index, so dropping `sort_values` cannot fail a test. A mutant
   that cannot change behaviour is not a negative control.
+- **`pd.to_numeric("")` is `NaN` and `pd.to_datetime("")` is `NaT`, with no error (CP-N2-A and
+  CP-N2-B, 30 Nov 2026).** CP-N2-A's `cargar` read with `dtype=str, keep_default_na=False`, so an
+  empty `monto` reached `to_numeric` as `""`. It came back `NaN` even under the default
+  `errors="raise"`, and `.sum()` skipped it. The brief promised that a bad amount stops the run.
+  The CP-N2-B tests found the hole when the reference passed a test for an empty `monto`. A
+  whitespace cell `" "` does raise ("Unable to parse string"). Root cause: an empty string counts as
+  missing inside pandas' numeric and date parsers. `keep_default_na=False` changes only `read_csv`,
+  not the converters after it. Reproduced on the pinned pandas 3.0.5. Fix: check
+  `col.str.strip() == ""` before converting, and add an empty-cell case to the tests and a mutant
+  that drops the check ([pandas.to_numeric](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)).

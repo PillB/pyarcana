@@ -62,6 +62,7 @@ MUTANTS = {
     "ids_not_normalized": [("    return serie.astype(str).str.strip().str.upper()", "    return serie.astype(str)")],
     "ids_not_stripped": [("    return serie.astype(str).str.strip().str.upper()", "    return serie.astype(str).str.upper()")],
     "columns_not_checked": [("    if tuple(df.columns) != columnas:", "    if False:")],
+    "empty_cells_become_nan": [('    _sin_vacios(tx, ("fecha", "monto"))\n', "")],
     "monto_left_as_text": [('    tx["monto"] = pd.to_numeric(tx["monto"]).astype(float)', '    tx["monto"] = tx["monto"].str.replace(",", ".").astype(float)')],
     "inner_merge": [('    m = clientes.merge(tx, on="cliente_id", how="left", indicator=True)',
                      '    m = clientes.merge(tx, on="cliente_id", how="inner", indicator=True)')],

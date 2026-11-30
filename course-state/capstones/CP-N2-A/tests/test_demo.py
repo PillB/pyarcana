@@ -81,7 +81,10 @@ def test_02_cargar_con_contrato():
     for nombre, linea, cual in [("tx.csv", "T009,C001,31/01/2024,5.00\n", "una fecha dd/mm/aaaa"),
                                 ("tx.csv", "T009,C001,2024-01-05,5,00\n", "un monto con coma decimal"),
                                 ("tx.csv", 'T009,C001,2024-01-05,"5,00"\n', "un monto \"5,00\" entre comillas"),
-                                ("tx.csv", "T009,C001,2024-01-05,abc\n", "un monto que no es número")]:
+                                ("tx.csv", "T009,C001,2024-01-05,abc\n", "un monto que no es número"),
+                                # to_numeric("") da NaN y to_datetime("") da NaT, sin error: hay que mirarlo antes
+                                ("tx.csv", "T009,C001,2024-01-05,\n", "un monto vacío"),
+                                ("tx.csv", "T009,C001,,5.00\n", "una fecha vacía")]:
         d = datos_con(tx_extra=linea)
         # "5,00" crea una quinta columna, y pandas lanza ParserError, que es un tipo de ValueError
         assert error_de(impl.cargar, d) in ("ValueError", "ParserError"), \

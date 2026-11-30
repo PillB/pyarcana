@@ -37,7 +37,8 @@ def cargar(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
       exactamente CLIENTES_COLUMNS y TX_COLUMNS; si no, ValueError.
     - cliente_id normalizado en las dos tablas; region con .str.strip().str.title() (" lima " → "Lima").
     - fecha con pd.to_datetime(..., format="%Y-%m-%d"); monto con pd.to_numeric, como float.
-    Una fecha o un monto que no se pueden convertir lanzan ValueError (regla 2).
+    Una fecha o un monto vacíos, o que no se pueden convertir, lanzan ValueError (regla 2).
+    Ojo: pd.to_numeric("") da NaN y pd.to_datetime("") da NaT sin error; mira los vacíos antes.
     """
     raise NotImplementedError("Escribe cargar(): ver BRIEF.md, regla 2")
 

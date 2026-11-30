@@ -36,13 +36,22 @@ def _leer(path: Path, columnas: tuple[str, ...]) -> pd.DataFrame:
     return df
 
 
+def _sin_vacios(df: pd.DataFrame, columnas: tuple[str, ...]) -> None:
+    """Una celda vacía lanza ValueError: to_numeric y to_datetime la convertirían en NaN o NaT."""
+    for col in columnas:
+        vacias = df[col].str.strip() == ""
+        if vacias.any():
+            raise ValueError(f"{col} vacío en {int(vacias.sum())} fila(s)")
+
+
 def cargar(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Lee clientes.csv y tx.csv con su contrato de columnas y tipos → (clientes, tx).
 
     Todo se lee como texto y luego se convierte: cliente_id normalizado en las dos tablas, region
     con strip y title (" lima " → "Lima"), fecha con formato %Y-%m-%d y monto como número. Una
-    columna distinta, una fecha o un monto que no se pueden convertir lanzan ValueError antes de
-    calcular nada (S15 y S16).
+    columna distinta, una fecha o un monto vacíos o que no se pueden convertir lanzan ValueError
+    antes de calcular nada (S15 y S16). Vacíos también: to_numeric("") y to_datetime("") no fallan,
+    devuelven NaN y NaT, y la fila desaparecería de las sumas sin aviso.
     """
     data_dir = Path(data_dir)
     clientes = _leer(data_dir / "clientes.csv", CLIENTES_COLUMNS)
@@ -50,6 +59,7 @@ def cargar(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     clientes["cliente_id"] = normalizar_ids(clientes["cliente_id"])
     clientes["region"] = clientes["region"].str.strip().str.title()
     tx["cliente_id"] = normalizar_ids(tx["cliente_id"])
+    _sin_vacios(tx, ("fecha", "monto"))
     tx["fecha"] = pd.to_datetime(tx["fecha"], format="%Y-%m-%d")
     tx["monto"] = pd.to_numeric(tx["monto"]).astype(float)
     return clientes, tx

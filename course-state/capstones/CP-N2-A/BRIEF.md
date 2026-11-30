@@ -59,6 +59,8 @@ Cada regla dice en qué subtema la viste.
    - Normaliza `cliente_id` en las dos tablas y la región con `.str.strip().str.title()`.
    - Convierte `fecha` con `pd.to_datetime(..., format="%Y-%m-%d")` y `monto` con
      `pd.to_numeric`, como `float`.
+   - Una `fecha` o un `monto` vacíos lanzan `ValueError`. Compruébalo antes de convertir:
+     `pd.to_numeric("")` da `NaN` y `pd.to_datetime("")` da `NaT`, sin ningún error.
    - Una fecha como `31/01/2024` o un monto como `"5,00"` lanzan `ValueError`. Un `5,00` sin
      comillas crea una quinta columna, y pandas lanza `ParserError`, que también es un
      `ValueError`.
@@ -139,6 +141,10 @@ Un fallo crítico invalida la entrega aunque el resto esté bien:
 S15-T3-A enseña `errors="coerce"`: el valor inválido pasa a `NaN` y se cuenta. Sirve para explorar un
 archivo nuevo. Aquí el resultado es una reconciliación, y un monto que se vuelve `NaN` desaparece
 de las dos sumas sin aviso. Por eso el contrato prefiere detenerse y decir qué columna falló.
+
+Una celda vacía es el caso que más sorprende: `pd.to_numeric` y `pd.to_datetime` no la tratan como
+un error, aunque no pongas `errors="coerce"`. La convierten en `NaN` o `NaT`, y `.sum()` salta los
+`NaN`. Por eso `cargar` busca las celdas vacías antes de convertir.
 
 ## ¿Por qué `reconciled` no compara `total_monto` con `total_tx`?
 Porque el left merge parte del maestro, y una transacción sin cliente, como `T007`, no entra.
