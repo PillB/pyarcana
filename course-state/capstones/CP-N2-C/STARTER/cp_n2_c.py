@@ -1,10 +1,7 @@
-#!/usr/bin/env python3
-"""CP-N2-C — STARTER scaffold. Completa los TODO según BRIEF.md."""
-from __future__ import annotations
-CAPSTONE_ID = "CP-N2-C"
-def main():
-    # TODO: implementar la lógica principal del capstone.
-    # Ver BRIEF.md para el problema y los criterios de aceptación.
-    # Ver tests/test_demo.py para los casos que deben pasar.
-    raise NotImplementedError("Completa este capstone según BRIEF.md")
-if __name__=="__main__": main()
+"""CP-N2-C: este archivo ya no es el tuyo. Escribe tu código en rpa.py, en esta misma carpeta.
+
+El You Do de S26 nombra la interfaz del capstone rpa.run(job) -> RpaAudit, así que el módulo se
+llama rpa. Este archivo se conserva para que un enlace antiguo siga llevando a algún lado.
+"""
+from rpa import *  # noqa: F401,F403
+from rpa import CAPSTONE_ID  # noqa: F401
