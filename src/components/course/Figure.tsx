@@ -84,12 +84,17 @@ export function FigureFrame({ figure }: { figure: FigureData }) {
   const drawingData = Drawing ? undefined : FIGURE_DATA[figure.id]
 
   // An unknown id must not blank the lesson: the caption still teaches.
+  // The first version of this branch returned null — silently dropping the
+  // caption too, contradicting the sentence above it and blanking the figure
+  // in production with only a dev warning (the integration review, 2026-12-04).
+  // The shell without the drawing is the documented behavior: the learner keeps
+  // the teaching point, the schema/registry gates keep failing the id at CI.
   if (!Drawing && !drawingData) {
     if (process.env.NODE_ENV !== 'production') {
       // eslint-disable-next-line no-console
       console.warn(`[Figure] unknown figure id: ${figure.id}`)
     }
-    return null
+    return <FigureShell figure={figure}>{null}</FigureShell>
   }
 
   return (
