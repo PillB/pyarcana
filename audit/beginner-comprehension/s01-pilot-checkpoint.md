@@ -5,11 +5,16 @@ Source baseline: `6252e548ac7286453d61137cb142c5061af80af5` (main). Companion au
 runtime probe this pilot's command outputs are copied from. This file is the durable resume point;
 conversation memory is not evidence.
 
-**Shipped as PR #220** (`campaign/beginner-s01-visuals` @ `d333bc32`, 4 commits):
+**Shipped as PR #220** (`campaign/beginner-s01-visuals`, 5 commits incl. this docs update):
 the three case-study figures + anchor mechanism (D25) + gates + FigureFrame unknown-id fix +
-bash-3.2 journeys fix + eslint `.venv-content` ignore. Companion PR: `campaign/a11y-figure-contrast`
-@ `7d874440` (pre-existing S17/S32 AA defects found by this campaign's full probe; awaiting
-full-probe re-run to attach the regenerated report, then PR).
+bash-3.2 journeys fix + eslint `.venv-content` ignore. **CI 2026-12-04 on `bbb3464a`:
+10/10 checks pass** — Adversarial unit suite, Browser Regression, CP-N4-C pytest, Content
+Regression, Content gates, Platform build (dynamic + static), Preservation sentinel, lint,
+typecheck; PR OPEN/MERGEABLE, REVIEW_REQUIRED (owner merge). Companion PR:
+`campaign/a11y-figure-contrast` @ `7d874440` (pre-existing S17/S32 AA defects found by this
+campaign's full probe; red-team rounds + full-probe re-run pending before push). Batch 2
+(six operational figures) authored on `campaign/beginner-s01-batch2`; three independent
+red-team threads in flight.
 
 ## Subsection state machine
 
