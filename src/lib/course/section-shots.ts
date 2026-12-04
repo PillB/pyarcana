@@ -7,6 +7,7 @@
  * current version.
  */
 import { validShotRecord, type ShotRecord } from '@/lib/setup/screenshots'
+import type { AnchoredFigure } from '@/lib/types'
 
 export interface ShotGuide {
   /** Descriptive link text (WCAG 2.4.4), in Spanish, read after "consulta". */
@@ -41,13 +42,15 @@ export function validSectionShotRecord(r: unknown): r is SectionShotRecord {
   return r.alt.trim() !== r.caption.trim() && validShotGuide((r as unknown as Record<string, unknown>).guide)
 }
 
-/** A run of a block's prose, then the screenshots that follow it. */
+/** A run of a block's prose, then the screenshots and anchored figures that follow it. */
 export interface ProseSegment {
   /** Markdown for RichText: the block's paragraphs. The heading renders as its own <h3>. */
   markdown: string
   /** The same block's prose already rendered above, so glossary hints are not repeated. */
   before: string
   shots: string[]
+  /** Diagrams anchored to this segment's last paragraph, in authored order. */
+  figures: AnchoredFigure[]
 }
 
 /**
@@ -56,21 +59,42 @@ export interface ProseSegment {
  * paragraph screenshot it returns the block's paragraphs in one piece, exactly as before.
  */
 export function proseSegments(
-  block: { paragraphs: string[]; screenshots?: { id: string; after: number | string }[] },
+  block: {
+    paragraphs: string[]
+    screenshots?: { id: string; after: number | string }[]
+    figures?: AnchoredFigure[]
+  },
 ): ProseSegment[] {
   const segments: ProseSegment[] = []
   const shown: string[] = []
   let current: string[] = []
+  if (process.env.NODE_ENV !== 'production') {
+    for (const bad of misplacedFigures({ paragraphs: block.paragraphs, figures: block.figures })) {
+      console.warn(`[Figure] anchor cannot place it: ${bad}`)
+    }
+  }
   block.paragraphs.forEach((p, i) => {
     current.push(p)
     const shots = (block.screenshots ?? []).filter((s) => s.after === i).map((s) => s.id)
-    if (shots.length === 0) return
-    segments.push({ markdown: current.join('\n\n'), before: shown.join('\n\n'), shots })
+    const figures = (block.figures ?? []).filter((f) => f.after === i)
+    if (shots.length === 0 && figures.length === 0) return
+    segments.push({ markdown: current.join('\n\n'), before: shown.join('\n\n'), shots, figures })
     shown.push(...current)
     current = []
   })
-  if (current.length > 0) segments.push({ markdown: current.join('\n\n'), before: shown.join('\n\n'), shots: [] })
+  if (current.length > 0)
+    segments.push({ markdown: current.join('\n\n'), before: shown.join('\n\n'), shots: [], figures: [] })
   return segments
+}
+
+/** Ids+reasons for anchored figures that no paragraph can host. */
+export function misplacedFigures(
+  block: { paragraphs: string[]; figures?: AnchoredFigure[] },
+): string[] {
+  const max = block.paragraphs.length - 1
+  return (block.figures ?? [])
+    .filter((f) => !Number.isInteger(f.after) || f.after < 0 || f.after > max)
+    .map((f) => `${f.id}: after=${f.after} is not a paragraph index (0…${max})`)
 }
 
 /** Ids of the screenshots that follow the block's code or its callout. */

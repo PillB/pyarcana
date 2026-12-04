@@ -49,7 +49,11 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
   // (.ci-static) and the live checks' Playwright install (workers/billing/e2e/node_modules). Linting
   // them made a local `bun run lint` report 88 errors that CI never sees (25 Nov 2026).
   ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "scripts/**", "docs/**",
-    ".claude/**", ".ci-static/**", "workers/billing/e2e/node_modules/**"]
+    ".claude/**", ".ci-static/**", "workers/billing/e2e/node_modules/**",
+    // The pinned teaching environment the content gates require at the repo root. CI's lint job
+    // never creates it, so linting it reported thousands of site-packages errors no CI run can
+    // see — the same local/CI split as the .ci-static case above (4 Dec 2026: 1,666 phantom errors).
+    ".venv-content/**"]
 }];
 
 export default eslintConfig;

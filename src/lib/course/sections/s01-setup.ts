@@ -54,6 +54,32 @@ export const section01: CourseSection = {
         "La regla que ordena todo cabe en una línea: **un proyecto, un entorno virtual, un archivo de dependencias**. La pregunta que te acompaña de principio a fin es la de tu colega al otro lado del mundo. **¿Podría reproducir esto sin preguntarme nada?** `CASO-LIM-001` es el caso de práctica de esta sección. Cada afirmación debe dejar evidencia observable: la versión del intérprete, la ruta del entorno, las dependencias declaradas, el historial de Git y la ausencia de **secretos**. Los secretos son contraseñas, claves de API, tokens o cualquier cadena que dé acceso a algo. Si subes uno al repositorio, también das ese acceso a quien lo lea. En un proyecto reproducible, otra persona debe comprobar los datos: tu palabra no basta.",
         "Usaremos Python 3.12, VS Code, Git y el módulo estándar `venv`. Existen alternativas válidas —PyCharm, GitLab, `conda`, `uv`—, pero introducirlas todas a la vez ocultaría el modelo mental. Primero dominarás una ruta portable y explícita; cuando entiendas qué problema resuelve cada pieza, cambiar de herramienta será una decisión informada y no un acto de fe.",
       ],
+      figures: [
+        {
+          id: "S01-repro-two-machines",
+          after: 1,
+          caption:
+            "Reproducible no es «en mi laptop andaba»: es que dos entornos recreados desde el mismo clon y la misma lista den la misma salida. Un entorno recién creado llega vacío; la lista instalada dentro de él es lo que lo llena, y el error nombra exactamente lo que falta.",
+          alt:
+            "Arriba, un recuadro compartido: las dos computadoras clonan el mismo repositorio, crean su entorno con python -m venv, lo activan y corren la misma prueba de importar requests e imprimir su versión. Debajo, dos resultados. En Nairobi aparece la orden python -m pip install -r requirements.txt, su salida Successfully installed requests-2.32.3 y la prueba respondiendo 2.32.3 con una tilde verde. En Berlín, con el entorno creado pero vacío, la prueba devuelve el error real ModuleNotFoundError: No module named 'requests' con una equis roja. Una flecha lleva a la corrección: instalar la lista dentro del entorno de Berlín, y entonces 2.32.3 aparece en las dos.",
+        },
+        {
+          id: "S01-terminal-shell-venv",
+          after: 2,
+          caption:
+            "La terminal es la ventana; la shell es lo que obedece dentro; python es un programa que la shell inicia; y el entorno virtual es una carpeta del proyecto en el disco. La ventana solo muestra texto: .venv no vive dentro de ella.",
+          alt:
+            "Pantalla partida en dos zonas. Arriba, el escritorio con una ventana de Terminal abierta donde se leen cuatro comandos: crear el entorno con python -m venv, activarlo con source, instalar desde requirements.txt y ejecutar hello.py, cuya respuesta «Hola desde mi primer script» aparece en verde. Una nota aclara que la shell corre adentro de la ventana y que python responde. Abajo, el disco con la carpeta del proyecto y tres cajas: hello.py, requirements.txt y .venv, esta última resaltada como el lugar donde pip escribe sus paquetes. Una flecha une la ventana con el disco; al pie, dos notas: pip escribe en .venv cuando usas su python, no dentro de la ventana, y cerrar la terminal no borra .venv — en otra máquina se recrea, no se copia.",
+        },
+        {
+          id: "S01-commit-push-clone",
+          after: 3,
+          caption:
+            "Un commit se guarda en tu máquina en cuanto lo haces; a GitHub solo llega lo que empujas; clonar baja el historial completo; y un pull request pide revisión de commits ya empujados, no sube archivos sueltos.",
+          alt:
+            "Tres bandas horizontales y una nota. Primero: la computadora local con un historial de tres puntos que son commits, c1 c2 c3, donde c3 acaba de crearse sin internet. Segundo: GitHub en dos filas, antes y después del push; en la fila «antes» c1 y c2 son reales y c3 aparece punteado, ausente hasta hacer git push; en la fila «después» los tres puntos son reales. Tercero: la computadora de la colega con los tres puntos, obtenida con git clone; clonar copia la historia, no una carpeta suelta de archivos. Por último, la fila del pull request: los commits empujados pasan por revisión con comentarios y luego se integran al historial común. Al pie, la clave: commit guarda local, push publica, clone baja todo el historial.",
+        },
+      ],
       callout: {
         type: 'tip',
         title: 'Si una palabra te frena, no la memorices todavía',

@@ -461,11 +461,13 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
             <InlineText text={block.heading} />
           </h3>
         )}
-        {/* A screenshot (D23) splits the prose right after the paragraph it shows. */}
+        {/* A screenshot (D23) or an anchored figure splits the prose right after
+            the paragraph it shows. */}
         {proseSegments(block).map((seg, k) => (
           <Fragment key={k}>
             <RichText sectionId={section.id} content={seg.markdown} after={seg.before || undefined} />
             {seg.shots.map((id) => <SectionScreenshot key={id} id={id} />)}
+            {seg.figures.map((f) => <FigureFrame key={f.id} figure={f} />)}
           </Fragment>
         ))}
         {/* Spatial contiguity: the figure sits between the prose it
