@@ -17,12 +17,23 @@ summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--blue)}
 summary:focus-visible,.top input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #disposition[aria-pressed=true]{outline:3px solid var(--blue)}
 input,select,button{border-color:var(--muted)!important}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters button[aria-pressed=true]{color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.walkthrough{margin:0;padding-inline-start:1.5rem}
+.walkthrough li{margin:0 0 .45em}
+.walkthrough li p{margin:.1em 0 .5em}
+
 </style></head><body>
 <header><div class="eyebrow">Revisión de diseño · diciembre 2026</div><h1>Atlas de alternativas visuales · PyArcana S01–S15</h1>
-<p class="intro">Tres composiciones por cada párrafo del inventario. El texto fuente se muestra íntegro para contrastar la propuesta. Selecciona una opción y descarga tus elecciones. Siete párrafos tienen diseños específicos. El filtro «Ver diseños revisados» lleva a esos casos. Las demás fichas contienen bocetos de composición basados en el texto fuente.</p>
+<p class="intro">Tres composiciones por cada párrafo del inventario. El texto fuente se muestra íntegro para contrastar la propuesta. Selecciona una opción y descarga tus elecciones. Usa los filtros para ver diseños del piloto, ayudas de navegación o bloques que ya tienen figura. Cada ficha conserva su texto fuente.</p>
 <div class="stats"><span>15 secciones</span><span>303 bloques</span><span>1.065 párrafos</span><span>3.195 alternativas</span><span>Archivo autónomo sin red</span></div>
 <p class="warn">Una visualización no es obligatoria en cada párrafo. Si repite la lectura o inventa relaciones, elige «Solo texto» en la ficha. Ninguna opción de este atlas modifica las lecciones publicadas.</p></header>
-<main><div class="row"><button id="curated-only" type="button" aria-pressed="false">Ver diseños revisados</button></div><div class="controls"><label>Buscar en párrafos o títulos<input id="search" type="search" placeholder="Ej.: entorno virtual, Git, traceback"></label><label>Sección<select id="section"></select></label><label>Subsección o bloque<select id="block"></select></label><label>Párrafo<select id="paragraph"></select></label></div>
+<main><div class="row filters" role="group" aria-label="Vista del atlas">
+<button id="all" data-view="all" type="button" aria-pressed="true">Todo el atlas</button>
+<button id="curated-only" data-view="curated" type="button" aria-pressed="false">Diseños del piloto</button>
+<button id="navigation-only" data-view="navigation" type="button" aria-pressed="false">Ayudas de navegación</button>
+<button id="media-only" data-view="media" type="button" aria-pressed="false">Bloques con figura</button>
+</div><p id="coverage" class="meta"></p><div class="controls"><label>Buscar en párrafos o títulos<input id="search" type="search" placeholder="Ej.: entorno virtual, Git, traceback"></label><label>Sección<select id="section"></select></label><label>Subsección o bloque<select id="block"></select></label><label>Párrafo<select id="paragraph"></select></label></div>
 <div class="row"><button id="previous" type="button">← Anterior</button><button id="next" type="button">Siguiente →</button><span id="status" role="status" aria-live="polite"></span><button id="export" type="button">Descargar elecciones (.json)</button></div>
 <article class="source"><div id="meta" class="meta"></div><h2 id="heading"></h2><div class="meta" id="existing"></div><details open><summary>Texto fuente (Markdown)</summary><p id="original"></p></details></article>
 <div id="gallery" class="gallery" role="group" aria-label="Tres alternativas para el párrafo"></div>
@@ -31,12 +42,17 @@ input,select,button{border-color:var(--muted)!important}
 </main><footer>Fuente: inventario de teoría S01–S15 de PyArcana, bloque y ruta indicados en cada ficha. No se cargan bibliotecas, fuentes ni imágenes externas. El archivo JSON exportado contiene solo identificadores y elecciones de diseño.</footer>
 <script id="data" type="application/json">__GALLERY_DATA__</script>
 <script id="curated-data" type="application/json">__CURATED_DATA__</script>
+<script id="navigation-data" type="application/json">__NAVIGATION_DATA__</script>
 <script>
 'use strict';
 const rows=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id);
 const cases=JSON.parse($('curated-data').textContent);
-const state={selection:{},filtered:rows,position:0,curatedOnly:false};
+const navigation=JSON.parse($('navigation-data').textContent);
+const state={selection:{},filtered:rows,position:0,view:'all'};
+const queue=new Set(navigation.queue);
+const mediaBlocks=rows.filter(row=>row.figure&&row.paragraph===1).length;
+$('coverage').textContent=`${Object.keys(navigation.designs).length} de ${queue.size} candidatos de navegación con tres propuestas · ${mediaBlocks} bloques con figura registrada`;
 const names=['A · Mapa','B · Paneles','C · Lectura guiada'];
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
 function put(parent,tag,cls,text){const node=el(tag,cls,text);parent.append(node);return node}
@@ -89,6 +105,25 @@ function curatedVisual(container, design, choice){
   put(reveal,'p','',design.answer);
  }
 }
+function navigationVisual(container, design, choice){
+ if(choice===0){
+  const panels=put(container,'div','horizontal');
+  for(const [label,body] of design.panels) tile(panels,label,body);
+ }else if(choice===1){
+  put(container,'p','meta','Recorrido ilustrado · estados de ejemplo');
+  const steps=put(container,'ol','walkthrough');
+  for(const [action,observable] of design.steps){
+   const item=put(steps,'li');
+   put(item,'strong','',action);
+   put(item,'p','',observable);
+  }
+ }else{
+  put(container,'p','',design.question);
+  const reveal=put(container,'details');
+  put(reveal,'summary','','Comprobar respuesta');
+  put(reveal,'p','',design.answer);
+ }
+}
 function setDecision(row, decision){
  const id=key(row);
  if(decision===null) delete state.selection[id];
@@ -98,8 +133,10 @@ function setDecision(row, decision){
 function renderOptions(row){
  const gallery=$('gallery');
  gallery.replaceChildren();
+ const nav=navigation.designs[key(row)];
  const design=cases[key(row)];
- const labels=design?['A · Matriz comparativa','B · Traza ejecutada','C · Predicción y respuesta']:names;
+ const labels=nav?['A · Mapa visual','B · Recorrido ilustrado','C · Predicción y respuesta']
+                 :design?['A · Matriz comparativa','B · Traza ejecutada','C · Predicción y respuesta']:names;
  const chosen=state.selection[key(row)];
  labels.forEach((name,choice)=>{
   const card=put(gallery,'section','option');
@@ -111,9 +148,12 @@ function renderOptions(row){
   input.checked=chosen===choice;
   input.addEventListener('change',()=>setDecision(row,choice));
   put(label,'strong','',name);
-  put(card,'div','type',isReviewed(row)?'Diseño específico para este pasaje':'Boceto de composición · revisión pendiente');
+  put(card,'div','type',nav?'Propuesta específica de navegación':isReviewed(row)?'Diseño específico para este pasaje':'Boceto de composición · revisión pendiente');
   const visual=put(card,'div','visual');
-  if(design){
+  if(nav){
+   navigationVisual(visual,nav,choice);
+   put(card,'p','recommend',nav.goal);
+  }else if(design){
    curatedVisual(visual,design,choice);
    put(card,'p','recommend',design.goal);
   }else{
@@ -126,44 +166,69 @@ function renderOptions(row){
  $('disposition').disabled=false;
  $('disposition').setAttribute('aria-pressed',String(chosen==='text-only'));
 }
+const viewMatches={
+ all:()=>true,
+ curated:isReviewed,
+ navigation:row=>queue.has(key(row)),
+ media:row=>Boolean(row.figure&&row.paragraph===1),
+};
 function findRows(section=''){
  const q=$('search').value.trim().toLocaleLowerCase('es');
  return rows.filter(row=>(!section||row.section===section)
-    &&(!state.curatedOnly||isReviewed(row))
+    &&viewMatches[state.view](row)
     &&(!q||[row.text,row.heading,row.subtopic,row.section].some(value=>value.toLocaleLowerCase('es').includes(q))));
 }
-function render(){const row=state.filtered[state.position];if(!row){$('gallery').replaceChildren();$('original').textContent='';$('heading').textContent='Sin resultados';$('meta').textContent='';$('existing').textContent='';$('status').textContent='No hay coincidencias';$('previous').disabled=true;$('next').disabled=true;$('disposition').disabled=true;$('disposition').setAttribute('aria-pressed','false');return}
+function render(){const row=state.filtered[state.position];if(!row){$('gallery').replaceChildren();$('original').textContent='';$('heading').textContent='Sin resultados';$('meta').textContent='';$('existing').textContent='';$('status').textContent='No hay coincidencias';$('previous').disabled=true;$('next').disabled=true;$('disposition').disabled=true;$('disposition').setAttribute('aria-pressed','false');syncControls();return}
  $('status').textContent=`${state.position+1} de ${state.filtered.length} coincidencias · ${row.section} / bloque ${row.block} / párrafo ${row.paragraph}`;
  $('meta').textContent=`${row.section} · /#${row.route} · ${row.subtopic} · bloque ${row.block}, párrafo ${row.paragraph} · ${row.source}${row.optional?' · referencia opcional':''}`;
  $('heading').textContent=row.heading;$('original').textContent=row.text;
  $('existing').textContent=(row.figure?`Figura existente: ${row.figure}. ${row.existingCaption} `:'')+(row.screenshots?`Capturas existentes: ${row.screenshots}`:(row.figure?'':'Sin figura ni captura anclada en este bloque.'));
  renderOptions(row);$('previous').disabled=state.position===0;$('next').disabled=state.position>=state.filtered.length-1;
- $('section').value=row.section;
- const blocks=[...new Map(rows.filter(r=>r.section===row.section).map(r=>[r.block,r.heading])).entries()];
- options($('block'),blocks.map(([id,name])=>[String(id),`B${id} · ${name}`]));$('block').value=String(row.block);
- options($('paragraph'),rows.filter(r=>r.section===row.section&&r.block===row.block).map(r=>[String(r.paragraph),`P${r.paragraph} · ${r.text.slice(0,76)}…`]));$('paragraph').value=String(row.paragraph);
+ syncControls(row);
 }
-function options(select,values,label){select.replaceChildren();values.forEach(([value,text])=>{const option=put(select,'option','',text);option.value=value});if(label)select.setAttribute('aria-label',label)}
-function refreshControls(){const section=$('section').value||'S01';const filtered=rows.filter(r=>r.section===section);const blocks=[...new Map(filtered.map(r=>[r.block,r.heading])).entries()];options($('block'),blocks.map(([id,name])=>[String(id),`B${id} · ${name}`]));const block=+$('block').value||blocks[0][0];refreshParagraphs(section,block)}
-function refreshParagraphs(section,block){const list=rows.filter(r=>r.section===section&&r.block===block);options($('paragraph'),list.map(r=>[String(r.paragraph),`P${r.paragraph} · ${r.text.slice(0,76)}${r.text.length>76?'…':''}`]));jump(section,block,1)}
+function options(select, values){
+ select.replaceChildren();
+ for(const [value, text] of values) put(select,'option','',text).value=String(value);
+ select.disabled=values.length===0;
+}
+function syncControls(row){
+ const visible=findRows();
+ const section=row?.section;
+ const block=row?.block;
+ const blocks=[...new Map(visible.filter(item=>item.section===section).map(item=>[item.block,item.heading]))];
+ options($('section'),[...new Set(visible.map(item=>item.section))].map(id=>[id,id]));
+ options($('block'),blocks.map(([id,heading])=>[id,`B${id} · ${heading}`]));
+ options($('paragraph'),visible.filter(item=>item.section===section&&item.block===block)
+  .map(item=>[item.paragraph,`P${item.paragraph} · ${item.text.slice(0,76)}${item.text.length>76?'…':''}`]));
+ if(row){
+  $('section').value=section;
+  $('block').value=String(block);
+  $('paragraph').value=String(row.paragraph);
+ }
+}
 function jump(section,block,paragraph){
  state.filtered=findRows(section);
- state.position=Math.max(0,state.filtered.findIndex(row=>row.block===block&&row.paragraph===paragraph));
+ state.position=Math.max(0,state.filtered.findIndex(row=>
+  (block===undefined||row.block===block)&&(paragraph===undefined||row.paragraph===paragraph)));
  render();
 }
-options($('section'),[...new Set(rows.map(r=>r.section))].map(v=>[v,v]));refreshControls();
-$('section').addEventListener('change',refreshControls);$('block').addEventListener('change',()=>refreshParagraphs($('section').value,+$('block').value));$('paragraph').addEventListener('change',()=>jump($('section').value,+$('block').value,+$('paragraph').value));
+$('section').addEventListener('change',event=>jump(event.target.value));
+$('block').addEventListener('change',event=>jump($('section').value,+event.target.value));
+$('paragraph').addEventListener('change',event=>jump($('section').value,+$('block').value,+event.target.value));
 function search(){
  state.filtered=findRows();
  state.position=0;
  render();
 }
 $('search').addEventListener('input',search);
-$('curated-only').addEventListener('click',()=>{
- state.curatedOnly=!state.curatedOnly;
- $('curated-only').setAttribute('aria-pressed',String(state.curatedOnly));
- search();
-});
+for(const button of document.querySelectorAll('[data-view]')){
+ button.addEventListener('click',()=>{
+  state.view=button.dataset.view;
+  for(const option of document.querySelectorAll('[data-view]')) option.setAttribute('aria-pressed',String(option===button));
+  search();
+ });
+}
+jump('S01');
 $('disposition').addEventListener('click',()=>{
  const row=state.filtered[state.position];
  const decision=state.selection[key(row)]==='text-only'?null:'text-only';
@@ -172,5 +237,17 @@ $('disposition').addEventListener('click',()=>{
 });
 function move(step){state.position=Math.max(0,Math.min(state.filtered.length-1,state.position+step));render()}
 $('previous').addEventListener('click',()=>move(-1));$('next').addEventListener('click',()=>move(1));
-$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({atlas:'PyArcana S01–S15',schemaVersion:2,sourceRevision:'6252e548ac7286453d61137cb142c5061af80af5',choices:state.selection},null,2)],{type:'application/json'});const a=put(document.body,'a');a.href=URL.createObjectURL(blob);a.download='pyarcana-elecciones-visuales.json';a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)});
+$('export').addEventListener('click',()=>{
+ const decisionFile={
+  atlas:'PyArcana S01–S15',schemaVersion:2,designRevision:3,
+  sourceRevision:'6252e548ac7286453d61137cb142c5061af80af5',
+  choices:state.selection,
+ };
+ const blob=new Blob([JSON.stringify(decisionFile,null,2)],{type:'application/json'});
+ const link=put(document.body,'a');
+ link.href=URL.createObjectURL(blob);
+ link.download='pyarcana-elecciones-visuales.json';
+ link.click();
+ setTimeout(()=>{URL.revokeObjectURL(link.href);link.remove()},2000);
+});
 </script></body></html>

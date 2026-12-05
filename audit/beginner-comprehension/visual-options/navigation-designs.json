@@ -1,0 +1,1442 @@
+{
+  "S01/B3/P1": {
+    "goal": "Separar la ventana donde se escribe de la shell que interpreta la orden.",
+    "panels": [
+      [
+        "Terminal",
+        "Ventana de texto: muestra la línea escrita y la respuesta."
+      ],
+      [
+        "Shell",
+        "Programa dentro de la terminal: recibe la orden, busca el programa indicado y lo inicia."
+      ]
+    ],
+    "steps": [
+      [
+        "Escribir una orden en la terminal",
+        "La línea aparece en la ventana; todavía no se ha ejecutado."
+      ],
+      [
+        "Pulsar Enter",
+        "La shell recibe la orden e inicia el programa indicado si lo encuentra."
+      ]
+    ],
+    "question": "Si ves una respuesta después de pulsar Enter, ¿qué parte inició el programa: la ventana terminal o la shell?",
+    "answer": "La shell lo inició; la terminal mostró la orden y la respuesta."
+  },
+  "S01/B3/P2": {
+    "goal": "Reconocer en un intercambio de ejemplo qué escribe Ana, qué programa arranca y qué se muestra.",
+    "panels": [
+      [
+        "Interfaz simulada · macOS",
+        "Ana ve el indicador $ y escribe python3 --version; el signo $ no forma parte del comando."
+      ],
+      [
+        "Respuesta del ejemplo",
+        "La shell inicia Python y la terminal muestra Python 3.12.3; esa versión es ilustrativa, la máquina del lector puede mostrar otra."
+      ]
+    ],
+    "steps": [
+      [
+        "Ana escribe python3 --version y pulsa Enter",
+        "La shell recibe la orden y busca el programa python3."
+      ],
+      [
+        "La shell inicia Python",
+        "La terminal muestra la versión que responde Python, ejemplificada como Python 3.12.3."
+      ]
+    ],
+    "question": "En el ejemplo «$ python3 --version», ¿se escribe el signo $ y cuál programa responde?",
+    "answer": "Se escribe python3 --version, sin el signo del indicador; responde Python con su versión."
+  },
+  "S01/B3/P3": {
+    "goal": "Escoger la comprobación de versión según el sistema y reconocer una respuesta útil.",
+    "panels": [
+      [
+        "Windows",
+        "En la terminal prueba python --version o py --version."
+      ],
+      [
+        "macOS o Linux",
+        "En la terminal prueba python3 --version; busca una respuesta que diga Python y una versión."
+      ]
+    ],
+    "steps": [
+      [
+        "Abrir la terminal y ejecutar una de las formas indicadas para tu sistema",
+        "Si existe el programa, aparece Python y el número de versión."
+      ],
+      [
+        "Si la versión no aparece",
+        "En Windows prueba py si python no responde. En macOS o Linux, anota el error de python3 y comprueba la instalación y PATH."
+      ]
+    ],
+    "question": "Si en Windows python --version falla pero py --version muestra una versión de Python, ¿se ha demostrado que no hay Python?",
+    "answer": "No. py sí ha respondido; conserva esa forma de invocarlo y verifica el número de versión."
+  },
+  "S01/B4/P1": {
+    "goal": "Comprobar la versión del intérprete que leerá el código antes de atribuir un problema al programa.",
+    "panels": [
+      [
+        "Código",
+        "Las instrucciones escritas requieren un intérprete que las ejecute."
+      ],
+      [
+        "Intérprete elegido",
+        "La forma que sí responda (python, python3 o py) debe mostrar una versión adecuada para el curso: Python 3.12 o posterior."
+      ]
+    ],
+    "steps": [
+      [
+        "Ejecutar --version con la forma de Python que uses",
+        "Anota la respuesta real; no copies una versión de un dibujo."
+      ],
+      [
+        "Si responde una versión anterior a 3.12, instalar la versión requerida y reabrir la terminal",
+        "Repetir la misma comprobación para verificar qué Python encuentra ahora la shell."
+      ]
+    ],
+    "question": "Tu archivo no funciona y --version muestra Python 3.11. ¿Qué comprobación corresponde antes de corregir el archivo?",
+    "answer": "Identificar y actualizar el intérprete que realmente se ejecuta; para este curso se necesita Python 3.12 o posterior."
+  },
+  "S01/B4/P2": {
+    "goal": "Distinguir el indicador >>> del REPL del indicador de la shell y volver sin cerrar la terminal.",
+    "panels": [
+      [
+        "Shell",
+        "En el prompt de la terminal se inicia python o python3; el nombre concreto depende de la instalación comprobada."
+      ],
+      [
+        "REPL",
+        "El indicador >>> espera expresiones Python: 2 + 2 produce 4; quit() devuelve al prompt de la shell."
+      ]
+    ],
+    "steps": [
+      [
+        "Iniciar el intérprete desde la shell",
+        "Aparece >>>; no escribas el texto >>> como parte de tu expresión."
+      ],
+      [
+        "Escribir 2 + 2 y luego quit() en el REPL",
+        "Primero aparece 4; al salir reaparece el indicador de la shell sin cerrar la ventana."
+      ]
+    ],
+    "question": "Después de escribir quit() y salir del REPL, ¿desaparece la ventana de la terminal?",
+    "answer": "No. Vuelves a la shell que estaba abierta dentro de esa terminal."
+  },
+  "S01/B5/P2": {
+    "goal": "Vincular la instalación de paquetes al mismo intérprete cuya versión se verificó.",
+    "panels": [
+      [
+        "Intérprete verificado",
+        "Si respondió python3 --version, conserva python3; si respondió py --version, conserva py."
+      ],
+      [
+        "Instalador ligado a ese intérprete",
+        "Usa python3 -m pip o py -m pip respectivamente; -m pip ejecuta pip mediante ese Python."
+      ]
+    ],
+    "steps": [
+      [
+        "Verificar cuál invocación de Python responde en este equipo",
+        "Guarda la forma exacta que respondió y su versión."
+      ],
+      [
+        "Agregar -m pip a esa misma invocación",
+        "La orden empieza con el mismo python, python3 o py verificado; no eliges un pip independiente a ciegas."
+      ]
+    ],
+    "question": "En tu macOS responde python3 --version pero python --version falla. ¿Con cuál forma inicias pip para ese intérprete?",
+    "answer": "Con python3 -m pip."
+  },
+  "S01/B6/P2": {
+    "goal": "Diagnosticar por separado la ubicación del proyecto y la búsqueda del ejecutable.",
+    "panels": [
+      [
+        "cwd · ubicación",
+        "pwd o Get-Location indica la carpeta actual; cd cambia esa carpeta."
+      ],
+      [
+        "PATH · búsqueda",
+        "La shell busca programas como python en las carpetas enumeradas por PATH; cd no instala ni añade Python."
+      ]
+    ],
+    "steps": [
+      [
+        "Consultar la carpeta actual con pwd o Get-Location",
+        "Confirma si estás en la carpeta donde esperas encontrar el proyecto o archivo."
+      ],
+      [
+        "Comprobar la invocación de Python con --version",
+        "Confirma por separado si la shell encuentra un ejecutable, en la sesión y carpeta actuales."
+      ]
+    ],
+    "question": "Si ya estás en la carpeta del proyecto pero python --version no encuentra Python, ¿cambiar de carpeta instalaría Python?",
+    "answer": "No. La carpeta actual y la búsqueda de ejecutables en PATH responden preguntas distintas."
+  },
+  "S01/B7/P3": {
+    "goal": "Interpretar una tubería de filtros sin confundir salida estándar con un archivo nuevo.",
+    "panels": [
+      [
+        "Origen",
+        "python -m pip list produce líneas con paquetes; en el ejemplo de bash/zsh, la barra | pasa esas líneas al siguiente programa."
+      ],
+      [
+        "Filtro según shell",
+        "head muestra el principio en bash/zsh; Select-Object -First 10 limita a diez resultados en PowerShell."
+      ]
+    ],
+    "steps": [
+      [
+        "Leer el comando de la izquierda de la tubería",
+        "Identifica las líneas que saldrían de python -m pip list; no se crea por ello un archivo intermedio."
+      ],
+      [
+        "Leer el filtro que sigue a |",
+        "Solo se muestra la selección inicial; en bash/zsh head, en PowerShell Select-Object -First 10."
+      ]
+    ],
+    "question": "En bash, si necesitas ver solo el principio de python -m pip list, ¿qué hace head después de |?",
+    "answer": "Recibe la salida del comando de la izquierda y muestra las primeras líneas, sin que la tubería cree un archivo intermedio."
+  },
+  "S01/B7/P4": {
+    "goal": "Predecir cuándo un segundo comando se ejecuta y distinguir la compatibilidad con PowerShell 5.1.",
+    "panels": [
+      [
+        "bash/zsh",
+        "A && B ejecuta B solo si A terminó con código 0; A || B ejecuta B si A falló."
+      ],
+      [
+        "PowerShell 5.1",
+        "Esta versión no admite && ni ||; escribe las órdenes en líneas separadas y comprueba el resultado antes de continuar."
+      ]
+    ],
+    "steps": [
+      [
+        "Simular que mkdir lab_venv terminó con código 0 en bash/zsh",
+        "Ahora && permite intentar cd lab_venv."
+      ],
+      [
+        "Simular que mkdir lab_venv devolvió un código distinto de 0",
+        "&& impide ejecutar el cd siguiente; no cambias de carpeta por esa cadena."
+      ]
+    ],
+    "question": "Si mkdir lab_venv falla en bash/zsh, ¿se ejecuta cd lab_venv en la expresión con &&? ¿Puedes escribir esa expresión igual en PowerShell 5.1?",
+    "answer": "No se ejecuta cd; PowerShell 5.1 tampoco acepta &&. El resultado depende de la shell y de su versión."
+  },
+  "S01/B9/P1": {
+    "goal": "Asignar a cwd, PATH y código de salida su pregunta diagnóstica correcta.",
+    "panels": [
+      [
+        "Antes de ejecutar",
+        "cwd ubica dónde estás; PATH indica dónde se busca el ejecutable."
+      ],
+      [
+        "Después de ejecutar",
+        "La shell recibe el código de salida del proceso; 0 expresa éxito por convención del comando examinado."
+      ]
+    ],
+    "steps": [
+      [
+        "Observar cwd y comprobar si el programa se encuentra por PATH",
+        "Registras dos datos independientes sobre archivo y ejecutable."
+      ],
+      [
+        "Ejecutar el programa de prueba y consultar su código de salida",
+        "El código de salida permite comprobar el resultado aunque el color de la consola cambie."
+      ]
+    ],
+    "question": "Si la shell encuentra python pero tu programa no halla un archivo relativo, ¿está demostrado que PATH está roto?",
+    "answer": "No. Revisa primero la carpeta actual y la ruta del archivo; son distintas de la ruta de búsqueda del ejecutable."
+  },
+  "S01/B9/P2": {
+    "goal": "Aplicar el orden de tres comprobaciones para separar Python, carpeta y ejecución.",
+    "panels": [
+      [
+        "Programa localizado",
+        "Usa la invocación que ya verificaste: python, py o python3 con --version."
+      ],
+      [
+        "Archivo y resultado",
+        "pwd o Get-Location ayuda a verificar el cwd; el código de salida indica si el proceso terminó con éxito."
+      ]
+    ],
+    "steps": [
+      [
+        "Ejecutar la invocación correspondiente con --version",
+        "Registra el número de versión si responde. Si falla, investiga el nombre del comando y PATH."
+      ],
+      [
+        "Comprobar el cwd y ejecutar la prueba",
+        "El cwd aclara dónde se busca el archivo relativo. Lee el código de salida justo después de la prueba."
+      ]
+    ],
+    "question": "Python responde a --version pero un archivo relativo falla. ¿Cuál es la segunda comprobación del orden de esta sección?",
+    "answer": "Comprobar si el cwd es la carpeta esperada con pwd o Get-Location."
+  },
+  "S01/B10/P3": {
+    "goal": "Entender por qué una prueba de PATH debe aislarse en una shell hija.",
+    "panels": [
+      [
+        "Shell principal",
+        "Conserva el PATH habitual durante la prueba; no pegues aquí una orden que lo altere."
+      ],
+      [
+        "Subshell de bash",
+        "Una shell hija puede modificar su propio PATH; al salir con exit vuelves a la shell principal."
+      ]
+    ],
+    "steps": [
+      [
+        "Abrir bash como subshell solo si está disponible",
+        "Quedan una shell hija y una principal; no se propone modificar PATH en esta ficha."
+      ],
+      [
+        "Salir de la hija con exit",
+        "Vuelves a la shell principal, donde el PATH que no se cambió conserva su valor."
+      ]
+    ],
+    "question": "Si alteraste el PATH solo dentro de una subshell y sales con exit, ¿qué PATH conserva la shell principal?",
+    "answer": "El que tenía antes de abrir la subshell; el cambio dentro de la hija no modifica el entorno de la shell principal."
+  },
+  "S01/B11/P4": {
+    "goal": "Abrir la terminal apropiada para el sistema y reconocer dónde se introduce el comando.",
+    "panels": [
+      [
+        "Windows y macOS · acciones reales",
+        "Windows: tecla Windows, buscar PowerShell; macOS: Command + Espacio, buscar Terminal."
+      ],
+      [
+        "Linux Ubuntu · opción usual",
+        "Ctrl + Alt + T o buscar Terminal en las aplicaciones; la combinación puede variar con el escritorio."
+      ]
+    ],
+    "steps": [
+      [
+        "Usar el acceso indicado para tu sistema",
+        "Se abre una ventana de texto, sin necesidad de introducir todavía un comando."
+      ],
+      [
+        "Localizar el prompt en esa ventana",
+        "La siguiente orden se escribe al lado del indicador, que puede tener aspecto distinto en cada sistema."
+      ]
+    ],
+    "question": "Si ves un indicador de entrada en PowerShell, ¿debes escribir también el indicador cuando copies un comando de una guía?",
+    "answer": "No. Escribe el comando después del indicador; el prompt lo muestra la propia terminal."
+  },
+  "S01/B11/P5": {
+    "goal": "Elegir una ruta de instalación de Python 3.12 y comprobar el ejecutable instalado.",
+    "panels": [
+      [
+        "Windows y macOS",
+        "Python.org ofrece el instalador; en Windows, si usas el instalador clásico y muestra Add python.exe to PATH, marca esa opción. En macOS Homebrew instala python3.12 con brew install python@3.12, sin reemplazar necesariamente python3."
+      ],
+      [
+        "Ubuntu 24.04",
+        "Los paquetes python3 y python3-venv instalan la versión predeterminada de la distribución; comprueba su versión real antes de seguir."
+      ]
+    ],
+    "steps": [
+      [
+        "Elegir la ruta de instalación correspondiente al sistema",
+        "Windows: instalador clásico y opción PATH si aparece; macOS: instalador o Homebrew; Ubuntu 24.04: paquetes de la distribución."
+      ],
+      [
+        "Cerrar y reabrir la terminal, y probar la invocación adecuada",
+        "Si instalaste python@3.12 con Homebrew, prueba python3.12 --version. Con otras rutas, prueba python3 --version o py --version en Windows; registra la versión observada."
+      ]
+    ],
+    "question": "Instalaste python@3.12 con Homebrew y python3 --version todavía muestra otra versión. ¿Qué comando comprueba el Python nuevo?",
+    "answer": "python3.12 --version; ese paquete ofrece esa invocación, sin prometer que python3 haya cambiado."
+  },
+  "S01/B11/P6": {
+    "goal": "Distinguir la instalación de Git, la de GitHub CLI y la comprobación en una terminal nueva.",
+    "panels": [
+      [
+        "Git",
+        "Instala el comando git y compruébalo con git --version."
+      ],
+      [
+        "GitHub CLI",
+        "Instala por separado el comando gh y compruébalo con gh --version."
+      ],
+      [
+        "Terminal",
+        "Tras instalar, cierra y vuelve a abrir la terminal para comprobar si reconoce los comandos."
+      ]
+    ],
+    "steps": [
+      [
+        "Elegir las instrucciones de instalación de tu sistema",
+        "Git y GitHub CLI se tratan como herramientas separadas."
+      ],
+      [
+        "Cerrar y volver a abrir la terminal",
+        "La nueva sesión puede reconocer los comandos instalados."
+      ],
+      [
+        "Ejecutar ambas comprobaciones",
+        "git --version y gh --version responden, o el sistema indica que alguno aún no se encuentra."
+      ]
+    ],
+    "question": "Si git --version responde y gh --version dice «comando no encontrado», ¿qué instalación debes revisar?",
+    "answer": "La de GitHub CLI (gh), que es independiente de Git. Primero comprueba también que abriste una terminal nueva."
+  },
+  "S01/B20/P3": {
+    "goal": "Reconocer el estado inicial de un repositorio local sin confundir un archivo creado con un commit.",
+    "panels": [
+      [
+        "Archivo visible",
+        "README.md existe en la carpeta."
+      ],
+      [
+        "Archivo sin seguimiento",
+        "Git lo muestra como untracked hasta que se elija."
+      ],
+      [
+        "Historial vacío",
+        "El repositorio con rama inicial main todavía no tiene commits."
+      ]
+    ],
+    "steps": [
+      [
+        "Crear la carpeta y entrar",
+        "La terminal trabaja dentro de esa carpeta de práctica."
+      ],
+      [
+        "Ejecutar git init -b main y crear README.md",
+        "Hay repositorio y archivo, pero todavía ningún commit."
+      ],
+      [
+        "Ejecutar git status",
+        "Indica main, ausencia de commits y README.md sin registrar."
+      ]
+    ],
+    "question": "Después de crear README.md y antes de registrarlo, ¿git status debería mostrar un commit?",
+    "answer": "No. La comprobación descrita espera cero commits y el README.md aún no registrado."
+  },
+  "S01/B21/P2": {
+    "goal": "Separar detectar, inspeccionar y elegir un cambio en Git.",
+    "panels": [
+      [
+        "Carpeta de trabajo",
+        "Contiene la edición actual. git diff compara esta edición con la versión preparada."
+      ],
+      [
+        "Área de preparación",
+        "git add copia aquí la versión que elegiste guardar. Una edición posterior requiere seleccionarla otra vez."
+      ],
+      [
+        "Historial",
+        "Permanece en el commit anterior hasta registrar uno nuevo."
+      ]
+    ],
+    "steps": [
+      [
+        "Cambiar el texto de README.md",
+        "Pasa de «Instalación pendiente» a «Usa Python 3.12»."
+      ],
+      [
+        "Consultar status y diff",
+        "Ves el archivo modificado y las dos versiones de la línea."
+      ],
+      [
+        "Ejecutar git add README.md",
+        "El cambio queda seleccionado para el próximo punto guardado; todavía no equivale a un commit."
+      ]
+    ],
+    "question": "Si git diff muestra el cambio y ejecutas git add README.md, ¿ya existe un nuevo commit?",
+    "answer": "No. git add elige el cambio para el próximo commit, que aún debes guardar por separado."
+  },
+  "S01/B25/P1": {
+    "goal": "Distinguir el historial local de la plataforma que puede publicarlo.",
+    "panels": [
+      [
+        "Presente · status",
+        "Muestra el estado actual de los archivos."
+      ],
+      [
+        "Selección · add",
+        "Elige qué cambio se guardará."
+      ],
+      [
+        "Historia · commit",
+        "Guarda el cambio con una explicación en Git local."
+      ],
+      [
+        "Publicación",
+        "GitHub o GitLab permiten compartir el historial, pero no sustituyen Git."
+      ]
+    ],
+    "steps": [
+      [
+        "Examinar el trabajo actual",
+        "status identifica el presente."
+      ],
+      [
+        "Elegir el cambio",
+        "add lo prepara para guardar."
+      ],
+      [
+        "Guardar con una explicación",
+        "commit deja un punto en el historial local que podrá consultarse después."
+      ]
+    ],
+    "question": "¿Es necesario publicar en GitHub para que un commit exista en tu historial Git local?",
+    "answer": "No. Git guarda commits localmente; GitHub y GitLab pueden publicar ese historial."
+  },
+  "S01/B25/P3": {
+    "goal": "Elegir una identidad de autor para el repositorio antes de publicar un commit.",
+    "panels": [
+      [
+        "Metadatos del commit",
+        "Nombre y correo quedan asociados al commit."
+      ],
+      [
+        "Alcance local",
+        "git config --local sirve cuando separas identidades entre repositorios."
+      ],
+      [
+        "Alcance global",
+        "git config --global elige la identidad predeterminada para tu usuario, salvo cambios locales."
+      ],
+      [
+        "Privacidad",
+        "La configuración de GitHub puede ofrecer una dirección noreply para no exponer el correo personal."
+      ]
+    ],
+    "steps": [
+      [
+        "Decidir qué identidad usar",
+        "Reconoces qué nombre y correo quedarán registrados."
+      ],
+      [
+        "Escoger alcance local o global",
+        "La configuración corresponde al repositorio actual o al valor predeterminado de tu usuario."
+      ],
+      [
+        "Revisar el correo antes de publicar",
+        "Puedes elegir tu dirección noreply de GitHub si buscas privacidad."
+      ]
+    ],
+    "question": "Si usas identidades distintas para trabajo y proyectos personales, ¿qué alcance describe el pasaje?",
+    "answer": "Configurar con --local dentro del repositorio para separar esas identidades; --global se reserva para definir el valor predeterminado del usuario."
+  },
+  "S01/B26/P4": {
+    "goal": "Verificar en la interfaz remota que se publicó la rama prevista.",
+    "panels": [
+      [
+        "Repositorio local",
+        "La rama main contiene el commit que quieres publicar."
+      ],
+      [
+        "GitHub",
+        "Abres el repositorio tras publicar main."
+      ],
+      [
+        "Señales de éxito",
+        "Compruebas el README y el mensaje del último commit."
+      ],
+      [
+        "Si falta algo",
+        "Revisas la dirección y la rama antes de otro envío."
+      ]
+    ],
+    "steps": [
+      [
+        "Publicar main y abrir el repositorio en GitHub",
+        "La comprobación ocurre en la copia remota."
+      ],
+      [
+        "Buscar README y el último mensaje de commit",
+        "Ambas señales deben corresponder al trabajo que publicaste."
+      ],
+      [
+        "Si no coinciden, verificar dirección y rama",
+        "Diagnosticas la ubicación de la publicación antes de repetirla."
+      ]
+    ],
+    "question": "Si GitHub no muestra tu README tras publicar, ¿cuál es la primera revisión indicada?",
+    "answer": "Comprobar la dirección del repositorio y la rama que abriste antes de intentar otro envío."
+  },
+  "S01/B27/P3": {
+    "goal": "Distinguir la rama origen de la rama destino y comprobar la diferencia antes de integrar.",
+    "panels": [
+      [
+        "Origen",
+        "feat/hello-env contiene los cambios que propones."
+      ],
+      [
+        "Destino",
+        "main es la rama hacia la cual solicitas la integración."
+      ],
+      [
+        "Comparación",
+        "El pull request muestra solo los cambios esperados y el comando de prueba."
+      ],
+      [
+        "Estado",
+        "Abrir el PR todavía no integra los cambios."
+      ]
+    ],
+    "steps": [
+      [
+        "Publicar feat/hello-env",
+        "La rama propuesta queda disponible en GitHub."
+      ],
+      [
+        "Abrir Compare & pull request",
+        "Eliges main como destino y feat/hello-env como origen."
+      ],
+      [
+        "Describir y revisar el PR",
+        "El título, los dos archivos y el comando de prueba acompañan una comparación sin cambios inesperados."
+      ]
+    ],
+    "question": "Al abrir un PR de feat/hello-env hacia main, ¿main ya incluye automáticamente esos cambios?",
+    "answer": "No. El PR propone la comparación para revisión; abrirlo aún no integra las ramas."
+  },
+  "S01/B27/P4": {
+    "goal": "Inspeccionar los archivos y el destino del PR antes de solicitar revisión.",
+    "panels": [
+      [
+        "Files changed · referencia de GitHub",
+        "Revisa la lista y los cambios propuestos."
+      ],
+      [
+        "Archivos que no deben aparecer",
+        ".env, .venv/ y datos reales."
+      ],
+      [
+        "Destino",
+        "La propuesta debe apuntar a main."
+      ],
+      [
+        "Corrección",
+        "Si hay un archivo inesperado, corrige la rama y publica la corrección antes de pedir revisión."
+      ]
+    ],
+    "steps": [
+      [
+        "Abrir la vista Files changed de la comparación",
+        "Ves los archivos que se proponen para revisión."
+      ],
+      [
+        "Buscar .env, .venv/ y datos reales",
+        "Compruebas su ausencia; si aparecen, detienes la petición de revisión."
+      ],
+      [
+        "Verificar main como destino",
+        "La revisión apunta a la rama prevista."
+      ]
+    ],
+    "question": "¿Basta con eliminar un archivo inesperado de la descripción del PR?",
+    "answer": "No. Debes corregir los cambios de la rama y publicar la corrección antes de pedir revisión."
+  },
+  "S01/B28/P3": {
+    "goal": "Autenticar GitHub CLI y comprobar el repositorio remoto antes de publicar.",
+    "panels": [
+      [
+        "Autenticación",
+        "gh auth login --web inicia un flujo en el navegador."
+      ],
+      [
+        "Conexión local",
+        "git remote add origin URL vincula la carpeta con un repositorio remoto cuando origin no existe."
+      ],
+      [
+        "Comprobación",
+        "git remote -v muestra a qué dirección apunta origin."
+      ],
+      [
+        "Si origin ya existe",
+        "Revísalo; no vuelvas a agregarlo."
+      ]
+    ],
+    "steps": [
+      [
+        "Iniciar el flujo de gh auth login --web",
+        "La autenticación se realiza en el navegador sin pegar tokens en archivos del proyecto."
+      ],
+      [
+        "Comprobar si origin ya existe",
+        "Si existe, verificas su destino en vez de volver a agregarlo."
+      ],
+      [
+        "Usar git remote -v antes de publicar",
+        "Observas la dirección de conexión del repositorio."
+      ]
+    ],
+    "question": "Si git remote -v ya muestra origin, ¿debes ejecutar git remote add origin URL nuevamente?",
+    "answer": "No. Primero comprueba que el origin existente apunta al repositorio correcto."
+  },
+  "S01/B28/P5": {
+    "goal": "Reconocer y resolver un conflicto sin destruir el historial compartido.",
+    "panels": [
+      [
+        "Un caso de conflicto",
+        "En este ejemplo ambas ramas cambiaron las mismas líneas y Git necesita una decisión."
+      ],
+      [
+        "Intervención",
+        "Git marca el archivo; eliges el contenido final y lo seleccionas con git add."
+      ],
+      [
+        "Registro",
+        "Guardas la resolución en un commit."
+      ],
+      [
+        "Límite",
+        "No uses git push --force sobre main."
+      ]
+    ],
+    "steps": [
+      [
+        "Detectar las marcas de conflicto",
+        "El archivo muestra el contenido en disputa."
+      ],
+      [
+        "Elegir el contenido final y usar git add",
+        "La resolución seleccionada queda preparada para guardar."
+      ],
+      [
+        "Crear el commit de resolución",
+        "El historial guarda la decisión sin forzar main."
+      ]
+    ],
+    "question": "¿Es una recuperación apropiada usar git push --force a main al ver un conflicto?",
+    "answer": "No. Se elige el contenido final, se registra la resolución y nunca se fuerza main en este curso."
+  },
+  "S01/B32/P1": {
+    "goal": "Entender qué detecta Ruff y qué no demuestra.",
+    "panels": [
+      [
+        "Entrada",
+        "Archivos Python y reglas compartidas por el proyecto."
+      ],
+      [
+        "Salida",
+        "Hallazgos con ubicación cuando una regla detecta un problema."
+      ],
+      [
+        "Límite",
+        "Ruff no ejecuta el archivo ni comprueba si el análisis produce un resultado verdadero."
+      ]
+    ],
+    "steps": [
+      [
+        "Dos personas miran una línea innecesaria",
+        "Pueden discrepar al revisarla manualmente."
+      ],
+      [
+        "Ruff aplica las reglas compartidas",
+        "La comprobación muestra dónde encuentra problemas de esas reglas."
+      ],
+      [
+        "Examinar el resultado del programa por separado",
+        "Un lint sin hallazgos no demuestra que el cálculo sea correcto."
+      ]
+    ],
+    "question": "Si Ruff no reporta problemas, ¿queda demostrado que los resultados del análisis son verdaderos?",
+    "answer": "No. Ruff busca problemas definidos por reglas; no ejecuta el archivo ni valida la verdad del análisis."
+  },
+  "S01/B32/P3": {
+    "goal": "Aplicar el ciclo localizar, corregir, repetir y comprobar el comportamiento.",
+    "panels": [
+      [
+        "Hallazgo",
+        "Ruff señala una línea concreta."
+      ],
+      [
+        "Corrección",
+        "Inspeccionas si se usa, arreglas la causa y conservas el comportamiento del programa."
+      ],
+      [
+        "Repetición",
+        "Vuelves a ejecutar el mismo comando de comprobación."
+      ],
+      [
+        "Dos señales",
+        "Salida del programa conservada y código de salida 0 de la comprobación."
+      ]
+    ],
+    "steps": [
+      [
+        "Localizar la línea que Ruff nombra",
+        "Compruebas si el programa realmente la usa."
+      ],
+      [
+        "Corregir la causa",
+        "Evitas cambiar el resultado esperado del programa."
+      ],
+      [
+        "Ejecutar de nuevo Ruff y el programa",
+        "La comprobación termina en 0 y la salida del programa se conserva."
+      ]
+    ],
+    "question": "¿Basta con que Ruff termine en código 0 después de corregir?",
+    "answer": "No. El pasaje exige además conservar la salida del programa."
+  },
+  "S01/B34/P1": {
+    "goal": "Ver por qué activar todas las reglas reduce la utilidad de la primera señal.",
+    "panels": [
+      [
+        "Configuración mínima",
+        "hola_ok.py pasa la comprobación del proyecto."
+      ],
+      [
+        "--select ALL",
+        "El ejemplo del curso muestra cinco hallazgos y dos avisos. El recuento depende de la versión y las reglas disponibles."
+      ],
+      [
+        "Ejemplo de ruido",
+        "T201 marca cada print, aunque ese script necesita print."
+      ],
+      [
+        "Decisión",
+        "No adoptar reglas que el proyecto todavía no ha decidido usar."
+      ]
+    ],
+    "steps": [
+      [
+        "Comprobar hola_ok.py con la configuración mínima",
+        "El archivo pasa."
+      ],
+      [
+        "Comparar conceptualmente con --select ALL",
+        "Aparecen los cinco hallazgos y dos avisos descritos para ese ejemplo."
+      ],
+      [
+        "Examinar T201 frente a la intención del script",
+        "La regla marca el print que aquí sí se quiere conservar."
+      ]
+    ],
+    "question": "Si --select ALL reporta T201 sobre un print intencional, ¿ese reporte demuestra un error del programa?",
+    "answer": "No. En este ejemplo el print es intencional; la regla no fue adoptada para la configuración mínima del curso."
+  },
+  "S01/B36/P1": {
+    "goal": "Predecir por qué .gitignore agregado tarde no deshace una selección previa de archivos sensibles.",
+    "panels": [
+      [
+        "Sin ignore",
+        "git add . selecciona también .env y archivos de .venv si están dentro de la carpeta."
+      ],
+      [
+        "Ignore agregado después",
+        "No retira por sí solo archivos que Git ya sigue o que ya quedaron elegidos."
+      ],
+      [
+        "Evidencia",
+        "git ls-files puede seguir mostrando archivos seguidos; A en git status --short identifica un archivo nuevo seleccionado."
+      ]
+    ],
+    "steps": [
+      [
+        "Observar el estado del ejemplo antes de ignorar",
+        ".env y .venv aparecen elegidos para el commit."
+      ],
+      [
+        "Añadir .gitignore después",
+        "Los archivos ya elegidos o seguidos no desaparecen automáticamente de la selección."
+      ],
+      [
+        "Inspeccionar git ls-files y git status --short",
+        "Compruebas si siguen presentes y detienes el commit si contienen datos sensibles."
+      ]
+    ],
+    "question": "Si .env ya fue seleccionado con git add ., ¿basta añadir .gitignore para retirarlo de lo que Git sigue?",
+    "answer": "No. .gitignore afecta a archivos que aún no sigue; debes revisar el estado y corregir la selección antes de guardar o publicar."
+  },
+  "S02/B17/P3": {
+    "goal": "Distinguir cuantización decimal, convención de redondeo y límites de negocio.",
+    "panels": [
+      [
+        "Formato de céntimos",
+        "quantize(Decimal(\"0.01\")) ajusta el monto a dos posiciones decimales."
+      ],
+      [
+        "Mitad exacta",
+        "ROUND_HALF_EVEN elige el resultado cuyo último dígito es par."
+      ],
+      [
+        "Regla aplicable",
+        "La convención del curso se usa solo en límites de negocio donde corresponde mostrar o guardar un monto; otras reglas pueden exigir otro modo."
+      ]
+    ],
+    "steps": [
+      [
+        "Importar Decimal y ROUND_HALF_EVEN",
+        "Ambos nombres quedan disponibles en el archivo."
+      ],
+      [
+        "Cuantizar a Decimal(\"0.01\")",
+        "El resultado se ajusta a dos posiciones decimales."
+      ],
+      [
+        "Contrastar la regla de negocio",
+        "El modo del curso es ROUND_HALF_EVEN; una regla contable, tributaria o contractual puede pedir otro."
+      ]
+    ],
+    "question": "Si otra regla contractual pide un modo de redondeo distinto, ¿ROUND_HALF_EVEN sigue siendo obligatorio?",
+    "answer": "No. El pasaje lo adopta como convención del curso y advierte que la regla aplicable puede exigir otro modo."
+  },
+  "S03/B22/P4": {
+    "goal": "Seguir una llamada y localizar el punto exacto donde return corta la ejecución.",
+    "panels": [
+      [
+        "Durante la llamada",
+        "Una guarda puede llegar a return review o return reject."
+      ],
+      [
+        "Después de return",
+        "La función entrega ese valor; ninguna línea posterior del cuerpo corre en esa llamada."
+      ],
+      [
+        "Sin return ejecutado",
+        "Si el cuerpo termina, el valor entregado es None."
+      ]
+    ],
+    "steps": [
+      [
+        "Sigue una llamada hasta la guarda",
+        "Se decide si esa ruta toma un return."
+      ],
+      [
+        "Marca la línea return cuando se ejecuta",
+        "Aparece el valor devuelto y se detiene esa llamada; se saltan las líneas posteriores."
+      ]
+    ],
+    "question": "Si una rama ejecuta return review y después hay más instrucciones en el cuerpo, ¿se ejecutan esas instrucciones durante la misma llamada?",
+    "answer": "No. return entrega review al código que llamó a la función y termina esa llamada."
+  },
+  "S05/B11/P1": {
+    "goal": "Identificar una ruta que incumple una anotación sin que Python la rechace automáticamente.",
+    "panels": [
+      [
+        "Promesa",
+        "La anotación -> str declara que se espera un texto como resultado."
+      ],
+      [
+        "Ruta E",
+        "En etiqueta_region, el código E no entra en ninguno de los dos if."
+      ],
+      [
+        "Resultado",
+        "La función llega al final sin return y entrega None; la anotación no lo impide."
+      ]
+    ],
+    "steps": [
+      [
+        "Traza la llamada con el código E",
+        "Ninguna de las dos condiciones del ejemplo toma esa ruta."
+      ],
+      [
+        "Avanza al final del cuerpo",
+        "No aparece return ejecutado y el resultado observable es None, no str."
+      ]
+    ],
+    "question": "Con -> str escrito en la función, ¿Python impide que etiqueta_region entregue None al recibir E?",
+    "answer": "No. La anotación describe una intención, pero esa ruta llega al final sin return y entrega None."
+  },
+  "S07/B6/P4": {
+    "goal": "Elegir la herramienta según la forma del dato antes de escribir una expresión regular.",
+    "panels": [
+      [
+        "Secuencia literal",
+        "Si buscas caracteres concretos, empieza por las operaciones de str."
+      ],
+      [
+        "Delimitador",
+        "Si separas por una marca literal, considera split y revisa el caso de comillas."
+      ],
+      [
+        "Forma variable",
+        "Solo esta necesidad justifica evaluar una regex; las comillas pueden invalidar una separación ingenua."
+      ]
+    ],
+    "steps": [
+      [
+        "Describe la transformación en una línea",
+        "Queda explícito si buscas texto literal, un delimitador o una forma variable."
+      ],
+      [
+        "Prueba el caso con comillas antes de cerrar la decisión",
+        "Un fallo de la separación simple muestra que el supuesto sobre delimitadores no se sostiene."
+      ]
+    ],
+    "question": "Si separas un texto por un delimitador y una prueba con comillas rompe tu supuesto, ¿una regex queda justificada automáticamente?",
+    "answer": "No. Hay que revisar la estructura del dato y la regla de comillas antes de elegir la herramienta; una forma variable es el caso que puede justificar regex."
+  },
+  "S07/B8/P4": {
+    "goal": "Distinguir una observación sobre la regla de una afirmación sobre la validez de la dirección.",
+    "panels": [
+      [
+        "Observación en demo",
+        "regla rígida rechaza plus? True"
+      ],
+      [
+        "Qué prueba",
+        "Ese True indica que el patrón rechazó el caso con +."
+      ],
+      [
+        "Qué no prueba",
+        "No establece que la dirección sea inválida; overfit nombra la regla sobreajustada del ejercicio."
+      ]
+    ],
+    "steps": [
+      [
+        "Ejecuta la demo siguiente",
+        "Busca la línea literal regla rígida rechaza plus? True."
+      ],
+      [
+        "Interpreta el resultado dentro del ejercicio",
+        "El patrón rechazó el caso con +; la validez de la dirección sigue siendo una pregunta diferente."
+      ]
+    ],
+    "question": "La demo imprime regla rígida rechaza plus? True. ¿Ese resultado prueba que la dirección es inválida?",
+    "answer": "No. Solo comprueba que la regla rígida del ejercicio rechazó ese caso."
+  },
+  "S08/B1/P1": {
+    "goal": "Reconocer tres fallos distintos de entrada de archivos y la evidencia que los separa.",
+    "panels": [
+      [
+        "Separador",
+        "Un exportado de Excel puede usar ; donde esperabas ,; observa la división en columnas."
+      ],
+      [
+        "Primera columna",
+        "Una marca BOM puede quedar pegada al nombre si la lectura no la contempla."
+      ],
+      [
+        "Texto aparentemente legible",
+        "MuÃ±oz en lugar de Muñoz puede indicar bytes UTF-8 interpretados con otra codificación; no diagnostiques por apariencia solamente."
+      ]
+    ],
+    "steps": [
+      [
+        "Inspecciona el encabezado y el delimitador de un archivo de ejemplo",
+        "Se distinguen el separador ; y la posible marca invisible en la primera columna."
+      ],
+      [
+        "Compara bytes y lectura del nombre antes de corregirlo",
+        "La secuencia UTF-8 interpretada con otra tabla puede producir MuÃ±oz sin error visible."
+      ]
+    ],
+    "question": "Si lees MuÃ±oz donde esperabas Muñoz, ¿basta con afirmar que el archivo usa una codificación antigua?",
+    "answer": "No. En el caso descrito, los bytes UTF-8 pueden ser correctos y el desacuerdo estar en la interpretación al leerlos."
+  },
+  "S08/B3/P3": {
+    "goal": "Explicar qué controla with y qué cierre de recurso sigue a una salida normal o con excepción.",
+    "panels": [
+      [
+        "Apertura",
+        "with path.open(...) as f entrega en f el objeto de archivo."
+      ],
+      [
+        "Bloque",
+        "Las instrucciones indentadas son las operaciones que with controla."
+      ],
+      [
+        "Salida",
+        "Al dejar ese bloque se cierra el archivo, incluso al propagarse una excepción de Python. Una terminación abrupta puede interrumpir la limpieza."
+      ]
+    ],
+    "steps": [
+      [
+        "Ubica el inicio del with y las líneas indentadas",
+        "Se ve qué lectura o escritura pertenece al bloque controlado."
+      ],
+      [
+        "Sigue una salida normal y otra con excepción en una traza simulada",
+        "En ambas se sale del bloque y el archivo se cierra; la excepción puede seguir propagándose."
+      ]
+    ],
+    "question": "Si una operación dentro de with path.open(...) as f lanza una excepción, ¿queda abierto el archivo por salir antes de la última línea?",
+    "answer": "No. Al salir del bloque controlado por with, se cierra también en esa ruta de error."
+  },
+  "S08/B4/P2": {
+    "goal": "Comparar la composición de rutas puras entre convenciones de sistemas sin tocar el disco.",
+    "panels": [
+      [
+        "PurePosixPath",
+        "Representa una ruta con convención POSIX; no accede al disco."
+      ],
+      [
+        "PureWindowsPath",
+        "Representa una ruta con convención Windows; tampoco accede al disco."
+      ],
+      [
+        "Path al ejecutar",
+        "Elige la convención del sistema donde corre el código, por eso no conviene pegar separadores a mano."
+      ]
+    ],
+    "steps": [
+      [
+        "Compón carpeta / archivo con PurePosixPath en una traza simulada",
+        "La representación es carpeta/archivo; no se consulta el disco."
+      ],
+      [
+        "Repite con PureWindowsPath en la misma traza simulada",
+        "La representación es carpeta\\archivo; cambia el separador de convención sin abrir archivos."
+      ]
+    ],
+    "question": "¿Crear una PureWindowsPath en un equipo Linux obliga a tocar el disco de Windows o cambiar el sistema anfitrión?",
+    "answer": "No. Las rutas puras modelan la forma de la ruta sin consultar el disco; Path adopta el sistema real donde corre."
+  },
+  "S09/B1/P1": {
+    "goal": "Separar el síntoma de la causa y detectar una filtración de datos en el registro de incidentes.",
+    "panels": [
+      [
+        "Síntoma visible",
+        "La traza termina en KeyError: 'monto' a las 02:10."
+      ],
+      [
+        "Causas todavía abiertas",
+        "Fila defectuosa, configuración cambiada o proveedor caído requieren evidencias distintas; la traza sola no decide."
+      ],
+      [
+        "Exposición",
+        "El mensaje incluyó un correo completo de cliente; en esta simulación se representa como [dato personal oculto]."
+      ]
+    ],
+    "steps": [
+      [
+        "Lee la última línea del registro simulado",
+        "KeyError: 'monto' indica el síntoma; aún no dice si corresponde reintentar."
+      ],
+      [
+        "Inspecciona qué datos alcanzaron el canal de alertas",
+        "La simulación muestra [dato personal oculto] en lugar del correo; el caso exige revisar la filtración."
+      ]
+    ],
+    "question": "Con solo KeyError: 'monto', ¿puedes decidir que el proveedor está caído y que reintentar basta?",
+    "answer": "No. El caso presenta otras causas posibles y, además, un correo de cliente expuesto; faltan evidencias antes de decidir recuperación."
+  },
+  "S09/B6/P1": {
+    "goal": "Predecir qué rutas ejecutan else y finally y ubicar el cierre de recursos.",
+    "panels": [
+      [
+        "Sin excepción",
+        "else corre en la ruta sin error; finally también corre."
+      ],
+      [
+        "Con excepción",
+        "En esta traza, Python ejecuta finally antes de pasar la excepción al except exterior. Una terminación abrupta puede interrumpir la limpieza."
+      ],
+      [
+        "Administradores de contexto",
+        "with prepara y finaliza el recurso según su administrador; no es un finally abreviado universal."
+      ]
+    ],
+    "steps": [
+      [
+        "Sigue la primera llamada del ejemplo",
+        "Si no lanza excepción, se observa else y después finally."
+      ],
+      [
+        "Sigue la segunda llamada con error",
+        "Se observa finally antes de que el except de fuera reciba el error; else no corre."
+      ]
+    ],
+    "question": "Si la segunda llamada falla dentro del try, ¿puede ejecutarse finally antes del except que está fuera?",
+    "answer": "Sí. finally corre al salir de ese bloque y el error llega después al except exterior; else no se ejecuta en esa ruta."
+  },
+  "S10/B1/P1": {
+    "goal": "Ver por qué una carpeta de notebook acompañada de instrucciones orales no ofrece ejecución repetible.",
+    "panels": [
+      [
+        "Lunes a las siete",
+        "Otra persona necesita ejecutar la limpieza de datos sin depender de una explicación en vivo."
+      ],
+      [
+        "Instrucción oral",
+        "Abrir notebook, seguir las celdas salvo la tercera y modificar la ruta en la línea catorce."
+      ],
+      [
+        "Punto frágil",
+        "Esos pasos viven en la memoria de quien los explica; pueden degradarse al repetirlos."
+      ]
+    ],
+    "steps": [
+      [
+        "Recibe solo la carpeta del ejemplo",
+        "La persona todavía necesita preguntar qué celda saltar y qué ruta cambiar."
+      ],
+      [
+        "Repite la instrucción a otra persona en una simulación",
+        "Se identifica cuál de los pasos depende de una indicación oral que la carpeta no transporta."
+      ]
+    ],
+    "question": "¿La carpeta del notebook, sin instrucciones verificables para saltar la tercera celda y cambiar la ruta, basta para repetir el trabajo el lunes a las siete?",
+    "answer": "No. En este escenario hay decisiones esenciales comunicadas solo oralmente, que pueden perderse o cambiar al repetirse."
+  },
+  "S10/B2/P2": {
+    "goal": "Ubica la etapa del trabajo que resuelve cada problema del paquete.",
+    "panels": [
+      [
+        "T1 · Módulos",
+        "Separa la lógica del código que recibe y entrega datos. Los imports usan nombres públicos estables."
+      ],
+      [
+        "T2 · Paquete",
+        "La información de instalación acompaña a los módulos para que otra persona pueda instalar el conjunto."
+      ],
+      [
+        "T3 · Terminal",
+        "Los subcomandos permiten elegir una tarea. El código de salida comunica cómo terminó."
+      ],
+      [
+        "T4 · Configuración",
+        "Un orden de precedencia decide qué valor se usa cuando llega por varias vías."
+      ]
+    ],
+    "steps": [
+      [
+        "Sigue la función que normaliza un nombre desde T1 hasta T2.",
+        "Primero se puede importar sin arrancar el programa. Después queda disponible al instalar el paquete."
+      ],
+      [
+        "Sigue esa misma tarea desde T3 hasta T4.",
+        "La pides con el subcomando normalize. La configuración determina qué opciones se aplican."
+      ]
+    ],
+    "question": "Ya puedes ejecutar un subcomando, pero un valor del archivo y otro de la terminal se contradicen. ¿Qué subtema debes consultar?",
+    "answer": "T4. La decisión corresponde al orden de precedencia entre las fuentes de configuración."
+  },
+  "S10/B3/P2": {
+    "goal": "Distingue un paquete que Python encuentra de un paquete que se puede ejecutar con -m.",
+    "panels": [
+      [
+        "Búsqueda por nombre",
+        "Python busca familiarity_core en las rutas de importación de sys.path."
+      ],
+      [
+        "Punto de entrada",
+        "Al ejecutar el paquete con -m, Python busca familiarity_core/__main__.py."
+      ],
+      [
+        "Contexto del paquete",
+        "La ejecución conserva el contexto que necesitan los imports relativos, como from . import rules."
+      ]
+    ],
+    "steps": [
+      [
+        "En este ejemplo simulado, desde el proyecto pides python -m familiarity_core. El paquete contiene __init__.py y rules.py.",
+        "Python encuentra el paquete, pero la ejecución se detiene al faltar familiarity_core.__main__."
+      ],
+      [
+        "Vuelve a recorrer la búsqueda con __main__.py presente y con un import relativo válido a rules.py.",
+        "Python entra en __main__.py y resuelve rules dentro del paquete."
+      ]
+    ],
+    "question": "El error menciona familiarity_core.__main__. ¿Qué archivo revisarías antes de reinstalar el paquete?",
+    "answer": "familiarity_core/__main__.py. El mensaje permite distinguir el nombre del paquete del módulo que le sirve de entrada."
+  },
+  "S10/B5/P1": {
+    "goal": "Reconoce qué nombres de un paquete puede usar otro módulo como parte de su API.",
+    "panels": [
+      [
+        "Entrada pública",
+        "La fachada expone normalize y compare como nombres que el equipo se compromete a mantener."
+      ],
+      [
+        "Implementación interna",
+        "normalize puede llamar a _strip. El guion bajo avisa que ese nombre es un detalle interno."
+      ],
+      [
+        "Módulo que usa el paquete",
+        "Al depender de normalize, el código de otro equipo queda separado de los cambios internos en _strip."
+      ]
+    ],
+    "steps": [
+      [
+        "Compara dos llamadas de la primera versión con el texto « Ana ». Una usa _strip y la otra normalize.",
+        "La primera devuelve «Ana»; la segunda también convierte a minúsculas y devuelve «ana»."
+      ],
+      [
+        "Sigue los dos imports después de que el autor cambie _strip por _strip_text y ajuste la llamada interna.",
+        "El import del nombre anterior falla. normalize sigue disponible y retorna «ana»."
+      ]
+    ],
+    "question": "¿El guion bajo hace técnicamente imposible importar _strip?",
+    "answer": "No. Es una convención que avisa que el nombre puede cambiar. El ejemplo falla al renombrarlo porque sí era posible importarlo antes."
+  },
+  "S10/B19/P1": {
+    "goal": "Encuentra dónde debe fallar report cuando le falta la ruta del manifiesto.",
+    "panels": [
+      [
+        "La entrada que sí llegó",
+        "La configuración trae input_path."
+      ],
+      [
+        "El requisito de report",
+        "El subcomando necesita manifest_path para resolver la ruta del manifiesto."
+      ],
+      [
+        "La barrera al inicio",
+        "validate_config revisa el requisito antes de dejar pasar una fila."
+      ]
+    ],
+    "steps": [
+      [
+        "Traza la versión que lee las filas antes de consultar manifest_path.",
+        "El contador llega a 10 000 y luego aparece KeyError."
+      ],
+      [
+        "Traza la misma configuración con validate_config al inicio.",
+        "El mensaje nombra report y manifest_path. El contador queda en 0."
+      ]
+    ],
+    "question": "La clave input_path apunta a un archivo que existe. ¿Puede report empezar a leer si falta manifest_path?",
+    "answer": "Debe detenerse con 0 filas procesadas. La ruta de entrada no proporciona la ubicación del manifiesto."
+  },
+  "S10/B21/P2": {
+    "goal": "Reconoce la diferencia entre esconder un archivo local y retirar una credencial expuesta.",
+    "panels": [
+      [
+        "Carpeta actual",
+        "El archivo .env puede haber salido de la lista de archivos versionados."
+      ],
+      [
+        "Historial existente",
+        "Un commit anterior todavía puede contener el valor y seguir presente en clones antiguos."
+      ],
+      [
+        "Validez del token",
+        "Revocar el valor expuesto y emitir otro cambia lo que esa credencial permite hacer."
+      ]
+    ],
+    "steps": [
+      [
+        "Compara las dos salidas simuladas del ejercicio con un token sintético.",
+        "La primera muestra que un commit anterior contiene el valor, aunque ya no esté versionado en el estado actual."
+      ],
+      [
+        "Identifica !! .env en la salida abreviada del segundo repositorio.",
+        "!! indica que .env está ignorado. En ese ejemplo el commit guarda la plantilla .env.example sin el valor."
+      ]
+    ],
+    "question": "Alguien ya clonó el repositorio antes de que se corrigiera el historial. ¿Qué cambio evita que siga usando el token anterior?",
+    "answer": "Revocar ese token y usar uno nuevo. Cambiar el historial publicado no retira el valor de copias que ya existen."
+  },
+  "S13/B1/P6": {
+    "goal": "Reconstruye una decisión desde la ficha de evidencia y ubica los documentos de operación.",
+    "panels": [
+      [
+        "Ficha",
+        "El puntaje conserva las señales que lo explican y las carencias que reducen la certeza."
+      ],
+      [
+        "Reglas del Nivel 1",
+        "La revisión se apoya en reglas que se pueden repetir con los mismos datos sintéticos y la biblioteca estándar."
+      ],
+      [
+        "Entrega CF-1",
+        "Incluye hoja de privacidad, demostración de un comando y manual de operación."
+      ]
+    ],
+    "steps": [
+      [
+        "Lee una ficha simulada en la que coinciden la ciudad y la inicial del apellido, pero falta una señal más específica.",
+        "Puedes señalar qué datos originaron la coincidencia y qué dato falta para sostenerla."
+      ],
+      [
+        "Pide a un compañero que reconstruya la decisión sin abrir la implementación.",
+        "El compañero puede explicar las señales y la duda a partir de la ficha. La demo y el runbook quedan disponibles para reproducir la operación."
+      ]
+    ],
+    "question": "La ficha muestra 0.82 y un color, pero ninguna señal. ¿Con eso puedes responder qué faltó para decidir?",
+    "answer": "No. Necesitas saber qué señales generaron el puntaje y qué evidencia quedó sin comprobar."
+  },
+  "S13/B15/P11": {
+    "goal": "Distingue la clasificación de un par de la decisión que toma una persona al revisar la ficha.",
+    "panels": [
+      [
+        "Programa",
+        "Clasifica el par según reglas y lo deriva a revisión cuando corresponde."
+      ],
+      [
+        "Ficha del par",
+        "Muestra por separado el puntaje de identidad (ER) y el de relación (REL), además de las señales y la incertidumbre."
+      ],
+      [
+        "Persona que revisa",
+        "Examina esa evidencia para decidir qué hacer con el par de registros."
+      ]
+    ],
+    "steps": [
+      [
+        "Observa un par simulado con puntaje 0.95 e incertidumbre high.",
+        "La regla de alta incertidumbre devuelve needs_review antes de considerar el corte numérico."
+      ],
+      [
+        "Lee las señales y los datos que faltan en la ficha simulada.",
+        "El revisor puede pedir más comprobaciones o abstenerse de unir los registros."
+      ]
+    ],
+    "question": "Un par llegó a needs_review. ¿Qué afirmación puedes comunicar a otra persona basándote solo en ese estado?",
+    "answer": "El par requiere revisión de evidencia. Ese estado no determina parentesco, fraude ni identidad confirmada."
+  },
+  "S13/B15/P12": {
+    "goal": "Comprueba la ausencia de campos prohibidos y la conducta exacta junto a los umbrales.",
+    "panels": [
+      [
+        "Inspección del código",
+        "Busca las apariciones de auto_fraud e is_family y distingue las asignaciones de las pruebas que comprueban su ausencia."
+      ],
+      [
+        "Contrato de salida",
+        "La ficha del demo no contiene esas claves. Una clave con valor False todavía está presente."
+      ],
+      [
+        "Pruebas de frontera",
+        "La matriz del proyecto verifica la decisión exacta justo debajo y en cada corte."
+      ]
+    ],
+    "steps": [
+      [
+        "Compara dos objetos simulados. El primero contiene solo el estado; el segundo añade auto_fraud con valor False.",
+        "El primer objeto puede cumplir el contrato de campos. El segundo falla la comprobación de ausencia."
+      ],
+      [
+        "Mantén uncertainty en low y compara 0.799 con 0.800.",
+        "El primer caso cae en needs_review. El segundo entra en accept_pair."
+      ]
+    ],
+    "question": "La búsqueda encontró is_family dentro de una prueba que exige que esa clave no aparezca. ¿Eso demuestra una asignación en la salida?",
+    "answer": "No. Revisa qué hace el código alrededor de la coincidencia y confirma la ausencia en el objeto resultante."
+  },
+  "S13/B17/P1": {
+    "goal": "Revisa qué guarda, qué comparte y quién puede operar la demo documentada en CF-1.",
+    "panels": [
+      [
+        "Dentro de la demo",
+        "La hoja de privacidad declara datos sintéticos y retención local."
+      ],
+      [
+        "Cruce al servicio público de geocodificación",
+        "El límite documentado permite enviar solo ciudad y país."
+      ],
+      [
+        "Permisos mínimos",
+        "viewer puede leer la ficha. reviewer tiene permiso para revisarla."
+      ],
+      [
+        "Operación reproducible",
+        "CF-1 reúne la hoja de privacidad, una demo de un comando y el runbook."
+      ]
+    ],
+    "steps": [
+      [
+        "Inspecciona una solicitud simulada que contiene ciudad, país, nombre y dirección completa.",
+        "Nombre y dirección exceden el límite de salida. La solicitud al servicio público puede llevar ciudad y país."
+      ],
+      [
+        "Revisa una entrega simulada con demo y runbook, pero sin hoja de privacidad.",
+        "CF-1 queda incompleto. Falta documentar los datos, los permisos y el límite de salida."
+      ]
+    ],
+    "question": "El tablero corre y el revisor puede entrar. ¿Queda listo CF-1 si no consta qué datos salen del sistema?",
+    "answer": "Falta completar la hoja de privacidad. Debe dejar verificables los datos que se guardan, el acceso a la ficha y los campos que pueden enviarse fuera."
+  }
+}
