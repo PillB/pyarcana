@@ -14,6 +14,7 @@ sys.argv = [str(HERE / "build.py"), str(REPO), str(HERE)]
 sys.path.insert(0, str(HERE.parent))
 
 from inventory import source_blocks  # noqa: E402
+from curated import CASES, verify_examples  # noqa: E402
 
 
 def kind(paragraph):
@@ -59,10 +60,17 @@ def main():
     if digest != PINNED_PARAGRAPHS_SHA256:
         raise RuntimeError(f"Theory content drifted from pinned S01–S15 baseline: {digest} != {PINNED_PARAGRAPHS_SHA256}")
     source = (HERE / "template.html").read_text(encoding="utf8")
-    if source.count("__GALLERY_DATA__") != 1:
-        raise RuntimeError("Template insertion point absent or duplicated")
-    payload = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    output = source.replace("__GALLERY_DATA__", payload)
+    available = {f"{row['section']}/B{row['block']}/P{row['paragraph']}" for row in entries}
+    missing = CASES.keys() - available
+    if missing:
+        raise RuntimeError(f"Curated visual anchors absent: {sorted(missing)}")
+    verify_examples()
+    output = source
+    for placeholder, data in (("__GALLERY_DATA__", entries), ("__CURATED_DATA__", CASES)):
+        if output.count(placeholder) != 1:
+            raise RuntimeError(f"Template insertion point absent or duplicated: {placeholder}")
+        payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        output = output.replace(placeholder, payload)
     (HERE / "index.html").write_text(output, encoding="utf8")
     print(f"Built {len(entries)} paragraphs in {len(rows)} blocks, output {len(output):,} bytes")
 
