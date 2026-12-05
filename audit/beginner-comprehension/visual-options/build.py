@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from inventory import source_blocks  # noqa: E402
 from curated import CASES, verify_examples  # noqa: E402
+from navigation import read_json, validate_navigation  # noqa: E402
 
 
 def kind(paragraph):
@@ -64,15 +65,26 @@ def main():
     missing = CASES.keys() - available
     if missing:
         raise RuntimeError(f"Curated visual anchors absent: {sorted(missing)}")
+    queue = read_json(HERE.parent / "navigation-candidates.json")["candidates"]
+    navigation = read_json(HERE / "navigation-designs.json")
+    candidates = validate_navigation(queue, navigation, entries)
+    overlap = CASES.keys() & navigation.keys()
+    if overlap:
+        raise RuntimeError(f"Ambiguous option family for these anchors: {sorted(overlap)}")
     verify_examples()
     output = source
-    for placeholder, data in (("__GALLERY_DATA__", entries), ("__CURATED_DATA__", CASES)):
+    data_sets = (
+        ("__GALLERY_DATA__", entries),
+        ("__CURATED_DATA__", CASES),
+        ("__NAVIGATION_DATA__", {"designs": navigation, "queue": list(candidates)}),
+    )
+    for placeholder, data in data_sets:
         if output.count(placeholder) != 1:
             raise RuntimeError(f"Template insertion point absent or duplicated: {placeholder}")
         payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         output = output.replace(placeholder, payload)
     (HERE / "index.html").write_text(output, encoding="utf8")
-    print(f"Built {len(entries)} paragraphs in {len(rows)} blocks, output {len(output):,} bytes")
+    print(f"Built {len(entries)} paragraphs, {len(navigation)}/{len(candidates)} navigation designs, {len(output):,} characters")
 
 
 if __name__ == "__main__":

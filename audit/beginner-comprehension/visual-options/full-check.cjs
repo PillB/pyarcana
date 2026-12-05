@@ -60,8 +60,43 @@ async function verifyChoices(page) {
   await page.locator('#export').click()
   const choices = JSON.parse(await fs.readFile(await (await event).path(), 'utf8'))
   assert.equal(choices.schemaVersion, 2)
+  assert.equal(choices.designRevision, 3)
   assert.equal(choices.choices['S02/B4/P2'], 'text-only')
   console.log('PASS curated filter, semantic table, keyboard reveal/radios, opt-out persistence and export')
+}
+
+async function verifyNavigation(page) {
+  await page.reload()
+  await page.locator('#navigation-only').click()
+  assert.match(await page.locator('#status').innerText(), /1 de 48/)
+  assert.equal(await page.locator('#section option').count(), 9, 'only sections with eligible anchors should appear')
+  const observed = new Set()
+  for (let index = 0; index < 48; index++) {
+    const actual = await page.evaluate(() => key(state.filtered[state.position]))
+    observed.add(actual)
+    assert.equal(await page.locator('.option').count(), 3, actual)
+    assert.equal(await page.locator('.walkthrough li').count() >= 2, true, actual)
+    assert.match(await page.locator('.option').nth(1).innerText(), /estados de ejemplo/, actual)
+    assert.equal(await page.locator('.visual summary').count(), 1, actual)
+    if (index < 47) await page.locator('#next').click()
+  }
+  const expected = await page.evaluate(() => navigation.queue)
+  assert.deepEqual([...observed], expected, 'navigation must show the 48 audited anchors in exact order')
+  await page.locator('#search').fill('z9e083ef-no-result')
+  assert.equal(await page.locator('#section').isDisabled(), true, 'empty results must not leave stale section options')
+  await page.locator('#search').fill('')
+  assert.match(await page.locator('#status').innerText(), /1 de 48/)
+  await page.locator('#section').selectOption('S13')
+  assert.match(await page.locator('#status').innerText(), /1 de 4.*S13/)
+  await page.getByRole('radio').first().focus()
+  await page.keyboard.press('Space')
+  await page.locator('#next').click()
+  await page.locator('#previous').click()
+  assert.equal(await page.getByRole('radio').first().isChecked(), true, 'navigation option lost across adjacent anchors')
+  await page.locator('#media-only').click()
+  assert.match(await page.locator('#status').innerText(), /1 de 38/)
+  assert.match(await page.locator('#existing').innerText(), /Figura existente/)
+  console.log('PASS 48 exact navigation anchors, three specific options each, empty recovery, choice persistence, 38 figure blocks')
 }
 
 async function main() {
@@ -77,7 +112,10 @@ async function main() {
       page.on('pageerror', err => errors.push(err.message))
       await page.goto(pathToFileURL(process.env.ATLAS_HTML || path.join(__dirname, 'index.html')).href)
       await sweep(page, colorScheme)
-      if (colorScheme === 'light') await verifyChoices(page)
+      if (colorScheme === 'light') {
+        await verifyChoices(page)
+        await verifyNavigation(page)
+      }
       assert.deepEqual(requests, [], 'offline atlas made an external request')
       assert.deepEqual(errors, [], 'atlas emitted JavaScript errors')
       await page.close()
