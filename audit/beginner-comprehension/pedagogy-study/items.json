@@ -1,0 +1,16 @@
+{
+ "A":[
+  {"id":"types","prompt":"Python recibe raw = \"007\" y n = 7. ¿Qué tipos tienen y cuánto vale raw == n?","options":["str e int; False","str e int; True","int e int; True","int e int; False"],"correct":0},
+  {"id":"alias","prompt":"Tras a = [[5]], b = a y c = a.copy(), se ejecuta b.append([9]) y luego c[0].append(4). ¿Qué queda en a y c?","options":["a = [[5],[9]]; c = [[5,4]]","a = [[5,4],[9]]; c = [[5,4]]","a = [[5,4],[9]]; c = [[5,4],[9]]","a = [[5],[9]]; c = [[5]]"],"correct":1},
+  {"id":"absence","prompt":"Un formulario recibe aporte = 0, aporte = None y aporte = 6 en tres filas. ¿Qué regla recupera solo el dato faltante?","options":["if not aporte","if aporte == 0","if aporte is None","if aporte is not None"],"correct":2},
+  {"id":"policy","prompt":"El sistema de inventario recibe un código nuevo SENSOR_OFFLINE y luego BAD_TYPE. Según la tabla estudiada, ¿qué decisiones corresponden en ese orden?","options":["reject, review","reject, reject","review, review","review, reject"],"correct":3},
+  {"id":"priority","prompt":"Dos pares sintéticos V y W tienen score 0.86 con uncertainty = high y score 0.74 con uncertainty = low, respectivamente. ¿Qué estados indica la tabla, en orden?","options":["needs_review, needs_review","accept_pair, needs_review","needs_review, abstain","accept_pair, accept_pair"],"correct":0}
+ ],
+ "B":[
+  {"id":"types","prompt":"Python recibe codigo = \"005\" y cantidad = 5. ¿Qué tipos tienen y cuánto vale codigo == cantidad?","options":["int e int; True","str e int; False","str e int; True","int e int; False"],"correct":1},
+  {"id":"alias","prompt":"Tras x = [[8]], y = x y z = x.copy(), se ejecuta y.append([3]) y luego z[0].append(2). ¿Qué queda en x y z?","options":["x = [[8],[3]]; z = [[8,2]]","x = [[8,2],[3]]; z = [[8,2],[3]]","x = [[8,2],[3]]; z = [[8,2]]","x = [[8],[3]]; z = [[8]]"],"correct":2},
+  {"id":"absence","prompt":"Un registro de cupos recibe cupos = 0, cupos = None y cupos = 4 en tres filas. ¿Qué regla identifica exclusivamente el dato ausente?","options":["if cupos == 0","if not cupos","if cupos is not None","if cupos is None"],"correct":3},
+  {"id":"policy","prompt":"El sistema de inventario recibe OUT_OF_RANGE y luego un código nuevo NO_SIGNAL. Según la tabla estudiada, ¿qué decisiones corresponden en ese orden?","options":["reject, review","review, reject","review, review","reject, reject"],"correct":0},
+  {"id":"priority","prompt":"Dos pares sintéticos X e Y tienen score 0.67 con uncertainty = low y score 0.92 con uncertainty = high, respectivamente. ¿Qué estados indica la tabla, en orden?","options":["needs_review, accept_pair","needs_review, needs_review","abstain, needs_review","accept_pair, accept_pair"],"correct":1}
+ ]
+}
