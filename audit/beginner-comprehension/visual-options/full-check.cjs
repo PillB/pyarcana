@@ -60,7 +60,7 @@ async function verifyChoices(page) {
   await page.locator('#export').click()
   const choices = JSON.parse(await fs.readFile(await (await event).path(), 'utf8'))
   assert.equal(choices.schemaVersion, 2)
-  assert.equal(choices.designRevision, 3)
+  assert.equal(choices.designRevision, 4)
   assert.equal(choices.choices['S02/B4/P2'], 'text-only')
   console.log('PASS curated filter, semantic table, keyboard reveal/radios, opt-out persistence and export')
 }
@@ -99,6 +99,51 @@ async function verifyNavigation(page) {
   console.log('PASS 48 exact navigation anchors, three specific options each, empty recovery, choice persistence, 38 figure blocks')
 }
 
+async function verifySourceDesigns(page) {
+  await page.reload()
+  await page.locator('#source-only').click()
+  assert.match(await page.locator('#status').innerText(), /1 de 1010/)
+  const verification = await page.evaluate(() => {
+    const bad = []
+    for (const row of state.filtered) {
+      const result = SourceDesigns.inspect(row.text)
+      if (!result.evidence || result.sentences.some(segment => !row.text.includes(segment.body)) ||
+          result.literals.some(literal => !row.text.includes(literal))) bad.push(key(row))
+    }
+    return { bad, profiles: Object.keys(profiles).length, tableAnchors: sourceTables.size }
+  })
+  assert.deepEqual(verification, { bad: [], profiles: 120, tableAnchors: 8 })
+  await page.locator('#section').selectOption('S13')
+  await page.locator('#block').selectOption('15')
+  await page.locator('#paragraph').selectOption('4')
+  assert.equal(await page.getByRole('table').locator('tbody tr').count(), 5, 'separator-only anchor must recover all five rules')
+  assert.match(await page.getByRole('table').innerText(), /invalid_input[\s\S]*accept_pair/)
+  await page.getByLabel('Elegir fila').selectOption('4')
+  assert.match(await page.locator('.option dl').innerText(), /Estado[\s\S]*accept_pair/i)
+  assert.match(await page.locator('.option').last().innerText(), /score inválido/)
+  assert.doesNotMatch(await page.locator('#gallery').innerText(), /\|---\|/)
+  await page.locator('#section').selectOption('S01')
+  await page.locator('#block').selectOption('7')
+  await page.locator('#paragraph').selectOption('2')
+  const term = page.locator('.literal').filter({hasText: 'python -m pip freeze'})
+  await term.focus()
+  await page.keyboard.press('Enter')
+  assert.match(await page.locator('.source-context mark').innerText(), /requirements\.txt/)
+  const practice = page.getByRole('button', {name:'Practicar sin pistas'})
+  await practice.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', {name:'Recuerdo activo'})
+  assert.equal(await dialog.isVisible(), true)
+  assert.equal(await dialog.locator('details').getAttribute('open'), null)
+  await dialog.locator('summary').focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await dialog.locator('details').getAttribute('open'), '')
+  await page.keyboard.press('Escape')
+  assert.equal(await dialog.isVisible(), false)
+  assert.equal(await practice.evaluate(button=>document.activeElement===button), true, 'closing recall must restore focus')
+  console.log('PASS 1,010 exact-source aids, 120 profiles, both tables, keyboard term explorer and recall')
+}
+
 async function main() {
   const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {})
   try {
@@ -115,6 +160,7 @@ async function main() {
       if (colorScheme === 'light') {
         await verifyChoices(page)
         await verifyNavigation(page)
+        await verifySourceDesigns(page)
       }
       assert.deepEqual(requests, [], 'offline atlas made an external request')
       assert.deepEqual(errors, [], 'atlas emitted JavaScript errors')

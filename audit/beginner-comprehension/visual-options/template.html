@@ -23,9 +23,21 @@ input,select,button{border-color:var(--muted)!important}
 .walkthrough li{margin:0 0 .45em}
 .walkthrough li p{margin:.1em 0 .5em}
 
+
+.source-line{border-inline-start:3px solid var(--blue);padding-inline-start:10px;white-space:pre-wrap}
+.source-list{padding-inline-start:1.25rem;margin:0}
+.source-list li{padding-block:.28em}
+.literal{font-family:ui-monospace,monospace;overflow-wrap:anywhere;max-width:100%}
+.visual select{display:block;width:100%;min-width:0;max-width:100%}
+.visual dl{margin:0}
+.visual dd{margin:0 0 .6em}
+.source-context{border-block-start:1px solid var(--line);padding-block-start:6px}
+.active-table-row{outline:2px solid var(--blue);outline-offset:-2px}
+dialog{width:min(36rem,calc(100% - 24px));max-height:85vh;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:18px;overflow-wrap:anywhere}
+dialog::backdrop{background:#121726b0}
 </style></head><body>
 <header><div class="eyebrow">Revisión de diseño · diciembre 2026</div><h1>Atlas de alternativas visuales · PyArcana S01–S15</h1>
-<p class="intro">Tres composiciones por cada párrafo del inventario. El texto fuente se muestra íntegro para contrastar la propuesta. Selecciona una opción y descarga tus elecciones. Usa los filtros para ver diseños del piloto, ayudas de navegación o bloques que ya tienen figura. Cada ficha conserva su texto fuente.</p>
+<p class="intro">Tres composiciones por cada párrafo del inventario. El texto fuente se muestra íntegro para contrastar la propuesta. Selecciona una opción y descarga tus elecciones. Usa los filtros para ver diseños del piloto, ayudas de navegación o bloques que ya tienen figura. Cada ficha conserva su texto fuente. Las ayudas automáticas organizan evidencia del párrafo y requieren revisión docente.</p>
 <div class="stats"><span>15 secciones</span><span>303 bloques</span><span>1.065 párrafos</span><span>3.195 alternativas</span><span>Archivo autónomo sin red</span></div>
 <p class="warn">Una visualización no es obligatoria en cada párrafo. Si repite la lectura o inventa relaciones, elige «Solo texto» en la ficha. Ninguna opción de este atlas modifica las lecciones publicadas.</p></header>
 <main><div class="row filters" role="group" aria-label="Vista del atlas">
@@ -33,26 +45,37 @@ input,select,button{border-color:var(--muted)!important}
 <button id="curated-only" data-view="curated" type="button" aria-pressed="false">Diseños del piloto</button>
 <button id="navigation-only" data-view="navigation" type="button" aria-pressed="false">Ayudas de navegación</button>
 <button id="media-only" data-view="media" type="button" aria-pressed="false">Bloques con figura</button>
+<button id="source-only" data-view="source" type="button" aria-pressed="false">Ayudas desde el texto</button>
 </div><p id="coverage" class="meta"></p><div class="controls"><label>Buscar en párrafos o títulos<input id="search" type="search" placeholder="Ej.: entorno virtual, Git, traceback"></label><label>Sección<select id="section"></select></label><label>Subsección o bloque<select id="block"></select></label><label>Párrafo<select id="paragraph"></select></label></div>
 <div class="row"><button id="previous" type="button">← Anterior</button><button id="next" type="button">Siguiente →</button><span id="status" role="status" aria-live="polite"></span><button id="export" type="button">Descargar elecciones (.json)</button></div>
 <article class="source"><div id="meta" class="meta"></div><h2 id="heading"></h2><div class="meta" id="existing"></div><details open><summary>Texto fuente (Markdown)</summary><p id="original"></p></details></article>
+<section id="profile" class="source" hidden></section>
 <div id="gallery" class="gallery" role="group" aria-label="Tres alternativas para el párrafo"></div>
 <div class="row"><button id="disposition" type="button" aria-pressed="false">Solo texto</button></div>
-<p class="note">Las propuestas generales muestran fragmentos exactos del párrafo en tres estructuras. Su orden visual no afirma causalidad, equivalencia, secuencia operativa ni corrección técnica. La fuente visible permite decidir si la ilustración realmente ayuda.</p>
+<p class="note">Las ayudas desde el texto señalan pistas literales, permiten explorar expresiones y proponen recordar antes de consultar el pasaje. El orden de lectura no representa una traza de ejecución.</p>
+<dialog id="recall-dialog" aria-labelledby="recall-title">
+<h2 id="recall-title">Recuerdo activo</h2>
+<p id="recall-question"></p>
+<details id="recall-reveal"><summary>Ver el fragmento de referencia</summary><p id="recall-answer"></p></details>
+<form method="dialog"><button type="submit">Volver al atlas</button></form>
+</dialog>
 </main><footer>Fuente: inventario de teoría S01–S15 de PyArcana, bloque y ruta indicados en cada ficha. No se cargan bibliotecas, fuentes ni imágenes externas. El archivo JSON exportado contiene solo identificadores y elecciones de diseño.</footer>
 <script id="data" type="application/json">__GALLERY_DATA__</script>
 <script id="curated-data" type="application/json">__CURATED_DATA__</script>
+<script id="profiles-data" type="application/json">__PROFILE_DATA__</script>
 <script id="navigation-data" type="application/json">__NAVIGATION_DATA__</script>
+<script>__SOURCE_DESIGNS_JS__</script>
 <script>
 'use strict';
 const rows=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id);
 const cases=JSON.parse($('curated-data').textContent);
+const profiles=JSON.parse($('profiles-data').textContent);
 const navigation=JSON.parse($('navigation-data').textContent);
 const state={selection:{},filtered:rows,position:0,view:'all'};
 const queue=new Set(navigation.queue);
 const mediaBlocks=rows.filter(row=>row.figure&&row.paragraph===1).length;
-$('coverage').textContent=`${Object.keys(navigation.designs).length} de ${queue.size} candidatos de navegación con tres propuestas · ${mediaBlocks} bloques con figura registrada`;
+$('coverage').textContent=`${Object.keys(navigation.designs).length} de ${queue.size} candidatos de navegación con tres propuestas · ${mediaBlocks} bloques con figura registrada · 1.010 párrafos con ayudas desde el texto`;
 const names=['A · Mapa','B · Paneles','C · Lectura guiada'];
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
 function put(parent,tag,cls,text){const node=el(tag,cls,text);parent.append(node);return node}
@@ -73,13 +96,111 @@ function special(container,id,choice){
   if(choice===2){tile(container,'Cambio','Guardar commit y publicar la rama');put(container,'div','arrow','↓');tile(container,'Propuesta','Abrir pull request para revisar las diferencias');put(container,'div','arrow','↓');tile(container,'Integración','Tras revisar, decidir si se fusionan las ramas')}
  }
 }
-function chunks(text){let inCode=false,start=0;const sentences=[];for(let i=0;i<text.length;i++){if(text[i]==='`')inCode=!inCode;if(!inCode&&'.!?'.includes(text[i])&&(i+1===text.length||/\s/.test(text[i+1]))){const part=text.slice(start,i+1).trim();if(part)sentences.push(part);start=i+1}}if(start<text.length)sentences.push(text.slice(start).trim());if(sentences.length>=3)return [sentences[0],sentences[Math.floor(sentences.length/2)],sentences.at(-1)];if(sentences.length===2)return [sentences[0],sentences[1]];const tokens=[...text.matchAll(/`[^`]*`|\S+/g)];const k=Math.max(1,Math.ceil(tokens.length/3));return [0,k,2*k].filter(n=>n<tokens.length).map((n,i)=>text.slice(tokens[n].index,(tokens[Math.min(tokens.length,(i+1)*k)-1].index+tokens[Math.min(tokens.length,(i+1)*k)-1][0].length)).trim())}
-function excerpt(text){if(text.length<=220)return text;let inside=false,last=0;for(let i=0;i<Math.min(text.length,210);i++){if(text[i]==='`')inside=!inside;if(!inside&&/\s/.test(text[i]))last=i}return last>90?text.slice(0,last).trimEnd()+'…':text}
-function generic(container,row,choice){const parts=chunks(row.text).map(excerpt);if(choice===0){const rail=put(container,'div','rail');parts.forEach((part,i)=>tile(rail,'Fragmento '+(i+1),part))}
- else if(choice===1){const grid=put(container,'div','horizontal');parts.slice(0,2).forEach((part,i)=>tile(grid,'Parte '+(i+1),part));if(parts[2])tile(container,'También en el párrafo',parts[2])}
- else{parts.forEach((part,i)=>{const line=put(container,'div','');put(line,'span','pill','0'+(i+1));put(line,'p','',part)})}}
 function key(row){return `${row.section}/B${row.block}/P${row.paragraph}`}
 function isReviewed(row){return Boolean(specialId(row)||cases[key(row)])}
+const sourceTables=SourceDesigns.tables(rows,key);
+function sourceTable(container,table,row){
+ const element=put(container,'table','curated-table');
+ put(element,'caption','','Tabla del bloque · orden original');
+ const header=put(put(element,'thead'),'tr');
+ for(const label of table.head) put(header,'th','',label).scope='col';
+ const body=put(element,'tbody');
+ for(const entry of table.body){
+  const current=entry.anchor===key(row);
+  const tr=put(body,'tr',current?'active-table-row':'');
+  if(current) tr.setAttribute('aria-current','true');
+  for(const cell of entry.cells) put(tr,'td','',cell);
+ }
+}
+function literalExplorer(container,model){
+ if(!model.literals.length){
+  const list=put(container,'ul','source-list');
+  for(const sentence of model.sentences) put(list,'li','',sentence.body);
+  put(container,'p','meta','Marca dónde cambia la idea. Los elementos conservan el orden de lectura.');
+  return;
+ }
+ put(container,'p','meta','Elige una expresión para ver dónde aparece en este párrafo.');
+ const controls=put(container,'div','filters');
+ const context=put(container,'div','source-context');
+ const buttons=[];
+ function focusTerm(term){
+  context.replaceChildren();
+  for(const sentence of model.sentences.filter(item=>item.body.includes(term))){
+   const paragraph=put(context,'p');
+   sentence.body.split(term).forEach((part,index)=>{
+    if(index) put(paragraph,'mark','',term);
+    paragraph.append(document.createTextNode(part));
+   });
+  }
+  for(const button of buttons) button.setAttribute('aria-pressed',String(button.textContent===term));
+ }
+ context.setAttribute('aria-live','polite');
+ for(const token of model.literals){
+  const button=put(controls,'button','literal',token);
+  button.type='button';
+  button.addEventListener('click',()=>focusTerm(token));
+  buttons.push(button);
+ }
+ focusTerm(model.literals[0]);
+}
+const recallPrompts={
+ 'Condición explícita':'¿Qué debe cumplirse y qué dice el texto que ocurre entonces?',
+ 'Ilustración':'¿Qué hace concreto el ejemplo? Explica qué idea ilustra.',
+ 'Contraste':'¿Qué diferencia marca el texto? Explícala con tus palabras.',
+ 'Advertencia':'¿Qué error conviene evitar y por qué?',
+ 'Comprobación':'¿Qué comprobarías y qué señal observarías?',
+};
+function tableExplorer(container, table, row){
+ const control=put(container,'label','','Elegir fila');
+ const select=put(control,'select');
+ const output=put(container,'dl');
+ const currentIndex=Math.max(0,table.body.findIndex(entry=>entry.anchor===key(row)));
+ output.setAttribute('aria-live','polite');
+ table.body.forEach((entry,index)=>{
+  const option=put(select,'option','',`Fila ${index+1} · ${entry.cells[0]}`);
+  option.value=String(index);
+  option.selected=index===currentIndex;
+ });
+ function showRow(){
+  output.replaceChildren();
+  table.body[Number(select.value)].cells.forEach((cell,index)=>{
+   put(output,'dt','label',table.head[index]);
+   put(output,'dd','',cell);
+  });
+ }
+ select.addEventListener('change',showRow);
+ showRow();
+}
+function sourceVisual(container,row,choice){
+ const model=SourceDesigns.inspect(row.text);
+ const table=sourceTables.get(key(row));
+ if(choice===0){
+  if(table) sourceTable(container,table,row);
+  else for(const sentence of model.sentences){
+   const item=put(container,'div','source-line');
+   if(sentence.cue) put(item,'div','label',sentence.cue);
+   put(item,'p','',sentence.body);
+  }
+ }else if(choice===1){
+  if(table) tableExplorer(container,table,row);
+  else literalExplorer(container,model);
+ }else{
+  const tableRow=table?.body.find(entry=>entry.anchor===key(row))||table?.body[0];
+  const predictionCells=tableRow?.cells.slice(0,-1);
+  const question=tableRow?`Con ${predictionCells.join(' · ')}, ¿qué indica la columna «${table.head.at(-1)}»?`
+    :recallPrompts[model.evidence?.cue]||'Explica la idea principal de este pasaje en una oración.';
+  put(container,'p','',question);
+  const start=put(container,'button','','Practicar sin pistas');
+  start.type='button';
+  start.addEventListener('click',()=>{
+   $('recall-question').textContent=question;
+   $('recall-answer').textContent=tableRow?tableRow.cells.at(-1):row.text;
+   $('recall-reveal').open=false;
+   $('recall-dialog').showModal();
+  });
+ }
+}
+
 function curatedVisual(container, design, choice){
  if(choice===0){
   const table=put(container,'table','curated-table');
@@ -135,8 +256,9 @@ function renderOptions(row){
  gallery.replaceChildren();
  const nav=navigation.designs[key(row)];
  const design=cases[key(row)];
+ const derived=!nav&&!isReviewed(row);
  const labels=nav?['A · Mapa visual','B · Recorrido ilustrado','C · Predicción y respuesta']
-                 :design?['A · Matriz comparativa','B · Traza ejecutada','C · Predicción y respuesta']:names;
+                 :design?['A · Matriz comparativa','B · Traza ejecutada','C · Predicción y respuesta']:derived?['A · Lectura señalizada','B · Explorador del pasaje','C · Recuerdo activo']:names;
  const chosen=state.selection[key(row)];
  labels.forEach((name,choice)=>{
   const card=put(gallery,'section','option');
@@ -148,7 +270,7 @@ function renderOptions(row){
   input.checked=chosen===choice;
   input.addEventListener('change',()=>setDecision(row,choice));
   put(label,'strong','',name);
-  put(card,'div','type',nav?'Propuesta específica de navegación':isReviewed(row)?'Diseño específico para este pasaje':'Boceto de composición · revisión pendiente');
+  put(card,'div','type',nav?'Propuesta específica de navegación':isReviewed(row)?'Diseño específico para este pasaje':'Ayuda derivada del texto · revisión docente pendiente');
   const visual=put(card,'div','visual');
   if(nav){
    navigationVisual(visual,nav,choice);
@@ -156,9 +278,10 @@ function renderOptions(row){
   }else if(design){
    curatedVisual(visual,design,choice);
    put(card,'p','recommend',design.goal);
+  }else if(derived){
+   sourceVisual(visual,row,choice);
   }else{
-   if(specialId(row)) special(visual,specialId(row),choice);
-   else generic(visual,row,choice);
+   special(visual,specialId(row),choice);
    visual.setAttribute('role','img');
    visual.setAttribute('aria-label',`${name}. ${visual.textContent.replace(/\s+/g,' ').trim()}`);
   }
@@ -170,6 +293,7 @@ const viewMatches={
  all:()=>true,
  curated:isReviewed,
  navigation:row=>queue.has(key(row)),
+ source:row=>!queue.has(key(row))&&!isReviewed(row),
  media:row=>Boolean(row.figure&&row.paragraph===1),
 };
 function findRows(section=''){
@@ -178,11 +302,28 @@ function findRows(section=''){
     &&viewMatches[state.view](row)
     &&(!q||[row.text,row.heading,row.subtopic,row.section].some(value=>value.toLocaleLowerCase('es').includes(q))));
 }
-function render(){const row=state.filtered[state.position];if(!row){$('gallery').replaceChildren();$('original').textContent='';$('heading').textContent='Sin resultados';$('meta').textContent='';$('existing').textContent='';$('status').textContent='No hay coincidencias';$('previous').disabled=true;$('next').disabled=true;$('disposition').disabled=true;$('disposition').setAttribute('aria-pressed','false');syncControls();return}
+function renderProfile(row){
+ const node=$('profile');
+ const profile=row&&profiles[row.subtopic];
+ node.replaceChildren();
+ node.hidden=!profile;
+ if(!profile) return;
+ const [concept, misconception, question, feedback]=profile;
+ const details=put(node,'details');
+ put(details,'summary','',`Práctica del subtema ${row.subtopic}`);
+ tile(details,'Concepto',concept);
+ tile(details,'Confusión que conviene revisar',misconception);
+ put(details,'p','',question);
+ const answer=put(details,'details');
+ put(answer,'summary','','Ver retroalimentación');
+ put(answer,'p','',feedback);
+}
+function render(){const row=state.filtered[state.position];if(!row){renderProfile();$('gallery').replaceChildren();$('original').textContent='';$('heading').textContent='Sin resultados';$('meta').textContent='';$('existing').textContent='';$('status').textContent='No hay coincidencias';$('previous').disabled=true;$('next').disabled=true;$('disposition').disabled=true;$('disposition').setAttribute('aria-pressed','false');syncControls();return}
  $('status').textContent=`${state.position+1} de ${state.filtered.length} coincidencias · ${row.section} / bloque ${row.block} / párrafo ${row.paragraph}`;
  $('meta').textContent=`${row.section} · /#${row.route} · ${row.subtopic} · bloque ${row.block}, párrafo ${row.paragraph} · ${row.source}${row.optional?' · referencia opcional':''}`;
  $('heading').textContent=row.heading;$('original').textContent=row.text;
  $('existing').textContent=(row.figure?`Figura existente: ${row.figure}. ${row.existingCaption} `:'')+(row.screenshots?`Capturas existentes: ${row.screenshots}`:(row.figure?'':'Sin figura ni captura anclada en este bloque.'));
+ renderProfile(row);
  renderOptions(row);$('previous').disabled=state.position===0;$('next').disabled=state.position>=state.filtered.length-1;
  syncControls(row);
 }
@@ -239,7 +380,7 @@ function move(step){state.position=Math.max(0,Math.min(state.filtered.length-1,s
 $('previous').addEventListener('click',()=>move(-1));$('next').addEventListener('click',()=>move(1));
 $('export').addEventListener('click',()=>{
  const decisionFile={
-  atlas:'PyArcana S01–S15',schemaVersion:2,designRevision:3,
+  atlas:'PyArcana S01–S15',schemaVersion:2,designRevision:4,
   sourceRevision:'6252e548ac7286453d61137cb142c5061af80af5',
   choices:state.selection,
  };

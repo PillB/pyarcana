@@ -71,11 +71,23 @@ def main():
     overlap = CASES.keys() & navigation.keys()
     if overlap:
         raise RuntimeError(f"Ambiguous option family for these anchors: {sorted(overlap)}")
+    profiles = read_json(HERE / "concept-profiles.json")
+    canonical = {row["subtopic"] for row in entries if row["subtopic"] != "Bloque de apoyo"}
+    if len(canonical) != 120 or profiles.keys() != canonical:
+        raise ValueError(f"Concept coverage mismatch: missing={sorted(canonical - profiles.keys())}, unexpected={sorted(profiles.keys() - canonical)}")
+    for key, profile in profiles.items():
+        if not isinstance(profile, list) or len(profile) != 4 or not all(isinstance(item, str) and item.strip() for item in profile):
+            raise ValueError(f"{key}: expected concept, misconception, transfer question and feedback")
     verify_examples()
-    output = source
+    script_marker = "__SOURCE_DESIGNS_JS__"
+    script = (HERE / "source-designs.js").read_text(encoding="utf8")
+    if source.count(script_marker) != 1 or "</script" in script.lower():
+        raise RuntimeError("Unsafe or missing source designs script insertion")
+    output = source.replace(script_marker, script)
     data_sets = (
         ("__GALLERY_DATA__", entries),
         ("__CURATED_DATA__", CASES),
+        ("__PROFILE_DATA__", profiles),
         ("__NAVIGATION_DATA__", {"designs": navigation, "queue": list(candidates)}),
     )
     for placeholder, data in data_sets:

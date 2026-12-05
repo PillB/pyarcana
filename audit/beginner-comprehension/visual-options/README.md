@@ -71,3 +71,23 @@ Antes de la publicación, hacer una ronda moderada con principiantes para identi
 3. **Interfaz.** Se recorrieron las 48 ayudas en orden y los 1.065 párrafos en ambos temas a 320 px. Se comprobaron el filtro de 38 bloques con figura, búsqueda vacía y recuperación, teclado, persistencia al navegar y exportación. Hubo un segundo barrido independiente con Chromium. Uso de tecnología de asistencia, fidelidad de interfaz en dispositivos reales y aprendizaje con principiantes quedan por comprobar.
 
 Además de los comandos de V2, ejecuta `python3 audit/beginner-comprehension/visual-options/navigation-check.py`.
+
+## V4 · Los 1.010 párrafos restantes
+
+La V4 sustituye las 3.030 composiciones genéricas por tres ayudas funcionales por párrafo. Las alternativas identifican señales de lectura, exploran los términos en su contexto y ofrecen práctica de recuerdo con referencia oculta hasta que se solicite. Conserva las 165 propuestas anteriores. Los 120 perfiles por subtema aportan un concepto, un error plausible, una pregunta de transferencia y retroalimentación. Son contexto editorial del subtema y no certifican cada párrafo como enseñanza validada. El JSON de elecciones usa `designRevision: 4`.
+
+| Ruta probada | Observación en el corpus | Decisión |
+|---|---|---|
+| Convertir conectores en pasos o decisiones | Expresiones como «si» y «primero» aparecen también en prosa y referencias. Los fragmentos de una tabla de S13 se leían por separado. | Las señales se muestran como pistas. Se conserva el orden original y solo se construye una tabla con encabezado, separador y filas rectangulares. |
+| Mantener las tres composiciones de fragmentos V3 | Los mismos extractos se reutilizaban y podían ocultar una advertencia posterior. | Separar lectura, consulta de términos y práctica. Revelar el párrafo completo al comprobar el recuerdo, o la celda correspondiente si hay tabla. |
+| Usar únicamente trazas ejecutables | Sirve cuando existe un ejemplo reproducible. Muchos párrafos incluyen narrativa, convenciones, referencias o una parte de una tabla. | Mantener trazas verificadas del piloto. Para esta tanda, ofrecer ayudas basadas en la fuente y rotular su revisión pendiente. |
+
+### Evidencia y revisión previa
+
+1. **Fidelidad.** Se verificaron las 1.010 ayudas contra la fuente. Las pruebas cubren expresiones con puntuación, pistas ambiguas y tablas incompletas o repartidas entre bloques. Se recuperaron dos tablas completas, una de ellas repartida entre siete entradas. El orden de reglas de S13 se conserva.
+2. **Revisión técnica.** Un revisor detectó que las opciones B y C no recuperaban la tabla en el párrafo que contiene solo el separador. Ahora muestran una fila consultable y una pregunta sobre su resultado. También se eliminó el límite silencioso de ocho expresiones y se amplió la referencia del recuerdo a todo el párrafo. Los cinco lotes de perfiles cubren exactamente los 120 IDs del inventario. Las preguntas de transferencia se distinguen del ejercicio de recuerdo.
+3. **Navegador.** El primer selector de tabla provocó 354 px de ancho a 320 px en S03/B17/P2. El barrido completo lo detectó e identificó el párrafo. Se añadió una restricción de ancho. El diálogo de recuerdo oculta el resto del atlas durante la práctica, deja revelar la referencia con teclado y devuelve el foco al cerrar.
+
+Referencias de diseño: [Lister et al., estudio de lectura y trazado](https://cseweb.ucsd.edu/~bsimon/pubs/papers/2004iticseworkinggroupfinal.pdf), [Sorva, modelos de ejecución](https://research.aalto.fi/en/publications/notional-machines-and-introductory-programming-education/), [Python Tutor](https://pythontutor.com/visualize.html) y [WAI-ARIA, interacción de diálogo modal](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). Motivan controles con propósito y una separación explícita entre lectura guiada y ejecución. El atlas todavía necesita revisión editorial de las propuestas automáticas, comparación de las 38 figuras originales, accesibilidad con tecnologías de asistencia y una evaluación de transferencia con principiantes.
+
+Además de las pruebas de V3, ejecuta `node audit/beginner-comprehension/visual-options/source-check.cjs`.
