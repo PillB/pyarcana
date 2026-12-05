@@ -1,0 +1,722 @@
+{
+  "S01-T1-A": [
+    "El intérprete ejecuta código; el REPL responde entrada por entrada y un script conserva las instrucciones en un archivo.",
+    "Creer que la terminal o el archivo ejecutan Python por sí solos.",
+    "Si el mismo script falla solo en otra computadora, ¿qué Python está leyendo el archivo allí?",
+    "Comprueba el intérprete seleccionado antes de atribuir el fallo al texto del script."
+  ],
+  "S01-T1-B": [
+    "La terminal aloja la shell; la carpeta actual, PATH y el código de salida responden preguntas distintas.",
+    "Confundir encontrar un comando con estar en la carpeta del proyecto, o tomar silencio por éxito.",
+    "Un comando existe pero no encuentra hello.py: ¿revisas PATH o la carpeta actual?",
+    "Primero la carpeta actual: PATH busca comandos; la ruta del archivo depende del directorio desde el que trabajas."
+  ],
+  "S01-T2-A": [
+    "Un venv pertenece al Python que lo creó y separa paquetes de otros proyectos; se recrea en otra máquina.",
+    "Pensar que activar el entorno modifica Python para todos los proyectos o que basta copiar .venv.",
+    "Dos proyectos piden versiones incompatibles: ¿deben compartir el mismo .venv?",
+    "No. Crea un entorno por proyecto y verifica qué intérprete está activo en cada uno."
+  ],
+  "S01-T2-B": [
+    "python -m pip instala para el Python invocado; requirements.txt declara dependencias para reconstruir el entorno.",
+    "Confundir el inventario de paquetes del equipo con una lista mínima y portable del proyecto.",
+    "El paquete aparece instalado, pero el script usa otro intérprete: ¿qué comando reduce la ambigüedad?",
+    "Ejecuta python -m pip con el mismo Python del script y comprueba las dependencias declaradas."
+  ],
+  "S01-T3-A": [
+    "Git distingue estado actual, diferencia, cambios seleccionados y commit local con mensaje.",
+    "Creer que git add ya guardó un commit o que publicar en GitHub crea el historial local.",
+    "README.md cambió: ¿qué compruebas antes de decidir qué guardar?",
+    "git status detecta el cambio y git diff permite inspeccionarlo; después eliges con git add y guardas con commit."
+  ],
+  "S01-T3-B": [
+    "Una rama aísla cambios; un pull request propone revisar una comparación antes de integrar.",
+    "Creer que abrir el PR fusiona la rama o que forzar main resuelve un conflicto sin costo.",
+    "Tu PR muestra .env en Files changed: ¿pides revisión igual?",
+    "No. Corrige la rama, verifica el diff y publica la corrección antes de solicitar revisión."
+  ],
+  "S01-T4-A": [
+    "VS Code apoya la edición; Ruff detecta problemas según reglas configuradas sin probar la verdad del análisis.",
+    "Interpretar un lint sin hallazgos como prueba de corrección funcional o activar todas las reglas sin criterio.",
+    "Ruff pasa, pero el cálculo devuelve un monto equivocado: ¿qué comprobación falta?",
+    "Una prueba del comportamiento esperado del programa; Ruff solo aplica sus reglas de calidad."
+  ],
+  "S01-T4-B": [
+    ".gitignore evita seleccionar archivos locales aún no seguidos; .env.example comunica configuración sin secretos; README documenta el arranque.",
+    "Pensar que añadir .gitignore después retira automáticamente un secreto ya seguido por Git.",
+    "Antes del commit ves .env entre archivos seleccionados: ¿basta crear .gitignore?",
+    "No. Revisa y corrige la selección de archivos; verifica que el secreto no se publique."
+  ],
+  "S02-T1-A": [
+    "Los literales 7, \"07\" y True representan tipos y operaciones diferentes aunque se parezcan en pantalla.",
+    "Asumir que el texto \"07\" y el número 7 son intercambiables.",
+    "Un identificador de asiento llega como \"07\": ¿conviene convertirlo sin pensar a entero?",
+    "No. Perderías el cero inicial; primero decide si representa un identificador o una cantidad."
+  ],
+  "S02-T1-B": [
+    "Inspeccionar el tipo, limpiar el texto, convertirlo y validar su significado son pasos separados.",
+    "Creer que int(\" 19 \") ya demuestra que la edad es admisible.",
+    "El texto \"-19\" se convierte a entero: ¿puede ya aceptarse como edad?",
+    "No. Convertir prueba que tiene forma numérica; una regla de dominio decide si el valor se acepta."
+  ],
+  "S02-T2-A": [
+    "La asignación asocia un nombre a un valor; nombres descriptivos dejan visible el significado de los datos.",
+    "Tomar el nombre de una variable por una garantía del tipo o del contenido.",
+    "Una variable edad_texto contiene \"19\": ¿renombrarla edad vuelve el valor numérico?",
+    "No. El nombre comunica intención; la conversión y validación deben ocurrir explícitamente."
+  ],
+  "S02-T2-B": [
+    "== compara igualdad de valor; is compara identidad; dos nombres pueden apuntar a la misma lista y copy crea solo una capa exterior nueva.",
+    "Creer que b = a copia la lista o que una copia superficial separa también los objetos anidados.",
+    "Tras b = a, b.append(5) cambia a: ¿qué relación comparten a y b?",
+    "Ambos nombres señalan la misma lista; para otra lista exterior usa copy, y revisa aparte los elementos internos mutables."
+  ],
+  "S02-T3-A": [
+    "La precedencia decide cómo se agrupan operadores; paréntesis muestran la intención del cálculo.",
+    "Confiar en que Python entiende el orden de operaciones que tenía la persona en mente.",
+    "Si quieres sumar dos importes antes de multiplicar por una tasa, ¿qué parte agrupas?",
+    "Pon entre paréntesis la suma; una expresión sin ellos podría evaluar otra operación primero."
+  ],
+  "S02-T3-B": [
+    "Decimal representa montos decimales y quantize aplica la regla de redondeo en el límite de negocio definido.",
+    "Redondear cada término por costumbre o suponer que toda mitad exacta debe ir hacia arriba.",
+    "Una regla contractual exige otro redondeo: ¿basta usar el modo por defecto del curso?",
+    "No. Elige el modo exigido por la regla aplicable y cuantiza donde corresponda mostrar o guardar el monto."
+  ],
+  "S02-T4-A": [
+    "input() entrega texto; después interpretas el dato y presentas el resultado con print o una f-string.",
+    "Sumar directamente una respuesta de input() a un número porque parece numérica.",
+    "Una persona escribe 7 en input(): ¿qué tipo recibes antes de convertir?",
+    "Recibes str, el texto \"7\". Conviértelo y valida antes de usarlo como número."
+  ],
+  "S02-T4-B": [
+    "Conservar el valor original y trabajar con otro nombre para el valor limpio permite diagnosticar conversiones fallidas.",
+    "Sobrescribir el texto recibido con su versión limpia y perder evidencia de la entrada.",
+    "La conversión de un monto falla después de limpiar espacios: ¿qué dato ayuda a explicar el error?",
+    "El texto original conservado permite comparar lo recibido con lo interpretado y dar un mensaje útil."
+  ],
+  "S03-T1-A": [
+    "Una comparación responde True o False; in comprueba pertenencia a una colección permitida.",
+    "Confundir pertenencia a una lista con estar dentro de un intervalo numérico.",
+    "Una estación tiene código conocido pero edad menor al mínimo: ¿qué dos preguntas separas?",
+    "Comprueba la edad frente al umbral y el código frente al catálogo por separado; ambas condiciones expresan reglas distintas."
+  ],
+  "S03-T1-B": [
+    "La verdad implícita de un valor en if no equivale a la política del dominio sobre ausencia.",
+    "Interpretar cero, cadena vacía y None como el mismo caso porque los tres pueden activar una rama falsa.",
+    "Una contribución de 0 es válida, pero None indica que nadie respondió: ¿sirve if monto para distinguirlos?",
+    "No. Comprueba explícitamente is None para la ausencia y trata el cero según la regla del portal."
+  ],
+  "S03-T2-A": [
+    "if, elif y else evalúan condiciones en orden y ejecutan una sola rama de la cadena.",
+    "Creer que todas las condiciones verdaderas en una cadena if/elif producen acciones.",
+    "Una solicitud cumple dos condiciones: ¿cuántas ramas de una misma cadena if/elif se ejecutan?",
+    "Solo la primera cuya condición resulte verdadera; la prioridad debe reflejar la regla de negocio."
+  ],
+  "S03-T2-B": [
+    "Comprobar ausencia antes de comparar edades previene errores; el orden de guardas cambia la decisión que gana.",
+    "Tratar las condiciones como intercambiables aunque alguna exija un dato presente.",
+    "edad es None: ¿comparas primero edad < 18 o revisas si falta?",
+    "Revisa primero si falta; una comparación de edad con None puede interrumpir el programa."
+  ],
+  "S03-T3-A": [
+    "Un rango inválido y un código que no está en un catálogo son fallos con significados distintos.",
+    "Rechazar automáticamente todo valor desconocido, incluso si puede representar un catálogo desactualizado.",
+    "Un código regional nuevo no figura en la lista, pero el rango numérico sí es válido: ¿qué decisión revisarías?",
+    "Distingue el código no reconocido de un rango imposible; la regla del dominio puede requerir revisión en vez de rechazo."
+  ],
+  "S03-T3-B": [
+    "Una tabla de decisión fija condiciones y acciones antes de traducirlas a if/elif/else.",
+    "Añadir una rama en Python sin decidir qué debe ocurrir si coinciden dos reglas.",
+    "Aparece un estado nuevo: ¿dónde acordarías su prioridad antes de modificar el código?",
+    "En la tabla de decisión con casos y salidas; después traduces ese orden a ramas."
+  ],
+  "S03-T4-A": [
+    "Un invariante expresa una promesa comprobable sobre datos válidos, con ejemplos y contraejemplos.",
+    "Llamar válida a una entrada sin definir qué condiciones debe cumplir.",
+    "Dos personas discrepan sobre \"dirección válida\": ¿qué afirmación necesitan primero?",
+    "Una regla concreta que permita probar entradas que la cumplen y entradas que la incumplen."
+  ],
+  "S03-T4-B": [
+    "Cada rama debe dejar una razón accionable y una comprobación que detecte regresiones.",
+    "Responder solo \"Error\" sin explicar qué dato corregir o probar solo la rama feliz.",
+    "Una edad ausente y una fuera de rango reciben el mismo mensaje: ¿qué falta?",
+    "Explicar la causa y acción pertinente en cada caso, y probar cada rama con su entrada representativa."
+  ],
+  "S04-T1-A": [
+    "for recorre los valores de una secuencia. range genera enteros y deja fuera el límite final.",
+    "Esperar que range(2, 5) incluya el 5.",
+    "Un lote tiene tres avisos. Quieres emitir uno por vuelta y ya tienes la lista. ¿Recorres la lista o necesitas generar índices con range?",
+    "Recorre directamente la lista con for. Genera índices solo cuando la posición forme parte de la tarea."
+  ],
+  "S04-T1-B": [
+    "enumerate añade una posición a cada dato. zip empareja dos secuencias por posición.",
+    "Tomar dos pares de zip como prueba de que dos columnas tenían la misma longitud.",
+    "Tienes tres códigos y dos montos. ¿Qué diferencia observas entre zip normal y zip con strict=True al recorrerlos por completo?",
+    "El zip normal termina tras dos pares. Con strict=True, el recorrido detecta la longitud distinta y lanza ValueError."
+  ],
+  "S04-T2-A": [
+    "Un while termina cuando su condición cambia o encuentra un centinela que marca el final.",
+    "Comprobar END sin consumir una línea nueva y esperar que el bucle avance.",
+    "Las líneas pendientes son «Ana», «Luis», «END» y «Rosa». Si END cierra el lote, ¿qué nombres deben procesarse?",
+    "Ana y Luis. Lee un valor nuevo en cada vuelta y comprueba el centinela antes de procesarlo. Rosa queda fuera de ese lote."
+  ],
+  "S04-T2-B": [
+    "continue pasa a la siguiente vuelta. break sale del bucle completo.",
+    "Usar continue cuando aparece un daño que invalida el resto del lote.",
+    "Una fila vacía se puede descartar, pero un aviso indica que las filas siguientes son ilegibles. ¿Qué instrucción corresponde a cada caso?",
+    "Usa continue para la fila vacía. Usa break al detectar que el lote restante no se puede leer."
+  ],
+  "S04-T3-A": [
+    "Un contador suma casos, un acumulador reúne valores y una búsqueda conserva dónde apareció un caso.",
+    "Calcular una tasa de rechazo dividiendo entre el número de aceptados.",
+    "De cinco registros intentados, uno se rechaza y otro falla antes de terminar. ¿Cuál es el denominador de la tasa de rechazo del proyecto?",
+    "Cinco, porque cuenta los intentos. Con un rechazo en cinco intentos, esa tasa es 0.20."
+  ],
+  "S04-T3-B": [
+    "Una comprensión construye una colección al recorrer, transformar o filtrar valores.",
+    "Usar una comprensión compacta para ocultar un proceso con varias decisiones y efectos.",
+    "De [-2, 3, 5] quieres solo montos positivos duplicados. ¿Qué lista resulta de [m * 2 for m in montos if m > 0]?",
+    "Resulta [6, 10]. La condición conserva 3 y 5. La expresión del inicio duplica cada valor conservado."
+  ],
+  "S04-T4-A": [
+    "Una traza de estado registra la entrada, la decisión y el cambio de estado en cada vuelta.",
+    "Deducir qué vuelta falló mirando solo el total del final.",
+    "Tras procesar montos 2, 4 y 1, esperas totales 2, 6, 7 y observas 2, 2, 3. ¿Qué vuelta revisas primero?",
+    "La segunda, donde llega el 4. Es el primer punto donde el estado observado se aparta del esperado."
+  ],
+  "S04-T4-B": [
+    "El límite de un índice válido y el crecimiento del trabajo son problemas distintos.",
+    "Añadir una vuelta a range para incluir una supuesta última posición que ya estaba cubierta.",
+    "Una lista tiene tres filas. Si accedes a filas[i] con range(len(filas) + 1), ¿en qué i aparece el error?",
+    "En i = 3. Los índices válidos son 0, 1 y 2. range(len(filas)) ya incluye las tres posiciones."
+  ],
+  "S05-T1-A": [
+    "Definir crea la función, llamar ejecuta su cuerpo y return entrega un valor al código que llamó.",
+    "Creer que mostrar un dato con print permite usarlo como valor devuelto.",
+    "La función imprime «ana» y termina sin return. ¿Qué queda en resultado después de resultado = normalizar(' Ana ')?",
+    "Queda None. «ana» apareció en pantalla. Para pasar el texto al siguiente paso, la función necesita devolverlo."
+  ],
+  "S05-T1-B": [
+    "Los argumentos por nombre vinculan opciones explícitas. Una lista usada como valor por defecto puede compartirse entre llamadas.",
+    "Suponer que una lista escrita como default empieza vacía en cada llamada.",
+    "Una función agrega un aviso al argumento avisos=[] y se llama dos veces sin ese argumento. ¿Qué puede aparecer en la segunda llamada?",
+    "Puede aparecer también el aviso anterior. Usa None como valor por defecto y crea una lista nueva dentro de cada llamada que la necesite."
+  ],
+  "S05-T2-A": [
+    "Una precondición establece qué requiere la función. Una postcondición establece qué garantiza tras aceptar la entrada.",
+    "Esperar que un requisito escrito en el docstring se aplique automáticamente.",
+    "Una función documenta que el código de cliente no puede estar vacío. El valor llega de un formulario. ¿Dónde lo compruebas?",
+    "En la frontera que recibe el dato, antes de procesarlo o cambiar estado. El docstring comunica el contrato al equipo."
+  ],
+  "S05-T2-B": [
+    "Las anotaciones comunican tipos esperados. La validación en ejecución detecta tipos o valores incompatibles con el dominio.",
+    "Creer que anotar monto: int convierte automáticamente el texto que llega.",
+    "Si monto: int recibe el texto «12», ¿qué debes hacer para tratarlo como monto numérico válido?",
+    "Convierte el texto y comprueba la regla del dominio por separado. La anotación no realiza esos pasos al llamar a la función."
+  ],
+  "S05-T3-A": [
+    "Componer funciones pequeñas permite encadenar reglas y verificar cada salida por separado.",
+    "Meter normalización, lectura de archivos y registro de errores en una sola función difícil de probar.",
+    "Quieres comprobar cómo se limpia un nombre sin crear un CSV. ¿Qué parte debería aceptar y devolver texto directamente?",
+    "La función de normalización. La coordinación del proceso puede leer el CSV y pasarle el dato a esa función."
+  ],
+  "S05-T3-B": [
+    "Una transformación pura conserva el resultado para las mismas entradas y evita efectos externos. Inyectar la entrada o salida facilita probarla.",
+    "Creer que devolver el mismo valor basta para que una función que escribe un archivo sea pura.",
+    "Una función devuelve el mismo monto limpio cada vez y además lo agrega a un archivo. ¿Qué parte conviene separar para una prueba sin disco?",
+    "Separa la escritura. La transformación puede recibir el monto y devolverlo limpio. El código que coordina la tarea decide dónde guardarlo."
+  ],
+  "S05-T4-A": [
+    "LEGB explica dónde se resuelve un nombre. Un cierre puede conservar el prefijo del ámbito donde se creó.",
+    "Suponer que dos funciones creadas por la misma fábrica comparten siempre el último prefijo.",
+    "Creas una función con make_prefixer('LIM-') y otra con make_prefixer('CUS-'). ¿Qué produce cada una con '07'?",
+    "La primera devuelve «LIM-07» y la segunda «CUS-07». Cada función conserva el prefijo de la llamada que la creó."
+  ],
+  "S05-T4-B": [
+    "Ejecutar casos representativos antes y después permite detectar cambios de conducta durante un refactor.",
+    "Tomar una compilación exitosa como evidencia suficiente de que se conservaron resultados y errores.",
+    "Cambias cómo se limpia un correo. La prueba de mayúsculas pasa, pero ahora un correo inválido se acepta. ¿Pasó el refactor?",
+    "No. El rechazo del correo inválido también forma parte de la conducta. Conserva un caso de prueba para esa entrada."
+  ],
+  "S06-T1-A": [
+    "Una lista permite cambios y un recorte crea una nueva lista exterior. Una tupla conserva sus posiciones.",
+    "Esperar que lista[-0:] devuelva una lista vacía.",
+    "Tu función debe devolver las últimas n filas. ¿Qué caso necesitas tratar antes de usar filas[-n:]?",
+    "Cuando n vale cero, devuelve una lista vacía de forma explícita. El recorte desde -0 empieza en 0 y devuelve todas las filas."
+  ],
+  "S06-T1-B": [
+    "Desempaquetar vincula posiciones con nombres. Una copia superficial separa el contenedor exterior y comparte los objetos internos.",
+    "Creer que copiar una lista también duplica los diccionarios que contiene.",
+    "Copia filas con filas.copy() y modifica una clave dentro de la primera fila copiada. ¿Qué observarías en la lista original?",
+    "La primera fila original también muestra el cambio si ambas listas siguen apuntando al mismo diccionario."
+  ],
+  "S06-T2-A": [
+    "Un diccionario encuentra un valor por clave. Asignar otra vez la misma clave reemplaza el valor anterior.",
+    "Guardar una fila por ID en un diccionario y creer que se conservaron todos los duplicados.",
+    "Llegan dos transacciones con el mismo ID de cliente y necesitas conservar ambas. ¿Qué cambia en tu índice?",
+    "Usa una lista de transacciones para cada ID. Con un solo valor por clave, la segunda asignación reemplazaría la primera."
+  ],
+  "S06-T2-B": [
+    "Los sets conservan pertenencia sin repeticiones. La intersección obtiene elementos comunes y la diferencia depende del orden de los operandos.",
+    "Suponer que A - B y B - A identifican las mismas claves.",
+    "El lote de ayer contiene LIM y CUS. El de hoy contiene CUS y ARE. ¿Qué operación devuelve las claves nuevas de hoy?",
+    "Hoy menos ayer devuelve ARE. La intersección devuelve CUS, la clave presente en ambos días."
+  ],
+  "S06-T3-A": [
+    "Aplanar una estructura transforma cada elemento interno en una fila. La clave del padre conserva el vínculo.",
+    "Esperar que una tabla de transacciones conserve automáticamente al cliente sin transacciones.",
+    "Ana tiene dos transacciones y Luis ninguna. ¿Cuántas filas produce el aplanado y dónde conservas a Luis?",
+    "Produce dos filas, ambas vinculadas a Ana por su client_id. Conserva la lista de clientes aparte para recuperar también a Luis."
+  ],
+  "S06-T3-B": [
+    "Una clave ausente, una clave con None y un valor vacío pueden exigir respuestas distintas.",
+    "Usar if not valor como único detector de ausencia y descartar ceros válidos.",
+    "Un registro trae monto=0, otro no trae la clave monto y un tercero trae monto=None. ¿Qué distingue una marca exclusiva de ausencia?",
+    "Señala solo el segundo registro. El 0 y None estaban presentes. Cada valor necesita su propia regla de interpretación."
+  ],
+  "S06-T4-A": [
+    "sorted crea una vista ordenada. key define el criterio y una tupla permite desempatar.",
+    "Ordenar textos '20' y '100' como si fueran números.",
+    "El reporte exige montos crecientes, pero los montos llegan como texto. ¿Qué paso haces antes de ordenar y qué fila va primero?",
+    "Convierte y valida los montos como números. Después 20 va antes de 100."
+  ],
+  "S06-T4-B": [
+    "Escoge la colección según la pregunta frecuente y haz explícito el orden de salida cuando importe.",
+    "Esperar que un set preserve el orden de llegada al generar un reporte.",
+    "Comparas miles de IDs por pertenencia y luego exportas los encontrados en orden ascendente. ¿Qué estructura usas en cada paso?",
+    "Un set sirve para consultar pertenencia. Ordena los IDs resultantes antes de exportarlos para obtener la secuencia prometida."
+  ],
+  "S07-T1-A": [
+    "NFC unifica representaciones Unicode antes de comparar o tokenizar; casefold ayuda con mayúsculas.",
+    "Creer que dos nombres idénticos a la vista tienen necesariamente los mismos code points.",
+    "José y José se ven iguales, pero dan distinto con ==. ¿Qué operación aplicas antes de cotejarlos?",
+    "Normaliza ambos a NFC antes de comparar; conserva el original para auditar el cambio."
+  ],
+  "S07-T1-B": [
+    "Conservar el nombre crudo y tratar partículas y apellidos compuestos sin imponer un corte fijo de tokens.",
+    "Separar automáticamente nombre y apellidos por la posición de las palabras.",
+    "Si recibes María del Carmen de la Cruz sin campos separados, ¿puedes decidir solo por el número de tokens qué es apellido?",
+    "No; las partículas pueden aparecer en ambos lados. Guarda el texto original y evita una segmentación definitiva sin evidencia adicional."
+  ],
+  "S07-T2-A": [
+    "Elegir operaciones str simples según la tarea y comprobar explícitamente el -1 de find.",
+    "Interpretar find como booleano, aunque 0 indica coincidencia inicial y -1 ausencia.",
+    "Si texto.find('CLI') devuelve 0, ¿se encontró la secuencia? ¿Y si devuelve -1?",
+    "0 significa encontrada al inicio; -1 significa ausente. Compara con -1 en vez de usar el entero como verdad."
+  ],
+  "S07-T2-B": [
+    "La regla mínima de email del laboratorio separa aceptación automática de revisión y no prueba existencia del buzón.",
+    "Declarar inválida toda dirección que no supere una regla simplificada o convertir la parte local a minúsculas.",
+    "Una dirección con + queda fuera de una regla rígida. ¿Puedes concluir que no es válida?",
+    "No; un rechazo del validador no prueba invalidez. Dirige el caso a review y preserva la parte local."
+  ],
+  "S07-T3-A": [
+    "Usar regex y fullmatch cuando toda la cadena debe cumplir una forma interna regular.",
+    "Usar search como si garantizara que el identificador completo coincide.",
+    "¿Debería CLI-0001-extra superar un patrón para exactamente CLI- seguido de cuatro dígitos?",
+    "No. fullmatch exige la cadena entera; una coincidencia parcial con search no basta."
+  ],
+  "S07-T3-B": [
+    "Compilar patrones reutilizados y distinguir extracción de validación; evitar cuantificadores ambiguos sobre texto hostil.",
+    "Suponer que re.compile vuelve seguro un patrón con retroceso catastrófico.",
+    "¿Compilar (a+)+b evita el costo excesivo ante muchas a sin b?",
+    "No. La compilación facilita reutilización, pero no elimina la ambigüedad ni el retroceso del patrón."
+  ],
+  "S07-T4-A": [
+    "Aplicar la misma normalización a ambos nombres, primero igualdad exacta y luego Jaccard como señal débil de revisión.",
+    "Tomar una similitud de tokens alta como autorización para fusionar identidades automáticamente.",
+    "Juan Perez y Perez Juan tienen iguales conjuntos de tokens. ¿Eso demuestra que son la misma persona?",
+    "No. Jaccard ignora el orden y las repeticiones; úsalo para priorizar una revisión, no para fusionar."
+  ],
+  "S07-T4-B": [
+    "FP y FN exigen una etiqueta de referencia fijada sin mirar el score del ejercicio.",
+    "Llamar falso positivo a una puntuación alta sin verdad de referencia independiente.",
+    "Una pareja recibe review, pero expected_match=True. Bajo la política del ejercicio, ¿cómo se clasifica?",
+    "Si solo exact cuenta como match, review equivale a no_match y produce FN frente a esa referencia sintética."
+  ],
+  "S08-T1-A": [
+    "Path compone rutas según el sistema y with cierra archivos al dejar su bloque, incluso por excepción.",
+    "Pegar separadores de ruta a mano o creer que una excepción deja abierto el archivo dentro de with.",
+    "Si falla la lectura dentro de with path.open(...) as f, ¿qué pasa con el recurso?",
+    "El administrador de contexto cierra el archivo al salir del bloque; la excepción puede seguir propagándose."
+  ],
+  "S08-T1-B": [
+    "Abrir CSV con newline='' y escribir resultados mediante temporal único en el mismo directorio antes de reemplazar.",
+    "Pensar que escribir directamente al destino ofrece la misma protección frente a interrupciones.",
+    "Si la escritura se interrumpe a mitad del archivo destino, ¿qué aporta un temporal en el mismo directorio?",
+    "Permite completar y verificar el temporal antes de reemplazar el destino; respeta el contrato de escritura atómica del curso."
+  ],
+  "S08-T2-A": [
+    "Validar encabezados una vez, declarar fieldnames al escribir y convertir tipos fila por fila.",
+    "Tratar una columna obligatoria ausente como si fueran muchas filas malas.",
+    "Si falta el encabezado monto en todo el CSV, ¿cuarentenas cada fila o detienes esa fuente?",
+    "Detén la fuente: el encabezado incumple el contrato global. Una conversión fallida de una fila sí puede ir a cuarentena."
+  ],
+  "S08-T2-B": [
+    "Detectar registros CSV irregulares sin truncarlos y preservar el texto crudo y número de registro lógico.",
+    "Confundir un salto de línea dentro de comillas con el inicio de otro registro.",
+    "Una celda entre comillas ocupa dos líneas físicas. ¿Debe contar como dos filas del CSV?",
+    "No; el lector puede reconocer un solo registro lógico. Cuenta registros, conserva raw y explica col_count si difieren las columnas."
+  ],
+  "S08-T3-A": [
+    "Distinguir JSON de JSONL y serializar montos Decimal como cadenas para recuperar su precisión.",
+    "Convertir Decimal a float antes de escribir JSON porque JSON no tiene Decimal.",
+    "¿Cómo conservas un monto Decimal('10.00') en JSON para reconstruirlo sin float?",
+    "Escríbelo como la cadena \"10.00\" y vuelve a construir Decimal al leerlo."
+  ],
+  "S08-T3-B": [
+    "Diferenciar una clave JSON ausente de una clave presente con null antes de normalizar.",
+    "Tomar email=None como prueba de que la clave email nunca llegó.",
+    "¿Qué devuelve 'email' in obj cuando obj contiene {'email': None}?",
+    "True; la clave está presente aunque el valor sea None. La ausencia de clave es un estado diferente."
+  ],
+  "S08-T4-A": [
+    "Calcular SHA-256 sobre bytes del respaldo crudo para detectar cambios, sin atribuir autoría.",
+    "Creer que una huella SHA-256 demuestra quién produjo el archivo o calcularla sobre clean.",
+    "El archivo clean cambia un separador pero el respaldo crudo no. ¿Cuál se huella para identificar la evidencia conservada?",
+    "Los bytes del respaldo crudo. La huella ayuda a comparar contenido; por sí sola no autentica el origen."
+  ],
+  "S08-T4-B": [
+    "Un manifiesto enlaza run_id, fuentes, huellas y conteos derivados por corrida.",
+    "Reutilizar run_id entre ejecuciones o escribir totales a mano.",
+    "Si n_in es 12, n_clean es 10 y n_quarantine es 1, ¿se puede afirmar reconcile_ok?",
+    "No; 10+1 no reconcilia 12. Deriva totales desde las fuentes y señala la discrepancia."
+  ],
+  "S09-T1-A": [
+    "Elegir excepciones concretas y preservar la causa al relanzar con raise ... from e.",
+    "Capturar Exception en cualquier nivel y tragarse errores distintos sin rastro ni política.",
+    "Una conversión lanza ValueError y agregas contexto de fila. ¿Cómo preservas la causa original?",
+    "Lanza un error con contexto usando from e; en el borde del proceso registra y vuelve a lanzar si no puedes recuperarte."
+  ],
+  "S09-T1-B": [
+    "else solo se ejecuta tras una ruta sin excepción; finally se ejecuta al salir del try durante el flujo normal de Python, incluso si se propaga una excepción.",
+    "Suponer que finally espera hasta después del except exterior o que with equivale siempre a finally.",
+    "La segunda llamada falla y el except que la recibirá está fuera. ¿Corre finally antes?",
+    "Sí. finally ejecuta la limpieza antes de que el error llegue al except externo; else no corre en esa ruta."
+  ],
+  "S09-T2-A": [
+    "Leer el último frame pertinente del traceback y depurar variables seguras sin imprimir registros personales completos.",
+    "Mirar solo la primera línea de la traza o ejecutar p row con datos sensibles.",
+    "La traza termina en KeyError: 'monto'. ¿Qué inspeccionas primero y qué evitas mostrar en el debugger?",
+    "Ubica el último frame de tu código y la ruta que produjo la clave ausente; inspecciona identificadores seguros, no la fila completa."
+  ],
+  "S09-T2-B": [
+    "Una reproducción mínima conserva código, entrada, configuración y estado indispensables, y prueba una hipótesis falsable.",
+    "Reducir un caso hasta que ya no reproduzca el defecto y llamarlo mínimo.",
+    "La hipótesis predice que Maria Lopez Garcia pierde el segundo apellido. ¿Qué prueba distingue el error de la corrección?",
+    "Una aserción con esa entrada debe fallar con ('Maria', 'Lopez') y pasar al devolver ('Lopez', 'Garcia')."
+  ],
+  "S09-T3-A": [
+    "Asignar nivel de log según el impacto operacional y usar eventos estructurados de un logger de módulo.",
+    "Registrar ERROR por cada fila prevista en cuarentena y ocultar un incidente real entre alertas.",
+    "Una fila opcional rara se aísla y el lote continúa. ¿WARNING o ERROR?",
+    "WARNING: fue una anomalía recuperable. ERROR corresponde a una unidad que no pudo completarse y requiere acción."
+  ],
+  "S09-T3-B": [
+    "Propagar correlation_id explícitamente y minimizar datos personales antes de construir cada evento.",
+    "Creer que una máscara quita toda sensibilidad o registrar correo y teléfono completos para facilitar depuración.",
+    "Dos capas procesan la misma corrida. ¿Cómo las vinculas sin imprimir el correo del cliente?",
+    "Pasa el mismo correlation_id como argumento y registra solo campos necesarios ya enmascarados; el evento aún exige cuidado."
+  ],
+  "S09-T4-A": [
+    "Elegir entre abortar, cuarentenar y evaluar reintento según alcance y política de la operación.",
+    "Tratar configuración ausente como una fila mala o reintentar cualquier TimeoutError sin revisar efectos.",
+    "Falta required_fields para todo el lote, pero una fila tiene monto inválido. ¿Qué destino corresponde a cada problema?",
+    "La configuración inválida aborta el lote; la fila defectuosa puede aislarse para que otras continúen."
+  ],
+  "S09-T4-B": [
+    "Un retry exige temporalidad y semántica idempotente; un timeout de escritura puede suceder después de guardar.",
+    "Suponer que TimeoutError garantiza que el receptor no persistió nada.",
+    "Un envío agota el tiempo después de que el receptor pudo guardar. ¿Es seguro reenviarlo solo por la clase del error?",
+    "No. Verifica el contrato de la operación y que el receptor use la clave de idempotencia o una actualización equivalente antes de reintentar."
+  ],
+  "S10-T1-A": [
+    "Importar un módulo y ejecutar un programa son dos operaciones distintas.",
+    "Creer que importar un archivo jamás ejecuta código.",
+    "Si otro módulo importa normalize, ¿cómo dejas disponible la función sin que arranque la interfaz de comandos?",
+    "Define normalize fuera de la guarda y deja la llamada a main dentro de if __name__ == '__main__'. Importar ejecuta el nivel superior al cargar el módulo, pero no activa esa guarda."
+  ],
+  "S10-T1-B": [
+    "La fachada de un paquete expone nombres con un contrato estable.",
+    "Asumir que todo nombre importable pertenece a la API pública.",
+    "Si reemplazas _strip por otro auxiliar con el mismo resultado, ¿qué nombre debe seguir disponible para el consumidor?",
+    "Conserva normalize en la fachada y prueba que sigue aceptando las mismas entradas. El prefijo _ señala que el auxiliar es interno, aunque Python permita acceder a él."
+  ],
+  "S10-T2-A": [
+    "El entorno activo instala el paquete definido por pyproject.toml.",
+    "Suponer que el directorio src/ pone el paquete automáticamente al alcance de Python.",
+    "Instalaste el paquete en un entorno y desde otro aparece ModuleNotFoundError. ¿Qué verificas primero?",
+    "Ejecuta python -m pip show familiarity-core con el mismo Python que falla. Si ese entorno no tiene el paquete, actívalo e instala ahí. El modo editable tampoco comparte paquetes entre entornos."
+  ],
+  "S10-T2-B": [
+    "SemVer comunica los cambios en un contrato público.",
+    "Elegir el número según cuánto código cambió.",
+    "En un paquete 1.4.2 agregas un subcomando y conservas todos los comportamientos previos. ¿Qué versión publicas?",
+    "Publica 1.5.0. El cambio agrega una capacidad compatible. Eliminar un subcomando documentado sería un cambio mayor."
+  ],
+  "S10-T3-A": [
+    "El código de salida permite que otros procesos reaccionen al resultado.",
+    "Devolver 0 después de imprimir un mensaje de error.",
+    "Una orden omite una opción obligatoria. Otra tiene argumentos válidos, pero el archivo indicado no existe. ¿Qué devuelve cada una?",
+    "La primera devuelve 2 por uso inválido. La segunda devuelve 1 por el fallo al ejecutar. Reserva 0 para una ejecución exitosa."
+  ],
+  "S10-T3-B": [
+    "stdout lleva los datos y stderr lleva los avisos.",
+    "Imprimir el avance junto con el JSON porque ambos se ven bien en pantalla.",
+    "Si rediriges la salida a out.json, ¿a qué canal mandas «Leí 32 filas»?",
+    "Mándalo a stderr. La redirección > guarda stdout, así que el archivo recibe el JSON sin el mensaje de avance."
+  ],
+  "S10-T4-A": [
+    "La configuración resuelve cada clave según una precedencia explícita.",
+    "Dejar que un argumento ausente borre el valor del entorno.",
+    "El archivo indica WARNING, el entorno indica INFO y --log-level no se pasó. ¿Qué nivel queda?",
+    "Queda INFO. La opción ausente se omite. Si luego pasas --log-level ERROR, ese valor toma prioridad."
+  ],
+  "S10-T4-B": [
+    "La configuración se valida antes de procesar datos.",
+    "Aceptar una clave ausente hasta que falle a mitad de la ejecución.",
+    "Si ingest no recibe input_path, ¿cuándo lo detectas y qué incluyes en el aviso?",
+    "Verifica la clave antes de leer filas. Identifica input_path y el subcomando ingest, y evita registrar valores de secretos."
+  ],
+  "S11-T1-A": [
+    "Cada instancia necesita sus propias colecciones mutables.",
+    "Tratar la lista de correos como un valor inicial que todas las instancias pueden compartir.",
+    "Creas dos ClientRecord sin correos y agregas uno al primero. ¿Cómo garantizas que el segundo siga vacío?",
+    "Usa field(default_factory=list). La fábrica construye una lista por instancia y cada objeto conserva sus propios cambios."
+  ],
+  "S11-T1-B": [
+    "Los invariantes se comprueban al construir o reconstruir el objeto.",
+    "Confiar en que todas las entradas ya se validaron en la interfaz.",
+    "Un JSON guardado intenta reconstruir una transacción con monto negativo. ¿En qué punto lo rechazas?",
+    "Recházalo en la construcción. Haz que from_dict llegue a la misma validación que usa la creación directa, antes de guardar o procesar la transacción."
+  ],
+  "S11-T2-A": [
+    "Una propiedad puede presentar un valor calculado sin alterar el objeto.",
+    "Hacer que masked_email sobrescriba el correo original al leerlo.",
+    "Un cliente carece de correos. ¿Qué debería mostrar masked_email y qué debería pasarle a su lista?",
+    "Devuelve «(sin email)» y conserva la lista vacía. Consultar la propiedad no cambia el registro ni indexa una posición inexistente."
+  ],
+  "S11-T2-B": [
+    "Igualdad y hash usan la misma identidad estable.",
+    "Deduplicar por un documento que puede corregirse o por un nombre visible.",
+    "Dos objetos comparten entity_id, pero uno tiene un nombre corregido. ¿Cuántas identidades representan en el conjunto?",
+    "Una. Usa entity_id para igualdad y hash. Excluye el nombre visible de ambos para que corregirlo no cambie la identidad."
+  ],
+  "S11-T3-A": [
+    "La composición modela un objeto que contiene otro.",
+    "Hacer que una clase herede de otra solo para reutilizar un dato.",
+    "CaseFile necesita una entidad y varias evidencias. ¿Cómo debería representarlas?",
+    "Guarda la entidad y la lista de evidencias como atributos de CaseFile. La ficha reúne esos objetos para el caso."
+  ],
+  "S11-T3-B": [
+    "Un protocolo permite cambiar el adaptador conservando el contrato.",
+    "Suponer que la implementación en memoria debe heredar del repositorio SQLite.",
+    "¿Qué debe ofrecer un almacenamiento en memoria para reemplazar a SQLite en el servicio?",
+    "Implementa get y save con las firmas y el comportamiento acordados. El servicio usa el contrato del puerto y funciona con cualquiera de los dos adaptadores."
+  ],
+  "S11-T4-A": [
+    "Cada salida serializa los campos que necesita su destinatario.",
+    "Copiar al tablero todo lo que usa el repositorio interno.",
+    "Un CaseFile tiene internal_note. Si el tablero solo necesita client_id y estado, ¿qué envías?",
+    "Crea un diccionario de salida con client_id y estado. La nota solo viaja al almacenamiento interno autorizado."
+  ],
+  "S11-T4-B": [
+    "Las pruebas del dominio controlan sus dependencias y verifican invariantes.",
+    "Probar la regla de negocio con una base real y la hora del sistema.",
+    "¿Cómo verificas que se rechaza una evidencia con score 1.5 de forma reproducible?",
+    "Construye directamente la evidencia con ese valor y espera un ValueError. Si pruebas el servicio completo, usa un repositorio en memoria y una fecha fija como argumento."
+  ],
+  "S12-T1-A": [
+    "Lee el estado HTTP antes de interpretar el cuerpo como datos.",
+    "Tomar cualquier JSON bien formado por una respuesta exitosa.",
+    "El proveedor devuelve 404 con JSON que contiene claves conocidas. ¿Lo incorporas al reporte?",
+    "Registra el 404 como error. Solo trata el cuerpo como datos del contrato tras confirmar el estado de éxito y que el JSON es válido."
+  ],
+  "S12-T1-B": [
+    "El cliente limita la espera, distingue fallos transitorios y sigue la paginación.",
+    "Reintentar cualquier error y pedir siempre el mismo número de páginas.",
+    "Una página devuelve 429 con Retry-After. Tras esperar, la solicitud sale bien y trae next=None. ¿Qué haces?",
+    "Reintenta tras la espera indicada dentro del límite de intentos. Procesa esa página y termina porque next=None señala que no quedan páginas."
+  ],
+  "S12-T2-A": [
+    "La caché conserva éxitos de GET por un plazo y la traza protege las credenciales.",
+    "Guardar errores en caché o registrar el token para facilitar el diagnóstico.",
+    "Un GET devuelve 503 y la siguiente consulta obtiene 200. ¿Qué conservas y qué datos anotas?",
+    "Guarda el 200 con su plazo y deja el 503 en la traza. Registra origen, hora, estado y si hubo acierto de caché. Omite el token."
+  ],
+  "S12-T2-B": [
+    "La prueba de contrato detecta cambios de forma y el respaldo conserva su origen.",
+    "Dar por exitoso el proveedor cuando en realidad respondiste con datos locales.",
+    "El proveedor renombra lat a latitude y más tarde deja de responder. ¿Qué evidencia dejas en cada caso?",
+    "El cambio de clave rompe la prueba que exige lat. Si durante una caída usas el respaldo local, identifica esa respuesta con mode=offline_fallback."
+  ],
+  "S12-T3-A": [
+    "Un JOIN relaciona filas mediante la clave compartida.",
+    "Unir por nombre o asumir que cualquier identificador enlaza con la tabla correcta.",
+    "Dos clientes se llaman Ana. ¿Cómo recuperas solo la evidencia vinculada a C001?",
+    "Relaciona evidence.entity_id con el identificador del cliente y filtra C001 como parámetro. El nombre repetido queda como dato de presentación."
+  ],
+  "S12-T3-B": [
+    "Una transacción protege el lote y los parámetros mantienen separados datos y consulta.",
+    "Creer que un duplicado borra automáticamente todos los cambios anteriores del lote.",
+    "En SQLite falla el tercer INSERT por UNIQUE y el lote debe ser indivisible. ¿Cómo verificas que los dos primeros tampoco quedaron?",
+    "Ejecuta ROLLBACK explícito y compara COUNT(*) con el conteo previo al lote. Pasa cada valor mediante parámetros de SQL."
+  ],
+  "S12-T4-A": [
+    "Envía solo los campos autorizados al geocodificador.",
+    "Enviar la dirección exacta porque mejora la precisión del punto.",
+    "Un registro trae city, country, address y document_id. ¿Qué campos pueden salir según la política de este ejercicio?",
+    "La carga externa se construye solo con city y country. Un envío que incluya address o document_id debe ser rechazado."
+  ],
+  "S12-T4-B": [
+    "La distancia requiere coordenadas válidas y se interpreta como una señal.",
+    "Corregir valores inválidos a cero o deducir parentesco de una distancia corta.",
+    "Un par trae latitud 91 para un punto. Otro par válido queda a 0.4 km. ¿Qué puede registrar el sistema?",
+    "Rechaza el primer par por latitud fuera de rango. Registra 0.4 km como geoseñal del segundo par y deja el parentesco sin veredicto."
+  ],
+  "S13-T1-A": [
+    "Normalización y bloques de candidatos",
+    "Compartir un bloque basta para identificar dos filas como la misma entidad.",
+    "Dos filas sintéticas muestran D-12.34 y d1234. ¿Qué compruebas antes de aceptar el par?",
+    "Normaliza ambas formas y verifica la regla de identidad. Caer en el mismo bloque permite comparar el par, pero todavía falta aplicar la regla."
+  ],
+  "S13-T1-B": [
+    "Precisión y cobertura de coincidencias",
+    "Una precisión de 100 % implica que encontraste todas las coincidencias.",
+    "Detectaste dos coincidencias correctas, ninguna falsa, y omitiste otras dos. ¿Cuánto valen precisión y recall?",
+    "La precisión es 2/2 = 100 %. El recall es 2/4 = 50 %. El primer denominador cuenta lo que marcaste y el segundo, las coincidencias de referencia."
+  ],
+  "S13-T2-A": [
+    "Puntaje de relación con señales trazables",
+    "Un puntaje alto confirma parentesco.",
+    "Si solo se activa la señal sintética de cercanía, ¿cuánto aporta y qué puedes concluir?",
+    "Aporta 0,30 con los pesos del ejercicio. Registra la cercanía como una señal operativa, cuya interpretación sigue abierta."
+  ],
+  "S13-T2-B": [
+    "Relación directa y contraparte común",
+    "Dos pagos al mismo destino prueban que hubo un pago entre los emisores.",
+    "A y B pagan a C, pero no hay pagos entre A y B. ¿Qué tipo de evidencia puedes registrar para ese par?",
+    "Una contraparte común, con C como intermediario visible en la traza. Una transacción directa requeriría un pago observado entre A y B."
+  ],
+  "S13-T3-A": [
+    "Ficha de evidencia y de incertidumbre",
+    "Un número con decimales ya explica qué datos sostienen el resultado.",
+    "Dos fichas sintéticas tienen 0,82. En una no se observó el dato de ubicación. ¿Cómo muestras esa diferencia?",
+    "Expón qué señales sostienen cada cálculo, qué información falta y cuál es la banda de incertidumbre según la regla de la ficha."
+  ],
+  "S13-T3-B": [
+    "Validación y precedencia de decisiones",
+    "Todo puntaje superior a 0,80 se acepta sin revisar la incertidumbre.",
+    "¿Qué sucede con 0,95 y una banda de incertidumbre alta? ¿Y con 0,80 y una banda baja?",
+    "El primer par pasa a revisión por precedencia de la banda alta. El segundo cumple el umbral exacto de aceptación del par de identidad."
+  ],
+  "S13-T4-A": [
+    "Ficha auditable con datos sintéticos",
+    "Un marcador en el mapa basta para saber de dónde salió la señal.",
+    "Un revisor ve dos puntos de muestra en el mapa. ¿Qué necesita leer para entender su proximidad?",
+    "Muestra la distancia con unidad y el origen sintético de las coordenadas. La ficha puede usar seudónimos y datos ficticios sin mostrar nombres completos."
+  ],
+  "S13-T4-B": [
+    "Límites de privacidad y guía operativa",
+    "Una demostración que abre en mi computadora ya cumple toda la entrega.",
+    "Otra persona puede abrir la demo, pero desconoce qué datos usa y cómo se verifica. ¿Qué falta documentar?",
+    "Añade la hoja de privacidad, el comando reproducible y la guía operativa con la señal de éxito. Declara uso sintético, retención, perfiles y límites de salida de datos."
+  ],
+  "S14-T1-A": [
+    "Forma y tipo de un array",
+    "Una tabla de NumPy puede asignar un tipo distinto a cada columna como un DataFrame.",
+    "Una matriz de 3 filas y 2 columnas usa float64. ¿Cuáles son su forma, número de ejes y bytes por elemento?",
+    "Su forma es (3, 2), tiene 2 ejes y cada float64 ocupa 8 bytes. El dtype describe los elementos de todo el array."
+  ],
+  "S14-T1-B": [
+    "Selección con máscaras booleanas",
+    "Aplicar una máscara conserva todas las filas y cambia las descartadas a cero.",
+    "Si filtras [0,3; 0,7; 0,2] con la condición menor que 0,5, ¿qué valores quedan?",
+    "La máscara es verdadero, falso, verdadero. La selección devuelve 0,3 y 0,2 en ese orden, y omite el 0,7."
+  ],
+  "S14-T2-A": [
+    "Reducciones por eje",
+    "axis=0 devuelve un resultado por fila porque las filas son la primera dimensión.",
+    "Con las filas [1, 0] y [1, 1], ¿qué vector entrega la media por columna?",
+    "El resultado es [1, 0,5]. axis=0 recorre el eje de filas y conserva un promedio por cada columna."
+  ],
+  "S14-T2-B": [
+    "Alineación de dimensiones en broadcasting",
+    "Un vector de largo 3 se aplica automáticamente a las filas de una matriz (3, 2).",
+    "Tienes una matriz (3, 2) y tres pesos, uno por fila. ¿Qué forma deben tener los pesos?",
+    "Dales forma (3, 1). NumPy compara desde la derecha y puede extender la dimensión final de 1 a 2."
+  ],
+  "S14-T3-A": [
+    "Memoria compartida entre vistas",
+    "Un slice simple puede modificarse sin tocar el array original.",
+    "Tomas los dos primeros elementos con raw[:2] y quieres ajustarlos preservando raw. ¿Qué haces?",
+    "Obtén una copia explícita antes de ajustar. El slice simple comparte memoria con raw, y una escritura en la vista puede cambiar el original."
+  ],
+  "S14-T3-B": [
+    "Ausencia y valores no finitos",
+    "Reemplazar NaN por cero siempre conserva el significado de una media.",
+    "Si [10, NaN, 20, infinito] contiene dos mediciones válidas, ¿qué reportas si la política excluye no finitos?",
+    "Filtra con una prueba de finitud. La media válida es 15. Informa que se excluyeron dos de cuatro entradas."
+  ],
+  "S14-T4-A": [
+    "Comparación de rendimiento con control de paridad",
+    "Usar np.vectorize garantiza una aceleración equivalente a una ufunc.",
+    "Tu implementación con NumPy parece más rápida. ¿Qué validas antes de anunciar una mejora?",
+    "Compara las salidas con la referencia y mide ambas rutas con los mismos datos. Repite las mediciones y declara el entorno."
+  ],
+  "S14-T4-B": [
+    "Presupuesto de memoria y tolerancia",
+    "Si el resultado vectorizado coincide, necesariamente cabe en memoria.",
+    "¿Cuánto ocupan los elementos de una matriz de 500 × 500 de float64 antes de contar otros arrays?",
+    "Ocupan 2 000 000 bytes. Calcula el presupuesto de memoria por separado y compara las salidas numéricas con una tolerancia justificada."
+  ],
+  "S15-T1-A": [
+    "Alineación por etiquetas de pandas",
+    "Dos Series de igual longitud se suman por posición.",
+    "Una Series tiene A=2 y B=3. Otra tiene B=4 y C=5. ¿Qué obtienes al sumarlas sin relleno?",
+    "B vale 7. A y C quedan como ausentes porque no hay un valor con la misma etiqueta en ambas Series."
+  ],
+  "S15-T1-B": [
+    "Configuración de lectura según formato",
+    "Si head() muestra cifras, la columna ya tiene tipo numérico.",
+    "Un CSV de muestra usa punto y coma entre campos y coma decimal. ¿Qué confirmas antes de sumar el monto?",
+    "Lee con sep=';' y decimal=',' y comprueba el dtype. En Excel las celdas ya separan columnas, por lo que no le pasas sep."
+  ],
+  "S15-T2-A": [
+    "Etiquetas y posiciones con loc e iloc",
+    "loc e iloc seleccionan igual cuando reciben un número entero.",
+    "El índice de tres filas es [10, 30, 50]. ¿Cómo eliges la fila con etiqueta 30 y cómo eliges la segunda fila?",
+    "Usa loc[30] para la etiqueta 30 e iloc[1] para la segunda posición. En este caso llegan a la misma fila por razones distintas."
+  ],
+  "S15-T2-B": [
+    "Escritura segura con Copy-on-Write",
+    "Asignar a df[mask]['monto'] actualiza las filas del DataFrame original.",
+    "Quieres actualizar monto a 0 en las filas que cumplen una máscara. ¿Dónde haces la asignación en pandas 3?",
+    "Escribe en el DataFrame original con df.loc[mask, 'monto'] = 0. El encadenamiento intenta escribir en un objeto intermedio y el original queda igual."
+  ],
+  "S15-T3-A": [
+    "Tipos anulables y códigos de texto",
+    "Convertir un identificador a número siempre es una mejora porque parece una cifra.",
+    "Tienes el código sintético 007 junto a un identificador ausente. ¿Qué tipo conserva ambos significados?",
+    "Usa string con ausentes mediante pd.NA, e ingiere el código como texto desde el principio. Un entero perdería los ceros iniciales."
+  ],
+  "S15-T3-B": [
+    "Coerción auditable con esquema",
+    "Convertir una cadena inválida a ausente basta para arreglar la ingesta.",
+    "En monto aparecen un vacío permitido y la cadena «siete», que viola el esquema. ¿Cómo los reportas?",
+    "Conserva el vacío como ausencia permitida y contabiliza «siete» como fallo de conversión. El reporte debe distinguir el valor ausente de origen del dato inválido."
+  ],
+  "S15-T4-A": [
+    "Exportación y comprobación de ida y vuelta",
+    "Si el archivo exportado abre, sus datos y tipos se conservaron.",
+    "Te piden CSV y no dispones de un motor de Parquet. ¿Cómo verificas que el identificador no se convirtió a número?",
+    "Exporta CSV con un esquema de tipos explícito, vuelve a leer con ese esquema y compara valores, tipos y columnas. Evita serializar un índice sin sentido de negocio."
+  ],
+  "S15-T4-B": [
+    "Manifiesto y reconciliación de artefactos",
+    "Dos exportaciones con igual cantidad de filas representan el mismo archivo.",
+    "Dos CSV tienen 10 filas y las mismas columnas, pero distinta huella. ¿Qué puedes afirmar?",
+    "Los bytes difieren. Para explicar la diferencia compara origen, valores, tipos y orden. La huella detecta un cambio, pero no identifica por sí sola qué cambió."
+  ]
+}
