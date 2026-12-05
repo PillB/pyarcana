@@ -1,0 +1,90 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs/promises')
+const { pathToFileURL } = require('node:url')
+const path = require('node:path')
+const { chromium } = require('playwright')
+
+async function sweep(page, theme) {
+  const results = await page.evaluate(() => {
+    const failures = []
+    state.filtered = rows
+    for (let i = 0; i < rows.length; i++) {
+      state.position = i
+      render()
+      const row = rows[i]
+      const width = document.documentElement.scrollWidth
+      if (width > innerWidth || $('original').textContent !== row.text || $('gallery').children.length !== 3) {
+        failures.push({ anchor: key(row), width, viewport: innerWidth, options: $('gallery').children.length })
+      }
+    }
+    return { failures, rows: rows.length }
+  })
+  assert.equal(results.rows, 1065, `${theme}: wrong atlas denominator`)
+  assert.deepEqual(results.failures, [], `${theme}: reflow, exact source or option-count failure at named anchors`)
+  console.log(`PASS ${theme}: all ${results.rows} paragraphs, 320px, exact source, three cards`)
+}
+
+async function verifyChoices(page) {
+  await page.reload()
+  await page.locator('#curated-only').focus()
+  await page.keyboard.press('Enter')
+  assert.match(await page.locator('#status').innerText(), /1 de 7 coincidencias/)
+  const samples = [
+    [/S02-T1-A/, /None NoneType/],
+    [/S02-T2-B/, /True False True/],
+    [/S03.*bloque 1, párrafo 1/, /None False pedir dato/],
+    [/S15.*bloque 1, párrafo 3/, /float64 15.75/],
+  ]
+  for (let index = 0; index < 3; index++) await page.locator('#next').click()
+  for (const [index, [anchor, output]] of samples.entries()) {
+    if (index) await page.locator('#next').click()
+    assert.match(await page.locator('#meta').innerText(), anchor)
+    assert.equal(await page.getByRole('table').count(), 1, String(anchor))
+    assert.match(await page.locator('.visual pre').last().innerText(), output, String(anchor))
+  }
+  for (let index = 0; index < 3; index++) await page.locator('#previous').click()
+  await page.getByText('Comprobar predicción').focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await page.locator('.visual details').getAttribute('open'), '')
+  await page.getByRole('radio').first().focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.getByRole('radio').nth(1).isChecked(), true, 'native arrow did not select second design')
+  await page.locator('#disposition').focus()
+  await page.keyboard.press('Enter')
+  assert.equal(await page.getByRole('radio', { checked: true }).count(), 0)
+  await page.locator('#next').click()
+  await page.locator('#previous').click()
+  assert.equal(await page.locator('#disposition').getAttribute('aria-pressed'), 'true')
+  const event = page.waitForEvent('download')
+  await page.locator('#export').click()
+  const choices = JSON.parse(await fs.readFile(await (await event).path(), 'utf8'))
+  assert.equal(choices.schemaVersion, 2)
+  assert.equal(choices.choices['S02/B4/P2'], 'text-only')
+  console.log('PASS curated filter, semantic table, keyboard reveal/radios, opt-out persistence and export')
+}
+
+async function main() {
+  const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {})
+  try {
+    for (const colorScheme of ['light', 'dark']) {
+      const page = await browser.newPage({
+        viewport: { width: 320, height: 900 }, colorScheme, reducedMotion: 'reduce', acceptDownloads: true,
+      })
+      const requests = []
+      const errors = []
+      page.on('request', req => { if (!req.url().startsWith('file:')) requests.push(req.url()) })
+      page.on('pageerror', err => errors.push(err.message))
+      await page.goto(pathToFileURL(process.env.ATLAS_HTML || path.join(__dirname, 'index.html')).href)
+      await sweep(page, colorScheme)
+      if (colorScheme === 'light') await verifyChoices(page)
+      assert.deepEqual(requests, [], 'offline atlas made an external request')
+      assert.deepEqual(errors, [], 'atlas emitted JavaScript errors')
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1 })

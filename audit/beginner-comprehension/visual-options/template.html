@@ -6,23 +6,37 @@
 @media(prefers-color-scheme:dark){:root{--bg:#111725;--paper:#1d2738;--ink:#f5f6fa;--muted:#d5deeb;--line:#687b96;--blue:#a8ccff;--soft:#263d60;--mint:#1e4b3e;--gold:#614523;--rose:#603535}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}button,input,select{font:inherit;color:inherit}button,select,input{min-height:44px}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:7px 13px}button:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 header,main,footer{max-width:1540px;margin:auto;padding:20px clamp(14px,3vw,38px)}header{background:var(--paper);border-bottom:1px solid var(--line)}.eyebrow{color:var(--blue);font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.16;margin:.3em 0}h2{line-height:1.24}h3{font-size:1.1rem;margin:0 0 8px}p{margin:.5em 0}.intro{max-width:85ch;color:var(--muted)}.stats{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.stats span,.badge{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--soft);font-size:.82rem;font-weight:650}.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.controls label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.83rem}.controls input,.controls select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 9px}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}#status{color:var(--muted)}.source{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:18px;margin:16px 0}.source p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100ch}.meta{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.option{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0;display:flex;flex-direction:column;gap:10px}.option:has(input:checked){outline:3px solid var(--blue);outline-offset:1px}.top{display:flex;gap:9px;align-items:center}.top input{width:19px;height:19px;min-height:19px;accent-color:var(--blue)}.type{color:var(--muted);font-size:.82rem}.visual{min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-wrap:anywhere}.visual strong{font-size:.89rem}.tile{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px;min-width:0}.tile:nth-child(2){background:var(--mint)}.tile:nth-child(3){background:var(--gold)}.tile.error{background:var(--rose)}.tile p{font-size:.87rem;line-height:1.4}.horizontal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.label{font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--blue);text-transform:uppercase}.rail{border-left:4px solid var(--blue);padding:0 0 0 13px;display:grid;gap:9px}.taglist{display:flex;flex-wrap:wrap;gap:7px}.tag{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:5px 8px;font-size:.82rem}.arrow{text-align:center;color:var(--blue);font-weight:800}.note{font-size:.85rem;color:var(--muted)}.small{font-size:.77rem}.pill{padding:3px 8px;border-radius:999px;background:var(--mint);font-size:.78rem}.recommend{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:9px;margin-top:auto}.warn{border-left:4px solid #a35e10;padding:8px 12px;background:var(--gold)}footer{color:var(--muted);font-size:.85rem}code{font: .9em ui-monospace,monospace;overflow-wrap:anywhere}@media(max-width:980px){.gallery{grid-template-columns:1fr}.visual{min-height:0}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.controls{grid-template-columns:1fr}.horizontal{grid-template-columns:1fr}}
+
+h2,.tile,pre,.curated-table th,.curated-table td{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;font-size:.85rem;margin:.25em 0 1em}
+.curated-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.82rem}
+.curated-table caption{text-align:left;font-weight:700;margin-bottom:.5em}
+.curated-table th,.curated-table td{border:1px solid var(--line);padding:.45em;text-align:left;vertical-align:top}
+.curated-table thead,.curated-table tbody th{background:var(--soft)}
+summary{cursor:pointer;min-height:44px;padding:8px 0;color:var(--blue)}
+summary:focus-visible,.top input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#disposition[aria-pressed=true]{outline:3px solid var(--blue)}
+input,select,button{border-color:var(--muted)!important}
 </style></head><body>
 <header><div class="eyebrow">Revisión de diseño · diciembre 2026</div><h1>Atlas de alternativas visuales · PyArcana S01–S15</h1>
-<p class="intro">Tres composiciones por cada párrafo del inventario. El texto fuente se muestra íntegro para contrastar la propuesta. Selecciona una opción y descarga tus elecciones. Las escenas de apertura de S01 tienen diagramas diseñados para el concepto; las demás son bocetos de composición generados desde fragmentos literales, pendientes de criterio docente y revisión técnica.</p>
+<p class="intro">Tres composiciones por cada párrafo del inventario. El texto fuente se muestra íntegro para contrastar la propuesta. Selecciona una opción y descarga tus elecciones. Siete párrafos tienen diseños específicos. El filtro «Ver diseños revisados» lleva a esos casos. Las demás fichas contienen bocetos de composición basados en el texto fuente.</p>
 <div class="stats"><span>15 secciones</span><span>303 bloques</span><span>1.065 párrafos</span><span>3.195 alternativas</span><span>Archivo autónomo sin red</span></div>
-<p class="warn">Una visualización no es obligatoria en cada párrafo. Si repite la lectura o inventa relaciones, elige «Solo texto» en la implementación. Ninguna opción de este atlas modifica las lecciones publicadas.</p></header>
-<main><div class="controls"><label>Buscar en párrafos o títulos<input id="search" type="search" placeholder="Ej.: entorno virtual, Git, traceback"></label><label>Sección<select id="section"></select></label><label>Subsección o bloque<select id="block"></select></label><label>Párrafo<select id="paragraph"></select></label></div>
+<p class="warn">Una visualización no es obligatoria en cada párrafo. Si repite la lectura o inventa relaciones, elige «Solo texto» en la ficha. Ninguna opción de este atlas modifica las lecciones publicadas.</p></header>
+<main><div class="row"><button id="curated-only" type="button" aria-pressed="false">Ver diseños revisados</button></div><div class="controls"><label>Buscar en párrafos o títulos<input id="search" type="search" placeholder="Ej.: entorno virtual, Git, traceback"></label><label>Sección<select id="section"></select></label><label>Subsección o bloque<select id="block"></select></label><label>Párrafo<select id="paragraph"></select></label></div>
 <div class="row"><button id="previous" type="button">← Anterior</button><button id="next" type="button">Siguiente →</button><span id="status" role="status" aria-live="polite"></span><button id="export" type="button">Descargar elecciones (.json)</button></div>
-<article class="source"><div id="meta" class="meta"></div><h2 id="heading"></h2><div class="meta" id="existing"></div><p id="original"></p></article>
-<div id="gallery" class="gallery" role="radiogroup" aria-label="Tres alternativas para el párrafo"></div>
-<p class="note">Las propuestas generales muestran fragmentos exactos del párrafo en tres estructuras. Su orden visual no afirma causalidad, equivalencia, secuencia operativa ni corrección técnica. La fuente visible permite decidir si la ilustración realmente ayuda. Las tres escenas iniciales de S01 sí proponen relaciones concretas verificables.</p>
+<article class="source"><div id="meta" class="meta"></div><h2 id="heading"></h2><div class="meta" id="existing"></div><details open><summary>Texto fuente (Markdown)</summary><p id="original"></p></details></article>
+<div id="gallery" class="gallery" role="group" aria-label="Tres alternativas para el párrafo"></div>
+<div class="row"><button id="disposition" type="button" aria-pressed="false">Solo texto</button></div>
+<p class="note">Las propuestas generales muestran fragmentos exactos del párrafo en tres estructuras. Su orden visual no afirma causalidad, equivalencia, secuencia operativa ni corrección técnica. La fuente visible permite decidir si la ilustración realmente ayuda.</p>
 </main><footer>Fuente: inventario de teoría S01–S15 de PyArcana, bloque y ruta indicados en cada ficha. No se cargan bibliotecas, fuentes ni imágenes externas. El archivo JSON exportado contiene solo identificadores y elecciones de diseño.</footer>
 <script id="data" type="application/json">__GALLERY_DATA__</script>
+<script id="curated-data" type="application/json">__CURATED_DATA__</script>
 <script>
 'use strict';
 const rows=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id);
-const state={selection:{},filtered:rows,position:0};
+const cases=JSON.parse($('curated-data').textContent);
+const state={selection:{},filtered:rows,position:0,curatedOnly:false};
 const names=['A · Mapa','B · Paneles','C · Lectura guiada'];
 function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node}
 function put(parent,tag,cls,text){const node=el(tag,cls,text);parent.append(node);return node}
@@ -49,12 +63,81 @@ function generic(container,row,choice){const parts=chunks(row.text).map(excerpt)
  else if(choice===1){const grid=put(container,'div','horizontal');parts.slice(0,2).forEach((part,i)=>tile(grid,'Parte '+(i+1),part));if(parts[2])tile(container,'También en el párrafo',parts[2])}
  else{parts.forEach((part,i)=>{const line=put(container,'div','');put(line,'span','pill','0'+(i+1));put(line,'p','',part)})}}
 function key(row){return `${row.section}/B${row.block}/P${row.paragraph}`}
-function render(){const row=state.filtered[state.position];if(!row){$('gallery').replaceChildren();$('original').textContent='';$('heading').textContent='Sin resultados';$('meta').textContent='';$('existing').textContent='';$('status').textContent='No hay coincidencias';$('previous').disabled=true;$('next').disabled=true;return}
+function isReviewed(row){return Boolean(specialId(row)||cases[key(row)])}
+function curatedVisual(container, design, choice){
+ if(choice===0){
+  const table=put(container,'table','curated-table');
+  put(table,'caption','','Comparar los casos');
+  const header=put(put(table,'thead'),'tr');
+  for(const title of design.headers) put(header,'th','',title).scope='col';
+  const body=put(table,'tbody');
+  for(const cells of design.matrix){
+   const row=put(body,'tr');
+   put(row,'th','',cells[0]).scope='row';
+   for(const value of cells.slice(1)) put(row,'td','',value);
+  }
+ }else if(choice===1){
+  put(container,'strong','','Código del ejemplo');
+  put(put(container,'pre'),'code','',design.code);
+  put(container,'strong','','Salida verificada');
+  if(design.environment) put(container,'div','meta',design.environment);
+  put(container,'pre','',design.expected);
+ }else{
+  put(container,'p','',design.question);
+  const reveal=put(container,'details');
+  put(reveal,'summary','','Comprobar predicción');
+  put(reveal,'p','',design.answer);
+ }
+}
+function setDecision(row, decision){
+ const id=key(row);
+ if(decision===null) delete state.selection[id];
+ else state.selection[id]=decision;
+ $('disposition').setAttribute('aria-pressed',String(decision==='text-only'));
+}
+function renderOptions(row){
+ const gallery=$('gallery');
+ gallery.replaceChildren();
+ const design=cases[key(row)];
+ const labels=design?['A · Matriz comparativa','B · Traza ejecutada','C · Predicción y respuesta']:names;
+ const chosen=state.selection[key(row)];
+ labels.forEach((name,choice)=>{
+  const card=put(gallery,'section','option');
+  const label=put(card,'label','top');
+  const input=put(label,'input');
+  input.type='radio';
+  input.name='option';
+  input.value=String(choice);
+  input.checked=chosen===choice;
+  input.addEventListener('change',()=>setDecision(row,choice));
+  put(label,'strong','',name);
+  put(card,'div','type',isReviewed(row)?'Diseño específico para este pasaje':'Boceto de composición · revisión pendiente');
+  const visual=put(card,'div','visual');
+  if(design){
+   curatedVisual(visual,design,choice);
+   put(card,'p','recommend',design.goal);
+  }else{
+   if(specialId(row)) special(visual,specialId(row),choice);
+   else generic(visual,row,choice);
+   visual.setAttribute('role','img');
+   visual.setAttribute('aria-label',`${name}. ${visual.textContent.replace(/\s+/g,' ').trim()}`);
+  }
+ });
+ $('disposition').disabled=false;
+ $('disposition').setAttribute('aria-pressed',String(chosen==='text-only'));
+}
+function findRows(section=''){
+ const q=$('search').value.trim().toLocaleLowerCase('es');
+ return rows.filter(row=>(!section||row.section===section)
+    &&(!state.curatedOnly||isReviewed(row))
+    &&(!q||[row.text,row.heading,row.subtopic,row.section].some(value=>value.toLocaleLowerCase('es').includes(q))));
+}
+function render(){const row=state.filtered[state.position];if(!row){$('gallery').replaceChildren();$('original').textContent='';$('heading').textContent='Sin resultados';$('meta').textContent='';$('existing').textContent='';$('status').textContent='No hay coincidencias';$('previous').disabled=true;$('next').disabled=true;$('disposition').disabled=true;$('disposition').setAttribute('aria-pressed','false');return}
  $('status').textContent=`${state.position+1} de ${state.filtered.length} coincidencias · ${row.section} / bloque ${row.block} / párrafo ${row.paragraph}`;
  $('meta').textContent=`${row.section} · /#${row.route} · ${row.subtopic} · bloque ${row.block}, párrafo ${row.paragraph} · ${row.source}${row.optional?' · referencia opcional':''}`;
  $('heading').textContent=row.heading;$('original').textContent=row.text;
- $('existing').textContent=(row.figure?`Figura existente: ${row.figure}. ${row.existingCaption} `:'')+(row.screenshots?`Capturas existentes: ${row.screenshots}`:'Sin figura ni captura anclada en este bloque.');
- const gallery=$('gallery');gallery.replaceChildren();names.forEach((name,choice)=>{const card=put(gallery,'section','option');const label=put(card,'label','top');const input=put(label,'input');input.type='radio';input.name='option';input.value=String(choice);input.checked=state.selection[key(row)]===choice;input.addEventListener('change',()=>{state.selection[key(row)]=choice});put(label,'strong','',name);put(card,'div','type',specialId(row)?'Diseño específico para este pasaje':'Boceto de composición · revisión pendiente');const visual=put(card,'div','visual');visual.setAttribute('role','img');if(specialId(row))special(visual,specialId(row),choice);else generic(visual,row,choice);visual.setAttribute('aria-label',`${name}. ${visual.textContent.replace(/\s+/g,' ').trim()}`);put(card,'p','recommend',specialId(row)?['Aclara una divergencia entre máquinas.','Permite inspeccionar las condiciones.','Conecta preparación con comprobación.'][choice]:'Comprueba con una persona principiante si este diseño enseña algo que el párrafo todavía no deja claro.')});$('previous').disabled=state.position===0;$('next').disabled=state.position>=state.filtered.length-1;
+ $('existing').textContent=(row.figure?`Figura existente: ${row.figure}. ${row.existingCaption} `:'')+(row.screenshots?`Capturas existentes: ${row.screenshots}`:(row.figure?'':'Sin figura ni captura anclada en este bloque.'));
+ renderOptions(row);$('previous').disabled=state.position===0;$('next').disabled=state.position>=state.filtered.length-1;
  $('section').value=row.section;
  const blocks=[...new Map(rows.filter(r=>r.section===row.section).map(r=>[r.block,r.heading])).entries()];
  options($('block'),blocks.map(([id,name])=>[String(id),`B${id} · ${name}`]));$('block').value=String(row.block);
@@ -63,11 +146,31 @@ function render(){const row=state.filtered[state.position];if(!row){$('gallery')
 function options(select,values,label){select.replaceChildren();values.forEach(([value,text])=>{const option=put(select,'option','',text);option.value=value});if(label)select.setAttribute('aria-label',label)}
 function refreshControls(){const section=$('section').value||'S01';const filtered=rows.filter(r=>r.section===section);const blocks=[...new Map(filtered.map(r=>[r.block,r.heading])).entries()];options($('block'),blocks.map(([id,name])=>[String(id),`B${id} · ${name}`]));const block=+$('block').value||blocks[0][0];refreshParagraphs(section,block)}
 function refreshParagraphs(section,block){const list=rows.filter(r=>r.section===section&&r.block===block);options($('paragraph'),list.map(r=>[String(r.paragraph),`P${r.paragraph} · ${r.text.slice(0,76)}${r.text.length>76?'…':''}`]));jump(section,block,1)}
-function jump(section,block,paragraph){const q=$('search').value.trim().toLocaleLowerCase('es');state.filtered=rows.filter(r=>(!q||[r.text,r.heading,r.subtopic,r.section].some(v=>v.toLocaleLowerCase('es').includes(q)))&&(!section||r.section===section));state.position=Math.max(0,state.filtered.findIndex(r=>r.section===section&&r.block===block&&r.paragraph===paragraph));if(!state.filtered.length)state.position=0;render()}
+function jump(section,block,paragraph){
+ state.filtered=findRows(section);
+ state.position=Math.max(0,state.filtered.findIndex(row=>row.block===block&&row.paragraph===paragraph));
+ render();
+}
 options($('section'),[...new Set(rows.map(r=>r.section))].map(v=>[v,v]));refreshControls();
 $('section').addEventListener('change',refreshControls);$('block').addEventListener('change',()=>refreshParagraphs($('section').value,+$('block').value));$('paragraph').addEventListener('change',()=>jump($('section').value,+$('block').value,+$('paragraph').value));
-$('search').addEventListener('input',()=>{const q=$('search').value.trim().toLocaleLowerCase('es');state.filtered=rows.filter(r=>!q||[r.text,r.heading,r.subtopic,r.section].some(v=>v.toLocaleLowerCase('es').includes(q)));state.position=0;render()});
+function search(){
+ state.filtered=findRows();
+ state.position=0;
+ render();
+}
+$('search').addEventListener('input',search);
+$('curated-only').addEventListener('click',()=>{
+ state.curatedOnly=!state.curatedOnly;
+ $('curated-only').setAttribute('aria-pressed',String(state.curatedOnly));
+ search();
+});
+$('disposition').addEventListener('click',()=>{
+ const row=state.filtered[state.position];
+ const decision=state.selection[key(row)]==='text-only'?null:'text-only';
+ setDecision(row,decision);
+ for(const input of $('gallery').querySelectorAll('input')) input.checked=false;
+});
 function move(step){state.position=Math.max(0,Math.min(state.filtered.length-1,state.position+step));render()}
 $('previous').addEventListener('click',()=>move(-1));$('next').addEventListener('click',()=>move(1));
-$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({atlas:'PyArcana S01–S15',choices:state.selection},null,2)],{type:'application/json'});const a=put(document.body,'a');a.href=URL.createObjectURL(blob);a.download='pyarcana-elecciones-visuales.json';a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({atlas:'PyArcana S01–S15',schemaVersion:2,sourceRevision:'6252e548ac7286453d61137cb142c5061af80af5',choices:state.selection},null,2)],{type:'application/json'});const a=put(document.body,'a');a.href=URL.createObjectURL(blob);a.download='pyarcana-elecciones-visuales.json';a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)});
 </script></body></html>
