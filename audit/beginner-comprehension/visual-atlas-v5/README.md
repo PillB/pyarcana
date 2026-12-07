@@ -19,14 +19,15 @@ ships are the "current" baseline for case studies A/B/C.
 | `SPEC.md`, `CASES.md` | the binding design brief and the owner's three S01 case-study proposals |
 | `redteam/` | independent red-team findings on S01–S03 (42: 10 must, 21 should, 11 nit) and the fix log (42/42 fixed) |
 | `text-findings.md` | 165 problems in the **lesson text** noticed while designing (not yet fixed in the lessons) |
-| `tools/` | `validate.cjs` (per-option gate), `build_atlas.py` (HTML + anchor integrity), `atlas_check.mjs` (browser check), `preview.cjs` |
+| `tools/` | `validate.mjs` (per-option gate), `build_atlas.py` (HTML + anchor integrity), `atlas_check.mjs` (browser check), `preview.mjs` |
 
 ## Reproduce
 
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium   # only where Playwright's own browser is absent
 D=audit/beginner-comprehension/visual-atlas-v5
-node $D/tools/validate.cjs $D/options/*.json      # PASS — 286 renderings
+node $D/tools/selftest.mjs                         # proves the gate fails on planted defects
+node $D/tools/validate.mjs $D/options/*.json      # PASS — 286 renderings
 python3 $D/tools/build_atlas.py                    # → /tmp/pyarcana-atlas-v5/index.html
 node $D/tools/atlas_check.mjs                      # PASS at 320 / 390 / 1280 px
 ```
@@ -49,7 +50,7 @@ authentic screenshots were made (D4/D23 unchanged); interface drawings are label
 
 | gate | defect it catches | proven able to fail |
 |---|---|---|
-| `validate.cjs` | text < 11 px at 460 px, clipped or overlapping labels, hard-coded colours (dark mode), unknown tokens, scripts/images in SVG, non-560 canvas, missing alt/objection/scores, <3 distinct formats | fixtures with a 9 px label, a hex colour, an off-canvas label and two overlapping labels → 21 findings, exit 1; an overlap-only fixture → exit 1 |
+| `validate.mjs` | text < 11 px at 460 px, clipped or overlapping labels, hard-coded colours (dark mode), unknown tokens, scripts/images in SVG, non-560 canvas, missing alt/objection/scores, <3 distinct formats | fixtures with a 9 px label, a hex colour, an off-canvas label and two overlapping labels → 21 findings, exit 1; an overlap-only fixture → exit 1 |
 | `build_atlas.py` integrity | an option anchored to the wrong paragraph, or lesson text that drifted after the options were made | moving `S02-new-b3` to paragraph 0 → `FAIL atlas integrity … quote not found verbatim`, exit 1 |
 | `atlas_check.mjs` | duplicate SVG ids / dangling `url(#…)` (arrowheads vanish when the first copy is in a hidden step), page overflow at 320 px, stepper/filter/search/export broken, console errors | first run failed on 10 duplicate marker ids and 106 px overflow at 320 px; fixed by per-rendering id scoping and `minmax(0,1fr)` |
 
@@ -78,3 +79,11 @@ authentic screenshots were made (D4/D23 unchanged); interface drawings are label
   lightness/chroma). The options no longer use `--fig-5`; existing course figures still do.
 - Dev-server observation (unconfirmed, not reproduced deterministically): a fresh visit to `#setup`
   sometimes renders the landing page instead of S01.
+
+## Tooling hygiene
+
+`npm run lint` covers `audit/`, so the tools are ESM without `require()` and every function is under the
+cyclomatic ceiling of 15 (`npx eslint --rule '{"complexity":["error",15]}'` on `tools/*.mjs`: clean).
+The tools are not wired into CI: they need Playwright and a browser, and they guard an evidence
+artifact rather than the shipped course. When chosen variants become course figures, the existing
+`figure_render_probe.mjs` and figure tests take over.

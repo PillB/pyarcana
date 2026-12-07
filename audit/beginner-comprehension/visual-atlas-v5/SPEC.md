@@ -109,10 +109,10 @@ versions/UI/text change).
 ```
 
 ## Done = validator PASS
-`node /tmp/work/tools/validate.cjs /tmp/work/out/<slot_id>.json` must print PASS for every file you
+`node /tmp/work/tools/validate.mjs /tmp/work/out/<slot_id>.json` must print PASS for every file you
 wrote (it checks schema, tokens, 560 canvas, clipping, overlaps, ≥11 px at 460 px, light + dark).
 Fix and re-run until PASS. Then also **look at one rendering of each option yourself**: run
-`node /tmp/work/tools/preview.cjs /tmp/work/out/<slot_id>.json` (writes PNGs to
+`node /tmp/work/tools/preview.mjs /tmp/work/out/<slot_id>.json` (writes PNGs to
 /tmp/work/preview/<slot_id>/) and open the PNGs with Read — fix anything ugly, cramped, ambiguous or
 misleading that the validator can't see.
 
