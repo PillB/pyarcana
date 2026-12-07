@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('../../../../node_modules/playwright/index.js')
 const ATLAS = process.argv[2] || '/tmp/pyarcana-atlas-v5/index.html'
+const EXPECTED = (await import('node:fs')).readdirSync(new URL('../options/', import.meta.url)).filter((f) => f.endsWith('.json')).length
 import { readFileSync } from 'node:fs'
 const b = await chromium.launch({ ...(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{}) })
 let fails = 0
@@ -21,7 +22,7 @@ for (const [w,h] of [[320,800],[390,844],[1280,900]]) {
   await p.selectOption('#fsec','S02'); const vis = await p.locator('main section.slot[id]:not(.hide)').count(); await p.selectOption('#fsec','')
   await p.fill('#fq','zzzqqq'); const none = await p.locator('main section.slot[id]:not(.hide)').count(); await p.fill('#fq','')
   await p.click('#exp'); const txt = await p.locator('#expbox').inputValue()
-  const ok = r.slots===64 && !r.dup.length && !r.dangling.length && r.over<=1 && !r.wide.length && c==='Paso 2 de '+(await st.locator('.frame').count()) && vis>0 && vis<64 && none===0 && JSON.parse(txt).choices && !errs.length
+  const ok = r.slots===EXPECTED && !r.dup.length && !r.dangling.length && r.over<=1 && !r.wide.length && c==='Paso 2 de '+(await st.locator('.frame').count()) && vis>0 && vis<EXPECTED && none===0 && JSON.parse(txt).choices && !errs.length
   if(!ok) fails++
   console.log(`${ok?'PASS':'FAIL'} ${w}px slots=${r.slots} svgs=${r.svgs} dupIds=${JSON.stringify(r.dup)} dangling=${JSON.stringify(r.dangling)} overflow=${r.over} wide=${JSON.stringify(r.wide)} stepper="${c}" S02=${vis} emptySearch=${none} export=${Object.keys(JSON.parse(txt).choices).length} errs=${errs.slice(0,3)}`)
   if (w===390) { await p.locator('#S01-repro-two-machines').screenshot({path:'/tmp/pyarcana-atlas-v5-390-s01a.png'}) }

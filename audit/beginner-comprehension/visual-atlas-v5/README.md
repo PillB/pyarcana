@@ -13,12 +13,12 @@ ships are the "current" baseline for case studies A/B/C.
 
 | path | what |
 |---|---|
-| `options/<id>.json` | 64 visualizations × 3 options (SVG or step frames), caption, alt, rationale, strongest expert objection, mitigation, 1–3 rubric, executed verification, recommendation |
+| `options/<id>.json` | 143 visualizations × 3 options (SVG or step frames), caption, alt, rationale, strongest expert objection, mitigation, 1–3 rubric, executed verification, recommendation |
 | `current/<id>.webp` | how each of the 41 existing S01–S15 figures renders today (dev build of PR #220's branch, 900 px, light) |
 | `inventory-s01-s15.json` | every theory block of S01–S15 (paragraphs verbatim, figures, screenshots) dumped from `COURSE_SECTIONS` |
 | `SPEC.md`, `CASES.md` | the binding design brief and the owner's three S01 case-study proposals |
-| `redteam/` | independent red-team findings on S01–S03 (42: 10 must, 21 should, 11 nit) and the fix log (42/42 fixed) |
-| `text-findings.md` | 165 problems in the **lesson text** noticed while designing (not yet fixed in the lessons) |
+| `redteam/` | independent red-team findings: S01–S03 (42, fix log 42/42), S04–S15 redesigns (34), new S04–S15 proposals (14 + 17) |
+| `text-findings.md` | 364 problems in the **lesson text** noticed while designing (not yet fixed in the lessons) |
 | `tools/` | `validate.mjs` (per-option gate), `build_atlas.py` (HTML + anchor integrity), `atlas_check.mjs` (browser check), `preview.mjs` |
 
 ## Reproduce
@@ -27,7 +27,7 @@ ships are the "current" baseline for case studies A/B/C.
 export PW_CHROMIUM=/opt/pw-browsers/chromium   # only where Playwright's own browser is absent
 D=audit/beginner-comprehension/visual-atlas-v5
 node $D/tools/selftest.mjs                         # proves the gate fails on planted defects
-node $D/tools/validate.mjs $D/options/*.json      # PASS — 286 renderings
+node $D/tools/validate.mjs $D/options/*.json      # PASS — 647 renderings
 python3 $D/tools/build_atlas.py                    # → /tmp/pyarcana-atlas-v5/index.html
 node $D/tools/atlas_check.mjs                      # PASS at 320 / 390 / 1280 px
 ```
@@ -35,15 +35,14 @@ node $D/tools/atlas_check.mjs                      # PASS at 320 / 390 / 1280 px
 ## Scope and coverage
 
 - **41 redesigns** = every figure S01–S15 has today (incl. PR #220's three).
-- **23 new** visualizations, all in S01–S03 (least prior knowledge): terminal and shell, interpreter
-  check, paths/exit codes, stack components, OS quick map, venv problem, pip into the right Python,
-  freeze, staging, diffs, recovery, VS Code + Ruff, `.gitignore`/secrets; S02 literals, `repr`,
-  precedence, text→value; S03 comparisons, truthiness, ranges, decision tables, invariants.
-- Formats used (192 options): annotated map 37, contrast 30, predict-reveal 30, trace 20, analogy 18,
-  flow 17, decision table 16, stepper 15, interface schematic 9.
+- **102 new** visualizations: 27 in S01–S03 (least prior knowledge: terminal, interpreter, paths, stack,
+  OS map, venv, pip, freeze, staging, diffs, recovery, VS Code + Ruff, `.gitignore`; literals, `repr`,
+  conversion, naming, precedence; comparisons, truthiness, ranges, decision tables, invariants,
+  branch messages) and **one for each of the 75 canonical subtopics of S04–S15 that had no figure**.
+- Result: **120 of 120** canonical subtopics of S01–S15 have at least one visualization, current or proposed.
+- Formats used (429 options): annotated-map 86, contrast 77, predict-reveal 61, trace 45, decision-table 39, stepper 38, flow 37, analogy 34, interface-schematic 12.
 
-**Not covered (stated, not absorbed):** subtopics of S04–S15 that have no figure today got no new
-proposal in this pass; the 120-subtopic ≥1-visual target is therefore still open for S04–S15. No new
+**Not covered (stated, not absorbed):** untagged supporting blocks of S04–S15 got no new proposal. No new
 authentic screenshots were made (D4/D23 unchanged); interface drawings are labelled «esquema, no captura».
 
 ## Gates and what each one proves
@@ -59,11 +58,13 @@ authentic screenshots were made (D4/D23 unchanged); interface drawings are label
 - **Executed:** every command, output, error, version shown in an option was run (Python 3.12/3.13,
   venv, pip, git 2.43, ruff, numpy 2.2.6, pandas 3.0.5, SQLite) and is recorded in `verification`.
   Windows output, OS shortcuts, VS Code and GitHub web UI were **not executed**; they cite official docs.
-- **Expert judgement, not measurement:** the 1–3 rubric and the recommendations. 48 of 64
+- **Expert judgement, not measurement:** the 1–3 rubric and the recommendations. 107 of 143
   recommendations are option A — designers tended to put their favourite first; treat A-bias as a
   known limitation, not evidence.
-- **Independent review:** S01–S03 only (fresh reviewer, four rounds: technical, pedagogy, visual/a11y,
-  Spanish). S04–S15 options were self-checked by their designers plus the automatic gates only.
+- **Independent review:** 139 of 143 visualizations, by reviewers who did not design them (four rounds:
+  technical re-execution, pedagogy, visual/a11y, Spanish): 107 findings, 18 must, all musts fixed; declined
+  nits carry their reason. The last 4 (`S01-new-b14`, `S02-new-b6`, `S02-new-b11`, `S03-new-b19`) had only
+  their designer's own red-team pass.
 - **No learner data.** Nothing here shows that an option teaches better. The atlas ends with the
   exploratory protocol (6–8 novices per key S01 figure, counterbalanced, task completion + transfer +
   7-day retention).

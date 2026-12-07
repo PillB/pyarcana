@@ -119,3 +119,12 @@ misleading that the validator can't see.
 ## Final reply (your whole answer, ≤ 250 words)
 YAML list, one item per slot: `slot_id, recommended, formats [A,B,C], validator: PASS, verified_commands: n,
 text_findings: n, open_risks: "..."`. Do not paste SVG into the reply.
+
+## Lessons from round 1's independent red team (binding from round 2)
+- `var(--fig-5)` is banned (renders like the failure red). `var(--fig-3)` = failure ONLY, always with ✗ + word.
+  Neutral boxes, category/type chips, repair actions and correct `False` results never use fig-3 or fig-1/fig-2 as decoration.
+- In predict-reveal frames the correct answer is marked ✓; never put ✗ next to the right answer.
+- Before venv activation on macOS/Linux the command is `python3 …`; Windows `py …`; bare `python` only after activation.
+- Do not state a rule more broadly than it is true (e.g. "`in` busca una ficha completa" is true for sets, false for strings).
+- Check the course's later blocks before using a term; gloss it inside the figure if it is not taught yet.
+- Use the course's own example values/code from the block wherever possible; if you add your own, say so in `verification`.

@@ -7,7 +7,7 @@ W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 inv = json.load(open(f'{W}/inventory-s01-s15.json'))[:15]
 theme = open(f'{W}/tools/theme.css').read()
 viz = [json.load(open(f)) for f in sorted(glob.glob(f'{W}/options/*.json'))]
-redteam = json.load(open(f'{W}/redteam/findings-s01-s03.json'))
+redteam = [f for p in sorted(glob.glob(f'{W}/redteam/findings-*.json')) for f in json.load(open(p))]
 fixlog = json.load(open(f'{W}/redteam/fix-log.json'))
 E = html.escape
 
@@ -101,7 +101,7 @@ def slot_html(v):
                + (f'<img src="{img}" alt="Captura de la figura actual {E(v["id"])} tal como se ve hoy" loading="lazy">' if img else '<p>(sin captura)</p>')
                + (f'<h5>Crítica</h5><ul>{crit}</ul>' if crit else '') + '</div>')
     tf = ''.join(f'<li>{E(t)}</li>' for t in (v.get('text_findings') or []))
-    rf = ''.join(f'<li>{E(t)}</li>' for t in (v.get('redteam_fixes') or []))
+    rf = ''.join(f'<li>{E(t if isinstance(t, str) else " · ".join(str(x) for x in t.values()))}</li>' for t in (v.get('redteam_fixes') or []))
     opts = ''.join(option_html(v, o) for o in v['options'])
     kind = 'Rediseño de figura existente' if v.get('kind') == 'existing' else 'Nueva visualización propuesta'
     return f'''<section class="slot" id="{E(v['id'])}" data-sec="{num}" data-kind="{v.get('kind')}" data-text="{E((b['heading'] + ' ' + ' '.join(b['paragraphs'])).lower())}">
@@ -146,6 +146,8 @@ for i, s in enumerate(inv):
 
 counts = collections.Counter(o['format'] for v in viz for o in v['options'])
 n_new = sum(v.get('kind') == 'new' for v in viz); n_ex = len(viz) - n_new
+SELF_ONLY = {'S01-new-b14', 'S02-new-b6', 'S02-new-b11', 'S03-new-b19'}  # designed last; self red-team only
+n_new13 = sum(v.get('kind') == 'new' and v['section'] in ('S01', 'S02', 'S03') for v in viz)
 n_tf = sum(len(v.get('text_findings') or []) for v in viz)
 rt = collections.Counter(f['severity'] for f in redteam)
 fixed = sum(1 for x in (fixlog if isinstance(fixlog, list) else fixlog.values()) if (x.get('status') if isinstance(x, dict) else None) == 'fixed')
@@ -191,11 +193,11 @@ blockquote.aq{{margin:.5rem 0;border-left:4px solid var(--fig-2);background:var(
 <div class="wrap"><nav class="toc" aria-label="Índice"><ol>{navhtml}</ol></nav><main>
 <div class="intro"><h2 style="margin-top:0;border:0">Cómo usar este atlas</h2>
 <p>Cada tarjeta corresponde a un <b>párrafo concreto</b> de una sección (sección › subtema › bloque › párrafo, resaltado). Para cada una verás la figura actual (si existe), <b>tres alternativas en formatos distintos</b> y la recomendación. Marca A, B, C, «dejar la actual» o «solo texto»; tus elecciones se guardan en este navegador y el botón <b>Copiar elecciones</b> copia un JSON que puedes pegarme para aplicarlo al curso.</p>
-<p><b>{len(viz)} visualizaciones · {3*len(viz)} alternativas</b>: {n_ex} rediseños de las figuras existentes de S01–S15 (todas las que hay) y {n_new} figuras nuevas en S01–S03, donde el principiante tiene menos conocimientos previos. Formatos: {', '.join(f"{FMT[k]} {c}" for k, c in counts.most_common())}.</p>
-<p><b>Qué está verificado:</b> cada comando, salida y error que aparece se ejecutó de verdad (Python 3.12/3.13, venv, pip, git, ruff, numpy 2.2.6, pandas 3.0.5); lo que no se pudo ejecutar (pantallas de Windows, la web de GitHub) está marcado «no ejecutado» con su fuente oficial. Un verificador automático comprueba en las {sum(len(o.get('steps') or [1]) for v in viz for o in v['options'])} imágenes: lienzo de 560, texto ≥ 11 px a 460 px, sin recortes ni etiquetas superpuestas, tema claro y oscuro, solo colores del curso. Una revisión independiente de S01–S03 encontró {sum(rt.values())} problemas ({rt['must']} graves) y todos se corrigieron.</p>
+<p><b>{len(viz)} visualizaciones · {3*len(viz)} alternativas</b>: {n_ex} rediseños de las figuras existentes de S01–S15 (todas las que hay) y {n_new} figuras nuevas: {n_new13} en S01–S03, donde el principiante tiene menos conocimientos previos, y una para cada uno de los 75 subtemas de S04–S15 que hoy no tienen ninguna. Formatos: {', '.join(f"{FMT[k]} {c}" for k, c in counts.most_common())}.</p>
+<p><b>Qué está verificado:</b> cada comando, salida y error que aparece se ejecutó de verdad (Python 3.12/3.13, venv, pip, git, ruff, numpy 2.2.6, pandas 3.0.5); lo que no se pudo ejecutar (pantallas de Windows, la web de GitHub) está marcado «no ejecutado» con su fuente oficial. Un verificador automático comprueba en las {sum(len(o.get('steps') or [1]) for v in viz for o in v['options'])} imágenes: lienzo de 560, texto ≥ 11 px a 460 px, sin recortes ni etiquetas superpuestas, tema claro y oscuro, solo colores del curso. Revisiones independientes (otro revisor, cuatro rondas: técnica, pedagogía, visual/accesibilidad, español) cubrieron {len(viz) - len(SELF_ONLY)} de las {len(viz)} visualizaciones (las {len(SELF_ONLY)} últimas, {', '.join(sorted(SELF_ONLY))}, solo tuvieron la autorrevisión de quien las diseñó): {sum(rt.values())} problemas ({rt['must']} graves); todos los graves se corrigieron y los menores descartados llevan su motivo.</p>
 <p><b>Qué no está demostrado:</b> la rúbrica 1–3 es juicio experto, no una medición. Nada aquí prueba que una alternativa enseñe mejor a personas reales; para eso hace falta la prueba con principiantes descrita al final. Las figuras de interfaz son <i>esquemas</i>, no capturas.</p>
 <h3>Cobertura por sección (bloques de teoría)</h3><table><tr><th>Sección</th><th>Bloques</th><th>Con figura hoy</th><th>Nuevas propuestas aquí</th><th>Subtemas con visual (hoy + propuesta)</th></tr>{cov_rows}</table>
-<p>Pendiente y declarado: S04–S15 solo tienen rediseños de sus figuras actuales; los subtemas sin ninguna figura en esas secciones siguen sin propuesta en esta vuelta. {n_tf} hallazgos sobre el <b>texto</b> del curso (afirmaciones inexactas, términos sin explicar) aparecen en cada tarjeta.</p></div>
+<p>Con estas propuestas, los 120 subtemas de S01–S15 tienen al menos una visualización (actual o propuesta). Pendiente y declarado: los bloques de apoyo sin subtema de S04–S15 no tienen propuesta nueva. {n_tf} hallazgos sobre el <b>texto</b> del curso (afirmaciones inexactas, términos sin explicar) aparecen en cada tarjeta.</p></div>
 {body}
 <section class="slot"><h2 style="margin-top:0">Cómo validar con principiantes (pendiente)</h2><p>Prueba moderada con 6–8 personas sin experiencia por figura clave de S01: la mitad ve la figura actual y la otra la elegida, en orden contrabalanceado. Medidas: tarea completada sin ayuda (p. ej. crear y activar <code>.venv</code> y correr la prueba), errores, peticiones de ayuda, una pregunta de transferencia y la misma pregunta a los 7 días. Es un estudio exploratorio, no un A/B con potencia estadística.</p></section>
 </main></div>
