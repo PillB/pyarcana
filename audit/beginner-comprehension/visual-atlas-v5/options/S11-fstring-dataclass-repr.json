@@ -1,0 +1,100 @@
+{
+ "id": "S11-fstring-dataclass-repr",
+ "kind": "existing",
+ "section": "S11",
+ "section_hash": "oop-domain",
+ "block_index": 5,
+ "heading": "Contraejemplo: el repr de la dataclass escribe datos personales en el log",
+ "subtopicId": null,
+ "anchor": {
+  "paragraph_index": 0,
+  "quote": "`@dataclass` genera un `__repr__` con todos los campos. Una f-string como `f\"registrado {c}\"` pide a `c` su texto con `str(c)`, y la dataclass responde con ese mismo `repr`."
+ },
+ "why_here": "El contraejemplo depende de una cadena invisible (f-string → str → repr generado) y de un resultado largo que hay que comparar con otro corto. La figura actual tiene la estructura correcta (una entrada, dos ramas) pero no muestra salidas reales y tiene defectos de maquetación.",
+ "current_critique": [
+  "Defecto visible: el texto f\"registrado {c}\" se sale de su caja y queda cortado por el borde derecho; la línea vertical que une las ramas cruza el texto.",
+  "Las ramas dicen «todos los campos, también los personales» / «solo client_id» en lugar de mostrar la salida real del bloque.",
+  "La caja «repr=False en los personales» se parte en dos renglones y queda desalineada con la de arriba.",
+  "Sin interacción las cajas y resultados se ven en gris muy claro; la frase interior repite la caption.",
+  "No muestra que el dato sigue disponible en el objeto (la tercera línea del bloque)."
+ ],
+ "objective": "Explicar por qué f\"{c}\" con una dataclass escribe todos los campos en el log, y usar field(repr=False) para dejar fuera los datos personales sin quitarlos del objeto.",
+ "misconception": "Que la f-string decide qué campos se imprimen, o que repr=False borra o protege el dato.",
+ "options": [
+  {
+   "key": "A",
+   "name": "Dos declaraciones, dos logs (versión mejorada)",
+   "format": "contrast",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 500\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"500\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">La misma f-string, dos declaraciones</text><rect x=\"20\" y=\"42\" width=\"520\" height=\"36\" rx=\"8\" fill=\"var(--card)\" stroke=\"var(--foreground)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"66\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">print(f&quot;INFO registrado {c}&quot;)</text><text x=\"300\" y=\"66\" font-size=\"14\" fill=\"var(--muted-foreground)\">← igual en los dos</text><rect x=\"20\" y=\"92\" width=\"520\" height=\"186\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"36\" y=\"118\" font-size=\"15\" fill=\"var(--fig-3)\" font-weight=\"700\">✗ @dataclass sin más</text><text x=\"36\" y=\"144\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">document_id: str</text><text x=\"200\" y=\"144\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">full_name: str</text><text x=\"350\" y=\"144\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">emails: list[str]</text><text x=\"36\" y=\"174\" font-size=\"14\" fill=\"var(--muted-foreground)\">en el log:</text><text x=\"36\" y=\"198\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">INFO registrado ClientRecord(client_id='C001',</text><text x=\"36\" y=\"220\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">  document_id='DOC-0001', full_name='Ana Pérez',</text><text x=\"36\" y=\"242\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">  emails=['ana@ejemplo.pe'])</text><text x=\"36\" y=\"266\" font-size=\"14\" fill=\"var(--fig-3)\">documento, nombre y correo para solo identificar</text><rect x=\"20\" y=\"292\" width=\"520\" height=\"176\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"36\" y=\"318\" font-size=\"15\" fill=\"var(--fig-1)\" font-weight=\"700\">✓ repr=False en los campos personales</text><text x=\"36\" y=\"344\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">document_id: str = field(repr=False)</text><text x=\"36\" y=\"364\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">full_name: str = field(repr=False)   # y emails</text><text x=\"36\" y=\"394\" font-size=\"14\" fill=\"var(--muted-foreground)\">en el log:</text><text x=\"36\" y=\"418\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">INFO registrado ClientRecordSeguro(client_id='C001')</text><text x=\"36\" y=\"448\" font-size=\"14\" fill=\"var(--fig-1)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">c.full_name sigue disponible: Ana Pérez</text><text x=\"20\" y=\"490\" font-size=\"14\" fill=\"var(--muted-foreground)\">Las líneas del log se parten por ancho; en el log real son una.</text></svg>",
+   "caption": "La f-string no cambia. Lo que llega al log lo decide la declaración: con repr=False, los datos personales siguen en el objeto pero no salen en su texto.",
+   "alt": "Arriba, la línea común print(f\"INFO registrado {c}\"), igual en los dos casos. Panel ✗ @dataclass sin más, con campos document_id, full_name y emails: en el log sale INFO registrado ClientRecord(client_id='C001', document_id='DOC-0001', full_name='Ana Pérez', emails=['ana@ejemplo.pe']), con documento, nombre y correo resaltados; documento, nombre y correo para solo identificar. Panel ✓ repr=False en los campos personales: document_id: str = field(repr=False), full_name: str = field(repr=False), y emails igual; en el log sale INFO registrado ClientRecordSeguro(client_id='C001'); c.full_name sigue disponible: Ana Pérez. Nota: las líneas se parten por ancho; en el log real son una.",
+   "rationale": "Mantiene la idea de la figura actual (misma entrada, dos ramas) pero muestra las salidas reales y la línea de código que cambia, con la diferencia causal (repr=False) rotulada en el panel correcto. Apilado para que las líneas de log largas quepan a 460 px.",
+   "expert_objection": "Es la figura más textual de las tres: mucho código mono para un principiante, y no explica por qué una f-string termina llamando a repr.",
+   "mitigation": "Solo se muestran los campos que cambian; el mecanismo f-string → str → repr está en B.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 3,
+    "cognitive_load": 2,
+    "accessibility": 3,
+    "mobile": 2,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ python3.12 repr_log.py (código del bloque) → INFO registrado ClientRecord(client_id='C001', document_id='DOC-0001', full_name='Ana Pérez', emails=['ana@ejemplo.pe']) / INFO registrado ClientRecordSeguro(client_id='C001') / el dato sigue disponible: Ana Pérez (idéntica en 3.13 y a la salida fijada)",
+    "«c.full_name sigue disponible: Ana Pérez» resume la tercera línea del bloque («el dato sigue disponible: Ana Pérez»)"
+   ]
+  },
+  {
+   "key": "B",
+   "name": "La cadena f-string → str → repr",
+   "format": "flow",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 470\" role=\"img\"><defs><marker id=\"S11-fstring-dataclass-repr-B-ah-bad\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"var(--fig-3)\"/></marker><marker id=\"S11-fstring-dataclass-repr-B-ah-mu\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"var(--muted-foreground)\"/></marker><marker id=\"S11-fstring-dataclass-repr-B-ah-ok\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"var(--fig-1)\"/></marker></defs><rect x=\"0\" y=\"0\" width=\"560\" height=\"470\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">Por qué una f-string termina en el repr</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"58\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"71\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">f&quot;INFO registrado {c}&quot;</text><text x=\"36\" y=\"93\" font-size=\"15\" fill=\"var(--muted-foreground)\">la f-string pide el texto de c</text><line x1=\"280\" y1=\"106\" x2=\"280\" y2=\"120\" stroke=\"var(--muted-foreground)\" stroke-width=\"2\" marker-end=\"url(#S11-fstring-dataclass-repr-B-ah-mu)\"/><rect x=\"20\" y=\"124\" width=\"520\" height=\"58\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"149\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">str(c)</text><text x=\"36\" y=\"171\" font-size=\"15\" fill=\"var(--muted-foreground)\">la dataclass no define __str__…</text><line x1=\"280\" y1=\"184\" x2=\"280\" y2=\"198\" stroke=\"var(--muted-foreground)\" stroke-width=\"2\" marker-end=\"url(#S11-fstring-dataclass-repr-B-ah-mu)\"/><rect x=\"20\" y=\"202\" width=\"520\" height=\"58\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"227\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">c.__repr__()</text><text x=\"36\" y=\"249\" font-size=\"15\" fill=\"var(--muted-foreground)\">…así que Python usa __repr__</text><line x1=\"280\" y1=\"262\" x2=\"280\" y2=\"276\" stroke=\"var(--muted-foreground)\" stroke-width=\"2\" marker-end=\"url(#S11-fstring-dataclass-repr-B-ah-mu)\"/><rect x=\"20\" y=\"280\" width=\"520\" height=\"58\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"36\" y=\"305\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">@dataclass genera __repr__</text><text x=\"36\" y=\"327\" font-size=\"15\" fill=\"var(--muted-foreground)\">con cada campo que tenga repr=True</text><line x1=\"150\" y1=\"340\" x2=\"150\" y2=\"362\" stroke=\"var(--fig-3)\" stroke-width=\"2\" marker-end=\"url(#S11-fstring-dataclass-repr-B-ah-bad)\"/><line x1=\"410\" y1=\"340\" x2=\"410\" y2=\"362\" stroke=\"var(--fig-1)\" stroke-width=\"2\" marker-end=\"url(#S11-fstring-dataclass-repr-B-ah-ok)\"/><rect x=\"20\" y=\"366\" width=\"250\" height=\"88\" rx=\"8\" fill=\"var(--card)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"34\" y=\"392\" font-size=\"15\" fill=\"var(--fig-3)\" font-weight=\"700\">✗ sin repr=False</text><text x=\"34\" y=\"416\" font-size=\"15\" fill=\"var(--foreground)\">salen los 4 campos:</text><text x=\"34\" y=\"438\" font-size=\"15\" fill=\"var(--foreground)\">documento, nombre, correo</text><rect x=\"290\" y=\"366\" width=\"250\" height=\"88\" rx=\"8\" fill=\"var(--card)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"304\" y=\"392\" font-size=\"15\" fill=\"var(--fig-1)\" font-weight=\"700\">✓ repr=False</text><text x=\"304\" y=\"416\" font-size=\"15\" fill=\"var(--foreground)\">sale solo</text><text x=\"304\" y=\"438\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">client_id='C001'</text></svg>",
+   "caption": "La f-string pide str(c); como la dataclass no define __str__, Python usa el __repr__ que ella generó. Por eso decidir repr=False en la declaración decide qué llega al log.",
+   "alt": "Flujo vertical de cuatro pasos. 1, f\"INFO registrado {c}\": la f-string pide el texto de c. 2, str(c): la dataclass no define __str__. 3, c.__repr__(): así que Python usa __repr__. 4, @dataclass genera __repr__ con cada campo que tenga repr=True. Dos salidas: ✗ sin repr=False salen los 4 campos: documento, nombre y correo; ✓ con repr=False sale solo client_id='C001'.",
+   "rationale": "El párrafo 0 explica un mecanismo en cadena (f-string → str → repr) en una frase; un flujo lo hace explícito paso a paso y deja ver el punto de control (la declaración). Ataca el modelo erróneo «la f-string decide qué se imprime».",
+   "expert_objection": "Introduce __str__ y __repr__ como nombres; si el aprendiz no los asoció aún con «el texto del objeto», la cadena añade carga sin ganar comprensión.",
+   "mitigation": "S11 ya enseñó «Métodos especiales: nombres con doble guion bajo» antes de este bloque; cada paso lleva una frase en lenguaje llano.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 2,
+    "cognitive_load": 2,
+    "accessibility": 3,
+    "mobile": 3,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ python3.12 chain.py → str(c)  → ClientRecordSeguro(client_id='C001') / repr(c) → ClientRecordSeguro(client_id='C001') / f-string → ClientRecordSeguro(client_id='C001')",
+    "→ '__str__' in vars(ClientRecordSeguro): False / '__repr__' in vars(ClientRecordSeguro): True"
+   ]
+  },
+  {
+   "key": "C",
+   "name": "Sobre con ventana",
+   "format": "analogy",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 480\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"480\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">Un sobre con ventana</text><rect x=\"40\" y=\"50\" width=\"330\" height=\"190\" rx=\"6\" fill=\"var(--muted)\" stroke=\"var(--foreground)\" stroke-width=\"2\"/><path d=\"M 40 56 L 205 150 L 370 56\" fill=\"none\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><rect x=\"66\" y=\"168\" width=\"220\" height=\"44\" rx=\"4\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2.5\"/><text x=\"78\" y=\"196\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">client_id='C001'</text><text x=\"66\" y=\"230\" font-size=\"14\" fill=\"var(--fig-4)\">ventana = lo que muestra repr</text><text x=\"386\" y=\"70\" font-size=\"14\" fill=\"var(--muted-foreground)\">dentro, sin</text><text x=\"386\" y=\"88\" font-size=\"14\" fill=\"var(--muted-foreground)\">verse:</text><text x=\"386\" y=\"116\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">document_id</text><text x=\"386\" y=\"140\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">full_name</text><text x=\"386\" y=\"164\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">emails</text><text x=\"20\" y=\"278\" font-size=\"15\" fill=\"var(--foreground)\">print(f&quot;INFO registrado {c}&quot;) solo ve la ventana:</text><text x=\"20\" y=\"302\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">INFO registrado ClientRecordSeguro(client_id='C001')</text><rect x=\"20\" y=\"322\" width=\"520\" height=\"148\" rx=\"8\" fill=\"var(--card)\" stroke=\"var(--fig-2)\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"36\" y=\"348\" font-size=\"15\" fill=\"var(--fig-2)\" font-weight=\"700\">! Dónde se rompe la analogía:</text><text x=\"36\" y=\"372\" font-size=\"15\" fill=\"var(--foreground)\">un sobre cerrado protege todo; repr=False solo tapa</text><text x=\"36\" y=\"396\" font-size=\"15\" fill=\"var(--foreground)\">el repr. Si pides el campo, sale completo:</text><text x=\"36\" y=\"422\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">f&quot;nombre {c.full_name}&quot;  →  nombre Ana Pérez</text><text x=\"36\" y=\"448\" font-size=\"15\" fill=\"var(--foreground)\">asdict(c) también incluye los cuatro campos.</text></svg>",
+   "caption": "repr=False funciona como la ventana de un sobre: decide qué se ve al imprimir el objeto, no qué contiene ni quién puede leerlo.",
+   "alt": "Un sobre con ventana. Por la ventana se ve client_id='C001'; la ventana es lo que muestra repr. Dentro, sin verse: document_id, full_name y emails. print(f\"INFO registrado {c}\") solo ve la ventana: INFO registrado ClientRecordSeguro(client_id='C001'). Recuadro: dónde se rompe la analogía, un sobre cerrado protege todo, pero repr=False solo tapa el repr; si pides el campo sale completo, f\"nombre {c.full_name}\" da nombre Ana Pérez, y asdict(c) también incluye los cuatro campos.",
+   "rationale": "Analogía física para «el dato sigue en el objeto pero no aparece en su representación», que el párrafo dice en abstracto. El límite rotulado es también una advertencia de seguridad real (repr=False no es cifrado ni control de acceso), verificada con código.",
+   "expert_objection": "La analogía puede dar una falsa sensación de protección: «está en un sobre» suena a privado.",
+   "mitigation": "El recuadro de límite muestra justo lo contrario con dos salidas reales (c.full_name y asdict). Queda abierto: asdict no se ha enseñado aún en este punto; si Pablo elige C, conviene quitar esa línea o glosarla.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 3,
+    "cognitive_load": 3,
+    "accessibility": 3,
+    "mobile": 3,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ python3.12 chain.py → f-string campo → nombre Ana Pérez",
+    "→ asdict  → {'client_id': 'C001', 'document_id': 'DOC-0001', 'full_name': 'Ana Pérez', 'emails': ['ana@ejemplo.pe']}",
+    "$ python3.12 repr_log.py → INFO registrado ClientRecordSeguro(client_id='C001')"
+   ]
+  }
+ ],
+ "recommended": "A",
+ "recommendation_reason": "A muestra las dos salidas reales con la única diferencia de código y corrige todos los defectos de la figura actual; es la que se entiende sin el texto. B explica el mecanismo (buena segunda figura) y C añade el límite de seguridad, pero usa asdict, aún no enseñado.",
+ "text_findings": [
+  "Párrafo 0: «Una f-string ... pide a c su texto con str(c), y la dataclass responde con ese mismo repr»: correcto, pero falta el eslabón «porque la dataclass no define __str__»; sin él, un aprendiz no sabe por qué str y repr coinciden."
+ ]
+}

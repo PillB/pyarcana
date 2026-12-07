@@ -1,0 +1,380 @@
+[
+ {
+  "id": "S01-terminal-shell-venv",
+  "option": "A",
+  "severity": "must",
+  "round": 1,
+  "finding": "Recommended figure shows `$ python -m venv .venv` at a Unix `$` prompt BEFORE activation. On stock macOS (no `python` since 12.3) and on Ubuntu without python-is-python3 this prints `zsh: command not found: python` / `Command 'python' not found`. The verified command was different from the drawn one.",
+  "evidence": "verification[0] says `$ python3.12 -m venv .venv`, but the SVG text is `$ python -m venv .venv`. The course's own code blocks use `python3 -m venv .venv` (s01-setup.ts lines 477, 1054, 1651, 1667). S01-new-b2, the figure for the same section, teaches «macOS/Linux → python3».",
+  "fix": "Draw `$ python3 -m venv .venv` (with `py -m venv .venv` for PS). Keep bare `python` only after the `(.venv)` prompt."
+ },
+ {
+  "id": "S01-terminal-shell-venv",
+  "option": "B",
+  "severity": "must",
+  "round": 1,
+  "finding": "Step 2 shows `$ python --version → Python 3.12.3` with the note «En Windows quizá debas escribir py en vez de python». The note is backwards: Windows is where `python` usually works. On macOS/Linux the learner must type `python3`. Step 3 has the same `$ python -m venv .venv` problem as A.",
+  "evidence": "S01-new-b2 (same section, block 2) teaches «Windows: python o py; macOS/Linux: python3». Apple removed /usr/bin/python in macOS 12.3. Ubuntu ships `python` only through the python-is-python3 package.",
+  "fix": "Steps 2 and 3: `$ python3 --version` / `$ python3 -m venv .venv`, with the note «En Windows: python o py»."
+ },
+ {
+  "id": "S01-repro-two-machines",
+  "option": "B",
+  "severity": "must",
+  "round": 1,
+  "finding": "Step 2 shows `$ python -m venv .venv` (Unix `$`, before activation). It fails on macOS and on default Ubuntu, and it contradicts the course's own code (`python3 -m venv .venv`).",
+  "evidence": "SVG text of step 2: «$ python -m venv .venv · no imprime nada»; s01-setup.ts:477 code is `python3 -m venv .venv`.",
+  "fix": "Use `python3 -m venv .venv` (macOS/Linux) and `py -m venv .venv` (Windows), as the activation line below it already does."
+ },
+ {
+  "id": "ALL-S01-S03 (fig-5 used as neutral)",
+  "option": "*",
+  "severity": "must",
+  "round": 3,
+  "finding": "Systemic: --fig-5 (oklch 0.45 0.14 h20) and --fig-3 failure (oklch 0.45 0.13 h40) are 20° of hue apart at the same lightness and chroma. Both render as the same brick red in the PNGs. Every neutral element drawn in fig-5 therefore reads as failure, and with CVD the two cannot be told apart at all. This breaks «never colour alone» in reverse: the colour carries a meaning the figure does not intend.",
+  "evidence": "theme.css: --fig-3:oklch(0.45 0.13 40); --fig-5:oklch(0.45 0.14 20) (dark: 0.80/0.12/40 vs 0.80/0.12/20). fig-5 is used in 31 options, including the recommended S02-new-b0 A, S02-new-b3 A, S02-fstring-parts A and S01-commit-push-clone A.",
+  "fix": "Reserve red hues for failure. Show identity or category (str, branch, PR, gh) with --fig-4 or --foreground plus a text label, or move fig-5 to a clearly different hue (e.g. h300 violet) in the theme."
+ },
+ {
+  "id": "S02-new-b0",
+  "option": "A",
+  "severity": "must",
+  "round": 3,
+  "finding": "The `\"42\"`/str column has a red (fig-5) border and red label, in a figure whose other red is `✗ TypeError`. A beginner reads «texto = malo/error», which is the wrong lesson: str is a valid type with different operations.",
+  "evidence": "PNG S02-new-b0/A-light.png: the `\"42\" str (texto)` card has a red border next to the teal int card; its SVG rect has stroke var(--fig-5).",
+  "fix": "Give both value cards the same neutral stroke (--border or --fig-4). Keep red only for the ✗ TypeError cell."
+ },
+ {
+  "id": "S02-new-b3",
+  "option": "A",
+  "severity": "must",
+  "round": 3,
+  "finding": "Type chips are colour-coded with semantic tokens: str is red (fig-5), bool green (fig-1 = OK), float amber (fig-2 = attention). So `\"07\"` and the telephone look like errors, `True` looks like success, and `150.5` looks like a warning. In step 2 of option C, `False` sits in a fig-3 (failure) box with no ✗, although it is simply the correct output.",
+  "evidence": "PNG S02-new-b3/A-light.png; C-step2: rect stroke var(--fig-3) around «False», with no symbol.",
+  "fix": "Draw all type chips in one neutral style; the type name is the signal. Draw output boxes neutral."
+ },
+ {
+  "id": "S01-commit-push-clone",
+  "option": "A",
+  "severity": "must",
+  "round": 3,
+  "finding": "The ④ «Pull request (en GitHub)» explanation box has a red border, and so does the footer ✗ line. A neutral concept (opening a PR) is coloured as failure, which is exactly the «red border on a neutral box» defect.",
+  "evidence": "PNG S01-commit-push-clone/A-light.png: the PR box is red-bordered; the SVG uses fig-5 for its stroke.",
+  "fix": "Give the PR box a neutral (--border / --fig-4) stroke. Keep the red only on the ✗ footer."
+ },
+ {
+  "id": "S01-repl-vs-script",
+  "option": "C",
+  "severity": "must",
+  "round": 3,
+  "finding": "In the reveal frame, the CORRECT prediction is marked «✗ b) Un error.» in red. In a predict-reveal, ✗ next to the learner's option tells them their answer was wrong, which inverts the feedback.",
+  "evidence": "PNG S01-repl-vs-script/C-step2-light.png: red «✗ b) Un error. Después de >>> hablas con Python…». The other predict-reveals in the atlas use «✓ Respuesta: a)…» (e.g. S01-new-b12 C, S01-new-b24 C).",
+  "fix": "«✓ Respuesta: b). Python muestra un error: …». Keep ✗ only on the SyntaxError line itself."
+ },
+ {
+  "id": "S02-new-b15",
+  "option": "B",
+  "severity": "must",
+  "round": 1,
+  "finding": "The caption says «Las dos excepciones de dirección: `**` agrupa de derecha a izquierda; `+` y `-` de izquierda a derecha». Left-to-right is the RULE for every binary operator except `**` (`*`, `/`, `//` and `%` are also left-to-right). Calling + and - an exception implies that * and / are not left-to-right.",
+  "evidence": "python3.12: 8/2/2 → 2.0 (left-to-right), 2**3**2 → 512 (right-to-left). The ladder row «+ - … de izquierda a derecha» repeats the same implication.",
+  "fix": "«Solo `**` agrupa de derecha a izquierda; todos los demás, de izquierda a derecha (10 - 2 - 3 → 5).»"
+ },
+ {
+  "id": "S03-new-b2",
+  "option": "A",
+  "severity": "must",
+  "round": 2,
+  "finding": "The title «in busca una ficha completa e idéntica» states a general rule that is true only for a set. Two blocks later the course itself shows that `in` on a str finds fragments (`\"R-N\" in REGIONES_TEXTO → True`). The recommended figure will be contradicted by the course's next contraejemplo.",
+  "evidence": "s03-decisions-rules.ts:598 «dentro de un texto, `in` busca fragmentos»; :667 heading «Contraejemplo: el catálogo como texto deja pasar fragmentos»; :678 `\"R-N\" in REGIONES_TEXTO`. Verified: '\"R-N\" in \"R-NORTE\"' → True.",
+  "fix": "Title: «En un set, in busca una ficha completa e idéntica». Optionally add a one-line foot: «En un texto, in busca pedazos (lo verás en el contraejemplo)»."
+ },
+ {
+  "id": "S01-new-b2",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "The failure paths shown are the generic «✗ ¿Sale un error…?», but they miss the two outcomes a first-timer most likely sees. On Windows, `python` is the Microsoft Store alias: «Python was not found; run without arguments to install from the Microsoft Store…» (or it opens the Store). On macOS, `python3` opens the «install command line developer tools» dialog instead of printing an error, and the suggested fallback `python --version` gives «zsh: command not found: python».",
+  "evidence": "Frame 3 text: «Prueba python --version. Si tampoco responde, aún no tienes Python». Apple removed `python` in macOS 12.3; /usr/bin/python3 is an xcode-select shim. Not executable here.",
+  "fix": "Windows frame: add «Si se abre Microsoft Store o dice ‘Python was not found’, aún no lo tienes». macOS frame: «Si aparece una ventana para instalar ‘herramientas de desarrollo’, aún no tienes Python», and drop the `python --version` fallback on macOS."
+ },
+ {
+  "id": "S01-new-b11",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "The table presents `pwd` vs `Get-Location` as a difference, and the footer says «comando no reconocido → copiaste la columna equivocada». But `pwd` (an alias) and `echo $?` both work in PowerShell, so this row never produces that error. Meanwhile the most common real Windows failure on row 2, the execution-policy refusal («…Activate.ps1 cannot be loaded because running scripts is disabled on this system»), is missing. The designer flagged both problems in text_findings but kept them in the recommended figure.",
+  "evidence": "text_findings[0] and [1] of S01-new-b11 say exactly this. learn.microsoft.com about_Execution_Policies: the default policy on Windows clients is Restricted.",
+  "fix": "Row 4: «pwd (en PowerShell también funciona: es Get-Location)». Add under row 2: «! Si PowerShell dice que los scripts están deshabilitados: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned»."
+ },
+ {
+  "id": "S01-new-b10",
+  "option": "B",
+  "severity": "should",
+  "round": 1,
+  "finding": "The recommended day-1 figure is bash-only. The repair steps say «instálalo (cli.github.com, brew o apt)» with no Windows route (winget/MSI), although the audience (Lima, Windows-heavy) is most likely to be on Windows. A PowerShell learner sees «gh : The term 'gh' is not recognized as the name of a cmdlet…», not `bash: gh: command not found`, so the figure doesn't match their screen.",
+  "evidence": "SVG text: «bash: gh: command not found», «instálalo (cli.github.com, brew o apt)». The caption concedes «el texto del error cambia según la shell». cli/cli README lists `winget install --id GitHub.cli`.",
+  "fix": "Add «winget» to step 1 and a small second error line «PowerShell: gh : The term 'gh' is not recognized…», or label the panel «Terminal (macOS/Linux)»."
+ },
+ {
+  "id": "S01-cwd-path",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "The PATH panel's example list (/usr/local/bin before /usr/bin, both with python3) comes from this sandbox. On stock macOS, python3 is /usr/bin/python3 (a shim) or /opt/homebrew/bin; on Windows the PATH holds C:\\…\\Python312\\ and the WindowsApps Store alias. The PowerShell symptom is «…is not recognized as the name of a cmdlet», not «command not found». The recommended figure is Unix-only without saying so.",
+  "evidence": "verification[0]: `env -i PATH=/usr/local/bin:/usr/bin:/bin … type -a python3` (a constructed PATH). On this box, `which -a python3` gives /usr/local/bin, /usr/bin, /bin.",
+  "fix": "Label the panel «ejemplo en macOS/Linux», or add a Windows mini-row (PATH entry C:\\Users\\…\\Python312\\; symptom «no se reconoce como nombre de un cmdlet»)."
+ },
+ {
+  "id": "S01-cwd-path",
+  "option": "A",
+  "severity": "should",
+  "round": 4,
+  "finding": "«tiene python3, pero ya paró» has no subject: the shell? the folder? The alt says «la búsqueda ya paró», so the figure and the alt differ.",
+  "evidence": "SVG text vs alt: «tiene python3, pero la búsqueda ya paró».",
+  "fix": "«también tiene python3, pero la búsqueda ya se detuvo en 1»."
+ },
+ {
+  "id": "S01-new-b5",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "«En PowerShell ejecuta lo mismo y lee echo $LASTEXITCODE». «Lo mismo» includes `python3 --version`, which on Windows normally doesn't exist or triggers the Store alias. The Windows learner then gets a different failure than the one the figure teaches.",
+  "evidence": "Footer text of A; course block 2 says Windows → python/py.",
+  "fix": "«En PowerShell, escribe python (o py) en vez de python3 y lee echo $LASTEXITCODE»."
+ },
+ {
+  "id": "S01-commit-push-clone",
+  "option": "A",
+  "severity": "should",
+  "round": 3,
+  "finding": "Reading order fights the numbering: ② git push and ③ git clone sit at the top left and top right, and ① git commit sits at the bottom left under the laptop, so a top-to-bottom reader meets 2 and 3 before 1.",
+  "evidence": "PNG A-light.png: markers ② (y≈50), ③ (y≈50), ① (y≈440), ④ (y≈528).",
+  "fix": "Put ① next to the laptop's historial at the same height as the push arrow start, or number in reading order and let the arrows carry the sequence."
+ },
+ {
+  "id": "S01-terminal-shell-venv",
+  "option": "A",
+  "severity": "should",
+  "round": 3,
+  "finding": "The markers run out of spatial order: ⑥ «la salida aparece aquí» is drawn ABOVE ⑤ «En el disco». The «Busca Terminal/PowerShell» search bar, which is the literal first action, sits at the bottom of the desktop, below the terminal. One transcript also mixes `$` and `PS>` lines with a single `(.venv) $` continuation, a session nobody will see.",
+  "evidence": "PNG A-light.png: ⑥ at y≈285, ⑤ at y≈418, search bar at y≈336.",
+  "fix": "Renumber so that the disk is 6 and the output is 5, or swap their positions. Move the search bar under ①. Show two separate activation mini-lines outside the transcript."
+ },
+ {
+  "id": "S01-terminal-shell-venv",
+  "option": "*",
+  "severity": "should",
+  "round": 2,
+  "finding": "Recommendation: A packs ~8 transcript lines, 6 markers, an OS split and a disk panel (>7 elements). SPEC's segmenting rule says to use a stepper above ~7 elements, and A's own expert_objection concedes «carga alta». For someone who has never opened a terminal, B (the six-step stepper) fits better, once its `python`→`python3` defect is fixed.",
+  "evidence": "SPEC «Segmenting: if more than ~7 elements must be held at once → stepper»; A.expert_objection.",
+  "fix": "Recommend B (after the fix) and keep A as a summary or recap figure."
+ },
+ {
+  "id": "S01-repl-vs-script",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "The script half shows `$ python hello.py` at a Unix `$` prompt with no venv active, which fails on macOS/Ubuntu. Option B of the same slot correctly uses `python3 hello.py`, so the recommended option is inconsistent with its sibling. (The course prose also says `python hello.py`; mirror the text_finding.)",
+  "evidence": "SVG A text «$ python hello.py»; B text «ana@mac ~ % python3 hello.py».",
+  "fix": "Use `python3 hello.py` (macOS/Linux) and add a small note «Windows: python hello.py»."
+ },
+ {
+  "id": "S01-new-b4",
+  "option": "C",
+  "severity": "should",
+  "round": 3,
+  "finding": "Markers ①②③ are used as speaker CATEGORIES (you-in-shell, you-in-REPL, computer), but they look like the sequence markers used everywhere else, so the transcript reads as 1,3,1,3,2,3,2,1,3. The footer «escribe una línea 1 o 2 … compara con las líneas 3» is hard to parse.",
+  "evidence": "PNG S01-new-b4/C-light.png.",
+  "fix": "Use letter or symbol badges ($ / >>> / ↩) instead of numbers, or colour-plus-label gutters such as «tú» / «responde»."
+ },
+ {
+  "id": "S01-new-b4",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "The outputs drawn as `python3 --version → Python 3.12.3` and `python3 -m pip --version → (python 3.12)` cannot be reproduced on the verification box: there, python3 is 3.13.18 and python3 -m pip reports (python 3.13). The verification line «python3 → /usr/bin/python3.12» is false here, because /usr/bin/python3 → /etc/alternatives → 3.13. In a figure whose lesson is «the two numbers must match», a relabelled transcript is a truthfulness risk.",
+  "evidence": "Re-run: `python3 --version` → Python 3.13.18; `python3 -m pip --version` → pip 24.0 from /usr/lib/python3/dist-packages/pip (python 3.13); `/usr/bin/python3 --version` → 3.13.18.",
+  "fix": "Record the true command (`python3.12 …`) in verification and mark the drawn `python3` as an illustrative alias, or regenerate on a machine where python3 is 3.12."
+ },
+ {
+  "id": "S01-new-b24",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "«Los números de index cambian en cada repositorio» is false. The index line shows blob IDs, which depend only on file content and are identical in every repository with the same bytes.",
+  "evidence": "`printf '# python-ds-journey\\n' | git hash-object --stdin` → 1465e32…; with «Setup con venv.» → 4c51af0…; `print(\"hola\")\\n` → e0c790a…, the exact IDs in the figure, reproduced in a different repo/dir.",
+  "fix": "«Los números de index dependen del contenido del archivo: si tu texto difiere en algo, verás otros»."
+ },
+ {
+  "id": "S01-new-b24",
+  "option": "B",
+  "severity": "should",
+  "round": 3,
+  "finding": "The status column renders « M» and «M » as the same centred chip, but the column position IS the meaning (worktree vs staged). The «Creaste un archivo nuevo» row also marks `git diff` with «✗ no aparece» in red, the failure signal, although that is correct Git behaviour, while other cells use «— vacío».",
+  "evidence": "PNG S01-new-b24/B-light.png rows 1–2 chips.",
+  "fix": "Draw two fixed-width mono columns (X|Y) or write «M en 2.ª columna / 1.ª columna». Use «— no aparece» (neutral) and keep the highlight plus «!» for the trap."
+ },
+ {
+  "id": "S01-new-b24",
+  "option": "*",
+  "severity": "should",
+  "round": 2,
+  "finding": "The recommendation rationale is inconsistent. It rejects B because it «introduce códigos de status --short no enseñados», yet the recommended C step 2 also shows `git status --short` with « M» / «??». In the course, `git status --short` is first explained in block 34 (s01-setup.ts:937).",
+  "evidence": "C step 2 SVG: «$ git status --short /  M README.md / ?? hello_env.py».",
+  "fix": "Either gloss the codes in C (it partly does: «M = modificado, ?? = no rastreado») and drop that argument against B, or show long-form status in C."
+ },
+ {
+  "id": "S01-new-b18",
+  "option": "B",
+  "severity": "should",
+  "round": 2,
+  "finding": "Flow logic has a dead branch. Q3 «¿Es de la biblioteca estándar?» is reached only after Q2 confirmed that `pip freeze` lists the package in this .venv. Standard-library modules never appear in pip freeze, so «sí → Estándar» can't be reached that way. The terminal «no: es de terceros → Debe estar en requirements.txt» repeats what Q2 already established.",
+  "evidence": "SVG flow: 1 venv? → 2 freeze shows it? → 3 stdlib? → requirements.",
+  "fix": "Ask «¿es de la biblioteca estándar (sys, datetime)?» first, then venv, then whether freeze lists it."
+ },
+ {
+  "id": "S01-new-b16",
+  "option": "C",
+  "severity": "should",
+  "round": 1,
+  "finding": "The analogy shows «pip a secas = repartidor del PATH» delivering to the OTHER house («¿llegó aquí?») in a scene where .venv is the project. But activation puts .venv/bin first in PATH, so bare `pip` IS the .venv pip once activated. The figure teaches that bare pip goes elsewhere even in an active venv.",
+  "evidence": "Re-run: after `. v/bin/activate`, `type -a pip` → /tmp/work/redteam/x/v/bin/pip first.",
+  "fix": "Qualify: «pip a secas, sin activar o con otro PATH, puede llegar a otra casa»."
+ },
+ {
+  "id": "S01-new-b34",
+  "option": "A",
+  "severity": "should",
+  "round": 2,
+  "finding": "`.env.example` is drawn in monospace as literal file content: `API_TOKEN=(vacío)`. A learner who copies it gets a token whose value is the string «(vacío)». The course says «valores vacíos o ficticios».",
+  "evidence": "PNG S01-new-b34/A-light.png.",
+  "fix": "Draw `API_TOKEN=` followed by a non-mono annotation «← vacío», or use a dummy such as `API_TOKEN=pon-tu-token`."
+ },
+ {
+  "id": "S03-call-return",
+  "option": "A",
+  "severity": "should",
+  "round": 2,
+  "finding": "The recommended S03-new-b13 A teaches «fuera del catálogo → review (desconocido ≠ inválido)». The recommended S03-call-return A shows R-OESTE (not in catalog) → \"reject\" with no in-figure note. A learner browsing both sees a contradiction. The designer logged it in text_findings, but the figure is silent.",
+  "evidence": "s03-decisions-rules.ts:1131 `if region not in ALLOWED: return \"reject\"` vs b13 anchor «No confundas desconocido con inválido».",
+  "fix": "Add a one-line foot to A: «Esta regla aplica la política estricta: región desconocida → reject (en T3-A va a review)»."
+ },
+ {
+  "id": "S01-new-b27",
+  "option": "B",
+  "severity": "should",
+  "round": 4,
+  "finding": "Gender agreement for the column «notas.txt (nuevo)» flips between rows: «no la toca», «se queda … no la sigue Git» (feminine) vs «✓ guardado, pop lo devuelve» (masculine). «archivo» is masculine.",
+  "evidence": "SVG text of B; the alt repeats it.",
+  "fix": "«— no lo toca», «! se queda: Git no lo sigue»."
+ },
+ {
+  "id": "S01-new-b4",
+  "option": "C",
+  "severity": "should",
+  "round": 4,
+  "finding": "«escribe una línea 1 o 2, pulsa Enter y compara lo que responde con las líneas 3» reads as broken Spanish because the numerals are used as category names.",
+  "evidence": "Footer text, option C.",
+  "fix": "«Escribe solo las líneas que empiezan con $ o >>>, una por una, y compara con lo que responde la computadora»."
+ },
+ {
+  "id": "S01-new-b10",
+  "option": "A",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The cards use semantic tokens as identity colours: Python green (OK), Git amber (attention), gh and GitHub red-violet (reads as failure). Nothing in this figure fails.",
+  "evidence": "Card strokes fig-1 / fig-4 / fig-2 / fig-5.",
+  "fix": "Use a single neutral card style."
+ },
+ {
+  "id": "S01-new-b16",
+  "option": "A",
+  "severity": "nit",
+  "round": 1,
+  "finding": "«Un pip a secas es otro comando: la shell toma el primero del PATH, que puede ser de otro Python». In the figure's own scene, (.venv) is active, so the first pip is the .venv one. It is hedged with «puede», but it is misleading in context.",
+  "evidence": "`type -a pip` in an activated venv → venv pip first.",
+  "fix": "«Sin activar (o con otro PATH), un pip a secas puede ser de otro Python»."
+ },
+ {
+  "id": "S01-new-b34",
+  "option": "B",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The Explorer markers read ②①③ top to bottom (.env.example=2, .gitignore=1, README=3).",
+  "evidence": "PNG S01-new-b34/B-light.png.",
+  "fix": "Number in list order, or put the questions in list order."
+ },
+ {
+  "id": "S01-new-b27",
+  "option": "A",
+  "severity": "nit",
+  "round": 3,
+  "finding": "«Nunca: git push --force a main» floats under the revert box and isn't connected to any branch of the flow. It reads as the outcome of «sí».",
+  "evidence": "PNG S01-new-b27/A-light.png.",
+  "fix": "Move it to the footer next to the reset --hard warning."
+ },
+ {
+  "id": "S01-new-b20",
+  "option": "C",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The «Dónde se rompe la analogía» box uses a red dashed border, where every other figure in the atlas uses amber «!» for the same box. Red implies error. The same applies to S01-new-b16 C.",
+  "evidence": "PNG S01-new-b20/C-light.png; S01-new-b16/C-light.png.",
+  "fix": "Use the amber «!» style consistently."
+ },
+ {
+  "id": "S03-tri-state",
+  "option": "B",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The 79 and 80 dots overlap on the number line, and «← sigue / sigue →» under the axis has no clear meaning.",
+  "evidence": "PNG S03-tri-state/B-light.png.",
+  "fix": "Separate 79 and 80 with a zoom inset or a label offset; replace «sigue» with «…» at the axis ends."
+ },
+ {
+  "id": "S03-new-b17",
+  "option": "A",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The dotted leader from «edad = -1» crosses the «0» tick label, so it reads like «ø».",
+  "evidence": "PNG S03-new-b17/A-light.png.",
+  "fix": "Start the leader below the label, or offset the label."
+ },
+ {
+  "id": "S03-guard-order",
+  "option": "A",
+  "severity": "nit",
+  "round": 2,
+  "finding": "«se queda con 0, 1, 2 …» and «quedan: …, -2, -1» assume integers; x = -0.5 also reaches else. Harmless in the integer example, but the funnel claims to cover «todos los valores».",
+  "evidence": "SVG text panels 1–2.",
+  "fix": "«se queda con 0 y todo lo mayor»; «quedan los negativos (…, -1, -0.5)»."
+ },
+ {
+  "id": "S01-repl-vs-script",
+  "option": "C",
+  "severity": "nit",
+  "round": 1,
+  "finding": "The SyntaxError frame shows `File \"<stdin>\"`, which is the 3.12 REPL. Learners who install the current Python (3.13+ interactive REPL) see `File \"<python-input-1>\"`. Fine for the pinned 3.12, but a drift risk.",
+  "evidence": "python3.12 -i reproduces the frame exactly. The 3.13 new REPL uses <python-input-N> (only with a TTY).",
+  "fix": "Add «(Python 3.12; otras versiones cambian la primera línea)» or elide the File line with «…»."
+ },
+ {
+  "id": "S02-capture-interpret-report",
+  "option": "C",
+  "severity": "nit",
+  "round": 4,
+  "finding": "«Recuperarte del error llega en S09» is awkward: a verb phrase used as the subject of «llega».",
+  "evidence": "Footer of C.",
+  "fix": "«Aprenderás a recuperarte de este error en S09»."
+ },
+ {
+  "id": "S01-new-b11",
+  "option": "C",
+  "severity": "nit",
+  "round": 4,
+  "finding": "«Instala con el pip atado» uses course jargon before the pip block (16). «Mismo cajón (mismo paso), otra etiqueta» mixes the drawer and kitchen metaphors with «receta».",
+  "evidence": "SVG text of C; text_findings[2] notes that «pip atado» is not yet taught.",
+  "fix": "«Instala con python -m pip»."
+ }
+]

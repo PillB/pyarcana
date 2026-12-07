@@ -1,0 +1,109 @@
+{
+ "id": "S10-package-layout",
+ "kind": "existing",
+ "section": "S10",
+ "section_hash": "modules-packaging-cli",
+ "block_index": 7,
+ "heading": "Layout src, pyproject.toml y builds",
+ "subtopicId": "S10-T2-A",
+ "anchor": {
+  "paragraph_index": 0,
+  "quote": "Layout **src/**: poner el código bajo `src/familiarity_core/...` evita que Python importe el paquete desde el repo **sin** instalarlo primero."
+ },
+ "why_here": "La razón de ser de src/ es un fallo que no se ve (el import «funciona» por accidente). Sin una figura que muestre el árbol y la diferencia de comportamiento, la frase del párrafo 0 queda como regla sin causa.",
+ "current_critique": [
+  "Las «capas» pip install -e . / pyproject.toml / src/paquete con el eje «cambia más / cambia menos» no corresponden a nada del párrafo; el eje no se explica.",
+  "Defecto visible: «cambia menos» se monta sobre «el código real» dentro de la caja inferior.",
+  "No muestra el árbol de carpetas ni el import desde la raíz, que es lo que src/ evita.",
+  "El texto de la caption aparece dos veces (dentro del SVG y debajo).",
+  "«nombre, deps, scripts» no coincide con lo que el párrafo dice que declara pyproject (name, version, requires-python, build backend)."
+ ],
+ "objective": "Ubicar pyproject.toml y src/ en un proyecto y explicar por qué con src/ el paquete solo se importa después de instalarlo.",
+ "misconception": "Si import funciona desde la carpeta del repo, el paquete está bien instalado y funcionará en otra máquina.",
+ "options": [
+  {
+   "key": "A",
+   "name": "Mapa del proyecto con src/",
+   "format": "annotated-map",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 420\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"420\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">Tres piezas de un paquete instalable</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"186\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"74\" font-size=\"14\" fill=\"var(--muted-foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">familiarity-core/</text><text x=\"36\" y=\"102\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">├── pyproject.toml</text><circle cx=\"222\" cy=\"97\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"222\" y=\"102\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">1</text><text x=\"36\" y=\"130\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">└── src/</text><circle cx=\"222\" cy=\"125\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"222\" y=\"130\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">2</text><text x=\"36\" y=\"158\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">    └── familiarity_core/</text><text x=\"36\" y=\"186\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">        ├── __init__.py</text><text x=\"36\" y=\"214\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">        └── cli.py</text><text x=\"200\" y=\"74\" font-size=\"14\" fill=\"var(--muted-foreground)\">← raíz del repo</text><text x=\"242\" y=\"107\" font-size=\"14\" fill=\"var(--fig-4)\">qué es y cómo se construye</text><text x=\"242\" y=\"135\" font-size=\"14\" fill=\"var(--fig-4)\">el código, un nivel más abajo</text><circle cx=\"32\" cy=\"262\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"32\" y=\"267\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">1</text><text x=\"52\" y=\"267\" font-size=\"15\" fill=\"var(--foreground)\">pyproject.toml declara name, version,</text><text x=\"52\" y=\"289\" font-size=\"15\" fill=\"var(--foreground)\">requires-python y el build backend.</text><circle cx=\"32\" cy=\"318\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"32\" y=\"323\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">2</text><text x=\"52\" y=\"323\" font-size=\"15\" fill=\"var(--foreground)\">src/ impide importar el paquete desde la raíz</text><text x=\"52\" y=\"345\" font-size=\"15\" fill=\"var(--foreground)\">sin haberlo instalado.</text><circle cx=\"32\" cy=\"374\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"32\" y=\"379\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">3</text><text x=\"52\" y=\"379\" font-size=\"15\" fill=\"var(--foreground)\"><tspan fill=\"var(--foreground)\" font-weight=\"700\">pip install -e .</tspan><tspan fill=\"var(--foreground)\"> lo instala en el venv en modo</tspan></text><text x=\"52\" y=\"401\" font-size=\"15\" fill=\"var(--foreground)\">edición: cambias src/ y el import ve el cambio.</text></svg>",
+   "caption": "El código vive en src/, un nivel por debajo de la raíz; pyproject.toml dice cómo instalarlo y pip install -e . lo hace importable desde el venv.",
+   "alt": "Árbol de carpetas: familiarity-core/ (raíz del repo) contiene pyproject.toml, marcador 1, qué es y cómo se construye; y src/, marcador 2, el código fuera de la raíz, con familiarity_core/ y dentro __init__.py y cli.py. Leyenda: 1, pyproject.toml declara name, version, requires-python y el build backend; 2, src/ impide importar el paquete desde la raíz sin haberlo instalado; 3, pip install -e . lo instala en el venv en modo edición, así que cambias src/ y el import ve el cambio.",
+   "rationale": "Pre-entrenamiento: nombra las tres piezas en el lugar donde el aprendiz las verá (su árbol de archivos) antes de que el párrafo hable del proceso. Sustituye las «capas» abstractas de la figura actual por la estructura real que el código del bloque imprime (src/familiarity_core/__init__.py).",
+   "expert_objection": "Dice que src/ protege, pero no lo demuestra; un principiante puede aceptarlo sin entender qué falla sin src/.",
+   "mitigation": "B lo demuestra con el mismo comando en los dos layouts. A queda como mapa de referencia.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 3,
+    "cognitive_load": 3,
+    "accessibility": 3,
+    "mobile": 3,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ python3.12 pyproject_demo.py (código del bloque) → … layout src/familiarity_core/__init__.py",
+    "$ (venv 3.12) python -m pip install -e . en un proyecto con ese pyproject.toml y src/familiarity_core/{__init__,cli}.py → Successfully installed familiarity-core-0.1.0",
+    "$ (venv) cd /tmp && python -c \"import familiarity_core\" → cargado desde …/srcl/src/familiarity_core/__init__.py (el import apunta a src/: modo edición)",
+    "cli.py es un archivo mínimo añadido para que exista el entrypoint familiarity_core.cli:entrypoint del pyproject"
+   ]
+  },
+  {
+   "key": "B",
+   "name": "Sin src/ frente a con src/",
+   "format": "contrast",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 430\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"430\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">El mismo comando, desde la raíz, sin instalar</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"40\" rx=\"8\" fill=\"var(--card)\" stroke=\"var(--foreground)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"72\" font-size=\"14\" fill=\"var(--foreground)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">$ python -c &quot;import familiarity_core&quot;</text><rect x=\"20\" y=\"100\" width=\"250\" height=\"314\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--fig-2)\" stroke-width=\"2\"/><text x=\"34\" y=\"126\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">sin src/</text><text x=\"34\" y=\"154\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">familiarity-core/</text><text x=\"34\" y=\"176\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">├── pyproject.toml</text><text x=\"34\" y=\"198\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">└── familiarity_core/</text><text x=\"34\" y=\"250\" font-size=\"15\" fill=\"var(--fig-2)\" font-weight=\"700\">! importa sin instalar</text><text x=\"34\" y=\"274\" font-size=\"15\" fill=\"var(--fig-2)\">desde la carpeta local</text><line x1=\"34\" y1=\"292\" x2=\"256\" y2=\"292\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"34\" y=\"318\" font-size=\"15\" fill=\"var(--foreground)\">Parece que funciona, pero</text><text x=\"34\" y=\"340\" font-size=\"15\" fill=\"var(--foreground)\">no probaste la instalación:</text><text x=\"34\" y=\"362\" font-size=\"15\" fill=\"var(--foreground)\">el fallo sale en otra</text><text x=\"34\" y=\"384\" font-size=\"15\" fill=\"var(--foreground)\">máquina.</text><rect x=\"290\" y=\"100\" width=\"250\" height=\"314\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"304\" y=\"126\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">con src/</text><text x=\"304\" y=\"154\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">familiarity-core/</text><text x=\"304\" y=\"176\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">├── pyproject.toml</text><text x=\"304\" y=\"198\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">└── src/</text><text x=\"304\" y=\"220\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">    └── familiarity_core/</text><text x=\"304\" y=\"250\" font-size=\"15\" fill=\"var(--fig-1)\" font-weight=\"700\">✓ falla a la vista</text><text x=\"304\" y=\"274\" font-size=\"14\" fill=\"var(--fig-1)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">ModuleNotFoundError</text><line x1=\"304\" y1=\"292\" x2=\"526\" y2=\"292\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"304\" y=\"318\" font-size=\"15\" fill=\"var(--foreground)\">Te obliga a instalar:</text><text x=\"304\" y=\"340\" font-size=\"15\" fill=\"var(--foreground)\">pip install -e .</text><text x=\"304\" y=\"362\" font-size=\"15\" fill=\"var(--foreground)\">y desde ahí importas el</text><text x=\"304\" y=\"384\" font-size=\"15\" fill=\"var(--foreground)\">paquete instalado.</text></svg>",
+   "caption": "Sin src/, Python encuentra la carpeta local y el import «funciona» sin instalar nada. Con src/, el mismo comando falla y te obliga a probar el paquete como lo verá otra máquina.",
+   "alt": "Arriba, el comando python -c \"import familiarity_core\" ejecutado desde la raíz y sin instalar. Izquierda, sin src/: familiarity-core/ con pyproject.toml y familiarity_core/ en la raíz; resultado ! importa sin instalar, desde la carpeta local; parece que funciona, pero no probaste la instalación y el fallo sale en otra máquina. Derecha, con src/: familiarity-core/ con pyproject.toml y src/familiarity_core/; resultado ✓ falla a la vista con ModuleNotFoundError; te obliga a instalar con pip install -e . y desde ahí importas el paquete instalado.",
+   "rationale": "Contraste con la misma entrada (el mismo comando, el mismo lugar) y la diferencia causal rotulada: dónde está la carpeta. Rompe la idea errónea de que «si importa, está bien». Marca como ✓ el fallo temprano y como ! el éxito engañoso, que es el punto contraintuitivo.",
+   "expert_objection": "Marcar un error con ✓ puede confundir a un principiante que asocia ✓ con «funcionó».",
+   "mitigation": "El rótulo dice «falla a la vista», no «funciona», y la columna explica qué hacer después. Queda abierto si Pablo prefiere un símbolo neutro.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 2,
+    "cognitive_load": 3,
+    "accessibility": 3,
+    "mobile": 3,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ cd flat && python3.12 -c \"import familiarity_core\" → cargado desde /tmp/.../flat/familiarity_core/__init__.py",
+    "$ cd srcl && python3.12 -c \"import familiarity_core\" → ModuleNotFoundError: No module named 'familiarity_core' (exit 1)",
+    "$ (venv) pip install -e . y luego el mismo import → cargado desde …/srcl/src/familiarity_core/__init__.py"
+   ]
+  },
+  {
+   "key": "C",
+   "name": "Tres revisiones ante ModuleNotFoundError",
+   "format": "flow",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 516\" role=\"img\"><defs><marker id=\"S10-package-layout-C-ah-mu\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"var(--muted-foreground)\"/></marker></defs><rect x=\"0\" y=\"0\" width=\"560\" height=\"516\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">ModuleNotFoundError tras instalar: revisa en orden</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"118\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><circle cx=\"40\" cy=\"68\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"40\" y=\"73\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">1</text><text x=\"60\" y=\"73\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">¿Se instaló en el venv activo?</text><text x=\"36\" y=\"100\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">$ python -m pip show familiarity-core</text><text x=\"36\" y=\"126\" font-size=\"14\" fill=\"var(--fig-1)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">✓ Name: familiarity-core</text><text x=\"36\" y=\"150\" font-size=\"14\" fill=\"var(--fig-3)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">✗ WARNING: Package(s) not found</text><line x1=\"280\" y1=\"166\" x2=\"280\" y2=\"178\" stroke=\"var(--muted-foreground)\" stroke-width=\"2\" marker-end=\"url(#S10-package-layout-C-ah-mu)\"/><rect x=\"20\" y=\"182\" width=\"520\" height=\"96\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><circle cx=\"40\" cy=\"204\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"40\" y=\"209\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">2</text><text x=\"60\" y=\"209\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">¿El import coincide con la carpeta?</text><text x=\"36\" y=\"238\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">pip show:  familiarity-core   (guion)</text><text x=\"36\" y=\"262\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">import:    familiarity_core   (guion bajo)</text><text x=\"36\" y=\"282\" font-size=\"14\" fill=\"var(--foreground)\"></text><line x1=\"280\" y1=\"279\" x2=\"280\" y2=\"293\" stroke=\"var(--muted-foreground)\" stroke-width=\"2\" marker-end=\"url(#S10-package-layout-C-ah-mu)\"/><rect x=\"20\" y=\"298\" width=\"520\" height=\"172\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><circle cx=\"40\" cy=\"320\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-4)\" stroke-width=\"2\"/><text x=\"40\" y=\"325\" font-size=\"14\" fill=\"var(--fig-4)\" font-weight=\"700\" text-anchor=\"middle\">3</text><text x=\"60\" y=\"325\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">¿Un archivo local tapa el paquete?</text><text x=\"36\" y=\"352\" font-size=\"15\" fill=\"var(--muted-foreground)\">Pregunta qué archivo se importó:</text><text x=\"36\" y=\"378\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">$ python -c &quot;import familiarity_core;</text><text x=\"36\" y=\"398\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">  print(familiarity_core.__file__)&quot;</text><text x=\"36\" y=\"424\" font-size=\"14\" fill=\"var(--fig-1)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">✓ .../src/familiarity_core/__init__.py</text><text x=\"36\" y=\"448\" font-size=\"14\" fill=\"var(--fig-3)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">✗ .../familiarity_core.py   ← archivo local</text><text x=\"20\" y=\"500\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">Si es un archivo local, renómbralo y vuelve a probar.</text></svg>",
+   "caption": "Revisa primero lo más común: que el paquete esté en el venv activo, que el nombre del import coincida con la carpeta y que ningún archivo local con el mismo nombre lo tape.",
+   "alt": "Flujo de tres revisiones. 1, ¿se instaló en el venv activo?: python -m pip show familiarity-core; si está, ✓ Name: familiarity-core; si no, ✗ WARNING: Package(s) not found. 2, ¿el import coincide con la carpeta?: pip show usa familiarity-core con guion; import usa familiarity_core con guion bajo, como la carpeta src/familiarity_core. 3, ¿un archivo local tapa el paquete?: pregunta qué archivo se importó con python -c \"import familiarity_core; print(familiarity_core.__file__)\"; ✓ si sale .../src/familiarity_core/__init__.py; ✗ si sale .../familiarity_core.py, un archivo local. Al pie: si es un archivo local, renómbralo y vuelve a probar.",
+   "rationale": "El párrafo 3 es un procedimiento ordenado de diagnóstico; un flujo con la salida real de cada comprobación le enseña al aprendiz qué verá en cada caso (éxito y fallo). Añade la trampa guion/guion bajo, que el párrafo implica sin nombrar.",
+   "expert_objection": "Cubre solo el último párrafo; no explica layout src ni pyproject, que son el núcleo del bloque. Además sustituye el comando sys.path[0] del párrafo por otro que imprime __file__.",
+   "mitigation": "El comando del párrafo, python -c \"import sys; print(sys.path[0])\", imprime una línea vacía (cadena vacía = carpeta actual), que un principiante no sabría leer; por eso la figura muestra el síntoma directo y el hallazgo va en text_findings. Se recomienda como figura de apoyo, no como reemplazo.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 2,
+    "cognitive_load": 2,
+    "accessibility": 3,
+    "mobile": 3,
+    "maintenance": 2
+   },
+   "verification": [
+    "$ (venv con el paquete) python -m pip show familiarity-core → Name: familiarity-core / Version: 0.1.0 / … / Editable project location: …/srcl",
+    "$ (venv nuevo) python -m pip show familiarity-core → WARNING: Package(s) not found: familiarity-core (exit 1)",
+    "$ (venv) cd shadow2 && python -c \"import familiarity_core; print(familiarity_core.__file__)\" con shadow2/familiarity_core.py vacío → /tmp/.../shadow2/familiarity_core.py",
+    "$ (venv) cd /tmp && el mismo comando → /tmp/.../srcl/src/familiarity_core/__init__.py",
+    "$ python3.12 -c \"import sys; print(repr(sys.path[0]))\" → '' (con print sin repr sale una línea vacía)",
+    "el comando de la revisión 3 se parte en dos renglones por ancho; se escribe en una sola línea",
+    "la salida de pip show not found se recorta a «WARNING: Package(s) not found» por ancho; la línea completa termina en «: familiarity-core»"
+   ]
+  }
+ ],
+ "recommended": "B",
+ "recommendation_reason": "B demuestra la causa que el párrafo ancla solo afirma, con salidas reales y la misma entrada en ambos lados; es la que cambia el modelo mental. A es el mapa de referencia más claro y podría ir antes que B si Pablo acepta dos figuras; C sirve al párrafo 3.",
+ "text_findings": [
+  "Párrafo 3: «`python -c \"import sys; print(sys.path[0])\"` muestra la carpeta que Python revisa primero». Con -c, sys.path[0] es la cadena vacía y el comando imprime una línea en blanco (verificado en 3.12). Sugerencia: «imprime una línea vacía, que significa la carpeta actual», o usar `python -c \"import familiarity_core; print(familiarity_core.__file__)\"`, que muestra directamente qué archivo se importó.",
+  "Párrafo 0: «build backend» se glosa, pero «editable» y «venv» se explican recién en párrafos posteriores aunque el párrafo 2 ya los usa; revisar orden.",
+  "Párrafo 2: «el instalador aborta (fail-closed)» usa jerga en inglés sin glosa."
+ ]
+}
