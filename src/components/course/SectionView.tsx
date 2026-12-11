@@ -63,6 +63,7 @@ import { CodeBlock } from './CodeBlock'
 import { Callout } from './Callout'
 import { InlineText, RichText } from './RichText'
 import { FigureFrame } from './Figure'
+import { withAtlasFigures } from '@/lib/course/atlas-figures'
 import { SectionScreenshot } from './SectionScreenshot'
 import { proseSegments, shotsAfter } from '@/lib/course/section-shots'
 import { SetupIntroLink } from '@/components/setup/SetupIntroLink'
@@ -435,6 +436,8 @@ function markSectionComplete(sectionId: string) {
 function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: () => void; done: boolean }) {
   const lang = useI18n((state) => state.lang)
   const parts = useMemo(() => theoryParts(section.theory, t('theory.parts.intro', lang)), [section.theory, lang])
+  // The atlas figures the owner chose, anchored into their blocks (src/lib/course/atlas-figures.ts).
+  const theory = useMemo(() => withAtlasFigures(section.id, section.theory), [section.id, section.theory])
   useEffect(() => followOtherTabs(window), [])
   useEffect(() => followProgressReset(useProgressStore), [])
   const readMap = useTheoryCheckpoints((s) => s.read)
@@ -525,7 +528,7 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
       </div>
       <TheoryOutline parts={parts} read={readParts} theoryDone={done} />
       {parts.length === 0
-        ? section.theory.map(renderBlock)
+        ? theory.map(renderBlock)
         : parts.map((part) => (
             <TheoryPartView
               key={part.key}
@@ -533,7 +536,7 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
               read={readParts.includes(part.key)}
               onToggle={() => markPart(part.key)}
             >
-              {part.blocks.map((i) => renderBlock(section.theory[i], i))}
+              {part.blocks.map((i) => renderBlock(theory[i], i))}
             </TheoryPartView>
           ))}
 
