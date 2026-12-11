@@ -57,7 +57,7 @@ const WORKER_SUITES = [
   ["http", 15],
   ["qa", 7],
   ["schema", 19],
-  ["ratelimit", 6],
+  ["ratelimit", 12],
   ["address", 5],
   ["config", 9],
   ["email", 18],
