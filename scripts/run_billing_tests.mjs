@@ -71,7 +71,7 @@ const WORKER_SUITES = [
   ["microsoft", 26],
   ["session-routes", 5],
   ["retention", 14],
-  ["usage", 14],
+  ["usage", 17],
   ["wrangler", 10],
   ["audit", 3],
   ["runner", 6],

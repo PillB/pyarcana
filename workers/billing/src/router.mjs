@@ -243,7 +243,7 @@ export function routePath(pathname) {
  * @param {number|function|undefined} now Injected clock.
  * @returns {number} Epoch seconds.
  */
-function resolveNow(now) {
+export function resolveNow(now) {
   if (typeof now === "function") {
     return Math.floor(now());
   }
