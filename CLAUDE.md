@@ -41,7 +41,9 @@ their own, because a round can close every finding and still leave the writing w
 ## Writing course content
 
 Learner-facing Spanish follows **[`audit/fixer/writing_rules.md`](./audit/fixer/writing_rules.md)** —
-distilled, checkable rules citing the full guides they came from:
+distilled, checkable rules citing the full guides they came from. They cover every string a
+learner reads, interface labels and figure captions, titles, descriptions and step texts
+included; `AGENTS.md` says how each change is checked and proposed:
 
 - `ReviewerFixer/Solarized Website Content Comprehension Auditor & Rewriter.md`
 - `ReviewerFixer/PYARCANA — MODO REVISOR ESCÉPTICO Y ANTI-COMPLACENCIA.md`

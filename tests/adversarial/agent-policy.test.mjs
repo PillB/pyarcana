@@ -41,6 +41,7 @@ const AGENTS_RULES = [
   ['flag similar bugs together', /Flag similar bugs together\.\*\* When a defect is found, search for every other place/],
   ['focus subsequent reviews on newly modified code', /Focus subsequent reviews on newly modified code\.\*\*/],
   ['simulate the platform budgets (subrequests, queries, rows written)', /Simulate the platform's budgets\.\*\*[\s\S]{0,200}subrequests, D1 queries and rows written/],
+  ['every learner-facing string follows the writing rules, checked for machine-prose giveaways', /The same rules cover every learner-facing string[\s\S]{0,400}staccato[\s\S]{0,80}«no es X, sino Y»/],
 ]
 
 test('AGENTS.md states every binding rule', () => {

@@ -53,6 +53,12 @@ Order, never skipped silently — anything unfinished goes to `audit/fixer/OPEN_
   proposed change first: the passage, its replacement and the reasoning (owner, 2026-11-09).
   Tooling applies and verifies. Prose follows `audit/fixer/writing_rules.md`, including
   §I (machine-prose tropes, read against Zinsser's *On Writing Well*).
+- The same rules cover every learner-facing string: button and status labels, figure titles,
+  captions, long descriptions and step texts, glossary entries and error messages (owner,
+  2026-12-11). Before proposing any of it, read it against D1, D13 and §I and remove the
+  giveaways of machine-written prose, above all runs of short staccato sentences, the reflex
+  «no es X, sino Y» contrast and titles built on counted symmetry. Record each change with the
+  rule it answers, so the owner reviews the passage, the replacement and the reason together.
 - Every concept, idea and technique not taught before is explained where it first appears; a
   technique is also exemplified by a runnable example, an exercise or walked script, or a figure
   (owner, 2026-11-25). Standard, failure modes and graph workflow: `docs/agents/lesson-writing.md`.
