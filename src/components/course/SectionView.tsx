@@ -527,10 +527,12 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
       <TheoryOutline parts={parts} read={readParts} theoryDone={done} />
       {parts.length === 0
         ? section.theory.map(renderBlock)
-        : parts.map((part) => (
+        : parts.map((part, i) => (
             <TheoryPartView
               key={part.key}
               part={part}
+              number={i + 1}
+              total={parts.length}
               read={readParts.includes(part.key)}
               onToggle={() => markPart(part.key)}
             >
