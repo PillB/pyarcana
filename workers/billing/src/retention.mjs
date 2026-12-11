@@ -2,8 +2,9 @@
  * Scheduled work (wrangler.toml [triggers]).
  *
  * Daily (17 9 * * *, 04:17 in Lima) — retention sweep, in chunks of SWEEP_CHUNK rows per
- * statement, all tables in one batch per round, within SWEEP_ROWS_WRITTEN_MAX rows written and
- * the invocation's subrequest budget (what is left goes next run, logged):
+ * statement, all tables in one batch per round, within SWEEP_ROWS_WRITTEN_MAX rows written (each
+ * round's chunks are sized to what is left, at each table's cost per row including its index rows)
+ * and the invocation's subrequest budget (what is left goes next run, logged):
  *   login_codes   deleted 1 day after expiry
  *   sessions      (the sign-in records: method and times; no IP is stored) deleted
  *                 2 years after expiry (SIGNIN_RECORD_DAYS)
@@ -96,14 +97,15 @@ export const SWEEP_MAX_ROUNDS = 20;
 
 /**
  * One chunked statement: at most `chunk` rows matching `where`, by key (rowid, or the primary
- * key of a WITHOUT ROWID table). LIMIT is a code constant, never input.
+ * key of a WITHOUT ROWID table). LIMIT is a whole number the code computes, never input.
  * @param {Object} db D1 binding.
- * @param {{table: string, where: string, args: unknown[], key?: string, set?: string, chunk?: number}} spec Spec.
+ * @param {{table: string, where: string, args: unknown[], key?: string, set?: string}} spec Spec.
+ * @param {number} chunk Rows at most.
  * @returns {Object} Bound statement.
  */
-function chunkStatement(db, spec) {
+function chunkStatement(db, spec, chunk) {
   const key = spec.key || "rowid";
-  const pick = `(${key}) IN (SELECT ${key} FROM ${spec.table} WHERE ${spec.where} LIMIT ${spec.chunk || SWEEP_CHUNK})`;
+  const pick = `(${key}) IN (SELECT ${key} FROM ${spec.table} WHERE ${spec.where} LIMIT ${chunk})`;
   const sql = spec.set ? `UPDATE ${spec.table} SET ${spec.set} WHERE ${pick}` : `DELETE FROM ${spec.table} WHERE ${pick}`;
   return db.prepare(sql).bind(...spec.args);
 }
@@ -124,6 +126,47 @@ function sweepStop(ctx, rounds) {
   return rounds >= SWEEP_MAX_ROUNDS ? "round_cap" : "";
 }
 
+/** Rows written per changed row assumed for a table when its indexes cannot be read. */
+export const UNKNOWN_ROW_COST = 6;
+
+/**
+ * Rows D1 writes per row a sweep changes, per table: the row itself and one per index (D1 counts
+ * index writes in rows_written). Read once per run from sqlite_master, so a new index can never
+ * make the estimate stale; an upper bound for an UPDATE, which only touches indexes on its column.
+ * @param {{db: Object, log?: function, written: Object}} ctx Context; the result is cached on `written`.
+ * @returns {Promise<Object<string, number>>} Cost per table name.
+ */
+async function rowCosts(ctx) {
+  if (!ctx.written.costs) {
+    try {
+      const { results } = await ctx.db
+        .prepare("SELECT tbl_name AS t, COUNT(*) AS n FROM sqlite_master WHERE type = 'index' GROUP BY tbl_name")
+        .all();
+      ctx.written.costs = Object.fromEntries((results || []).map((row) => [row.t, 1 + Number(row.n)]));
+    } catch (error) {
+      ctx.written.costs = {};
+      if (ctx.log) {
+        ctx.log(`sweep could not read index counts (${error && error.message}); assuming ${UNKNOWN_ROW_COST} rows written per row`);
+      }
+    }
+  }
+  return ctx.written.costs;
+}
+
+/**
+ * Rows each active spec may change this round so that, at the cost each is known to have, the run
+ * cannot pass SWEEP_ROWS_WRITTEN_MAX: what is left is shared equally (Codex review on PR 229, the
+ * cap was checked only between rounds, so one round of several tables could overshoot it).
+ * @param {Object[]} active Specs still to run.
+ * @param {number} left Rows the run may still write.
+ * @param {Object<string, number>} cost Rows written per row, per spec name.
+ * @returns {number[]} Chunk per spec, 0 to sit this round out.
+ */
+function chunkSizes(active, left, cost) {
+  const share = Math.floor(left / active.length);
+  return active.map((spec) => Math.max(0, Math.min(spec.chunk || SWEEP_CHUNK, Math.floor(share / cost[spec.name]))));
+}
+
 /**
  * Run specs in chunked rounds, one batch per round (batch order is kept, so a child table's spec
  * listed first is cleared before its parent's in the same round). A spec is finished when a round
@@ -136,24 +179,42 @@ function sweepStop(ctx, rounds) {
  */
 async function sweepChunked(ctx, label, specs) {
   const counts = Object.fromEntries(specs.map((spec) => [spec.name, 0]));
+  const tables = ctx.written ? await rowCosts(ctx) : {};
+  // Until a round shows what a row really costs, assume the schema's upper bound.
+  const cost = Object.fromEntries(specs.map((spec) => [spec.name, tables[spec.table] || UNKNOWN_ROW_COST]));
   let active = specs;
   let rounds = 0;
   let stop = "";
   while (active.length && !(stop = sweepStop(ctx, rounds))) {
-    const results = await ctx.db.batch(active.map((spec) => chunkStatement(ctx.db, spec)));
+    const sizes = ctx.written
+      ? chunkSizes(active, SWEEP_ROWS_WRITTEN_MAX - ctx.written.rows, cost)
+      : active.map((spec) => spec.chunk || SWEEP_CHUNK);
+    const runs = active.map((spec, i) => ({ spec, chunk: sizes[i] })).filter((run) => run.chunk > 0);
+    if (!runs.length) {
+      stop = "write_budget";
+      break;
+    }
+    const results = await ctx.db.batch(runs.map((run) => chunkStatement(ctx.db, run.spec, run.chunk)));
     rounds += 1;
     const full = new Set();
     results.forEach((result, i) => {
+      const { spec, chunk } = runs[i];
       const changes = Number(result.meta.changes) || 0;
-      counts[active[i].name] += changes;
+      const written = Number(result.meta.rows_written ?? changes) || 0;
+      counts[spec.name] += changes;
       if (ctx.written) {
-        ctx.written.rows += Number(result.meta.rows_written ?? changes) || 0;
+        ctx.written.rows += written;
       }
-      if (changes >= (active[i].chunk || SWEEP_CHUNK)) {
-        full.add(active[i].name);
+      if (changes > 0) {
+        cost[spec.name] = Math.max(1, Math.ceil(written / changes));
+      }
+      if (changes >= chunk) {
+        full.add(spec.name);
       }
     });
-    active = active.filter((spec) => full.has(spec.name) || (spec.after || []).some((name) => full.has(name)));
+    // A spec that sat this round out still has rows; it stays, as does one whose children do.
+    const ran = new Set(runs.map((run) => run.spec.name));
+    active = active.filter((spec) => !ran.has(spec.name) || full.has(spec.name) || (spec.after || []).some((name) => full.has(name)));
   }
   if (active.length && ctx.log) {
     ctx.log(`${label} stopped by ${stop} after ${rounds} rounds with rows left in ${active.map((spec) => spec.name).join(", ")}; the next run continues`);

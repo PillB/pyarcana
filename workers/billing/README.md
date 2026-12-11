@@ -227,7 +227,10 @@ Scheduled: daily at 09:17 UTC the retention sweep (login codes; sessions 2 years
 rate limits; stale open checkouts; spent nonces; report screenshots; report text 1 year after
 closing or 2 years after filing; audit rows after 2 years; usage rows after 60 days; QA session
 summaries 1 year after their last activity) and the measurement sweep (events, arms and
-bindings after 180 days, survey answers after 2 years), then reconciliation of every pending, active or
+bindings after 180 days, survey answers after 2 years), deleting in chunks of at most 1,000 rows
+and together writing at most 20,000 rows a day (`SWEEP_ROWS_WRITTEN_MAX`, counting index rows; each
+round is sized to what is left, so the cap holds inside a round; the rest goes next run, logged),
+then reconciliation of every pending, active or
 past_due subscription. Hourly at :07, reconciliation of recent rows (open checkouts and pending
 subscriptions younger than 7 days). Each set is capped at 50 rows a run, least recently
 attempted first, and the whole run at the invocation's subrequest budget (`src/budget.mjs`: every

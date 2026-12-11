@@ -173,7 +173,7 @@ test("reports are deleted 1 year after closing or 2 years after filing, screensh
 
 // --- Workers/D1 audit 2026-12-08 (P1): chunked sweeps within a write and subrequest budget ------
 
-import { createBudget, budgetedDb } from "../src/budget.mjs";
+import { SUBREQUEST_MARGIN, createBudget, budgetedDb } from "../src/budget.mjs";
 import { MEASUREMENT_DAYS, RECONCILE_RESERVE, SCREENSHOT_CHUNK, SWEEP_CHUNK, SWEEP_ROWS_WRITTEN_MAX, sweepMeasurement } from "../src/retention.mjs";
 
 /**
@@ -217,7 +217,8 @@ test("a backlog bigger than the write budget stops at SWEEP_ROWS_WRITTEN_MAX, lo
 test("the sweeps leave reconciliation its subrequest reserve", async () => {
   const ctx = await createCtx();
   await seedEvents(ctx.db, 8000, MEASUREMENT_DAYS + 1);
-  const budget = createBudget(RECONCILE_RESERVE + 5 + 3);
+  // Budget: the reserve, the safety margin, the index-count read, and three rounds (a batch each).
+  const budget = createBudget(RECONCILE_RESERVE + SUBREQUEST_MARGIN + 1 + 3);
   const lines = [];
   const counts = await sweepMeasurement({ db: budgetedDb(ctx.db, budget), now: NOW, log: (l) => lines.push(l), budget, written: { rows: 0 } });
   assert.equal(budget.left(), RECONCILE_RESERVE);
@@ -256,4 +257,86 @@ test("a due report with more verifications than one chunk is deleted after them,
   const counts = await sweepRetention({ db: ctx.db, now: NOW, written: { rows: 0 } });
   assert.equal(counts.reportVerifications, n);
   assert.equal(counts.reports, 1);
+});
+
+// --- Codex review on PR 229: the write cap holds inside a round, not only between rounds ---------
+
+/**
+ * A D1 binding that meters rows written the way D1 does: each deleted row plus one per index on its
+ * table (the fake counts only the row). Every batch's statements are recorded.
+ * @param {Object} db Fake D1.
+ * @returns {Promise<{db: Object, batches: number[][]}>} Metered binding and changes per batch.
+ */
+async function meteredLikeD1(db) {
+  const { results } = await db.prepare("SELECT tbl_name AS t, COUNT(*) AS n FROM sqlite_master WHERE type = 'index' GROUP BY tbl_name").all();
+  const indexes = Object.fromEntries(results.map((r) => [r.t, Number(r.n)]));
+  const batches = [];
+  const meter = (sql, result) => {
+    const table = (/^\s*(?:DELETE FROM|UPDATE)\s+(\w+)/i.exec(sql) || [])[1];
+    if (table) result.meta.rows_written = result.meta.changes * (1 + (indexes[table] || 0));
+    return result;
+  };
+  return {
+    batches,
+    db: {
+      prepare: (q) => db.prepare(q),
+      exec: (q) => db.exec(q),
+      batch: async (statements) => {
+        const out = (await db.batch(statements)).map((r, i) => meter(statements[i].sql, r));
+        batches.push(out.map((r) => r.meta.changes));
+        return out;
+      }
+    }
+  };
+}
+
+function seedRateLimits(db, n, ageDays) {
+  return db.exec(`WITH RECURSIVE k(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM k WHERE i < ${n})
+    INSERT INTO rate_limits (bucket, count, window_start) SELECT 'rl_' || i, 1, ${NOW - ageDays * DAY} FROM k`);
+}
+
+test("retention then a measurement backlog stays within SWEEP_ROWS_WRITTEN_MAX across both sweeps", async () => {
+  // Codex's case: 1,500 rate-limit rows, then 19,000+ events. Checked between rounds only, the
+  // last round took the run to 20,500.
+  const ctx = await createCtx();
+  await seedRateLimits(ctx.db, 1500, 3);
+  await seedEvents(ctx.db, 25000, MEASUREMENT_DAYS + 1);
+  const written = { rows: 0 };
+  const lines = [];
+  const run = { db: ctx.db, now: NOW, log: (l) => lines.push(l), written };
+  const retention = await sweepRetention(run);
+  const measurement = await sweepMeasurement(run);
+  assert.equal(retention.rateLimits, 1500);
+  assert.ok(written.rows <= SWEEP_ROWS_WRITTEN_MAX, `wrote ${written.rows}`);
+  // It uses the allowance rather than stopping early: the last rounds shrink to fit.
+  assert.equal(measurement.events, SWEEP_ROWS_WRITTEN_MAX - 1500);
+  assert.match(lines.join("\n"), /measurement sweep stopped by write_budget/);
+});
+
+test("metered as D1 meters (index rows too), several tables in one round never pass the cap", async () => {
+  const ctx = await createCtx();
+  // Events (2 indexes) and experiment arms (primary key and 1 index) are swept in the same rounds.
+  await seedEvents(ctx.db, 30000, MEASUREMENT_DAYS + 1);
+  await ctx.db.exec(`WITH RECURSIVE k(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM k WHERE i < 30000)
+    INSERT INTO experiment_arms (subject, subject_kind, experiment, arm, first_at) SELECT 'cid_' || i, 'cid', 'exp', 'a', ${NOW - (MEASUREMENT_DAYS + 1) * DAY} FROM k`);
+  const { db, batches } = await meteredLikeD1(ctx.db);
+  // Rows already written by an earlier sweep, so the rounds do not land evenly on the cap.
+  const written = { rows: 1234 };
+  await sweepMeasurement({ db, now: NOW, log: () => {}, written });
+  assert.ok(written.rows <= SWEEP_ROWS_WRITTEN_MAX, `wrote ${written.rows} rows, cap ${SWEEP_ROWS_WRITTEN_MAX}`);
+  assert.ok(written.rows > SWEEP_ROWS_WRITTEN_MAX * 0.9, `wrote only ${written.rows}: the allowance went unused`);
+  assert.ok(batches.flat().every((c) => c <= SWEEP_CHUNK), "a statement passed SWEEP_CHUNK");
+});
+
+test("with less allowance left than one row costs, no batch runs and the log says why", async () => {
+  const ctx = await createCtx();
+  await seedEvents(ctx.db, 10, MEASUREMENT_DAYS + 1);
+  const { db, batches } = await meteredLikeD1(ctx.db);
+  const lines = [];
+  const written = { rows: SWEEP_ROWS_WRITTEN_MAX - 1 };
+  const counts = await sweepMeasurement({ db, now: NOW, log: (l) => lines.push(l), written });
+  assert.equal(counts.events, 0);
+  assert.equal(batches.length, 0, "a batch ran with no allowance left");
+  assert.equal(written.rows, SWEEP_ROWS_WRITTEN_MAX - 1);
+  assert.match(lines.join("\n"), /measurement sweep stopped by write_budget after 0 rounds with rows left in events/);
 });
