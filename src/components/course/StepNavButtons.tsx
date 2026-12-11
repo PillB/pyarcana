@@ -125,7 +125,7 @@ export function StepNextInline({ sections, position, activeStep, onGo }: Omit<St
   const { target, label } = describe(sections, position, activeStep, 1, lang)
   if (!target) return null
   return (
-    <div className="mx-12 mt-6 mb-20 md:hidden">
+    <div className="mx-0 sm:mx-12 mt-6 mb-20 md:hidden">
       <button
         type="button"
         onClick={() => onGo(target)}
