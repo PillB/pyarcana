@@ -272,32 +272,32 @@ Changes to this policy require independent human or verifier review
 
 ## chore(lint): cyclomatic complexity ceiling
 
-**Ceiling: 15.** Enforced by `node scripts/complexity_gate.mjs`.
+**Ceiling of 15 for each TypeScript function in `src`.** Run
+`node scripts/complexity_gate.mjs`. ESLint measures complexity with its classic rule
+and the pinned TypeScript parser. The gate uses its own configuration and ignores
+inline directives. A parse error or absent scan result refuses a verdict.
+See [the rule](https://eslint.org/docs/latest/rules/complexity) and
+[ESLint's Node API](https://eslint.org/docs/latest/integrate/nodejs-api).
 
-McCabe's original guidance puts 10 at the edge of what one reader holds in mind at
-once; most TypeScript/React codebases settle at 15. This repository's worst function
-scores 90, so a hard ceiling applied today would block every change and be switched
-off within a week — which is how complexity limits usually die.
+The baseline at `audit/fixer/complexity_baseline.json` carries each existing
+offender's file, lexical identity, token digest and score. The first migration
+kept 32 offenders and a maximum of 78. A different function cannot inherit an
+allowance by leaving the old aggregate unchanged. Formatting and comments can
+move freely. A body changed above 15 must have a unique identity and reduce
+its score. A rename or ambiguous debt reduction must meet the ceiling. Ordinary
+checks automatically record genuine reductions for the existing CI diff check.
 
-So the ceiling is real and the enforcement is directional. The number of functions
-above 15, and the worst score, may fall and may not rise:
+CI resolves the base from the Actions event before reading its allowances.
+A normal PR can fetch the exact base SHA into the shallow checkout. A newly
+created branch compares to where it diverged from main. Local runs compare with
+the working commit. This catches an inflated candidate baseline before CI
+acknowledges the baseline diff. See
+[GitHub Actions PR event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request).
 
-```bash
-node scripts/complexity_gate.mjs            # fails if complexity grew
-node scripts/complexity_gate.mjs --update   # re-baseline after reducing debt
-```
-
-Baseline lives in `audit/fixer/complexity_baseline.json`. At the time of writing: 34
-functions above the ceiling, worst 90 (`components/course/Dashboard.tsx`).
-
-**New code meets 15.** A function that would exceed it gets split before it lands —
-not silenced with a disable comment. When a change pushes the count up, the fix is to
-split the new function or reduce debt elsewhere first, and the gate says which
-functions are worst so the choice is informed.
-
-**The trade-off, stated:** a ratchet tolerates existing debt indefinitely if nobody
-touches it. It buys enforceability at the cost of never forcing the 90 down. Reducing
-`Dashboard.tsx` is real work that this gate schedules but does not do.
+`node scripts/complexity_gate.mjs --update` migrates a legacy aggregate baseline
+only when the source and dependency files match the trusted commit and the
+count and maximum agree. A missing baseline or a schema downgrade refuses a verdict.
+The regression probes run with `node --test scripts/complexity_gate.test.mjs`.
 
 ## Traps of the Claude Code cloud sandbox, and how to avoid them (Sesión 0, 5–6 Oct 2026)
 

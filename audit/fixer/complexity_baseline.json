@@ -1,57 +1,198 @@
 {
+ "version": 2,
  "ceiling": 15,
- "over_ceiling": 32,
- "worst": 78,
- "worst_offenders": [
+ "offenders": [
   {
-   "score": 78,
-   "file": "src/components/course/Dashboard.tsx",
-   "line": 78
+   "file": "src/app/api/cohorts/[id]/invite/route.ts",
+   "identity": "FunctionDeclaration POST / Async function 'POST'",
+   "digest": "fc07b93a83fcd3d87aea93ed6d2dcecd3758263e1e9ac98562e7797d203fe06e",
+   "score": 23
   },
   {
-   "score": 43,
-   "file": "src/lib/eligibility/engine.ts",
-   "line": 112
-  },
-  {
-   "score": 42,
-   "file": "src/lib/familiarity.ts",
-   "line": 169
-  },
-  {
-   "score": 40,
-   "file": "src/app/page.tsx",
-   "line": 69
-  },
-  {
-   "score": 33,
-   "file": "src/components/course/RichText.tsx",
-   "line": 167
-  },
-  {
-   "score": 29,
-   "file": "src/lib/admin-analytics.ts",
-   "line": 104
-  },
-  {
-   "score": 26,
-   "file": "src/components/course/ExamView.tsx",
-   "line": 82
-  },
-  {
-   "score": 26,
-   "file": "src/components/course/QAHarness.tsx",
-   "line": 138
-  },
-  {
-   "score": 26,
-   "file": "src/lib/admin-analytics.ts",
-   "line": 200
-  },
-  {
-   "score": 24,
    "file": "src/app/api/feedback/route.ts",
-   "line": 29
+   "identity": "FunctionDeclaration POST / Async function 'POST'",
+   "digest": "1108268504a3241b352a58d29930293603cfb5f80ea06bc44cfe374b605a546b",
+   "score": 24
+  },
+  {
+   "file": "src/app/api/invitations/[id]/route.ts",
+   "identity": "FunctionDeclaration POST / Async function 'POST'",
+   "digest": "d31d1f3fb9a1240ebfdc47d70c69116d8fcdc99c3f110702c5ae93945063d5c6",
+   "score": 16
+  },
+  {
+   "file": "src/app/api/subscription/checkout/route.ts",
+   "identity": "FunctionDeclaration POST / Async function 'POST'",
+   "digest": "12cbbbff8aab2133d12a2bcaa6d2a84281081f4d9d14855bc888025c1a97d3bd",
+   "score": 18
+  },
+  {
+   "file": "src/app/page.tsx",
+   "identity": "FunctionDeclaration Home / Function 'Home'",
+   "digest": "d6c97e4d72a40aef100fdfa02536f8ea5f821d4ac8fb515689fdf9a14a16c153",
+   "score": 46
+  },
+  {
+   "file": "src/app/verify/page.tsx",
+   "identity": "FunctionDeclaration VerifyContent / Function 'VerifyContent'",
+   "digest": "5886588908b8dc7d1ae9b553383935c0472086a59ae1732f4c55d6afedb03092",
+   "score": 17
+  },
+  {
+   "file": "src/components/course/AuthModal.tsx",
+   "identity": "FunctionDeclaration AuthModal / Function 'AuthModal'",
+   "digest": "e05058a9eebf327b5cd78ddd378e293caed29ddbe2bdf479533255b5d5994964",
+   "score": 16
+  },
+  {
+   "file": "src/components/course/AuthModal.tsx",
+   "identity": "FunctionDeclaration UserMenu / Function 'UserMenu'",
+   "digest": "144a7bdef3b726d445dc85da5ba13459ba7eb6369b77a745f2236ea4fd3c3661",
+   "score": 24
+  },
+  {
+   "file": "src/components/course/CodeBlock.tsx",
+   "identity": "FunctionDeclaration CodeBlock / Function 'CodeBlock'",
+   "digest": "890509c22b9bc0438830291c67dcf80068f77f8cd7caaf09a0dba9178550fa59",
+   "score": 21
+  },
+  {
+   "file": "src/components/course/CodePlayground.tsx",
+   "identity": "FunctionDeclaration CodePlayground / Function 'CodePlayground'",
+   "digest": "57cff654cdbcca3925e482a845e6438df07d50c6feedd4ecac07fafca09998c2",
+   "score": 20
+  },
+  {
+   "file": "src/components/course/Dashboard.tsx",
+   "identity": "FunctionDeclaration BadgeExplainer / Function 'BadgeExplainer'",
+   "digest": "f2c30a1d6c3cf1b9a09425924aed6bd6a3f8980440163b45ea3d8d6acd9f4afd",
+   "score": 20
+  },
+  {
+   "file": "src/components/course/Dashboard.tsx",
+   "identity": "FunctionDeclaration Dashboard / Function 'Dashboard'",
+   "digest": "e59cde6900b6077ed4f609d2325a105981761a0102b7cd1fa60cd294ced3dc34",
+   "score": 78
+  },
+  {
+   "file": "src/components/course/ExamView.tsx",
+   "identity": "FunctionDeclaration ExamView / Function 'ExamView'",
+   "digest": "5b5674ac376eb2a9a4c6cee02932e7eb74b3d06db090814797804c2894afe93f",
+   "score": 26
+  },
+  {
+   "file": "src/components/course/FamiliarityDashboard.tsx",
+   "identity": "FunctionDeclaration PairDetail / Function 'PairDetail'",
+   "digest": "1c8f39fe7bfd8623d5228c13663f35e304b135fdc05974165152b62b51ab5793",
+   "score": 20
+  },
+  {
+   "file": "src/components/course/InteractiveTour.tsx",
+   "identity": "FunctionDeclaration InteractiveTour / Function 'InteractiveTour'",
+   "digest": "e2f02683ce13eb043dab99a2067a2687b05ef2c5a78ad76833d816878edd09a6",
+   "score": 17
+  },
+  {
+   "file": "src/components/course/PricingPage.tsx",
+   "identity": "FunctionDeclaration PricingPage / call SUBSCRIPTION_PLANS . map / Arrow function",
+   "digest": "e5d3051cdc70fad9f38fafab4becc877fdd9dfef088780f76e1a25a37e02b549",
+   "score": 22
+  },
+  {
+   "file": "src/components/course/QAHarness.tsx",
+   "identity": "FunctionDeclaration QAHarness / Function 'QAHarness'",
+   "digest": "3b25bef9c0fcdb09e7da0ccd98159ca97c4dee4deeeeb4ab3b65a0e5b1600410",
+   "score": 26
+  },
+  {
+   "file": "src/components/course/ResourcesPage.tsx",
+   "identity": "FunctionDeclaration ResourcesPage / call useEffect / VariableDeclaration handler / Arrow function",
+   "digest": "0201058043c3a7696ec10f32689cb62fa6dfb958cf64d6ab21fe6aceb20e0a4a",
+   "score": 17
+  },
+  {
+   "file": "src/components/course/RichText.tsx",
+   "identity": "FunctionDeclaration parseBlocks / Function 'parseBlocks'",
+   "digest": "b558843589da3edbacf4fe7696f5e41b5eac3e09eeadafe6232af01d0ee67228",
+   "score": 33
+  },
+  {
+   "file": "src/components/course/SectionView.tsx",
+   "identity": "FunctionDeclaration WeDoTab / call section . weDo . steps . map / Arrow function",
+   "digest": "44ba6c1e2ddd0a0b02786fdca8bf89411e7e2a2da73fdedf3c21742a15c2a2b7",
+   "score": 20
+  },
+  {
+   "file": "src/components/course/Sidebar.tsx",
+   "identity": "FunctionDeclaration Sidebar / call sections . map / Arrow function",
+   "digest": "b6b9a29ff742bf6b0d1bf1caf5214af86e71cdcbad9412eb5bbef97644bfc321",
+   "score": 21
+  },
+  {
+   "file": "src/components/ui/chart.tsx",
+   "identity": "FunctionDeclaration ChartTooltipContent / call payload . map / Arrow function",
+   "digest": "9016ce7e4ea5524564b58ad42c734a1b35464bda76e07e998aaa272a4f16e324",
+   "score": 20
+  },
+  {
+   "file": "src/components/ui/chart.tsx",
+   "identity": "FunctionDeclaration ChartTooltipContent / VariableDeclaration tooltipLabel / call React . useMemo / Arrow function",
+   "digest": "1a93f1c39e43eb418ea98ea76c6c369dc5dd41462d7e8674670e6340d57d7a01",
+   "score": 16
+  },
+  {
+   "file": "src/lib/admin-analytics.ts",
+   "identity": "FunctionDeclaration buildAnalyticsPayload / Function 'buildAnalyticsPayload'",
+   "digest": "19a6a9d94c7a2b919540d413370ae586e8f1628845480f687e03a96adbf23bf1",
+   "score": 26
+  },
+  {
+   "file": "src/lib/admin-analytics.ts",
+   "identity": "FunctionDeclaration buildStudentMetrics / call users . map / Arrow function",
+   "digest": "7ebe864d554e5351433f39e5aef3b194ddbf5a85fb08c1c12ff975bd46550450",
+   "score": 29
+  },
+  {
+   "file": "src/lib/element-selector.ts",
+   "identity": "FunctionDeclaration uniqueSelector / Function 'uniqueSelector'",
+   "digest": "d9d2f6200e057b86f49132e3233e53cb6553a85fd523715fdcd004cdfcdd48f8",
+   "score": 23
+  },
+  {
+   "file": "src/lib/eligibility/engine.ts",
+   "identity": "ClassDeclaration EligibilityEngine / MethodDeclaration evaluate / Method 'evaluate'",
+   "digest": "e606bd8c021eed8d6cf95007f4a2e316ed6cd565ab0afd8ba0f01da5fbd49cc2",
+   "score": 43
+  },
+  {
+   "file": "src/lib/familiarity.ts",
+   "identity": "FunctionDeclaration computeFamiliarity / Function 'computeFamiliarity'",
+   "digest": "a351373330b367a890ad1777efab6e790fea19e40db894152b93412d6a0c79e0",
+   "score": 21
+  },
+  {
+   "file": "src/lib/familiarity.ts",
+   "identity": "FunctionDeclaration scorePair / Function 'scorePair'",
+   "digest": "80da325b97e9cb0df90b0d01b1c7974584d572db524eeb7feecfd92c45a37975",
+   "score": 42
+  },
+  {
+   "file": "src/lib/qa-session.ts",
+   "identity": "FunctionDeclaration isQaContext / Function 'isQaContext'",
+   "digest": "b30a629e6f7d88deece2dd659b2f467527073a47d51f2f8d114be107418ef41a",
+   "score": 16
+  },
+  {
+   "file": "src/lib/qa-session.ts",
+   "identity": "FunctionDeclaration isQaIssue / Function 'isQaIssue'",
+   "digest": "90259e000965ca9ba8fb13276112242a5bcc77287e22b3e5268acf69566fd2a1",
+   "score": 20
+  },
+  {
+   "file": "src/lib/subscription-plans.ts",
+   "identity": "FunctionDeclaration detectCountry / Function 'detectCountry'",
+   "digest": "b9de873100420aeab311d2884f080c32251703b6010f03872b69543c53d207ae",
+   "score": 17
   }
  ]
 }
