@@ -34,6 +34,7 @@
  * reconciles every live subscription after the sweep (reconcile.mjs).
  */
 
+import { budgetedDb, budgetedFetch, createBudget, subrequestLimit } from "./budget.mjs";
 import { pepperBytes } from "./crypto.mjs";
 import { DEFAULT_PROVIDERS } from "./providers.mjs";
 import { hasDb } from "./public.mjs";
@@ -159,16 +160,20 @@ export async function runScheduled(env, opts) {
   if (opts.cron !== DAILY_CRON && opts.cron !== HOURLY_CRON) {
     return { ran: [] };
   }
-  await migrate(env.DB);
+  // One budget for the whole invocation: every D1 call and fetch below spends from it (budget.mjs).
+  const budget = createBudget(subrequestLimit(env));
+  const db = budgetedDb(env.DB, budget);
+  await migrate(db);
   const ran = [];
   if (opts.cron === DAILY_CRON) {
-    const counts = await sweepRetention({ db: env.DB, now: opts.now });
+    const counts = await sweepRetention({ db, now: opts.now });
     opts.log(`retention sweep ${JSON.stringify(counts)}`);
-    opts.log(`measurement sweep ${JSON.stringify(await sweepMeasurement({ db: env.DB, now: opts.now }))}`);
+    opts.log(`measurement sweep ${JSON.stringify(await sweepMeasurement({ db, now: opts.now }))}`);
     ran.push("retention");
   }
-  const ctx = { env, db: env.DB, now: opts.now, log: opts.log, fetchImpl: opts.fetchImpl, pepper: pepperBytes(env), providers: opts.providers || DEFAULT_PROVIDERS };
-  const reconciled = await reconcile(ctx, { scope: opts.cron === DAILY_CRON ? "all" : "recent", limit: opts.limit });
+  const fetchImpl = budgetedFetch(opts.fetchImpl || fetch, budget);
+  const ctx = { env, db, now: opts.now, log: opts.log, fetchImpl, pepper: pepperBytes(env), providers: opts.providers || DEFAULT_PROVIDERS };
+  const reconciled = await reconcile(ctx, { scope: opts.cron === DAILY_CRON ? "all" : "recent", limit: opts.limit, budget });
   ran.push("reconcile");
   return { ran, reconciled };
 }

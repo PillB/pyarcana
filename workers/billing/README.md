@@ -230,7 +230,13 @@ summaries 1 year after their last activity) and the measurement sweep (events, a
 bindings after 180 days, survey answers after 2 years), then reconciliation of every pending, active or
 past_due subscription. Hourly at :07, reconciliation of recent rows (open checkouts and pending
 subscriptions younger than 7 days). Each set is capped at 50 rows a run, least recently
-reconciled first (`reconciled_at`, migration 5).
+attempted first, and the whole run at the invocation's subrequest budget (`src/budget.mjs`: every
+fetch and D1 call counts; 45 of the Free plan's 50, or `SUBREQUEST_LIMIT` minus 5 on Paid).
+Outcomes are written in one batch at the end: `reconciled_at` only when the provider answered,
+`reconcile_attempted_at` and `reconcile_failures` on every attempt (migration 12); a row failing 5
+runs in a row goes to the back and is counted in the log. A Mercado Pago subscription costs about
+10 + 7 subrequests per charge it lists, so on Free one with 5 or more charges is cut short every run
+(logged) until the per-charge cost is reduced or the plan is Paid.
 
 ## Payments
 

@@ -99,7 +99,7 @@ const WORKER_SUITES = [
   ["webhook-creem", 16],
   ["ledger-concurrency", 5],
   ["subscription", 10],
-  ["reconcile", 6],
+  ["reconcile", 15],
   // Stage 2c: the licence (DESIGN-v3-delta D-ORCH-03), events and experiments (DESIGN-v3 §F),
   // surveys and consents (§G), and their export/delete/retention.
   ["license", 9],
