@@ -16,19 +16,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  preservation-sentinel:
-    name: Preservation / deletion sentinel
+  # One job for the six checks that each took a minute or two on their own (11 Dec 2026). Each
+  # used to wait in GitHub's queue for a runner of its own: up to 3 hours on 11 Dec, for about
+  # 35 job-minutes of work per push across 10 jobs. Every step the six jobs ran is still here,
+  # with its name, and still fails the job on its own.
+  #
+  # A failed check does not hide the next one: every check after the first runs when the job has
+  # not been cancelled, and each waits only for the setup it needs (`steps.<id>.outcome`), so a
+  # broken install fails its own checks and nothing else. The order keeps each check's starting
+  # state from its old job: type check and lint run before the build writes .next/, and Python
+  # 3.12 is set up last, so the Node steps see the runner's own python3 as they did.
+  quick-checks:
+    name: Quick checks (sentinel, lint, typecheck, content regression, dynamic build, capstones)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
+      # Full history, because the preservation sentinel and the renumber guards read it.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
+        id: node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
+      # --- Preservation / deletion sentinel (was its own job) ---
       - name: Run preservation sentinel
         env:
           PRESERVATION_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -37,9 +51,11 @@ jobs:
       # The renumber guards read history, so they run only here, where the checkout has every commit.
       # Each is dormant while its state file is absent, and never skips once that file exists.
       - name: Renumber meaning guard (G-11, G-15)
+        if: ${{ !cancelled() }}
         run: node scripts/preservation/renumber_meaning_guard.mjs
 
       - name: Curriculum/55 freeze guard (G-14)
+        if: ${{ !cancelled() }}
         run: node scripts/preservation/curriculum55_freeze_guard.mjs
 
       - name: Upload sentinel result
@@ -49,31 +65,29 @@ jobs:
           name: preservation-sentinel
           path: audit/safe-agent/preservation-sentinel-result.json
 
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
+      # --- Node dependencies, shared by lint, type check, content regression and the build ---
       - name: Install bun
+        id: bun
+        if: ${{ !cancelled() }}
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.3.4'
 
       - name: Install dependencies
+        id: deps
+        if: ${{ !cancelled() && steps.bun.outcome == 'success' }}
         run: bash scripts/ci_bun_install.sh
 
+      # --- lint (was its own job) ---
       - name: Run ESLint
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: bun run lint
 
       # The ratchet tightens by rewriting its baseline, and a CI checkout discards the write:
       # a PR that cut debt would pass and leave the old ceiling for the next PR to grow back
       # into. The diff makes the tightened baseline part of the PR that earned it.
       - name: Complexity ratchet (cyclomatic ceiling 15)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           node scripts/complexity_gate.mjs
           git diff --exit-code audit/fixer/complexity_baseline.json || {
@@ -81,29 +95,100 @@ jobs:
             exit 1
           }
 
-  typecheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Install bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: '1.3.4'
-
-      - name: Install dependencies
-        run: bash scripts/ci_bun_install.sh
-
+      # --- typecheck (was its own job); the dynamic build below reuses this client ---
       - name: Generate Prisma client
+        id: prisma
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: bun run db:generate
 
       - name: Type check
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && steps.prisma.outcome == 'success' }}
         run: npx tsc --noEmit
+
+      # --- Content Regression (no sections removed) (was its own job) ---
+      - name: Install Playwright
+        id: playwright
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium
+
+      - name: Run content regression tests (source-only, no dev server)
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        run: npx playwright test scripts/regression.spec.ts --grep "Section registry|CodePlayground|Roadmap" --reporter=list
+
+      # --- Platform build (dynamic) (was a matrix leg of platform-builds) ---
+      # The fonts are self-hosted (src/app/fonts). With Google Fonts unreachable, a build that
+      # fetches fonts again fails here on every run instead of about 1 run in 60
+      # (vercel/next.js#99114). The curl proves the block took effect.
+      - name: Make Google Fonts unreachable for the build
+        id: fonts
+        if: ${{ !cancelled() }}
+        run: |
+          printf '0.0.0.0 fonts.googleapis.com fonts.gstatic.com\n:: fonts.googleapis.com fonts.gstatic.com\n' | sudo tee -a /etc/hosts
+          if curl -sS --max-time 10 -o /dev/null 'https://fonts.googleapis.com/css2?family=Inter'; then
+            echo 'fonts.googleapis.com is still reachable; the block did not take effect' >&2
+            exit 1
+          fi
+
+      - name: Build dynamic LMS
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && steps.prisma.outcome == 'success' && steps.fonts.outcome == 'success' }}
+        run: bun run build
+        env:
+          DATABASE_URL: file:./db/ci.db
+          NEXTAUTH_SECRET: ci-only-secret-not-used-outside-this-build
+          NEXTAUTH_URL: http://localhost:3000
+
+      # --- CP-N4-C + CP-FINAL pytest (was its own job) ---
+      - name: Set up Python
+        id: python
+        if: ${{ !cancelled() }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pytest and pinned OTLP descriptors
+        id: pytest
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        run: python3 -m pip install pytest opentelemetry-proto==1.44.0 protobuf
+
+      # The CP-N1 suites run against the reference, and the untouched starter must fail. The
+      # generator guard and mutant checks run in adversarial-unit
+      # (test_capstone_generators_hand_maintained.py, test_cp_n1_{a,b,c}_contract.py).
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-N1-A contract suite (reference; the untouched starter must fail)
+        run: |
+          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
+          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
+        working-directory: course-state/capstones/CP-N1-A
+
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-N1-B contract suite (reference; the untouched starter must fail)
+        run: |
+          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
+          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
+        working-directory: course-state/capstones/CP-N1-B
+
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-N1-C contract suite (reference; the untouched starter must fail)
+        run: |
+          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
+          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
+        working-directory: course-state/capstones/CP-N1-C
+
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-N4-C OTLP export suite
+        run: python3 -m pytest tests/test_otel_export.py tests/test_demo.py -q
+        working-directory: course-state/capstones/CP-N4-C
+
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-FINAL integration deep suite
+        run: python3 -m pytest tests/test_integration_deep.py tests/test_demo.py -q
+        working-directory: course-state/capstones/CP-FINAL
+
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-FINAL contract and e2e suites
+        run: python3 -m pytest integration/contract_tests.py integration/e2e_test.py -q
+        working-directory: course-state/capstones/CP-FINAL
+
 
   adversarial-unit:
     name: Adversarial unit suite
@@ -164,60 +249,10 @@ jobs:
             course-state/glossary_intro_report.json
             course-state/glossary_coverage_report.json
 
-  capstone-pytest:
-    name: CP-N4-C + CP-FINAL pytest
+  # The dynamic leg of this job moved to quick-checks (11 Dec 2026); the check name is unchanged.
+  platform-build-static:
+    name: Platform build (static)
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install pytest and pinned OTLP descriptors
-        run: python3 -m pip install pytest opentelemetry-proto==1.44.0 protobuf
-
-      # The CP-N1 suites run against the reference, and the untouched starter must fail. The
-      # generator guard and mutant checks run in adversarial-unit
-      # (test_capstone_generators_hand_maintained.py, test_cp_n1_{a,b,c}_contract.py).
-      - name: CP-N1-A contract suite (reference; the untouched starter must fail)
-        run: |
-          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
-          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
-        working-directory: course-state/capstones/CP-N1-A
-
-      - name: CP-N1-B contract suite (reference; the untouched starter must fail)
-        run: |
-          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
-          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
-        working-directory: course-state/capstones/CP-N1-B
-
-      - name: CP-N1-C contract suite (reference; the untouched starter must fail)
-        run: |
-          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
-          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
-        working-directory: course-state/capstones/CP-N1-C
-
-      - name: CP-N4-C OTLP export suite
-        run: python3 -m pytest tests/test_otel_export.py tests/test_demo.py -q
-        working-directory: course-state/capstones/CP-N4-C
-
-      - name: CP-FINAL integration deep suite
-        run: python3 -m pytest tests/test_integration_deep.py tests/test_demo.py -q
-        working-directory: course-state/capstones/CP-FINAL
-
-      - name: CP-FINAL contract and e2e suites
-        run: python3 -m pytest integration/contract_tests.py integration/e2e_test.py -q
-        working-directory: course-state/capstones/CP-FINAL
-
-  platform-builds:
-    name: Platform build (${{ matrix.mode }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [dynamic, static]
     steps:
       - uses: actions/checkout@v4
 
@@ -245,40 +280,23 @@ jobs:
             exit 1
           fi
 
-      - name: Generate Prisma client
-        if: matrix.mode == 'dynamic'
-        run: bun run db:generate
-
-      - name: Build dynamic LMS
-        if: matrix.mode == 'dynamic'
-        run: bun run build
-        env:
-          DATABASE_URL: file:./db/ci.db
-          NEXTAUTH_SECRET: ci-only-secret-not-used-outside-this-build
-          NEXTAUTH_URL: http://localhost:3000
-
       - name: Build public GitHub Pages edition
-        if: matrix.mode == 'static'
         run: bun run build:static
         env:
           NEXT_PUBLIC_BASE_PATH: /pyarcana
 
       - name: Verify static artifact contract
-        if: matrix.mode == 'static'
         run: python3 tests/adversarial/test_static_export_guard.py
 
       # The unit job skips this file's export half (no build there), and the skip allowlist
       # names this step as where it runs instead. Run as a script it fails without out/.
       - name: Verify the QA harness ships in the static export
-        if: matrix.mode == 'static'
         run: python3 tests/adversarial/test_qa_harness_static.py
 
       - name: Install Playwright Chromium for public-site journeys
-        if: matrix.mode == 'static'
         run: npx playwright install --with-deps chromium
 
       - name: Run public GitHub Pages browser journeys
-        if: matrix.mode == 'static'
         run: |
           mkdir -p .ci-static
           cp -R out .ci-static/pyarcana
@@ -297,38 +315,11 @@ jobs:
       # this suite, and it had rotted: a first-visit modal failed 52 of its tests unnoticed.
       # The other e2e_max specs need the dynamic app and its accounts, and are not run here.
       - name: Lesson e2e (52 sections x 5 tabs, glossary, lesson flow)
-        if: matrix.mode == 'static'
         run: BASE_URL=http://127.0.0.1:4173/pyarcana npm run test:lesson-e2e -- --reporter=list
 
       - name: Accessibility (axe, WCAG 2.2 AA)
-        if: matrix.mode == 'static'
         run: |
           BASE_URL=http://127.0.0.1:4173 PAGES_BASE=1 npx playwright test scripts/a11y.spec.ts --reporter=list
-
-  regression-content:
-    name: Content Regression (no sections removed)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Install bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: '1.3.4'
-
-      - name: Install dependencies
-        run: bash scripts/ci_bun_install.sh
-
-      - name: Install Playwright
-        run: npx playwright install --with-deps chromium
-
-      - name: Run content regression tests (source-only, no dev server)
-        run: npx playwright test scripts/regression.spec.ts --grep "Section registry|CodePlayground|Roadmap" --reporter=list
 
   regression-browser:
     name: Browser Regression (UI + HUD + code fidelity)
