@@ -7,7 +7,8 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 
-const MAX_BUFFER = 512 * 1024 * 1024
+/** Room for git's output. Node's default of 1 MiB stopped fitting the repository's file list in Dec 2026. */
+export const MAX_BUFFER = 512 * 1024 * 1024
 
 export function openHistory(cwd) {
   const attempt = (args) => {
