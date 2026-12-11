@@ -25,7 +25,7 @@ import { neighbourStep } from '@/lib/course/step-nav'
 import { sanitizeCheckpoints, togglePart } from '@/lib/theory-checkpoints'
 import { StepNavButtons } from '@/components/course/StepNavButtons'
 import { Sidebar } from '@/components/course/Sidebar'
-import { TheoryOutline, theoryPartDomId } from '@/components/course/TheoryParts'
+import { TheoryOutline, TheoryPartView, theoryPartDomId } from '@/components/course/TheoryParts'
 
 const block = (heading: string, subtopicId?: string): TheoryBlock => ({ heading, paragraphs: ['x'], subtopicId })
 
@@ -100,6 +100,60 @@ test('the outline does not claim to be the open section (QA reports read [data-s
   )
   assert.match(html, /data-testid="theory-outline"/)
   assert.doesNotMatch(html, /data-section-id/)
+})
+
+// Newcomer pass (live site, 11 Dec 2026): the outline and checkpoints showed curriculum codes
+// («T1-A», «Terminé T2-B»), which a first-time learner cannot read. Parts are named by number
+// and heading; the code stays the storage key and the test id.
+const SUBTOPIC_CODE = /\bT\d+-[A-Z]\b/
+const decode = (s: string) =>
+  s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const visibleText = (html: string) => decode(html.replace(/<[^>]*>/g, ' '))
+const ariaLabels = (html: string) => [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => decode(m[1]))
+
+test('outline chips name parts by number and heading, never by subtopic code', () => {
+  for (const s of COURSE_SECTIONS) {
+    const parts = theoryParts(s.theory)
+    if (parts.length === 0) continue
+    const html = renderToStaticMarkup(
+      createElement(TheoryOutline, { parts, read: [parts[0].key], theoryDone: false })
+    )
+    // A few headings carry a code in their own text (S25, S47: «S25-T2-A · …»). That is lesson
+    // wording, outside this check; what must not happen is the outline adding a code of its own.
+    const withoutHeadings = (text: string) => parts.reduce((t, p) => t.split(p.title).join(''), text)
+    for (const text of [visibleText(html), ...ariaLabels(html)].map(withoutHeadings)) {
+      // Wrong: a chip or the resume button shows «T1-A» instead of «2. <heading>».
+      assert.doesNotMatch(text, SUBTOPIC_CODE, `${s.id}: outline exposes a subtopic code: ${text.slice(0, 120)}`)
+    }
+    assert.ok(visibleText(html).includes(`2. ${parts[1].title}`), `${s.id}: the second chip does not read «2. ${parts[1].title}»`)
+    // The storage keys and test ids keep the code, so saved checkpoints and journeys still work.
+    assert.match(html, new RegExp(`data-testid="theory-chip-${parts[1].key.replace(/[#]/g, '\\#')}"`))
+  }
+})
+
+test('a part says «Part n of N» and its checkpoint names the part number, not the code', () => {
+  const s1 = COURSE_SECTIONS.find((s) => s.index === 1)!
+  const parts = theoryParts(s1.theory)
+  const part = parts.find((p) => SUBTOPIC_CODE.test(p.label))!
+  const n = parts.indexOf(part) + 1
+  for (const read of [false, true]) {
+    const html = renderToStaticMarkup(
+      createElement(TheoryPartView, { part, number: n, total: parts.length, read, onToggle: () => {}, children: null })
+    )
+    for (const text of [visibleText(html), ...ariaLabels(html)].map((t) => t.split(part.title).join(''))) {
+      assert.doesNotMatch(text, SUBTOPIC_CODE, `checkpoint (read=${read}) exposes a subtopic code: ${text.trim().slice(0, 120)}`)
+    }
+    assert.match(visibleText(html), new RegExp(`Parte ${n} de ${parts.length}`))
+  }
+})
+
+test('lesson tab labels are rendered at every width (icon-only tabs had no accessible name on phones)', () => {
+  const src = readFileSync('src/components/course/SectionView.tsx', 'utf8')
+  const trigger = src.slice(src.indexOf('<TabsTrigger'), src.indexOf('</TabsTrigger>'))
+  assert.ok(trigger.includes('{tr(meta.labelKey)}'), 'the tab no longer renders its label')
+  // Wrong: the label span hidden below `sm` (`hidden sm:inline`), leaving a bare icon.
+  const label = trigger.slice(trigger.lastIndexOf('<span', trigger.indexOf('{tr(meta.labelKey)}')), trigger.indexOf('{tr(meta.labelKey)}'))
+  assert.doesNotMatch(label, /(^|\s|")hidden(\s|")/, `tab label is hidden on small screens: ${label}`)
 })
 
 const P = (keys: string[]): TheoryPart[] => keys.map((key) => ({ key, label: key, title: key, blocks: [0] }))
