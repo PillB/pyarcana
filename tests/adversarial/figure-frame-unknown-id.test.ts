@@ -62,5 +62,7 @@ test('a figure the atlas redrew renders the atlas version, with the words writte
   assert.ok(!html.includes(CAPTION), 'the old caption is shown under the new drawing')
   assert.match(html, /data-frame="(screen|file)"/, 'the drawing is not framed')
   assert.match(html, /<figcaption[^>]*>[^<]{20,}<\/figcaption>/, 'no caption under the atlas drawing')
-  assert.match(html, /class="sr-only">[^<]{20,}</, 'no screen-reader description')
+  // The drawing names itself by its title and points here with aria-describedby, so the
+  // description sits once, in a paragraph with an id (tests/adversarial/atlas-figure-a11y.test.ts).
+  assert.match(html, /<p id="[^"]+-desc" class="sr-only"[^>]*>[^<]{20,}</, 'no screen-reader description')
 })
