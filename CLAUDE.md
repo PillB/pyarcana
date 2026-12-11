@@ -25,6 +25,10 @@ Read it before doing anything here. It is binding, and it outranks habit. In par
 - **One failed hypothesis, then research.** If a fix hypothesis fails once, search for
   how others solved the same error before trying a second guess.
 - **A blocked or rate-limited dependency is a stop, not a retry.** Surface it.
+- **Reconsider the approach after 3 failed rounds**, **flag similar bugs together**, and
+  **focus later reviews on newly modified code.**
+- **Simulate the platform's budgets.** Count subrequests, D1 queries and rows written against
+  the documented limit in a test, and stop cleanly before the platform does.
 
 ## The reviewer-fixer round
 

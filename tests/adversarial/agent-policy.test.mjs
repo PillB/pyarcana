@@ -37,6 +37,10 @@ const AGENTS_RULES = [
   ['simulate drift for code that reads lesson content', /Simulate drift\.\*\* Code that reads lesson content/],
   ['static journeys in the done list', /npm run test:static-journeys/],
   ['fail loudly with a diagnosis', /## Fail loudly[\s\S]*expected against actual[\s\S]*REFUSED/],
+  ['reconsider the approach after 3 failed rounds', /Reconsider the approach after 3 failed rounds\.\*\*/],
+  ['flag similar bugs together', /Flag similar bugs together\.\*\* When a defect is found, search for every other place/],
+  ['focus subsequent reviews on newly modified code', /Focus subsequent reviews on newly modified code\.\*\*/],
+  ['simulate the platform budgets (subrequests, queries, rows written)', /Simulate the platform's budgets\.\*\*[\s\S]{0,200}subrequests, D1 queries and rows written/],
 ]
 
 test('AGENTS.md states every binding rule', () => {
@@ -50,6 +54,8 @@ test('CLAUDE.md sends the reader to AGENTS.md by link and by path', () => {
   assert.match(claude, /\[`AGENTS\.md`\]\(\.\/AGENTS\.md\)/, 'CLAUDE.md lost its link to ./AGENTS.md')
   assert.match(claude, /\/pyarcana\/AGENTS\.md`/, 'CLAUDE.md lost the absolute path of AGENTS.md')
   assert.match(claude, /complexity_gate\.mjs/, 'CLAUDE.md lost the chore(lint) complexity gate')
+  assert.match(claude, /Reconsider the approach after 3 failed rounds/, 'CLAUDE.md lost the 3-failed-rounds rule')
+  assert.match(claude, /flag similar bugs together/, 'CLAUDE.md lost the flag-similar-bugs rule')
   assert.ok(existsSync(join(ROOT, 'AGENTS.md')), 'CLAUDE.md points to an AGENTS.md that does not exist')
 })
 
