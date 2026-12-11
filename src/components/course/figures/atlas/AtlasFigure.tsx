@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Eye, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -46,11 +46,15 @@ function useDrawing(p: AtlasPlacement): AtlasDrawing | null {
 const CANVAS = 560
 const SVG_STYLE = { width: '100%', minWidth: 460, maxWidth: CANVAS, height: 'auto' } as const
 
-function Svg({ viewBox, alt, markup }: { viewBox: string; alt: string; markup: string }) {
+/** How a drawing is announced: its title as the name, the long description by reference. */
+export type Label = { name: string; desc: string }
+
+function Svg({ viewBox, label, markup }: { viewBox: string; label: Label; markup: string }) {
   return (
     <svg
       role="img"
-      aria-label={alt}
+      aria-label={label.name}
+      aria-describedby={label.desc}
       viewBox={viewBox}
       preserveAspectRatio="xMidYMid meet"
       style={SVG_STYLE}
@@ -63,7 +67,7 @@ function Svg({ viewBox, alt, markup }: { viewBox: string; alt: string; markup: s
 const BUTTON =
   'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-[13px] font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40'
 
-function PartsDrawing({ drawing, alt, lang }: { drawing: Extract<AtlasDrawing, { kind: 'parts' }>; alt: string; lang: Language }) {
+function PartsDrawing({ drawing, label, lang }: { drawing: Extract<AtlasDrawing, { kind: 'parts' }>; label: Label; lang: Language }) {
   const total = drawing.parts.length
   const [shown, setShown] = useState(1)
   const groups = drawing.parts
@@ -72,7 +76,7 @@ function PartsDrawing({ drawing, alt, lang }: { drawing: Extract<AtlasDrawing, {
   const all = shown >= total
   return (
     <>
-      <Svg viewBox={drawing.viewBox} alt={alt} markup={drawing.base + groups} />
+      <Svg viewBox={drawing.viewBox} label={label} markup={drawing.base + groups} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {all ? (
           <button type="button" className={BUTTON} onClick={() => setShown(1)} data-testid="atlas-parts-again">
@@ -118,7 +122,7 @@ function StepDots({ total, step, go, lang }: { total: number; step: number; go: 
   )
 }
 
-function StepsDrawing({ drawing, alt, lang }: { drawing: Extract<AtlasDrawing, { kind: 'steps' }>; alt: string; lang: Language }) {
+function StepsDrawing({ drawing, label, lang }: { drawing: Extract<AtlasDrawing, { kind: 'steps' }>; label: Label; lang: Language }) {
   const [step, setStep] = useState(0)
   const reduced = useReducedMotion()
   const total = drawing.steps.length
@@ -134,7 +138,7 @@ function StepsDrawing({ drawing, alt, lang }: { drawing: Extract<AtlasDrawing, {
           exit={reduced ? { opacity: 1 } : { opacity: 0, x: -16 }}
           transition={reduced ? { duration: 0 } : { duration: 0.25 }}
         >
-          <Svg viewBox={current.viewBox} alt={alt} markup={current.svg} />
+          <Svg viewBox={current.viewBox} label={label} markup={current.svg} />
         </motion.div>
       </AnimatePresence>
       <p className="mt-3 text-[14px] leading-relaxed" aria-live="polite" data-testid="atlas-step-text">
@@ -162,7 +166,7 @@ function StepsDrawing({ drawing, alt, lang }: { drawing: Extract<AtlasDrawing, {
   )
 }
 
-function Drawing({ drawing, p, lang }: { drawing: AtlasDrawing | null; p: AtlasPlacement; lang: Language }) {
+export function Drawing({ drawing, p, label, lang }: { drawing: AtlasDrawing | null; p: AtlasPlacement; label: Label; lang: Language }) {
   if (!drawing) {
     return (
       <div
@@ -174,14 +178,18 @@ function Drawing({ drawing, p, lang }: { drawing: AtlasDrawing | null; p: AtlasP
       </div>
     )
   }
-  if (drawing.kind === 'steps') return <StepsDrawing drawing={drawing} alt={p.alt} lang={lang} />
-  if (drawing.kind === 'parts') return <PartsDrawing drawing={drawing} alt={p.alt} lang={lang} />
-  return <Svg viewBox={drawing.viewBox} alt={p.alt} markup={drawing.svg} />
+  if (drawing.kind === 'steps') return <StepsDrawing drawing={drawing} label={label} lang={lang} />
+  if (drawing.kind === 'parts') return <PartsDrawing drawing={drawing} label={label} lang={lang} />
+  return <Svg viewBox={drawing.viewBox} label={label} markup={drawing.svg} />
 }
 
 export function AtlasFigure({ placement }: { placement: AtlasPlacement }) {
   const lang = useI18n((s) => s.lang)
   const drawing = useDrawing(placement)
+  // The long description is read once, by reference from the drawing. It used to be both the
+  // drawing's aria-label and this paragraph, so a screen reader read it twice.
+  const desc = `${useId()}-desc`
+  const label = { name: placement.title, desc }
   return (
     <figure
       data-testid="course-figure"
@@ -191,10 +199,12 @@ export function AtlasFigure({ placement }: { placement: AtlasPlacement }) {
       className="my-5"
     >
       <DeviceFrame kind={placement.frame} title={placement.title}>
-        <Drawing drawing={drawing} p={placement} lang={lang} />
+        <Drawing drawing={drawing} p={placement} label={label} lang={lang} />
       </DeviceFrame>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{placement.caption}</figcaption>
-      <p className="sr-only">{placement.alt}</p>
+      <p id={desc} className="sr-only" data-testid="atlas-description">
+        {placement.alt}
+      </p>
     </figure>
   )
 }
