@@ -70,7 +70,7 @@ const WORKER_SUITES = [
   ["google", 29],
   ["microsoft", 26],
   ["session-routes", 5],
-  ["retention", 8],
+  ["retention", 14],
   ["usage", 14],
   ["wrangler", 10],
   ["audit", 3],
