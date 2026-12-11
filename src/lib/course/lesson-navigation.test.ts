@@ -138,7 +138,13 @@ test('a part says «Part n of N» and its checkpoint names the part number, not 
   const n = parts.indexOf(part) + 1
   for (const read of [false, true]) {
     const html = renderToStaticMarkup(
-      createElement(TheoryPartView, { part, number: n, total: parts.length, read, onToggle: () => {}, children: null })
+      createElement(
+        TheoryPartView,
+        // children go as createElement's third argument (react/no-children-prop); the cast is
+        // because the props type requires them.
+        { part, number: n, total: parts.length, read, onToggle: () => {} } as Parameters<typeof TheoryPartView>[0],
+        null
+      )
     )
     for (const text of [visibleText(html), ...ariaLabels(html)].map((t) => t.split(part.title).join(''))) {
       assert.doesNotMatch(text, SUBTOPIC_CODE, `checkpoint (read=${read}) exposes a subtopic code: ${text.trim().slice(0, 120)}`)
