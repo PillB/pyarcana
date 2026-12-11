@@ -1,0 +1,212 @@
+{
+ "00:S01-terminal-shell-venv|A": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "SVG: «$ python3 -m venv .venv»; las dos órdenes de Windows (py -m venv .venv · .venv\\Scripts\\Activate.ps1) van en una línea propia fuera de la ventana macOS/Linux; python sin 3 solo tras (.venv). Re-ejecutado python3 -m venv y python3.12 -m venv (sin salida, exit 0); verification, alt y mitigation actualizados."
+ },
+ "01:S01-terminal-shell-venv|B": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Paso 2: «$ python3 --version» + «En Windows escribe python o py en vez de python3»; paso 3: «$ python3 -m venv .venv» + rótulo «Windows: py -m venv .venv». Salida 3.12.3 verificada con python3.12 (python3 aquí es 3.13.18, declarado en verification). Textos de paso y alt actualizados."
+ },
+ "02:S01-repro-two-machines|B": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Paso 2: «$ python3 -m venv .venv · Windows: py -m venv .venv»; texto del paso, alt y verification actualizados (re-ejecutado)."
+ },
+ "03:ALL-S01-S03 (fig-5 used as neutral)|*": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "var(--fig-5) eliminado de los 64 archivos (0 ocurrencias). Elementos visibles: commit-push-clone C (rama → fig-4 discontinua, main → foreground), b10 A (tarjetas neutras), b16 C y b20 C (caja de analogía → ámbar con «!»), S02-new-b0 A/C, S02-new-b3 A/B/C, S02-fstring-parts A/C (huecos fig-4, el 4 discontinuo; f → foreground), S02-new-b4 B/C, S09-failfast A (frontera → fig-4). El resto eran definiciones de flecha (→ fig-4). Además se neutralizaron usos de fig-3 sin fallo (b10 B/C reparación, b12 A/C avisos → ámbar, b27 A rama descartar → ámbar, b20 B/b24 A líneas «-» de diff, S03-new-b5 C/S03-new-b2 C/S02-decimal B False correctos, S05-contract-order B, S05-contract A, S06-three-structures B, S06-list-vs-dict A, S07-nfc-nfd, S13-two-scores A, S14-view-vs-copy A/C) y fichas/categorías con colores semánticos (S02-new-b3, S02-capture A/B, S06-three-structures, S01-cwd-path PATH, S01-new-b18 B preguntas, S01-repl-vs-script A franja Script). Respuestas correctas sin marca en predict-reveal → ✓ (repro C, S08-quarantine C, S09-fstring-in-raise C, S14-nan B). Queda sin tocar: líneas literales de salida de error en fig-3 sin ✗ (p. ej. «SyntaxError: invalid syntax», «KeyError: 'email'»), porque insertar ✗ dentro de una salida real la falsearía; la palabra Error/✗ está en el texto vecino."
+ },
+ "04:S02-new-b0|A": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Las dos tarjetas de valor (42 int / \"42\" str) con el mismo estilo neutro var(--foreground); rojo solo en ✗ TypeError y en el mensaje real."
+ },
+ "05:S02-new-b3|A": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "A y B: todas las fichas de tipo en un único estilo neutro (var(--foreground)); comillas y punto resaltados en fig-4. C paso 2: las cuatro salidas (incl. False) en cajas neutras, sin rojo."
+ },
+ "06:S01-commit-push-clone|A": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Recuadro ④ Pull request con borde var(--border); rojo solo en la línea ✗ del pie. Commits pasan de fig-1 a fig-4."
+ },
+ "07:S01-repl-vs-script|C": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Paso 2: «✓ Respuesta: b) un error. Tras >>> hablas con Python,» en verde; rojo solo en la línea SyntaxError. Texto del paso y alt actualizados."
+ },
+ "08:S02-new-b15|B": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Caption: «Solo ** agrupa de derecha a izquierda; todos los demás, de izquierda a derecha (10 - 2 - 3 → 5).»; filas de la escalera «(el único)» y «como * y /»; alt; verificado 8/2/2 → 2.0, 2**3**2 → 512, 10-2-3 → 5 con python3.12."
+ },
+ "09:S03-new-b2|A": {
+  "severity": "must",
+  "status": "fixed",
+  "note": "Título «En un set, in busca una ficha completa e idéntica» + pie «! En un texto, in busca pedazos: lo verás en el contraejemplo.»; caption, alt y verificación ('R-N' in 'R-NORTE' → True)."
+ },
+ "10:S01-new-b2|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Windows: «Si se abre Microsoft Store, o dice «Python was not found», o ninguna responde, aún no tienes Python»; macOS: ventana de «herramientas de desarrollo»; Linux: «not found»; se quitó el fallback python --version en macOS/Linux. Fuentes en verification (no ejecutable aquí); salida Linux re-ejecutada (bash: python3: command not found, exit 127). Verification corregida: python3 aquí es 3.13."
+ },
+ "11:S01-new-b11|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Nota «pwd también funciona en PowerShell» bajo la fila 4; aviso «! Windows: si PowerShell dice «running scripts is disabled», ejecuta: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser» bajo la fila 2; alt y verification (fuentes docs.python.org venv + Microsoft about_Execution_Policies, no ejecutado)."
+ },
+ "12:S01-new-b10|B": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Rótulo «Terminal (macOS / Linux)»; línea «En PowerShell (Windows) el mismo fallo dice: gh : The term 'gh' is not recognized…»; paso 1 «instálalo: winget (Windows), brew (macOS) o apt». Recuadro de reparación pasa de rojo a fig-4. Fuentes en verification."
+ },
+ "13:S01-cwd-path|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Rótulo «ejemplo macOS/Linux», línea «En Windows las carpetas se ven como C:\\…\\Python312\\», síntoma «✗ Windows: «no se reconoce…»» y «(el mismo texto en Windows)» para can't open file. PATH deja el ámbar como color de categoría."
+ },
+ "14:S01-cwd-path|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "«también tiene python3, pero la búsqueda ya se detuvo en 1» en figura y alt."
+ },
+ "15:S01-new-b5|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Pie: «En PowerShell, escribe python (o py) en vez de python3 y lee echo $LASTEXITCODE (ahí $? solo dice True o False).»; alt y fuente."
+ },
+ "16:S01-commit-push-clone|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "① git commit pasa arriba a la izquierda, ② git push debajo junto a su flecha, ③ git clone arriba a la derecha: el orden de lectura coincide con la numeración; alt reescrito en ese orden."
+ },
+ "17:S01-terminal-shell-venv|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Buscador movido arriba con ①; salida = ⑤ y disco = ⑥; la ventana muestra una sola sesión macOS/Linux y Windows va en una línea propia fuera de ella."
+ },
+ "18:S01-terminal-shell-venv|*": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "recommended pasa a B (ya corregida); recommendation_reason, expert_objection y mitigation de A reescritos: A queda como resumen."
+ },
+ "19:S01-repl-vs-script|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "«$ python3 hello.py» con rótulo «Windows: python»; alt y verification (re-ejecutado con python3 y python3.12). También la corrección de C paso 2 → python3 hello.py."
+ },
+ "20:S01-new-b4|C": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Números ①②③ sustituidos por marcas de margen «tú» (líneas $ y >>>) y «↩» (respuestas); la leyenda usa los mismos símbolos; >>> deja el ámbar y pasa a fig-4."
+ },
+ "21:S01-new-b4|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Verification reescrita: salidas obtenidas con python3.12 (Python 3.12.3; pip … (python 3.12)); python3 declarado alias ilustrativo; control con python3 = 3.13.18 / (python 3.13) añadido; mitigation actualizada. No se regeneró la figura (los números dibujados son los de 3.12, verificados)."
+ },
+ "22:S01-new-b24|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Pie: «Los números de index dependen del contenido: si tu texto difiere, verás otros»; alt; verificación git hash-object → 1465e32…."
+ },
+ "23:S01-new-b24|B": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Código de status dibujado en dos casillas fijas (1.ª = lo elegido con git add, 2.ª = tu carpeta) con nota al pie; «✗ no aparece» → «— no aparece» neutro, la fila trampa conserva el resaltado ámbar y el «!». Verificado git status --short ( M / M  / ?? / A )."
+ },
+ "24:S01-new-b24|*": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "recommendation_reason reescrita: se retira el argumento de los códigos --short (C también los muestra, glosados); se recomienda C por predicción + salida real y menor carga que la tabla 4×4."
+ },
+ "25:S01-new-b18|B": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Nuevo orden: 1 ¿biblioteca estándar? → 2 ¿venv correcto? → 3 ¿pip freeze lo muestra en esta .venv?; la rama sí final lleva a «revisa el nombre del import (freeze dice pillow, se escribe import PIL)», verificado en una venv 3.12. Caption y alt reescritos; ✓/✗ añadidos a sí/no."
+ },
+ "26:S01-new-b16|C": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Aviso añadido: «! Sin activar (o con otro PATH), pip a secas puede llevar el pedido a otra casa. Con .venv activa, llega a la tuya.»; verificado type -a pip con y sin venv activa; alt."
+ },
+ "27:S01-new-b34|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "«API_TOKEN=» y «DATABASE_URL=» terminan en el signo =; una nota en letra normal, fuera del código, dice «← vacío»; alt."
+ },
+ "28:S03-call-return|A": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Pie: «! Esta regla aplica la política estricta: región desconocida → reject. Más adelante en esta sección, un valor fuera del catálogo irá a review.»; alt."
+ },
+ "29:S01-new-b27|B": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "«— no lo toca», «Git no lo sigue» en figura y alt."
+ },
+ "30:S01-new-b4|C": {
+  "severity": "should",
+  "status": "fixed",
+  "note": "Pie: «! No pegues el bloque entero. Escribe solo las líneas que empiezan con $ o >>>, una por una, y compara con lo que responde la computadora (líneas ↩).»; alt."
+ },
+ "31:S01-new-b10|A": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "Las cuatro tarjetas con un único estilo neutro var(--foreground); nube GitHub y flechas en fig-4."
+ },
+ "32:S01-new-b16|A": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "«! Sin activar (o con otro PATH), un pip a secas puede ser de otro Python: la shell toma el primero del PATH.»; alt y verificación."
+ },
+ "33:S01-new-b34|B": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": ".env.example = 1, .gitignore = 2, README.md = 3, y las preguntas de la derecha en ese orden; alt."
+ },
+ "34:S01-new-b27|A": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "«✗ Nunca git push --force a main: reescribe la historia compartida» pasa al recuadro del pie junto a reset --hard; alt."
+ },
+ "35:S01-new-b20|C": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "Recuadro «! Dónde se rompe la analogía» en ámbar fig-2 en S01-new-b20 C y S01-new-b16 C."
+ },
+ "36:S03-tri-state|B": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "79 y 80 separados en una ampliación «de cerca» bajo la frontera; «…» en los extremos de la recta en vez de «← sigue / sigue →»; alt."
+ },
+ "37:S03-new-b17|A": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "La línea punteada arranca bajo el ✗ del tramo y baja por la izquierda del «0»."
+ },
+ "38:S03-guard-order|A": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "«se queda con 0 y todo lo mayor»; «quedan los negativos (…, -1, -0.5)» (en dos líneas); alt; verificado x = -0.5 → negativo."
+ },
+ "39:S01-repl-vs-script|C": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "Cabecera de la terminal: «Terminal · Python 3.12 (la línea File varía según la versión)»; fuente de la diferencia 3.13 en verification."
+ },
+ "40:S02-capture-interpret-report|C": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "«Aprenderás a recuperarte en S09.»; alt."
+ },
+ "41:S01-new-b11|C": {
+  "severity": "nit",
+  "status": "fixed",
+  "note": "«Instala con python -m pip»; «Mismo paso de la receta, otra orden en cada cocina.»; alt."
+ }
+}

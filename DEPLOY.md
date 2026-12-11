@@ -1,5 +1,7 @@
 # PyArcana deployment guide
 
+Shipping open pull requests to pyarcana.dev, step by step: see [`docs/RELEASE_RUNBOOK.md`](docs/RELEASE_RUNBOOK.md).
+
 PyArcana has two explicit products: a static edition (the export built by `bun run build:static`) and a dynamic Node.js LMS. Choose the mode before configuring infrastructure.
 
 **Static-edition contract (owner decisions D-USER-02 and D-USER-03, recorded as ADR-7 / D13 in `audit/fixer/decisions.md`).** The static edition CAN show accounts, progress sync, the Pro trial and gate, checkout, the QA reporting subsite and the admin window when the public config in `src/lib/cloud/config.ts` turns them on and the page is served from the canonical origin (`https://pyarcana.dev`, one Cloudflare Worker serving the export and the API at `/api/v1/...`). With the shipped config (`launchStage: 'off'`) none of that renders, and the site must not be presented as if accounts or server persistence exist. Nothing account-related is ever prerendered into `out/index.html`. GitHub Pages builds the same code and always runs with accounts off.
