@@ -241,9 +241,42 @@ def segment(children: list[str], viewbox: str, fmt: str) -> list[list[str]] | No
     if len(groups) < 2:
         return None
     groups[0] = title + groups[0]
-    order = {i: n for n, i in enumerate(range(len(children)))}
-    parts = [[children[i] for i in head]] + [[children[i] for i in sorted(g, key=order.get)] for g in groups]
+    groups = keep_paint_order(groups, dict(items))
+    if len(groups) < 2:
+        return None
+    parts = [[children[i] for i in head]] + [[children[i] for i in sorted(g)] for g in groups]
     return parts
+
+
+def overlaps(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def paint_order_breaks(groups: list[list[int]], boxes: dict[int, tuple[float, float, float, float]]) -> list[tuple[int, int]]:
+    """Pairs (under, over) the source paints in that order but the parts paint the other way.
+
+    Parts are painted in reveal order, so an element in a later part covers anything it
+    overlaps in an earlier part. When the source drew it underneath (a row's background
+    behind its labels), revealing it hides what was already on screen."""
+    part = {i: n for n, g in enumerate(groups) for i in g}
+    return [
+        (x, y) for x in part for y in part
+        if x < y and part[x] > part[y] and overlaps(boxes[x], boxes[y])
+    ]
+
+
+def keep_paint_order(groups: list[list[int]], boxes: dict[int, tuple[float, float, float, float]]) -> list[list[int]]:
+    """Move each element the source paints under something already shown into that earlier
+    part, so a reveal only ever adds on top (Codex review on PR 228: row backgrounds in
+    contrasts covered the left column's labels). Elements only move earlier, so this ends."""
+    groups = [list(g) for g in groups]
+    while breaks := paint_order_breaks(groups, boxes):
+        part = {i: n for n, g in enumerate(groups) for i in g}
+        under, _ = min(breaks, key=lambda xy: part[xy[1]])
+        target = min(part[y] for x, y in breaks if x == under)
+        groups[part[under]].remove(under)
+        groups[target].append(under)
+    return [g for g in groups if g]
 
 
 def ts(value: object) -> str:
