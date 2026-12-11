@@ -335,10 +335,13 @@ export function SectionView({
                 key={step}
                 value={step}
                 data-testid={`tab-${step}`}
-                className="flex flex-row items-center justify-center gap-1.5 py-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                // The word stays visible at every width. Icon-only tabs on phones left a newcomer guessing
+                // what a book or a rocket means, and `hidden` also removed the tab's accessible name, so a
+                // screen reader announced five unnamed tabs. On phones the label wraps under the icon.
+                className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 whitespace-normal data-[state=active]:bg-background data-[state=active]:shadow-sm"
               >
-                <Icon className={cn('h-3.5 w-3.5', meta.color, done && 'opacity-100')} />
-                <span className="text-[10px] sm:text-xs hidden sm:inline">{tr(meta.labelKey)}</span>
+                <Icon aria-hidden="true" className={cn('h-3.5 w-3.5', meta.color, done && 'opacity-100')} />
+                <span data-testid={`tab-label-${step}`} className="text-[10px] leading-tight text-center sm:text-xs">{tr(meta.labelKey)}</span>
                 {done && <CheckCircle2 className="h-3 w-3 text-green-600 sm:hidden" />}
               </TabsTrigger>
             )
@@ -352,7 +355,7 @@ export function SectionView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="mt-3 mx-12 lg:ml-0 lg:mr-24"
+            className="mt-3 mx-0 sm:mx-12 lg:ml-0 lg:mr-24"
           >
             <TabsContent value="theory" className="mt-0 focus-visible:outline-none">
               <TheoryTab section={section} onDone={() => toggleStep('theory')} done={subStepsDone.includes('theory')} />
@@ -529,10 +532,12 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
       <TheoryOutline parts={parts} read={readParts} theoryDone={done} />
       {parts.length === 0
         ? theory.map(renderBlock)
-        : parts.map((part) => (
+        : parts.map((part, i) => (
             <TheoryPartView
               key={part.key}
               part={part}
+              number={i + 1}
+              total={parts.length}
               read={readParts.includes(part.key)}
               onToggle={() => markPart(part.key)}
             >

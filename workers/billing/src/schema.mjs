@@ -474,6 +474,21 @@ const MIGRATION_10 = [
  */
 const MIGRATION_11 = ["ALTER TABLE subscriptions ADD COLUMN version INTEGER NOT NULL DEFAULT 0"];
 
+/**
+ * Migration 12 (Workers/D1 audit 2026-12-08): reconciliation records what happened, not just that
+ * it tried. reconciled_at now means "the provider last gave a definitive answer"; the new
+ * reconcile_attempted_at orders the queue (so a row that keeps failing still takes turns with the
+ * others instead of starving them) and reconcile_failures counts failed attempts in a row, so a
+ * row that fails RECONCILE_POISON_AFTER times goes to the back and is named in the log
+ * (reconcile.mjs). Additive columns with defaults: old code ignores them.
+ */
+const MIGRATION_12 = [
+  "ALTER TABLE checkouts ADD COLUMN reconcile_attempted_at INTEGER",
+  "ALTER TABLE checkouts ADD COLUMN reconcile_failures INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE subscriptions ADD COLUMN reconcile_attempted_at INTEGER",
+  "ALTER TABLE subscriptions ADD COLUMN reconcile_failures INTEGER NOT NULL DEFAULT 0"
+];
+
 /** Every migration, in order. Append only; never edit a shipped one. */
 export const MIGRATIONS = [
   { version: 1, statements: MIGRATION_1 },
@@ -486,7 +501,8 @@ export const MIGRATIONS = [
   { version: 8, statements: MIGRATION_8 },
   { version: 9, statements: MIGRATION_9 },
   { version: 10, statements: MIGRATION_10 },
-  { version: 11, statements: MIGRATION_11 }
+  { version: 11, statements: MIGRATION_11 },
+  { version: 12, statements: MIGRATION_12 }
 ];
 
 /** The version a fully migrated database reports. */
