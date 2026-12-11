@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-The agent policy for this repository is **[`AGENTS.md`](./AGENTS.md)**, at the repository
-root: `/Users/pabloillescas/Documents/GitHub/pyarcana/AGENTS.md`.
+The binding agent policy is **[`AGENTS.md`](./AGENTS.md)**, at the repository root
+(`./AGENTS.md`, relative to this `CLAUDE.md`). Resolve its absolute path from the current
+checkout; do not assume an individual developer's home directory.
 
 Read it before doing anything here. It is binding, and it outranks habit. In particular:
 
@@ -39,6 +40,9 @@ roles are in `AGENTS.md`; the short version is that grammar and redaction are a 
 their own, because a round can close every finding and still leave the writing worse.
 
 ## Writing course content
+
+Read any nested `AGENTS.md` that governs the files you will edit. For lesson sections,
+start with [`src/lib/course/sections/AGENTS.md`](./src/lib/course/sections/AGENTS.md).
 
 Learner-facing Spanish follows **[`audit/fixer/writing_rules.md`](./audit/fixer/writing_rules.md)** —
 distilled, checkable rules citing the full guides they came from. They cover every string a
