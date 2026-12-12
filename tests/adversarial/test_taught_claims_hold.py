@@ -257,6 +257,68 @@ class TaughtClaimsHold(unittest.TestCase):
                 con.execute(query, ("C001",))
         con.close()
 
+    def test_a_new_venv_already_holds_pip(self) -> None:
+        """KFC-012. `python -m venv` bootstraps pip by default, so a fresh environment is not
+        empty; `--without-pip` is what leaves pip out. Both are built, so the test sees the defect
+        it guards against (an empty environment) as well as the default."""
+        with tempfile.TemporaryDirectory() as tmp:
+            def packages(name: str, *flags: str) -> list[str]:
+                env = Path(tmp) / name
+                made = _run(["-m", "venv", *flags, str(env)], Path(tmp))
+                self.assertEqual(made.returncode, 0, made.stderr)
+                # lib64 can be a symlink to lib on Linux, so the same folder is found twice.
+                found = sorted({d.resolve() for d in [*env.glob("lib*/python*/site-packages"), *env.glob("Lib/site-packages")]})
+                self.assertEqual(len(found), 1, f"site-packages not found under {env}")
+                return sorted(p.name for p in found[0].iterdir() if not p.name.startswith("_"))
+
+            default = packages("with_pip")
+            self.assertIn("pip", default, f"a default venv should hold pip; it holds {default}")
+            bare = packages("without_pip", "--without-pip")
+            self.assertNotIn("pip", bare, f"--without-pip still installed pip: {bare}")
+
+    def test_reset_hard_leaves_an_untracked_file_in_place(self) -> None:
+        """KFC-013. `git reset --hard` discards the uncommitted edit of a tracked file and leaves
+        a new untracked file where it was. The tracked edit going away is the half the old sentence
+        got right, so both halves are checked."""
+        git = ["git", "-c", "user.email=t@example.com", "-c", "user.name=t", "-c", "init.defaultBranch=main"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def run(*args: str) -> str:
+                done = subprocess.run([*git, *args], cwd=root, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, f"git {' '.join(args)}: {done.stderr}")
+                return done.stdout
+            run("init", "-q")
+            (root / "app.py").write_text("print(1)\n", encoding="utf-8")
+            run("add", "app.py")
+            run("commit", "-q", "-m", "one")
+            (root / "app.py").write_text("print(2)\n", encoding="utf-8")
+            (root / "notas.txt").write_text("borrador\n", encoding="utf-8")
+            run("reset", "-q", "--hard")
+            self.assertEqual((root / "app.py").read_text(encoding="utf-8"), "print(1)\n")
+            self.assertTrue((root / "notas.txt").exists(), "reset --hard removed an untracked file")
+            self.assertEqual(run("status", "--short").strip(), "?? notas.txt")
+
+    def test_a_join_comes_back_empty_without_error_for_several_causes(self) -> None:
+        """KFC-014. A JOIN returns [] with no error for a wrong id, and also for an id that differs
+        only by case or a trailing space (BINARY collation is the default) and for an empty table.
+        The matching case is checked first, so an empty result is not an accident of the setup."""
+        def join(client_id: str, evidence: list[tuple[str, str]]) -> list[tuple[str, str]]:
+            con = sqlite3.connect(":memory:")
+            try:
+                con.execute("CREATE TABLE clients (id TEXT PRIMARY KEY, name TEXT)")
+                con.execute("CREATE TABLE evidence (entity_id TEXT, kind TEXT)")
+                con.execute("INSERT INTO clients VALUES (?, ?)", (client_id, "Ana Demo"))
+                con.executemany("INSERT INTO evidence VALUES (?, ?)", evidence)
+                return con.execute("SELECT c.name, e.kind FROM clients c JOIN evidence e "
+                                   "ON c.id = e.entity_id").fetchall()
+            finally:
+                con.close()
+
+        self.assertEqual(join("C001", [("C001", "geo")]), [("Ana Demo", "geo")])
+        for label, evidence in (("wrong id", [("C002", "geo")]), ("case", [("c001", "geo")]),
+                                ("trailing space", [("C001 ", "geo")]), ("empty table", [])):
+            self.assertEqual(join("C001", evidence), [], label)
+
 
 if __name__ == "__main__":
     unittest.main()
