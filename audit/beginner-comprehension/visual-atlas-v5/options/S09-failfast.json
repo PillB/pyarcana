@@ -23,7 +23,7 @@
  "options": [
   {
    "key": "A",
-   "name": "Dos fallas en el mismo flujo (versión mejorada)",
+   "name": "Dos fallas en el mismo flujo",
    "format": "stepper",
    "steps": [
     {
@@ -39,8 +39,8 @@
      "text": "Paso 3: publicar es la frontera. Antes, una fila mala todavía se puede separar; después, el lote ya salió y reclasificarla en memoria no lo arregla."
     }
    ],
-   "caption": "Una configuración rota detiene todo antes de leer; una fila mala solo se aparta. La línea de publicar marca hasta dónde se puede corregir sin rehacer el lote.",
-   "alt": "Tres pasos sobre el mismo flujo de cinco etapas: leer, convertir, validar, decidir y publicar, con una línea de frontera antes de publicar. Paso 1: falla la configuración al empezar y las etapas punteadas no corren; RuntimeError: config inválida: delimiter vacío; ! fail-fast, abortar antes de leer (la decisión correcta), porque todas las filas saldrían mal; 0 filas procesadas, nada publicado. Paso 2: una fila falla en validar; ! cuarentena y continúa, el resto del lote sigue y los conteos del manifest deben cuadrar. Paso 3: antes de la línea una fila mala aún se puede separar; después, el lote ya salió y reclasificar en memoria no lo arregla; publica solo si el lote reconcilia, si no falla cerrado.",
+   "caption": "Una configuración rota detiene todo antes de leer, mientras que una fila mala solo se aparta a cuarentena y el lote sigue. Ambas fallas se atienden antes de la línea de publicar, que marca hasta dónde se puede corregir sin rehacer el lote.",
+   "alt": "Tres pasos sobre el mismo flujo de cinco etapas: leer, convertir, validar, decidir y publicar, con una línea de frontera antes de publicar. En el paso 1, la configuración falla al empezar y las etapas punteadas no corren: aparece RuntimeError: config inválida: delimiter vacío. La marca ! fail-fast indica que abortar antes de leer es la decisión correcta, porque todas las filas saldrían mal; el error se propaga: 0 filas procesadas, nada publicado. En el paso 2, una fila falla en validar y la marca ! cuarentena y continúa indica que el resto del lote sigue y que los conteos del manifest deben cuadrar. El paso 3 muestra que, antes de la línea, una fila mala aún se puede separar; después, el lote ya salió y reclasificar en memoria no lo arregla. Por eso se publica solo si el lote reconcilia; si no, el proceso falla cerrado y no publica nada.",
    "rationale": "Mantiene la tira de etapas de la figura actual pero corrige su contradicción (la línea iba tras validar y la caption hablaba de publicar) y añade lo que el párrafo 2 pide: la diferencia entre fail-fast y cuarentena. Segmentado en tres cuadros porque son tres situaciones; cada cuadro se entiende solo.",
    "expert_objection": "No toca try/except/else/finally ni with, que son el código del bloque y el primer párrafo.",
    "mitigation": "Eso lo cubre B (traza del código). A se queda con la decisión de política, que es lo que la figura actual intentaba mostrar.",
