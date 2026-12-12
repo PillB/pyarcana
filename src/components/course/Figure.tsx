@@ -5,6 +5,9 @@ import { useReducedMotion } from 'framer-motion'
 import type { Figure as FigureData } from '@/lib/types'
 import { FIGURES, FIGURE_DATA } from './figures'
 import { ArchetypeFigure } from './figures/archetypes'
+import { AtlasFigure } from './figures/atlas/AtlasFigure'
+import { FileFrame } from './DeviceFrame'
+import { atlasPlacement } from '@/lib/course/atlas-figures'
 
 /**
  * The single shell every teaching diagram renders inside.
@@ -80,6 +83,11 @@ export function FigureFrame({ figure }: { figure: FigureData }) {
   // function call reads to the React lint as a component created during render,
   // which is the error it exists to catch. The map lookup is the shape the rule
   // accepts, and it is what this file did before archetypes existed.
+  // The owner's atlas choice wins (11 Dec 2026): a figure the atlas redrew is drawn from the
+  // atlas, framed and stepped, with the caption and alt written for that drawing. The old
+  // component stays registered, unused, so nothing is deleted.
+  const atlas = atlasPlacement(figure.id)
+  if (atlas) return <AtlasFigure placement={atlas} />
   const Drawing = FIGURES[figure.id]
   const drawingData = Drawing ? undefined : FIGURE_DATA[figure.id]
 
@@ -120,9 +128,12 @@ export function FigureShell({ figure, children }: { figure: FigureData; children
     <figure
       data-testid="course-figure"
       data-figure-id={figure.id}
-      className="my-5 rounded-lg border border-border bg-card/40 p-3 sm:p-4"
+      className="my-5"
     >
-      <div className="overflow-x-auto">{children}</div>
+      {/* Every figure sits on a sheet (owner, 11 Dec 2026: «always … the frame of … files»). */}
+      <FileFrame>
+        <div className="overflow-x-auto">{children}</div>
+      </FileFrame>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
         {figure.caption}
       </figcaption>

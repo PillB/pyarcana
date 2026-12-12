@@ -40,11 +40,29 @@ test('the defect it replaces renders none of that', () => {
   assert.ok(!defective.includes(ALT))
 })
 
+// S01-cwd-path was the example here until the owner chose the atlas V5 redraw of it
+// (11 Dec 2026); a redrawn id is now drawn by AtlasFigure (next test). S17-wide-long is a
+// registered drawing the atlas does not cover, so it still exercises the same path.
 test('registered figure ids keep drawing inside the same shell', () => {
+  const html = renderToStaticMarkup(
+    createElement(FigureFrame, { figure: { id: 'S17-wide-long', caption: CAPTION, alt: ALT } }),
+  )
+  assert.ok(html.includes('data-figure-id="S17-wide-long"'))
+  assert.ok(html.includes('<svg'), 'registered figures still draw')
+  assert.ok(html.includes(CAPTION))
+})
+
+test('a figure the atlas redrew renders the atlas version, with the words written for that drawing', () => {
   const html = renderToStaticMarkup(
     createElement(FigureFrame, { figure: { id: 'S01-cwd-path', caption: CAPTION, alt: ALT } }),
   )
-  assert.ok(html.includes('data-figure-id="S01-cwd-path"'))
-  assert.ok(html.includes('<svg'), 'registered figures still draw')
-  assert.ok(html.includes(CAPTION))
+  assert.ok(html.includes('data-figure-id="S01-cwd-path"'), 'frame stays identifiable')
+  assert.ok(html.includes('data-atlas="existing"'), 'the old drawing is still used')
+  // The old caption described the old drawing; showing it under the new one would mislead.
+  assert.ok(!html.includes(CAPTION), 'the old caption is shown under the new drawing')
+  assert.match(html, /data-frame="(screen|file)"/, 'the drawing is not framed')
+  assert.match(html, /<figcaption[^>]*>[^<]{20,}<\/figcaption>/, 'no caption under the atlas drawing')
+  // The drawing names itself by its title and points here with aria-describedby, so the
+  // description sits once, in a paragraph with an id (tests/adversarial/atlas-figure-a11y.test.ts).
+  assert.match(html, /<p id="[^"]+-desc" class="sr-only"[^>]*>[^<]{20,}</, 'no screen-reader description')
 })
