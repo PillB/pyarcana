@@ -123,3 +123,12 @@ test('robots.txt keeps every named crawler off /api/', () => {
     assert.match(block, /^Disallow: \/api\/$/m, `${agent} may crawl /api/: each crawler obeys only its own block, so the line goes in every block`)
   }
 })
+
+test('the cookies text names the signed-in hint in every language', () => {
+  // Read as text: importing the i18n module pulls in the UI store.
+  const bodies = read('src/lib/i18n.ts').split('\n').filter((l) => l.trim().startsWith("'legalc.session.body':"))
+  assert.equal(bodies.length, 3, 'expected one legalc.session.body per language (es-PE, es-ES, en)')
+  for (const line of bodies) {
+    assert.ok(line.includes(SIGNED_IN_HINT_COOKIE), `the legal page must disclose every cookie the server sets: ${line.trim().slice(0, 80)}`)
+  }
+})
