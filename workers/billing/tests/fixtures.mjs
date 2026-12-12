@@ -89,9 +89,9 @@ export async function createCtx(overrides, now = NOW) {
  * @param {string} method HTTP method.
  * @param {string} path Path and query.
  * @param {{body?: unknown, rawBody?: BodyInit, cookie?: string, origin?: string|null, csrf?: boolean,
- *          headers?: Object, now?: number, fetchImpl?: function, log?: function, routes?: Object[],
+ *          headers?: Object, hint?: boolean, now?: number, fetchImpl?: function, log?: function, routes?: Object[],
  *          providers?: Object}} [opts] Options (`routes` replaces the table; `providers` the cancel registry).
- * @returns {Promise<{status: number, body: any, headers: Headers, setCookie: string|null, token: string|null}>} Result.
+ * @returns {Promise<{status: number, body: any, headers: Headers, cookies: string[], setCookie: string|null, hintCookie: string|null, token: string|null}>} Result.
  */
 export async function api(env, method, path, opts = {}) {
   const { handleRequest } = await import("../src/index.mjs");
@@ -122,8 +122,15 @@ function buildRequestParts(method, opts) {
   if (!["GET", "HEAD", "OPTIONS"].includes(method) && opts.csrf !== false) {
     headers.set("X-PyArcana", "1");
   }
+  const cookies = [];
   if (opts.cookie) {
-    headers.set("Cookie", `__Host-pa_session=${opts.cookie}`);
+    cookies.push(`__Host-pa_session=${opts.cookie}`);
+  }
+  if (opts.hint) {
+    cookies.push("__Host-pa_signed_in=1");
+  }
+  if (cookies.length) {
+    headers.set("Cookie", cookies.join("; "));
   }
   if (opts.body === undefined) {
     return { headers, body: opts.rawBody };
@@ -135,17 +142,23 @@ function buildRequestParts(method, opts) {
 /**
  * Decode a worker response for assertions.
  * @param {Response} response Response.
- * @returns {Promise<{status: number, body: any, headers: Headers, setCookie: string|null, token: string|null}>} Result.
+ * @returns {Promise<{status: number, body: any, headers: Headers, cookies: string[], setCookie: string|null, hintCookie: string|null, token: string|null}>} Result.
  */
 async function readResponse(response) {
   const text = await response.text();
-  const setCookie = response.headers.get("set-cookie");
+  // Each Set-Cookie value on its own: `setCookie` is the session cookie, `hintCookie` the
+  // signed-in hint, so a test about one is not confused by the other being added.
+  const cookies = response.headers.getSetCookie();
+  const setCookie = cookies.find((c) => c.startsWith("__Host-pa_session=")) || null;
+  const hintCookie = cookies.find((c) => c.startsWith("__Host-pa_signed_in=")) || null;
   const match = setCookie ? /^__Host-pa_session=([^;]*)/.exec(setCookie) : null;
   return {
     status: response.status,
     body: text ? JSON.parse(text) : null,
     headers: response.headers,
+    cookies,
     setCookie,
+    hintCookie,
     token: match && match[1] ? match[1] : null
   };
 }

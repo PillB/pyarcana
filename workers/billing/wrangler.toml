@@ -151,5 +151,14 @@ EVENTS_ENABLED = "true"
 [triggers]
 crons = ["17 9 * * *", "7 * * * *"]
 
+# Workers Logs: keep every line the worker writes (errors, the D1-limit 503) and drop the
+# automatic one-record-per-request log. The Free plan ingests 0.5 GB a day per account and stops
+# ingesting at the limit, which was reached on 2026-12-11; per-request records were most of it.
+# Request counts, errors and CPU time stay in Workers Metrics, which this setting does not touch.
+# head_sampling_rate is left at its default of 1, so no error line is ever sampled away.
 [observability]
 enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
