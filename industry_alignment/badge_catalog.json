@@ -31,9 +31,9 @@
   "badges": [
     {
       "badge_id": "progress_phase0_walked",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Phase 0 — Foundations Walked",
-      "public_claim": "Completaste las 13 secciones de la Fase 0 (S01 a S13): el proyecto You Do y el examen de cada una. Puede incluir práctica guiada.",
+      "public_claim": "Completaste las 13 secciones de la Fase 0 (S01 a S13): el proyecto You Do y un intento del examen de cada una, con cualquier nota. Puede incluir práctica guiada.",
       "non_claims": [
         "Marcador de progreso local. No constituye evidencia de competencia profesional."
       ],
@@ -196,9 +196,9 @@
     },
     {
       "badge_id": "progress_phase1_walked",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Phase 1 — Independent Walked",
-      "public_claim": "Completaste las 13 secciones de la Fase 1 (S14 a S26): el proyecto You Do y el examen de cada una. Puede incluir práctica guiada.",
+      "public_claim": "Completaste las 13 secciones de la Fase 1 (S14 a S26): el proyecto You Do y un intento del examen de cada una, con cualquier nota. Puede incluir práctica guiada.",
       "non_claims": [
         "Marcador de progreso local. No constituye evidencia de competencia profesional."
       ],
@@ -367,9 +367,9 @@
     },
     {
       "badge_id": "progress_phase2_walked",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Phase 2 — Advanced Walked",
-      "public_claim": "Completaste las 13 secciones de la Fase 2 (S27 a S39): el proyecto You Do y el examen de cada una. Puede incluir práctica guiada.",
+      "public_claim": "Completaste las 13 secciones de la Fase 2 (S27 a S39): el proyecto You Do y un intento del examen de cada una, con cualquier nota. Puede incluir práctica guiada.",
       "non_claims": [
         "Marcador de progreso local. No constituye evidencia de competencia profesional."
       ],
@@ -538,9 +538,9 @@
     },
     {
       "badge_id": "progress_phase3_walked",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "name": "Phase 3 — Integrated Synthesis",
-      "public_claim": "Completaste las 12 secciones de la Fase 3 (S40 a S51): el proyecto You Do y el examen de cada una. Puede incluir práctica guiada.",
+      "public_claim": "Completaste las 12 secciones de la Fase 3 (S40 a S51): el proyecto You Do y un intento del examen de cada una, con cualquier nota. Puede incluir práctica guiada.",
       "non_claims": [
         "Marcador de progreso local. No constituye evidencia de competencia profesional."
       ],
@@ -709,9 +709,9 @@
     },
     {
       "badge_id": "progress_journey_completed",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "PyArcana Journey Completed",
-      "public_claim": "Completaste las 52 secciones del curso (S01 a S52): el You Do y el examen de cada una. Este marcador no revisa los capstones.",
+      "public_claim": "Completaste las 52 secciones del curso (S01 a S52): el You Do y un intento del examen de cada una, con cualquier nota. Este marcador no revisa los capstones.",
       "non_claims": [
         "Marcador de progreso local. No constituye evidencia de competencia profesional."
       ],
@@ -1163,9 +1163,9 @@
     },
     {
       "badge_id": "independent_data_preparation",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Independent Data Preparation",
-      "public_claim": "El aprendiz demostró independientemente Independent Data Preparation mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz demostró independientemente Independent Data Preparation mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -1195,6 +1195,7 @@
         "S06",
         "S07",
         "S08",
+        "S16",
         "S18"
       ],
       "required_activities": [
@@ -1207,6 +1208,9 @@
         "S08-YOUDO",
         "S08-EXAM",
         "S08-SELFCHECK",
+        "S16-YOUDO",
+        "S16-EXAM",
+        "S16-SELFCHECK",
         "S18-YOUDO",
         "S18-EXAM",
         "S18-SELFCHECK"
@@ -1512,9 +1516,9 @@
     },
     {
       "badge_id": "reliable_automation_development",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Reliable Automation Development",
-      "public_claim": "El aprendiz demostró independientemente Reliable Automation Development mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz demostró independientemente Reliable Automation Development mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -1543,12 +1547,16 @@
       ],
       "required_sections": [
         "S13",
+        "S23",
         "S24"
       ],
       "required_activities": [
         "S13-YOUDO",
         "S13-EXAM",
         "S13-SELFCHECK",
+        "S23-YOUDO",
+        "S23-EXAM",
+        "S23-SELFCHECK",
         "S24-YOUDO",
         "S24-EXAM",
         "S24-SELFCHECK"
@@ -1678,7 +1686,7 @@
       "verification_mode": "server_verified",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You can build automations that abstain instead of guessing. In S13 you decide deterministically whether two records are the same person and send doubtful pairs to a person. In S24 you extract fields from synthetic documents, keep the evidence for each field, and abstain when confidence is low. The badge's critical competency is selector resilience (picking stable references to page elements, so a browser bot survives a change in the page). Neither required section teaches it yet, so the badge also asks for a supplementary exercise on it.",
+      "newbie_friendly_description": "You can build automations that abstain instead of guessing. In S13 you decide deterministically whether two records are the same person and send doubtful pairs to a person. In S23 you drive a browser with Playwright, choosing locators by role and name so the bot survives a change in the page. In S24 you extract fields from synthetic documents, keep the evidence for each field, and abstain when confidence is low. Selector resilience is the badge's critical competency, so it must score 100%; the badge also asks for a supplementary exercise on it.",
       "family": "applied_skill",
       "credential_class": "B"
     },
@@ -2034,9 +2042,9 @@
     },
     {
       "badge_id": "responsible_machine_learning_evaluation",
-      "version": "1.1.0",
-      "name": "Responsible Machine Learning Evaluation (piloto)",
-      "public_claim": "El aprendiz demostró independientemente Responsible Machine Learning Evaluation mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0. Es una insignia piloto: sus criterios pueden cambiar antes de que pase a activa, y la versión indicada dice con cuáles se otorgó.",
+      "version": "1.2.0",
+      "name": "Responsible Evaluation and Leakage Prevention (piloto)",
+      "public_claim": "El aprendiz demostró independientemente Responsible Evaluation and Leakage Prevention mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0. Es una insignia piloto: sus criterios pueden cambiar antes de que pase a activa, y la versión indicada dice con cuáles se otorgó.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -2065,12 +2073,20 @@
       ],
       "required_sections": [
         "S10",
+        "S13",
+        "S17",
         "S23"
       ],
       "required_activities": [
         "S10-YOUDO",
         "S10-EXAM",
         "S10-SELFCHECK",
+        "S13-YOUDO",
+        "S13-EXAM",
+        "S13-SELFCHECK",
+        "S17-YOUDO",
+        "S17-EXAM",
+        "S17-SELFCHECK",
         "S23-YOUDO",
         "S23-EXAM",
         "S23-SELFCHECK"
@@ -2200,15 +2216,15 @@
       "verification_mode": "server_verified",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "pilot",
-      "newbie_friendly_description": "This pilot badge is meant for honest model evaluation: metrics that match the question, a baseline to compare with, and no data leakage (information from the test set reaching training). Its required sections today are S10 (packaging and CLI) and S23 (a browser robot), and neither one teaches model evaluation. The evidence for it therefore comes from the integrator project and a supplementary exercise on leakage. Do not read this badge as proof of ML evaluation skill until its section list changes.",
+      "newbie_friendly_description": "This pilot badge is about honest evaluation. In S13 you measure a matcher against labelled pairs with precision and recall instead of trusting how it looks. In S17 you join and aggregate data without leakage: no information from after the cutoff reaches the result. S10 and S23 are still required from the earlier version of this badge. The badge does not cover training or tuning a machine-learning model; those sections come later in the course.",
       "family": "applied_skill",
       "credential_class": "B"
     },
     {
       "badge_id": "applied_rag_llm_service_development",
-      "version": "1.1.0",
-      "name": "Applied RAG and LLM Service Development",
-      "public_claim": "El aprendiz demostró independientemente RAG and LLM Service Development mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0.",
+      "version": "1.2.0",
+      "name": "Applied AI Endpoints and Prompt Evaluation",
+      "public_claim": "El aprendiz demostró independientemente AI Endpoints and Prompt Evaluation mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -2236,7 +2252,8 @@
       ],
       "required_sections": [
         "S20",
-        "S21"
+        "S21",
+        "S25"
       ],
       "required_activities": [
         "S20-YOUDO",
@@ -2244,7 +2261,10 @@
         "S20-SELFCHECK",
         "S21-YOUDO",
         "S21-EXAM",
-        "S21-SELFCHECK"
+        "S21-SELFCHECK",
+        "S25-YOUDO",
+        "S25-EXAM",
+        "S25-SELFCHECK"
       ],
       "required_projects": [
         "BADGE:applied_rag_llm_service_development:integrator"
@@ -2370,15 +2390,15 @@
       "verification_mode": "server_verified",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You can build a RAG application (RAG = Retrieval-Augmented Generation; it means: when the LLM is asked a question, first search a knowledge base for relevant context, then feed that context to the LLM so its answer is grounded in your data instead of made up) and expose it as a FastAPI web service with tests. 'LLM' = Large Language Model, like GPT or Claude.",
+      "newbie_friendly_description": "You can call an AI model through an endpoint and check its answers instead of trusting them. In S25 you send structured requests to a model (an LLM, Large Language Model, or a smaller specialised one), require a JSON answer that passes a schema, and compare it with a labelled golden set and a simple baseline before you use it. S20 (Excel automation) and S21 (traceable reports) are still required from the earlier version of this badge. The badge does not cover RAG (retrieval-augmented generation), which the course teaches in S48.",
       "family": "applied_skill",
       "credential_class": "B"
     },
     {
       "badge_id": "reliable_async_python_development",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Reliable Async Python Development",
-      "public_claim": "El aprendiz demostró independientemente Reliable Async Python Development mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz demostró independientemente Reliable Async Python Development mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -2409,7 +2429,8 @@
       "required_sections": [
         "S27",
         "S28",
-        "S31"
+        "S31",
+        "S38"
       ],
       "required_activities": [
         "S27-YOUDO",
@@ -2420,7 +2441,10 @@
         "S28-SELFCHECK",
         "S31-YOUDO",
         "S31-EXAM",
-        "S31-SELFCHECK"
+        "S31-SELFCHECK",
+        "S38-YOUDO",
+        "S38-EXAM",
+        "S38-SELFCHECK"
       ],
       "required_projects": [
         "BADGE:reliable_async_python_development:integrator"
@@ -2546,15 +2570,15 @@
       "verification_mode": "server_verified",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You can write async Python (using `async`/`await` and the `asyncio` library so your program can do many things at once instead of waiting for each one in turn — important when calling slow APIs or databases). You can test async code with `pytest-asyncio` (a pytest plugin for async tests), orchestrate LLM agents (programs that decide what to call next on an LLM), and process streaming data (data that arrives continuously, like logs or sensor readings) with proper observability (logging, metrics, and tracing so you can see what your code is doing).",
+      "newbie_friendly_description": "You can write concurrent Python that stays correct and observable. In S38 you run work concurrently (threads, processes or `asyncio` with `async`/`await`), bound it with timeouts, retries and bounded queues, and trace what each task did. S27 and S28 give you the tests that pin that behaviour down: pytest strategy, data tests and property-based tests. S31 adds evidence over graphs. The badge does not cover agent orchestration or streaming systems.",
       "family": "applied_skill",
       "credential_class": "B"
     },
     {
       "badge_id": "applied_mlops_pipeline_delivery",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Applied MLOps Pipeline Delivery",
-      "public_claim": "El aprendiz demostró independientemente MLOps Pipeline Delivery mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz demostró independientemente MLOps Pipeline Delivery mediante tarea práctica, pruebas ocultas y puertas críticas no compensables, bajo la especificación de evaluación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -2586,7 +2610,8 @@
       ],
       "required_sections": [
         "S29",
-        "S43"
+        "S43",
+        "S47"
       ],
       "required_activities": [
         "S29-YOUDO",
@@ -2594,7 +2619,10 @@
         "S29-SELFCHECK",
         "S43-YOUDO",
         "S43-EXAM",
-        "S43-SELFCHECK"
+        "S43-SELFCHECK",
+        "S47-YOUDO",
+        "S47-EXAM",
+        "S47-SELFCHECK"
       ],
       "required_projects": [
         "BADGE:applied_mlops_pipeline_delivery:integrator"
@@ -4009,9 +4037,9 @@
     },
     {
       "badge_id": "integrated_data_science_practice",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Integrated Data Science Practice (piloto)",
-      "public_claim": "El aprendiz demostró transferencia integrada de Data Science mediante el You Do y la autoevaluación de cada sección requerida, y un proyecto integrador evaluado con rúbrica (85% o más), con cada competencia crítica al 100%, bajo la especificación PyArcana 1.1.0. Es una insignia piloto: sus criterios pueden cambiar antes de que pase a activa, y la versión indicada dice con cuáles se otorgó.",
+      "public_claim": "El aprendiz demostró transferencia integrada de Data Science mediante el You Do y la autoevaluación de cada sección requerida, y un proyecto integrador evaluado con rúbrica (85% o más), con cada competencia crítica al 100%, bajo la especificación PyArcana 1.2.0. Es una insignia piloto: sus criterios pueden cambiar antes de que pase a activa, y la versión indicada dice con cuáles se otorgó.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -4071,6 +4099,7 @@
         "S08",
         "S09",
         "S10",
+        "S17",
         "S19",
         "S23",
         "S37"
@@ -4086,6 +4115,8 @@
         "S09-SELFCHECK",
         "S10-YOUDO",
         "S10-SELFCHECK",
+        "S17-YOUDO",
+        "S17-SELFCHECK",
         "S19-YOUDO",
         "S19-SELFCHECK",
         "S23-YOUDO",
@@ -4221,15 +4252,15 @@
       "verification_mode": "server_verified",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "pilot",
-      "newbie_friendly_description": "The integrator project asks you to do everything in the Data Analyst integrated project, PLUS train and evaluate a machine-learning model (classical or deep learning) and write a model card (a short document describing what the model does, what data it was trained on, how it was evaluated, where it fails, and how it should be used). You must articulate — from first principles — how you prevented data leakage (the #1 way ML evaluations become lies). NOTE: 'Pilot' status because the curriculum doesn't yet teach leakage prevention formally; you have to demonstrate it via a supplementary exercise. NOTE: this badge does NOT make you a 'Data Scientist' — that's a job title. It says you can do Data-Science-style work independently. The engine checks the You Do and the self-check of each required section, the integrator project score (85% or more) and each critical competency at 100%; it does not check each step above separately.",
+      "newbie_friendly_description": "The integrator project asks you to do everything in the Data Analyst integrated project, PLUS train and evaluate a machine-learning model (classical or deep learning) and write a model card (a short document describing what the model does, what data it was trained on, how it was evaluated, where it fails, and how it should be used). You must articulate — from first principles — how you prevented data leakage (the #1 way ML evaluations become lies). NOTE: 'Pilot' status: its criteria can still change. S17 teaches temporal leakage in joins and aggregations; the badge still asks for a supplementary exercise on leakage prevention. NOTE: this badge does NOT make you a 'Data Scientist' — that's a job title. It says you can do Data-Science-style work independently. The engine checks the You Do and the self-check of each required section, the integrator project score (85% or more) and each critical competency at 100%; it does not check each step above separately.",
       "family": "cross_section_capability",
       "credential_class": "C"
     },
     {
       "badge_id": "integrated_ml_engineering_practice",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "name": "Integrated Applied ML Systems (piloto)",
-      "public_claim": "El aprendiz demostró transferencia integrada de ML Systems mediante el You Do y la autoevaluación de cada sección requerida, y un proyecto integrador evaluado con rúbrica (85% o más), con cada competencia crítica al 100%, bajo la especificación PyArcana 1.2.0. Es una insignia piloto: sus criterios pueden cambiar antes de que pase a activa, y la versión indicada dice con cuáles se otorgó.",
+      "public_claim": "El aprendiz demostró transferencia integrada de ML Systems mediante el You Do y la autoevaluación de cada sección requerida, y un proyecto integrador evaluado con rúbrica (85% o más), con cada competencia crítica al 100%, bajo la especificación PyArcana 1.3.0. Es una insignia piloto: sus criterios pueden cambiar antes de que pase a activa, y la versión indicada dice con cuáles se otorgó.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -4287,7 +4318,8 @@
         "S21",
         "S23",
         "S29",
-        "S43"
+        "S43",
+        "S47"
       ],
       "required_activities": [
         "S09-YOUDO",
@@ -4303,7 +4335,9 @@
         "S29-YOUDO",
         "S29-SELFCHECK",
         "S43-YOUDO",
-        "S43-SELFCHECK"
+        "S43-SELFCHECK",
+        "S47-YOUDO",
+        "S47-SELFCHECK"
       ],
       "required_projects": [
         "BADGE:integrated_ml_engineering_practice:integrator"
@@ -4433,15 +4467,15 @@
       "verification_mode": "server_verified",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "pilot",
-      "newbie_friendly_description": "The integrator project asks you to train a model, deploy it as a service behind an API with health checks and latency budgets, wire it into a CI/CD pipeline that retrains on drift, monitor it in production, and hand it off to a stakeholder with a 1-page writeup. NOTE: 'Pilot' status because leakage prevention is a curriculum gap. NOTE: this badge does NOT make you an 'AI/ML Engineer' — that's a job title. It says you can do ML-Engineering-style work independently. The engine checks the You Do and the self-check of each required section, the integrator project score (85% or more) and each critical competency at 100%; it does not check each step above separately.",
+      "newbie_friendly_description": "The integrator project asks you to train a model, deploy it as a service behind an API with health checks and latency budgets, wire it into a CI/CD pipeline that retrains on drift, monitor it in production, and hand it off to a stakeholder with a 1-page writeup. NOTE: 'Pilot' status: its criteria can still change. S47 teaches the experiment tracking, model registry and serving this project needs; leakage prevention comes in through the prerequisite badge on evaluation (S17). NOTE: this badge does NOT make you an 'AI/ML Engineer' — that's a job title. It says you can do ML-Engineering-style work independently. The engine checks the You Do and the self-check of each required section, the integrator project score (85% or more) and each critical competency at 100%; it does not check each step above separately.",
       "family": "cross_section_capability",
       "credential_class": "C"
     },
     {
       "badge_id": "integrated_automation_engineering_practice",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "name": "Integrated Automation Systems Practice",
-      "public_claim": "El aprendiz demostró transferencia integrada de Automation Systems mediante el You Do y la autoevaluación de cada sección requerida, y un proyecto integrador evaluado con rúbrica (85% o más), con cada competencia crítica al 100%, bajo la especificación PyArcana 1.2.0.",
+      "public_claim": "El aprendiz demostró transferencia integrada de Automation Systems mediante el You Do y la autoevaluación de cada sección requerida, y un proyecto integrador evaluado con rúbrica (85% o más), con cada competencia crítica al 100%, bajo la especificación PyArcana 1.3.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -4487,6 +4521,7 @@
         "S13",
         "S20",
         "S21",
+        "S23",
         "S24"
       ],
       "required_activities": [
@@ -4496,6 +4531,8 @@
         "S20-SELFCHECK",
         "S21-YOUDO",
         "S21-SELFCHECK",
+        "S23-YOUDO",
+        "S23-SELFCHECK",
         "S24-YOUDO",
         "S24-SELFCHECK"
       ],
@@ -4841,9 +4878,9 @@
     },
     {
       "badge_id": "integrated_python_ai_capstone_foundations",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Integrated Python Capstone — Foundations",
-      "public_claim": "El aprendiz completó los tres capstones de la Fase 0 (CP-N1-A, CP-N1-B y CP-N1-C) y una síntesis, con al menos 85% de promedio entre ellos, y los defendió. También completó el You Do, la autoevaluación y el examen de cada sección de S01 a S13, bajo la especificación PyArcana 1.1.0. El servidor emite esta credencial solo cuando cada parte está registrada. Hoy registra los exámenes; las demás partes todavía no, así que aún no se emite.",
+      "public_claim": "El aprendiz completó los tres capstones de la Fase 0 (CP-N1-A, CP-N1-B y CP-N1-C) y una síntesis, con al menos 85% en cada uno, y los defendió. También completó el You Do, la autoevaluación y el examen de cada sección de S01 a S13, bajo la especificación PyArcana 1.2.0. El servidor emite esta credencial solo cuando cada parte está registrada. Hoy registra los exámenes; las demás partes todavía no, así que aún no se emite.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -4987,7 +5024,7 @@
           },
           {
             "component_id": "integrator_project",
-            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup.",
+            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup. With several projects, the component is the lowest project score: each one must reach the floor.",
             "required_score_pct": 85,
             "weight": 0.25,
             "evidence_source": "badge rubric evaluation (server-verified)",
@@ -5013,6 +5050,10 @@
           {
             "gate_id": "per_component_floor",
             "description": "Each scored component must meet its own required_score_pct. A single component below floor blocks the badge, regardless of the weighted average."
+          },
+          {
+            "gate_id": "per_project_floor",
+            "description": "Each required project (every capstone and the synthesis) is its own gate: the integrator_project component is the lowest of their rubric scores, not their mean, so one project below the floor blocks the credential however high the others are."
           },
           {
             "gate_id": "critical_competency_floor",
@@ -5085,15 +5126,15 @@
       "verification_mode": "server_authoritative",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You completed the three Phase 0 capstones. CP-N1-A sorts intake records into accept, review or reject and explains each reason. CP-N1-B is an ETL that quarantines irregular rows, hashes each raw file and reconciles the counts in a manifest. CP-N1-C decides whether two records are the same person, sends doubtful pairs to human review and keeps a pseudonymized privacy sheet. You scored an average of at least 85% across the three capstones and a synthesis document that connects them, and you defended your choices (an oral or written explanation, scored at 100%). 'Foundational' here means 'can apply with guidance', not 'can apply independently in a production setting'. The server issues this credential only once every part is recorded; today it records only the exams, so it is not issued yet.",
+      "newbie_friendly_description": "You completed the three Phase 0 capstones. CP-N1-A sorts intake records into accept, review or reject and explains each reason. CP-N1-B is an ETL that quarantines irregular rows, hashes each raw file and reconciles the counts in a manifest. CP-N1-C decides whether two records are the same person, sends doubtful pairs to human review and keeps a pseudonymized privacy sheet. You scored at least 85% on each of the three capstones and on a synthesis document that connects them, and you defended your choices (an oral or written explanation, scored at 100%). 'Foundational' here means 'can apply with guidance', not 'can apply independently in a production setting'. The server issues this credential only once every part is recorded; today it records only the exams, so it is not issued yet.",
       "family": "capstone_credential",
       "credential_class": "D"
     },
     {
       "badge_id": "integrated_python_ai_capstone_independent",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Integrated Python and AI Capstone — Independent",
-      "public_claim": "El aprendiz demostró independientemente Python and AI Capstone — Independent mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz completó los tres capstones de la Fase 1 (CP-N2-A, CP-N2-B y CP-N2-C) y una síntesis, con al menos 85% en cada uno, y los defendió. También completó el You Do, la autoevaluación y el examen de cada sección de S14 a S26, bajo la especificación PyArcana 1.2.0. El servidor emite esta credencial solo cuando cada parte está registrada. Hoy registra los exámenes; las demás partes todavía no, así que aún no se emite.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -5246,7 +5287,7 @@
           },
           {
             "component_id": "integrator_project",
-            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup.",
+            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup. With several projects, the component is the lowest project score: each one must reach the floor.",
             "required_score_pct": 85,
             "weight": 0.25,
             "evidence_source": "badge rubric evaluation (server-verified)",
@@ -5272,6 +5313,10 @@
           {
             "gate_id": "per_component_floor",
             "description": "Each scored component must meet its own required_score_pct. A single component below floor blocks the badge, regardless of the weighted average."
+          },
+          {
+            "gate_id": "per_project_floor",
+            "description": "Each required project (every capstone and the synthesis) is its own gate: the integrator_project component is the lowest of their rubric scores, not their mean, so one project below the floor blocks the credential however high the others are."
           },
           {
             "gate_id": "critical_competency_floor",
@@ -5344,15 +5389,15 @@
       "verification_mode": "server_authoritative",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You completed all three Phase 1 capstones (CP-N2-A, CP-N2-B, CP-N2-C — the integrator projects at the end of Independent Practitioner that pull together security, packaging, SQL, RAG, deep learning, and automation), passed them at the rubric floor, and wrote a synthesis document with explicit business framing. 'Independent practitioner' means you can do the work without step-by-step help, but you'd still ask a senior engineer to review your design before shipping it to production. NOTE: SQL performance tuning and leakage prevention are curriculum gaps, so they're not graded here.",
+      "newbie_friendly_description": "You completed the three Phase 1 capstones: the data-quality and EDA portfolio (CP-N2-A), the traceable report factory (CP-N2-B) and the human-approved RPA flow (CP-N2-C). Each one, and a synthesis document with explicit business framing, scored at least 85% on its rubric, and you defended your choices. 'Independent practitioner' means you can do the work without step-by-step help, but you'd still ask a senior engineer to review your design before shipping it to production.",
       "family": "capstone_credential",
       "credential_class": "D"
     },
     {
       "badge_id": "integrated_python_ai_capstone_advanced_applied",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Integrated Python and AI Capstone — Advanced Applied",
-      "public_claim": "El aprendiz demostró independientemente Python and AI Capstone — Advanced Applied mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz demostró independientemente Python and AI Capstone — Advanced Applied mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -5507,7 +5552,7 @@
           },
           {
             "component_id": "integrator_project",
-            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup.",
+            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup. With several projects, the component is the lowest project score: each one must reach the floor.",
             "required_score_pct": 85,
             "weight": 0.25,
             "evidence_source": "badge rubric evaluation (server-verified)",
@@ -5533,6 +5578,10 @@
           {
             "gate_id": "per_component_floor",
             "description": "Each scored component must meet its own required_score_pct. A single component below floor blocks the badge, regardless of the weighted average."
+          },
+          {
+            "gate_id": "per_project_floor",
+            "description": "Each required project (every capstone and the synthesis) is its own gate: the integrator_project component is the lowest of their rubric scores, not their mean, so one project below the floor blocks the credential however high the others are."
           },
           {
             "gate_id": "critical_competency_floor",
@@ -5605,15 +5654,15 @@
       "verification_mode": "server_authoritative",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You completed all three Phase 2 capstones (CP-N3-A, CP-N3-B, CP-N3-C — the integrator projects at the end of Advanced Applied that pull together async Python, MLOps, security infrastructure, microservices, system design, and post-mortem practice), passed them at the rubric floor, and wrote a synthesis document with explicit business framing and metric design. 'Advanced applied' means you can diagnose problems in an existing system and design changes to fix them — but you'd still consult peers before setting strategy. A 'post-mortem' is a blameless writeup of what went wrong after an incident.",
+      "newbie_friendly_description": "You completed all three Phase 2 capstones (CP-N3-A, CP-N3-B, CP-N3-C — the integrator projects at the end of Advanced Applied that pull together async Python, MLOps, security infrastructure, microservices, system design, and post-mortem practice), passed each one at the rubric floor (85% or more), and wrote a synthesis document with explicit business framing and metric design. 'Advanced applied' means you can diagnose problems in an existing system and design changes to fix them — but you'd still consult peers before setting strategy. A 'post-mortem' is a blameless writeup of what went wrong after an incident.",
       "family": "capstone_credential",
       "credential_class": "D"
     },
     {
       "badge_id": "integrated_python_ai_capstone_integrated_mastery",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "name": "Integrated Python and AI Capstone — Synthesis",
-      "public_claim": "El aprendiz demostró independientemente Python and AI Capstone — Synthesis mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.2.0.",
+      "public_claim": "El aprendiz demostró independientemente Python and AI Capstone — Synthesis mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.3.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -5767,7 +5816,7 @@
           },
           {
             "component_id": "integrator_project",
-            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup.",
+            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup. With several projects, the component is the lowest project score: each one must reach the floor.",
             "required_score_pct": 85,
             "weight": 0.25,
             "evidence_source": "badge rubric evaluation (server-verified)",
@@ -5793,6 +5842,10 @@
           {
             "gate_id": "per_component_floor",
             "description": "Each scored component must meet its own required_score_pct. A single component below floor blocks the badge, regardless of the weighted average."
+          },
+          {
+            "gate_id": "per_project_floor",
+            "description": "Each required project (every capstone and the synthesis) is its own gate: the integrator_project component is the lowest of their rubric scores, not their mean, so one project below the floor blocks the credential however high the others are."
           },
           {
             "gate_id": "critical_competency_floor",
@@ -5865,15 +5918,15 @@
       "verification_mode": "server_authoritative",
       "issuer": "PyArcana Industry Alignment Campaign (issuer of record: PyArcana maintainers)",
       "status": "active",
-      "newbie_friendly_description": "You completed all three Phase 3 capstones (CP-N4-A, CP-N4-B, CP-N4-C — the integrator projects at the end of Phase 3 that pull together architecture decisions, LLMOps, multimodal systems, infrastructure-as-code, GPU computing, open-source practice, AI governance, data contracts, and tech leadership), passed them at the rubric floor, and wrote a synthesis document with explicit business framing, metric design, and tradeoff articulation. 'Integrated mastery' is PyArcana's curriculum-internal label for the highest cognitive-load level — it is NOT an industry title. You should NOT call yourself a 'Master Engineer' or 'Senior Engineer' on the basis of this credential alone; those are job titles that depend on the company.",
+      "newbie_friendly_description": "You completed all three Phase 3 capstones (CP-N4-A, CP-N4-B, CP-N4-C — the integrator projects at the end of Phase 3 that pull together architecture decisions, LLMOps, multimodal systems, infrastructure-as-code, GPU computing, open-source practice, AI governance, data contracts, and tech leadership), passed each one at the rubric floor (85% or more), and wrote a synthesis document with explicit business framing, metric design, and tradeoff articulation. 'Integrated mastery' is PyArcana's curriculum-internal label for the highest cognitive-load level — it is NOT an industry title. You should NOT call yourself a 'Master Engineer' or 'Senior Engineer' on the basis of this credential alone; those are job titles that depend on the company.",
       "family": "capstone_credential",
       "credential_class": "D"
     },
     {
       "badge_id": "evidence_grounded_ai_systems_capstone",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Evidence-Grounded AI Systems Capstone",
-      "public_claim": "El aprendiz demostró independientemente Evidence-Grounded AI Systems Capstone mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.1.0.",
+      "public_claim": "El aprendiz demostró independientemente Evidence-Grounded AI Systems Capstone mediante capstone mayor, evaluación con defensa, evidencia a prueba de manipulación y verificación pública, bajo la especificación PyArcana 1.2.0.",
       "non_claims": [
         "Esta afirmación cubre las capacidades y condiciones de evaluación mostradas en su registro de verificación.",
         "No constituye certificación profesional acreditada ni garantía de empleo."
@@ -5973,7 +6026,7 @@
           },
           {
             "component_id": "integrator_project",
-            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup.",
+            "description": "Badge-specific integrator project (independent exercise specified in the badge rubric). For applied-skill badges, this is a bounded exercise that ties together the required sections' skills. For cross-section badges, this is a synthesis project. For capstone credentials, this is the phase capstone defense plus a synthesis writeup. With several projects, the component is the lowest project score: each one must reach the floor.",
             "required_score_pct": 85,
             "weight": 0.25,
             "evidence_source": "badge rubric evaluation (server-verified)",
@@ -5999,6 +6052,10 @@
           {
             "gate_id": "per_component_floor",
             "description": "Each scored component must meet its own required_score_pct. A single component below floor blocks the badge, regardless of the weighted average."
+          },
+          {
+            "gate_id": "per_project_floor",
+            "description": "Each required project (every capstone and the synthesis) is its own gate: the integrator_project component is the lowest of their rubric scores, not their mean, so one project below the floor blocks the credential however high the others are."
           },
           {
             "gate_id": "critical_competency_floor",

@@ -732,7 +732,9 @@ class EligibilityEngine:
         # have their own gates). For competency badges this is typically a
         # single `BADGE:<badge_id>:integrator` project; for capstones it's the
         # CP-N*-X capstone projects plus the `BADGE:<badge_id>:synthesis`
-        # synthesis writeup.
+        # synthesis writeup. The component is the LOWEST project score, not the mean:
+        # each capstone is its own gate (proposal 12, BADGE
+        # integrated_python_ai_capstone_independent.1).
         excluded_prefixes = (
             f"BADGE:{spec.badge_id}:defense",
             f"BADGE:{spec.badge_id}:supplementary:",
@@ -746,7 +748,7 @@ class EligibilityEngine:
                 scores.append(float(score))
         if not scores:
             return None
-        return _round_down(sum(scores) / len(scores))
+        return _round_down(min(scores))
 
     def _aggregate_defense(self, spec: BadgeSpec, progress: LearnerProgress) -> Optional[float]:
         # Defense is recorded as a project of the form BADGE:<badge_id>:defense
@@ -1066,6 +1068,33 @@ class TestEligibilityEngine(unittest.TestCase):
         self.assertFalse(int_req.passed)
         self.assertEqual(int_req.floor, 85.0)
         self.assertEqual(int_req.score, 84.0)
+
+    # -------- Test 9b: a capstone below the floor is not offset by the others --------
+
+    def _capstone_integrator(self, scores: Dict[str, float]):
+        spec = self.specs["integrated_python_ai_capstone_independent"]
+        progress = _full_progress_for_competency_badge(spec.badge_id, spec, integrator_pct=100.0)
+        progress.project_results[f"BADGE:{spec.badge_id}:defense"] = 100.0
+        progress.project_results.update(scores)
+        report = self.engine.evaluate(spec.badge_id, progress, edition=EDITION_DYNAMIC)
+        return report, next(r for r in report.requirements
+                            if r.requirement_id == "component:integrator_project")
+
+    def test_capstone_project_at_40_blocks_although_the_mean_is_85(self):
+        """Proposal 12, BADGE integrated_python_ai_capstone_independent.1 and .4. Three projects at
+        100 and one at 40 average to 85, which met the floor; the notice promises criteria that
+        an average cannot offset. The component is now the lowest project score."""
+        report, req = self._capstone_integrator({"CP-N2-A": 40.0})
+        self.assertFalse(req.passed)
+        self.assertEqual(req.score, 40.0)
+        self.assertFalse(report.eligible)
+
+    def test_capstone_projects_all_at_the_floor_pass_the_component(self):
+        """Positive control: every project at exactly 85 meets the integrator floor."""
+        _, req = self._capstone_integrator({p: 85.0 for p in ("CP-N2-A", "CP-N2-B", "CP-N2-C")}
+                                           | {"BADGE:integrated_python_ai_capstone_independent:synthesis": 85.0})
+        self.assertTrue(req.passed, req)
+        self.assertEqual(req.score, 85.0)
 
     # -------- Test 10: threshold boundary (exactly at threshold = pass) --------
 
