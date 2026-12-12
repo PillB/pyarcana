@@ -76,7 +76,8 @@ function PreciosActive({ stage }: { stage: OnStage }) {
   return (
     <>
       <PricingContent view={pricingView(stageForGate(stage, CLOUD_CONFIG.gate.since, Date.now()), CLOUD_CONFIG)} trialDays={trialDays} onSubscribe={() => useAccountUi.getState().show('checkout')} />
-      <CloudSync />
+      {/* Always GET /v1/me here: this page shows the account, and its answer sets the signed-in hint. */}
+      <CloudSync alwaysAsk />
       <AccountDialog />
     </>
   )

@@ -177,6 +177,8 @@ const CLIENT_SUITES = [
   ["site-icons", 8],
   ["remote-apply", 4],
   ["review-r3", 11],
+  // Worker request budget: no GET /v1/me without the signed-in hint, one experiments list per tab (2026-12-12).
+  ["request-budget", 10],
   ["review-r4", 12],
   ["runtime", 13],
   ["session-access", 20],
