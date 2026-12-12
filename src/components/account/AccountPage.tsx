@@ -154,7 +154,8 @@ function AccountPageActive() {
         </div>
       )}
       <ErrorAlert error={meStatus === 'unavailable' ? { key: 'account.error.unavailable' } : null} />
-      <CloudSync />
+      {/* Always GET /v1/me here: this page shows the account, and its answer sets the signed-in hint. */}
+      <CloudSync alwaysAsk />
       <AccountDialog />
     </div>
   )

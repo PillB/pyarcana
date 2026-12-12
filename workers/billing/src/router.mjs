@@ -39,6 +39,7 @@ import {
   clearSessionCookie,
   corsHeaders,
   csrfFailure,
+  hintForSessionCookie,
   isStateChanging,
   json,
   networkKey,
@@ -47,7 +48,9 @@ import {
   readBodyBytes,
   readJsonBody,
   SESSION_COOKIE,
-  sessionCookie
+  sessionCookie,
+  SIGNED_IN_HINT_COOKIE,
+  signedInHintCookie
 } from "./http.mjs";
 import { handleUnlinkIdentity } from "./identities.mjs";
 import { handleJwks } from "./license.mjs";
@@ -251,6 +254,26 @@ export function resolveNow(now) {
 }
 
 /**
+ * The Set-Cookie values for a response: the session cookie a handler or renewal set, the signed-in
+ * hint that follows it (same lifetime, removed with it), and the hint for a live session that
+ * started before the hint existed.
+ * @param {Object} ctx Request context.
+ * @param {{setCookie?: string}} result Handler or stage result.
+ * @returns {string[]} Set-Cookie values.
+ */
+export function responseCookies(ctx, result) {
+  const cookie = result.setCookie || ctx.renewCookie;
+  const cookies = cookie ? [cookie] : [];
+  const hint = hintForSessionCookie(cookie);
+  if (hint) {
+    cookies.push(hint);
+  } else if (ctx.session && !readCookie(ctx.request, SIGNED_IN_HINT_COOKIE)) {
+    cookies.push(signedInHintCookie(Number(ctx.session.expires_at) - ctx.now));
+  }
+  return cookies;
+}
+
+/**
  * Build the JSON response for a handler or stage result.
  * @param {Object} ctx Request context.
  * @param {{status: number, body?: Object, raw?: Uint8Array, setCookie?: string, headers?: Object}} result Result
@@ -258,10 +281,9 @@ export function resolveNow(now) {
  * @returns {Response} Response.
  */
 function respond(ctx, result) {
-  const headers = { ...(ctx.route && ctx.route.webhook ? {} : corsHeaders(ctx.request, ctx.env)), ...(result.headers || {}) };
-  const cookie = result.setCookie || ctx.renewCookie;
-  if (cookie) {
-    headers["set-cookie"] = cookie;
+  const headers = new Headers({ ...(ctx.route && ctx.route.webhook ? {} : corsHeaders(ctx.request, ctx.env)), ...(result.headers || {}) });
+  for (const cookie of responseCookies(ctx, result)) {
+    headers.append("set-cookie", cookie);
   }
   if (result.raw) {
     return new Response(result.raw, { status: result.status, headers });
