@@ -13,9 +13,12 @@
  *   the answer to that request sets the hint), or
  * - the API is on another origin, where the page cannot read the worker's cookies at all.
  *
+ * The account and pricing pages always ask (`alwaysAsk`): they are where a learner goes to see or
+ * change their account, and their answer sets the hint for the course pages.
+ *
  * Trade-off, stated: a session started before the hint existed, on a browser whose site storage was
- * cleared while its cookies were kept, shows as signed out on course pages until the account page
- * (which always asks) or a new sign-in sets the hint.
+ * cleared while its cookies were kept, shows as signed out on course pages until the account or
+ * pricing page, or a new sign-in, sets the hint.
  */
 export const SIGNED_IN_HINT_COOKIE = '__Host-pa_signed_in'
 
@@ -42,10 +45,13 @@ export interface SessionHintInputs {
   cachedSignedIn: boolean
   apiBaseUrl: string
   pageOrigin: string
+  /** Pages that must always know the session (account, pricing). */
+  alwaysAsk?: boolean
 }
 
 /** Whether this page load should send GET /v1/me. */
 export function shouldAskForSession(inputs: SessionHintInputs): boolean {
+  if (inputs.alwaysAsk) return true
   if (!apiIsSameOrigin(inputs.apiBaseUrl, inputs.pageOrigin)) return true
   return inputs.cachedSignedIn || hasSignedInHint(inputs.cookieString)
 }

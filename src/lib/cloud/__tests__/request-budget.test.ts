@@ -31,6 +31,15 @@ test('a browser that may be signed in still asks', () => {
   assert.equal(ask(`theme=dark; ${SIGNED_IN_HINT_COOKIE}=1`), true, 'the hint set at sign-in')
   assert.equal(ask('', true), true, 'a session from before the hint existed: the cached payload asks, and its answer sets the hint')
   assert.equal(ask('', false, 'https://api.example.test'), true, 'an API on another origin: its cookies are unreadable here, so always ask')
+  assert.equal(shouldAskForSession({ cookieString: '', cachedSignedIn: false, apiBaseUrl: '/api', pageOrigin: PAGE, alwaysAsk: true }), true,
+    'the account page asks with no hint and no cache, so a session from before the hint can be recovered there')
+})
+
+test('drift: the account and pricing pages always ask; the course page does not', () => {
+  for (const page of ['src/components/account/AccountPage.tsx', 'src/components/account/PreciosPage.tsx']) {
+    assert.match(read(page), /<CloudSync alwaysAsk \/>/, `${page} must always look the session up: it is where a signed-out-looking learner recovers it`)
+  }
+  assert.match(read('src/app/page.tsx'), /<CloudSync \/>/, 'the course page keeps the request saving')
 })
 
 test('apiIsSameOrigin reads relative and absolute bases', () => {
