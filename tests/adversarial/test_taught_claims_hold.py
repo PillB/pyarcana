@@ -298,6 +298,30 @@ class TaughtClaimsHold(unittest.TestCase):
             self.assertTrue((root / "notas.txt").exists(), "reset --hard removed an untracked file")
             self.assertEqual(run("status", "--short").strip(), "?? notas.txt")
 
+    def test_reset_hard_deletes_an_untracked_file_that_sits_on_a_tracked_path(self) -> None:
+        """KFC-013, the exception. When an untracked file sits where the commit has a tracked
+        file, `git reset --hard` deletes it to restore the tracked one. Git's docs say it "may
+        overwrite untracked files", so the lesson qualifies its promise with «salvo»."""
+        git = ["git", "-c", "user.email=t@example.com", "-c", "user.name=t", "-c", "init.defaultBranch=main"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def run(*args: str) -> str:
+                done = subprocess.run([*git, *args], cwd=root, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, f"git {' '.join(args)}: {done.stderr}")
+                return done.stdout
+            run("init", "-q")
+            (root / "app").write_text("v1\n", encoding="utf-8")
+            run("add", "app")
+            run("commit", "-q", "-m", "one")
+            (root / "app").unlink()
+            (root / "app").mkdir()
+            (root / "app" / "notas.txt").write_text("borrador\n", encoding="utf-8")
+            run("reset", "-q", "--hard")
+            self.assertTrue((root / "app").is_file(), "reset --hard did not restore the tracked file")
+            self.assertEqual((root / "app").read_text(encoding="utf-8"), "v1\n")
+            self.assertFalse((root / "app" / "notas.txt").exists(),
+                             "the untracked file on a tracked path survived; the lesson's «salvo» clause would be wrong")
+
     def test_a_join_comes_back_empty_without_error_for_several_causes(self) -> None:
         """KFC-014. A JOIN returns [] with no error for a wrong id, and also for an id that differs
         only by case or a trailing space (BINARY collation is the default) and for an empty table.

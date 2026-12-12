@@ -374,10 +374,12 @@
     },
     {
       "id": "KFC-013",
-      "title": "`git reset --hard` presented as resetting every file, untracked ones included",
+      "title": "`git reset --hard` presented as resetting every file, or as always keeping untracked files",
       "scope": ["sections", "glossary", "exam-bank", "capstones"],
       "patterns": [
-        "reset --hard{W30}\\b(?:devuelve|restaura|regresa|vuelve)\\w*{W15}\\btodos los archivos(?! que git (?:ya )?sigue)"
+        "reset --hard{W30}\\b(?:devuelve|restaura|regresa|vuelve)\\w*{W15}\\btodos los archivos(?! que git (?:ya )?sigue)",
+        "reset --hard{W160}\\b(?:no rastread[oa]s?|que git no sigue)\\w*{W15}\\b(?:se quedan|permanecen|quedan|siguen)\\b(?!{W60}\\bsalvo\\b)",
+        "\\bque git no sigue\\b{W5}\\bse quedan donde estaban\\b(?!{W60}\\bsalvo\\b)"
       ],
       "correct_statement": "`git reset --hard` puts the files Git tracks back to the commit and discards their uncommitted changes. An untracked file stays in the folder, unless the commit has a tracked file at the same path, which then overwrites it.",
       "citation": {
@@ -389,11 +391,14 @@
       "examples": {
         "positive": [
           "`git reset --hard` devuelve todos los archivos al último commit y borra lo no confirmado sin dejar copia.",
-          "Con git reset --hard, Git restaura todos los archivos de la carpeta."
+          "Con git reset --hard, Git restaura todos los archivos de la carpeta.",
+          "`git reset --hard` devuelve al último commit los archivos que Git sigue y borra sus cambios sin dejar copia; los archivos nuevos que Git no sigue se quedan donde estaban.",
+          "Los archivos nuevos que Git no sigue se quedan donde estaban."
         ],
         "negative": [
-          "`git reset --hard` devuelve al último commit los archivos que Git sigue y borra sus cambios sin dejar copia; los archivos nuevos que Git no sigue se quedan donde estaban.",
+          "`git reset --hard` devuelve al último commit los archivos que Git sigue y borra sus cambios sin dejar copia. Los archivos nuevos que Git no sigue se quedan donde estaban, salvo uno que ocupe la ruta de un archivo del commit, porque Git lo borra para restaurar ese archivo.",
           "`git reset --hard` devuelve todos los archivos que Git sigue al último commit.",
+          "`git stash` guarda por omisión las modificaciones de archivos que Git ya sigue; los archivos nuevos no rastreados permanecen.",
           "`git restore .` devuelve todos los archivos modificados a su versión confirmada."
         ]
       },
