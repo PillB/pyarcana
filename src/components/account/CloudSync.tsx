@@ -18,6 +18,7 @@ import { ownerChoiceOpen } from '@/lib/cloud/ui-state'
 import { startTrial, type UiError } from '@/lib/cloud/account-api'
 import { errorMessage } from '@/lib/cloud/billing-ui'
 import { safeSessionStorage, safeStorage } from '@/lib/cloud/storage'
+import { shouldAskForSession } from '@/lib/cloud/session-hint'
 import { applyMe, cloudApi, getHandoffImporter, getMeasurement, getProgressSync, getSyncController, inMicrosoftCallback, isLeavingPage, track, useAccountUi, useSyncUi } from './runtime'
 import { useText } from './text'
 import { useForceSyncHotkey } from './useForceSync'
@@ -34,9 +35,24 @@ function takeGrandfatherSnapshot(stage: LaunchStage): () => void {
   })
 }
 
+/**
+ * GET /v1/me only when this browser may be signed in (session-hint.ts): a visitor who never signed
+ * in costs no Worker request for it. Everyone else is signed out without asking.
+ */
+function askWhoIsSignedIn() {
+  const ask = shouldAskForSession({
+    cookieString: document.cookie,
+    cachedSignedIn: useCloudSession.getState().me !== null,
+    apiBaseUrl: CLOUD_CONFIG.apiBaseUrl,
+    pageOrigin: window.location.origin,
+  })
+  if (ask) void refreshMe()
+  else useCloudRuntime.setState({ meStatus: 'signed_out', licence: { state: 'unchecked' } })
+}
+
 function usePageLifecycle(stage: LaunchStage) {
   useEffect(() => {
-    if (!inMicrosoftCallback()) void refreshMe()
+    if (!inMicrosoftCallback()) askWhoIsSignedIn()
     const unmountSync = getSyncController().mount()
     const unsnapshot = takeGrandfatherSnapshot(stage)
     track({ name: 'session_start' })
@@ -120,7 +136,8 @@ function CloudSyncActive({ stage }: { stage: LaunchStage }) {
 }
 
 /**
- * Headless account runtime for the course page: GET /v1/me once per load, progress sync
+ * Headless account runtime for the course page: GET /v1/me once per load when this browser may be
+ * signed in (session-hint.ts), progress sync
  * (record, pull, debounced push, flush on hide), the grandfather snapshot on the first gated
  * load, the pending-trial resume, and the experiments/events flush on page hide. Renders only
  * the owner-choice dialog when a device holds another account's progress. Nothing at all with

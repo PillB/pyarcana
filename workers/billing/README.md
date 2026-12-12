@@ -598,8 +598,10 @@ Only the owner can do these; nothing here is deployed.
 7. Microsoft Entra: an app registration ("Any Entra ID Tenant + Personal Microsoft accounts",
    authority `common`, D-USER-05), SPA platform, redirect URI `https://pyarcana.dev/cuenta`
    exactly.
-8. After the first deploy, open one Workers Logs entry and confirm which request fields it keeps
-   (not verifiable from here).
+8. Workers Logs keep only the lines the worker writes (errors and the D1-limit 503):
+   `invocation_logs = false` in `wrangler.toml` drops the automatic per-request record, because
+   the Free plan's 0.5 GB a day of log ingestion ran out on 2026-12-11. Request counts, errors and
+   CPU time per request are in Workers & Pages > pyarcana-billing > Metrics.
 9. Payments, Mercado Pago (Peru): create the application in "Tus integraciones", set
    `MP_ACCESS_TOKEN` (`npx wrangler secret put MP_ACCESS_TOKEN`), configure the webhook URL
    `https://pyarcana.dev/api/v1/webhooks/mercadopago` for the topics Payments and Subscriptions
@@ -620,7 +622,7 @@ Only the owner can do these; nothing here is deployed.
     fetches per invocation). The beta without payments fits Workers Free: D1 calls count against
     the free plan's 1,000 internal subrequests, the two crons fit its five, the static build is
     263 files (largest 6.4 MiB) against 20,000 and 25 MiB, and CPU is 10 ms per request on Free:
-    watch Workers Logs for `exceededCpu` during the beta (sign-in verifies an RS256 token and
+    watch Metrics (errors and CPU time) for requests over the limit during the beta (sign-in verifies an RS256 token and
     /v1/me signs an ES256 licence; neither was measured on Cloudflare).
 12. Licence key: `setup.sh` generates it and pipes the private half into the secret. Put the
     public JWK it prints into the site config `licence.publicKeys`, and after deploy check that

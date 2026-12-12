@@ -17,7 +17,7 @@ import { readQaMode } from '@/lib/cloud/qa-mode'
 import { resolveAccessState } from '@/lib/cloud/access'
 import { refreshMe, useCloudRuntime, useCloudSession, type MePayload } from '@/lib/cloud/session'
 import { signOutAccount, signOutRequest, type ActionResult } from '@/lib/cloud/account-api'
-import { safeStorage } from '@/lib/cloud/storage'
+import { safeSessionStorage, safeStorage } from '@/lib/cloud/storage'
 import type { TrackedEvent } from '@/lib/cloud/experiments'
 import { gisAllowedOn, isMicrosoftCallbackLoad } from '@/lib/cloud/oidc'
 import { HandoffImporter } from '@/lib/cloud/handoff-import'
@@ -236,6 +236,7 @@ export function getMeasurement(): Measurement {
       context: measurementContext,
       search: () => window.location.search,
       accountId: () => useCloudSession.getState().me?.account.id ?? null,
+      listCache: safeSessionStorage(),
     })
   return measurement
 }
