@@ -67,8 +67,8 @@
      "text": "Paso 4: .copy() reserva un bloque nuevo; escribir en la copia deja raw2 en [10.0, 20.0, 30.0]."
     }
    ],
-   "caption": "El paso 3 es el bug sin excepción: nada avisa de que el crudo cambió. El paso 4 es la regla «copia antes de mutar».",
-   "alt": "Cuatro pasos. Paso 1: raw = np.array([10.0, 20.0, 30.0]) crea un bloque de tres celdas. Paso 2: vista = raw[:2]; un corchete marca las dos primeras celdas; no hay números nuevos; vista.base is raw → True. Paso 3: vista[0] = 99.0; la primera celda pasa a 99.0; print(raw.tolist()) → [99.0, 20.0, 30.0]; el crudo cambió sin ningún error. Paso 4: copia = raw2[:2].copy(); copia[0] = 99.0; aparece un bloque nuevo punteado con 99.0 y 20.0; print(raw2.tolist()) → [10.0, 20.0, 30.0], intacto; copia antes de mutar si el crudo se reutiliza.",
+   "caption": "En el paso 3 aparece un bug que no lanza ninguna excepción, porque nada avisa de que el crudo cambió; el paso 4 aplica la regla «copia antes de mutar».",
+   "alt": "En el paso 1, raw = np.array([10.0, 20.0, 30.0]) crea un bloque de tres celdas, y raw es el nombre que apunta a ese bloque. En el paso 2, vista = raw[:2] no crea números nuevos: un corchete marca las dos primeras celdas del mismo bloque, y vista.base is raw → True. En el paso 3, vista[0] = 99.0 cambia la primera celda a 99.0, y print(raw.tolist()) → [99.0, 20.0, 30.0] muestra que el crudo cambió sin ningún error. En el paso 4, copia = raw2[:2].copy() y copia[0] = 99.0 crean un bloque nuevo punteado con 99.0 y 20.0, mientras print(raw2.tolist()) → [10.0, 20.0, 30.0] sigue intacto. La figura cierra con la regla: copia antes de mutar si el crudo se reutiliza.",
    "rationale": "Cambio de estado en el tiempo: segmentar en cuatro pasos (Mayer) deja ver el antes y el después que la figura estática A comprime. Cada paso muestra su línea de código y su salida real.",
    "expert_objection": "Cuatro pantallas para un efecto que cabe en una; el lector rápido puede saltar al paso 4 sin ver el bug del paso 3.",
    "mitigation": "Cada paso es autocontenido y el texto de cada uno nombra la consecuencia; el caption señala que el paso 3 es el que importa.",
