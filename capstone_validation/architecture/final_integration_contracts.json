@@ -79,15 +79,15 @@
     {
       "capstoneId": "CP-N2-C",
       "interface": "rpa.run(job) -> RpaAudit",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "contractType": "python_module",
       "syntheticScenario": "shared_scenario_v1",
       "contractTestsPresent": true,
       "criticalFailures": [
-        "Envío externo sin aprobación",
-        "Sin idempotencia",
-        "Sin rollback",
-        "Logs con PII"
+        "Envío externo, o borrador sin aprobación vigente con actor",
+        "Corrida repetida que duplica el borrador",
+        "Fallo tardío que deja un borrador huérfano o borra el informe",
+        "Correo en los logs o en el audit"
       ]
     },
     {
