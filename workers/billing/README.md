@@ -227,10 +227,19 @@ Scheduled: daily at 09:17 UTC the retention sweep (login codes; sessions 2 years
 rate limits; stale open checkouts; spent nonces; report screenshots; report text 1 year after
 closing or 2 years after filing; audit rows after 2 years; usage rows after 60 days; QA session
 summaries 1 year after their last activity) and the measurement sweep (events, arms and
-bindings after 180 days, survey answers after 2 years), then reconciliation of every pending, active or
+bindings after 180 days, survey answers after 2 years), deleting in chunks of at most 1,000 rows
+and together writing at most 20,000 rows a day (`SWEEP_ROWS_WRITTEN_MAX`, counting index rows; each
+round is sized to what is left, so the cap holds inside a round; the rest goes next run, logged),
+then reconciliation of every pending, active or
 past_due subscription. Hourly at :07, reconciliation of recent rows (open checkouts and pending
 subscriptions younger than 7 days). Each set is capped at 50 rows a run, least recently
-reconciled first (`reconciled_at`, migration 5).
+attempted first, and the whole run at the invocation's subrequest budget (`src/budget.mjs`: every
+fetch and D1 call counts; 45 of the Free plan's 50, or `SUBREQUEST_LIMIT` minus 5 on Paid).
+Outcomes are written in one batch at the end: `reconciled_at` only when the provider answered,
+`reconcile_attempted_at` and `reconcile_failures` on every attempt (migration 12); a row failing 5
+runs in a row goes to the back and is counted in the log. A Mercado Pago subscription costs about
+10 + 7 subrequests per charge it lists, so on Free one with 5 or more charges is cut short every run
+(logged) until the per-charge cost is reduced or the plan is Paid.
 
 ## Payments
 
@@ -589,8 +598,10 @@ Only the owner can do these; nothing here is deployed.
 7. Microsoft Entra: an app registration ("Any Entra ID Tenant + Personal Microsoft accounts",
    authority `common`, D-USER-05), SPA platform, redirect URI `https://pyarcana.dev/cuenta`
    exactly.
-8. After the first deploy, open one Workers Logs entry and confirm which request fields it keeps
-   (not verifiable from here).
+8. Workers Logs keep only the lines the worker writes (errors and the D1-limit 503):
+   `invocation_logs = false` in `wrangler.toml` drops the automatic per-request record, because
+   the Free plan's 0.5 GB a day of log ingestion ran out on 2026-12-11. Request counts, errors and
+   CPU time per request are in Workers & Pages > pyarcana-billing > Metrics.
 9. Payments, Mercado Pago (Peru): create the application in "Tus integraciones", set
    `MP_ACCESS_TOKEN` (`npx wrangler secret put MP_ACCESS_TOKEN`), configure the webhook URL
    `https://pyarcana.dev/api/v1/webhooks/mercadopago` for the topics Payments and Subscriptions
@@ -611,7 +622,7 @@ Only the owner can do these; nothing here is deployed.
     fetches per invocation). The beta without payments fits Workers Free: D1 calls count against
     the free plan's 1,000 internal subrequests, the two crons fit its five, the static build is
     263 files (largest 6.4 MiB) against 20,000 and 25 MiB, and CPU is 10 ms per request on Free:
-    watch Workers Logs for `exceededCpu` during the beta (sign-in verifies an RS256 token and
+    watch Metrics (errors and CPU time) for requests over the limit during the beta (sign-in verifies an RS256 token and
     /v1/me signs an ES256 licence; neither was measured on Cloudflare).
 12. Licence key: `setup.sh` generates it and pipes the private half into the secret. Put the
     public JWK it prints into the site config `licence.publicKeys`, and after deploy check that

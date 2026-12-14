@@ -63,6 +63,7 @@ import { CodeBlock } from './CodeBlock'
 import { Callout } from './Callout'
 import { InlineText, RichText } from './RichText'
 import { FigureFrame } from './Figure'
+import { withAtlasFigures } from '@/lib/course/atlas-figures'
 import { SectionScreenshot } from './SectionScreenshot'
 import { proseSegments, shotsAfter } from '@/lib/course/section-shots'
 import { SetupIntroLink } from '@/components/setup/SetupIntroLink'
@@ -334,10 +335,13 @@ export function SectionView({
                 key={step}
                 value={step}
                 data-testid={`tab-${step}`}
-                className="flex flex-row items-center justify-center gap-1.5 py-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                // The word stays visible at every width. Icon-only tabs on phones left a newcomer guessing
+                // what a book or a rocket means, and `hidden` also removed the tab's accessible name, so a
+                // screen reader announced five unnamed tabs. On phones the label wraps under the icon.
+                className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 whitespace-normal data-[state=active]:bg-background data-[state=active]:shadow-sm"
               >
-                <Icon className={cn('h-3.5 w-3.5', meta.color, done && 'opacity-100')} />
-                <span className="text-[10px] sm:text-xs hidden sm:inline">{tr(meta.labelKey)}</span>
+                <Icon aria-hidden="true" className={cn('h-3.5 w-3.5', meta.color, done && 'opacity-100')} />
+                <span data-testid={`tab-label-${step}`} className="text-[10px] leading-tight text-center sm:text-xs">{tr(meta.labelKey)}</span>
                 {done && <CheckCircle2 className="h-3 w-3 text-green-600 sm:hidden" />}
               </TabsTrigger>
             )
@@ -351,7 +355,7 @@ export function SectionView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="mt-3 mx-12 lg:ml-0 lg:mr-24"
+            className="mt-3 mx-0 sm:mx-12 lg:ml-0 lg:mr-24"
           >
             <TabsContent value="theory" className="mt-0 focus-visible:outline-none">
               <TheoryTab section={section} onDone={() => toggleStep('theory')} done={subStepsDone.includes('theory')} />
@@ -435,6 +439,8 @@ function markSectionComplete(sectionId: string) {
 function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: () => void; done: boolean }) {
   const lang = useI18n((state) => state.lang)
   const parts = useMemo(() => theoryParts(section.theory, t('theory.parts.intro', lang)), [section.theory, lang])
+  // The atlas figures the owner chose, anchored into their blocks (src/lib/course/atlas-figures.ts).
+  const theory = useMemo(() => withAtlasFigures(section.id, section.theory), [section.id, section.theory])
   useEffect(() => followOtherTabs(window), [])
   useEffect(() => followProgressReset(useProgressStore), [])
   const readMap = useTheoryCheckpoints((s) => s.read)
@@ -461,11 +467,13 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
             <InlineText text={block.heading} />
           </h3>
         )}
-        {/* A screenshot (D23) splits the prose right after the paragraph it shows. */}
+        {/* A screenshot (D23) or an anchored figure splits the prose right after
+            the paragraph it shows. */}
         {proseSegments(block).map((seg, k) => (
           <Fragment key={k}>
             <RichText sectionId={section.id} content={seg.markdown} after={seg.before || undefined} />
             {seg.shots.map((id) => <SectionScreenshot key={id} id={id} />)}
+            {seg.figures.map((f) => <FigureFrame key={f.id} figure={f} />)}
           </Fragment>
         ))}
         {/* Spatial contiguity: the figure sits between the prose it
@@ -523,15 +531,17 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
       </div>
       <TheoryOutline parts={parts} read={readParts} theoryDone={done} />
       {parts.length === 0
-        ? section.theory.map(renderBlock)
-        : parts.map((part) => (
+        ? theory.map(renderBlock)
+        : parts.map((part, i) => (
             <TheoryPartView
               key={part.key}
               part={part}
+              number={i + 1}
+              total={parts.length}
               read={readParts.includes(part.key)}
               onToggle={() => markPart(part.key)}
             >
-              {part.blocks.map((i) => renderBlock(section.theory[i], i))}
+              {part.blocks.map((i) => renderBlock(theory[i], i))}
             </TheoryPartView>
           ))}
 

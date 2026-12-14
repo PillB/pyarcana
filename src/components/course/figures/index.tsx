@@ -6,6 +6,9 @@ export { FIGURE_DATA } from './data'
 import { FIGURE_DATA } from './data'
 
 import { S01CwdPath } from './S01CwdPath'
+import { S01CommitPushClone } from './S01CommitPushClone'
+import { S01ReproTwoMachines } from './S01ReproTwoMachines'
+import { S01TerminalShellVenv } from './S01TerminalShellVenv'
 import { S03TriState } from './S03TriState'
 import { S04Denominator } from './S04Denominator'
 import { S05ContractWindow } from './S05Contract'
@@ -56,6 +59,9 @@ const S31EvidenceGraph = dynamic(
  */
 export const FIGURES: Record<string, ComponentType<{ title: string }>> = {
   'S01-cwd-path': S01CwdPath,
+  'S01-repro-two-machines': S01ReproTwoMachines,
+  'S01-terminal-shell-venv': S01TerminalShellVenv,
+  'S01-commit-push-clone': S01CommitPushClone,
   'S03-tri-state': S03TriState,
   'S04-denominator': S04Denominator,
   'S05-contract': S05ContractWindow,

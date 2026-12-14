@@ -67,9 +67,12 @@ if ! curl -sf -o /dev/null "http://127.0.0.1:$PORT/pyarcana/"; then
 fi
 
 echo "== running the journeys against http://127.0.0.1:$PORT/pyarcana/"
+# ${EXTRA[@]+"${EXTRA[@]}"}: macOS ships bash 3.2, where an empty "${EXTRA[@]}"
+# under set -u aborts the line as an unbound variable. Linux CI (bash 5) never
+# saw this; locally the gate died after a full build without running one spec.
 BASE_URL="http://127.0.0.1:$PORT" PAGES_BASE=1 npx playwright test \
   scripts/static_public.spec.ts scripts/safe_agent_journeys.spec.ts scripts/static_first_paint.spec.ts \
-  --reporter=list "${EXTRA[@]}"
+  --reporter=list ${EXTRA[@]+"${EXTRA[@]}"}
 STATUS=$?
 if [[ "$LESSON_E2E" == 1 ]]; then
   echo "== running the lesson e2e (scripts/e2e_max: 52 sections x 5 tabs, glossary, lesson flow)"

@@ -19,6 +19,7 @@
  */
 import { chromium } from 'playwright'
 import { writeFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { figureRefs } from './lib/figure_refs.mjs'
 
 const args = Object.fromEntries(
   process.argv.slice(2).flatMap((a, i, arr) => (a.startsWith('--') ? [[a.slice(2), arr[i + 1]]] : [])),
@@ -42,8 +43,8 @@ const TARGETS = (() => {
     const src = readFileSync(`${dir}/${file}`, 'utf8')
     const sec = src.match(/\n\s*id:\s*["']([^"']+)["']/)
     if (!sec) continue
-    for (const m of src.matchAll(/figure:\s*\{\s*\n?\s*id:\s*["']([^"']+)["']/g)) {
-      rows.push([sec[1], m[1]])
+    for (const ref of figureRefs(src)) {
+      rows.push([sec[1], ref.id])
     }
   }
   return rows

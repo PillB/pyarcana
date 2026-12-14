@@ -17,6 +17,15 @@ export const DEFAULT_BODY_CAP = 64 * 1024;
 /** The session cookie. `__Host-` forbids Domain and requires Secure + Path=/. */
 export const SESSION_COOKIE = "__Host-pa_session";
 
+/**
+ * The signed-in hint: "1" for as long as the session cookie lives, readable by the page because it
+ * holds no secret. The site asks GET /v1/me only when this hint (or a cached account) is present, so
+ * an anonymous page view costs no worker request for it (Workers Free: 100,000 requests a day,
+ * exceeded on 11 Dec 2026). Set by the server, not by script, so Safari's 7-day cap on cookies that
+ * script writes does not apply. GitHub's `logged_in` cookie is the same pattern.
+ */
+export const SIGNED_IN_HINT_COOKIE = "__Host-pa_signed_in";
+
 const STATE_CHANGING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOW_HEADERS = "content-type, x-pyarcana";
@@ -224,6 +233,29 @@ export async function readJsonBody(request, cap) {
 export function sessionCookie(token, maxAgeSeconds) {
   const maxAge = Math.max(0, Math.floor(maxAgeSeconds));
   return `${SESSION_COOKIE}=${token}; Max-Age=${maxAge}; Path=/; Secure; HttpOnly; SameSite=Lax`;
+}
+
+/**
+ * Set-Cookie value for the signed-in hint (Max-Age 0 removes it).
+ * @param {number} maxAgeSeconds Lifetime, the session's.
+ * @returns {string} Cookie header value.
+ */
+export function signedInHintCookie(maxAgeSeconds) {
+  const maxAge = Math.max(0, Math.floor(maxAgeSeconds));
+  return `${SIGNED_IN_HINT_COOKIE}=${maxAge > 0 ? "1" : ""}; Max-Age=${maxAge}; Path=/; Secure; SameSite=Lax`;
+}
+
+/**
+ * The hint that goes with a session Set-Cookie value: same lifetime, removed with it.
+ * @param {string} setCookie A Set-Cookie value.
+ * @returns {string|null} The hint's Set-Cookie value, or null when this is not the session cookie.
+ */
+export function hintForSessionCookie(setCookie) {
+  if (typeof setCookie !== "string" || !setCookie.startsWith(`${SESSION_COOKIE}=`)) {
+    return null;
+  }
+  const match = /;\s*Max-Age=(\d+)/i.exec(setCookie);
+  return signedInHintCookie(match ? Number(match[1]) : 0);
 }
 
 /**

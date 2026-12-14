@@ -727,3 +727,24 @@ decision.
 - Effect: replace regional DNI examples with neutral, internationally varied ones (`ID`, a country
   code). D2's collision concern still applies to the values themselves.
 
+## D25 — Paragraph-anchored figures are part of D4's figure family (2026-12-04)
+- The beginner-comprehension campaign asks for a meaningful visual at the paragraph that raises
+  the confusion, not one diagram at the foot of the block. D4 already makes inline SVG and the
+  data archetypes first-class; this extends *where* a figure may attach, not what it is drawn with.
+- **Mechanism:** a theory block may carry `figures: [{ id, after, caption, alt }]` (`AnchoredFigure`,
+  `src/lib/types.ts`). `after` is the 0-based index of the paragraph the figure follows; it splits
+  the prose through the same `proseSegments` seam D23 screenshots already use (spatial contiguity).
+  The block-level `figure` slot is unchanged, so no existing section is affected.
+- **Fails loudly:** `proseSegments` warns in dev when an anchor cannot place its figure; the anchor
+  is pinned to the exact quotation it illustrates and a drifted index turns the gate red
+  (`tests/adversarial/s01-inline-figures.test.ts`). Both `figure:` and `figures:` ids are read by
+  one parser (`scripts/lib/figure_refs.mjs`) used by the schema gate and the render probe, so an
+  anchored figure cannot escape the geometry, contrast and section-prefix checks.
+- **Limits:** an anchored figure inherits every D4 rule (theme tokens, reduced motion never the only
+  carrier, code-fidelity) and the caption must carry the teaching point, not restate the prose. It
+  is still an inline SVG, **not** a screenshot — D23's seven-image allowlist is untouched.
+- Trade-off: positional anchors (`after: N`) are how D23 already works and reuse its split; a
+  content-anchored id would survive reordering better, so the campaign pairs the index with a
+  quotation pin that fails if the prose moves. Chosen over a parallel renderer because the existing
+  one already splits prose by paragraph.
+

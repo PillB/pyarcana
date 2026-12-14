@@ -1,0 +1,112 @@
+{
+ "id": "S09-fstring-in-raise",
+ "kind": "existing",
+ "section": "S09",
+ "section_hash": "exceptions-logging",
+ "block_index": 17,
+ "heading": "Contraejemplo: la excepción filtra lo que el log enmascaró",
+ "subtopicId": null,
+ "anchor": {
+  "paragraph_index": 1,
+  "quote": "Compara las dos líneas `última:`. La primera termina en `ana.rojas@ejemplo.pe` y por eso `correo completo en el log` da `True`, aunque la línea `primera:` muestre `a***@ejemplo.pe`."
+ },
+ "why_here": "El bloque es un contraejemplo cuyo punto está en dos líneas de salida que se parecen; una figura que las ponga una frente a otra con la diferencia marcada ahorra al aprendiz la comparación. La figura actual describe el flujo en abstracto y no muestra ninguna de esas líneas.",
+ "current_critique": [
+  "No muestra ninguna salida real: «repite el texto del error» obliga a imaginar qué se repite.",
+  "No aparece la corrección, que es la mitad del contraejemplo.",
+  "La caja de log.exception dice «mensaje enmascarado» y el texto se sale de la caja (llega al borde).",
+  "Las flechas sugieren una cadena raise → log → traza, cuando en realidad log.exception produce dos partes del mismo registro (mensaje y traza).",
+  "Sin interacción el contenido es casi ilegible (gris claro) y queda un 40 % del lienzo vacío."
+ ],
+ "objective": "Explicar por qué un log con el mensaje enmascarado puede seguir filtrando un dato personal, y escribir excepciones con un motivo sin valores.",
+ "misconception": "Que enmascarar el mensaje de log.exception protege todo lo que se escribe en el log.",
+ "options": [
+  {
+   "key": "A",
+   "name": "Error y corrección, una sobre otra",
+   "format": "contrast",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 494\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"494\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">Cambia solo el texto de la excepción</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"208\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"36\" y=\"72\" font-size=\"15\" fill=\"var(--fig-3)\" font-weight=\"700\">✗ Error</text><text x=\"36\" y=\"100\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">raise ValueError(f&quot;correo no verificado: {email}&quot;)</text><text x=\"36\" y=\"128\" font-size=\"14\" fill=\"var(--muted-foreground)\">en el log:</text><text x=\"36\" y=\"150\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">primera: ERROR record_id=C001 email=a***@ejemplo.pe</text><text x=\"36\" y=\"174\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">última:  ValueError: correo no verificado:</text><text x=\"36\" y=\"196\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">         ana.rojas@ejemplo.pe</text><text x=\"36\" y=\"232\" font-size=\"15\" fill=\"var(--foreground)\">correo completo en el log:</text><rect x=\"250\" y=\"214\" width=\"74.0\" height=\"28\" rx=\"14.0\" fill=\"var(--card)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"287.0\" y=\"233.25\" font-size=\"15\" fill=\"var(--fig-3)\" font-weight=\"700\" text-anchor=\"middle\">✗ True</text><rect x=\"20\" y=\"268\" width=\"520\" height=\"186\" rx=\"10\" fill=\"var(--muted)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"36\" y=\"294\" font-size=\"15\" fill=\"var(--fig-1)\" font-weight=\"700\">✓ Corrección</text><text x=\"36\" y=\"322\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">raise ValueError(&quot;correo no verificado&quot;)</text><text x=\"36\" y=\"350\" font-size=\"14\" fill=\"var(--muted-foreground)\">en el log:</text><text x=\"36\" y=\"372\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">primera: ERROR record_id=C001 email=a***@ejemplo.pe</text><text x=\"36\" y=\"396\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">última:  ValueError: correo no verificado</text><text x=\"36\" y=\"430\" font-size=\"15\" fill=\"var(--foreground)\">correo completo en el log:</text><rect x=\"250\" y=\"412\" width=\"83.0\" height=\"28\" rx=\"14.0\" fill=\"var(--card)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"291.5\" y=\"431.25\" font-size=\"15\" fill=\"var(--fig-1)\" font-weight=\"700\" text-anchor=\"middle\">✓ False</text><text x=\"20\" y=\"482\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">«primera» es igual en los dos: la máscara no basta.</text></svg>",
+   "caption": "En los dos casos la línea del log va enmascarada. Lo que filtra el correo es el texto que la f-string metió en la excepción, porque log.exception lo copia al final de la traza.",
+   "alt": "Dos paneles con la salida real. ✗ Error: raise ValueError(f\"correo no verificado: {email}\"); en el log, primera: ERROR record_id=C001 email=a***@ejemplo.pe y última: ValueError: correo no verificado: ana.rojas@ejemplo.pe, con el correo resaltado; correo completo en el log: ✗ True. ✓ Corrección: raise ValueError(\"correo no verificado\"); primera igual que antes; última: ValueError: correo no verificado; correo completo en el log: ✓ False. Al pie: la línea primera es igual en los dos, la máscara no basta.",
+   "rationale": "Contraste con la misma entrada y una sola diferencia (el texto del raise), que es exactamente el diseño del ejemplo del bloque. Apilado en vertical para que las líneas de log, largas, se lean completas a 460 px. La diferencia causal se marca en la única parte que cambia: el correo al final de «última».",
+   "expert_objection": "No explica el mecanismo (por qué log.exception añade la traza); el aprendiz ve el efecto pero no la causa.",
+   "mitigation": "La caption nombra el mecanismo en una frase; B lo dibuja con flechas de origen. El párrafo también lo explica.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 3,
+    "cognitive_load": 3,
+    "accessibility": 3,
+    "mobile": 2,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ python3.12 fstring_raise.py (código del bloque) → primera: ERROR record_id=C001 email=a***@ejemplo.pe / última:  ValueError: correo no verificado: ana.rojas@ejemplo.pe / correo completo en el log: True / primera: ERROR record_id=C001 email=a***@ejemplo.pe / última:  ValueError: correo no verificado / correo completo en el log: False (idéntica en 3.13 y a la salida fijada)"
+   ]
+  },
+  {
+   "key": "B",
+   "name": "Origen de cada línea del log",
+   "format": "annotated-map",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 452\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"452\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">De dónde sale cada línea del log</text><text x=\"20\" y=\"54\" font-size=\"14\" fill=\"var(--muted-foreground)\">el código</text><rect x=\"20\" y=\"62\" width=\"520\" height=\"96\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><circle cx=\"40\" cy=\"86\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"40\" y=\"91\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" text-anchor=\"middle\">1</text><text x=\"60\" y=\"91\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">raise ValueError(f&quot;correo no verificado: {email}&quot;)</text><circle cx=\"40\" cy=\"122\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"40\" y=\"127\" font-size=\"14\" fill=\"var(--fig-1)\" font-weight=\"700\" text-anchor=\"middle\">2</text><text x=\"60\" y=\"127\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">log.exception(&quot;record_id=C001 email=%s&quot;,</text><text x=\"60\" y=\"147\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">              mask_email(email))</text><text x=\"20\" y=\"186\" font-size=\"14\" fill=\"var(--muted-foreground)\">todo lo que escribe log.exception (Python 3.12)</text><rect x=\"20\" y=\"194\" width=\"520\" height=\"162\" rx=\"8\" fill=\"var(--card)\" stroke=\"var(--foreground)\" stroke-width=\"1.5\"/><circle cx=\"40\" cy=\"216\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"40\" y=\"221\" font-size=\"14\" fill=\"var(--fig-1)\" font-weight=\"700\" text-anchor=\"middle\">2</text><text x=\"60\" y=\"221\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">ERROR record_id=C001 email=a***@ejemplo.pe</text><text x=\"60\" y=\"245\" font-size=\"14\" fill=\"var(--muted-foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">Traceback (most recent call last):</text><text x=\"60\" y=\"267\" font-size=\"14\" fill=\"var(--muted-foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">  File &quot;.../demo.py&quot;, line 26, in &lt;module&gt;</text><text x=\"60\" y=\"289\" font-size=\"14\" fill=\"var(--muted-foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">    raise ValueError(f&quot;correo no verificado: {email}&quot;)</text><circle cx=\"40\" cy=\"314\" r=\"12\" fill=\"var(--card)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"40\" y=\"319\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" text-anchor=\"middle\">1</text><text x=\"60\" y=\"319\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">ValueError: correo no verificado:</text><text x=\"60\" y=\"341\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">  ana.rojas@ejemplo.pe</text><text x=\"20\" y=\"386\" font-size=\"15\" fill=\"var(--foreground)\">② El mensaje del log pasa por mask_email: ✓ enmascarado.</text><text x=\"20\" y=\"412\" font-size=\"15\" fill=\"var(--foreground)\">① El texto de la excepción no pasa por ninguna máscara:</text><text x=\"20\" y=\"436\" font-size=\"15\" fill=\"var(--fig-3)\" font-weight=\"700\">log.exception lo copia completo en la última línea.</text></svg>",
+   "caption": "log.exception escribe dos cosas: tu mensaje (que sí pasa por la máscara) y la traza, que termina con el texto de la excepción tal como lo escribiste.",
+   "alt": "Arriba, el código con dos marcadores: 1, raise ValueError(f\"correo no verificado: {email}\"); 2, log.exception(\"record_id=C001 email=%s\", mask_email(email)). Abajo, todo lo que escribe log.exception en Python 3.12: con el marcador 2, ERROR record_id=C001 email=a***@ejemplo.pe; luego Traceback (most recent call last):, File .../demo.py, line 26, in <module> y la línea del raise; con el marcador 1, ValueError: correo no verificado: ana.rojas@ejemplo.pe, en una sola línea del log. Texto: 2, el mensaje del log pasa por mask_email y queda enmascarado; 1, el texto de la excepción no pasa por ninguna máscara y log.exception lo copia completo en la última línea.",
+   "rationale": "Mapa anotado de procedencia: los números emparejan cada línea del log con la línea de código que la produjo, sin flechas cruzadas. Muestra el registro completo (no solo primera y última), así el aprendiz ve que la traza va dentro del mismo log.",
+   "expert_objection": "Muestra la traza completa (cinco líneas) aunque solo dos importan: más texto que leer para un principiante, y la última línea se parte en dos renglones que en el log real son uno.",
+   "mitigation": "Las líneas que no importan van en gris; los marcadores 1 y 2 emparejan solo las dos que importan. El alt aclara que el correo va en la misma línea.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 2,
+    "cognitive_load": 2,
+    "accessibility": 3,
+    "mobile": 2,
+    "maintenance": 2
+   },
+   "verification": [
+    "$ python3.12 demo.py (código del bloque, con print(buf.getvalue()) en la misma línea que el primer splitlines, para no mover números de línea) → ERROR record_id=C001 email=a***@ejemplo.pe / Traceback (most recent call last): / File \"/tmp/.../demo.py\", line 26, in <module> / raise ValueError(f\"correo no verificado: {email}\") / ValueError: correo no verificado: ana.rojas@ejemplo.pe",
+    "ruta abreviada como .../demo.py; la última línea se parte en dos renglones por ancho, sin cambiar el texto"
+   ]
+  },
+  {
+   "key": "C",
+   "name": "Predice si el correo se filtra",
+   "format": "predict-reveal",
+   "steps": [
+    {
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 340\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"340\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">Predice: ¿se filtra el correo?</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"140\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"70\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">email = &quot;ana.rojas@ejemplo.pe&quot;</text><text x=\"36\" y=\"91\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">try:</text><text x=\"36\" y=\"112\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">    raise ValueError(f&quot;correo no verificado: {email}&quot;)</text><text x=\"36\" y=\"133\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">except ValueError:</text><text x=\"36\" y=\"154\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">    log.exception(&quot;record_id=C001 email=%s&quot;,</text><text x=\"36\" y=\"175\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">                  mask_email(email))</text><rect x=\"20\" y=\"204\" width=\"520\" height=\"120\" rx=\"10\" fill=\"var(--card)\" stroke=\"var(--fig-2)\" stroke-width=\"2\"/><text x=\"36\" y=\"232\" font-size=\"15\" fill=\"var(--fig-2)\" font-weight=\"700\">! Antes de seguir, responde:</text><text x=\"36\" y=\"258\" font-size=\"15\" fill=\"var(--foreground)\">¿Aparece «ana.rojas@ejemplo.pe» completo en algún</text><text x=\"36\" y=\"282\" font-size=\"15\" fill=\"var(--foreground)\">lugar del log?</text><text x=\"36\" y=\"308\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">a) no, se enmascaró</text><text x=\"260\" y=\"308\" font-size=\"15\" fill=\"var(--foreground)\" font-weight=\"700\">b) sí</text></svg>",
+     "text": "Paso 1: el mensaje del log pasa el correo por mask_email, pero la excepción se creó con una f-string que incluye el correo. Predice si el correo completo llega al log."
+    },
+    {
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 270\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"270\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--fig-1)\" font-weight=\"700\">✓ Respuesta b): sí, en la última línea</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"120\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--fig-3)\" stroke-width=\"2\"/><text x=\"36\" y=\"72\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">primera: ERROR record_id=C001 email=a***@ejemplo.pe</text><text x=\"36\" y=\"96\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">última:  ValueError: correo no verificado:</text><text x=\"36\" y=\"118\" font-size=\"14\" fill=\"var(--fig-3)\" font-weight=\"700\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">         ana.rojas@ejemplo.pe</text><text x=\"36\" y=\"148\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">correo completo en el log: True</text><text x=\"20\" y=\"198\" font-size=\"15\" fill=\"var(--fig-3)\" font-weight=\"700\">✗ La máscara solo protege el mensaje del log.</text><text x=\"20\" y=\"224\" font-size=\"15\" fill=\"var(--foreground)\">log.exception añade la traza, y la traza termina</text><text x=\"20\" y=\"248\" font-size=\"15\" fill=\"var(--foreground)\">con el texto de la excepción tal cual.</text></svg>",
+     "text": "Paso 2: la primera línea está enmascarada, pero la última repite el texto de la excepción con el correo completo. La comprobación da True."
+    },
+    {
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 560 290\" role=\"img\"><rect x=\"0\" y=\"0\" width=\"560\" height=\"290\" fill=\"var(--card)\"/><text x=\"20\" y=\"26\" font-size=\"16\" fill=\"var(--foreground)\" font-weight=\"700\">La corrección: un motivo sin valores</text><rect x=\"20\" y=\"46\" width=\"520\" height=\"30\" rx=\"6\" fill=\"var(--card)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"36\" y=\"66\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">raise ValueError(&quot;correo no verificado&quot;)</text><rect x=\"20\" y=\"92\" width=\"520\" height=\"98\" rx=\"8\" fill=\"var(--muted)\" stroke=\"var(--fig-1)\" stroke-width=\"2\"/><text x=\"36\" y=\"118\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">primera: ERROR record_id=C001 email=a***@ejemplo.pe</text><text x=\"36\" y=\"142\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">última:  ValueError: correo no verificado</text><text x=\"36\" y=\"172\" font-size=\"14\" fill=\"var(--foreground)\" font-family=\"var(--font-mono)\" xml:space=\"preserve\">correo completo en el log: False</text><text x=\"20\" y=\"222\" font-size=\"15\" fill=\"var(--fig-1)\" font-weight=\"700\">✓ Ninguna línea lleva el correo.</text><text x=\"20\" y=\"248\" font-size=\"15\" fill=\"var(--foreground)\">Al revisar un log, busca el dato también en la</text><text x=\"20\" y=\"272\" font-size=\"15\" fill=\"var(--foreground)\">traza, no solo en el mensaje.</text></svg>",
+     "text": "Paso 3: con un motivo seguro en la excepción, la traza termina en «correo no verificado» y la comprobación da False."
+    }
+   ],
+   "caption": "Enmascarar el mensaje del log no basta si la excepción ya lleva el dato: la traza lo repite. La excepción debe llevar un motivo, no el valor.",
+   "alt": "Tres pasos. Paso 1: código con email = \"ana.rojas@ejemplo.pe\"; dentro de try, raise ValueError(f\"correo no verificado: {email}\"); en except ValueError, log.exception(\"record_id=C001 email=%s\", mask_email(email)); pregunta: ¿aparece el correo completo en algún lugar del log? a) no, se enmascaró; b) sí. Paso 2: respuesta b. primera: ERROR record_id=C001 email=a***@ejemplo.pe; última: ValueError: correo no verificado: ana.rojas@ejemplo.pe; correo completo en el log: True. ✗ La máscara solo protege el mensaje del log; log.exception añade la traza, que termina con el texto de la excepción. Paso 3: raise ValueError(\"correo no verificado\"); primera igual; última: ValueError: correo no verificado; correo completo en el log: False. ✓ Ninguna línea lleva el correo; busca el dato también en la traza.",
+   "rationale": "Un contraejemplo es el caso ideal para predecir-observar-explicar: casi todo principiante elige «a) se enmascaró». Comprometerse con esa respuesta y verla fallar fija la regla (revisa la traza, no solo el mensaje).",
+   "expert_objection": "Tres cuadros para una idea que el bloque ya imprime en seis líneas; el paso extra puede sentirse como relleno a quien ya entendió.",
+   "mitigation": "Cada cuadro se entiende solo y los pasos son cortos. Si el atlas prefiere una figura estática, A dice lo mismo en un cuadro.",
+   "scores": {
+    "correctness": 3,
+    "novice_comprehension": 3,
+    "cognitive_load": 2,
+    "accessibility": 3,
+    "mobile": 3,
+    "maintenance": 3
+   },
+   "verification": [
+    "$ python3.12 fstring_raise.py → primera: ERROR record_id=C001 email=a***@ejemplo.pe / última:  ValueError: correo no verificado: ana.rojas@ejemplo.pe / correo completo en el log: True / … / última:  ValueError: correo no verificado / correo completo en el log: False",
+    "la línea «última» del paso 2 se parte en dos renglones por ancho; el texto es el mismo"
+   ]
+  }
+ ],
+ "recommended": "A",
+ "recommendation_reason": "A muestra las dos salidas completas y sin recortes, con la única diferencia resaltada; puntúa 3 en todo salvo móvil (líneas mono largas, que aun así caben a 460 px). C es igual de correcta y más activa; B explica el mecanismo pero tiene que recortar justo el dato.",
+ "text_findings": [],
+ "redteam_fixes": [
+  "[sistémico] C paso 2: en el cuadro de revelación la respuesta correcta («✓ Respuesta b):…») no llevaba marca → se marca con ✓ en verde, nunca con ✗."
+ ]
+}
