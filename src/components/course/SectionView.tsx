@@ -70,6 +70,7 @@ import { SetupIntroLink } from '@/components/setup/SetupIntroLink'
 import { WebTrackLink } from '@/components/tracks/WebTrackLink'
 import { SteppedCode } from './SteppedCode'
 import { ProgressRing } from './ProgressRing'
+import { SectionMilestoneNote } from './SectionMilestoneNote'
 import { StepNavButtons, StepNextInline } from './StepNavButtons'
 import { TheoryOutline, TheoryPartView } from './TheoryParts'
 import { theoryParts, tickCompletesTheory } from '@/lib/course/theory-parts'
@@ -379,6 +380,7 @@ export function SectionView({
               ) : (
                 <QuizTab
                   section={section}
+                  courseIds={sections.map((s) => s.id)}
                   onDone={() => {
                     // A pass only adds (quizPassChanges): toggling here un-finished the section.
                     const { markQuiz, markSection } = quizPassChanges(subStepsDone, completedSections.includes(section.id), SUB_STEPS)
@@ -919,12 +921,14 @@ function YouDoTab({ section, onDone, done }: { section: CourseSection; onDone: (
 // === Quiz Tab ===
 function QuizTab({
   section,
+  courseIds,
   onDone,
   done,
   score,
   onSubmitScore,
 }: {
   section: CourseSection
+  courseIds: readonly string[]
   onDone: () => void
   done: boolean
   score: number
@@ -1079,6 +1083,7 @@ function QuizTab({
           <p className="mt-1 text-sm text-muted-foreground">
             {correct} de {total} correctas ({pct}%)
           </p>
+          <SectionMilestoneNote show={reveal} sectionId={section.id} courseIds={courseIds} />
           {!reveal && (
             <p className="mt-2 text-sm text-muted-foreground" data-testid="sc-below-pass">
               Verás las respuestas correctas y sus explicaciones cuando alcances el 70%; ahora repasa la teoría y el I Do de esta sección y reintenta.
