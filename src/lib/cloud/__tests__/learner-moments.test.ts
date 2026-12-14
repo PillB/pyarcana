@@ -26,16 +26,16 @@ test('the first button names the section it opens, in every language', () => {
       assert.ok(!label.includes('{') && label !== 'progress.start', `${lang}: «${label}» left a placeholder or the bare key`)
     }
   }
-  assert.equal(startLabel('es-PE', 1), 'Empezar la Sección 1')
-  assert.equal(startLabel('en', 1), 'Start Section 1')
+  assert.equal(startLabel('es-PE', 1), 'Empezar la Sección 1', 'es-PE: the landing button no longer reads «Empezar la Sección 1»; check progress.start in src/lib/i18n.ts')
+  assert.equal(startLabel('en', 1), 'Start Section 1', 'en: the landing button no longer reads «Start Section 1»; check progress.start in src/lib/i18n.ts')
 })
 
 test('the milestone line counts only sections the course has, never stale or repeated ids', () => {
   // Guards: counting completedIds.length. An id an old migration left behind ('basics-legacy') and a
   // duplicate must not count. Red if milestoneNote counts the stored array instead of course ids.
   const note = milestoneNote({ completedIds: ['S01', 'S03', 'basics-legacy', 'S03'], courseIds: COURSE, lang: 'es-PE' })
-  assert.equal(note, 'Completaste 2 de las 4 secciones del curso.')
-  assert.equal(milestoneNote({ completedIds: ['S02'], courseIds: COURSE, lang: 'es-ES' }), 'Has completado 1 de las 4 secciones del curso.')
+  assert.equal(note, 'Completaste 2 de las 4 secciones del curso.', 'es-PE: milestoneNote counted stale or repeated ids (expected 2 of 4: S01 and S03 once each)')
+  assert.equal(milestoneNote({ completedIds: ['S02'], courseIds: COURSE, lang: 'es-ES' }), 'Has completado 1 de las 4 secciones del curso.', 'es-ES: milestone.count lost the es-ES wording «Has completado» or the count is wrong')
 })
 
 test('the milestone line names no start date, because the store does not record one', () => {
@@ -55,8 +55,8 @@ test('the milestone line names no start date, because the store does not record 
 
 test('no line at all while no current section is complete', () => {
   // Guards: «Completaste 0 de las 4 secciones» under a card that just said «Sección completada».
-  assert.equal(milestoneNote({ completedIds: [], courseIds: COURSE, lang: 'es-PE' }), null)
-  assert.equal(milestoneNote({ completedIds: ['gone'], courseIds: COURSE, lang: 'en' }), null)
+  assert.equal(milestoneNote({ completedIds: [], courseIds: COURSE, lang: 'es-PE' }), null, 'es-PE: with nothing complete the note should be absent, not «Completaste 0 de…»')
+  assert.equal(milestoneNote({ completedIds: ['gone'], courseIds: COURSE, lang: 'en' }), null, 'en: an id the course no longer has counted as a completed section')
 })
 
 test('the milestone line speaks the language of the Autocheck card it sits in', () => {
@@ -66,8 +66,8 @@ test('the milestone line speaks the language of the Autocheck card it sits in', 
   // this test should change so the note follows the UI language like the rest of the card.
   assert.equal(autocheckCardLang('en'), 'es-PE', 'with the UI in English the note would be English inside a Spanish card')
   assert.equal(autocheckCardLang('es-ES'), 'es-ES', 'es-ES learners would get Peruvian «Completaste» instead of «Has completado»')
-  assert.equal(autocheckCardLang('es-PE'), 'es-PE')
-  assert.equal(milestoneNote({ completedIds: ['S01'], courseIds: COURSE, lang: autocheckCardLang('en') }), 'Completaste 1 de las 4 secciones del curso.')
+  assert.equal(autocheckCardLang('es-PE'), 'es-PE', 'es-PE learners would get another dialect inside the Autocheck card')
+  assert.equal(milestoneNote({ completedIds: ['S01'], courseIds: COURSE, lang: autocheckCardLang('en') }), 'Completaste 1 de las 4 secciones del curso.', 'en UI: the note inside the Spanish Autocheck card is not the es-PE line')
   const view = readFileSync('src/components/course/SectionView.tsx', 'utf8')
   for (const line of ['¡Buenazo! Sección completada', 'de {total} correctas', 'Reintentar']) {
     assert.ok(view.includes(line), `SectionView.tsx no longer writes «${line}» in Spanish: the Autocheck card may be localised now, so the milestone note should follow the UI language (drop autocheckCardLang)`)
