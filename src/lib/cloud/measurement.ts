@@ -48,7 +48,18 @@ export interface MeasurementDeps {
   search: () => string
   /** The signed-in account, if any; its stored arms apply only while it is signed in. */
   accountId?: () => string | null
+  /** Per-tab storage for the experiments list, so page loads in one visit share one request. */
+  listCache?: KeyValueStorage | null
+  now?: () => number
 }
+
+/**
+ * The experiments list is reused across page loads in one tab for this long. Each Worker request
+ * counts toward Cloudflare's daily allowance, and the list changes only when an admin starts or
+ * stops an experiment, which then reaches an open tab up to this much later.
+ */
+export const EXPERIMENTS_CACHE_KEY = 'pyarcana-exp-list-v1'
+export const EXPERIMENTS_CACHE_MS = 15 * 60 * 1000
 
 export class Measurement {
   private readonly deps: MeasurementDeps
@@ -67,8 +78,21 @@ export class Measurement {
   }
 
   experiments(): Promise<Experiment[]> {
-    this.list = this.list ?? this.deps.api.get('/v1/experiments').then((r) => (r.ok ? parseExperiments(r.data) : []))
+    this.list = this.list ?? this.loadExperiments()
     return this.list
+  }
+
+  /** The tab's cached list while it is fresh, else GET /v1/experiments (cached only when it answered). */
+  private async loadExperiments(): Promise<Experiment[]> {
+    const now = this.deps.now?.() ?? Date.now()
+    const cached = readJson(this.deps.listCache ?? null, EXPERIMENTS_CACHE_KEY)
+    if (isPlainObject(cached) && typeof cached.at === 'number' && cached.at <= now && now - cached.at < EXPERIMENTS_CACHE_MS) {
+      return parseExperiments(cached.data)
+    }
+    const r = await this.deps.api.get('/v1/experiments')
+    if (!r.ok) return []
+    writeJson(this.deps.listCache ?? null, EXPERIMENTS_CACHE_KEY, { at: now, data: r.data })
+    return parseExperiments(r.data)
   }
 
   /** The measurement id when this visitor may be measured (no exclusion applies), else null. */

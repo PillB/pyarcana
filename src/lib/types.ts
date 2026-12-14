@@ -43,6 +43,23 @@ export interface SectionScreenshot {
   after: number | 'code' | 'callout'
 }
 
+/**
+ * A teaching diagram anchored to one paragraph instead of to the block's end.
+ *
+ * The block-level `figure` slot sits after all the prose. When a block carries
+ * several distinct scenes — the S01 opening teaches reproducibility, the four
+ * setup pieces and Git's history in three consecutive paragraphs — one diagram
+ * at the bottom can only illustrate one of them, and the other two paragraphs
+ * keep doing the work alone. Anchoring each figure to the paragraph it explains
+ * is the same spatial-contiguity move the screenshot records already make with
+ * `after`; a figure without a valid anchor must fail loudly, never silently
+ * move (SectionView warns in dev and the adversarial anchor test ships red).
+ */
+export interface AnchoredFigure extends Figure {
+  /** 0-based index of the paragraph this figure follows. */
+  after: number
+}
+
 export interface TheoryBlock {
   heading: string
   paragraphs: string[]
@@ -53,6 +70,12 @@ export interface TheoryBlock {
    * the words it explains (spatial contiguity) rather than in a gallery.
    */
   figure?: Figure
+  /**
+   * Optional paragraph-anchored diagrams, rendered right after the paragraph
+   * named by `after`, so each scene's picture sits with the prose it explains.
+   * A block may carry `figure` (end of prose) and `figures` (inline) together.
+   */
+  figures?: AnchoredFigure[]
   /**
    * Real screenshots of an interface the learner will operate. Only the seven the owner
    * approved exist (decision D23; D4 still rules out any other). Each sits right after the

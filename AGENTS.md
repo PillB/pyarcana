@@ -53,6 +53,12 @@ Order, never skipped silently — anything unfinished goes to `audit/fixer/OPEN_
   proposed change first: the passage, its replacement and the reasoning (owner, 2026-11-09).
   Tooling applies and verifies. Prose follows `audit/fixer/writing_rules.md`, including
   §I (machine-prose tropes, read against Zinsser's *On Writing Well*).
+- The same rules cover every learner-facing string: button and status labels, figure titles,
+  captions, long descriptions and step texts, glossary entries and error messages (owner,
+  2026-12-11). Before proposing any of it, read it against D1, D13 and §I and remove the
+  giveaways of machine-written prose, above all runs of short staccato sentences, the reflex
+  «no es X, sino Y» contrast and titles built on counted symmetry. Record each change with the
+  rule it answers, so the owner reviews the passage, the replacement and the reason together.
 - Every concept, idea and technique not taught before is explained where it first appears; a
   technique is also exemplified by a runnable example, an exercise or walked script, or a figure
   (owner, 2026-11-25). Standard, failure modes and graph workflow: `docs/agents/lesson-writing.md`.
@@ -154,6 +160,10 @@ Order, never skipped silently — anything unfinished goes to `audit/fixer/OPEN_
   limit, auth or outage: stop, say what it blocked and what is undone, label any weaker
   fallback as weaker, and never report the blocked work as complete.
 - Never delete files to make an error go away.
+- **Reconsider the approach after 3 failed rounds.** Three rounds on one problem that each fail
+  (a red gate, a reverted fix, a review that reopens it) mean the route is wrong, not unlucky.
+  Stop patching, write down why each round failed, and choose a different route in a new
+  pre-execution round before a fourth attempt.
 
 ## Expert standard
 
@@ -184,6 +194,18 @@ path a person takes, and quality-of-life. Full text: `docs/agents/lessons.md`.
 - **Red-team before shipping.** Attack the chosen route as a hostile reviewer would: edge cases,
   bad input, the path a confused person takes, and every other place that shares the root cause.
   Fix the class, not the instance.
+- **Flag similar bugs together.** When a defect is found, search for every other place with the
+  same root cause before reporting, and report them as one group: the shared cause, each place
+  (file:line), which ones this change fixes and which it leaves, and why.
+- **Focus subsequent reviews on newly modified code.** A review after the first one reads the
+  diff since the last review first and hardest (new code is where new defects are), then checks
+  that the earlier findings stayed fixed; it does not re-litigate settled, unchanged code.
+- **Simulate the platform's budgets.** Code that runs under a per-invocation or per-day limit
+  (Workers subrequests, D1 queries and rows written, CPU time) counts what it spends against the
+  documented limit in a test, at the size the data will reach, and stops cleanly with a logged
+  reason before the platform stops it. 11 Dec 2026: reconciliation spent about 10 + 7
+  subrequests per Mercado Pago charge against Free's 50, and each refused rate-limit hit was a
+  billable row write (`workers/billing/src/budget.mjs`, `tests/reconcile.test.mjs`).
 
 - **Simulate drift.** Code that reads lesson content, or a value another file owns, gets a
   test that applies the edits a future round will make (insert, retitle, untag, delete, a new

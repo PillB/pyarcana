@@ -1,0 +1,41 @@
+Initialized empty Git repository in /tmp/tmp.UPU0isreYu/origin.git/
+Cloning into '/tmp/tmp.UPU0isreYu/nairobi'...
+warning: You appear to have cloned an empty repository.
+done.
+[main (root-commit) 62adada] Add shared lesson files
+ 3 files changed, 3 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 hello.py
+ create mode 100644 requirements.txt
+Local commit exists before remote ref: 62adada852e9e31521c3612cd981d472449cf2e4
+To /tmp/tmp.UPU0isreYu/origin.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+Cloning into '/tmp/tmp.UPU0isreYu/berlin'...
+done.
+A and B git rev-parse HEAD after main push and clone: 62adada852e9e31521c3612cd981d472449cf2e4
+Switched to a new branch 'feat/hello-env'
+[feat/hello-env a95c8b0] Describe the course probe
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+To /tmp/tmp.UPU0isreYu/origin.git
+ * [new branch]      feat/hello-env -> feat/hello-env
+branch 'feat/hello-env' set up to track 'origin/feat/hello-env'.
+Cloning into '/tmp/tmp.UPU0isreYu/review'...
+done.
+Feature published and review diff shows README.md; main still 62adada852e9e31521c3612cd981d472449cf2e4
+Merge made by the 'ort' strategy.
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+To /tmp/tmp.UPU0isreYu/origin.git
+   62adada..e2c4c99  main -> main
+Separate integration updates main to e2c4c999edc41d2040c0a65a1458b809d3a1eb38
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+Both environment probes run at the same commit: 62adada852e9e31521c3612cd981d472449cf2e4
+Python 3.12.16
+Nairobi 2.32.3; hello.py => Hola desde mi primer script
+Python 3.12.16
+ModuleNotFoundError: No module named 'requests'
+Berlin after repair 2.32.3

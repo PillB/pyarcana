@@ -43,19 +43,25 @@ async function selectSection(page: Page, sectionId: string) {
   await expect(page.getByTestId('section-root')).toHaveAttribute('data-section-id', sectionId)
 }
 
-async function revealSolutions(page: Page) {
+// Opens every worked solution on the active tab. The clicks are retried until each exercise
+// shows its feedback, because a click can land before the panel's handlers are live: on
+// 2026-11-25 this assertion received 0 of 24 twice on cold runners and passed on rerun. The
+// retry clicks only buttons that still read «Ver solución», so a second pass cannot close a
+// solution the first one opened, and the final count must still equal the number of exercises.
+async function revealSolutions(page: Page, sectionId: string) {
   const buttons = page.locator('[data-testid^="exercise-check-"]')
-  const revealed = await buttons.evaluateAll((elements) => {
-    let count = 0
-    for (const element of elements) {
-      if (!element.textContent?.includes('Ver solución')) continue
-      const button = element as HTMLElement
-      button.click()
-      count++
-    }
-    return count
+  const feedback = page.locator('[data-testid^="exercise-feedback-"]')
+  const total = await buttons.count()
+  await expect(async () => {
+    await buttons.evaluateAll((elements) => {
+      for (const element of elements) {
+        if (element.textContent?.includes('Ver solución')) (element as HTMLElement).click()
+      }
+    })
+    await expect(feedback).toHaveCount(total, { timeout: 2_000 })
+  }, `${sectionId}: every «Ver solución» button should open its solution (expected ${total})`).toPass({
+    timeout: 15_000,
   })
-  await expect(page.locator('[data-testid^="exercise-feedback-"]')).toHaveCount(revealed)
 }
 
 async function captureSurface(
@@ -136,7 +142,7 @@ test.describe('Code rendering fidelity', () => {
         await expect(tabTrigger).toHaveAttribute('data-state', 'active')
         await page.waitForTimeout(250)
         if (tab === 'wedo') {
-          await revealSolutions(page)
+          await revealSolutions(page, section)
           await page.waitForTimeout(250)
         }
 

@@ -366,6 +366,16 @@
 }
 
 /* === Reduced motion === */
+/* Atlas figures revealed part by part (AtlasFigure.tsx). A hidden part keeps its space so the
+   drawing does not jump; the reduced-motion rule below cuts the fade. */
+.atlas-part {
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+.atlas-part[data-shown='false'] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
