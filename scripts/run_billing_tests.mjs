@@ -154,6 +154,8 @@ const CLIENT_SUITES = [
   ["hotkeys", 2],
   ["import-boundary", 2],
   ["legal-content", 9],
+  // Landing button, tour welcome and the line under a passed Autocheck (growth plan, 2026-12-14).
+  ["learner-moments", 1],
   ["licence", 15],
   ["me-extras", 1],
   ["ms-callback", 10],
