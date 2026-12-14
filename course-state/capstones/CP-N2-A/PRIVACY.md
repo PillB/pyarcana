@@ -1,7 +1,8 @@
 # Requisitos de privacidad
 
-Datos sintéticos. El memo no identifica individuos.
+Los datos son sintéticos: ids `C00x` y regiones de laboratorio, sin nombres ni correos. El memo
+habla de regiones y totales, nunca de una persona.
 
-- Solo datos sintéticos (example.test).
-- No se recopila PII real.
-- proveniencia (esto es, de dónde viene cada dato: qué archivo, qué fuente, qué fecha) y mecanismo de corrección cuando aplica.
+- No uses datos de clientes reales, ni siquiera para probar.
+- Cada cifra del memo dice de qué archivo viene, para que otra persona pueda revisarla.
+- Si encuentras un error en los datos, corrígelo en `data/generate.py` y vuelve a generarlos.
