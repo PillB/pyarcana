@@ -252,8 +252,10 @@ test('placement: in the rendered order, the anchor paragraph ends the prose righ
 
 test('proseSegments: with no paragraph screenshot the prose is one piece, as before', () => {
   const block = { heading: 'H', paragraphs: ['a', 'b'] }
-  assert.deepEqual(proseSegments(block), [{ markdown: 'a\n\nb', before: '', shots: [] }])
-  assert.deepEqual(proseSegments({ ...block, screenshots: [{ id: 'x', after: 'code' }] }), [{ markdown: 'a\n\nb', before: '', shots: [] }])
+  assert.deepEqual(proseSegments(block), [{ markdown: 'a\n\nb', before: '', shots: [], figures: [] }])
+  assert.deepEqual(proseSegments({ ...block, screenshots: [{ id: 'x', after: 'code' }] }), [
+    { markdown: 'a\n\nb', before: '', shots: [], figures: [] },
+  ])
 })
 
 test('proseSegments: a split loses and repeats no prose, and the second piece knows the first', () => {

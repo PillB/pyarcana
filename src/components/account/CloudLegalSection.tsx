@@ -19,7 +19,7 @@ import { CONSENT_SENT_KEY } from '@/lib/cloud/consent-sync'
 import { GRANDFATHER_KEY } from '@/lib/cloud/gate'
 import { SURVEY_CAP_KEY } from '@/lib/cloud/surveys'
 import { SEEN_KEY } from '@/lib/cloud/experiments'
-import { ACCOUNT_ARMS_KEY, BOUND_KEY } from '@/lib/cloud/measurement'
+import { ACCOUNT_ARMS_KEY, BOUND_KEY, EXPERIMENTS_CACHE_KEY } from '@/lib/cloud/measurement'
 import { ADSENSE_OPTIN_KEY } from '@/lib/cloud/ad-slot'
 import { NUDGE_KEY, PERSIST_KEY } from '@/lib/cloud/storage-resilience'
 import { TRIAL_CARD_DISMISSED_KEY } from './TrialSoftCard'
@@ -52,6 +52,8 @@ export function storageDisclosure(cfg: CloudConfig): StorageGroup[] {
         { key: `${ARCHIVE_PREFIX}*`, text: 'legalc.key.archive' },
         { key: MS_PENDING_KEY, text: 'legalc.key.msPending', tabOnly: true },
         { key: INTENT_KEY, text: 'legalc.key.intent', tabOnly: true },
+        // Public: the list carries no id and is kept before any consent, like the request it saves.
+        { key: EXPERIMENTS_CACHE_KEY, text: 'legalc.key.expList', tabOnly: true },
         { key: CONSENT_KEY, text: 'legalc.key.consent' },
         { key: CONSENT_SENT_KEY, text: 'legalc.key.consentSent' },
         { key: GRANDFATHER_KEY, text: 'legalc.key.grandfather' },

@@ -1,0 +1,189 @@
+[
+ {
+  "id": "S10-new-b13",
+  "option": "A",
+  "severity": "must",
+  "round": 1,
+  "finding": "Recommended figure heads with a real-looking prompt «(.venv) $ python stdio_split.py > out.txt» and shows out.txt = 'ana perez' and the progress on screen. With the block's code that command does something else: the block only simulates the redirection with redirect_stdout/redirect_stderr into StringIO.",
+  "evidence": "python3.12 -I stdio_split.py > out.txt (block code verbatim) → screen: empty; out.txt: «out.txt  → ['ana perez']» / «terminal → [...]».",
+  "fix": "Header now reads «el bloque simula: python stdio_split.py > out.txt» (no prompt). Alt and verification updated, with the real run recorded.",
+  "status": "fixed",
+  "note": "Option C (normaliza.py) is the real-terminal version if Pablo wants an actual command."
+ },
+ {
+  "id": "S10-new-b12",
+  "option": "A",
+  "severity": "should",
+  "round": 2,
+  "finding": "«con 0 siguen; con 1 o 2 se detienen» states the rule too broadly. A shell script without set -e keeps going after a non-zero code. What fails the step is the CI.",
+  "evidence": "bash semantics; the anchor says only «dependen de esto».",
+  "fix": "Now reads «0 es éxito; con 1 o 2 el CI marca el paso como fallido». Alt updated.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S10-new-b4",
+  "option": "A",
+  "severity": "should",
+  "round": 3,
+  "finding": "The arrow «la usa por dentro» runs straight through the heading «detalle interno: prefijo _», which reads «deta|lle».",
+  "evidence": "preview A-light.png",
+  "fix": "The line is now drawn under a card-coloured band behind the heading.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S12-new-b13",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "Step 4 says «La base queda a medias: 2 de 3 filas». Without a COMMIT, closing the connection leaves 0 rows, as option C itself says. The real risk is that a later COMMIT persists the 2 rows.",
+  "evidence": "python3.12 file db: IntegrityError, no rollback, then con.commit() → count (2,); close without commit → 0.",
+  "fix": "SVG text, step text, alt and verification now say the transaction is half-done and a later COMMIT would save the 2 rows.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S12-new-b15",
+  "option": "C",
+  "severity": "should",
+  "round": 2,
+  "finding": "The recommended option prints `return set(payload) <= ALLOWED`. That is the exact solutionCode of the later transfer exercise S12-T4-A-E3 (egress_checklist.py), so the theory figure gives the answer away. B's title had the same expression.",
+  "evidence": "s12-apis-sql-geo.ts lines ~2016-2035 (solutionCode).",
+  "fix": "C now states the rule in words («¿todas las claves están en ALLOWED?»). B's title uses the function name. Alts updated; results unchanged.",
+  "status": "fixed",
+  "note": "B still mirrors the exercise's four success cases, but those are already public in its preamble."
+ },
+ {
+  "id": "S14-new-b10",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "Verification claims «los ejes están dibujados a escala». On the b = 0 axis, 1e-8 is drawn about 90 px from the centre, not 10× the half-band. The learner-facing note also contained the meta «(verificado con atol=0)».",
+  "evidence": "Re-ran isclose under py3.12/numpy 2.2.6: every in/out claim is correct; only the scale claim is false.",
+  "fix": "Point labelled «1e-8 (fuera de escala): fuera». Meta remark removed. Alt and verification corrected.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S15-new-b7",
+  "option": "A",
+  "severity": "should",
+  "round": 3,
+  "finding": "«✗ TypeError» (failure marker) sits on the behaviour the table recommends: str and string refusing a stray int. The risky behaviour (object silently storing 5) had no marker. The valence was inverted.",
+  "evidence": "preview A-light.png; pandas 3.0.5 TypeError Invalid value '5' for dtype 'str'/'string' (re-run, py3.12).",
+  "fix": "Now reads «TypeError / ✓ lo rechaza» for str and string, and «! lo guarda» (fig-2) for object. Alt updated.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S11-new-b19",
+  "option": "A",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The up-arrow «devuelve c.to_dict()» crosses the label «borde: solo cruzan…».",
+  "evidence": "preview",
+  "fix": "Card-coloured band behind the label.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S14-new-b5",
+  "option": "C",
+  "severity": "nit",
+  "round": 4,
+  "finding": "Step 2 says «suma clientes» for M.mean(axis=0).",
+  "evidence": "mean ≠ sum",
+  "fix": "Now «promedia clientes»; alt updated.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S15-new-b6",
+  "option": "B",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The step 4 highlight box starts in the middle of the «f» of df.",
+  "evidence": "preview B-step4",
+  "fix": "Box moved to x=53 so it starts at «.loc».",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S09-new-b16",
+  "option": "C",
+  "severity": "nit",
+  "round": 1,
+  "finding": "The flow puts ***3456 (phone) into the log event. The block logs only the e-mail and prints phone separately.",
+  "evidence": "mask_pii.py output: the log line has email only; phone=***3456 comes from a separate print.",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "Not the recommended option. It is a generalised flow and does no harm; flagged for Pablo."
+ },
+ {
+  "id": "S09-new-b10",
+  "option": "C",
+  "severity": "nit",
+  "round": 2,
+  "finding": "Step 3 reproduces the next block's counterexample (niveles_error_vs_warning.py) almost verbatim, so the figure pre-empts it.",
+  "evidence": "s09-exceptions-logging.ts contraejemplo block",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "This is the recommended option. The values are exact. It is a placement decision for Pablo (it could move to the counterexample instead)."
+ },
+ {
+  "id": "S12-new-b6",
+  "option": "B",
+  "severity": "nit",
+  "round": 3,
+  "finding": "Amber «!» markers sit on two neutral explanatory notes («Fila 2…», «Filas 3 y 4…»).",
+  "evidence": "preview",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "Not recommended. Cosmetic."
+ },
+ {
+  "id": "S11-new-b16",
+  "option": "A",
+  "severity": "nit",
+  "round": 3,
+  "finding": "The elbow connector from «person: PersonInfo» starts on top of the «p» of «person».",
+  "evidence": "preview",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "Still legible."
+ },
+ {
+  "id": "S09-new-b19",
+  "option": "A",
+  "severity": "nit",
+  "round": 3,
+  "finding": "Step 2: the dashed line for the lost response has no arrowhead, so its direction is only implied by the ✗ and the label.",
+  "evidence": "preview",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "The label «respuesta perdida» and the step text make the direction clear."
+ },
+ {
+  "id": "S13-new-b16",
+  "option": "A",
+  "severity": "nit",
+  "round": 2,
+  "finding": "The egress arrow (ciudad, país) leaves from the «Dashboard y fichas» box rather than from the data or the geocoding step.",
+  "evidence": "preview",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "It is a schematic boundary map and the alt is correct."
+ },
+ {
+  "id": "S15-new-b5",
+  "option": "A",
+  "severity": "nit",
+  "round": 4,
+  "finding": "«off-by-one clásico» is untaught English jargon, and the label/position confusion is not strictly an off-by-one.",
+  "evidence": "anchor paragraph 0 itself uses «off-by-one»",
+  "fix": "—",
+  "status": "wontfix",
+  "note": "Inherited from the course text. It belongs in text_findings for the paragraph, not the figure."
+ }
+]

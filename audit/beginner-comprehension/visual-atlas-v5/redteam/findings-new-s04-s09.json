@@ -1,0 +1,156 @@
+[
+ {
+  "id": "S07-new-b16",
+  "option": "A",
+  "severity": "must",
+  "round": 2,
+  "finding": "Recommended matrix says «Costo de un FN aquí: una persona lo verá en review» for both FNs. That is false for José Pérez / Jose Perez: score 0.0 is below the declared review threshold (0.4), so it goes to no_match and nobody reviews it. The rule is stated more broadly than it is true.",
+  "evidence": "Course: umbral_a_posteriori.py declares UMBRAL_REVIEW = 0.4 and «<0.4 → no_match»; fp_fn_table.py gives José/Jose score=0.0 → FN. The paragraph itself limits «una persona lo verá en review» to Juan Perez / Juan P Perez.",
+  "fix": "Two lines now: «Costo de un FN: con 0.667, una persona lo verá en review; con 0.0 (José/Jose) iría a no_match y nadie lo revisa.» viewBox 500→522. Alt, verification and redteam_fixes updated. Validator PASS; preview checked.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S06-new-b3",
+  "option": "B",
+  "severity": "must",
+  "round": 1,
+  "finding": "Recommended stepper shows each isolate_clients(...) call right before its append: shallow after the alias append, deep after the shallow append. Run in that order, deepcopy copies the already-mutated tags, so deep would be ['vip', 'alias', 'shallow', 'solo-deep']. The figure shows ['vip', 'solo-deep']. That is correct only because the block creates all three copies first, and the figure never says so.",
+  "evidence": "python3.12, the order the steps imply: deep aislado: [{'id': 'C001', 'tags': ['vip', 'alias', 'shallow', 'solo-deep']}]. Block alias_vs_copy.py assigns alias, shallow and deep before any append.",
+  "fix": "Step titles now say «(creada al inicio)». Step 1–3 texts, caption and alt state that the three copies are created at the start, before any append, as in the block. Verification records the counter-run. Validator PASS.",
+  "status": "fixed",
+  "note": "The code boxes still show the assignment next to its append; the title and the step text carry the ordering. A stronger fix would show the three assignments together in step 1 (layout change, left to the owner)."
+ },
+ {
+  "id": "S07-new-b9",
+  "option": "A",
+  "severity": "should",
+  "round": 3,
+  "finding": "Recommended figure: the character cells were 9.5 px wide for 14 px mono glyphs (~8.4 px), so the teal cell strokes cut through letters (C, 1). The cells looked cramped and were hard to read at 460 px.",
+  "evidence": "preview/S07-new-b9/A-light.png before the fix: glyphs touch the cell borders in all three rows.",
+  "fix": "Cells are now 18 px wide on a 20 px pitch (the longest row is 22 chars = 440 px). Brackets and «search lo encuentra» labels are repositioned. Validator PASS; preview re-checked.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S04-new-b9",
+  "option": "B",
+  "severity": "should",
+  "round": 3,
+  "finding": "Every chip that lets a row through was labelled «✓ entra», including ok:3 in variant 1, where its entry is the defect the variant illustrates. That puts a ✓ next to a wrong outcome.",
+  "evidence": "Variant 1 row shows «✓ entra» under \"ok:3\" while the verdict below says «✗ ok:3 entra aunque llegó tras el fallo».",
+  "fix": "«✓ entra» → «entra» (5 chips). The solid border and the word still distinguish it from «salta»/«sin leer». ✓/✗ stays only on each variant verdict. The alt already said «entra». Validator PASS.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S08-new-b2",
+  "option": "A",
+  "severity": "should",
+  "round": 1,
+  "finding": "Table subtitle said every mode opens the file «y se escribe \"nueva\\n\"». With \"r\" nothing can be written (io.UnsupportedOperation), so the \"r\" row («queda 'línea1\\n'») misleads about what was tried.",
+  "evidence": "python3.12: open(p, \"r\", encoding=\"utf-8\").write(\"nueva\\n\") → io.UnsupportedOperation: not writable",
+  "fix": "Subtitle: «Se abre con encoding=\"utf-8\"; con w, a y x se escribe \"nueva\\n\".» Alt says that with r it only reads. Verification entry added. Validator PASS.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S07-new-b8",
+  "option": "A",
+  "severity": "should",
+  "round": 2,
+  "finding": "Row \"@example.com\" → None, ! review says «no afirma: quién es el dueño». That denial has nothing to do with what review means, and a novice cannot connect it to the row.",
+  "evidence": "Other rows deny the claim the status might suggest (ok ≠ buzón existe; review ≠ inválida).",
+  "fix": "Now «no afirma: que el cliente no tenga correo», i.e. review is not «absence of data». Alt updated. Validator PASS.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S04-new-b12",
+  "option": "A",
+  "severity": "nit",
+  "round": 4,
+  "finding": "Warning line «dice filas: 235: una cifra plausible…» has two colons in a row.",
+  "evidence": "SVG text of the ! warning.",
+  "fix": "«dice filas: 235, una cifra plausible con la unidad equivocada.»",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S06-new-b2",
+  "option": "B",
+  "severity": "nit",
+  "round": 4,
+  "finding": "Step 3 footnote «Esta lista tiene 3 filas y txs 4: el append dio 3 + 1 = 4» does not say which list «esta lista» is, and it suggests the two 4s are related.",
+  "evidence": "Step 3 SVG footnote.",
+  "fix": "«ventana pasó de 3 a 4 filas; que txs también tenga 4 es casualidad.» Validator PASS.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S05-new-b9",
+  "option": "A/B/C",
+  "severity": "nit",
+  "round": 1,
+  "finding": "Verification records «mypy 2.4.1», but the mypy in this environment is 2.3.1.",
+  "evidence": "mypy --version → mypy 2.3.1 (compiled: yes). Re-ran tipo.py / dominio.py: same messages (arg-type error; Success: no issues found). python3.12 AttributeError trace identical.",
+  "fix": "Version string corrected in the verification entries.",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S05-new-b16",
+  "option": "A",
+  "severity": "nit",
+  "round": 2,
+  "finding": "The option is named «Flujo rojo-verde-refactor», but the flow starts green («antes: OK»), not with a failing test. The name promises the TDD cycle, which the figure does not show.",
+  "evidence": "Option A step 2: «Ejecútalos contra la versión actual → antes: OK».",
+  "fix": "Renamed to «Flujo: los mismos ejemplos antes y después».",
+  "status": "fixed",
+  "note": ""
+ },
+ {
+  "id": "S04-new-b5",
+  "option": "C",
+  "severity": "nit",
+  "round": 2,
+  "finding": "Step 2 says «la c) solo con strict=True». With strict=True the program still prints two lines before the ValueError, so c) («Un error») is only partly what happens.",
+  "evidence": "zip_strict.py output: Ana 30 / Luis 17 / ValueError…",
+  "fix": "none",
+  "status": "wontfix",
+  "note": "Step 3 of the same option shows the full strict=True output, and C is not the recommended option."
+ },
+ {
+  "id": "S07-new-b16",
+  "option": "A/B",
+  "severity": "nit",
+  "round": 3,
+  "finding": "FP is marked ✗ (failure) but FN only ! (attention), though both are misclassifications. After the fix, José/Jose is a silent miss.",
+  "evidence": "Matrix and trace badges.",
+  "fix": "none",
+  "status": "wontfix",
+  "note": "The asymmetry follows the course paragraph («no lo perdió nadie») and the cost line now states the silent-miss case. The owner can decide whether to recolour."
+ },
+ {
+  "id": "S07-new-b3",
+  "option": "B",
+  "severity": "nit",
+  "round": 2,
+  "finding": "In the flow, «¿Hay partículas o duda?» has only one exit (! review). The «no» branch is missing, so the question looks rhetorical.",
+  "evidence": "Option B render.",
+  "fix": "none",
+  "status": "wontfix",
+  "note": "The course paragraph does not say what happens when the boundary is not ambiguous; the designer already filed this as a text_finding. B is not recommended."
+ },
+ {
+  "id": "S08-new-b5",
+  "option": "A/B",
+  "severity": "nit",
+  "round": 2,
+  "finding": "«permisos 0600» and «Errno 18 Invalid cross-device link» are POSIX behaviour. On Windows the learner sees different permissions and errors, and the figure does not mark it.",
+  "evidence": "tempfile docs: mkstemp mode 0600 is meaningful on POSIX; os.replace across volumes raises a different OSError on Windows.",
+  "fix": "none",
+  "status": "wontfix",
+  "note": "Low impact for the objective (when clean.csv changes). Suggest a «(Linux/macOS)» tag if the figure ships."
+ }
+]

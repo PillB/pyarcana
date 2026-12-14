@@ -1308,3 +1308,22 @@ back. Read this list before a section round; every item cost at least one failed
   raise if `df.index` is not a `RangeIndex`. CP-N2-A needs no change, because a shifted `tx.csv`
   puts amounts in `fecha`, and the strict date format rejects them. A test that put the line first
   in CP-N2-A passed with or without the check, so it was not added.
+
+## Workers/D1 budgets: errors met and how they were closed (11 Dec 2026)
+
+- **A refused rate-limit hit was a billable write.** `hitRateLimit` incremented the bucket and
+  only then compared it with the limit, so every 429 on `POST /v1/events` spent one of the Free
+  plan's 100,000 daily row writes. Root cause: "refused hits still count" was a design note
+  nobody priced against D1's meter. Fix: the upsert's `DO UPDATE` is guarded like `spendBudget`;
+  the test counts SQLite `total_changes()` across 25 refusals (0) and on the 601st request.
+- **Reconciliation could not finish on Free.** Cloudflare counts every fetch and every D1 call
+  (a batch once) against 50 subrequests per invocation; one Mercado Pago subscription re-read
+  costs about 10 + 7 per charge listed (measured on the fakes), and every row then wrote its own
+  stamp, success or not. Root cause: no test counted calls. Fix: `src/budget.mjs` wraps the
+  binding and fetch for the scheduled invocation, reconcile starts a row only with
+  `ROW_COST_CAP` left and writes all outcomes in one batch, and a failure no longer sets
+  `reconciled_at`. Still open: the per-charge cost in `mp-sync.mjs` `syncAll`.
+- **Unbounded retention deletes.** One `DELETE ... WHERE received_at < ?` over a backlog could
+  spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
+  parents deleted only once their children are gone (a chunk boundary would otherwise break
+  the foreign key and roll the batch back).

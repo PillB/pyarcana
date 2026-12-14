@@ -15,6 +15,11 @@ function fill(template: string, vars: Record<string, string | number>): string {
   return Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), template)
 }
 
+/** What a learner reads for a part: its number and its heading («2. Abrir la terminal»). */
+export function partName(index: number, part: TheoryPart): string {
+  return `${index + 1}. ${part.title}`
+}
+
 /** Scroll a part's top under the sticky bars and hand it keyboard focus, so Tab continues there. */
 function goToPart(key: string) {
   const el = document.getElementById(theoryPartDomId(key))
@@ -65,24 +70,28 @@ export function TheoryOutline({
             data-testid="theory-resume"
           >
             <PlayCircle className="h-4 w-4 text-sky-600" aria-hidden="true" />
-            {fill(t('theory.parts.resume', lang), { part: resume.label })}
+            {fill(t('theory.parts.resume', lang), { part: parts.indexOf(resume) + 1 })}
           </button>
         )}
       </div>
+      {/* Chips name each part by its number and its heading. They used to show the subtopic code
+          (T1-A, T2-B): a curriculum id that means nothing to a newcomer. The code stays the
+          storage key and the test id, so saved checkpoints and journeys are unaffected. */}
       <ol className="mt-2 flex flex-wrap gap-1.5">
-        {parts.map((part) => {
+        {parts.map((part, i) => {
           const isRead = readSet.has(part.key)
+          const name = partName(i, part)
           return (
             <li key={part.key}>
               <button
                 type="button"
                 onClick={() => goToPart(part.key)}
                 title={part.title}
-                aria-label={`${part.label}: ${part.title}${isRead ? ` (${t('theory.parts.readShort', lang)})` : ''}`}
+                aria-label={`${name}${isRead ? ` (${t('theory.parts.readShort', lang)})` : ''}`}
                 data-testid={`theory-chip-${part.key}`}
                 data-read={isRead ? 'true' : 'false'}
                 className={cn(
-                  'inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors',
+                  'inline-flex h-8 max-w-[16rem] items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isRead
                     ? 'border-green-600/40 bg-green-600/10 text-green-700 dark:text-green-400'
@@ -90,11 +99,11 @@ export function TheoryOutline({
                 )}
               >
                 {isRead ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 ) : (
-                  <Circle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Circle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
-                {part.label}
+                <span className="truncate">{name}</span>
               </button>
             </li>
           )
@@ -107,11 +116,16 @@ export function TheoryOutline({
 /** One part's blocks, closed by its checkpoint. */
 export function TheoryPartView({
   part,
+  number,
+  total,
   read,
   onToggle,
   children,
 }: {
   part: TheoryPart
+  /** 1-based position of this part in the tab, shown instead of the subtopic code. */
+  number: number
+  total: number
   read: boolean
   onToggle: () => void
   children: ReactNode
@@ -122,11 +136,13 @@ export function TheoryPartView({
       id={theoryPartDomId(part.key)}
       tabIndex={-1}
       role="group"
-      aria-label={`${part.label}: ${part.title}`}
+      aria-label={partName(number - 1, part)}
       className="scroll-mt-40 space-y-6 focus-visible:outline-none"
       data-testid={`theory-part-${part.key}`}
     >
-      <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">{part.label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+        {fill(t('theory.parts.position', lang), { n: number, total })}
+      </p>
       {children}
       <div
         className={cn(
@@ -139,7 +155,7 @@ export function TheoryPartView({
           <>
             <span className="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400" role="status">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              {fill(t('theory.parts.saved', lang), { part: part.label })}
+              {fill(t('theory.parts.saved', lang), { part: number })}
             </span>
             <button
               type="button"
@@ -158,7 +174,7 @@ export function TheoryPartView({
             data-testid={`theory-checkpoint-mark-${part.key}`}
           >
             <Flag className="h-4 w-4" aria-hidden="true" />
-            {fill(t('theory.parts.mark', lang), { part: part.label })}
+            {fill(t('theory.parts.mark', lang), { part: number })}
           </button>
         )}
       </div>

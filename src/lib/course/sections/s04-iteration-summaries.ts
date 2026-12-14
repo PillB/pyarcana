@@ -166,7 +166,7 @@ original intacto: [10, 0, -2, 5]`,
       subtopicId: "S04-T1-B",
       paragraphs: [
         "Dos problemas parecen iguales y no lo son: **numerar** una sola secuencia y **alinear** dos secuencias. `enumerate(seq, start=1)` resuelve lo primero sin llevar un contador manual; `zip(a, b)` resuelve lo segundo, pero solo si puedes defender que ambas columnas tienen la misma longitud.",
-        "**`zip(a, b)`** empareja valores que ocupan la misma posición. Sin `strict=True`, se detiene en el grupo más corto. Si `nombres` tiene 3 valores y `edades` tiene 2, el tercer nombre desaparece en silencio. En el entorno Python 3.12 del curso, usa `zip(a, b, strict=True)` cuando las longitudes deban coincidir. Si no coinciden, Python lanza un `ValueError`. Este error indica que los valores recibidos no cumplen ese requisito.",
+        "**`zip(a, b)`** empareja valores que ocupan la misma posición. Sin `strict=True`, se detiene en el grupo más corto. Si `nombres` tiene 3 valores y `edades` tiene 2, el tercer nombre desaparece en silencio. En el entorno Python 3.12 del curso, usa `zip(a, b, strict=True)` cuando las longitudes deban coincidir. Si no coinciden, Python lanza un `ValueError` al llegar al final del grupo más corto, después de entregar las parejas completas. Este error indica que los valores recibidos no cumplen ese requisito.",
         "**Nunca** asumas que dos columnas CSV llegaron alineadas solo porque “deberían”. Comprueba sus longitudes (`len(a)==len(b)` o `zip(..., strict=True)`) antes de procesarlas juntas. Un zip corto silencioso infla o reduce las tasas de reject del resumen.",
       ],
       code: {
