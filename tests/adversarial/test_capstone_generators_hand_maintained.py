@@ -78,8 +78,8 @@ class GeneratorsLeaveHandMaintainedPackagesAlone(unittest.TestCase):
         self.assertLessEqual({"CP-N1-A", "CP-N1-B", "CP-N1-C"}, set(LISTED))
 
     def test_the_list_names_every_rebuilt_package(self):
-        # CP-N2-A joined on 2026-11-30 (proposal 12, item 6, with the proposal 11 design).
-        self.assertEqual(sorted(LISTED), ["CP-N1-A", "CP-N1-B", "CP-N1-C", "CP-N2-A"])
+        # CP-N2-A and CP-N2-B joined on 2026-11-30 (proposal 12, item 6, with the proposal 11 design).
+        self.assertEqual(sorted(LISTED), ["CP-N1-A", "CP-N1-B", "CP-N1-C", "CP-N2-A", "CP-N2-B"])
 
     def test_both_generators_ran(self):
         self.assertIn("[skip] CP-N1-A is hand-maintained", self.formal.stdout, self.formal.stderr)
