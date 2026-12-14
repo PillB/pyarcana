@@ -135,6 +135,15 @@ test("crons match the code's dispatch table, and observability is on", () => {
   assert.equal(section(TOML, "observability").enabled, "true");
 });
 
+test("Workers Logs keep every console line but no per-request record (Free: 0.5 GB a day, hit 2026-12-11)", () => {
+  const logs = section(TOML, "observability.logs");
+  assert.equal(logs.enabled, "true", "logs stay on: the worker's error lines are the only record of a failed request");
+  assert.equal(logs.invocation_logs, "false", "one automatic record per request is what filled the daily log allowance");
+  for (const where of [section(TOML, "observability"), logs]) {
+    assert.ok(where.head_sampling_rate === undefined || Number(where.head_sampling_rate) === 1, "sampling would drop error lines too; cut volume with invocation_logs instead");
+  }
+});
+
 test("DESIGN-v3 §A: the static export is served from the same worker, the API path runs the worker first", () => {
   const assets = section(TOML, "assets");
   assert.equal(unquote(assets.directory), "../../out");

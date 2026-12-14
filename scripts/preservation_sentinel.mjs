@@ -30,6 +30,7 @@ import {
   parseSectionIdRenames,
 } from './section_id_renames.mjs'
 import { ROADMAP_PATH, roadmapSectionCount } from './preservation/roadmap_section_count.mjs'
+import { MAX_BUFFER } from './preservation/history.mjs'
 import { ANCHORS_PATH, ledgerFindings, ledgeredRemovals, readAnchorState, readOwnerDecisions } from './exercise_meaning.mjs'
 
 const ROOT = process.cwd()
@@ -47,7 +48,10 @@ const PROGRESS_FIELDS = [
 ]
 
 function git(cmd) {
-  return execSync(cmd, { cwd: ROOT, encoding: 'utf8' }).trim()
+  // Node's default maxBuffer is 1 MiB. `git ls-tree -r` and `git ls-files` passed it on 11 Dec 2026
+  // (15,425 paths, 1,053,530 bytes) and execSync threw ENOBUFS, which the sentinel reported as
+  // TESTS_MIGRATIONS_UNCOMPARABLE on PR 226.
+  return execSync(cmd, { cwd: ROOT, encoding: 'utf8', maxBuffer: MAX_BUFFER }).trim()
 }
 
 function tryGit(cmd) {
