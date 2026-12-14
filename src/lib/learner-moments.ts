@@ -1,4 +1,3 @@
-import { formatDate } from '@/lib/cloud/billing-ui'
 import { fillTemplate } from '@/lib/cloud/ui-state'
 import { t, type Language } from '@/lib/i18n'
 
@@ -7,28 +6,33 @@ export interface MilestoneInput {
   completedIds: readonly string[]
   /** The ids of the course's sections, in order. */
   courseIds: readonly string[]
-  /** progress-store startDate: an ISO string set the first time «Empezar» is pressed, or null. */
-  startDateIso: string | null
   lang: Language
-  /** Now, in ms; a start date after it (a wrong clock) is left out rather than shown. */
-  nowMs: number
 }
 
 /**
  * The sentence under «¡Buenazo! Sección completada»: how many of the course's sections the learner
- * has completed and, when the course knows it, the day they started. Both come from their own
- * stored progress, so the line is about them and never states a figure the device does not hold.
+ * has completed, from their own stored progress, so the line never states a figure the device does
+ * not hold. It names no start date: progress-store's startDate is set when the landing's «Empezar» or
+ * «Continuar» button is first pressed, not when the learner first opened a section, so it cannot be
+ * called the day they started (review of PR #236).
  * Only ids of current sections count, so an id left by an old migration never shows "53 de 52".
  * null when nothing true can be said (no current section completed).
  */
-export function milestoneNote({ completedIds, courseIds, startDateIso, lang, nowMs }: MilestoneInput): string | null {
+export function milestoneNote({ completedIds, courseIds, lang }: MilestoneInput): string | null {
   const done = new Set(completedIds)
   const n = courseIds.filter((id) => done.has(id)).length
   if (n === 0) return null
-  const vars = { n: String(n), total: String(courseIds.length) }
-  const startMs = startDateIso ? Date.parse(startDateIso) : Number.NaN
-  if (!Number.isFinite(startMs) || startMs > nowMs) return fillTemplate(t('milestone.count', lang), vars)
-  return fillTemplate(t('milestone.since', lang), { ...vars, date: formatDate(Math.floor(startMs / 1000), lang) })
+  return fillTemplate(t('milestone.count', lang), { n: String(n), total: String(courseIds.length) })
+}
+
+/**
+ * The language of the Autocheck result card. Its own lines («¡Buenazo! Sección completada»,
+ * «3 de 5 correctas», «Reintentar») are written in Spanish in SectionView.tsx whatever the UI
+ * language, so a line added to that card follows the card: Spanish of Spain when the UI is es-ES,
+ * Peruvian Spanish otherwise, which is the card's own register («¡Buenazo!»).
+ */
+export function autocheckCardLang(uiLang: Language): Language {
+  return uiLang === 'es-ES' ? 'es-ES' : 'es-PE'
 }
 
 /**

@@ -8,15 +8,13 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { t, type Language } from '@/lib/i18n'
-import { milestoneNote, startLabel } from '@/lib/learner-moments'
+import { autocheckCardLang, milestoneNote, startLabel } from '@/lib/learner-moments'
 import { STEPS } from '@/components/course/InteractiveTour'
 
 const LANGS: readonly Language[] = ['es-PE', 'es-ES', 'en']
 const COURSE = ['S01', 'S02', 'S03', 'S04']
-// Midday UTC, so the day is the same in every time zone from UTC-11 to UTC+11 a CI runner may use.
-const STARTED = '2026-12-03T12:00:00.000Z'
-const NOW = Date.parse('2026-12-14T12:00:00.000Z')
 
 test('the first button names the section it opens, in every language', () => {
   // Guards: a dictionary entry without {n} ("Empezar ahora") or a missing key, which t() turns into
@@ -35,34 +33,45 @@ test('the first button names the section it opens, in every language', () => {
 test('the milestone line counts only sections the course has, never stale or repeated ids', () => {
   // Guards: counting completedIds.length. An id an old migration left behind ('basics-legacy') and a
   // duplicate must not count. Red if milestoneNote counts the stored array instead of course ids.
-  const note = milestoneNote({ completedIds: ['S01', 'S03', 'basics-legacy', 'S03'], courseIds: COURSE, startDateIso: null, lang: 'es-PE', nowMs: NOW })
+  const note = milestoneNote({ completedIds: ['S01', 'S03', 'basics-legacy', 'S03'], courseIds: COURSE, lang: 'es-PE' })
   assert.equal(note, 'Completaste 2 de las 4 secciones del curso.')
+  assert.equal(milestoneNote({ completedIds: ['S02'], courseIds: COURSE, lang: 'es-ES' }), 'Has completado 1 de las 4 secciones del curso.')
 })
 
-test('the milestone line names the day the learner started, when the device knows it', () => {
-  // Guards: a date shown that the store does not hold, and a {date} placeholder left in the text.
-  const es = milestoneNote({ completedIds: ['S01'], courseIds: COURSE, startDateIso: STARTED, lang: 'es-PE', nowMs: NOW })
-  assert.equal(es, 'Desde que empezaste, el 3 de diciembre de 2026, completaste 1 de las 4 secciones del curso.')
-  const en = milestoneNote({ completedIds: ['S01'], courseIds: COURSE, startDateIso: STARTED, lang: 'en', nowMs: NOW })
-  assert.equal(en, 'Since you started on December 3, 2026, you have completed 1 of the 4 sections in the course.')
-})
-
-test('without a trustworthy start date the line drops the date instead of inventing one', () => {
-  // Guards: "Invalid Date" or a day in the future (a wrong clock) shown as when they started.
-  for (const startDateIso of [null, '', 'not a date', '2027-01-01T00:00:00.000Z']) {
-    for (const lang of LANGS) {
-      const note = milestoneNote({ completedIds: ['S02'], courseIds: COURSE, startDateIso, lang, nowMs: NOW })
-      if (note === null) throw new assert.AssertionError({ message: `${lang} ${String(startDateIso)}: expected the count sentence, got null` })
-      assert.ok(!/\{|Invalid|2027/.test(note), `${lang} ${String(startDateIso)}: «${note}» shows a date it cannot vouch for`)
-      assert.ok(note.includes('1') && note.includes('4'), `${lang}: «${note}» should say 1 of 4`)
-    }
+test('the milestone line names no start date, because the store does not record one', () => {
+  // Guards the review finding on PR #236: «Desde que empezaste, el 3 de diciembre…» named the day the
+  // landing button was first pressed (progress-store setStartDate, called only from Dashboard.tsx),
+  // not the day the learner first opened a section. Red if a dictionary gets a dated milestone key
+  // back, if milestone.count takes a {date}, or if the note component reads startDate again.
+  for (const lang of LANGS) {
+    const count = t('milestone.count', lang)
+    assert.ok(count !== 'milestone.count', `${lang}: milestone.count is missing, so the page would show the bare key`)
+    assert.ok(!/\{date\}|empez|started/i.test(count), `${lang}: milestone.count «${count}» names a start it cannot vouch for`)
+    assert.equal(t('milestone.since', lang), 'milestone.since', `${lang}: a dated milestone line is back in the dictionary («${t('milestone.since', lang)}»)`)
   }
+  const component = readFileSync('src/components/course/SectionMilestoneNote.tsx', 'utf8')
+  assert.ok(!/startDate/.test(component), 'SectionMilestoneNote.tsx reads startDate again: that field is when «Empezar» was pressed, not when the learner started')
 })
 
 test('no line at all while no current section is complete', () => {
   // Guards: «Completaste 0 de las 4 secciones» under a card that just said «Sección completada».
-  assert.equal(milestoneNote({ completedIds: [], courseIds: COURSE, startDateIso: STARTED, lang: 'es-PE', nowMs: NOW }), null)
-  assert.equal(milestoneNote({ completedIds: ['gone'], courseIds: COURSE, startDateIso: STARTED, lang: 'en', nowMs: NOW }), null)
+  assert.equal(milestoneNote({ completedIds: [], courseIds: COURSE, lang: 'es-PE' }), null)
+  assert.equal(milestoneNote({ completedIds: ['gone'], courseIds: COURSE, lang: 'en' }), null)
+})
+
+test('the milestone line speaks the language of the Autocheck card it sits in', () => {
+  // Guards the review finding on PR #236: with the UI in English the card read «¡Buenazo! Sección
+  // completada», «3 de 5 correctas» and then an English line. Red if autocheckCardLang returns the UI
+  // language as is. If the card's own lines are ever translated, the second assertion goes red and
+  // this test should change so the note follows the UI language like the rest of the card.
+  assert.equal(autocheckCardLang('en'), 'es-PE', 'with the UI in English the note would be English inside a Spanish card')
+  assert.equal(autocheckCardLang('es-ES'), 'es-ES', 'es-ES learners would get Peruvian «Completaste» instead of «Has completado»')
+  assert.equal(autocheckCardLang('es-PE'), 'es-PE')
+  assert.equal(milestoneNote({ completedIds: ['S01'], courseIds: COURSE, lang: autocheckCardLang('en') }), 'Completaste 1 de las 4 secciones del curso.')
+  const view = readFileSync('src/components/course/SectionView.tsx', 'utf8')
+  for (const line of ['¡Buenazo! Sección completada', 'de {total} correctas', 'Reintentar']) {
+    assert.ok(view.includes(line), `SectionView.tsx no longer writes «${line}» in Spanish: the Autocheck card may be localised now, so the milestone note should follow the UI language (drop autocheckCardLang)`)
+  }
 })
 
 test('the tour welcome says what the tour does and names the Skip button by its real label', () => {
