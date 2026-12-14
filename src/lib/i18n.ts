@@ -357,7 +357,7 @@ const translations: Record<Language, Dict> = {
 
     // Interactive tour (first-visit guide)
     'tour.welcome.title': 'Bienvenido a PyArcana',
-    'tour.welcome.body': 'Esta es una guía rápida para conocer la plataforma. El recuento de pasos se muestra abajo y puede variar si algún panel no está disponible. Pulsa Siguiente o Enter para avanzar; Esc para salir en cualquier momento.',
+    'tour.welcome.body': 'Te mostramos dónde está cada parte del curso, entramos un momento a la Sección 1 y terminamos en la página de inicio. Si prefieres empezar ya, pulsa «Saltar» y abre la Sección 1.',
     'tour.sections.title': 'Secciones del curso',
     'tour.sections.body': 'En la barra lateral tienes las 52 secciones del curso. Cada una sigue el método I Do / We Do / You Do / Autocheck. Marca tu progreso y vuelve cuando quieras.',
     'tour.capstones.title': 'Proyectos y Capstones',
@@ -1497,7 +1497,7 @@ const translations: Record<Language, Dict> = {
 
     // Interactive tour (first-visit guide)
     'tour.welcome.title': 'Bienvenido a PyArcana',
-    'tour.welcome.body': 'Esta es una guía rápida para conocer la plataforma. El recuento de pasos se muestra abajo y puede variar si algún panel no está disponible. Pulsa Siguiente o Enter para avanzar; Esc para salir en cualquier momento.',
+    'tour.welcome.body': 'Te mostramos dónde está cada parte del curso, entramos un momento en la Sección 1 y terminamos en la página de inicio. Si prefieres empezar ya, pulsa «Saltar» y abre la Sección 1.',
     'tour.sections.title': 'Secciones del curso',
     'tour.sections.body': 'En la barra lateral tienes las 52 secciones del curso. Cada una sigue el método I Do / We Do / You Do / Autocheck. Marca tu progreso y vuelve cuando quieras.',
     'tour.capstones.title': 'Proyectos y Capstones',
@@ -2637,7 +2637,7 @@ const translations: Record<Language, Dict> = {
 
     // Interactive tour (first-visit guide)
     'tour.welcome.title': 'Welcome to PyArcana',
-    'tour.welcome.body': 'This is a quick tour of the platform. The step count below can change if a panel is not available. Press Next or Enter to advance; Esc to exit at any time.',
+    'tour.welcome.body': 'We show you where each part of the course is, step into Section 1 for a moment and finish on the home page. If you would rather start now, press "Skip" and open Section 1.',
     'tour.sections.title': 'Course sections',
     'tour.sections.body': 'The sidebar lists all 52 course sections. Each one follows the I Do / We Do / You Do / Autocheck method. Track your progress and come back any time.',
     'tour.capstones.title': 'Projects and Capstones',

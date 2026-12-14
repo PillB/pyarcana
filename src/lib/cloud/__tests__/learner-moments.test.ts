@@ -8,8 +8,9 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import type { Language } from '@/lib/i18n'
+import { t, type Language } from '@/lib/i18n'
 import { milestoneNote, startLabel } from '@/lib/learner-moments'
+import { STEPS } from '@/components/course/InteractiveTour'
 
 const LANGS: readonly Language[] = ['es-PE', 'es-ES', 'en']
 const COURSE = ['S01', 'S02', 'S03', 'S04']
@@ -64,3 +65,18 @@ test('no line at all while no current section is complete', () => {
   assert.equal(milestoneNote({ completedIds: ['gone'], courseIds: COURSE, startDateIso: STARTED, lang: 'en', nowMs: NOW }), null)
 })
 
+test('the tour welcome says what the tour does and names the Skip button by its real label', () => {
+  // Guards drift between the welcome text and the tour: renaming 'tour.skip' (the text would name a
+  // button that is not there), or a tour that no longer opens Section 1 or no longer ends on the home
+  // page. Red if tour.skip changes in one dictionary only, or if the last navigate stops being 'home'.
+  for (const lang of LANGS) {
+    const body = t('tour.welcome.body', lang)
+    const skip = t('tour.skip', lang)
+    assert.ok(body.includes(skip), `${lang}: the welcome text should name the button «${skip}»; it says «${body}»`)
+    assert.ok(/(Secci[oó]n|Section) 1\b/.test(body), `${lang}: the welcome text should name Section 1; it says «${body}»`)
+  }
+  assert.equal(STEPS[0].titleKey, 'tour.welcome.title', 'the welcome step is no longer the first step')
+  assert.ok(STEPS.some((s) => s.navigate === 'section' && s.sectionId === 'S01'), 'the tour no longer opens Section 1, as its welcome text says')
+  const navigations = STEPS.filter((s) => s.navigate)
+  assert.equal(navigations.at(-1)?.navigate, 'home', 'the tour no longer ends on the home page, as its welcome text says')
+})
