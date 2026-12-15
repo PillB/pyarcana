@@ -384,7 +384,7 @@ function annotateGlossaryTermsPlain(
 ): string {
   if (!terms.length) return plain
   const holes: string[] = []
-  // Protect fenced-style inline code and already-marked spans
+  // Protect inline code now, and each marked span as it is made (below)
   let text = plain.replace(/`[^`]+`/g, (m) => {
     const i = holes.length
     holes.push(m)
@@ -412,7 +412,13 @@ function annotateGlossaryTermsPlain(
       if (!re.test(text)) continue
       text = text.replace(re, (_full, before: string, match: string) => {
         seen.add(term.id)
-        return `${before}⟦TERM:${term.id}⟧${match}⟦/TERM⟧`
+        // Stash the marked span like inline code, so a shorter alias of a later term cannot
+        // match inside it. Unstashed, `commits` matched inside the already-marked
+        // «Conventional Commits» and nested a second marker, which the lazy split in
+        // InlineAnnotated cut in half: S01's We Do showed «Conventional ⟦TERM:commit⟧Commits⟦/TERM⟧».
+        const i = holes.length
+        holes.push(`⟦TERM:${term.id}⟧${match}⟦/TERM⟧`)
+        return `${before}\u0000${i}\u0000`
       })
       break
     }
