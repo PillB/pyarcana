@@ -168,7 +168,11 @@ class TestLearnerCopyHonesty(unittest.TestCase):
         view = _read("src/components/course/SectionView.tsx")
         self.assertIn("function QuizTab", view)
         self.assertIn("handleRetry", view)
-        self.assertIn("vuelve a intentarlo", view)
+        # The retry invitation moved into autocheck-result.ts with proposal 14 (20 Dec 2026); the
+        # card must still take its heading from there, and that heading must still invite a retry.
+        self.assertIn("{autocheckHeading(reveal)}", view)
+        self.assertIn("vuelve a intentarlo", _read("src/lib/course/autocheck-result.ts"))
+        self.assertIn("Reintentar", view)
         self.assertNotRegex(
             view[view.index("function QuizTab"): view.index("function QuizTab") + 4000],
             r"maxAttempts|MAX_ATTEMPTS|intentos máximo",

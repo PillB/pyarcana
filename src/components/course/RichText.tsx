@@ -300,6 +300,62 @@ const SENTINEL = String.fromCharCode(2)
  * printing exactly that, because the runtime audit executes it and compares.
  */
 
+/**
+ * CommonMark's flanking rule for a `*` delimiter pair at [at, at + length) of `text`.
+ *
+ * Without it, Python written in prose without backticks turned into emphasis: the S02 hint
+ * «print(-3**2) y print((-3)**2)» rendered as «print(-3<strong>2) y print((-3)</strong>2)», and
+ * the S09 hint «a***@ejemplo.pe tel=***1222» lost its masks to bold italics (daily live test,
+ * 16 Dec 2026). The opening run must be left-flanking and the closing run right-flanking,
+ * judged on the characters around the whole run of asterisks, as CommonMark 0.31 §6.2 defines.
+ * This only ever rejects a pair the old regex accepted; it never creates one.
+ */
+function emphasisPair(text: string, at: number, length: number): boolean {
+  const open = starRun(text, at)
+  const close = starRun(text, at + length - 1)
+  return isLeftFlanking(open.before, open.after) && isRightFlanking(close.before, close.after)
+}
+
+/**
+ * Wraps each `pattern` match in `tag` where emphasisPair allows it. A rejected match is not
+ * consumed: the scan resumes one character later, so its closing run can still open the next
+ * pair («(2+****+2). **Éxito:**» keeps «Éxito:» bold).
+ */
+function applyEmphasis(text: string, pattern: RegExp, tag: 'strong' | 'em'): string {
+  let out = ''
+  let from = 0
+  pattern.lastIndex = 0
+  for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
+    if (!emphasisPair(text, m.index, m[0].length)) {
+      pattern.lastIndex = m.index + 1
+      continue
+    }
+    out += `${text.slice(from, m.index)}<${tag}>${m[1]}</${tag}>`
+    from = m.index + m[0].length
+  }
+  return out + text.slice(from)
+}
+
+/** The characters just outside the run of `*` that contains position `i` ('' at either end). */
+function starRun(text: string, i: number): { before: string; after: string } {
+  let start = i
+  let end = i
+  while (start > 0 && text[start - 1] === '*') start--
+  while (end < text.length - 1 && text[end + 1] === '*') end++
+  return { before: text[start - 1] ?? '', after: text[end + 1] ?? '' }
+}
+
+const isSpace = (c: string) => c === '' || /\s/u.test(c)
+const isPunct = (c: string) => /[\p{P}\p{S}]/u.test(c)
+
+function isLeftFlanking(before: string, after: string): boolean {
+  return !isSpace(after) && (!isPunct(after) || isSpace(before) || isPunct(before))
+}
+
+function isRightFlanking(before: string, after: string): boolean {
+  return !isSpace(before) && (!isPunct(before) || isSpace(after) || isPunct(after))
+}
+
 function renderInline(text: string): string {
   // Protect term markers so bold/code regex do not split them
   const markers: string[] = []
@@ -327,10 +383,9 @@ function renderInline(text: string): string {
     codeSpans.push(inner)
     return SENTINEL + i + SENTINEL
   })
-  // bold
-  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-  // italic
-  out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>')
+  // bold, then italic, each only where its delimiters can open and close (see emphasisPair)
+  out = applyEmphasis(out, /\*\*([^*]+)\*\*/g, 'strong')
+  out = applyEmphasis(out, /\*([^*]+)\*/g, 'em')
   // restore code spans now that emphasis parsing is done
   out = out.replace(
     new RegExp(SENTINEL + '(\\d+)' + SENTINEL, 'g'),
@@ -384,7 +439,7 @@ function annotateGlossaryTermsPlain(
 ): string {
   if (!terms.length) return plain
   const holes: string[] = []
-  // Protect fenced-style inline code and already-marked spans
+  // Protect inline code now, and each marked span as it is made (below)
   let text = plain.replace(/`[^`]+`/g, (m) => {
     const i = holes.length
     holes.push(m)
@@ -412,7 +467,13 @@ function annotateGlossaryTermsPlain(
       if (!re.test(text)) continue
       text = text.replace(re, (_full, before: string, match: string) => {
         seen.add(term.id)
-        return `${before}⟦TERM:${term.id}⟧${match}⟦/TERM⟧`
+        // Stash the marked span like inline code, so a shorter alias of a later term cannot
+        // match inside it. Unstashed, `commits` matched inside the already-marked
+        // «Conventional Commits» and nested a second marker, which the lazy split in
+        // InlineAnnotated cut in half: S01's We Do showed «Conventional ⟦TERM:commit⟧Commits⟦/TERM⟧».
+        const i = holes.length
+        holes.push(`⟦TERM:${term.id}⟧${match}⟦/TERM⟧`)
+        return `${before}\u0000${i}\u0000`
       })
       break
     }
