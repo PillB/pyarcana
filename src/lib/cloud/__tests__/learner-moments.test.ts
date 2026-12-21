@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { t, type Language } from '@/lib/i18n'
 import { autocheckCardLang, milestoneNote, startLabel } from '@/lib/learner-moments'
+import { autocheckHeading } from '@/lib/course/autocheck-result'
 import { STEPS } from '@/components/course/InteractiveTour'
 
 const LANGS: readonly Language[] = ['es-PE', 'es-ES', 'en']
@@ -61,15 +62,17 @@ test('no line at all while no current section is complete', () => {
 
 test('the milestone line speaks the language of the Autocheck card it sits in', () => {
   // Guards the review finding on PR #236: with the UI in English the card read «¡Buenazo! Sección
-  // completada», «3 de 5 correctas» and then an English line. Red if autocheckCardLang returns the UI
+  // completada» (now «¡Buenazo! Aprobaste el Autocheck»), «3 de 5 correctas» and then an English line. Red if autocheckCardLang returns the UI
   // language as is. If the card's own lines are ever translated, the second assertion goes red and
   // this test should change so the note follows the UI language like the rest of the card.
   assert.equal(autocheckCardLang('en'), 'es-PE', 'with the UI in English the note would be English inside a Spanish card')
   assert.equal(autocheckCardLang('es-ES'), 'es-ES', 'es-ES learners would get Peruvian «Completaste» instead of «Has completado»')
   assert.equal(autocheckCardLang('es-PE'), 'es-PE', 'es-PE learners would get another dialect inside the Autocheck card')
   assert.equal(milestoneNote({ completedIds: ['S01'], courseIds: COURSE, lang: autocheckCardLang('en') }), 'Completaste 1 de las 4 secciones del curso.', 'en UI: the note inside the Spanish Autocheck card is not the es-PE line')
+  // The heading moved to autocheckHeading (course/autocheck-result.ts) on 20 Dec 2026, still Spanish.
+  assert.equal(autocheckHeading(true), '¡Buenazo! Aprobaste el Autocheck', 'the passed heading is no longer this Spanish line: the Autocheck card may be localised now, so the milestone note should follow the UI language (drop autocheckCardLang)')
   const view = readFileSync('src/components/course/SectionView.tsx', 'utf8')
-  for (const line of ['¡Buenazo! Sección completada', 'de {total} correctas', 'Reintentar']) {
+  for (const line of ['de {total} correctas', 'Reintentar']) {
     assert.ok(view.includes(line), `SectionView.tsx no longer writes «${line}» in Spanish: the Autocheck card may be localised now, so the milestone note should follow the UI language (drop autocheckCardLang)`)
   }
 })

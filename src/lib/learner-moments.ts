@@ -10,7 +10,7 @@ export interface MilestoneInput {
 }
 
 /**
- * The sentence under «¡Buenazo! Sección completada»: how many of the course's sections the learner
+ * The sentence under the passed Autocheck's heading («¡Buenazo! Aprobaste el Autocheck»): how many of the course's sections the learner
  * has completed, from their own stored progress, so the line never states a figure the device does
  * not hold. It names no start date: progress-store's startDate is set when the landing's «Empezar» or
  * «Continuar» button is first pressed, not when the learner first opened a section, so it cannot be
@@ -26,9 +26,9 @@ export function milestoneNote({ completedIds, courseIds, lang }: MilestoneInput)
 }
 
 /**
- * The language of the Autocheck result card. Its own lines («¡Buenazo! Sección completada»,
- * «3 de 5 correctas», «Reintentar») are written in Spanish in SectionView.tsx whatever the UI
- * language, so a line added to that card follows the card: Spanish of Spain when the UI is es-ES,
+ * The language of the Autocheck result card. Its own lines (the heading from autocheckHeading in
+ * course/autocheck-result.ts, «3 de 5 correctas» and «Reintentar» in SectionView.tsx) are written in
+ * Spanish whatever the UI language, so a line added to that card follows the card: Spanish of Spain when the UI is es-ES,
  * Peruvian Spanish otherwise, which is the card's own register («¡Buenazo!»).
  */
 export function autocheckCardLang(uiLang: Language): Language {
