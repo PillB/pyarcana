@@ -69,6 +69,7 @@ import { proseSegments, shotsAfter } from '@/lib/course/section-shots'
 import { SetupIntroLink } from '@/components/setup/SetupIntroLink'
 import { WebTrackLink } from '@/components/tracks/WebTrackLink'
 import { SteppedCode } from './SteppedCode'
+import { AUTOCHECK_BELOW_PASS_HINT, autocheckHeading } from '@/lib/course/autocheck-result'
 import { ProgressRing } from './ProgressRing'
 import { SectionMilestoneNote } from './SectionMilestoneNote'
 import { StepNavButtons, StepNextInline } from './StepNavButtons'
@@ -1002,6 +1003,7 @@ function QuizTab({
                       key={oIdx}
                       onClick={() => handleSelect(qIdx, oIdx)}
                       disabled={submitted}
+                      aria-pressed={isSelected}
                       data-testid={`sc-q-${qIdx}-opt-${oIdx}`}
                       className={cn(
                         'flex w-full items-center gap-3 rounded-lg border p-3 text-left text-sm transition-all',
@@ -1078,7 +1080,7 @@ function QuizTab({
             </div>
           </div>
           <div className="text-lg font-bold">
-            {reveal ? '¡Buenazo! Sección completada' : 'Casi, vuelve a intentarlo'}
+            {autocheckHeading(reveal)}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {correct} de {total} correctas ({pct}%)
@@ -1086,7 +1088,7 @@ function QuizTab({
           <SectionMilestoneNote show={reveal} sectionId={section.id} courseIds={courseIds} />
           {!reveal && (
             <p className="mt-2 text-sm text-muted-foreground" data-testid="sc-below-pass">
-              Verás las respuestas correctas y sus explicaciones cuando alcances el 70%; ahora repasa la teoría y el I Do de esta sección y reintenta.
+              {AUTOCHECK_BELOW_PASS_HINT}
             </p>
           )}
           <div className="mt-4 flex justify-center gap-2">
