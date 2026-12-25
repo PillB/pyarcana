@@ -4110,6 +4110,116 @@
       "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
       "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 412,
+      "id": "S30-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "8b2a6a39080416b8f4cd704336979c982300b2f096bba63c02e59702d2492b7a",
+      "to_fp": "b799632c3a46807d8609010403f795eb8af13d20e19031af3ca69a9cac46b5fa",
+      "reason": "WEDO-01.1: the fixture has a triple internal space, so strip() alone no longer passes. Same task: exact comparison after casefold and collapsing spaces.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 413,
+      "id": "S30-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "b5c2d687f56a339e0f354a0befde19eb97953c8822960b103037dca77442d2c5",
+      "to_fp": "f35ac12a7eeac31d51682a86e19ddc579643434f1fb184554fa768bbae0b9829",
+      "reason": "WEDO-03.1/03.2: two calls, 3 days (0.5) and 4 days (0.0), so `<` fails; the hint uses the int delta. Same task: the tolerance band.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 414,
+      "id": "S30-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "ac0aec3103a2e9b8029afb9c4350a7a8dd52c59b5c8476a2915d2e0dc30dc980",
+      "to_fp": "6edba1e01300e04f84d20832cdc0b2bbe1a525d701a24475454d4565983ea50d",
+      "reason": "WEDO-08.1: a third candidate, so dividing by the candidates no longer gives 0.5. Same task: candidate recall over the gold.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 415,
+      "id": "S30-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "47d2f14b24c94956c4306ce4b1fc0913ffe1202680a703d5b6a218a38691f180",
+      "to_fp": "562f34a2679017540fac805b69f7b2158bd6f0a0b8ab6cdded468b64bd96d2ba",
+      "reason": "WEDO-10.1: the guided slot repeated T2-A-E3; it now compares the largest block with the SLO cap (cost given). Same subtopic: pair cost and block size.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 416,
+      "id": "S30-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "2096c35e77bf8f486cd849c33680ecb900fdeb0776e6001124def0ceb7a9edf1",
+      "to_fp": "5bc691ae3b37eeaa155a97665438b8e83773a2d95967f4a1a9ef5d79cf116eec",
+      "reason": "WEDO-12.1: a fourth pair (person-org, high score), so a score filter no longer passes. Same task: filter impossible pairs before scoring.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 417,
+      "id": "S30-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "7263da57ecc819e7f9f498c6d38f5faa70e101b724090140144fcb5d72683657",
+      "to_fp": "3ba6fa4549b6e37e48210ec5b62adb5aa09ecd710a7db657e80a26d19f75cd55",
+      "reason": "WEDO-13.1: unequal weights (0.6, 0.2), so the normalization by sum(w) is visible against the simple average. Same task: the normalized weighted score.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 418,
+      "id": "S30-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "c5308e1162d1ad45d12f4158ddd8c53bd9ad30b845ff1b97ca296b2a00e2344a",
+      "to_fp": "a81941a4f2ab98bc0a371915500998570a8847a22055415eb4230e3f26394896",
+      "reason": "WEDO-14.1: three scores (0.95, 0.7, 0.5) through decide(), so a missing non_match branch or `<` fails. Same task: dual thresholds.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 419,
+      "id": "S30-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "0a9f54fa16cc3ba7de754d457f143a73824ed7cb2e9ca74d3a6b18d71227d438",
+      "to_fp": "e34afeeb44a1038e9901e913f95c7ef8a645921d842b59fdaef296b11e9afece",
+      "reason": "WEDO-15.1/15.2: weights that do not sum to 1, so the missing normalization shows. Same task: the clerical item with score, decision and explain.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 420,
+      "id": "S30-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "72df14986801bc52bad031249d6c525527b59c16d4a0ff7afb0096181c3a122b",
+      "to_fp": "0e461d191cf138723701b9ab00c4120f0c730ea913a8690d4feeae8359049fbb",
+      "reason": "WEDO-18.1: proposed is no longer in alphabetical order, so sorting fails. Same task: keep only ER labels in order of appearance.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 421,
+      "id": "S30-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "8f271a2b2e689494d0905c0feca3cd41851b0798939fd4cdc6bd4ba706e8f4fc",
+      "to_fp": "0c7921265ea50a2a07f8ebc572f86d13b3b453491f017f60bc1af545550f876a",
+      "reason": "WEDO-19.1: two pairs, (e1,e2) train and (e1,e4) no_train, so checking only the first entity fails; the mixed pair is no longer called test. Same task: train only when both entities are in train_e.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 422,
+      "id": "S30-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "8ee7d70e4a3445cca55a033a9337e0a97b3b13312aa35231d14dd020d8a2c247",
+      "to_fp": "bd5ebd404fe35e0ccb039e10f800788e946c358771a467235fd0faa75ca68f0d",
+      "reason": "WEDO-21.1: a reversed mixed pair (e5,e2), so checking only `a` fails. Same task: train, test and cross_split.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
     }
   ]
 }

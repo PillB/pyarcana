@@ -1316,3 +1316,33 @@ back. Read this list before a section round; every item cost at least one failed
   spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
   parents deleted only once their children are gone (a chunk boundary would otherwise break
   the foreign key and roll the batch back).
+
+## Proposal 16, S30: errors met and how they were closed (25 Dec 2026)
+
+- **An exam key contradicted the theory block it tested (EXAM-10, P1).** The item on combining
+  fine blocking keys was keyed to "Explotar el costo de pares", but T2-B teaches the opposite: a
+  weak, coarse key (the city alone) makes huge blocks, and an AND of fine keys shrinks them at
+  the cost of recall. Root cause: the key was written from a general intuition ("more keys, more
+  work") and never checked against the section's own cost formula. Guard: the S30 test reads the
+  keyed option and the T2-B prose in the same test, so a later edit to either one shows up.
+- **Removing absolutes from distractors put them in the keys.** The first draft of the rewritten
+  bank had "nunca" and "nada" only in two keys, and `test_exam_key_odd_feature` flagged both
+  ("only the key has an absolute"). Guard: run `test_exam_key_odd_feature` together with
+  `test_exam_length_cue` after every draft of a bank, as with the length ranks.
+- **A binary label cannot test "both entities" without naming the mixed pair.** T4-A-E1 printed
+  `train` or `test`. A fixture that catches the learner who checks only the first entity must
+  contain a mixed pair, and calling that pair `test` teaches the leakage the section warns
+  against. Fix: the binary labels are `train` / `no_train`, and E3 splits `no_train` into test and
+  cross_split. Guard: before adding a fixture that separates a mistake, check that its expected
+  output is still true by the section's own rules.
+- **A forbidden-word list can be stricter than the finding.** The review flagged "ambos extremos
+  ⊆ train" (subset notation used for elements), and the first GONE entry, "⊆ train", also matched
+  the correct set notation `{a,b} ⊆ train_e`. Guard: anchor a forbidden phrase on the misuse
+  ("extremos ⊆"), not on the symbol.
+- **`npm run test:adversarial:py` refuses under the system Python 3.13** ("REFUSED: … not CI's
+  3.12"). Run `scripts/run_adversarial_py.py` with `.venv-content/bin/python`, which is 3.12.
+- **Accents in the blocking key: `unicodedata.normalize("NFD", s)` and then drop the characters where
+  `unicodedata.combining(c)` is nonzero.** NFD splits "ó" into "o" plus U+0301, and `combining`
+  returns the canonical combining class, which is nonzero for that mark
+  ([unicodedata](https://docs.python.org/3/library/unicodedata.html)). It also turns "ñ" into "n".
+  That is fine for a blocking key, but it is not a normalization to store.

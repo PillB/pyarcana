@@ -604,7 +604,7 @@ export const MISC_FIGURES: Record<string, FigureData> = {
       { label: 'omitido del denominador', value: 0.75, tint: 2, display: '0.75' },
       { label: 'aporta 0, conserva el peso', value: 0.5, tint: 5, display: '0.50' },
     ],
-    note: 'La segunda baja el score y puede cruzar el umbral inferior: un dato que nadie tenía acaba pareciendo un desacuerdo.',
+    note: 'Conservar el peso con aporte 0 baja el score y puede cruzar el umbral inferior: un dato que nadie tenía acaba pareciendo un desacuerdo.',
   },
   'S31-degree-context': {
     kind: 'bars',
