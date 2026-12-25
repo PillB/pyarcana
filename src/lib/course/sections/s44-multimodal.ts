@@ -2146,7 +2146,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "¿Cuál resultado demuestra el gate `CP-N4-B · cadena de suministro verificable`?",
-        options: ["el archivo S44 existe, aunque no pruebe el gate", "el README afirma que funciona", "el pipeline reproduce el artefacto, exige aprobación y demuestra rollback en staging", "se usó la herramienta más nueva"],
+        options: ["el pipeline publica el artefacto en staging y el job termina en verde sin intervención", "el README afirma que funciona", "el pipeline reproduce el artefacto, exige aprobación y demuestra rollback en staging", "se usó la herramienta más nueva"],
         correctIndex: 2,
         explanation: "El gate es conductual y medible: el pipeline reproduce el artefacto, exige aprobación y demuestra rollback en staging.",
       },
@@ -2158,7 +2158,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Antes de promover a staging, el digest del artefacto testeado y el promovido deben…",
-        options: ["diferir para probar hotfixes en caliente", "omitirse si el README dice OK", "regenerarse sin re-ejecutar tests", "coincidir (mismo subject de provenance/SBOM)"],
+        options: ["diferir para probar hotfixes en caliente", "omitirse si el README dice OK", "regenerarse en el paso de promoción, porque el entorno de staging firma su propio build", "coincidir (mismo subject de provenance/SBOM)"],
         correctIndex: 3,
         explanation: "Supply chain exige que lo testeado sea exactamente lo promovido: digests alineados y aprobación registrada.",
       },
