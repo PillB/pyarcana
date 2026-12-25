@@ -148,11 +148,17 @@ const CLIENT_SUITES = [
   ["experiments", 10],
   ["force-sync", 12],
   ["gate", 16],
+  // Glossary search folds accents: «interprete» finds «Intérprete» (2026-12-25).
+  ["glossary-search", 5],
+  // Recursos search folds accents the same way (src/lib/search-fold.ts, 2026-12-25).
+  ["search-fold", 5],
   ["handoff", 8],
   ["handoff-import", 6],
   ["headers", 23],
   ["hotkeys", 2],
   ["import-boundary", 2],
+  // Inline markdown fields (caption, alt, explanation, definition) are rendered, never printed raw (2026-12-25).
+  ["inline-fields", 6],
   ["legal-content", 9],
   // Landing button, tour welcome and the line under a passed Autocheck (growth plan, 2026-12-14).
   ["learner-moments", 6],
@@ -167,6 +173,8 @@ const CLIENT_SUITES = [
   ["primitives", 10],
   ["privacy-notice", 9],
   ["progress-merge", 17],
+  ["progress-partial-blob", 14],
+  ["chunk-retry", 3],
   ["progress-sync", 27],
   ["progress-sync-efficiency", 7],
   ["qa-report", 21],

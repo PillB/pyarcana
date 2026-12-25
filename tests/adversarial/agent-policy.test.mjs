@@ -28,7 +28,10 @@ const AGENTS_RULES = [
   ['tests model the correct behaviour and the defect', /Model both behaviours/],
   ['tautological tests are harmful', /Tautological tests are considered harmful/],
   ['a test for every task and every round', /Every task and every round ships with such a test/],
-  ['chore(lint) complexity ceiling in the done list', /node scripts\/complexity_gate\.mjs\s+#\s*cyclomatic ceiling 15/],
+  ['chore(lint) complexity ceiling in the done list', /node scripts\/complexity_gate\.mjs\s+#\s*cyclomatic ceiling 10/],
+  ['review roles: triggered roles listed at R1, no self-review, vetoes only in scope', /## Review roles[\s\S]{0,1500}docs\/process\/REVIEW_ROLES\.md[\s\S]{0,1500}never reviews its own change[\s\S]{0,600}only inside its written scope/],
+  ['the R0 to R8 loop, a test per round', /R0 Retrospect[\s\S]*R8 Report/],
+  ['trade-off ledger', /docs\/TRADEOFFS\.md/],
   ['one failed hypothesis, then research', /One failed hypothesis, then research/],
   ['pre-execution round comparing routes', /Pre-execution round\.\*\* Before building, name at least two\s+routes/],
   ['red-team before shipping', /Red-team before shipping/],
@@ -68,10 +71,11 @@ function functionOfComplexity(n) {
 
 test('the complexity gate refuses one branch over its ceiling and accepts the ceiling', async () => {
   const gate = read('scripts/complexity_gate.mjs')
-  const m = /const CEILING = (\d+)/.exec(gate)
-  assert.ok(m, 'scripts/complexity_gate.mjs: no `const CEILING = N` to read')
-  const ceiling = Number(m[1])
-  assert.equal(ceiling, 15, `complexity ceiling is ${ceiling}; AGENTS.md and the owner set 15`)
+  const { COMPLEXITY_CEILING: ceiling } = await import(new URL('../../eslint.config.mjs', import.meta.url).href)
+  assert.equal(typeof ceiling, 'number', 'eslint.config.mjs no longer exports COMPLEXITY_CEILING')
+  // At most 10 (McCabe 1976; NIST SP 500-235 s2.5). Raising it needs the owner's written approval.
+  assert.ok(ceiling <= 10, `complexity ceiling is ${ceiling}; AGENTS.md sets 10 and raising it needs the owner's approval`)
+  assert.match(gate, /import \{ COMPLEXITY_CEILING \} from '\.\.\/eslint\.config\.mjs'/, 'the gate no longer reads the ceiling from eslint.config.mjs')
   assert.match(gate, /complexity: \['error', CEILING\]/, 'the gate no longer applies CEILING to ESLint')
 
   // The same override the gate uses, so a config change that disables it shows up here.

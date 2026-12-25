@@ -65,3 +65,6 @@ authoring_pending.json @PillB
 /src/lib/eligibility/skill_node_terms.json @PillB
 /src/lib/eligibility/claim_digests.json @PillB
 /src/lib/credential-statement.ts @PillB
+
+# Review policy (roles, gates, vetoes)
+/docs/process/ @PillB
