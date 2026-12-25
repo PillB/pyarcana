@@ -9,6 +9,7 @@ import { PYODIDE_CDN } from '@/lib/pyodide'
 import { PythonRunner, RUN_TIME_LIMIT_MS, type RunHandle, type RunResult, type WorkerLike } from '@/lib/python-runner'
 import { siteAsset } from '@/lib/runtime-mode'
 import { resolveEditorKey } from '@/components/course/code-playground-keys'
+import { describeDifference, firstDifference } from '@/components/course/code-playground-diff'
 
 // Python runs in a Web Worker (public/python-worker.js) so a run that never ends cannot freeze the
 // tab; src/lib/python-runner.ts stops it on request or after RUN_TIME_LIMIT_MS. One runner per page.
@@ -46,6 +47,9 @@ interface OutputLine {
 
 const TIME_LIMIT_S = Math.round(RUN_TIME_LIMIT_MS / 1000)
 
+/** The editor textarea's line box (0.875rem text, line-height 1.65); the gutter uses the same. */
+export const EDITOR_LINE_HEIGHT = 'calc(0.875rem * 1.65)'
+
 /** What the learner reads after a run, one line per printed line plus a closing note. */
 export function toOutputLines(result: RunResult): OutputLine[] {
   const lines: OutputLine[] = result.lines.map((l) => ({ type: l.stream, content: l.text }))
@@ -75,6 +79,15 @@ export function verdict(result: RunResult, lines: OutputLine[], expectedOutput?:
   return result.outcome === 'error' ? false : null
 }
 
+/** What to read under a wrong verdict: the first differing line, or where an error stopped the run. */
+export function mismatchNote(result: RunResult, lines: OutputLine[], expectedOutput?: string): string | null {
+  if (!expectedOutput) return null
+  if (result.outcome === 'error') return 'Tu código se detuvo con un error antes de terminar: lee la última línea en rojo de la salida.'
+  if (result.outcome !== 'ok') return null
+  const d = firstDifference(expectedOutput, stdoutOf(lines))
+  return d ? describeDifference(d) : null
+}
+
 function stdoutOf(lines: OutputLine[]): string {
   return lines
     .filter((l) => l.type === 'stdout')
@@ -99,6 +112,7 @@ export function CodePlayground({
   const runHandleRef = useRef<RunHandle | null>(null)
   const [showHint, setShowHint] = useState(false)
   const [passed, setPassed] = useState<boolean | null>(null)
+  const [mismatch, setMismatch] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const escapeArmedRef = useRef(false)
   const keyboardHelpId = useId()
@@ -169,6 +183,7 @@ export function CodePlayground({
     setLoading(true)
     setOutput([])
     setPassed(null)
+    setMismatch(null)
 
     // Auto-load any third-party packages the student's code imports.
     // This keeps the educational code clean (no `import micropip` boilerplate
@@ -185,6 +200,7 @@ export function CodePlayground({
     const lines = toOutputLines(result)
     setOutput(lines)
     setPassed(verdict(result, lines, expectedOutput))
+    setMismatch(mismatchNote(result, lines, expectedOutput))
     setLoading(false)
   }, [code, pyodideReady, loadError, expectedOutput])
 
@@ -195,6 +211,7 @@ export function CodePlayground({
     setCode(initialCode)
     setOutput([])
     setPassed(null)
+    setMismatch(null)
     setShowHint(false)
   }
 
@@ -256,7 +273,7 @@ export function CodePlayground({
             data-testid={testId ? `${testId}-reset` : 'playground-reset'}
           >
             <RotateCcw className="h-3 w-3" />
-            Reset
+            Reiniciar
           </Button>
           {loading ? (
             <Button
@@ -279,7 +296,7 @@ export function CodePlayground({
               data-testid={testId ? `${testId}-run` : 'playground-run'}
             >
               <Play className="h-3 w-3" />
-              Run
+              Ejecutar
             </Button>
           )}
         </div>
@@ -305,7 +322,8 @@ export function CodePlayground({
           style={{ minWidth: '3rem' }}
         >
           {Array.from({ length: lineCount }, (_, i) => (
-            <div key={i} className="leading-[1.65]">
+            // Same line box as the editor's 0.875rem × 1.65, or the numbers drift off their lines (M5).
+            <div key={i} style={{ height: EDITOR_LINE_HEIGHT, lineHeight: EDITOR_LINE_HEIGHT }}>
               {i + 1}
             </div>
           ))}
@@ -332,12 +350,12 @@ export function CodePlayground({
       {/* Output area */}
       <div className="border-t border-border/60 bg-muted/20">
         <div className="px-4 py-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-          Output
+          Salida
         </div>
         <div className="code-block code-block-dark min-h-[60px] overflow-x-auto p-4">
           {output.length === 0 ? (
             <span className="code-tok-line-num">
-              {pyodideReady ? 'Presiona Run para ejecutar tu código...' : 'Cargando Python...'}
+              {pyodideReady ? 'Presiona Ejecutar para correr tu código...' : 'Cargando Python...'}
             </span>
           ) : (
             output.map((line, i) => (
@@ -373,13 +391,16 @@ export function CodePlayground({
             {passed ? (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                ¡Correcto! El output coincide con lo esperado.
+                ¡Correcto! La salida coincide con la esperada.
               </>
             ) : (
-              <>
-                <XCircle className="h-4 w-4" />
-                Output diferente al esperado. Revisa tu código.
-              </>
+              <span className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-2">
+                  <XCircle className="h-4 w-4" />
+                  La salida no coincide con la esperada. Revisa tu código.
+                </span>
+                {mismatch && <span className="text-xs font-normal" data-testid={testId ? `${testId}-mismatch` : 'playground-mismatch'}>{mismatch}</span>}
+              </span>
             )}
           </motion.div>
         )}

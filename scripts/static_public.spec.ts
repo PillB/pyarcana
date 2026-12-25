@@ -209,6 +209,28 @@ test.describe('PyArcana public GitHub Pages edition', () => {
     })
   }
 
+  // UX report 21 Dec, M4-M6: the editor's buttons are in Spanish, its line numbers stay on their
+  // lines, and code shows the characters typed (no -> arrow ligature).
+  test('the code editor speaks Spanish, keeps its gutter aligned and draws no ligatures', async ({ page }) => {
+    await page.goto('/pyarcana/#basics/theory')
+    const pg = page.getByTestId('demo-playground-basics')
+    const editor = pg.getByRole('textbox', { name: 'Editor de código Python' })
+    await expect(editor).toBeVisible({ timeout: 15000 })
+    await expect(pg.getByRole('button', { name: 'Ejecutar' })).toBeVisible()
+    await expect(pg.getByRole('button', { name: 'Reiniciar' })).toBeVisible()
+    await editor.fill(Array.from({ length: 20 }, (_, i) => `x${i} = ${i}  # -> != >=`).join('\n'))
+    const m = await pg.evaluate((root) => {
+      const ta = root.querySelector('textarea') as HTMLTextAreaElement
+      const gutter = ta.previousElementSibling as HTMLElement
+      const rows = gutter.children
+      const taLine = parseFloat(getComputedStyle(ta).lineHeight)
+      const drift = (rows[19] as HTMLElement).getBoundingClientRect().top - (rows[0] as HTMLElement).getBoundingClientRect().top - 19 * taLine
+      return { drift, ligatures: getComputedStyle(ta).fontVariantLigatures }
+    }, await pg.elementHandle())
+    expect(Math.abs(m.drift), 'line 20 of the gutter sits on line 20 of the editor').toBeLessThan(1)
+    expect(m.ligatures).toBe('none')
+  })
+
   test('Proyectos opens the projects of every level', async ({ page }) => {
     // A floor, not a ceiling (D6): it catches a catalog that lost a level.
     expect(UPPER_LEVEL_CAPSTONES.length).toBeGreaterThanOrEqual(9)

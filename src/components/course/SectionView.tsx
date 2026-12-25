@@ -4285,7 +4285,7 @@ print(f"  Overlap: {overlap}/{total} ({overlap/total:.0%})")`,
         <h3 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-subdisplay)' }}>Pruébalo tú mismo</h3>
       </div>
       <Callout type="tip" title="Editor interactivo en tu navegador">
-        Este editor corre Python de verdad en tu browser (con Pyodide). Modifica el código, presiona <strong>Run</strong>, y experimenta. No necesitas instalar nada.
+        Este editor corre Python de verdad en tu browser (con Pyodide). Modifica el código, presiona <strong>Ejecutar</strong> y experimenta. No necesitas instalar nada.
       </Callout>
       <CodePlayground
         initialCode={demo.code}
