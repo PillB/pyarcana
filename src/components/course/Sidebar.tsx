@@ -263,7 +263,7 @@ export function Sidebar({ sections, activeSectionId, onSelectSection, onHome, on
                             event.stopPropagation()
                             onSelectSection(section.id, step)
                           }}
-                          className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-xs transition-colors hover:bg-sidebar-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors hover:bg-sidebar-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <div
                             className={cn(
