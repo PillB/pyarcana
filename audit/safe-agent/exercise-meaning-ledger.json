@@ -6480,6 +6480,26 @@
       "reason": "a proven breaking change is blocked before the debt date is negotiated. Same task: continue, block or negotiate.",
       "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 649,
+      "id": "S40-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "41214f13cf886e5f983965cb1f38ccebdd584845065af8069e853aaa7d1791ab",
+      "to_fp": "f09ea40c97a29948133bd16c0ee00f93539dbe1daf367781c75e6971de75448c",
+      "reason": "a code comment now says that context and signature were checked in E1. Same task.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 650,
+      "id": "S40-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "6d85f348eee14c33e625792025b0110e6cbe02a8a97a4a765047770bae3560b0",
+      "to_fp": "2508a67c38aa238cfd5000abb0892530854294683a5931e7026addd0789f7eab",
+      "reason": "a code comment now says that context and signature were checked in E1. Same task.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
     }
   ]
 }
