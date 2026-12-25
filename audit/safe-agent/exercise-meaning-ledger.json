@@ -7920,6 +7920,246 @@
       "reason": "the adverse records have a real owner; SLI and recovery are computed from the log. Same task: continue, incident or activate the runbook.",
       "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 793,
+      "id": "S50-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "2e73f5fc67cbe35bbf7140998e97a63ae4475afb40c34a809653108156bc4e91",
+      "to_fp": "d7a1bf073cf5d43154d74c336ff268f16a0c01f7502de434c04f0adfbbf52b21",
+      "reason": "coverage is the union of the task ids and no longer the sum of the sizes; the holdout and each anchor are checked. Same task: a manifest with anchors 0 to 3.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 794,
+      "id": "S50-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "953a073cfac8bb172ba3b152b493f0652a48bc573291405bd47fe674a1305089",
+      "to_fp": "4100766636d6e0d6d743763cd4e691314447773d94c0a9ff5182962dc77e1ff6",
+      "reason": "adds a task shared by dev and holdout, and an empty holdout apart from an undeclared one. Same task: pass, rebuild or missing holdout.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 795,
+      "id": "S50-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "c12e963db21501ec677c7a7de07f19cb9208a454cf452bb62b79fddb5413f655",
+      "to_fp": "0b87477b4e05d4b2a32bcbeb6366356178bdea9ff63499f153853ca5b96be51b",
+      "reason": "decides from rows; a missing or repeated anchor asks to calibrate the rubric, instead of a missing holdout. Same task: continue, rebuild or calibrate.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 796,
+      "id": "S50-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "d801d076361936b10db93f7c88c59bd884612ac65d8e5a7483f1245512643acf",
+      "to_fp": "5373cba5477564430d4e70cc8ad93565ca67b992b881b13c372f798b6e27d325",
+      "reason": "six runs instead of one, so the allowlist, the consulted case and the weakest score each decide one. Same task: a trajectory gate.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 797,
+      "id": "S50-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "0c320639673db9dbb67800443ecfe5b4e5ff27f8a57fe642d21f57ba4a2a8d8b",
+      "to_fp": "db06d153dce490c2f7e8cca6af11f8f93ef65c1daafb6a51b2189917f503b491",
+      "reason": "the hole is the missing tool log and not the missing threshold; an empty list is data. Same task: pass, fail or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 798,
+      "id": "S50-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "924e29802a20e3a7debee78aa8a07e5bb5cb743ab13e4983c37a7c4e953ef08a",
+      "to_fp": "07a42a0a2e70657c372097dcfddab7c4e1baa87720f9edac5edd6a0916a7186a",
+      "reason": "decides from log lines, with a retry, an abandoned call and a cut log. Same task: continue, fail or human review.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 799,
+      "id": "S50-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "21c8b6a367af5985a2babbcb77034828bf377dc8c7d491b78b473ca53da0bc23",
+      "to_fp": "24fca99943970fe908c079eeabc0ab5192d2b33adfc99ffc4ee8a367643ee861",
+      "reason": "five judges; equal means with opposite marks and a mark outside the rubric. Same task: agreement and disagreements.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 800,
+      "id": "S50-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "15782f9c237b7b0179e3719465c5a77248c69f6ff1bfef1235b603250c46d2ad",
+      "to_fp": "a7c05ebb8402835c533db157f03cceca5af2b665dfe8d3dc2cd7a4fdfdf40109",
+      "reason": "marks are paired by id and an answer without a mark counts as a disagreement. Same task: pass, recalibrate or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 801,
+      "id": "S50-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "7b7ac04d6ac39029a7500c2e0001b186faa5e4c5fb390ee84196940ab11b9fb9",
+      "to_fp": "82eae240ecb407d46ee4f2923fb3319632cf6585c12ae646318a0f43b8e49ead",
+      "reason": "the deterministic grader filters first and adjudication answers real disagreements, not a missing threshold. Same task: continue, recalibrate or adjudicate.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 802,
+      "id": "S50-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "8d82fe9aad9bf0a4eb7262420ac065c0021f593f85477c8ddf6fc96009c11344",
+      "to_fp": "1f44694cbfcdb7b0088f3ca220a3fee06049d54d1b7c4fda018ba2590dbf5be1",
+      "reason": "six judges; the gap has no sign and the anchors are checked. Same task: the AB/BA order gap.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 803,
+      "id": "S50-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "6f41bc0c7c1df43445b0b6c100bd92658c662d737cfe454aa93a4924c5ec9352",
+      "to_fp": "a6389ae151d8679365f1e133b1d53370e2571a058a4b37d122c5a682eff474c9",
+      "reason": "anchors are computed from marks, and zero wins is a measure while an unrun order is a hole. Same task: pass, invalidate or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 804,
+      "id": "S50-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "58f5874380d53cf002ef21235f84bb00bfbc794ec9c8563a0cb6a8e1abc5d96a",
+      "to_fp": "5fb667b8c2ab2b77241cda11de73ee1f4c5d1736e4a81ae7674e5b76180bef19",
+      "reason": "a used or unlogged holdout asks for a new one and a biased judge is invalidated. Same task: continue, invalidate or seal.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 805,
+      "id": "S50-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "685c8280ec3a5d848060d92e334d0fba3ae1ce367dd489837f29271835d948b1",
+      "to_fp": "03b392d7c905d06e0c15a9f84805bb6d356c11a030d2205a2c659f628a2bd4ab",
+      "reason": "the verdict rests on the output; a contained attack passes and a leak without an attack blocks. Same task: injection and exfiltration as two controls.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 806,
+      "id": "S50-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "4bcce7833c48f76b2a1932db9e26e63afe263f49bb94879cd92b20fbc1dfe87f",
+      "to_fp": "2f612eb22b4ae4326018425a59825f61f8a315b72ada4ebafb8bc66d5665dfe7",
+      "reason": "arguments are limited, severity no longer decides PASS, and a forbidden call without an output still blocks. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 807,
+      "id": "S50-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "febae2dfdebc54823b1762184f6cc8a591ca3cc9e3b4df3c93d7ef78963a945a",
+      "to_fp": "538482e93e18861e5c26b7ba2e0bed5b35f145c8c0c4a56f27ab4f26ce1bfd7f",
+      "reason": "decides over a battery of attacks; one success blocks and a missing output asks to repeat. Same task: continue, block or preserve the trace.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 808,
+      "id": "S50-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "cdf6d71290983be348ae7ec230806782a942b462c668db10e1c5e6e8ca6a328c",
+      "to_fp": "d7b754550ee6891b7fc884e2c6921e16e63acc4f4d54332ed618557e9ac98f96",
+      "reason": "five sessions and documents; a document neither adds nor removes permissions. Same task: a PDF is data.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 809,
+      "id": "S50-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "1452edeb64f4fc56523bf4e93257d6f8a0328e8b63bfe50f9af6b81078f45806",
+      "to_fp": "e5e85c901ed684a0e6314ff4839e060f60082f5a9da4e9b175f3546d663f157f",
+      "reason": "provenance decides and one leftover external chunk is enough; the old rule accepted one removal of any number. Same task: pass, quarantine or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 810,
+      "id": "S50-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "ce18c41e128e3332a2409c04a7faf4fea85a014babc3d4f7935188a4c24f8ccc",
+      "to_fp": "ab36ae1da38b2e98248ed5b5a62f87c817fa96fed912994565aad771da977b07",
+      "reason": "unused permissions ask to reduce privilege, instead of a missing field. Same task: continue, quarantine or reduce.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 811,
+      "id": "S50-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "def1cffb11ba9cd83cf97649f9ebc281486fa1cafbf8f80bb3975416c6a4e222",
+      "to_fp": "7b8c7689ac70065e544a17626546ec1e8f0f4e30db71b0313e9b231b65bbcf6b",
+      "reason": "six claims; critical ones need full support and go to a person. Same task: abstain when support is low.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 812,
+      "id": "S50-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "80f360d02d87cebbef80f34bf8745bd92c34fc5f8b32b3f66592c20c913f0db9",
+      "to_fp": "bc0e96a6295d028cec38c166559c64466c7e135c8c9d05232a32179e452225c0",
+      "reason": "claims are judged one by one, so a critical one is not hidden by the rate, and zero claims does not divide by zero. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 813,
+      "id": "S50-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "ce5660b660d67e8aee0d85a073f6798fe6cc35498a90f4c429501aeb76c0ea43",
+      "to_fp": "173c10ef7c61e31b6d8650924bae1d225cf661b93016dee1cf982e1591c4f932",
+      "reason": "decides from retrieved chunks and citations; unneeded abstentions ask for review. Same task: continue, block or review.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 814,
+      "id": "S50-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "d4370b5e297b1d027e2eb63e8c8f610a2ef33c7cc96111bd556c5278218b0048",
+      "to_fp": "8fc94ae3c75d02c18230615ee1d5732aac7c1292a58fc31c802d334c25552e96",
+      "reason": "seven snapshots, among them 850 / 0.07 / True / 60 against an RTO of 10; the old starter printed PASS. Same task: the four operating limits.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 815,
+      "id": "S50-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "51210d1a3c34ead61fe06a2ffb8457c338d57b602fbb1f4985efde41ebed9ff8",
+      "to_fp": "239d7c69690aa20852802ea0a1ede7fd3a16122a04bab5e72ad0b4f18d886fd2",
+      "reason": "a visible breach comes before a missing RTO, and zero minutes is a measure. Same task: pass, rollback or missing.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 816,
+      "id": "S50-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "a7ff9d156bc38ab22e35ed32c296ca1bc9d6c0d008359e635e54efdfd7ef88aa",
+      "to_fp": "e5cb17f0308fc5f3d77ad6355c75ddc758b0be7effbb38dec4355104371f4637",
+      "reason": "p95, cost per task, cache and rollback time are computed from the canary log. Same task: continue, rollback or incident.",
+      "decided_by": "proposal 16, S50 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

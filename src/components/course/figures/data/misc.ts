@@ -782,10 +782,10 @@ export const MISC_FIGURES: Record<string, FigureData> = {
     headline: 'Los slices se solapan a propósito',
     universeLabel: 'todas las tareas del dataset',
     regions: [
-      { label: 'por idioma', tint: 2 },
+      { label: 'usa herramienta', tint: 2 },
       { label: 'adversarial', sub: 'una tarea puede estar en ambos', tint: 4 },
     ],
-    note: 'Por eso la comprobación es de cobertura y no de suma: exigir que los tamaños sumen rompería datasets correctos.',
+    note: 'Los tamaños pueden sumar más que el total. Lo que se comprueba es que la unión de los identificadores contenga todas las tareas.',
   },
   'S51-redaction-classes': {
     kind: 'decision',

@@ -250,21 +250,21 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
 
   'S50-judge-ensemble': {
     kind: 'graph',
-    headline: 'Tres jueces, y el desacuerdo va a adjudicación',
+    headline: 'Primero el código, después la persona y el juez',
     nodes: [
       { id: 'r', label: 'respuesta', tint: 1, col: 0, row: 0 },
-      { id: 'd', label: 'determinista', sub: 'schema + cita', tint: 2, col: 1, row: 0 },
-      { id: 'h', label: 'humano', tint: 3, col: 1, row: 1 },
-      { id: 'l', label: 'LLM', tint: 4, col: 2, row: 1 },
-      { id: 'a', label: 'adjudicación', tint: 5, col: 2, row: 0 },
+      { id: 'd', label: 'determinista', sub: 'sin cita: nota 0', tint: 2, col: 1, row: 0 },
+      { id: 'h', label: 'persona', sub: 'una muestra', tint: 3, col: 2, row: 0 },
+      { id: 'l', label: 'juez LLM', tint: 4, col: 2, row: 1 },
+      { id: 'a', label: 'adjudicación', sub: 'segunda persona', tint: 5, col: 3, row: 0 },
     ],
     edges: [
       { from: 'r', to: 'd' },
-      { from: 'r', to: 'h' },
-      { from: 'r', to: 'l' },
-      { from: 'h', to: 'a', label: 'desacuerdo', derived: true },
-      { from: 'l', to: 'a', label: 'desacuerdo', derived: true },
+      { from: 'd', to: 'h', label: 'cumple' },
+      { from: 'd', to: 'l', label: 'cumple' },
+      { from: 'h', to: 'a', label: 'distinta nota', derived: true },
+      { from: 'l', to: 'a', label: 'distinta nota', derived: true },
     ],
-    note: 'El acuerdo humano-LLM se mide antes de usar al LLM como juez; por debajo del umbral, se recalibra.',
+    note: 'Con un acuerdo menor que 0.75 no se adjudica ítem por ítem: el juez se recalibra.',
   },
 }
