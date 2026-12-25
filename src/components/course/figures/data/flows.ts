@@ -257,6 +257,19 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
     ],
     outcome: 'Si falta una etapa, el tablero cuenta doble o le faltan eventos.',
   },
+  'S49-bounded-loop': {
+    kind: 'flow',
+    headline: 'Cuatro papeles, y una vuelta de corrección con máximo',
+    stages: [
+      { label: 'router', sub: 'elige la ruta', tint: 1 },
+      { label: 'planner', sub: 'escribe los pasos', tint: 3 },
+      { label: 'worker', sub: 'ejecuta cada paso', tint: 2 },
+      { label: 'evaluator', sub: 'dice qué falta', tint: 4 },
+    ],
+    boundaryAfter: 2,
+    boundaryLabel: 'quien revisa no es quien produce',
+    outcome: 'Si falta algo, el worker lo corrige en otra vuelta, hasta el máximo acordado.',
+  },
   'S30-train-test': {
     kind: 'flow',
     headline: 'Separar antes de calibrar protege una medición honesta',

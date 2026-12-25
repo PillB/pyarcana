@@ -8400,6 +8400,246 @@
       "reason": "the learner judges a log of questions, so always abstaining is caught. Same task: continue, abstain or tune.",
       "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 841,
+      "id": "S49-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "ddf7eee723b136e17a2acf5543bd0431fbaf9cffea2f869a8141b5c82082b9fd",
+      "to_fp": "83d0b26408315bff02bfbca79bb4f96107ba0fc77e4b40158fcafd177b7b9ff3",
+      "reason": "PASS now means that the proposal to use an agent is justified; it meant 'keep the workflow', so no case ever accepted an agent. The three-branch limit without a source is gone. Same task: prefer the workflow when the baseline wins.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 842,
+      "id": "S49-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "a8eb14d6f2ed5fdb4aad82e503f8091bb8dcbca1b3724f92aaa217223a8ca5f3",
+      "to_fp": "7301fbe23a5a75872e5a5f9b421ea8101a383dc4ef350211a789ce671cf28d1f",
+      "reason": "zero hits is a measure and None is a hole, for either system. Same task: three ADR answers.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 843,
+      "id": "S49-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "529dea239d548acd26286f3a0aced2e6ce8221142f1bf373fe8f024a1b04c887",
+      "to_fp": "8519c5e208a2e0621fbad4234548c736261cca9f5614d4d34ffe4a6d3782f760",
+      "reason": "the results come per task, and systems measured on different tasks go to RUN_AGENT_BASELINE. Same task: agent, workflow or measure.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 844,
+      "id": "S49-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "b1b70d58757e23069477c1eaa87381838dbd2883266332fafab8aa78a2198bdc",
+      "to_fp": "778bd4fff8fd925924ad1d259edd56a44229437310d40ae515e96878a51ae30d",
+      "reason": "the steps done are compared with the plan as lists; counts accepted a repeated step. Same task: route, bounds, steps and evaluator.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 845,
+      "id": "S49-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "0f8d5c01c386ee8d6eafc5555c81241dceb252d51de55f1d730e388b1d01b012",
+      "to_fp": "1abf43ddc56f6b724e27a0bbd7dcb40ed139070578feb6ba987a6bfed6e5449b",
+      "reason": "the last round decides, not any round, and None differs from False. Same task: pass, stop or missing evaluation.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 846,
+      "id": "S49-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "be3b72b029e46c6edc9b31fa46a8869fa11a2215f5cb523910ea6bebe4da760e",
+      "to_fp": "d10bd2c7d0e1f4f965e275aea64de02becad9b2360e91759a7d4c5637d1a45e3",
+      "reason": "the decision is read from a trace, and a plan without a maximum is replanned. Same task: continue, stop or replan.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 847,
+      "id": "S49-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "fa4f84d792216f84156b52a90765cb0340c163cf8fd2ba6f32a006f53f0558c8",
+      "to_fp": "835f1018da03df42d170421d69f7d74a0632de5aa42a1a8333e9f6fdb8f6086f",
+      "reason": "the rule looks at the actions and the parameter types, not at one fixed schema that would disable search_docs. Same task: one responsibility per tool.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 848,
+      "id": "S49-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "3656500cf39c743c8ed9c42210a2d0c2c4aef75b0e82115433c40f2a32fc8143",
+      "to_fp": "98d66920235867f976f0102221a8bdfec4444e7d2ebf631a653971cb656cb125",
+      "reason": "an empty list of errors is a declaration and None is a hole. Same task: pass, disable or missing.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 849,
+      "id": "S49-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "90191d63720164613dcd13d8d3031ea92345148d519ef0f6b660f473976d2326",
+      "to_fp": "cf00b13c83730516aabb790a86e76db54df0118e6e0e6a19525d1d6adeb647cf",
+      "reason": "the catalogue is JSON Schema; a tool with two known actions is split, and a missing field no longer means split. Same task: continue, disable or split.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 850,
+      "id": "S49-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "4a6e22766bb75aeb2cd4178afe5f917ebd8d005b1321e07d15914f4821229f5f",
+      "to_fp": "14f3fc8be275f12af362265fa4ada260caaaf57952d541a262306f29a2d45d6c",
+      "reason": "a read needs no idempotency key, and the arguments are compared with the declared fields. Same task: arguments, scope and key.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 851,
+      "id": "S49-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "1d5c3aaa9afb7b657920cf2ff9e5c04f906ccea9c003de13ce4e4efc5dc916f5",
+      "to_fp": "dbfdd8bc7322c3bdb641ea9124cfe94c968f322fceaa6df6ccd5e3b3397d218f",
+      "reason": "a success carries no error class; the old valid record was a success marked retryable. Same task: pass, deny or missing class.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 852,
+      "id": "S49-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "8d3464173c232bf2bcf8ef377d616a25293160edaba7829f0aed6854527e46a0",
+      "to_fp": "9005f2bc726659d666c27f1af167be3efaad7cea48a78df860f18678f2f3c39b",
+      "reason": "the retry is decided from the attempts: one key, the class of the error and a maximum. Same task: continue, deny or classify.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 853,
+      "id": "S49-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "4671c298aee64df2c6db495cd683cf7f7993717cd0acd2593cd02d099c86cb1d",
+      "to_fp": "e4431b9a161637a4745fe20198ed042ca23832d79bc43e204ebf0633ff22b223",
+      "reason": "tokens are summed, each fact belongs to the step, and the checkpoint is compared with the last effect; they were flags. Same task: context under the cap.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 854,
+      "id": "S49-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "72a67e38f166f6eb30dbed1542862a9df8d8247266ae38f600c4ce8193d9b7ad",
+      "to_fp": "22895c1c3d987c1076851a79a74ea90f2f6765044b087e7dd00052f2cd0fe568",
+      "reason": "every fact needs its source; one flag stood for all of them. Same task: pass, compact or missing provenance.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 855,
+      "id": "S49-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "984693ab4b44e27fde5dc2ddcf8911d5d353b30aba46caa86d8d8ccc65ec806c",
+      "to_fp": "1ceffda9ef961abc18aafcee3f9f653c9ef7e0f160bae785d2f5971a42e42c46",
+      "reason": "the learner selects the facts from a store, and an empty search is not permission to continue. Same task: continue, compact or retrieve.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 856,
+      "id": "S49-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "c56923017333fc422ec8d6bab87013bb5dfd098dcdc023bedd538e231118b041",
+      "to_fp": "7384c05ed4ce470f2ef8f2f087261c84ddb6d59104c3de73db4d18b70085c034",
+      "reason": "the rule is CRITICAL <= facts_after <= facts_before; the old one rejected every real compaction and accepted an invented fact. Same task: compaction that keeps the critical facts.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 857,
+      "id": "S49-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "96a9cf97b30874e1748cade56e626242961f6b457602f0a6136a5ed5f5ff352f",
+      "to_fp": "a01ba2997c2ba6427519ee3e8cf0edc421a39d2fa28fdc124dea8b7683ba566e",
+      "reason": "same rule, and the checkpoint must exist in the store, not only start with cp-. Same task: pass, restore or missing.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 858,
+      "id": "S49-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "88e8028d9ceca5e5768052a8db1dfbafbac558005a9d018f257d8e64ec7eb7da",
+      "to_fp": "ead42df329a940329a7913893a346183539afd49a9fc91079863ab2a006c2724",
+      "reason": "values are compared, not only names, and a loss without a checkpoint goes to review. Same task: continue, restore or review.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 859,
+      "id": "S49-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "f805c22324e3088f6e70bb64f27e25bb17a2f77d94ff514e4e5f9b4230288556",
+      "to_fp": "03277910d1ad68623a6d24c55b91fca77e979540ef2284cb9754bd444eb65f4b",
+      "reason": "goal and budget are separate, with a CONTINUE state; an unfinished goal was reported as an exhausted budget. Same task: goal within steps, tokens and cost.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 860,
+      "id": "S49-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "5f6b8d4dd1810314b987958ab39402273d707cae5d12ace98e4cd276e676ef2c",
+      "to_fp": "cafd482865a9213095dc98555c9bf4abf4b7f61cd53fa261411fc9ef1ec972ff",
+      "reason": "the cost is summed from the ledger, and a cap of 0 is valid. Same task: pass, stop or missing cap.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 861,
+      "id": "S49-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "8dcbde116186e1d3584d0e57d9f615e5fc1f534f9d904ecd73e1b00de1da2018",
+      "to_fp": "eebea52258793caf2a06014dee9ce2498bc498ceb7c5a7cf317cbf547340a848",
+      "reason": "the pending plan is compared with what is left; asking for less scope happens while there is margin. Same task: continue, stop or reduce scope.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 862,
+      "id": "S49-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "6d348b1cfa54e3899b36f01ded483d5a0ddad98756eccbf765c2524137efe20c",
+      "to_fp": "412dabf94ae58c466e89cbef839f82bf7c5a01d30b213b14857ecb9590dc3ac4",
+      "reason": "a policy table decides which tool needs approval, and the approval is tied to its arguments; the record used to say so itself. Same task: sandbox, approval and no repeated effect.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 863,
+      "id": "S49-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "7a62f48de3432abdf1111519b44a4702f27281420284f303c73aaf7df63ac79e",
+      "to_fp": "d0c470a1641821dc4c193c6833daa8825992a3208a449e935cc1226b9bdc5b7a",
+      "reason": "a known breach is reported before a missing count, and a sensitive call without approval has its own answer. Same task: pass, sandbox or missing.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 864,
+      "id": "S49-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "7175e40a5a661bcdff2e4c1743505404f6d50cbe371a69688a3d71114c6edf2f",
+      "to_fp": "e353c56820c456361b4135a5c6aff9bad3dce7cdd27bd65d1d66fbf6cfee674e",
+      "reason": "the decision is read from the effect ledger; a reserved effect goes to a person who can check it. Same task: resume, stop or ask a person.",
+      "decided_by": "proposal 16, S49 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
