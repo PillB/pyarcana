@@ -95,5 +95,38 @@ class EveryReviewedSection(unittest.TestCase):
         self.assertRegex(q["explanation"], r"en serve es skew")
 
 
+@unittest.skipUnless(shutil.which("node"), "needs node to read the section modules")
+class LaterReviewItems(unittest.TestCase):
+    """Items the review thread sent from S33-S36 (PRs 248-250). Mutation: the files at 0f72b1c4 fail all four."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        stems = ["s33-advanced-models", "s35-system-design", "s36-ai-apis-advanced"]
+        done = subprocess.run(["node", "--import", "tsx", "scripts/selfcheck_export.mts", *stems],
+                              cwd=ROOT, capture_output=True, text=True, check=True, timeout=300)
+        cls.by_section = json.loads(done.stdout)
+
+    def text(self, stem: str) -> str:
+        return json.dumps(self.by_section[stem], ensure_ascii=False)
+
+    def test_s33_says_breach_nowhere(self) -> None:
+        self.assertNotIn("breach", self.text("s33-advanced-models"))
+
+    def test_s35_precision_is_a_count_out_of_8(self) -> None:
+        q = self.by_section["s35-system-design"][4]["question"]
+        self.assertIn("n=8", q)
+        self.assertNotIn("precision=0.9 ", q)  # no k/8 equals 0.9
+        self.assertIn("precision=0.875", q)
+
+    def test_s36_uses_the_sections_own_words(self) -> None:
+        t = self.text("s36-ai-apis-advanced")
+        for word in ("flaggear", "Kafka lag", "workbench"):
+            self.assertNotIn(word, t)
+
+    def test_s33_joke_distractors_are_gone(self) -> None:
+        options = {o for q in self.by_section["s33-advanced-models"] for o in q["options"]}
+        self.assertEqual(options & {"Omitir unidad", "Ignorar prevalencia", "Registrar runs", "Fijar seed"}, set())
+
+
 if __name__ == "__main__":
     unittest.main()
