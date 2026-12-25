@@ -320,6 +320,7 @@ Notes on the matrix:
 | `tests/**` | QRE |
 | `eslint.config.mjs` | QRE, SEC |
 | `pyproject.toml` | QRE |
+| `scripts/complexity_gate_py.py` | QRE, OWN |
 | `scripts/complexity_gate.mjs` | QRE, OWN |
 | `AGENTS.md` | OWN, ARC |
 | `docs/process/REVIEW_ROLES.md` | OWN, ARC |
@@ -588,8 +589,8 @@ Mutation check of the structure test: see `docs/ROUNDS.md`, task 1, R6.
 5. Calibration with seeded defects needs a set that does not exist yet. Gap: build a seeded set of 5 planted defects and 2 clean controls per D or V role, kept outside reviewer bundles; until then recall is unmeasured.
 
 ### D5 The complexity ceiling of 10, enforced as a ratchet in TypeScript and Python
-1. A ratchet on counts lets a new complex function in if an old one is split the same day, or one listed function grow below the worst score. Trade-off T1: accepted for now; a per-function baseline is the fix (one exists in the unmerged branch `claude/complexity-gate-python-r4`).
-2. Ruff's C901 counts fewer decision points than ESLint (no `and`/`or`), contrary to owner decision O21. Trade-off T2: the gate states it; adopting O21's counter is a follow-up.
+1. A ratchet on counts lets a new complex function in if an old one is split the same day, or one listed function grow below the worst score. Trade-off T1: Python is now per function; TypeScript keeps the count ratchet until the per-function TypeScript gate on `claude/complexity-gate-python-r4` is brought in (T12).
+2. Ruff's C901 counts fewer decision points than ESLint (no `and`/`or`), contrary to owner decision O21. Fixed: the owner approved bringing in the O21 gate; `scripts/complexity_gate_py.py` measures Python per function, and `tests/adversarial/test_complexity_gate_py.py` pins its counting against a parity corpus (T2 resolved).
 3. Lowering 15 to 10 adds 60 TypeScript functions to the debt list and makes new 11-15 functions in parallel threads fail. Trade-off T9: those threads split the function, as AGENTS.md requires.
 4. A dropped rule or ignored path would read as zero debt and re-baseline silently, and a PR could run --update to absorb new debt. Fixed: the gate lints a probe one branch over the ceiling in each language and prints REFUSED if it is not flagged; a missing baseline is REFUSED; CI compares the committed baseline with main's (`--base-ref`); `tests/adversarial/complexity-ratchet.test.mjs` models each case.
 5. The two languages' ceilings could drift apart. Fixed: the gate refuses when they differ, and `tests/adversarial/test_complexity_ceiling_py.py` fails.

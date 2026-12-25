@@ -38,7 +38,8 @@ npm run test:python-strict       # every declared output line equals what the co
 npm run test:ux-gates            # glossary, first-use, identifiers, a11y, contrast
 npm run test:course-complete
 node scripts/preservation_sentinel.mjs   # approved deletions: audit/safe-agent/deletion-allowlist.json
-node scripts/complexity_gate.mjs # cyclomatic ceiling 10, ratchet, TypeScript and Python
+node scripts/complexity_gate.mjs # cyclomatic ceiling 10, ratchet (TypeScript; checks both ceilings agree)
+python3.12 scripts/complexity_gate_py.py # the same ceiling for Python, per function, counted as ESLint counts (O21)
 python3 tools/fixer/ledger.py --check
 npm run test:static-journeys     # when a change touches what a page renders: CI's browser journeys
 ```
@@ -105,12 +106,17 @@ and "synthetic" labels on synthetic results.
 Ceiling **10** (McCabe 1976; NIST SP 500-235 section 2.5: limit to 10, or "provide a written
 explanation of why the limit was exceeded"). One number per language, which must agree:
 `COMPLEXITY_CEILING` exported from `eslint.config.mjs` (ESLint `complexity`, TypeScript) and
-`[tool.ruff.lint.mccabe] max-complexity` in `pyproject.toml` (Ruff `C901`, Python, with
-`extend-select = ["C901"]`). `node scripts/complexity_gate.mjs` enforces it as a ratchet: existing
-debt is listed in `audit/fixer/complexity_baseline.json` (the written explanation), and the count
-over the ceiling and the worst score may fall and may not rise. It lints a probe one branch over
-the ceiling in each language first and says REFUSED if the probe passes. Tests that prove it bites:
-`tests/adversarial/agent-policy.test.mjs` and `tests/adversarial/test_complexity_ceiling_py.py`
+`[tool.ruff.lint.mccabe] max-complexity` in `pyproject.toml` (Python; Ruff's `C901` also reads it,
+as an editor warning). `node scripts/complexity_gate.mjs` enforces it on TypeScript as a ratchet:
+existing debt is listed in `audit/fixer/complexity_baseline.json` (the written explanation), and
+the count over the ceiling and the worst score may fall and may not rise; it lints a probe one
+branch over the ceiling first and says REFUSED if the probe passes. `python3.12
+scripts/complexity_gate_py.py` enforces it on Python per function, counting as ESLint counts
+(`and`/`or`, conditional expressions, comprehension `if`s and parameter defaults each add 1; owner
+decision O21), with its baseline in `audit/fixer/complexity_baseline_py.json`. In CI,
+`--base-ref` checks that neither baseline is looser than the target branch's. Tests that prove
+it bites: `tests/adversarial/agent-policy.test.mjs`, `tests/adversarial/complexity-ratchet.test.mjs`,
+`tests/adversarial/test_complexity_gate_py.py` and `tests/adversarial/test_complexity_ceiling_py.py`
 (a function at the ceiling passes, one more branch fails).
 - Lint-only commits use `chore(lint): ...`.
 - Raising the ceiling needs a written justification and the owner's approval.

@@ -20,8 +20,8 @@ Read it before doing anything here. It is binding, and it outranks habit. In par
 - **A real test for every task and every round.** Tautological tests are worse than no
   test: they convert an unverified claim into a green check. A test models both the correct
   behaviour and the defect, so it passes now and alerts if the issue comes back.
-- **`chore(lint)` complexity ceiling.** `node scripts/complexity_gate.mjs` — cyclomatic
-  complexity 10, TypeScript and Python, enforced as a ratchet.
+- **`chore(lint)` complexity ceiling.** `node scripts/complexity_gate.mjs` and
+  `python3.12 scripts/complexity_gate_py.py` — cyclomatic complexity 10, enforced as a ratchet.
 - **Try the alternatives before choosing.** A pre-execution round compares at least two
   routes at small scale; a red-team round attacks the chosen one before it ships.
 - **Simulate drift.** Code that reads lesson content gets a test that applies the edits a
@@ -72,4 +72,5 @@ npm run test:ux-gates           # glossary, first-use, identifiers, a11y, contra
 npm run test:python-content     # executes every lesson snippet
 npm run test:course-complete
 node scripts/complexity_gate.mjs
+python3.12 scripts/complexity_gate_py.py
 ```

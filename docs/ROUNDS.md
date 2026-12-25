@@ -60,3 +60,29 @@ Requested by the owner (setup prompt v1.2, pasted in the project thread). Base: 
   red-team test scans the folder). Safe state: every gate fails closed with REFUSED or NOT
   REVIEWED.
 - **R8 Report.** In the PR description. No test: a report.
+
+## Task 2 (2026-12-25): bring in the O21 Python complexity gate
+
+Owner, in the thread: go ahead with the recommendation to bring in the Python checker from
+`claude/complexity-gate-python-r4` (owner decision O21: Python counts like ESLint).
+
+- **R0 Retrospect.** Task 1's T2: Ruff C901 undercounts. O21 and O25 (done lists name the Python
+  gate under the TypeScript one under python3.12). Test: `test_ci_complexity_gate_wiring.py`.
+- **R1 Plan.** Bring the Python gate, its 69 tests and the radon parity corpus; read the ceiling
+  from pyproject.toml (10) instead of the branch's constant 15; leave the branch's TypeScript
+  rewrite out (T12). Roles: QRE, OWN (gate). Acceptance test: the wiring test, red until CI, the
+  done lists and package.json named the Python gate.
+- **R2 Research.** The branch's own sources (NIST SP 500-235 4.1, ESLint 9.39.2's rule, radon
+  6.0.1 corpus); nothing new.
+- **R3 Alternatives.** (a) The whole branch, both gates: rejected for now, it rewrites the
+  TypeScript gate that PR 239 just changed and needs its own review (T12). (b) Python gate only,
+  chosen. (c) Keep Ruff C901: rejected, it contradicts O21 and undercounts (121 against 286).
+- **R4 Red team.** A hand-edited Python baseline absorbing debt: `compareToBasePython` in
+  `--base-ref`, tested. The branch's tests hard-coded 15: now read the gate's ceiling.
+- **R5 Implement.** Branch files checked out unchanged except the ceiling line and the tests'
+  15/16 literals; baseline initialised at 10 (`--init`): 286 over, worst 236.
+- **R6 Validate.** `test_complexity_gate_py.py` 69 pass; a probe at 12 in `tools/` printed
+  `NEW OVER 12` and failed the gate; `complexity-ratchet.test.mjs` 5 pass.
+- **R7 Future-proof.** The parity corpus fails on a Python form new to the tree; the ceiling is
+  read, so a change in pyproject.toml moves both gates (and the agreement test).
+- **R8 Report.** In the PR. No test: a report.
