@@ -2011,7 +2011,7 @@ print("residual_risk", residual_risk)
       },
       {
         question: "Si el canary rompe el SLO o el rollback es necesario, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["emitir ROLLBACK_TO_LAST_GOOD y conservar evidencia", "continuar y ocultar el warning", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
+        options: ["emitir ROLLBACK_TO_LAST_GOOD y conservar evidencia", "reducir el tráfico del canary al 50 % y seguir observando el SLO", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
         correctIndex: 0,
         explanation: "El contrato falla cerrado con ROLLBACK_TO_LAST_GOOD (u otro verbo de breach del subtema); no convierte incertidumbre o breach en éxito.",
       },
@@ -2035,13 +2035,13 @@ print("residual_risk", residual_risk)
       },
       {
         question: "¿Cuándo se deshabilita el serving por feature consistency?",
-        options: ["cuando online diverge del batch o hay leakage sin contract tests", "cuando batch y online emiten el mismo vector y leakage=False", "cuando el F1 de laboratorio es 0.99", "cuando el digest del modelo empieza con sha256:"],
+        options: ["cuando online diverge del batch o hay leakage sin contract tests", "cuando batch y online emiten el mismo vector y leakage=False en el contract test", "cuando el F1 de laboratorio es 0.99", "cuando el digest del modelo empieza con sha256:"],
         correctIndex: 0,
         explanation: "Training-serving skew o leakage activan DISABLE_INCONSISTENT_SERVING; un F1 alto en lab no salva features inconsistentes.",
       },
       {
         question: "Un canary con traffic_pct=100 y hooks=False debe…",
-        options: ["promoverse porque el modelo ya está en Staging", "detenerse con STOP_CANARY y recolectar más evidencia si faltan hooks", "ignorar el error budget si el digest es correcto", "pasar a Production sin shadow previo"],
+        options: ["promoverse a Production, porque el canary ya recibe el 100 % del tráfico sin errores", "detenerse con STOP_CANARY y recolectar más evidencia si faltan hooks", "ignorar el error budget si el digest es correcto", "pasar a Production sin shadow previo"],
         correctIndex: 1,
         explanation: "Canary exige presupuesto de tráfico (p. ej. ≤10%) y hooks activos; over-traffic o hooks off detienen el rollout.",
       },

@@ -2321,7 +2321,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Si un release de copiloto degrada faithfulness y hay que revertir con evidencia, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["emitir ROLLBACK_AND_CONTAIN y conservar evidencia", "continuar y ocultar el warning", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
+        options: ["emitir ROLLBACK_AND_CONTAIN y conservar evidencia", "desactivar el release para la mitad del tráfico y seguir midiendo faithfulness", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
         correctIndex: 0,
         explanation: "El contrato de incidente falla cerrado con ROLLBACK_AND_CONTAIN; no convierte incertidumbre o breach en éxito ni borra la traza.",
       },
@@ -2339,7 +2339,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Un trace de copiloto con spans completos pero `pii_in_trace=True`, ¿qué acción es correcta en S51?",
-        options: ["Promover a producción porque los spans están completos", "Borrar el audit log para ocultar el PII", "REDACT_AND_QUARANTINE_TRACE y bloquear promoción hasta una nueva redacción", "Inferir fraude del usuario a partir del prompt"],
+        options: ["Promover a producción y redactar el PII del trace en el siguiente ciclo de release", "Borrar el audit log para ocultar el PII", "REDACT_AND_QUARANTINE_TRACE y bloquear promoción hasta una nueva redacción", "Inferir fraude del usuario a partir del prompt"],
         correctIndex: 2,
         explanation:
           "PII en traza invalida el contrato de observabilidad: se redacta y se cuarentena; no se promueve ni se usa la traza como prueba de culpabilidad.",

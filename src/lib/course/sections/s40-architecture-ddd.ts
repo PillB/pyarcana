@@ -2279,7 +2279,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Si ocurre un breach de arquitectura en el You Do del dossier, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["continuar y ocultar el warning", "emitir BLOCK_ARCHITECTURE y conservar evidencia", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
+        options: ["continuar y ocultar el warning", "emitir BLOCK_ARCHITECTURE y conservar evidencia", "inventar evidencia faltante", "registrar el warning y seguir, para no bloquear a los demás equipos del dossier"],
         correctIndex: 1,
         explanation: "El contrato falla cerrado con BLOCK_ARCHITECTURE; no convierte incertidumbre o breach en éxito silencioso.",
       },
@@ -2291,7 +2291,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "¿Qué tratamiento de CASO-LIM-040 respeta el alcance del curso?",
-        options: ["mantenerlo sintético, mínimo, trazable y sujeto a revisión humana", "reemplazarlo por datos reales sin consentimiento", "subir secretos para facilitar la demo", "inferir fraude o parentesco desde ER"],
+        options: ["mantenerlo sintético, mínimo, trazable y sujeto a revisión humana", "reemplazarlo por datos reales sin consentimiento", "subir secretos para facilitar la demo", "enriquecerlo con datos de otros casos reales para que la demo sea más realista"],
         correctIndex: 0,
         explanation: "Los casos son sintéticos; ER solo propone correspondencia de entidad y no prueba fraude, parentesco ni riesgo.",
       },
@@ -2309,7 +2309,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "¿Qué campos mínimos hacen aceptable un ADR de evolución de API en S40-T4?",
-        options: ["solo el título del ADR", "un screenshot sin decisión", "decision + alternatives + consequences + rollback con status accepted", "la versión de Node aunque el stack sea Python"],
+        options: ["solo el título del ADR", "un screenshot sin decisión", "decision + alternatives + consequences + rollback con status accepted", "decision y status accepted; las alternativas y el rollback se agregan después"],
         correctIndex: 2,
         explanation: "Un ADR accepted requiere decisión, alternativas, consecuencias y señal de reversión (rollback), no solo un título o imagen.",
       },

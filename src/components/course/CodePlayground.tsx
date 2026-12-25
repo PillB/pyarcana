@@ -139,6 +139,10 @@ export function CodePlayground({
     requests: 'requests',
     beautifulsoup4: 'beautifulsoup4',
     bs4: 'beautifulsoup4',
+    // Unvendored from Pyodide's standard library: without loadPackage, `import sqlite3` raises
+    // ModuleNotFoundError in the browser (S12, S28, S29 theory examples; live test 2026-12-25).
+    sqlite3: 'sqlite3',
+    jinja2: 'jinja2',
   }
 
   const detectRequiredPackages = (src: string): string[] => {
