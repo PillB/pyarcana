@@ -243,9 +243,9 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
     edges: [
       { from: 'c', to: 'v', label: 'payload' },
       { from: 'v', to: 'h', label: 'ya tipado' },
-      { from: 'h', to: 'w', label: '202 + id', derived: true },
+      { from: 'h', to: 'w', label: 'job en cola', derived: true },
     ],
-    note: 'El trabajo largo se encola antes de responder; devolver 200 y seguir trabajando pierde el job al reiniciar.',
+    note: 'El handler registra el job, lo deja en la cola durable y responde 201. Un job que solo vive en memoria se pierde al reiniciar.',
   },
 
   'S50-judge-ensemble': {

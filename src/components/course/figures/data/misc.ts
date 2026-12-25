@@ -369,9 +369,9 @@ export const MISC_FIGURES: Record<string, FigureData> = {
     kind: 'table',
     headline: 'Las mismas cuatro piezas, ahora conectadas por FastAPI',
     left: { title: 'Modelo stdlib de T2-A', head: ['pieza'], rows: [['thin_handler'], ['get_store'], ['body: dict'], ['vista devuelta']], tint: 3 },
-    right: { title: 'FastAPI', head: ['pieza'], rows: [['@app.post(...)'], ['Depends(...)'], ['JobCreate'], ['OpenAPI']], tint: 2 },
+    right: { title: 'FastAPI', head: ['pieza'], rows: [['@app.post(...)'], ['Depends(...)'], ['JobCreate'], ['JobView']], tint: 2 },
     forward: 'corresponde a',
-    note: 'FastAPI conecta y documenta el borde: JobCreate rechaza antes de create_job y Depends permite sustituir get_store en una prueba.',
+    note: 'JobCreate rechaza antes de create_job, JobView limita la salida y Depends permite sustituir get_store. Con los dos modelos, FastAPI escribe OpenAPI.',
   },
   'S33-group-folds': {
     kind: 'folds',
@@ -667,15 +667,15 @@ export const MISC_FIGURES: Record<string, FigureData> = {
   },
   'S41-status-codes': {
     kind: 'decision',
-    headline: 'El código de estado es parte del contrato, no decoración',
+    headline: 'El código de estado cuenta qué ocurrió con la petición',
     input: 'petición',
     branches: [
-      { test: 'cuerpo no valida contra el schema', result: '422', tint: 4 },
-      { test: 'sin credencial', result: '401', tint: 5 },
-      { test: 'credencial sin permiso', result: '403', tint: 5 },
-      { test: 'trabajo largo encolado', result: '202 + id', tint: 2 },
+      { test: 'job creado y consultable', result: '201 + Location', tint: 2 },
+      { test: 'falta un campo del cuerpo', result: '422', tint: 4 },
+      { test: 'el job pedido no existe', result: '404', tint: 5 },
+      { test: 'misma clave, otro cuerpo', result: '409', tint: 5 },
     ],
-    note: 'Devolver 200 con un cuerpo de error obliga a cada cliente a inventarse cómo detectar el fallo.',
+    note: 'Los permisos (401 y 403) llegan en S42; aquí todas las peticiones vienen de un cliente conocido.',
   },
   'S42-additive-evolution': {
     kind: 'decision',

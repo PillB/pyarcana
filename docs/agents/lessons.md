@@ -1707,3 +1707,19 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+## Proposal 16, S41: a reference solution that rejects the right design (25 Dec 2026)
+
+- **Test the reference with a good record of every kind, not only one.** S41's event-loop audit required
+  `work_kind == "io"` and every flag True, so CPU work correctly sent to another process failed; its 422
+  audit had no PASS for a valid input; its retry gate answered CONTINUE to a retry and REPLAY to a record with
+  no version. Each had one good fixture, copied from the condition itself. Root cause: the predicate described
+  the fixture, not the rule in the theory. Guard: `test_the_reference_no_longer_rejects_the_right_design` in
+  `tests/adversarial/test_proposal16_s41.py`, one legitimate case per kind.
+- **A keyset cursor compares values; `items.index(after_id)` is an offset in disguise.** When the cursor's row
+  is deleted, the old `page_keyset` returned an empty page and `next: None`, so the client stopped early. The
+  test deletes the cursor's row between two pages.
+- **`{"job_id": new, **body}` lets the client choose the id.** Write server fields after the spread, and send a
+  body that carries one of them.
+- **`concept_map.py` counts homonyms.** Removing the word `shape` (the form of an HTTP body) from S41 dropped
+  NumPy's `shape` under three sections and failed `test_concept_depth_ratchets.py`. Look for the word in the
+  other sense before you hunt for a lost lesson.
