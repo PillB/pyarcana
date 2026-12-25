@@ -7920,6 +7920,246 @@
       "reason": "the adverse records have a real owner; SLI and recovery are computed from the log. Same task: continue, incident or activate the runbook.",
       "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 793,
+      "id": "S52-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "81f8b56efa2fad7b8d86fe69259beff19327cf0ddff44f6d89f4c7cdfb529052",
+      "to_fp": "a3de0dfd6b4178922a899e4a2659371265c48102c1a7ee1bc0a43f5f4ad220c8",
+      "reason": "finds each required stakeholder and metric by name and compares the baseline fingerprints, instead of counting jobs. Same task: revalidate CF-1.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 794,
+      "id": "S52-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "25ffcc4a92b271f8ef201ba6c0a6bc8843c0039c58ab9aa1cb6b0ff90e14749e",
+      "to_fp": "bf931cd5f884c37f3da36dff4469f44ad945d4087d23303274553678b6d3c9a9",
+      "reason": "empty and missing are told apart, and a known breach is reported before a missing field. Same task: pass, reopen or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 795,
+      "id": "S52-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "b34926df10c6ddaf7a08de98a167bd9fcea909c412495e96d1b11df4cd76509d",
+      "to_fp": "95bcaac696e7bb4075b8f7c3f95551209b839e5c3900f151842634c816ff8ce0",
+      "reason": "decides from the interview rows and the change log. Same task: continue, reopen or interview.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 796,
+      "id": "S52-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "5cb775c21ceb01f35b263856c922f45baefc2f5e9ec56ef5835eb3164b00100a",
+      "to_fp": "97ee67f3dfcb33587435dcdf592cfc3db950a54848c9f85c07fd58394e2b02c4",
+      "reason": "every risk needs an owner (one of five used to be enough) and the no-gos are crossed with the plan. Same task: sign the no-go.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 797,
+      "id": "S52-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "cde82abb1012f0184f3ee085c19d197372215fdc7fb0bad097ee3912a13c1e29",
+      "to_fp": "c5f08a3affcae5380ae9656ce18a18b9052101aa7259773de8b9123baf836dd6",
+      "reason": "an empty risk list is a hole, a residual of 0 is a measure and a prohibited plan is reported first. Same task: pass, declare or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 798,
+      "id": "S52-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "cd44ab6a7e4729dc34fb4212266b97a498ba358af21354e9c7846c6402238f4e",
+      "to_fp": "67177cc86fa939911c3feef373582aa51b0d6c3f338c68187b711a82f931ebc8",
+      "reason": "decides from the written plan, line by line. Same task: continue, declare or review.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 799,
+      "id": "S52-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "42726ea2530bb6bcd7dd12c62f8b9994166fa5afd67e25db02fa8d6aaced9c49",
+      "to_fp": "026be52e6324eae7976b1144ca2acbf4daad11d8b24afc4bc8ffed9a14217644",
+      "reason": "each connection needs its contract test instead of a total of 10, and any version is accepted. Same task: six contexts without a shared database.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 800,
+      "id": "S52-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "ce7872cb2278cbe14c663ddcd17e24abf5a0f0504b3c0ba22db368e621199953",
+      "to_fp": "be1c74a12fd0c412e9c0c4514218f4bde8df6e77fbc74c1207044fc411e23ef4",
+      "reason": "reads one result per connection and one owner per context. Same task: pass, stop or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 801,
+      "id": "S52-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "24acda69015f0a23ba1e2456967f6771a33695d111e2712c642f9967617dc7cb",
+      "to_fp": "cca6ba5469421f8c820cd1da2b0e651b8ebcc9e8f31dacdc616f14d8874c1afb",
+      "reason": "decides from observed accesses and a test report. Same task: continue, stop or map.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 802,
+      "id": "S52-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "489c7e120a1b335889e4c07f55b3e32095c24292502797718f89733244119efe",
+      "to_fp": "4f176d583967fecd8fc5fa3853e76e0a88d41ef0d9e74b37bbc29ab09bcf60b7",
+      "reason": "checks who decided and with what evidence; the draft robot is optional. Same task: human decision without a fraud label.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 803,
+      "id": "S52-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "d8c014d2f7a12c799c53ea84436fb5d7452a2f02fa6dbb84e1ace9a7dc4d1ef7",
+      "to_fp": "0b393cfcfc36f442d49e4902f7c227588ea225df3b1bd4bb16319a27f2c2cdd0",
+      "reason": "a forbidden label is reported before a missing decision, and an empty label set is an answer. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 804,
+      "id": "S52-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "377a693431a53ca6f61e72b2644eb1c22dd98203be87745df4362312a08a5320",
+      "to_fp": "2051cb52ee79bf5c4bf407c8d3abf9560052c81fc4947d998be7a9f630132cb5",
+      "reason": "decides from the ordered log. Same task: continue, block or request review.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 805,
+      "id": "S52-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "f3d90ade1bc8f7005b9de06d5b4490b242a13410817f04cdd0ca1ac422e165d1",
+      "to_fp": "b5b0001351056486f736c4c937ccef8d5d2b8e992184a2b84aed08036dcad1ee",
+      "reason": "one case per rule: every layer, P0 and P1, open and closed. Same task: six layers with zero P0/P1.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 806,
+      "id": "S52-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "f06edba4c19bc03e96c3167fb9cb0b76ff8cdbb4bd1d502d7c7fa4266ca69bfc",
+      "to_fp": "736c3327109dcbd6ff107872bb5aea25b652bce75f6cf7ece0ada2e81206714f",
+      "reason": "0 tests run is a hole and a closed P0/P1 needs a regression test. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 807,
+      "id": "S52-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "4a52fc1dc3499d09a5fd25941da4930974fe5b7d453982d9c930eb221dc65352",
+      "to_fp": "00943cd9715498f4fd0f642b3fac9e043a1ef179a53b4d5f8e7471883c0e9184",
+      "reason": "decides from the run summary and the issue list, not from its closing sentence. Same task: continue, block or rerun.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 808,
+      "id": "S52-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "490c3d87f0f8f5e2618d3297771050c3cb53a26b578f5d86e905770d7c252447",
+      "to_fp": "920cb2e1b4f197b54eb778f5aad634badcbcb8f11a418e4aace2f1dc213ce8df",
+      "reason": "the RTO is compared with the recovery time, not with the rollback, as the theory says. Same task: measured RPO and RTO with a restore.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 809,
+      "id": "S52-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "44bb9f60e890ee0541010657ebd1620b496e575e7043094f0beb471702e487f5",
+      "to_fp": "1c029440d04c4a86e126d88e760e1bf2298e2523c52dc49ef1682fc7005cbdca",
+      "reason": "0, False and None are told apart and a known breach goes first. Same task: pass, no-go or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 810,
+      "id": "S52-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "308eee2e76f945f3945d11fd81efc25dabd278b197c3396e897ff83ac4714599",
+      "to_fp": "e92a7977ebb8583ce9356f1ff4307b89d9ea4824e7784b78c58374c83361b7ba",
+      "reason": "computes the measures from the drill's log. Same task: continue, no-go or run the drill.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 811,
+      "id": "S52-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "24cabe6221fa3dd4b87c8b7dfc7426ef4d6edd89f965aea4a82cac965863d4c8",
+      "to_fp": "d3ecbe4640419312d2f894605d6a9283f5ce0a0d0d83e8b7ce961fcf0ef83ba4",
+      "reason": "adds the precision beside the TTR and a source per figure. Same task: judge a TTR claim.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 812,
+      "id": "S52-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "cd34337c062ebdce2a32e384515e727000a1ab93e5c1869a0aa44e5831f02c01",
+      "to_fp": "fa384324de6c9f68737aa29770b9884fc0f05559186c64453ae581494b34b4d3",
+      "reason": "a blank contribution is a hole and a TTR of 0 is a number. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 813,
+      "id": "S52-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "f3e633de5ca76762315047cf1049a1099d2261d80c933d5b2cd7f6843c255600",
+      "to_fp": "55d474d1c37c19200abf5590d861d80ade1e2ef2298e625ffb3e97fe51ba8286",
+      "reason": "recomputes the bullet's figures from the runs. Same task: continue, reject or record the contribution.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 814,
+      "id": "S52-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "070ef08ef59f2c36fbe4c8606b4d260dd01ba5f23fd9cb887e37d431f07cad48",
+      "to_fp": "113460df6b83644b63d0b16686cb63a8f31cb422674148e00ebcffc5ca4742fe",
+      "reason": "looks for the eight artifacts by name with content, and for exit code 0. Same task: judge the evidence bundle.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 815,
+      "id": "S52-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "8f722873ee7cc51269782d67940fa5c140ff4e3596f23ed7031531629617c98b",
+      "to_fp": "2678aa48c427563ef2477c34c54e3b96b927cc7bd63219be21d469c8f2312257",
+      "reason": "exit code 0 is a result and a low grade goes before a missing one. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 816,
+      "id": "S52-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "fb41be504f44c47f7386a5d5f0bb3e6d77ac02be988ae6238e88a40b91974729",
+      "to_fp": "7570e4773c071374de38e101f9794c8a8af0d1591d1d852f29c2155aedd3e1b6",
+      "reason": "decides from the file listing and the defence record; the author cannot grade themselves. Same task: continue, block or schedule the defence.",
+      "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

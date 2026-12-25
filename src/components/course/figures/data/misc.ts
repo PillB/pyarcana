@@ -803,9 +803,9 @@ export const MISC_FIGURES: Record<string, FigureData> = {
     headline: 'Lo que un revisor externo puede comprobar sin ti',
     universeLabel: 'todo lo que sabes del proyecto',
     regions: [
-      { label: 'en el bundle', sub: 'ocho artefactos ejecutables', tint: 2 },
-      { label: 'en tu cabeza', sub: 'conocimiento tribal', tint: 5 },
+      { label: 'en el paquete', sub: 'ocho artefactos', tint: 2 },
+      { label: 'en tu cabeza', sub: 'pasos sin escribir', tint: 5 },
     ],
-    note: 'Lo que queda fuera del bundle no existe para la defensa, por bien que lo sepas explicar en persona.',
+    note: 'Un paso que no está escrito en el paquete detiene a quien lo ejecuta sin ti.',
   },
 }

@@ -1796,3 +1796,14 @@ back. Read this list before a section round; every item cost at least one failed
   Restart it inside the example (clear the memory, or a `json.dumps`/`json.loads` round trip) and pin both totals.
 - **A flag the record carries is not evidence.** `second_run_changes: 0`, `overlap: False` and `checkpoint == 2`
   were typed into the fixture. Run the merge twice, compare the intervals, count the deliveries.
+## Proposal 16, S52: errors met and how they were closed (25 Dec 2026)
+
+- **A fix in the theory does not reach the practice.** T3-B's theory was corrected to measure the RTO with
+  `recovery_min` and even explained why a fast rollback proves nothing; the demo, three exercises and the You Do still
+  compared `rollback_min`. After correcting a rule, search the whole section for the old variable name. Guard:
+  `test_the_rto_is_never_compared_with_the_rollback` in `test_proposal16_s52.py`.
+- **0 tests run and 0 failures look the same as a green suite.** The same shape appears as `all([])` over an empty risk
+  list, `not value` on exit code 0, and `False` against `None`. Give each check one case with 0, one empty and one missing.
+- **A final project must not take its own conclusion as an input.** The old You Do needed `cp_final_passed = True` and
+  `sections_complete = 52` before it said READY. Compute what can run, read the files from disk, and leave to another
+  person only what a program cannot check.
