@@ -1796,3 +1796,14 @@ back. Read this list before a section round; every item cost at least one failed
   Restart it inside the example (clear the memory, or a `json.dumps`/`json.loads` round trip) and pin both totals.
 - **A flag the record carries is not evidence.** `second_run_changes: 0`, `overlap: False` and `checkpoint == 2`
   were typed into the fixture. Run the merge twice, compare the intervals, count the deliveries.
+
+## Proposal 16, S49: a rule that is right in the theory and inverted in the practice (25 Dec 2026)
+
+- **A subset check written the wrong way round passes a clean fixture.** The compaction exercises asked for
+  `facts_before <= facts_after`. The only valid record had both sets equal, so the pin was green, while every real
+  compaction would have failed and an invented fact would have passed. A rule about removing things needs a fixture
+  that removes something and is accepted, one that removes too much, and one that adds.
+- **A status word must mean what it says.** `PASS` meant "keep the workflow", so across three exercises no agent could
+  ever be accepted, although the outcome was to choose. For each outcome that says "choose", check that both answers appear in a pin.
+- **`**name` in a fixture's signature is a taught concept.** The first-use audit reports `args-y-kwargs` as never
+  defined when a starter uses it. Pass a dictionary parameter instead.
