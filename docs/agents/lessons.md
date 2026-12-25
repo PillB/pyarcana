@@ -1564,3 +1564,35 @@ back. Read this list before a section round; every item cost at least one failed
 - **The roadmap fixes the T4-A heading.** `learning_roadmap_52_V3.md` (protected) names T4 as
   "pipeline y tracking mínimo", so the heading stays and its first paragraph defines both terms;
   the PyTorch and TensorFlow paragraphs moved to an optional block after the neural-net block.
+## Proposal 16, S35: errors met and how they were closed (25 Dec 2026)
+
+- **A metric that is a fraction of n had a value no n allows.** S35 taught "AQP n=8, precision
+  0.9" in theory, a demo and a self-check, and the We Do used precision 0.95 on n=5. A precision over
+  n alerts is k/n, so with 8 the values are 0.75, 0.875, 1.0 and with 5 they are 0.8, 1.0. The
+  impossible value hid the very point the block makes: one alert moves the precision by 1/n. Root
+  cause: fixture numbers were chosen to look "high", not computed from counts. Fix: fixtures carry
+  hits and n and print hits / n (7 of 8 = 0.875; 5 of 5 = 1.0). Guard:
+  `test_precision_on_a_slice_is_a_possible_fraction` checks every printed and fixture pair is k/n,
+  with 0.9 × 8 as its negative control. The self-check still says 0.9 (owned by another thread).
+- **One permutation is noise.** The first draft of the runnable permutation-importance block
+  shuffled each column once; with seeds 0 to 5 the drop of `shared_phone` was 0.25, 0.75, 0.5, 0.0,
+  0.0, 0.0. scikit-learn defines the importance as the reference score minus the mean over K
+  shuffles (`n_repeats`), https://scikit-learn.org/stable/modules/permutation_importance.html. Fix:
+  20 repeats averaged with a seeded `random.Random`, so the pin is stable and the prose says why.
+- **`assert` is not a guard.** `is_ood` checked `reference_split == "train"` with `assert`, which
+  Python removes under `-O`
+  (https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement). Fix: raise
+  `ValueError`. Guard: the section test runs the guard under `python -O` and expects the error; its
+  negative control shows `-O` silently skips an `assert`.
+- **A fixture edit by text matched a sibling exercise.** Adding a fourth fixture to T3-B-E2 by
+  replacing `incomplete.pop("action")` + `results = ...` matched four times, because T2-B-E2 uses the
+  same lines; the first run changed T2-B-E2 too. It was caught by counting the matches (4, not 2)
+  and reverted inside the T2-B-E2 span. Guard: scope a fixture edit to the text between the
+  exercise's `id:` and the next one, and assert the expected count.
+- **A removed-phrase guard matched its own replacement.** The test forbade «el caso puede
+  **apelar**» (a case cannot appeal; the person can), and the fix «la persona del caso puede
+  **apelar**» contains it inside «del caso». Fix: forbid the phrase with the punctuation that
+  preceded it («; el caso puede **apelar**»). Guard: run each removed-word test on the fixed text
+  before trusting a red on main.
+- **`gh api ... -f body=@file` posts the literal string.** PR #242's body is `@/tmp/.../pr_body.md`.
+  `-f` sends raw strings; `-F` (typed field) is the one that reads `@file`. Use `-F body=@file`.

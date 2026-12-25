@@ -5180,6 +5180,146 @@
       "reason": "WEDO-24: the pin shows n_groups. Same task: route a group-CV record.",
       "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
       "date": "2026-12-25"
+    },
+    {
+      "row": 519,
+      "id": "S35-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "963c0fadae049f52edf5cbfab49963aac5490e8bbc1548b0283dd205b886c37d",
+      "to_fp": "96231ef30e7694ca426e44c89fa60d4685c76b5d6fa442ca54b0a8e6423e527b",
+      "reason": "WEDO-01.1: the line also prints the record's means_fraud, so a tampered record no longer prints the pin. Same task: rank by max and keep means_fraud=False.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 520,
+      "id": "S35-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "70fa2e46c395dfcd578e135bee0eca9f6e3f95b36d220d8ac57f0f64b1db3048",
+      "to_fp": "998346a1352bcff3d7fa0b2baff771d709f5d2e7f3b4b0c9f2605d585e511bc8",
+      "reason": "WEDO-02.1: a fourth fixture measures accuracy, so a gate that checks only means_fraud fails. Same task: PASS, REJECT_CAUSAL_CLAIM, MISSING.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 521,
+      "id": "S35-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "620644ac177ff61dcf35256d2da1e9d3bf12d9dc03d7ba327bbb7337061f5479",
+      "to_fp": "9fe4e5ec2261005027178e21d725d13a0c049fd3f911cbf49422c359e4866bde",
+      "reason": "WEDO-05.1: a fourth fixture has causal=False with two layers, so a gate that ignores the layers fails. Same task: PASS, REJECT_CAUSAL_CLAIM, MISSING.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 522,
+      "id": "S35-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "a1e84c85afd50ef2fc61b41bf40b7622dd14e2a27d73ad47d76b757401b2ea2b",
+      "to_fp": "20129467773ef0e905099f35608a6c472e22f76c8a2a774428ea8d3b0af78b90",
+      "reason": "WEDO-06.1: a second line prints the layers build_ficha made, so a broken build shows. Same task: build the four-layer card, then route it.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 523,
+      "id": "S35-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "1755d91b3b1188f8a958facc358527db9b1cb6dea185d69a4a6e865cf8a33492",
+      "to_fp": "a22028f3b16f511d352841c62a22430ee4f4427049f7654d4e6dda871e66ab6b",
+      "reason": "WEDO-07.1: a second line prints slice_flag(30, 30), so `<=` at the border shows. Same task: low_n when n < min_n.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 524,
+      "id": "S35-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "932407fe818637f29c64af294c4f9c12c8936c35edb7f0dcf940edbad1bd701e",
+      "to_fp": "e1b3df0cb54f223d8baedf3503c987dfba800c8cf8173a9622565d4a14a01788",
+      "reason": "Same root cause as THEORY-05.1: the adverse fixture had precision 0.95 on n=5, which is not k/5; it is 1.0 (5 of 5). Same task and output.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 525,
+      "id": "S35-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "f60745fa990dc491c9e7af7200854b88850e0ecadf8054853dfefc14fafcb3a1",
+      "to_fp": "1dea5922b735749fd7d94c71451dc7c1152b4f020fef1fdb0734bea2d1140b8a",
+      "reason": "WEDO-09.1: a second line prints the flags the report built, so a decide that skips the report shows; the adverse precision 0.95 on n=5 is now 1.0. Same task.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 526,
+      "id": "S35-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "33c17df6c24efaccb1e7f41e00f832b2986026d87ff21337ffbea5773a632376",
+      "to_fp": "c71669eb3cc364bc03d2c38c40612b215d2e685946618e878969f26f9435ca06",
+      "reason": "WEDO-12.1: a second line prints the audit's high_risk and means_fraud, so an audit without them shows. Same task: build the proxy audit, then route it.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 527,
+      "id": "S35-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "abe3da9ec30adb04202df7ffc0b96e0a4b38fa568a1b23ca51400d2cd3317699",
+      "to_fp": "6869ed1a49b5981cf32227a18b38ff74be3d8761148ef925bf9cf92bdbe68aaf",
+      "reason": "WEDO-13.1: the line prints lo and hi, so a band of [0.6, 0.7] no longer prints the pin. Same task: the p±q band.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 528,
+      "id": "S35-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "cad569d548f61393c4dcfad80dd2646ab192ab59c187261a5ea9b943886be839",
+      "to_fp": "215fbdb0becefcd6e14ff6f9bb2714be7ba71fac89f4a2d90f01c759e5fb80e6",
+      "reason": "WEDO-17.1: a fourth fixture is in range with action=score and passes, so a gate that ignores z fails; the rule says abstain when OOD, score otherwise. Same task.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 529,
+      "id": "S35-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "8060b3f466979ba7e5db7828a8da261b5312e0160ff0580f5607e0b6ac26b180",
+      "to_fp": "5148e79873df0a39d7af59e81ab116b9f1ce444b7709a149b2d1b12240477ea1",
+      "reason": "WEDO-18.1: a second line prints the built layer's reason, so a build that skips ood shows. Same task: build the uncertainty layer, then route it.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 530,
+      "id": "S35-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "11126c875a78b40f6237c617f5258c5181bfd032a99ca043ecd4d155bfb4301a",
+      "to_fp": "1fe0da4ff09b3a581e284d6b46c691a96d66d19a3ecdaa4c2c8c7907aba79aa1",
+      "reason": "WEDO-19.1: a second line probes card_ok with contestability=False and an empty scope, so a check of use alone fails. Same task: card_ok.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 531,
+      "id": "S35-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "2f2ae87004551585b39ca39fd30efd2951127ce4808222bba6802b691d5dc6c1",
+      "to_fp": "ec73a0b4d7f3ec870121ddd4e10e6366b41940c579c339ef5eac0c827fa92023",
+      "reason": "WEDO-20.1: a fourth fixture has queue_rank with an empty out_of_scope, expected REJECT_SCOPE_BREACH. Same task: PASS, REJECT, MISSING.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 532,
+      "id": "S35-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "fd25b8253814bdb13e3d033f753d80623d8bdb1eedb272a6c4a84f586f759132",
+      "to_fp": "91e77ba8450812bd3a409c8e4f92a30ca4460256c612df252e314257a5a02d6d",
+      "reason": "WEDO-21.1: a fourth fixture has queue_rank with prohibited=[], expected REJECT_SCOPE_BREACH, so skipping the build shows. Same task: build_card.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
     }
   ]
 }
