@@ -156,19 +156,16 @@ import exam_bank  # noqa: E402
 #: as a seed, determinism read as idempotence, a fixed-response double read as a fake, Testcontainers
 #: read as faster), the old P1 key on deleting the database is gone, the key is longest on 6 of 24,
 #: and the ranks are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 764
 #: 2026-12-25: 779 -> 762. Proposal 16 S29: every mlops (advanced SQL and relational modelling) item
 #: was rewritten; distractors are misconceptions (a TEXT primary key read as NOT NULL, NOT IN read as
 #: skipping a NULL, = NULL read as the open window, INSERT OR REPLACE read as keeping the other
 #: columns, two :memory: connections read as one database), the key is longest on 6 of 24, and the
 #: ranks are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 762
 #: 2026-12-25: 779 -> 761. Proposal 16 S30: every security-infra (probabilistic entity resolution)
 #: item was rewritten; distractors are misconceptions (an AND of fine blocking keys read as
 #: exploding the cost, which was the keyed answer before, missing kept in the denominator, a score of
 #: 0.8 read as an 80 % probability, the mixed pair read as test), the key is longest on 6 of 24, and
 #: the ranks are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 761
 #: 2026-12-25: 779 -> 763 (this section's delta: -16). Proposal 16 S31: every streaming-data (graphs
 #: and relational evidence) item was rewritten; distractors are misconceptions (degree read as distinct
 #: neighbours, a transfer hung from a person, set order read as stable, the largest observed degree
@@ -177,12 +174,13 @@ LONGEST_IS_CORRECT_OWED = 761
 #: leakage) item was rewritten; distractors are misconceptions (skew read as leakage, a window that
 #: counts t, a path coded 0, a split that cuts by date and nothing more), the key is longest on 6 of
 #: 24, and the ranks are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 763
-#: 2026-12-25: 779 -> 762. Proposal 16 S36: every ai-apis-advanced (clustering, anomalies and temporal
+#: 2026-12-25: S36 alone 779 -> 762. Proposal 16 S36: every ai-apis-advanced (clustering, anomalies and temporal
 #: validation) item was rewritten; distractors are misconceptions (centroids as medians, DBSCAN asking
 #: for k, contamination read as the fraud rate, a PCA axis read as a fraud axis, shuffled rows as a
 #: backtest), the key is longest on 6 of 24, down from 23, and the ranks are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 762
+#: Combined, measured after S28, S29, S30, S31, S32 and S36 merged together (each line above is that
+#: section's own delta from 779): 779 - 15 - 17 - 18 - 16 - 16 - 17 = 680.
+LONGEST_IS_CORRECT_OWED = 680
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.

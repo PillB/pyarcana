@@ -51,11 +51,8 @@ KEY_ODD_FEATURE_OWED = {
     "exceptions-logging": 2,
     "files-ingestion": 3, "functions-contracts": 2, "gpu-computing": 1,
     "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 1,
-    "microservices": 1, "modules-packaging-cli": 3, "performance-extreme": 1,
-    "setup": 6,
-    "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 2,
     "modules-packaging-cli": 3, "performance-extreme": 1,
-    "security-infra": 2, "setup": 6,
+    "setup": 6,
     "system-design": 1, "tech-leadership": 1, "text-unicode-regex": 3,
 }
 

@@ -88,21 +88,16 @@ const PASSABLE = 0.05
 //
 // Paid 2026-11-18 by proposal 10 S11: the oop-domain keys now sit at every length rank (4, 6, 7
 // and 7 of 24, longest to shortest), and oop-domain leaves the "longest" list. 46 -> 45.
+// Paid 2026-12-25 by proposal 16: S28 (llm-agents), S29 (mlops), S30 (security-infra), S31
+// (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) rewrote their banks so the key sits
+// at every length rank (6/6/6/6), and all six leave the "longest" list. 31 -> 25.
 const BANKS_PASSABLE_BY_LONGEST_OWED = [
-  'advanced-models', 'ai-governance',
-  'architecture-ddd-decisions', 'career-strategy', 'collections',
-  'cv-ai-integration', 'data-contracts',
-  'dbt-bigquery', 'exceptions-logging',
-  'files-ingestion', 'gpu-computing', 'graph-rag', 'iac',
-  'integrator-final', 'integrator-phase2', 'iteration-summaries',
-  'llm-finetuning', 'llmops', 'microservices', 'mlops',
-  'llm-agents', 'llm-finetuning', 'llmops', 'microservices',
-  'llm-agents', 'llm-finetuning', 'llmops', 'mlops',
-  'multimodal', 'opensource', 'performance-extreme',
-  'setup',
-  'streaming-data', 'system-design', 'tech-leadership',
-  'security-infra', 'setup',
-  'system-design', 'tech-leadership',
+  'advanced-models', 'ai-governance', 'architecture-ddd-decisions', 'career-strategy',
+  'collections', 'cv-ai-integration', 'data-contracts', 'dbt-bigquery',
+  'exceptions-logging', 'files-ingestion', 'gpu-computing', 'graph-rag',
+  'iac', 'integrator-final', 'integrator-phase2', 'iteration-summaries',
+  'llm-finetuning', 'llmops', 'multimodal', 'opensource',
+  'performance-extreme', 'setup', 'system-design', 'tech-leadership',
   'text-unicode-regex',
 ]
 // Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
@@ -146,22 +141,6 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
-// 2026-12-25, proposal 16 S28: llm-agents (data, property and integration tests) leaves "longest"
-// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. 31 -> 30.
-// 2026-12-25, proposal 16 S29: mlops (advanced SQL and relational modelling) leaves "longest" after
-// all 24 items were rewritten; its keys sit at each length rank on 6 of 24. 31 -> 30.
-// 2026-12-25, proposal 16 S30: security-infra (probabilistic entity resolution) leaves "longest"
-// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, with no clang
-// cue. 31 -> 30.
-// 2026-12-25, proposal 16 S31: streaming-data (graphs and relational evidence) leaves "longest"
-// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. This section's
-// delta: one bank off the list (31 -> 30 when nothing else has moved).
-// 2026-12-25, proposal 16 S32: microservices (feature engineering without leakage) leaves "longest"
-// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no key shares
-// the most stem words. 31 -> 30.
-// 2026-12-25, proposal 16 S36: ai-apis-advanced (clustering, anomalies and temporal validation) leaves
-// "longest" after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no key
-// shares the most stem words. 31 -> 30.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',
