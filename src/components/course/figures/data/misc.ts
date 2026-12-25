@@ -71,16 +71,14 @@ export const MISC_FIGURES: Record<string, FigureData> = {
   },
   'S34-threshold-bands': {
     kind: 'decision',
-    headline: 'El umbral no decide solo: la incertidumbre entra antes',
-    input: 'score, unc',
+    headline: 'En la zona gris, el sistema no etiqueta',
+    input: 'score',
     branches: [
-      { test: 'score inválido o unc desconocida', result: 'invalid_input', tint: 5 },
-      { test: 'unc == "high"', result: 'needs_review', tint: 4 },
-      { test: 'score < 0.40', result: 'abstain', tint: 3 },
-      { test: 'score < 0.80', result: 'needs_review', tint: 4 },
-      { test: 'resto', result: 'accept', tint: 2 },
+      { test: 'score < 0.3', result: 'skip', tint: 3 },
+      { test: 'score > 0.7', result: 'review', tint: 2 },
+      { test: 'resto, bordes incluidos', result: 'abstain', tint: 4 },
     ],
-    note: 'La segunda guarda gana sobre cualquier score: 0.95 con incertidumbre alta sigue yendo a revisión.',
+    note: 'Con 0.49 y 0.51 la salida es la misma, abstain; un corte en 0.5 les daría etiquetas opuestas.',
   },
   'S16-null-policy': {
     kind: 'decision',
