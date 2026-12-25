@@ -100,6 +100,8 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'multimodal', 'opensource', 'performance-extreme',
   'setup',
   'streaming-data', 'system-design', 'tech-leadership',
+  'security-infra', 'setup',
+  'system-design', 'tech-leadership',
   'text-unicode-regex',
 ]
 // Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
@@ -150,6 +152,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-12-25, proposal 16 S30: security-infra (probabilistic entity resolution) leaves "longest"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, with no clang
 // cue. 31 -> 30.
+// 2026-12-25, proposal 16 S31: streaming-data (graphs and relational evidence) leaves "longest"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. This section's
+// delta: one bank off the list (31 -> 30 when nothing else has moved).
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',

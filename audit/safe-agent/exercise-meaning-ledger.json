@@ -4131,6 +4131,12 @@
       "to_fp": "b799632c3a46807d8609010403f795eb8af13d20e19031af3ca69a9cac46b5fa",
       "reason": "WEDO-01.1: the fixture has a triple internal space, so strip() alone no longer passes. Same task: exact comparison after casefold and collapsing spaces.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "cf97ab1a2810e3196e95da3ad86953b7d9e615f06d9d2e355a43e7fab4afad70",
+      "to_fp": "1190adc699d7e39c97e0f8831f63b0229392361ab473a2da78160fcee68ecdc6",
+      "reason": "WEDO-01.1: each edge carries its weight unit (count, score), as the theory requires. Same task: the minimal typed model.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4153,6 +4159,12 @@
       "to_fp": "f35ac12a7eeac31d51682a86e19ddc579643434f1fb184554fa768bbae0b9829",
       "reason": "WEDO-03.1/03.2: two calls, 3 days (0.5) and 4 days (0.0), so `<` fails; the hint uses the int delta. Same task: the tolerance band.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "a010cf8f5e9c503cc9236ce18896798c14fc2c31b941755c0fee97b1a8ffea92",
+      "to_fp": "f673bbd336bf9785f54724429bb5f8ebe6040adea58e7306ef6f95a4595cf454",
+      "reason": "WEDO-04.1: the fixture adds E2→E1, so collapsing to undirected pairs changes the output (pairs 3). Same task: count multi-edges per ordered pair.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4175,6 +4187,12 @@
       "to_fp": "6edba1e01300e04f84d20832cdc0b2bbe1a525d701a24475454d4565983ea50d",
       "reason": "WEDO-08.1: a third candidate, so dividing by the candidates no longer gives 0.5. Same task: candidate recall over the gold.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "24440ba70b509899734635109d6801d5595b63c5f0f2735dd5da0488b2366090",
+      "to_fp": "e0bb586f47ef3a6533fae090a126cfc59add4d50604c27b343004caaf935037f",
+      "reason": "WEDO-05.1: the fixture adds an edge on the inclusive bound and one without record_id, so > for >= and a printed True both fail. Same task: filter by time window and check provenance.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4197,6 +4215,12 @@
       "to_fp": "562f34a2679017540fac805b69f7b2158bd6f0a0b8ab6cdded468b64bd96d2ba",
       "reason": "WEDO-10.1: the guided slot repeated T2-A-E3; it now compares the largest block with the SLO cap (cost given). Same subtopic: pair cost and block size.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "1f8c26a2244275c462c5f3c1a7869a997e72cb52fe0337232763b2f81c4f1797",
+      "to_fp": "46f55ad85ab6ef924817a5abc91c8145b74751da3b39328c56e7dd69c4c7cb7d",
+      "reason": "WEDO-08.1: the fixture repeats (e3, 902), so a list instead of a set changes the output. Same task: detect shared contact values.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4219,6 +4243,12 @@
       "to_fp": "5bc691ae3b37eeaa155a97665438b8e83773a2d95967f4a1a9ef5d79cf116eec",
       "reason": "WEDO-12.1: a fourth pair (person-org, high score), so a score filter no longer passes. Same task: filter impossible pairs before scoring.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "77b53a4090d1e873aa30cc9ee3359b298decd0992157950f95f1774f3cbb793f",
+      "to_fp": "fec34a04b8bc0f96fb9f2e047f4cd97cf52daa0d254cd79ab4c6faf1eaf7d868",
+      "reason": "WEDO-09.1: the fixture repeats the value 900, so concatenating lists gives 6, not 5. Same task: union of node sets.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4241,6 +4271,12 @@
       "to_fp": "3ba6fa4549b6e37e48210ec5b62adb5aa09ecd710a7db657e80a26d19f75cd55",
       "reason": "WEDO-13.1: unequal weights (0.6, 0.2), so the normalization by sum(w) is visible against the simple average. Same task: the normalized weighted score.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "c711aa60bd9be3896501cf68f86466ca4b4f7f9c087ca1f1b1fae8a7a51ab3fc",
+      "to_fp": "32fb5c93a123f086715a99bccbd504966cbefc02905bf3faf9a69720a3fbd82f",
+      "reason": "WEDO-10.1, 10.2: the rewrite keeps how many raw edges fall in each canonical pair (Counter) and computes collapsed. Same task: rewrite raw ids to canonical ids after ER.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4263,6 +4299,12 @@
       "to_fp": "a81941a4f2ab98bc0a371915500998570a8847a22055415eb4230e3f26394896",
       "reason": "WEDO-14.1: three scores (0.95, 0.7, 0.5) through decide(), so a missing non_match branch or `<` fails. Same task: dual thresholds.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "71410f1f8e87a67d56fd6283749cd8757f2d5b88969a67b71e4f432ca2285938",
+      "to_fp": "cf743996e9f67e74b3068ee2324e4aa003d1d72086084d163d469035e926a01f",
+      "reason": "WEDO-11.1: detail_kept is computed from the records; the fixture adds a pair A→C so a src-only key fails. Same task: aggregate amounts and keep record_id.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4279,6 +4321,12 @@
       "to_fp": "e34afeeb44a1038e9901e913f95c7ef8a645921d842b59fdaef296b11e9afece",
       "reason": "WEDO-15.1/15.2: weights that do not sum to 1, so the missing normalization shows. Same task: the clerical item with score, decision and explain.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "ab34cc3b31adfc6b66021b3956a4478a9e78a1725ecbf8e5128bd7e89f289097",
+      "to_fp": "5f6c760060f39e5eeb10cee1ed1a9f3f7b3fdb6e3e0d597ab03600285fed3531",
+      "reason": "WEDO-13.1: degree counts edges; the fixture repeats a–b, so counting distinct neighbours fails. Same task: undirected degree per node.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4295,6 +4343,12 @@
       "to_fp": "0e461d191cf138723701b9ab00c4120f0c730ea913a8690d4feeae8359049fbb",
       "reason": "WEDO-18.1: proposed is no longer in alphabetical order, so sorting fails. Same task: keep only ER labels in order of appearance.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "b7007dff8a5e04c0313ff76c46ff25dd5cd0f7aa0933f79a03d6017e1d90563f",
+      "to_fp": "a3a10362e19a2d1f6cfaba243ebd83c982e86b5353cea78e97c9b5d75693afe6",
+      "reason": "WEDO-14.1: ok is computed (every node in exactly one component). Same task: connected components.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4311,6 +4365,12 @@
       "to_fp": "0c7921265ea50a2a07f8ebc572f86d13b3b453491f017f60bc1af545550f876a",
       "reason": "WEDO-19.1: two pairs, (e1,e2) train and (e1,e4) no_train, so checking only the first entity fails; the mixed pair is no longer called test. Same task: train only when both entities are in train_e.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "bef58104139a20b9d96176cd02fc52b37e79c793221cc96c964cefb3d9fcb3ba",
+      "to_fp": "23b72830bf8cd41f26d61011df765db18aff536283236b5c50b213dcb3a37e76",
+      "reason": "WEDO-15.1: the fixture adds two tied two-hop shortcuts, so DFS and unsorted neighbours change the path. Same task: reproducible BFS from A to D.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4321,6 +4381,12 @@
       "to_fp": "e6ff00bb76f1550b487b17c31286e9847f5200f1cc4d0700c31912d8215c448b",
       "reason": "WEDO-13: the solution keeps the starter's .get helper that the instruction says to keep. Same task: read e1 from the fake DB.",
       "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "id": "S31-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "c77e3cff8130be144a12d741011d95b6307963576703c77bb2b91e34c517bf7c",
+      "to_fp": "161141fdad7e5d305b867bc7b7be7ef64d36fc70a83c241e84e2fc49539648ab",
+      "reason": "WEDO-16.1: the fixture adds an island D–E, so n-1 differs from the largest degree; the disclaimer replaces a printed guilt False. Same task: degree centrality deg/(n-1).",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4331,6 +4397,12 @@
       "to_fp": "5bddb410f962aa19138de9c9a2cf0495c6ef1e35f938b030a788caa43b7b1542",
       "reason": "WEDO-15: three responses (503, slow 200, fast 200), so ignoring the timeout fails. Same task: retry on 5xx or timeout.",
       "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "id": "S31-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "1bd9701aef12e7eabfc4c695463731a5d9183f5f35e40d85e299595b5d01684a",
+      "to_fp": "a5a7ec19dcd2835c59fb91b5cee995ea7ecf5ff8b8c7bce23b86e676636a3ef9",
+      "reason": "Same shape as the WEDO literal-flag findings: interpret_with_types True becomes the etypes of H it stood for. Same task: high degree read with edge types.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4341,6 +4413,12 @@
       "to_fp": "424e57b8b66c764c66adb50a835dd4cc75a840ede863a263ee0151cf11b654ed",
       "reason": "WEDO-16: a second comparison Straße/STRASSE, so lower on both sides fails. Same task: casefold on both sides.",
       "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "id": "S31-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "2badf48415b34038107ea7d6ed2ae20f695605459c2105e297293a677cfc0253",
+      "to_fp": "949effcca2f73e8f2fedf372b45501b464abd9a4d3d8ffd87763622f8dd06698",
+      "reason": "WEDO-20.1: the fixture adds a weight 0 and an empty rid, so w > 0 and a printed prov True fail. Same task: graph invariants.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4351,6 +4429,12 @@
       "to_fp": "60198119cf8017b841b2b24fa82622faf9b9e8fb8080bd8ed24d9bebe8b4b455",
       "reason": "WEDO-22: ids arrive in worker order and sorted(ids) is required; the 'any expression' step is gone. Same task: sort before comparing with a golden.",
       "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "id": "S31-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "cb2ffb360f3290a07444b71a68a90ae0a5e769405ed2a05cd192edbe82e21eb1",
+      "to_fp": "202df3a59fcebab6791f068442fef6a124b6cd0051333900dce8bef9c9d91788",
+      "reason": "WEDO-21.1, 21.2: the fixture adds c→b, so sorted(e) per edge fails; idempotent now means build twice equals build once. Same task: idempotent builder that keeps direction.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4361,6 +4445,12 @@
       "to_fp": "8514c9684d426e40e9fb9ee5a7c1669c27379ff3fa882b6a6ab9ba2399527411",
       "reason": "WEDO-23: rates 0.01 and 0 in a loop, so >= 0 fails. Same task: fail the job when flake_rate > 0.",
       "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "id": "S31-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "16c52fbac8d90e6667d7cc8cbdd3d98c6cd856d759fad624a2a4b4b09a7139b4",
+      "to_fp": "d10ef337a1fbbb836f1b1011b8ce295683324c254e826e2bd1097300106c2162",
+      "reason": "WEDO-22.1: a two-letter local shows nothing, and full_pii is computed. Same task: redact emails in view labels.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4383,6 +4473,22 @@
       "to_fp": "bd5ebd404fe35e0ccb039e10f800788e946c358771a467235fd0faa75ca68f0d",
       "reason": "WEDO-21.1: a reversed mixed pair (e5,e2), so checking only `a` fails. Same task: train, test and cross_split.",
       "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "id": "S31-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "8d0829d83f211db141c63e18a3c40fde7c570ab9ca06f8d426365776b1c4f403",
+      "to_fp": "e00980aa42ef76ac057194dae401a92eb6727032fc8b3b65de51284f694830d7",
+      "reason": "WEDO-23.1: a hop without evidence gives an empty list and explainable False, computed. Same task: records per hop of a path.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 428,
+      "id": "S31-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "31f8b8ceccdcba841a3e0c5b08b4d20e9a15557c354f0675d0687efa55e5f5da",
+      "to_fp": "3a94e543a7003a5e736088497f8bb8cad4055e2b1da1e4ac5d0bc9ce7ee782a0",
+      "reason": "WEDO-24.1: the bound 500 is printed, so >= for > fails. Same task: render or summarize by threshold.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
       "date": "2026-12-25"
     }
   ]

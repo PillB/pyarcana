@@ -127,6 +127,10 @@ const THIN_RATIONALES_OWED = 406
  * explanations; its 4 thin ones are gone.
  */
 const THIN_RATIONALES_OWED = 415
+ * 2026-12-25: 412 (this section's delta: -7) - proposal 16 S31 rewrote all 24 streaming-data (graphs
+ * and relational evidence) explanations to say why each distractor is wrong; its 7 thin ones are gone.
+ */
+const THIN_RATIONALES_OWED = 412
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
  * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24). 18 -> 17, proposal 16 S29 (mlops was
  * at 13 of 24). */
@@ -145,6 +149,7 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   'async-concurrency': 0, 'llm-agents': 0, mlops: 13, 'security-infra': 4, 'streaming-data': 7,
   'async-concurrency': 0, 'llm-agents': 5, mlops: 0, 'security-infra': 4, 'streaming-data': 7,
   'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 0, 'streaming-data': 7,
+  'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 4, 'streaming-data': 0,
   microservices: 18, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
   'ai-apis-advanced': 19, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
   'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 21, llmops: 21, multimodal: 22,
