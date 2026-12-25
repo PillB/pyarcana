@@ -451,4 +451,28 @@ test.describe('Lesson navigation journeys', () => {
     expect(Math.max(...starts) - Math.min(...starts), `label text starts at x = ${starts.join(', ')}`).toBeLessThanOrEqual(1)
     await context.close()
   })
+
+  // UX round 2 (25 Dec 2026): on a phone the menu drawer kept focus on the button behind its
+  // overlay and ignored Escape. Correct: opening moves focus into the drawer, Escape closes it and
+  // focus returns to the menu button. Defect: focus stays outside and Escape leaves it open.
+  test('on a phone the menu drawer takes focus, closes on Escape and gives focus back', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S01`)
+    await expect(page.getByTestId('section-root')).toBeVisible({ timeout: 20000 })
+    const menuButton = page.locator('header button[aria-label="Abrir menú"]')
+    await menuButton.click()
+    const drawer = page.locator('aside.fixed')
+    await expect(drawer).toBeVisible()
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('aside')), {
+      message: 'focus did not move into the open drawer',
+    }).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(drawer, 'Escape did not close the drawer').toBeHidden()
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label')), {
+      message: 'focus did not return to the menu button',
+    }).toBe('Abrir menú')
+    await context.close()
+  })
 })

@@ -53,6 +53,7 @@ import { SETUP_PARTS } from '@/lib/setup/content'
 const SETUP_PART_IDS = SETUP_PARTS.map((p) => p.id)
 import { t, useI18n } from '@/lib/i18n'
 import { riseIn } from '@/lib/entrance'
+import { useDrawerKeyboard } from '@/hooks/use-drawer-keyboard'
 
 // The old Firebase sign-in (AuthModal, UserMenu) belongs to the server edition only. On the static
 // site it can never run: UserMenu renders nothing without Firebase settings, and every path that
@@ -93,6 +94,9 @@ export default function Home() {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null)
   const [activeSubStep, setActiveSubStep] = useState<SubStep>('theory')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const drawerRef = useRef<HTMLElement | null>(null)
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null)
+  useDrawerKeyboard(sidebarOpen, () => setSidebarOpen(false), drawerRef, menuButtonRef)
   const [authOpen, setAuthOpen] = useState(false)
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login')
   const [glossaryOpen, setGlossaryOpen] = useState(false)
@@ -385,6 +389,7 @@ export default function Home() {
               className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
+              ref={drawerRef}
               initial={{ x: -320 }}
               animate={{ x: 0 }}
               exit={{ x: -320 }}
@@ -413,6 +418,7 @@ export default function Home() {
           <Button
             variant="ghost"
             size="icon"
+            ref={menuButtonRef}
             onClick={() => setSidebarOpen(true)}
             className="shrink-0 lg:hidden"
             aria-label={tr('nav.menu')}
