@@ -45,6 +45,18 @@ test('a wrong verdict after a finished run carries the difference; after an erro
 const PLAYGROUND = readFileSync(join(process.cwd(), 'src/components/course/CodePlayground.tsx'), 'utf8')
 const CSS = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8')
 
+test('the verdict and the diagnostic agree: every failed verdict names a line (Codex review, PR 247)', async () => {
+  const { verdict, mismatchNote } = await import('../../src/components/course/CodePlayground')
+  const ok = { outcome: 'ok' as const, lines: [] }
+  const out = (...l: string[]) => l.map((content) => ({ type: 'stdout' as const, content }))
+  // trailing spaces on an interior line: invisible, so not a failure
+  assert.equal(verdict(ok, out('a  ', 'b'), 'a\nb'), true)
+  assert.equal(mismatchNote(ok, out('a  ', 'b'), 'a\nb'), null)
+  // a real difference after such a line is still found, at its own line
+  assert.equal(verdict(ok, out('a  ', 'c'), 'a\nb'), false)
+  assert.match(mismatchNote(ok, out('a  ', 'c'), 'a\nb') ?? '', /línea 2/)
+})
+
 test('the editor chrome is in Spanish (the defect: Run, Reset, Output)', () => {
   for (const english of [/^\s*Run\s*$/m, /^\s*Reset\s*$/m, /^\s*Output\s*$/m, /Output diferente al esperado/]) {
     assert.doesNotMatch(PLAYGROUND, english)

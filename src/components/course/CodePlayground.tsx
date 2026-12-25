@@ -75,7 +75,9 @@ export function toOutputLines(result: RunResult): OutputLine[] {
 /** Compared with the expected output only when the run finished; a stopped run gets no verdict. */
 export function verdict(result: RunResult, lines: OutputLine[], expectedOutput?: string): boolean | null {
   if (!expectedOutput) return null
-  if (result.outcome === 'ok') return stdoutOf(lines) === expectedOutput.trim()
+  // One normalization for the verdict and the diagnostic (firstDifference), so a failed verdict always
+  // has a first differing line to show. Trailing spaces on a line are invisible and are not a mistake.
+  if (result.outcome === 'ok') return firstDifference(expectedOutput, stdoutOf(lines)) === null
   return result.outcome === 'error' ? false : null
 }
 
