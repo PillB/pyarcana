@@ -492,4 +492,44 @@ test.describe('Lesson navigation journeys', () => {
     await expect(page.getByText('Algo salió mal')).toHaveCount(0)
     await context.close()
   })
+
+  // UX round 3 (25 Dec 2026): a section's code arrives as a separate chunk. The published retry
+  // plugin retried with `?cb=…`, which Next.js encodes into the file name, so every retry was a 404
+  // and every failed chunk reloaded the page; offline, that reload showed the browser's offline
+  // page instead of the course. Correct: one dropped request is retried in place, and offline the
+  // page waits and loads the section when the connection returns. Defect: a reload (the marker on
+  // window is gone) or the browser error page.
+  test('a dropped section chunk is retried in place, and offline the page waits instead of reloading', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S02`)
+    await expect(page.getByTestId('section-root')).toBeVisible({ timeout: 20000 })
+    await page.evaluate(() => { (window as unknown as { __noReload: boolean }).__noReload = true })
+    const alreadyLoaded = new Set(await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name)))
+    let dropped = ''
+    await page.route('**/_next/static/chunks/**', (route) => {
+      const url = route.request().url()
+      if (!dropped && !alreadyLoaded.has(url)) {
+        dropped = url
+        return route.abort('internetdisconnected')
+      }
+      return route.continue()
+    })
+    await page.evaluate(() => { location.hash = '#S03' })
+    await expect(page.getByTestId('section-root')).toContainText('Decisiones', { timeout: 20000 })
+    expect(dropped, 'no new chunk was requested for S03, so this test proved nothing').not.toBe('')
+    expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload), 'the page reloaded instead of retrying').toBe(true)
+    await page.unroute('**/_next/static/chunks/**')
+
+    await context.setOffline(true)
+    await page.evaluate(() => { location.hash = '#S30' })
+    await page.waitForTimeout(3000)
+    expect(page.url(), 'offline, the page left the course').toContain('#S30')
+    await context.setOffline(false)
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await expect(page.getByTestId('section-root'), 'the section did not load after the connection returned').toContainText('S30', { timeout: 20000 })
+    expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload), 'the page reloaded while offline').toBe(true)
+    await context.close()
+  })
 })
