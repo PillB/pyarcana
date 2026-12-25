@@ -15,86 +15,86 @@ export const section38: CourseSection = {
   index: 38,
   title: "Concurrencia, observabilidad y workflows resilientes",
   shortTitle: "Concurrencia y resiliencia",
-  tagline: "pipeline reanudable con trace por caso, métricas de cola y manejo de proveedor lento, proceso caído y reejecución",
+  tagline: "pipeline reanudable con una traza por caso, métricas de cola y respuesta probada ante proveedor lento, proceso caído y reejecución",
   estimatedHours: 9,
   level: "Integración avanzada",
   phase: 2,
   icon: "Activity",
   accentColor: "bg-gradient-to-br from-fuchsia-400 to-indigo-900",
   jobRelevance:
-    "En operación de triage (fintech, retail, banca de procesos en Perú y la región), un batch de scoring no puede colgarse por un proveedor lento ni duplicar side effects (efectos sobre el mundo: envío, escritura, gasto) al reiniciar. Aquí aprendes concurrencia correcta, observabilidad (logs, métricas y trazas) y workflows con checkpoint e idempotencia (que un mismo evento procesado dos veces produzca el mismo resultado). Todo con logs sin PII real.",
+    "En la operación del triage, la cola que ordena qué casos revisa primero una persona, un lote de scoring no puede colgarse por un proveedor lento. Tampoco puede duplicar side effects al reiniciar, es decir, efectos sobre el mundo como un envío, una escritura o un gasto. Aquí eliges el modelo de concurrencia con una medición y haces observable el pipeline con logs, métricas y trazas. Después construyes un workflow, una secuencia de pasos con estado, que retoma donde quedó. Lo que evita el duplicado es la idempotencia: procesar dos veces el mismo evento deja el mismo resultado que procesarlo una. Los datos son sintéticos y los logs no llevan PII.",
   learningOutcomes: [
-    { text: "Elegir threads, processes o async según bottleneck medido (I/O vs. CPU)" },
-    { text: "Razonar GIL, costo de serialización e IPC con payloads compactos" },
-    { text: "Aplicar pools, backpressure (queue maxsize) y rate limits (token bucket)" },
-    { text: "Definir timeouts, cancelación y cierre de recursos en finally" },
-    { text: "Emitir logs estructurados, metrics de cola y traces con correlation_id" },
-    { text: "Redactar PII, definir SLI/SLO y consumir error budget con criterio" },
-    { text: "Implementar estados, checkpoint e idempotency keys sin side effects duplicados" },
-    { text: "Operar retry con backoff, DLQ, replay controlado y runbook de on-call" },
+    { text: "Elegir hilos, procesos o async según el cuello de botella medido (I/O o CPU)" },
+    { text: "Explicar qué limita el GIL y cuánto cuesta serializar datos entre procesos (IPC)" },
+    { text: "Acotar la carga con pools, backpressure (una cola con `maxsize`) y rate limits (token bucket)" },
+    { text: "Definir timeouts, cancelación y cierre de recursos en `finally`" },
+    { text: "Emitir logs estructurados, métricas de cola y trazas unidas por `correlation_id`" },
+    { text: "Redactar PII, evaluar un SLO con sus SLI y decidir con el error budget (el margen de fallos que el SLO permite)" },
+    { text: "Implementar estados, checkpoint e idempotency keys sin duplicar side effects" },
+    { text: "Operar reintentos con backoff, DLQ (la cola de mensajes que agotaron sus reintentos), replay controlado y runbook" },
   ],
   theory: [
     {
-            heading: "El batch se cae al 80% y alguien pregunta si hay que volver a empezar",
+      heading: "El batch se cae al 80% y alguien pregunta si hay que volver a empezar",
       paragraphs: [
         "Esa pregunta no debería tener respuesta dramática. Si el proceso guardó por dónde iba y cada paso puede repetirse sin duplicar su efecto, se retoma donde estaba. Si no, hay que decidir entre rehacer horas de trabajo o arriesgarse a procesar dos veces lo mismo. La diferencia entre ambos escenarios se diseña antes, no durante el incidente.",
-        "Antes de acelerar nada conviene saber qué está esperando el programa. Si pasa el tiempo esperando respuestas de red o disco, está limitado por **I/O**, y lanzar más hilos ayuda porque casi todos están ociosos. Si pasa el tiempo calculando, está limitado por **CPU**, y en CPython los hilos no ayudarán: el **GIL** permite que solo uno ejecute bytecode a la vez. Medir cuál de los dos casos es el tuyo decide la herramienta; adivinarlo produce trabajo inútil.",
-        "Al aumentar la concurrencia aparece un problema nuevo. Si produces trabajo más rápido de lo que se consume, la cola crece hasta agotar la memoria. Una cola con tamaño máximo hace que el productor se frene solo cuando el consumidor se atrasa — eso es **backpressure**, y es la diferencia entre un sistema que se degrada y uno que se cae.",
-        "Falta lo que pasa cuando el problema es de otro. Un proveedor lento no debe arrastrar a todo el pipeline: el reintento se aplica solo a errores transitorios y con espera creciente, y lo que sigue fallando termina en una cola aparte en vez de bloquear la fila. Y todo caso conserva su identificador de punta a punta, porque sin ese hilo un fallo intermitente es imposible de investigar.",
-        "La pregunta que gobierna la sección es operativa: **si esto se cae ahora, ¿puede retomar sin repetir efectos?** Se sigue un solo caso sintético a lo largo de los cuatro subtemas para que la respuesta se pueda comprobar y no solo afirmar.",
+        "Antes de acelerar nada conviene saber qué está esperando el programa. Si pasa el tiempo esperando respuestas de red o disco, está limitado por **I/O** (entrada y salida), y lanzar más hilos ayuda porque casi todos están ociosos. Si pasa el tiempo calculando en Python, está limitado por **CPU** y más hilos no lo aceleran. La causa es el **GIL** (*global interpreter lock*), el candado de CPython que deja ejecutar bytecode a un solo hilo a la vez. Por eso mides cuál de los dos casos es el tuyo antes de elegir la herramienta.",
+        "Al aumentar la concurrencia aparece un problema nuevo. Si produces trabajo más rápido de lo que se consume, la cola crece hasta agotar la memoria. Una cola con tamaño máximo frena al productor cuando el consumidor se atrasa. Ese freno se llama **backpressure**, y convierte una caída por falta de memoria en una espera que puedes ver y medir.",
+        "Falta lo que pasa cuando el problema es de otro. Un proveedor lento no debe arrastrar a todo el pipeline: el reintento se aplica solo a errores transitorios y con espera creciente, el backoff de S26. Lo que sigue fallando termina en una cola aparte, la DLQ (*dead-letter queue*), en vez de bloquear la fila. Además, cada caso conserva su identificador de punta a punta, porque sin él un fallo intermitente no se puede reconstruir.",
+        "La pregunta que gobierna la sección es operativa: **si esto se cae ahora, ¿puede retomar sin repetir efectos?** Un solo caso sintético, `c-synth-1`, recorre los cuatro subtemas para que la respuesta se compruebe con código.",
       ],
       callout: {
         type: "info",
-        title: "Gate de operación",
+        title: "Criterio de aprobación",
         content:
-          "Pipeline reanudable con trace por caso, sin PII real en logs y con runbook de proveedor lento / proceso caído / reejecución. Si falta evidencia de idempotencia, no se promociona.",
+          "Entregas un pipeline reanudable con una traza por caso, logs sin PII real y un runbook para proveedor lento, proceso caído y reejecución. Sin la prueba de idempotencia, el proyecto no se aprueba.",
       },
     },
     {
       heading: "Contrato de la sección (referencia)",
       optional: true,
       paragraphs: [
-        "Bloque de referencia. Contrato operativo y criterios de promoción.",
-        "**Contrato operativo.** Recibes una cola de casos sintéticos, los límites de tasa de un proveedor simulado, presupuestos de latencia p95 y las políticas de reintento y cola de mensajes muertos. Entregas un pipeline reanudable con traza por caso, métricas de latencia y un manual de operación.",
-        "**Orden de los subtemas.** T1 mide el cuello de botella: I/O frente a CPU, el GIL y el coste de serializar. T2 acota la concurrencia —pools, backpressure, rate limits— y añade cancelación y timeouts. T3 hace observable lo que ya corre: logs, métricas, trazas, correlación y SLI/SLO. T4 cierra con la recuperación: estados, checkpoint, idempotencia, reintentos, dead-letter y replay. Primero mides, luego acotas, luego ves, y solo entonces reanudas con criterio.",
-        "**Promoción.** Sin evidencia de idempotencia no se promociona. Ningún dato personal real en los registros.",
+        "Esta ficha resume qué recibes, qué entregas y con qué se aprueba. Úsala como lista de control cuando cierres el proyecto.",
+        "**Lo que recibes y lo que entregas.** Recibes una cola de casos sintéticos, los límites de tasa de un proveedor simulado, un presupuesto de latencia p95 y las políticas de reintento y DLQ. Entregas un pipeline reanudable con una traza por caso, métricas de latencia y de cola, y un runbook.",
+        "**Orden de los subtemas.** T1 identifica el cuello de botella: I/O o CPU, el GIL y el costo de serializar. T2 acota la carga con pools, backpressure y rate limits, y añade timeouts y cancelación. T3 hace observable lo que corre: logs, métricas, trazas, correlación y SLI/SLO. T4 cierra con la recuperación: estados, checkpoint, idempotencia, reintentos, DLQ y replay.",
+        "**Aprobación.** El bloque revisa una entrega contra la lista y nombra la evidencia que falta. Sin la prueba de idempotencia no se aprueba, y ningún dato personal real entra en los logs.",
       ],
       code: {
         language: 'python',
         title: "s38_map_contract.py",
-        code: `def section_contract():
-    return {
-        "case": "CASO-LIM-038",
-        "gates": ["idempotent_resume", "no_pii_logs", "backpressure"],
-        "duplicate_side_effect_ok": False,
-        "pii_in_logs_ok": False,
-    }
+        code: `EVIDENCIAS = ("reanuda_sin_duplicar", "logs_sin_pii", "cola_acotada", "runbook")
 
-c = section_contract()
-print("case", c["case"])
-print("duplicate_side_effect_ok", c["duplicate_side_effect_ok"])
-print("pii_in_logs_ok", c["pii_in_logs_ok"])
+def faltantes(entrega: dict) -> list[str]:
+    return [e for e in EVIDENCIAS if not entrega.get(e)]
+
+completa = {e: True for e in EVIDENCIAS}
+sin_prueba = {**completa, "reanuda_sin_duplicar": False}
+
+print("case", "CASO-LIM-038")
+print("completa faltan", faltantes(completa))
+print("sin_prueba faltan", faltantes(sin_prueba))
 `,
         output: `case CASO-LIM-038
-duplicate_side_effect_ok False
-pii_in_logs_ok False`,
+completa faltan []
+sin_prueba faltan ['reanuda_sin_duplicar']`,
       },
     },
     {
       heading: "Threads, processes y async (elegir por bound)",
       subtopicId: "S38-T1-A",
       paragraphs: [
-        "Threads conviene cuando el cuello es I/O concurrente (esperas de red o disco) y el trabajo por hilo es liviano. Processes conviene cuando el cuello es CPU (features densas, scoring vectorial) y quieres evadir el GIL de CPython. Async brilla con muchos I/O en un solo hilo de evento, siempre que no bloquees el loop con CPU pesada.",
-        "**Mide primero** (wall vs. CPU en el path caliente, la ruta o tramo más costoso del código); la moda del framework no es un contrato.",
-        "En stdlib, el modelo se materializa con `concurrent.futures.ThreadPoolExecutor` / `ProcessPoolExecutor` o `asyncio` + `wait_for` para timeouts. Aquí practicamos el **criterio de elección**, colas acotadas y contratos de fallo sin lanzar pools pesados ni red real en el navegador; el You Do pide ensayar el executor en tu entorno local.",
-        "Contrato del tramo. Entrada: etiqueta de bound (`io` | `cpu` | `mixed`) medida en el path caliente del triage sintético y un tope de workers N. Salida: elección documentada `async_or_threads` | `processes` | `batch_then_io` y pool_size = N. Error: elegir async por moda sin medir, o lanzar cientos de procesos para I/O trivial. Criterio de éxito: la decisión se justifica con bottleneck observado y un plan de medición, no con preferencia de framework.",
-        "Aplicación a `CASO-LIM-038-T1A` (Red Andina sintética): el caso `c-synth-1` entra por intake (I/O al proveedor mock de normalización) y luego calcula features locales (CPU). Primero midimos wall vs. CPU; si wall >> CPU en el tramo de red, usamos async/threads; si el tramo de features satura un core, movemos ese tramo a process pool con N acotado (p. ej. 4).\n\nDatos inventados; sin credenciales ni red real; sin PII en logs del bench.\n\nEl mismo `c-synth-1` reaparece en T2 (cola y timeout), T3 (corr y SLO) y T4 (checkpoint y DLQ): es un solo batch que se endurece por capas.",
+        "El **bound** es el recurso que limita un tramo: lo llamamos `io` si espera red o disco y `cpu` si calcula. De él depende el modelo de concurrencia. Los **hilos** (*threads*) convienen cuando el tramo espera I/O, porque mientras uno espera otro avanza. Los **procesos** (*processes*) convienen cuando el tramo calcula en Python puro, porque cada uno trae su propio intérprete y su propio GIL.",
+        "**Async** atiende muchas esperas en un solo hilo. Una función `async def` se pausa cuando un `await` tiene que esperar, y el **bucle de eventos** (*event loop*) aprovecha la pausa para avanzar otra tarea. Si una tarea calcula sin ceder el turno, las demás se quedan quietas; el bloque que sigue a este lo muestra.",
+        "**Mide primero.** En S37 comparaste wall time y CPU time; aquí usas esas dos lecturas para etiquetar el bound. Si el wall supera el doble del CPU, el tramo espera. Si el CPU cubre al menos el 80 % del wall, calcula, y entre ambos umbrales queda como `mixed`. Los dos umbrales son una regla de este laboratorio y los ajustas con tus propias mediciones.",
+        "**Contrato.** Entrada: las dos lecturas del tramo más costoso y un tope de workers N. Salida: `async_or_threads`, `processes` o `batch_then_io`, que separa en lotes el cálculo y la espera de un tramo mixto. Sin lectura, la salida es `measure`. Los errores que evita son elegir async por moda y lanzar cientos de procesos para una espera trivial.",
+        "En `CASO-LIM-038-T1A` (Red Andina, empresa ficticia), el caso `c-synth-1` pasa por dos tramos. La normalización espera al proveedor simulado, con 240 ms de wall y 12 ms de CPU, y pide async o hilos. Las features calculan en el equipo, con 100 ms y 95 ms, y piden procesos en un pool de 4.",
+        "El mismo caso reaparece con cola y timeout en T2, con traza y SLO en T3 y con checkpoint y DLQ en T4. Todos los datos son inventados y no hay red real.",
       ],
       code: {
         language: 'python',
         title: "concurrency_pick.py",
         code: `def measure_bound(wall_ms: float, cpu_ms: float) -> str:
-    # wall >> cpu ⇒ espera (I/O); wall ≈ cpu ⇒ cómputo denso
+    # wall >> cpu: espera (I/O); wall ≈ cpu: cálculo
     if wall_ms > cpu_ms * 2:
         return "io"
     if cpu_ms >= wall_ms * 0.8:
@@ -108,290 +108,357 @@ def pick(bound: str) -> str:
         "mixed": "batch_then_io",
     }.get(bound, "measure")
 
-def pool_plan(bound: str, n_workers: int = 4) -> dict:
-    # En prod: ThreadPoolExecutor / ProcessPoolExecutor(max_workers=n)
-    return {"model": pick(bound), "max_workers": n_workers, "executor": "stdlib_futures"}
+def pool_plan(lectura, n_workers: int = 4) -> tuple[str, int]:
+    if lectura is None:  # nadie midió este tramo
+        return "measure", 0
+    return pick(measure_bound(*lectura)), n_workers
 
-# c-synth-1: tramo features denso (CPU)
-bound = measure_bound(wall_ms=100, cpu_ms=95)
-plan = pool_plan(bound, n_workers=4)
-print(plan["model"])
-print(pick("io"))
-print("measure_first", True)`,
-        output: `processes
-async_or_threads
-measure_first True`,
+# (wall_ms, cpu_ms) registrados para c-synth-1, tomados como en S37
+LECTURAS = {
+    "normalizacion": (240, 12),
+    "features": (100, 95),
+    "informe": (100, 70),
+    "envio": None,
+}
+for tramo, lectura in LECTURAS.items():
+    print(tramo, pool_plan(lectura))`,
+        output: `normalizacion ('async_or_threads', 4)
+features ('processes', 4)
+informe ('batch_then_io', 4)
+envio ('measure', 0)`,
       },
       callout: {
         type: "tip",
         title: "Mide primero",
         content:
-          "No elijas async ni multiproceso por moda. Profilea el path del caso sintético y documenta bound + elección en el runbook del batch.",
+          "No elijas async ni procesos por moda. Mide el tramo con el caso sintético y anota el bound y la elección en el runbook del lote.",
+      },
+    },
+    {
+      heading: "Tres esperas a la vez, comprobadas sin cronómetro",
+      paragraphs: [
+        "Un cronómetro da otro número en cada corrida, así que este bloque comprueba la concurrencia con el orden de los eventos. `ThreadPoolExecutor` reparte funciones entre un número fijo de hilos: `submit` entrega una y devuelve un *future*, el recibo al que luego pides `result()`.",
+        "La `Barrier(3)` es una puerta que se abre cuando tres hilos la esperan al mismo tiempo. Con un pool de tres hilos se abre, y eso prueba que las tres esperas coincidieron. Con un pool de un hilo, el primer caso espera solo hasta agotar su límite y la puerta queda rota.",
+        "La segunda mitad muestra la trampa de async. En `# Error`, `calculo` termina sus tres vueltas antes de que avance `latido`, la tarea que hace de los demás casos. En `# Corrección`, `await asyncio.sleep(0)` cede el turno en cada vuelta y las dos se alternan. Un cálculo largo se lleva a un proceso y se espera su resultado con `await`, para que el bucle siga libre.",
+      ],
+      code: {
+        language: 'python',
+        title: "esperas_sin_reloj.py",
+        code: `import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, BrokenBarrierError
+
+def esperan_juntos(n_hilos: int) -> bool:
+    barrera = Barrier(3, timeout=1)
+
+    def caso() -> bool:
+        try:
+            barrera.wait()
+            return True
+        except BrokenBarrierError:
+            return False
+
+    with ThreadPoolExecutor(max_workers=n_hilos) as pool:
+        futuros = [pool.submit(caso) for _ in range(3)]
+        return all(f.result() for f in futuros)
+
+print("3 hilos, esperan juntos:", esperan_juntos(3))
+print("1 hilo, esperan juntos:", esperan_juntos(1))
+
+async def calculo(orden: list, cede: bool) -> None:
+    for i in range(3):
+        orden.append(f"calculo{i}")
+        if cede:
+            await asyncio.sleep(0)
+
+async def latido(orden: list) -> None:
+    for i in range(3):
+        orden.append(f"latido{i}")
+        await asyncio.sleep(0)
+
+async def correr(cede: bool) -> list:
+    orden: list = []
+    await asyncio.gather(calculo(orden, cede), latido(orden))  # lanza las dos
+    return orden
+
+# Error: el cálculo no cede el turno
+print(asyncio.run(correr(cede=False)))
+# Corrección: cede en cada vuelta
+print(asyncio.run(correr(cede=True)))`,
+        output: `3 hilos, esperan juntos: True
+1 hilo, esperan juntos: False
+['calculo0', 'calculo1', 'calculo2', 'latido0', 'latido1', 'latido2']
+['calculo0', 'latido0', 'calculo1', 'latido1', 'calculo2', 'latido2']`,
       },
     },
     {
       heading: "I/O vs. CPU, GIL y serialización",
-      figure: {
-        id: "S38-backpressure",
-        caption:
-          "Queue.full() es consultivo; la señal segura de rechazo es put_nowait con queue.Full.",
-        alt:
-          "Dos barras: una cola sin maxsize que crece hasta agotar la memoria, y otra acotada donde el productor espera.",
-      },
       subtopicId: "S38-T1-B",
       paragraphs: [
-        "El GIL de CPython limita el paralelismo de CPU multi-thread: varios hilos de Python puro casi no aceleran un cálculo denso. Los procesos evitan el GIL, pero pagan serialización e IPC (pickle/json entre procesos). Si el payload entre workers es grande, el pool puede ser **más lento** que un solo proceso bien vectorizado: el tiempo se va en copiar bytes, no en score. Por eso la decisión «processes» de T1-A solo es completa cuando también mides el tamaño del blob que cruzará el boundary.",
-        "Contrato operativo. Entrada: payload del caso (case_id, score, features compactas) y decisión de modelo de concurrencia. Salida: tamaño en bytes del payload y preferencia `compact_payload`. Error: copiar DataFrames enteros entre procesos o loguear el blob crudo con PII. Criterio: el costo de serialización está medido y el payload entre workers es el mínimo necesario para el paso.",
-        "Aplicación a `CASO-LIM-038-T1B` (sigue `c-synth-1`): en lugar de enviar el registro completo del cliente sintético al process pool de features, enviamos `{case_id, score, feature_ids}`. `json.dumps` del dict compacto cabe en decenas de bytes; el GIL sigue limitando threads CPU, así que el scoring denso va a processes solo si el payload compacto justifica el IPC.\n\nEn código de producción usarías `ProcessPoolExecutor` con ese payload mínimo (callable importable y argumentos picklables); aquí medimos bytes y preferimos compacto sin lanzar procesos en el playground.\n\nPuente a T2: con el modelo elegido, la cola del worker aún puede crecer sin límite si no hay backpressure.",
+        "El GIL limita el paralelismo de CPU entre hilos: varios hilos de Python puro casi no aceleran un cálculo denso. En cambio, un hilo suelta el GIL mientras espera I/O, y algunas rutinas compiladas, entre ellas varias de NumPy, también lo sueltan mientras calculan. Por eso la etiqueta `limited` se aplica a hilos que calculan en Python, no a cualquier hilo.",
+        "Los procesos evitan ese límite, pero no comparten memoria y cobran otro costo. Sus argumentos y resultados se **serializan**, es decir, se convierten en bytes. Después viajan por **IPC** (*inter-process communication*, el canal entre procesos) y se reconstruyen al otro lado. Si el payload es grande, el pool puede tardar más que un solo proceso, porque el tiempo se va en copiar.",
+        "`ProcessPoolExecutor` serializa con `pickle`, el formato que viste en S32; una cola entre servicios distintos suele usar JSON. El bloque mide el mismo caso en los dos. La cantidad de bytes cambia con el formato, pero el registro compacto gana en ambos.",
+        "**Contrato.** Entrada: el registro del caso y los campos que el worker necesita. Salida: el payload compacto y su tamaño en bytes. El error que evita es enviar el DataFrame entero, o un registro con email, a un proceso que solo usa `case_id` y `score`.",
+        "En `CASO-LIM-038-T1B`, `c1` (el alias corto de `c-synth-1`) viaja con esos dos campos y sin el email. Así pesa menos y no lleva PII a la cola del worker. Falta un límite: aunque cada mensaje sea chico, la cola todavía puede crecer sin tope, y de eso se ocupa T2.",
       ],
       code: {
         language: 'python',
         title: "gil_ser.py",
         code: `import json
+import pickle
 
-def payload_bytes(payload: dict) -> int:
-    return len(json.dumps(payload).encode())
+def to_compact(registro: dict, campos=("case_id", "score")) -> dict:
+    return {c: registro[c] for c in campos}
 
-full = {"case_id": "c1", "email": "ana@example.pe", "score": 0.2, "blob": "x" * 20}
-compact = {"case_id": "c1", "score": 0.2}
-print("bytes", payload_bytes(compact))
-print("gil_cpu_threads", "limited")
-print("prefer", "compact_payload" if payload_bytes(compact) < payload_bytes(full) else "full")`,
-        output: `bytes 31
-gil_cpu_threads limited
-prefer compact_payload`,
+def json_bytes(payload: dict) -> int:
+    return len(json.dumps(payload).encode("utf-8"))
+
+full = {"case_id": "c1", "email": "ana@example.pe", "score": 0.2, "notas": "x" * 200}
+compact = to_compact(full)
+print("json_bytes", json_bytes(full), json_bytes(compact))
+print("pickle_tambien_menor", len(pickle.dumps(compact)) < len(pickle.dumps(full)))
+print("email_en_payload", "email" in compact)`,
+        output: `json_bytes 271 31
+pickle_tambien_menor True
+email_en_payload False`,
       },
       callout: {
         type: "warning",
         title: "Costo de IPC",
         content:
-          "A veces el process pool es más lento que un solo proceso. Mide serialización + queue antes de multiplicar workers.",
+          "Un pool de procesos puede tardar más que un solo proceso. Compara el tiempo de serializar y copiar con el de calcular antes de subir N.",
       },
     },
     {
       heading: "Pools, backpressure y rate limits",
+      figure: {
+        id: "S38-backpressure",
+        caption:
+          "Sin maxsize la cola crece hasta agotar la memoria; con maxsize el productor espera o recibe queue.Full.",
+        alt:
+          "Dos barras: una cola sin maxsize que crece hasta agotar la memoria, y otra acotada donde el productor espera.",
+      },
       subtopicId: "S38-T2-A",
       paragraphs: [
-        "Un pool acota la concurrencia máxima (N workers). Una cola con `maxsize` aplica backpressure: el productor se bloquea o rechaza cuando la cola está llena, en lugar de crecer hasta OOM. En stdlib eso es `queue.Queue(maxsize=Q)` (o `asyncio.Queue` en async): no es un comentario de diseño, es un tope de memoria. **Importante:** `Queue.full()` es solo consultivo (puede cambiar entre la lectura y el `put`); la señal segura de rechazo es atómica con `put_nowait` y `queue.Full`, o un `put(..., timeout=…)`. Un rate limit protege al proveedor mock de un ban o de saturación. El del lab es un **token bucket estático**: reparte una cuota fija de tokens y no los repone, así que conviene ser preciso — no impone una *tasa*, impone un *total*. Un bucket real se recarga por ventana de tiempo, y esa recarga es justamente lo que convierte una cuota en un límite por ventana. Aquí practicamos allow/deny y cola acotada para fijar el modelo mental; el criterio «por ventana» que verás en T4 exige la recarga.",
-        "Contrato de carga. Entrada: tasa permitida R, profundidad máxima de cola Q, ráfaga de casos sintéticos. Salida: secuencia de allow/deny y señal de backpressure. Error: cola infinita, o ignorar 429 del proveedor. Criterio: bajo pico sintético, la memoria se mantiene acotada y el proveedor no recibe más de R tokens por ventana.",
-        "Aplicación a `CASO-LIM-038-T2A` (`c-synth-1` y vecinos): el batch de Lima (ficticio) intenta encolar una ráfaga; con `Queue(maxsize=2)` el tercer `put_nowait` lanza `Full` y se registra backpressure. El bucket de 2 tokens niega el tercer allow inmediato. Así no tumbamos el worker de scoring ni el mock API. Sin PII real; solo case_id sintéticos. Puente a T2-B: aunque la cola esté acotada, un fetch sin timeout aún puede colgar un worker — la profundidad de cola y el timeout son capas distintas del mismo incidente.",
+        "Un **pool** fija cuántos workers trabajan a la vez. Una cola con `maxsize` fija cuántos casos esperan su turno, y ahí aparece el backpressure: cuando se llena, el productor se bloquea o recibe un rechazo. En la biblioteca estándar es `queue.Queue(maxsize=Q)`, o `asyncio.Queue` si usas async.",
+        "Para rechazar usa `put_nowait`, que lanza `queue.Full` si no hay sitio, o `put(..., timeout=…)`. `Queue.full()` solo orienta: entre tu consulta y tu `put`, otro hilo puede ocupar el último lugar. Ese hueco entre revisar y actuar se llama **TOCTOU** (*time of check to time of use*).",
+        "Un **rate limit** protege al proveedor: acota cuántas llamadas recibe por unidad de tiempo. El **token bucket** lo implementa con fichas. Cada llamada gasta una, el cubo se recarga a R fichas por segundo y guarda, como máximo, las que caben en su capacidad.",
+        "Sin recarga deja de ser una tasa y se vuelve una cuota total: en el `# Error` del bloque, la cuarta llamada se niega aunque ya pasó un segundo. Los ejercicios usan ese cubo sin recarga para practicar el permiso y el rechazo sin depender del reloj. El bloque recibe la hora como argumento por la misma razón.",
+        "**Contrato.** Entrada: la tasa R, la capacidad del cubo, el tope de cola Q y una ráfaga de casos. Salida: qué casos entran, cuáles se rechazan y qué llamadas se permiten. Los errores que evita son la cola sin tope y seguir llamando después de un 429, el aviso de demasiadas solicitudes de S12.",
+        "En `CASO-LIM-038-T2A`, tres casos llegan a una cola de dos lugares y el tercero queda fuera. Acotar la cola no basta si un worker espera sin límite a un proveedor que no responde, y eso lo resuelve el timeout de T2-B.",
       ],
       code: {
         language: 'python',
         title: "rate_limit.py",
-        code: `from queue import Queue, Full
+        code: `from queue import Full, Queue
+
+def encolar(q: Queue, casos: tuple) -> list:
+    fuera = []
+    for cid in casos:
+        try:
+            q.put_nowait(cid)  # revisa y ocupa el lugar en un solo paso
+        except Full:
+            fuera.append(cid)
+    return fuera
+
+casos = ("c-synth-1", "c2", "c3")
+# Error: sin maxsize nadie frena al productor
+print("sin maxsize, fuera:", encolar(Queue(), casos))
+# Corrección: dos lugares y el tercero se rechaza
+print("maxsize=2, fuera:", encolar(Queue(maxsize=2), casos))
 
 class TokenBucket:
-    """Didáctico estático: sin refill por tiempo (en prod sí hay ventana)."""
+    def __init__(self, rate: float, capacity: int):
+        self.rate = rate  # fichas por segundo
+        self.capacity = capacity
+        self.tokens = float(capacity)
+        self.last = 0.0
 
-    def __init__(self, rate: int):
-        self.tokens = rate
-
-    def allow(self) -> bool:
+    def allow(self, now: float) -> bool:
+        recarga = (now - self.last) * self.rate
+        self.tokens = min(self.capacity, self.tokens + recarga)
+        self.last = now
         if self.tokens >= 1:
             self.tokens -= 1
             return True
         return False
 
-q: Queue[str] = Queue(maxsize=2)
-enqueued, blocked = [], []
-for cid in ("c-synth-1", "c2", "c3"):
-    # Señal atómica: no confiar en full() + put (TOCTOU entre hilos)
-    try:
-        q.put_nowait(cid)
-        enqueued.append(cid)
-    except Full:
-        blocked.append(cid)
-
-b = TokenBucket(2)
-print([b.allow() for _ in range(3)])
-print("backpressure", blocked)
-print("ok", blocked == ["c3"] and enqueued == ["c-synth-1", "c2"])`,
-        output: `[True, True, False]
-backpressure ['c3']
-ok True`,
+horas = (0.0, 0.1, 0.2, 1.2)  # segundos, como argumento
+# Error: rate=0 no recarga y se vuelve una cuota total
+cuota = TokenBucket(rate=0, capacity=2)
+print("sin recarga", [cuota.allow(t) for t in horas])
+# Corrección: dos fichas por segundo
+tasa = TokenBucket(rate=2, capacity=2)
+print("con recarga", [tasa.allow(t) for t in horas])`,
+        output: `sin maxsize, fuera: []
+maxsize=2, fuera: ['c3']
+sin recarga [True, True, False, False]
+con recarga [True, True, False, True]`,
       },
       callout: {
         type: "tip",
         title: "maxsize es política",
         content:
-          "Rechazo seguro con put_nowait + Full (o put con timeout). Documenta en el runbook: drop, block o DLQ de overflow. full() solo es un hint.",
+          "Decide y documenta qué pasa con el caso rechazado: esperar, descartar o enviarlo a una cola de excedentes. `full()` solo orienta.",
       },
     },
     {
       heading: "Cancelación, timeout y recursos",
       subtopicId: "S38-T2-B",
       paragraphs: [
-        "Sin timeout, un proveedor lento puede colgar un worker indefinidamente y tumbar el SLA del batch. La política didáctica define segundos de espera y on_fail (`retry_or_dlq`). El `finally` o context manager cierra conexiones y archivos aunque falle el fetch. En async real, el timeout **cancela** la tarea (`asyncio.wait_for` / `asyncio.timeout` y propagación de `CancelledError`); aquí clasificamos el mismo contrato comparando latencia mock vs. presupuesto, sin red ni event loop en el playground.",
-        "Contrato de timeout. Entrada: latencia mock del proveedor, timeout_s y política on_fail. Salida: status `ok` | `timeout`, dict de política y flag de cierre de recurso. Error: olvidar close, o retry infinito sin tope. Criterio: toda I/O externa del triage tiene timeout y camino de fallo explícito hacia retry o DLQ.",
-        "Aplicación a `CASO-LIM-038-T2B` (`c-synth-1` geocoding mock): si latencia_ms > timeout_s*1000, marcamos timeout y enrutamos a retry o DLQ. El recurso sintético se cierra en `finally` aunque falle. Incidente clásico de runbook: «sin timeout → cola bloqueada → p95 explotado». Con la cola de T2-A acotada y el timeout de este tramo, el batch ya no se cuelga en silencio: falla de forma observable. Puente a T3: cuando aparece el timeout, el on-call necesita logs, metrics y traces correlacionados, no solo un print local.",
+        "Sin **timeout** (un límite de espera), un proveedor lento retiene al worker sin fecha de salida y el lote incumple su plazo. La política dice cuántos segundos esperar y qué hacer al vencer. Aquí la acción es `retry_or_dlq`: reintentar y, si el fallo persiste, enviar a la DLQ.",
+        "Vencer el plazo no siempre detiene el trabajo. Con hilos, `future.result(timeout=…)` deja de esperar, pero el hilo sigue ocupado; por eso el límite va también en la propia llamada de red, como el `timeout` de S12. Con async, `asyncio.wait_for` **cancela** la tarea: lanza `CancelledError` dentro de ella, su `finally` corre y quien llamó recibe `TimeoutError`.",
+        "El cierre va en `finally`, o en un context manager (el objeto que abre y cierra con `with`, de S09), para que la conexión se libere también cuando algo falla. Una línea de cierre escrita después del `await` no se ejecuta si la tarea se cancela en ese punto.",
+        "**Contrato.** Entrada: la latencia del proveedor, `timeout_s` y la política. Salida: `ok` o `timeout`, la acción siguiente y la conexión cerrada en ambos casos. Los errores que evita son la conexión abierta y el reintento sin tope.",
+        "En `CASO-LIM-038-T2B`, `c-synth-1` pide una dirección a un proveedor que nunca responde, y el bloque lo intenta de las dos maneras con el mismo límite. Cuando un timeout aparece en producción, el on-call necesita saber a qué caso le pasó y en qué paso. Esa es la materia de T3.",
       ],
       code: {
         language: 'python',
         title: "timeout.py",
-        code: `def fetch_with_timeout(latency_ms: float, timeout_s: float = 0.05) -> dict:
-    # Simulación local (sin red): latencia mock vs. presupuesto
-    # En async real: asyncio.wait_for cancela la tarea; aquí solo clasificamos.
-    timed_out = latency_ms > timeout_s * 1000
-    closed = False
-    try:
-        if timed_out:
-            return {
-                "status": "timeout",
-                "seconds": timeout_s,
-                "on_fail": "retry_or_dlq",
-                "close_in_finally": True,
-            }
-        return {"status": "ok", "seconds": timeout_s, "on_fail": "retry_or_dlq", "close_in_finally": True}
-    finally:
-        closed = True  # libera conn sintética siempre
-        assert closed
+        code: `import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 
-pol = fetch_with_timeout(latency_ms=200, timeout_s=0.05)
-print(pol)
-print("close_in_finally", pol["close_in_finally"])
-print("ok", pol["status"] == "timeout")`,
-        output: `{'status': 'timeout', 'seconds': 0.05, 'on_fail': 'retry_or_dlq', 'close_in_finally': True}
-close_in_finally True
-ok True`,
+class Conn:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+# Error: vence la espera, pero el hilo sigue ocupado
+empezo, respuesta = Event(), Event()  # respuesta: nunca llega a tiempo
+
+def fetch_en_hilo(conn: Conn) -> None:
+    try:
+        empezo.set()
+        respuesta.wait()
+    finally:
+        conn.close()
+
+conn = Conn()
+with ThreadPoolExecutor(max_workers=1) as pool:
+    futuro = pool.submit(fetch_en_hilo, conn)
+    empezo.wait()
+    try:
+        futuro.result(timeout=0.05)
+    except TimeoutError:
+        print("hilo: timeout, ocupado", futuro.running(), "cerrada", conn.closed)
+    respuesta.set()  # sin esta línea el pool no terminaría
+
+# Corrección: wait_for cancela la tarea y su finally cierra
+async def fetch_async(conn: Conn) -> None:
+    try:
+        await asyncio.Event().wait()  # el mismo proveedor mudo
+    finally:
+        conn.close()
+
+async def main() -> None:
+    conn = Conn()
+    try:
+        await asyncio.wait_for(fetch_async(conn), timeout=0.05)
+    except TimeoutError:
+        print("async: timeout, cerrada", conn.closed)
+
+asyncio.run(main())`,
+        output: `hilo: timeout, ocupado True cerrada False
+async: timeout, cerrada True`,
       },
       callout: {
         type: "danger",
         title: "Sin timeout",
         content:
-          "Incidente clásico de operación: un solo proveedor lento satura todos los workers. Timeout + on_fail es obligatorio antes de prod.",
+          "Un solo proveedor lento puede ocupar todos los workers y detener el lote. Antes de producción, cada llamada externa lleva un timeout y una acción al vencer.",
       },
     },
     {
       heading: "Logs, metrics y traces",
       subtopicId: "S38-T3-A",
       paragraphs: [
-        "Los tres pilares de **observabilidad (o11y)**: logs (eventos discretos), metrics (agregados: cola, latencia, errores) y traces (spans por caso a lo largo de intake→score→queue). El `correlation_id` (corr) une el camino sin volcar el payload completo del cliente.",
-        "Contrato de observabilidad. Entrada: evento de scoring con case_id sintético, score y corr. Salida: línea de log estructurado + métrica nombrada + pii_raw=False. Error: loguear email/teléfono en claro, o métricas sin dimensiones útiles. Criterio: un on-call puede reconstruir el path de un caso con corr sin abrir PII.",
-        "Aplicación a `CASO-LIM-038-T3A`: al marcar `scored` en `c-synth-1` emitimos `{level:INFO, case_id, event, score, corr}` y la métrica `queue_depth`. Nivel DEBUG solo en sandbox. No usamos OpenTelemetry real en el ejercicio; modelamos el contrato con dicts locales y el mismo corr en log y span. Puente a T3-B: el corr no basta si el log lleva PII o el SLO no tiene política de error budget.",
+        "La **observabilidad** (o11y, por *observability*: la o, once letras y la y) es poder explicar qué hizo el sistema con lo que emite. Se apoya en tres señales. Un **log** registra un evento, una **métrica** (*metric*) resume muchos, como la profundidad de cola o los errores, y una **traza** (*trace*) une los pasos de un solo caso. Cada paso de la traza es un **span**, con su nombre y su duración.",
+        "El `correlation_id` de S09 identificaba una corrida; aquí cada caso lleva el suyo y lo abreviamos `corr`. Va en todas las señales del caso y permite filtrarlas. Sin él, dos casos procesados a la vez dejan líneas mezcladas que ya no se pueden separar.",
+        "**Contrato.** Entrada: el caso, el paso, su duración y su `corr`. Salida: un evento con campos fijos y sin PII, y una métrica con nombre y unidad. Los errores que evita son escribir el email o el teléfono en claro y publicar un número que nadie sabe leer.",
+        "En `CASO-LIM-038-T3A` hay dos casos en curso y sus spans llegan intercalados. Filtrar por `corr-9` devuelve el recorrido de `c-synth-1` y muestra que el paso lento fue `score`. La métrica `queue_depth` cuenta cuántos casos esperan, y no dice qué le pasó a uno en concreto.",
+        "Aquí las señales son diccionarios; en producción, herramientas como OpenTelemetry emiten las mismas tres. Con la traza completa falta decidir qué dato se oculta y qué nivel de servicio se promete, que es lo que sigue en T3-B.",
       ],
       code: {
         language: 'python',
         title: "observability.py",
-        code: `def scored_event(case_id: str, score: float, corr: str, queue_depth: int) -> dict:
-    return {
-        "level": "INFO",
-        "case_id": case_id,
-        "event": "scored",
-        "score": score,
-        "corr": corr,
-        "metric": {"name": "queue_depth", "value": queue_depth},
-        "pii_raw": False,
-    }
+        code: `def span(case_id: str, corr: str, step: str, ms: int) -> dict:
+    return {"case_id": case_id, "corr": corr, "step": step, "ms": ms}
 
-event = scored_event("c-synth-1", 0.4, "corr-9", queue_depth=12)
-print(event["event"], event["corr"])
-print("metric", event["metric"]["name"], event["metric"]["value"])
-print("pii_raw", event["pii_raw"])`,
-        output: `scored corr-9
-metric queue_depth 12
-pii_raw False`,
+# dos casos a la vez: los spans llegan intercalados
+spans = [
+    span("c-synth-1", "corr-9", "intake", 12),
+    span("c2", "corr-10", "intake", 11),
+    span("c-synth-1", "corr-9", "score", 340),
+    span("c2", "corr-10", "score", 35),
+    span("c-synth-1", "corr-9", "notify", 20),
+]
+en_cola = ["c3", "c4"]
+metrica = {"name": "queue_depth", "value": len(en_cola), "unit": "casos"}
+
+traza = [s for s in spans if s["corr"] == "corr-9"]
+print("recorrido", [s["step"] for s in traza])
+print("paso_lento", max(traza, key=lambda s: s["ms"])["step"])
+print("metrica", metrica["name"], metrica["value"], metrica["unit"])
+print("email_en_spans", any("@" in str(s) for s in spans))`,
+        output: `recorrido ['intake', 'score', 'notify']
+paso_lento score
+metrica queue_depth 2 casos
+email_en_spans False`,
       },
       callout: {
         type: "tip",
         title: "Tres pilares",
         content:
-          "Logs + metrics + traces. Correlation_id en todo el path. INFO en prod; DEBUG acotado al sandbox sintético.",
+          "Logs, métricas y trazas responden preguntas distintas sobre el mismo sistema. El `corr` del caso va en cada señal que hable de él.",
       },
     },
     {
       heading: "Correlation, redacción y SLI/SLO",
       subtopicId: "S38-T3-B",
       paragraphs: [
-        "Redactar PII en logs es obligatorio: un email sintético `ana@example.pe` se muestra como `an***`. Los SLI miden realidad (p95 de score_ms, error_rate); el SLO es el objetivo acordado con el dueño del servicio. El **error budget** se consume cuando se viola el SLO: al agotarse, la política operativa prioriza estabilidad (p. ej. pausar deploys no urgentes) sobre features nuevas.",
-        "Contrato de SLO. Entrada: SLI observados y umbrales SLO. Salida: slo_ok booleano, valor redactado y, si aplica, acción de error budget. Error: comparar al revés (celebrar latencia peor que el límite) o guardar PII completa «por si acaso». Criterio: dashboards y alertas se basan en SLI; el runbook dice qué hacer cuando el error budget se agota.",
-        "Aplicación a `CASO-LIM-038-T3B` (`c-synth-1`): p95 = 120 ms vs. SLO 200 ms y error_rate = 0.01 vs. 0.02 → slo_ok True. Si p95 sube a 400 ms, se abre incidente y se pausan deploys no urgentes según política de error budget. Solo datos sintéticos. Puente a T4: con o11y y presupuesto de error claro, el workflow aún necesita checkpoint e idempotencia para reanudar sin duplicar side effects.",
+        "**Redactar** PII es reemplazarla por una máscara antes de escribir el log: `ana@example.pe` sale como `an***`. La regla vale también en el laboratorio, porque el código que hoy recibe un dato sintético mañana recibe uno real.",
+        "Un **SLI** (*service level indicator*) es lo que mides, como la latencia p95 o la tasa de error. El **SLO** de S24 es el objetivo que te comprometes a sostener sobre ese indicador durante un periodo. Aquí hay dos: p95 ≤ 200 ms y tasa de error ≤ 0.02.",
+        "El **error budget** (presupuesto de error) es el margen de fallos que el SLO permite. Con una tasa de error ≤ 0.02 y 1000 solicitudes en el periodo, son 20 fallos. Cada fallo gasta uno, también mientras el SLO se cumple: con 10 fallos queda la mitad. Cuando el saldo llega a cero o lo pasa, el equipo pausa los despliegues no urgentes y repara antes de lanzar features.",
+        "**Contrato.** Entrada: los SLI del periodo y los umbrales del SLO. Salida: si el SLO se cumple, cuántos fallos quedan y qué acción toca. Los errores que evita son comparar al revés, mirar un solo SLI y enterarte del gasto cuando el margen ya se agotó.",
+        "En `CASO-LIM-038-T3B` el servicio atendió 1000 solicitudes con un p95 de 120 ms. Con 10 fallos puede lanzar features. Con 27 el SLO está roto y el saldo es -7, así que toca congelar. Un p95 de 400 ms también rompe el SLO y abre un incidente: al menos el 5 % de las solicitudes tardó 400 ms o más.",
+        "Medir y prometer no evita que un worker se caiga, así que T4 agrega el estado guardado que le permite retomar.",
       ],
       code: {
         language: 'python',
         title: "slo.py",
-        code: `def redact(s: str) -> str:
+        code: `SLO = {"p95_ms": 200, "error_rate": 0.02}
+
+def redact(s: str) -> str:
     return s[:2] + "***" if len(s) > 2 else "***"
 
-def slo_status(sli: dict, slo: dict) -> dict:
-    ok = sli["p95_ms"] <= slo["p95_ms"] and sli["error_rate"] <= slo["error_rate"]
-    # Política didáctica: si se viola, consumimos error budget y priorizamos estabilidad
-    action = "ship_features" if ok else "freeze_nonurgent_deploys"
-    return {"slo_ok": ok, "error_budget_action": action}
+def slo_status(p95_ms: float, requests: int, failures: int) -> dict:
+    ok = p95_ms <= SLO["p95_ms"] and failures / requests <= SLO["error_rate"]
+    # presupuesto: fallos que el SLO permite en el periodo
+    quedan = round(requests * SLO["error_rate"]) - failures
+    action = "ship_features" if ok and quedan > 0 else "freeze_nonurgent_deploys"
+    return {"slo_ok": ok, "quedan": quedan, "action": action}
 
-sli = {"p95_ms": 120, "error_rate": 0.01}
-slo = {"p95_ms": 200, "error_rate": 0.02}
-st = slo_status(sli, slo)
 print("redacted", redact("ana@example.pe"))
-print("slo_ok", st["slo_ok"])
-print("error_budget_action", st["error_budget_action"])`,
+print("10 fallos", slo_status(120, 1000, 10))
+print("27 fallos", slo_status(120, 1000, 27))
+print("p95 400", slo_status(400, 1000, 10))`,
         output: `redacted an***
-slo_ok True
-error_budget_action ship_features`,
+10 fallos {'slo_ok': True, 'quedan': 10, 'action': 'ship_features'}
+27 fallos {'slo_ok': False, 'quedan': -7, 'action': 'freeze_nonurgent_deploys'}
+p95 400 {'slo_ok': False, 'quedan': 10, 'action': 'freeze_nonurgent_deploys'}`,
       },
       callout: {
         type: "warning",
         title: "PII en logs",
         content:
-          "Redacta siempre. Correlation_id sí; teléfono o email en claro no. El header X-Corr-Id une requests sin exponer identidad.",
+          "Registra `case_id` y `corr`, sin teléfono ni email en claro. Entre servicios viaja el `corr` en un header de la solicitud, no la identidad del cliente.",
       },
     },
     {
       heading: "States, checkpoint e idempotencia",
-      subtopicId: "S38-T4-A",
-      paragraphs: [
-        "Un workflow de triage avanza por estados: pending → running → done | failed. Tras cada paso caro (features, score) se escribe un checkpoint **durable** (archivo/SQLite en prod; en el fixture un store que sobrevive al reinicio del proceso). La idempotency key (`case:step:ver`) **identifica la operación, no el intento**: los tres reintentos de un mismo paso comparten la misma key, y por eso el segundo puede reconocerse como repetido. Si la key cambiara en cada intento nunca habría dos iguales y la deduplicación no ocurriría jamás. La semántica exige además un registro atómico que evite reaplicar el side effect si la key ya se vio.",
-        "Contrato de workflow. Entrada: state del caso, store de checkpoint y store de claves aplicadas. Salida: checkpoint con `last_done` (paso terminado) y `resume_from` = **siguiente** paso pendiente; side effects contados una sola vez por key. Error: reintentar sin store y crear dos tickets de review, o reejecutar un paso ya `done`. Criterio: tras matar el worker a mitad de batch, un proceso nuevo lee el store y continúa desde el siguiente pendiente sin rehacer pasos done.",
-        "Aplicación a `CASO-LIM-038-T4A`: caso `c-synth-1` (alias c1 en el store) completó features; el checkpoint guarda `last_done=features`. Al reiniciar, el worker calcula `resume_from=next_step(last_done)` (p. ej. `score`) y **no** reejecuta pasos con status done. La key `c1:features:v3` se consulta en un set de aplicadas: el segundo intento no vuelve a encolar. Sin secretos ni PII real en el store. Puente a T4-B: si el paso `score` falla de forma no transitoria, no reintentamos infinito — vamos a DLQ y abrimos el runbook.",
-      ],
-      code: {
-        language: 'python',
-        title: "checkpoint.py",
-        code: `NEXT = {"features": "score", "score": "notify", "notify": "done"}
-# Store de claves ya aplicadas (en prod: INSERT atómico / compare-and-set)
-APPLIED: set[str] = set()
-# Store de checkpoint (en prod: JSON atómico con os.replace o SQLite)
-CKPT: dict = {}
-
-def make_checkpoint(case: str, step: str, ver: str) -> dict:
-    key = f"{case}:{step}:{ver}"
-    cp = {
-        "state": {"case": case, "step": step, "status": "done"},
-        "idem_key": key,
-        "last_done": step,
-        "resume_from": NEXT.get(step, step),
-    }
-    CKPT[case] = cp  # simula persistencia del fixture
-    return cp
-
-def apply_once(case: str, step: str, ver: str, side_effects: list) -> dict:
-    cp = make_checkpoint(case, step, ver)
-    key = cp["idem_key"]
-    if key not in APPLIED:
-        APPLIED.add(key)
-        side_effects.append(step)  # side effect protegido por key
-    return cp
-
-effects: list = []
-cp = apply_once("c1", "features", "v3", effects)
-apply_once("c1", "features", "v3", effects)  # reintento: no duplica
-print("checkpoint", cp["state"])
-print("idem_key", cp["idem_key"])
-print("resume_from", cp["resume_from"])
-assert len(effects) == 1 and CKPT["c1"]["resume_from"] == "score"`,
-        output: `checkpoint {'case': 'c1', 'step': 'features', 'status': 'done'}
-idem_key c1:features:v3
-resume_from score`,
-      },
-      callout: {
-        type: "tip",
-        title: "Idempotency-Key",
-        content:
-          "La key no basta sola: guarda la key aplicada y rechaza reintentos. Formato estable case:step:ver. Checkpoint durable fuera del proceso.",
-      },
-    },
-    {
-      heading: "Retry, dead-letter, replay y runbook",
       figure: {
         id: "S38-retry-window",
         caption:
@@ -399,11 +466,92 @@ resume_from score`,
         alt:
           "Un eje de tiempo con envío, crash y reintento, y una banda donde el efecto existe y nadie lo ha anotado.",
       },
+      subtopicId: "S38-T4-A",
+      paragraphs: [
+        "Un workflow de triage avanza por estados: `pending`, `running` y uno de dos finales, `done` o `failed`. Un **checkpoint** guarda en disco el último paso terminado, `last_done`. Al reiniciar, el worker retoma en `resume_from`, el paso que le sigue.",
+        "El checkpoint ahorra trabajo, pero no evita el duplicado. Si el proceso cae después del efecto y antes de guardar, el reinicio repite el paso: es la ventana de la figura. Por eso cada efecto lleva una **idempotency key**, una clave `case:step:ver` que **identifica la operación, no el intento**. Todos los reintentos del mismo paso comparten la key, y el segundo se reconoce como repetido.",
+        "`ver` es la versión de la lógica. Al subirla, la key cambia a propósito y el paso se ejecuta otra vez con el código nuevo. En un cálculo como `score` eso es lo que quieres. En `notify` repetiría el aviso al cliente, así que ahí la versión sube solo si quieres avisar de nuevo.",
+        "La repetida se descarta donde ocurre el efecto. Si el efecto es una fila tuya, la key y la fila se guardan en una sola transacción. Si es un servicio externo, la key viaja en la solicitud y ese servicio recuerda cuáles ya atendió. En el bloque, `Receptor` hace ese papel.",
+        "**Contrato.** Entrada: el caso, su checkpoint en disco y el receptor que recuerda las keys. Salida: los pasos pendientes ejecutados y un solo efecto por key. Los errores que evita son rehacer un paso `done` y crear dos tickets de revisión.",
+        "En `CASO-LIM-038-T4A`, el proceso de `c1` termina `features`, aplica el efecto de `score` y cae antes de guardarlo. El segundo proceso lee el archivo y retoma en `score`. Con la key por intento, el receptor ve dos operaciones y duplica; con la key por operación, descarta la segunda. Si `score` fallara siempre, repetirlo no ayudaría, y ese caso es de T4-B.",
+      ],
+      code: {
+        language: 'python',
+        title: "checkpoint.py",
+        code: `import json
+import os
+import tempfile
+from pathlib import Path
+
+NEXT = {"inicio": "features", "features": "score", "score": "notify", "notify": "done"}
+
+class Receptor:
+    """Aplica efectos y descarta las keys que ya atendió."""
+
+    def __init__(self) -> None:
+        self.efectos: dict = {}
+
+    def aplicar(self, key: str, paso: str) -> None:
+        if key not in self.efectos:
+            self.efectos[key] = paso
+
+def guardar(ruta: Path, cp: dict) -> None:
+    tmp = ruta.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cp), encoding="utf-8")
+    os.replace(tmp, ruta)  # publica el archivo completo, como en S08
+
+def leer(ruta: Path) -> dict:
+    if ruta.exists():
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    return {"case": "c1", "last_done": "inicio"}
+
+def proceso(ruta: Path, receptor: Receptor, sufijo: str, cae_en: str = "") -> list:
+    cp, hechos = leer(ruta), []
+    paso = NEXT[cp["last_done"]]  # resume_from
+    while paso != "done":
+        receptor.aplicar(f"{cp['case']}:{paso}:v3{sufijo}", paso)
+        hechos.append(paso)
+        if paso == cae_en:
+            return hechos  # cae con el efecto hecho y sin guardar
+        cp["last_done"] = paso
+        guardar(ruta, cp)
+        paso = NEXT[paso]
+    return hechos
+
+def con_caida(sufijos: tuple) -> None:
+    with tempfile.TemporaryDirectory() as carpeta:
+        ruta, receptor = Path(carpeta) / "c1.json", Receptor()
+        print("primero", proceso(ruta, receptor, sufijos[0], cae_en="score"))
+        print("segundo", proceso(ruta, receptor, sufijos[1]))
+        print("efectos", list(receptor.efectos.values()))
+
+# Error: la key lleva el número de intento
+con_caida((":intento1", ":intento2"))
+# Corrección: la key identifica la operación
+con_caida(("", ""))`,
+        output: `primero ['features', 'score']
+segundo ['score', 'notify']
+efectos ['features', 'score', 'score', 'notify']
+primero ['features', 'score']
+segundo ['score', 'notify']
+efectos ['features', 'score', 'notify']`,
+      },
+      callout: {
+        type: "tip",
+        title: "Idempotency-Key",
+        content:
+          "La key sola no deduplica: quien aplica el efecto tiene que recordarla. El formato es `case:step:ver` y los reintentos no la cambian.",
+      },
+    },
+    {
+      heading: "Retry, dead-letter, replay y runbook",
       subtopicId: "S38-T4-B",
       paragraphs: [
-        "Retry con backoff exponencial (y jitter en prod) absorbe fallos transitorios. La DLQ (dead-letter queue) aísla mensajes venenosos que fallan siempre. El replay es controlado: no se reinyecta la DLQ entera sin inspección. El runbook lista síntomas → checks → acciones para el on-call.",
-        "Contrato de fallo. Entrada: attempt number y base de backoff; mensaje marcado poison o retriable. Salida: serie de esperas, ruta `retry` | `dlq` y flag runbook. Error: retry infinito, o borrar DLQ sin análisis. Criterio: el camino de fallo se prueba en sandbox antes de prod; el runbook existe y se actualiza tras cada incidente sintético de drill.",
-        "Aplicación a `CASO-LIM-038-T4B` (cierra el hilo de `c-synth-1`): attempts 0..3 con base 0.1 → [0.1, 0.2, 0.4, 0.8]. Un payload malformado va a DLQ como poison; el replay se hace caso a caso tras fix del parser. Drill de on-call: reiniciar worker, verificar checkpoint, rejugar batch acotado. Estos contratos de operación alimentan el Case Triage N3 en S39.",
+        "Un fallo **transitorio**, como un timeout o un 429, se reintenta con backoff exponencial: la espera se duplica en cada intento. En producción se le suma *jitter*, la variación aleatoria de S09, para que muchos workers no reintenten a la vez. Los reintentos tienen un tope, `max_attempts`.",
+        "A la **DLQ** llegan los mensajes que agotaron ese tope y los **venenosos** (*poison*), que fallarán siempre porque su contenido está mal. Reintentar un mensaje venenoso ocupa turnos de la cola sin ninguna posibilidad de éxito, así que va directo.",
+        "El **replay** devuelve a la cola los mensajes cuya causa ya se corrigió, con su key original para que no dupliquen efectos. Reinyectar la DLQ entera hace que el veneno vuelva. El **runbook** dice, por cada síntoma, qué comprobar y qué hacer, y se ensaya con un simulacro (*drill*) antes de necesitarlo.",
+        "**Contrato.** Entrada: la clase de fallo, el número de intento (desde 0) y el tope. Salida: la espera, la ruta `retry` o `dlq` y la entrada del runbook. Los errores que evita son el reintento infinito y borrar la DLQ sin analizarla.",
+        "En `CASO-LIM-038-T4B`, un timeout de `c-synth-1` espera 0.1, 0.2 y 0.4 s en los intentos 0, 1 y 2. En el intento 3 alcanza el tope y va a la DLQ. Un payload malformado va directo, sin esperas. S39 usa estas reglas de operación en el proyecto de triage de casos.",
       ],
       code: {
         language: 'python',
@@ -412,37 +560,53 @@ resume_from score`,
     return base * (2 ** attempt)
 
 def route(kind: str, attempt: int, max_attempts: int = 3) -> str:
-    if kind == "poison":
-        return "dlq"
-    if attempt >= max_attempts:
+    if kind == "poison" or attempt >= max_attempts:
         return "dlq"
     return "retry"
 
-print([round(backoff(i), 3) for i in range(4)])
-print("dlq", route("poison", attempt=0))
-print("runbook", True)`,
-        output: `[0.1, 0.2, 0.4, 0.8]
-dlq dlq
-runbook True`,
+def recorrido(kind: str) -> tuple[list, str]:
+    esperas, attempt = [], 0
+    while route(kind, attempt) == "retry":
+        esperas.append(round(backoff(attempt), 3))
+        attempt += 1
+    return esperas, route(kind, attempt)
+
+def replay(dlq: list, corregidos: set) -> list:
+    return [m for m in dlq if m in corregidos]
+
+RUNBOOK = {
+    "proveedor_lento": ("mira p95 y 429", "baja la tasa y escala al proveedor"),
+    "proceso_caido": ("lee last_done", "reinicia el worker"),
+    "reejecucion": ("busca keys repetidas", "haz replay de lo corregido"),
+}
+
+print("transitorio", recorrido("transient"))
+print("venenoso", recorrido("poison"))
+print("replay", replay(["c-synth-1", "c7"], corregidos={"c-synth-1"}))
+print("proceso_caido", RUNBOOK["proceso_caido"])`,
+        output: `transitorio ([0.1, 0.2, 0.4], 'dlq')
+venenoso ([], 'dlq')
+replay ['c-synth-1']
+proceso_caido ('lee last_done', 'reinicia el worker')`,
       },
       callout: {
         type: "info",
         title: "Runbook vivo",
         content:
-          "Documento del on-call: síntomas, checks, acciones (restart worker, replay batch, escalar proveedor). Se prueba el fallo antes de prod.",
+          "Después de cada simulacro o incidente, agrega al runbook la comprobación o la acción que faltó.",
       },
     },
   ],
   iDo: {
-    intro: "Te muestro 8 demos sobre el hilo de `c-synth-1` / CASO-LIM-038 (sintético), en el mismo orden que endurecerías un batch en operación: medir bound (S37 → aquí) → payload compacto → cola acotada → timeout → observabilidad (o11y) → SLO y error budget → checkpoint → retry, DLQ y runbook.\n\nCada demo ejecuta un mecanismo stdlib o un contrato local con think-aloud; sin red real ni PII. Al final del You Do ensamblas los cuatro pilares para el gate CP-N3-C (S39 los integrará en el Case Triage).",
+    intro: "Ocho demos siguen a `c-synth-1` (CASO-LIM-038, sintético) en el orden en que reforzarías un lote en operación. Primero eliges el modelo de concurrencia y compactas el payload; después acotas la cola y la espera. Luego haces visible cada caso y evalúas el SLO, y al final guardas el avance y decides qué se reintenta.\n\nCada demo corre con la biblioteca estándar, sin red ni PII real. En el You Do unes las cuatro partes en la operación de CP-N3-C, el proyecto de triage que S39 completa.",
     steps: [
       {
         demoId: "S38-T1-A-DEMO",
         subtopicId: "S38-T1-A",
         environment: "local-python",
-        description: "Demo: medir wall vs. CPU del path caliente y elegir modelo de concurrencia para c-synth-1.",
+        description: "Demo: clasificar dos lecturas de wall y CPU y elegir el modelo de concurrencia para c-synth-1.",
         preamble:
-          "En el batch sintético de Red Andina, el tramo de features de `c-synth-1` satura CPU y el de normalización espera red mock. En esta demo mido wall vs. CPU y elijo el modelo de concurrencia *después* de etiquetar el bound. No escribas aún: predice si 100 ms wall y 95 ms CPU piden processes o async, y por qué `pick(\"io\")` no usa processes. Si eliges framework por moda, el runbook del gate CP-N3-C no se defiende.",
+          "En el lote de Red Andina (empresa ficticia), `c-synth-1` pasa por dos tramos: la normalización espera al proveedor simulado y las features calculan. Las lecturas ya están registradas, tomadas como en S37; esta demo las clasifica y solo entonces elige el modelo. Antes de leer la salida, predice qué pide cada tramo: 240 ms de wall con 12 de CPU, y 100 ms con 95. Predice también qué devuelve un tramo que nadie midió.",
         code: {
           language: 'python',
           title: "s38_t1_a_demo.py",
@@ -460,56 +624,59 @@ def pick(bound: str) -> str:
         "mixed": "batch_then_io",
     }.get(bound, "measure")
 
-# Think-aloud: features densas de c-synth-1 → wall≈cpu → processes
-bound = measure_bound(wall_ms=100, cpu_ms=95)
-print(pick("io"))
-print("cpu", pick(bound))
-print("ok", pick(bound) == "processes")`,
-          output: `async_or_threads
-cpu processes
-ok True`,
+def elegir(lectura) -> str:
+    if lectura is None:
+        return "measure"
+    return pick(measure_bound(*lectura))
+
+print("normalizacion", elegir((240, 12)))
+print("features", elegir((100, 95)))
+print("sin_lectura", elegir(None))`,
+          output: `normalizacion async_or_threads
+features processes
+sin_lectura measure`,
         },
         why:
-          "Wall ≈ cpu implica bound `cpu` y en CPython conviene processes por el GIL; wall >> cpu implica espera I/O y async/threads liberan el hilo. No elijo processes por moda: mido wall vs. CPU del tramo features y solo entonces documento el modelo. `measure_first` es la disciplina de S37 aplicada a concurrencia. En We Do repararás un `pick` que ignora bound o fuerza processes en I/O.",
+          "En la normalización el wall es veinte veces el CPU: el tramo espera, y mientras un hilo espera otro puede avanzar. En las features el CPU cubre el 95 % del wall: el tramo calcula en Python, el GIL frena a los hilos y conviene un proceso. Sin lectura no hay con qué decidir, y por eso la función responde `measure` en vez de suponer. En We Do corriges un `pick` que ignora el bound.",
         retrospective:
-          "Si puedes justificar processes para features densas *sin* decir «porque me gusta multiproceso», ya mides antes de elegir. El error clásico es async en CPU pura. En We Do corregirás el mapa bound→modelo y el flag `measure_first`.",
+          "Ya puedes defender la elección de procesos para las features con dos números. El error clásico es usar async en un tramo que solo calcula. En We Do corriges el mapa de bound a modelo y luego la función que etiqueta el bound.",
       },
       {
         demoId: "S38-T1-B-DEMO",
         subtopicId: "S38-T1-B",
         environment: "local-python",
-        description: "Demo: comparar bytes de payload full vs. compacto antes de cruzar IPC.",
+        description: "Demo: comparar los bytes del registro completo y del compacto antes de enviarlos a otro proceso.",
         preamble:
-          "Ya elegiste processes para features densas; ahora el blob que cruza el boundary puede ser más caro que el score. En la demo se miden bytes de un payload compacto (`case_id`+`score`) frente a uno full con email sintético. No escribas: predice si compact gana y por qué el GIL sigue limitando threads CPU. Si mandas el registro completo a la cola, inflas IPC y arriesgas PII en logs de worker.",
+          "Elegiste procesos para las features, y ahora cuenta lo que cruza de un proceso a otro: copiar el registro puede costar más que calcular con él. La demo mide en JSON el registro completo, con un email sintético, y el compacto, con `case_id` y `score`. Predice cuál pesa menos y qué campo sobra.",
         code: {
           language: 'python',
           title: "s38_t1_b_demo.py",
           code: `import json
 
-def compact_bytes(payload: dict) -> int:
-    return len(json.dumps(payload).encode())
+def json_bytes(payload: dict) -> int:
+    return len(json.dumps(payload).encode("utf-8"))
 
 full = {"case_id": "c1", "email": "ana@example.pe", "score": 0.2}
-compact = {"case_id": "c1", "score": 0.2}
-print(compact_bytes(compact))
-print("gil", "limited")
-print("ok", compact_bytes(compact) < compact_bytes(full))`,
-          output: `31
-gil limited
+compact = {campo: full[campo] for campo in ("case_id", "score")}
+print("bytes", json_bytes(full), json_bytes(compact))
+print("campos_de_mas", sorted(set(full) - set(compact)))
+print("ok", json_bytes(compact) < json_bytes(full) and "email" not in compact)`,
+          output: `bytes 58 31
+campos_de_mas ['email']
 ok True`,
         },
         why:
-          "`json.dumps(...).encode()` mide el blob real de IPC; el email en el blob no hace falta para score y viola el contrato de privacidad. GIL limited en threads CPU justifica processes *solo* con payload mínimo: el process pool paga serialización. Compacto gana en bytes y en privacidad. En We Do serializarás JSON real (no `str(dict)`) y preferirás `compact_payload`.",
+          "El worker usa `case_id` y `score`, así que el email viaja sin servir para nada. Quitarlo ahorra bytes y evita que la PII aparezca en la cola o en los logs del worker. La medida usa JSON; `ProcessPoolExecutor` serializa con `pickle`, y en la teoría viste que el compacto también gana ahí. En We Do serializas con JSON real en lugar de `str(dict)`.",
         retrospective:
-          "Compacto es performance y privacidad a la vez: menos bytes de IPC y sin email en el blob del worker. El error clásico es copiar el DataFrame o el email «por si acaso». Pregunta: si compact y full midieran lo mismo, ¿seguirías enviando el email al process pool? We Do: JSON real, etiqueta GIL y prefer medido.",
+          "El payload compacto gana en bytes y en privacidad. El error clásico es mandar el DataFrame completo o el email «por si acaso». Pregunta: si los dos pesaran lo mismo, ¿seguirías enviando el email? En We Do trabajas el JSON, la etiqueta del GIL y una preferencia medida.",
       },
       {
         demoId: "S38-T2-A-DEMO",
         subtopicId: "S38-T2-A",
         environment: "local-python",
-        description: "Demo: Queue(maxsize) aplica backpressure; token bucket niega el exceso de tasa.",
+        description: "Demo: Queue(maxsize) aplica backpressure y un token bucket niega el exceso de llamadas.",
         preamble:
-          "Con el modelo de concurrencia elegido, el productor del batch aún puede llenar la RAM si la cola es infinita. En esta demo una `Queue(maxsize=2)` bloquea el tercer `put_nowait` con `Full`, y un token bucket de 2 niega el tercer allow. No escribas: predice quién queda en backpressure y la lista de allows. Si confías solo en `full()` entre hilos, el rechazo no es atómico.",
+          "El modelo ya está elegido, pero el productor todavía puede llenar la memoria si la cola no tiene tope. En esta demo una `Queue(maxsize=2)` rechaza el tercer `put_nowait` con `Full`, y un token bucket de 2 fichas niega la tercera llamada. El cubo va sin recarga para que la salida no dependa del reloj. Predice qué caso queda fuera y la lista de permisos.",
         code: {
           language: 'python',
           title: "s38_t2_a_demo.py",
@@ -543,144 +710,164 @@ backpressure ['c3']
 ok True`,
         },
         why:
-          "Señal segura de rechazo = `put_nowait` + `Full` (o put con timeout); `full()` solo es consultivo entre hilos. El token bucket didáctico sin refill fija allow/deny para practicar el modelo mental; en prod se rellena por ventana. Primero acotas la cola del worker, después la tasa hacia el proveedor. En We Do: rate=2, maxsize=50 y ban_risk del mock.",
+          "`put_nowait` revisa y ocupa el lugar en una sola operación, así que la señal de rechazo es segura entre hilos; `full()` solo orienta. La cola protege la memoria del worker y el cubo protege al proveedor. Uno no reemplaza al otro: una cola corta no reduce las llamadas por segundo, y un cubo no limita cuántos casos esperan. En We Do reparas un cubo, una cola de 50 lugares y un envío que provoca el bloqueo del proveedor.",
         retrospective:
-          "Backpressure y rate limit son capas distintas: una protege memoria del worker, la otra al API mock. El error clásico es cola sin tope o flood de requests. We Do: token bucket, Queue acotada y riesgo de ban.",
+          "Backpressure y rate limit protegen a partes distintas: la memoria del worker y el proveedor. El error clásico es dejar la cola sin tope porque en las pruebas nunca se llenó. Pregunta: si el proveedor responde 429, ¿cuál de los dos límites ajustas?",
       },
       {
         demoId: "S38-T2-B-DEMO",
         subtopicId: "S38-T2-B",
         environment: "local-python",
-        description: "Demo: timeout simulado por latencia mock + cierre garantizado en finally.",
+        description: "Demo: timeout con latencia simulada y conexión cerrada en finally por los dos caminos.",
         preamble:
-          "Aunque la cola esté acotada, un fetch sin presupuesto de tiempo puede colgar un worker indefinidamente. En la demo el mock tarda 2500 ms y el timeout es 1 s: status timeout, on_fail hacia DLQ, y el `finally` cierra la conn sintética igual. No escribas: predice status y por qué finally corre. Si omites timeout, el p95 del batch explota en silencio.",
+          "Con la cola acotada, una sola llamada sin límite todavía puede retener a un worker. En la demo el proveedor simulado tarda 300 ms y después 2500 ms, con un timeout de 1 s. Predice el estado de cada llamada, la acción que sigue y si la conexión queda cerrada en las dos.",
         code: {
           language: 'python',
           title: "s38_t2_b_demo.py",
-          code: `def call_provider(latency_ms: float, timeout_s: float = 1) -> dict:
-    closed = False
+          code: `class Conn:
+    def __init__(self) -> None:
+        self.closed = False
+
+    def close(self) -> None:
+        self.closed = True
+
+def call_provider(conn: Conn, latency_ms: float, timeout_s: float = 1) -> tuple[str, str]:
     try:
         if latency_ms > timeout_s * 1000:
-            return {"seconds": timeout_s, "on_fail": "dlq", "status": "timeout"}
-        return {"seconds": timeout_s, "on_fail": "dlq", "status": "ok"}
+            raise TimeoutError(f"{latency_ms} ms")
+        return "ok", "continue"
+    except TimeoutError:
+        return "timeout", "retry_or_dlq"
     finally:
-        closed = True
-        assert closed
+        conn.close()
 
-pol = call_provider(latency_ms=2500, timeout_s=1)
-print({"seconds": pol["seconds"], "on_fail": pol["on_fail"]})
-print("finally", True)
-print("ok", pol["status"] == "timeout")`,
-          output: `{'seconds': 1, 'on_fail': 'dlq'}
-finally True
-ok True`,
+for latency_ms in (300, 2500):
+    conn = Conn()
+    print(latency_ms, call_provider(conn, latency_ms), "closed", conn.closed)`,
+          output: `300 ('ok', 'continue') closed True
+2500 ('timeout', 'retry_or_dlq') closed True`,
         },
         why:
-          "Clasificar latencia mock vs. presupuesto es el contrato didáctico (en async real, `wait_for` cancela). El mock tarda 2.5s y el budget es 1s → timeout, no hang. El `finally` libera el recurso siempre; on_fail explícito evita hang eterno. Sin este contrato un solo proveedor lento satura el pool. En We Do: política seconds>0, close en finally, open_runbook.",
+          "El `finally` corre tanto si la función devuelve como si vence el plazo, así que la conexión se libera por los dos caminos. Un timeout suele ser pasajero, y por eso la acción es `retry_or_dlq`: en T4 decides cuántas veces reintentar. Aquí la latencia es un número y no se cancela nada; en la teoría viste cómo `asyncio.wait_for` cancela una tarea que de verdad espera. En We Do escribes la política, el cierre y la apertura del incidente.",
         retrospective:
-          "Timeout + cierre determinista son el mínimo viable de I/O externa: fallar observable es mejor que colgar el pool. El error clásico es «el proveedor casi siempre responde». Pregunta: si el `finally` no corriera tras timeout, ¿qué se filtra en el worker? We Do: política seconds>0, close y open_runbook.",
+          "Un límite de espera y un cierre garantizado son lo mínimo para llamar a un servicio externo. El error clásico es confiar en que el proveedor casi siempre responde. Pregunta: si `conn.close()` estuviera justo antes de `return \"ok\"`, ¿qué conexiones quedarían abiertas?",
       },
       {
         demoId: "S38-T3-A-DEMO",
         subtopicId: "S38-T3-A",
         environment: "local-python",
-        description: "Demo: evento scored con correlation_id, métrica de cola y pii_raw=False (o11y mínima).",
+        description: "Demo: un evento scored por caso con su corr, una métrica con nombre y ningún email en el log.",
         preamble:
-          "Cuando aparece un timeout, el on-call no puede reconstruir el path de `c-synth-1` con un print suelto. En esta demo se emite un evento `scored` con `corr-1`, métrica de latencia y `pii_raw=False`. No escribas: predice event, nombre de métrica y flag de PII. Si omites correlation_id, el trace del caso se rompe entre intake y score.",
+          "Cuando aparece un timeout, un `print` suelto no dice a qué caso le pasó. La demo emite un evento `scored` por caso, cada uno con su `corr` y una métrica de latencia con nombre. El registro de entrada trae un email sintético. Predice cuántos eventos quedan al filtrar por `corr-1` y si el email llega al log.",
         code: {
           language: 'python',
           title: "s38_t3_a_demo.py",
-          code: `def emit_scored(case_id: str, corr: str, score: float, latency_ms: float) -> dict:
+          code: `def emit_scored(caso: dict, corr: str, latency_ms: float) -> dict:
     return {
         "event": "scored",
-        "case_id": case_id,
+        "case_id": caso["case_id"],
+        "score": caso["score"],
         "corr": corr,
-        "score": score,
         "metric": {"name": "latency_ms", "value": latency_ms},
-        "pii_raw": False,
     }
 
-ev = emit_scored("c-synth-1", "corr-1", 0.4, latency_ms=118)
-print(ev["event"], ev["corr"])
-print("metric", ev["metric"]["name"])
-print("pii_raw", ev["pii_raw"])`,
-          output: `scored corr-1
-metric latency_ms
-pii_raw False`,
+ana = {"case_id": "c-synth-1", "email": "ana@example.pe", "score": 0.4}
+luis = {"case_id": "c2", "email": "luis@example.pe", "score": 0.7}
+eventos = [emit_scored(ana, "corr-1", 118), emit_scored(luis, "corr-2", 95)]
+
+mios = [e for e in eventos if e["corr"] == "corr-1"]
+print(len(mios), mios[0]["event"], mios[0]["case_id"])
+print("metric", mios[0]["metric"]["name"], mios[0]["metric"]["value"])
+print("email_en_log", any("@" in str(e) for e in eventos))`,
+          output: `1 scored c-synth-1
+metric latency_ms 118
+email_en_log False`,
         },
         why:
-          "Observabilidad (o11y) = logs + metrics + traces. El on-call reconstruye el path de `c-synth-1` con `corr-1`, no con el payload del cliente. La métrica nombra `latency_ms`; `pii_raw=False` es contrato del gate CP-N3-C, no un extra de compliance. En We Do: emitir corr, activar tres pilares y redactar email sintético.",
+          "El filtro por `corr-1` devuelve solo lo de `c-synth-1`, aunque los dos casos se procesaron a la vez. El evento copia `case_id` y `score` y deja fuera el email, y la última línea lo comprueba buscando una arroba en todo lo emitido. La métrica lleva la unidad en el nombre (`latency_ms`), así que se puede graficar sin adivinar. En We Do propagas el `corr`, detectas qué señal falta y redactas un email.",
         retrospective:
-          "Un on-call reconstruye el path con correlation_id, no con el email en claro ni con un print suelto. El error clásico es loggear el blob completo «para debug». Pregunta: si solo tienes case_id en un servicio y no corr, ¿qué tramo del path se rompe? We Do: corr obligatorio, tres pilares y pii_raw False.",
+          "Con el `corr` reconstruyes el recorrido de un caso sin ver quién es el cliente. El error clásico es volcar el registro completo en el log «para depurar». Pregunta: si un servicio no propaga el `corr`, ¿qué tramo del recorrido pierdes?",
       },
       {
         demoId: "S38-T3-B-DEMO",
         subtopicId: "S38-T3-B",
         environment: "local-python",
-        description: "Demo: SLO ok, redacción de PII y acción de error budget.",
+        description: "Demo: dos semanas con el mismo p95, el error budget de cada una y un email redactado.",
         preamble:
-          "Con logs y corr en su lugar, el servicio aún necesita objetivos: p95 120 ≤ 200 y redacción de email sintético. En la demo, si el SLO se cumple se pueden shippear features; si se viola, la política de error budget empuja a freeze de deploys no urgentes. No escribas: predice ok, redacted y action. Si celebras latencia peor que el límite, el dashboard miente.",
+          "El servicio promete p95 ≤ 200 ms y tasa de error ≤ 0.02. En la semana 1 hubo 10 fallos en 1000 solicitudes; en la semana 2 hubo 27, con el mismo p95 de 120 ms. Para cada semana, predice si el SLO se cumple, cuántos fallos quedan en el error budget y qué acción toca. Predice también cómo sale redactado `ana@example.pe`.",
         code: {
           language: 'python',
           title: "s38_t3_b_demo.py",
           code: `def redact(s: str) -> str:
     return s[:2] + "***" if len(s) > 2 else "***"
 
-def slo_ok(p95_ms: float, budget_ms: float) -> bool:
-    return p95_ms <= budget_ms
+def slo_report(p95_ms: float, requests: int, failures: int) -> tuple:
+    ok = p95_ms <= 200 and failures / requests <= 0.02
+    quedan = round(requests * 0.02) - failures
+    action = "ship_features" if ok and quedan > 0 else "freeze_nonurgent_deploys"
+    return ok, quedan, action
 
-ok = slo_ok(120, 200)
-action = "ship_features" if ok else "freeze_nonurgent_deploys"
-print(ok)
-print("redacted", redact("ana@example.pe"))
-print("ok", action == "ship_features")`,
-          output: `True
-redacted an***
-ok True`,
+print("semana 1", slo_report(120, 1000, 10))
+print("semana 2", slo_report(120, 1000, 27))
+print("redacted", redact("ana@example.pe"))`,
+          output: `semana 1 (True, 10, 'ship_features')
+semana 2 (False, -7, 'freeze_nonurgent_deploys')
+redacted an***`,
         },
         why:
-          "SLI mide la realidad (p95); SLO es el acuerdo (≤200 ms). Error budget convierte la violación en acción de equipo: freeze de deploys no urgentes. Redacción siempre, aunque el email sea inventado. p95 120 ≤ 200 → aún se puede shippear. En We Do: máscara de teléfono, slo multi-SLI y freeze al agotar budget.",
+          "El SLO permite 20 fallos por cada 1000 solicitudes. La semana 1 gastó 10 y conserva la mitad del margen aunque el SLO se cumple, porque el presupuesto se gasta fallo a fallo. La semana 2 lo pasó por 7 y la acción cambia a congelar los despliegues no urgentes. El p95 fue bueno en las dos, así que mirarlo solo habría ocultado el problema. En We Do trabajas una máscara de teléfono, el SLO con dos SLI y el saldo agotado.",
         retrospective:
-          "Error budget convierte el SLO en decisión de equipo (ship vs. freeze), no en eslogan del dashboard. El error clásico es celebrar p95 bueno e ignorar error_rate, o comparar al revés. Pregunta: si p95=250 y budget=200, ¿qué action debe salir? We Do: redactar teléfono, slo_ok compuesto y freeze al agotar budget.",
+          "El error budget convierte el SLO en una decisión: lanzar o estabilizar. El error clásico es celebrar el p95 y no mirar la tasa de error. Pregunta: con 20 fallos exactos, ¿se cumple el SLO?, ¿y qué acción devuelve la función?",
       },
       {
         demoId: "S38-T4-A-DEMO",
         subtopicId: "S38-T4-A",
         environment: "local-python",
-        description: "Demo: idempotency key + last_done → resume_from (siguiente paso pendiente).",
+        description: "Demo: la idempotency key identifica la operación, el reintento no repite el efecto y resume_from avanza.",
         preamble:
-          "Tras un crash del worker a mitad de batch, el proceso nuevo no debe rehacer features si ya están done. En la demo, `c1:features:v1` identifica el intento y `resume_from(\"features\")` avanza a score. No escribas: predice key y siguiente paso. Si reejecutas un paso done sin store de claves, puedes duplicar enqueues o tickets de review.",
+          "Tras una caída a mitad del lote, el proceso nuevo no debe rehacer `features` si ya terminó. En la demo, `c1:features:v1` identifica la operación: el caso, el paso y la versión de la lógica. Un reintento del mismo paso usa la misma key. Predice qué devuelve la segunda llamada, cuántos efectos quedan y en qué paso retoma el proceso.",
         code: {
           language: 'python',
           title: "s38_t4_a_demo.py",
           code: `NEXT = {"features": "score", "score": "notify", "notify": "done"}
+aplicadas: set[str] = set()
+efectos: list[str] = []
 
 def idem_key(case: str, step: str, ver: str) -> str:
     return f"{case}:{step}:{ver}"
 
-def resume_from(last_done: str) -> str:
-    return NEXT.get(last_done, last_done)
+def apply_once(case: str, step: str, ver: str) -> str:
+    key = idem_key(case, step, ver)
+    if key in aplicadas:
+        return "repetida"
+    aplicadas.add(key)
+    efectos.append(key)
+    return "aplicada"
 
-key = idem_key("c1", "features", "v1")
-print(key)
-print("status", "done")
-print("ok", resume_from("features") == "score" and key == "c1:features:v1")`,
-          output: `c1:features:v1
-status done
-ok True`,
+def resume_from(last_done: str) -> str:
+    return NEXT[last_done]
+
+print("intento 1", apply_once("c1", "features", "v1"))
+print("intento 2", apply_once("c1", "features", "v1"))
+print("efectos", efectos)
+print("resume_from", resume_from("features"))`,
+          output: `intento 1 aplicada
+intento 2 repetida
+efectos ['c1:features:v1']
+resume_from score`,
         },
         why:
-          "`last_done` nombra el paso terminado; `resume_from` es el siguiente pendiente — no rehacer features. La key `case:step:ver` es estable entre deploys de lógica y hace seguro un reintento tardío sin duplicar side effects. En We Do: estados terminales, idem_key con ver y mapa NEXT.",
+          "La segunda llamada encuentra la key en `aplicadas` y no repite el efecto. Si la key llevara el número de intento, cada reintento parecería una operación nueva y duplicaría. La key es estable entre reintentos y cambia cuando subes la versión de la lógica, porque entonces quieres que el paso se ejecute de nuevo. Aquí el conjunto vive en memoria; en la teoría lo guarda quien aplica el efecto. En We Do defines los estados finales, la key con versión y el paso donde se retoma.",
         retrospective:
-          "Reanudar mal es tan malo como no reanudar: volver a intake «por si acaso» duplica enqueues y tickets. El error clásico es rehacer un paso `done` sin store de claves. Pregunta: si last_done es features, ¿qué imprime `resume_from` y por qué no features otra vez? We Do: estados, key con versión y mapa NEXT.",
+          "`last_done` nombra lo terminado y `resume_from`, lo que sigue. El error clásico es volver al inicio «por seguridad» y duplicar encolados y tickets. Pregunta: si `last_done` es `features`, ¿por qué `resume_from` no devuelve `features`?",
       },
       {
         demoId: "S38-T4-B-DEMO",
         subtopicId: "S38-T4-B",
         environment: "local-python",
-        description: "Demo: backoff exponencial, ruta poison→DLQ y runbook presente.",
+        description: "Demo: backoff exponencial, tope de intentos, mensaje venenoso a la DLQ y consulta del runbook.",
         preamble:
-          "Un fallo retriable se espera con backoff; un mensaje venenoso no debe reintentarse a ciegas. En la demo ves la serie 0.1/0.2/0.4, la ruta poison→DLQ y el flag de runbook presente. No escribas: predice si poison va a retry o dlq y por qué el runbook es entregable. Si reinyectas la DLQ entera sin inspección, el veneno vuelve a la cola.",
+          "Un fallo transitorio se reintenta con espera creciente; un mensaje venenoso no mejora con más intentos. La demo imprime la serie de esperas, la ruta de un fallo transitorio en los intentos 0 a 3 y la de un mensaje venenoso. Con un tope de 3, predice en qué intento el transitorio pasa a la DLQ. Predice también qué acción da el runbook para `worker_down` (proceso caído).",
         code: {
           language: 'python',
           title: "s38_t4_b_demo.py",
@@ -692,22 +879,29 @@ def route(kind: str, attempt: int = 0, max_attempts: int = 3) -> str:
         return "dlq"
     return "retry"
 
-print([round(backoff(i), 3) for i in range(3)])
-print("dlq", route("poison") == "dlq")
-print("runbook", True)`,
-          output: `[0.1, 0.2, 0.4]
-dlq True
-runbook True`,
+RUNBOOK = {
+    "provider_slow": {"check": "mira p95 y 429", "action": "escalate_provider"},
+    "worker_down": {"check": "lee last_done", "action": "restart_worker"},
+}
+
+print("esperas", [round(backoff(i), 3) for i in range(3)])
+print("transient", [route("transient", i) for i in range(4)])
+print("poison", route("poison"))
+print("worker_down", RUNBOOK["worker_down"]["action"])`,
+          output: `esperas [0.1, 0.2, 0.4]
+transient ['retry', 'retry', 'retry', 'dlq']
+poison dlq
+worker_down restart_worker`,
         },
         why:
-          "Backoff exponencial: base×2^attempt (jitter en prod). Poison o max_attempts → dlq con replay controlado; retriable usa espera, no bucle ciego. El runbook (síntomas→checks→acciones) se prueba en drill y es entregable de operación, no un wiki opcional. En We Do: 0.8 en attempt=3, route poison y dict de on-call.",
+          "La espera es base × 2 elevado al intento: 0.1, 0.2 y 0.4 s, para dar aire al proveedor. En el intento 3 se acaba el tope y el mensaje transitorio va a la DLQ, igual que el venenoso, que entra sin ningún reintento. El runbook es un dato que se consulta por síntoma y responde qué comprobar y qué hacer. En We Do trabajas la fórmula, las dos rutas, el replay de lo corregido y un runbook con tres síntomas.",
         retrospective:
-          "Retriable espera con backoff; poison va a DLQ con replay controlado, no a retry_forever. El error clásico es reinyectar la DLQ entera sin inspección. Pregunta: ¿por qué 0.1→0.2→0.4 no es lineal? We Do: fórmula attempt=3, ruta poison y dict de on-call.",
+          "Lo transitorio espera y lo venenoso se aparta. El error clásico es reinyectar la DLQ entera sin revisar la causa. Pregunta: ¿qué le pasa a un fallo transitorio si el tope baja a 1?",
       },
     ],
   },
   weDo: {
-    intro: "S38 · Laboratorio de operación resiliente del triage (24 retos). Sigue el hilo de `c-synth-1` cuando el fixture lo indique. Fixtures CASO-LIM-038; sin PII real ni red.\n\nCada subtopic tiene tres retos: **E1** repara un defecto del contrato, **E2** fija la política válida o inválida, y **E3** transfiere el criterio a un incidente sintético nuevo (cambio de fixture, no solo renombrar el print).",
+    intro: "Laboratorio de operación del triage: 24 retos sobre `c-synth-1` y los casos que lo acompañan, con datos CASO-LIM-038, sin red ni PII real.\n\nCada subtema tiene tres retos. **E1** repara un defecto, **E2** fija una regla con sus casos válidos e inválidos, y **E3** lleva el criterio a un incidente nuevo. La salida esperada incluye casos que una solución a medias no acierta.",
     steps: [
       {
         id: "S38-T1-A-E1",
@@ -715,52 +909,48 @@ runbook True`,
         kind: "guided",
         title: "CPU-bound pide processes, no async",
         preamble:
-          "- **Contexto:** en `CASO-LIM-038-1A` el profile sintético del tramo features muestra wall≈cpu; el worker no puede «ganar» con async puro.\n- **Meta:** implementar `pick(bound)` para que `cpu` devuelva `processes`.\n- **Éxito:** tres líneas `processes` / `bound cpu` / `ok True`.\n- **Límites:** no hardcodees solo el caso feliz sin mapa; no lances pools reales; datos sintéticos sin red.",
+          "- **Contexto:** en `CASO-LIM-038-1A`, la lectura del tramo de features muestra wall ≈ CPU, y otro tramo salió `mixed`. El `pick` actual responde lo mismo para los dos.\n- **Meta:** implementar `pick(bound)` para que cada bound reciba su modelo.\n- **Éxito:** tres líneas: `cpu processes` · `mixed batch_then_io` · `ok True`.\n- **Límites:** no lances pools reales; usa un mapa de bound a modelo, no un texto fijo.",
         instruction:
-          "1. Abre el starter: `pick` ignora `bound` y devuelve siempre `async_or_threads` (DEFECTO).\n2. Mapea `io`→`async_or_threads`, `cpu`→`processes`, `mixed`→`batch_then_io`.\n3. Con `bound = \"cpu\"`, imprime la elección, `bound cpu` y `ok True`.\n4. No uses red ni PII.",
-        hint: "Para CPU-bound en CPython prefiere processes por el GIL.",
+          "1. Ejecuta el starter y observa que los dos bounds reciben la misma respuesta.\n2. Escribe el mapa: `io` → `async_or_threads`, `cpu` → `processes`, `mixed` → `batch_then_io`.\n3. Devuelve el modelo que corresponde al `bound` recibido.\n4. Comprueba que la última línea diga `ok True`.",
+        hint: "Un tramo que calcula en Python choca con el GIL si usa hilos; piensa en qué modelo tiene un intérprete propio.",
         hints: [
-          "Para CPU-bound en CPython prefiere processes por el GIL.",
-          "pick debe mapear io→async_or_threads, cpu→processes, mixed→batch_then_io.",
+          "Un tramo que calcula en Python choca con el GIL si usa hilos; piensa en qué modelo tiene un intérprete propio.",
+          "Un diccionario con las tres claves y `.get(bound, \"measure\")` resuelve los casos y deja una salida para un bound desconocido.",
         ],
-        edgeCases: ["bound mal etiquetado", "elegir async en CPU", "CASO-LIM-038-1A sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T1-A-E1.",
+        edgeCases: ["bound mal etiquetado", "elegir async en un tramo que calcula", "tramo mixto"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Processes evaden el GIL en features densas de Python puro; async no acelera CPU. Documentar el bound en el runbook evita reabrir el incidente «elegimos async por moda» en el worker de c-synth-1.",
+          "El proceso evita el GIL en las features de Python puro, y el tramo mixto se separa en lotes de cálculo y de espera. Una respuesta fija acierta un bound y falla en el otro, por eso el reto imprime los dos.",
         retrospective:
-          "El mapa bound→modelo es el primer contrato operable del batch. El error clásico es async en CPU. Siguiente (E2): el tramo de red mock debe liberar espera, no pagar IPC de processes.",
+          "El mapa de bound a modelo es la primera decisión que anotas en el runbook del lote. El error clásico es usar async en un tramo de CPU. En E2, el tramo que espera red no debe pagar la copia de datos entre procesos.",
         starterCode: {
           language: 'python',
           title: "s38-t1-a-e1.py",
-          code: `# CASO-LIM-038-1A — DEFECTO: pick ignora bound (siempre async)
-def pick(bound: str) -> str:
-    return "async_or_threads"  # DEFECTO: CPU-bound necesita processes por el GIL
+          code: `# CASO-LIM-038-1A — DEFECTO: responde lo mismo para cualquier bound
+def pick(bound) -> str:
+    return "async_or_threads"
 
-bound = "cpu"
-choice = pick(bound)
-print(choice)
-print("bound", bound)
-print("ok", choice == "processes")
+for bound in ("cpu", "mixed"):
+    print(bound, pick(bound))
+print("ok", pick("cpu") == "processes" and pick("mixed") == "batch_then_io")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t1-a-e1.py",
-          code: `def pick(bound: str) -> str:
+          code: `def pick(bound) -> str:
     return {
         "io": "async_or_threads",
         "cpu": "processes",
         "mixed": "batch_then_io",
     }.get(bound, "measure")
 
-bound = "cpu"
-choice = pick(bound)
-print(choice)
-print("bound", bound)
-print("ok", choice == "processes")
+for bound in ("cpu", "mixed"):
+    print(bound, pick(bound))
+print("ok", pick("cpu") == "processes" and pick("mixed") == "batch_then_io")
 `,
-          output: `processes
-bound cpu
+          output: `cpu processes
+mixed batch_then_io
 ok True`,
         },
       },
@@ -770,52 +960,49 @@ ok True`,
         kind: "independent",
         title: "I/O-bound: async o threads, no processes",
         preamble:
-          "- **Contexto:** el tramo de normalización de `CASO-LIM-038-1A2` espera red mock (wall >> cpu); forzar processes solo añade serialización e IPC.\n- **Meta:** `pick(\"io\")` → `async_or_threads` con justificación de bound.\n- **Éxito:** `async_or_threads` / `bound io` / `ok True`.\n- **Límites:** no lances procesos reales; no copies el mapa a ciegas sin leer el bound del fixture.",
+          "- **Contexto:** el tramo de normalización de `CASO-LIM-038-1A2` espera al proveedor simulado (wall muy superior al CPU). Un copiar y pegar dejó todos los tramos en procesos, incluso uno que nadie midió.\n- **Meta:** que `pick` elija async o hilos para `io`, procesos para `cpu` y `measure` cuando no hay bound.\n- **Éxito:** cuatro líneas: `io async_or_threads` · `cpu processes` · `None measure` · `ok True`.\n- **Límites:** no lances procesos reales; un tramo sin medir no recibe un modelo por defecto.",
         instruction:
-          "1. Revisa el starter: `pick` siempre devuelve `processes` (DEFECTO de copy-paste).\n2. Restaura el mapa io/cpu/mixed.\n3. Con `bound = \"io\"`, imprime elección, etiqueta y ok.\n4. Fixture local; sin red.",
-        hint: "I/O-bound: threads o async liberan espera de red.",
+          "1. Ejecuta el starter: tres bounds distintos y una sola respuesta.\n2. Escribe el mapa de bound a modelo, también con `mixed`.\n3. Decide qué devuelve la función cuando `bound` es `None`.\n4. Comprueba la última línea.",
+        hint: "Mientras un hilo espera la red, otro puede avanzar; un proceso agrega copia de datos sin acelerar la espera.",
         hints: [
-          "I/O-bound: threads o async liberan espera de red.",
-          "processes añaden IPC innecesario si no hay CPU densa.",
+          "Mientras un hilo espera la red, otro puede avanzar; un proceso agrega copia de datos sin acelerar la espera.",
+          "`dict.get(clave, valor_por_defecto)` cubre el bound ausente sin otro `if`.",
         ],
-        edgeCases: ["IPC innecesario", "sin medir bound", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T1-A-E2.",
+        edgeCases: ["copia de datos innecesaria entre procesos", "tramo sin medir", "bound desconocido"],
+        tests: "Salida exacta de cuatro líneas, sin red ni PII real.",
         feedback:
-          "Async o threads liberan la espera de red mock en normalización; processes pagarían pickle sin acelerar el wall. En c-synth-1, wall >> cpu en este tramo es la justificación del runbook.",
+          "Async o hilos aprovechan la espera del proveedor; un proceso pagaría serialización sin acortar esa espera. El tramo sin lectura responde `measure`, porque elegir sin dato es la moda que la sección quiere evitar.",
         retrospective:
-          "I/O y CPU no comparten el mismo modelo: processes en espera de red pagan pickle sin ganancia. Pregunta: ¿qué mediste (wall vs. CPU) para rechazar processes aquí?",
+          "I/O y CPU no comparten modelo. Pregunta: ¿qué dos números le mostrarías a tu equipo para rechazar procesos en este tramo?",
         starterCode: {
           language: 'python',
           title: "s38-t1-a-e2.py",
-          code: `# CASO-LIM-038-1A2 — DEFECTO: pick fuerza processes en I/O
-def pick(bound: str) -> str:
-    return "processes"  # DEFECTO: I/O puro debe usar async_or_threads
+          code: `# CASO-LIM-038-1A2 — DEFECTO: todo tramo termina en procesos
+def pick(bound) -> str:
+    return "processes"
 
-bound = "io"
-choice = pick(bound)
-print(choice)
-print("bound", bound)
-print("ok", choice == "async_or_threads")
+for bound in ("io", "cpu", None):
+    print(bound, pick(bound))
+print("ok", pick("io") == "async_or_threads" and pick(None) == "measure")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t1-a-e2.py",
-          code: `def pick(bound: str) -> str:
+          code: `def pick(bound) -> str:
     return {
         "io": "async_or_threads",
         "cpu": "processes",
         "mixed": "batch_then_io",
     }.get(bound, "measure")
 
-bound = "io"
-choice = pick(bound)
-print(choice)
-print("bound", bound)
-print("ok", choice == "async_or_threads")
+for bound in ("io", "cpu", None):
+    print(bound, pick(bound))
+print("ok", pick("io") == "async_or_threads" and pick(None) == "measure")
 `,
-          output: `async_or_threads
-bound io
+          output: `io async_or_threads
+cpu processes
+None measure
 ok True`,
         },
       },
@@ -825,31 +1012,44 @@ ok True`,
         kind: "transfer",
         title: "Medir bound antes de elegir modelo",
         preamble:
-          "- **Contexto:** en el incidente sintético `CASO-LIM-038-1A3`, alguien eligió async sin profile; el path de features (100/95 ms) pedía otra cosa.\n- **Meta:** implementar `measure_bound` + `pick` y dejar `measure_first=True`.\n- **Éxito:** `processes` / `measure_first True` / `ok True`.\n- **Límites:** no dejes `measure_first=False`; no elijas async por moda; sin red real.",
+          "- **Contexto:** en el incidente sintético `CASO-LIM-038-1A3` alguien eligió async para todo el lote sin mirar las lecturas. Tienes cuatro tramos medidos, dos de ellos justo en el borde de un umbral.\n- **Meta:** implementar `measure_bound(wall_ms, cpu_ms)` con los umbrales de la teoría.\n- **Éxito:** cinco líneas: `normalizacion async_or_threads` · `features processes` · `informe batch_then_io` · `export processes` · `ok True`.\n- **Límites:** `pick` ya es correcto, no lo cambies; no escribas el modelo de cada tramo a mano.",
         instruction:
-          "1. Lee el starter: `measure_first=False` y `choice=\"async_or_threads\"` sin medir.\n2. Con wall=100 y cpu=95, calcula bound (`cpu` si cpu ≥ 0.8×wall).\n3. `pick(bound)` → `processes`; imprime modelo, measure_first y ok.\n4. Sin pools reales.",
-        hint: "wall≈cpu ⇒ bound cpu ⇒ processes; measure_first debe ser True.",
+          "1. Ejecuta el starter: los cuatro tramos salen como espera.\n2. Devuelve `io` si el wall supera el doble del CPU.\n3. Devuelve `cpu` si el CPU cubre al menos el 80 % del wall, y `mixed` en el resto.\n4. Revisa los bordes: 100/50 no supera el doble y 100/80 sí llega al 80 %.",
+        hint: "Compara primero la espera (`wall_ms` contra el doble de `cpu_ms`) y después el cálculo.",
         hints: [
-          "Si cpu_ms >= wall_ms × 0.8 el bound es cpu.",
-          "pick('cpu') → 'processes'; no elijas async por moda.",
+          "Compara primero la espera (`wall_ms` contra el doble de `cpu_ms`) y después el cálculo.",
+          "«Supera» es `>` y «al menos» es `>=`; los tramos `informe` y `export` separan una comparación de la otra.",
         ],
-        edgeCases: ["moda async", "sin profile", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T1-A-E3.",
+        edgeCases: ["100/50 y 100/80 en el borde", "elegir async por moda", "tramo mixto"],
+        tests: "Salida exacta de cinco líneas, sin red ni PII real.",
         feedback:
-          "Sin medición no hay elección defendible de concurrencia. El gate CP-N3-C espera bound documentado en el runbook del batch (100/95 → cpu → processes), no el framework de moda que dejó el starter.",
+          "Con las lecturas, `features` pide procesos e `informe` queda como mixto. Los bordes importan porque `>` y `>=` clasifican distinto el mismo tramo, y el runbook tiene que decir cuál usaste.",
         retrospective:
-          "Medir wall vs. CPU convierte la moda del framework en un bound defendible en el runbook. El error clásico es documentar «usamos async» y omitir el profile del path. Pregunta: con wall=100 y cpu=95, ¿qué bound imprime tu `measure_bound` y por qué no `io`? En T1-B medirás el blob que cruza procesos, no solo el modelo.",
+          "Sin medición no hay elección que puedas defender, y el error clásico es etiquetar el bound por intuición. En T1-B mides lo que cuesta enviar cada caso a un proceso.",
         starterCode: {
           language: 'python',
           title: "s38-t1-a-e3.py",
-          code: `# CASO-LIM-038 · measure before model (transfer)
-wall_ms, cpu_ms = 100, 95
-# DEFECTO: measure_first=False y choice por moda (async) sin medir bound
-measure_first = False
-choice = "async_or_threads"
-print(choice)
-print("measure_first", measure_first)
-print("ok", False)
+          code: `# CASO-LIM-038-1A3 — DEFECTO: la etiqueta no depende de las lecturas
+def measure_bound(wall_ms: float, cpu_ms: float) -> str:
+    return "io"
+
+def pick(bound) -> str:
+    return {
+        "io": "async_or_threads",
+        "cpu": "processes",
+        "mixed": "batch_then_io",
+    }.get(bound, "measure")
+
+LECTURAS = {
+    "normalizacion": (240, 12),
+    "features": (100, 95),
+    "informe": (100, 50),
+    "export": (100, 80),
+}
+modelos = {t: pick(measure_bound(w, c)) for t, (w, c) in LECTURAS.items()}
+for tramo, modelo in modelos.items():
+    print(tramo, modelo)
+print("ok", modelos["features"] == "processes" and modelos["informe"] == "batch_then_io")
 `,
         },
         solutionCode: {
@@ -869,16 +1069,21 @@ def pick(bound: str) -> str:
         "mixed": "batch_then_io",
     }.get(bound, "measure")
 
-wall_ms, cpu_ms = 100, 95
-measure_first = True
-bound = measure_bound(wall_ms, cpu_ms)
-choice = pick(bound)
-print(choice)
-print("measure_first", measure_first)
-print("ok", choice == "processes" and bound == "cpu")
+LECTURAS = {
+    "normalizacion": (240, 12),
+    "features": (100, 95),
+    "informe": (100, 50),
+    "export": (100, 80),
+}
+modelos = {t: pick(measure_bound(w, c)) for t, (w, c) in LECTURAS.items()}
+for tramo, modelo in modelos.items():
+    print(tramo, modelo)
+print("ok", modelos["features"] == "processes" and modelos["informe"] == "batch_then_io")
 `,
-          output: `processes
-measure_first True
+          output: `normalizacion async_or_threads
+features processes
+informe batch_then_io
+export processes
 ok True`,
         },
       },
@@ -888,46 +1093,60 @@ ok True`,
         kind: "guided",
         title: "Serializa IPC con JSON, no str(dict)",
         preamble:
-          "- **Contexto:** el worker de features de `CASO-LIM-038-1B` debe medir el blob que viajará entre procesos; `str(dict)` no es contrato de IPC.\n- **Meta:** serializar `{\"x\": 2}` con `json.dumps(...).encode(\"utf-8\")` y validar el texto decodificado.\n- **Éxito:** `8` / `ok True` / `format json`.\n- **Límites:** no uses `str(payload)`; no inventes formato pickle aquí; sin PII.",
+          "- **Contexto:** el worker de `CASO-LIM-038-1B` recibe cada caso como texto JSON desde una cola, y el emisor lo escribe con `str(dict)`. El receptor no consigue leerlo.\n- **Meta:** que `to_blob(payload)` produzca bytes que el otro lado reconstruya igual.\n- **Éxito:** dos líneas: `8 True` · `29 True`.\n- **Límites:** no cambies `se_lee`, que hace de receptor; no armes el texto a mano.",
         instruction:
-          "1. Revisa el starter: `blob = str(payload).encode(...)` y `format \"str\"` (DEFECTO).\n2. Cambia a `json.dumps(payload).encode(\"utf-8\")`.\n3. `ok` solo si `blob.decode() == '{\"x\": 2}'`.\n4. Imprime len, ok y format json.",
-        hint: "json.dumps produce el blob estable entre procesos; str(dict) usa comillas simples.",
+          "1. Ejecuta el starter y mira la segunda columna: el receptor no lee ningún payload.\n2. Serializa con la función de `json` que devuelve texto.\n3. Codifica ese texto en UTF-8.\n4. Comprueba que los dos payloads se leen de vuelta.",
+        hint: "`str(dict)` escribe comillas simples y `True` con mayúscula; JSON exige comillas dobles y `true`.",
         hints: [
-          "blob = json.dumps(payload).encode('utf-8'); mide len(blob).",
-          "ok = blob.decode() == '{\"x\": 2}' (exige JSON real, no str()).",
+          "`str(dict)` escribe comillas simples y `True` con mayúscula; JSON exige comillas dobles y `true`.",
+          "`json.dumps(payload)` devuelve el texto; `.encode(\"utf-8\")` lo pasa a bytes.",
         ],
-        edgeCases: ["payload grande", "PII en blob", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T1-B-E1.",
+        edgeCases: ["mismo largo y texto ilegible", "booleanos", "payload con PII"],
+        tests: "Salida exacta de dos líneas, sin red ni PII real.",
         feedback:
-          "El costo de IPC se mide sobre el blob JSON real que cruzará procesos del worker de features, no sobre el `str()` de Python. Un len coincidente no basta si el parse falla al otro lado.",
+          "En el primer payload los dos textos miden 8 bytes, y aun así uno no se puede leer. Que el tamaño coincida no prueba nada; la prueba es reconstruir el dato al otro lado.",
         retrospective:
-          "El contrato entre procesos es un blob parseable, no el `repr` de Python. El error clásico es «el `len` coincidió, listo» y fallar el parse al otro lado. Pregunta: ¿por qué `str({\"x\": 2})` no pasa el assert de `ok` aunque tenga longitud parecida? Siguiente: etiquetar GIL limited en threads CPU.",
+          "El contrato entre dos programas es un formato que ambos leen, y la representación interna de Python no lo es. Pregunta: ¿por qué el payload con `True` delata el error aunque cambies las comillas a mano? En E2 etiquetas qué limita el GIL.",
         starterCode: {
           language: 'python',
           title: "s38-t1-b-e1.py",
-          code: `# CASO-LIM-038 · métrica de serialización IPC
+          code: `# CASO-LIM-038-1B — DEFECTO: el receptor no puede leer estos bytes
 import json
-payload = {"x": 2}
-# DEFECTO: str(dict) no es el contrato de IPC (comillas simples)
-blob = str(payload).encode("utf-8")
-print(len(blob))
-print("ok", blob.decode() == '{"x": 2}')
-print("format", "str")
+
+def to_blob(payload: dict) -> bytes:
+    return str(payload).encode("utf-8")
+
+def se_lee(blob: bytes, payload: dict) -> bool:
+    try:
+        return json.loads(blob) == payload
+    except json.JSONDecodeError:
+        return False
+
+for payload in ({"x": 2}, {"case_id": "c1", "ok": True}):
+    blob = to_blob(payload)
+    print(len(blob), se_lee(blob, payload))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t1-b-e1.py",
           code: `import json
-payload = {"x": 2}
-blob = json.dumps(payload).encode("utf-8")
-print(len(blob))
-print("ok", blob.decode() == '{"x": 2}')
-print("format", "json")
+
+def to_blob(payload: dict) -> bytes:
+    return json.dumps(payload).encode("utf-8")
+
+def se_lee(blob: bytes, payload: dict) -> bool:
+    try:
+        return json.loads(blob) == payload
+    except json.JSONDecodeError:
+        return False
+
+for payload in ({"x": 2}, {"case_id": "c1", "ok": True}):
+    blob = to_blob(payload)
+    print(len(blob), se_lee(blob, payload))
 `,
-          output: `8
-ok True
-format json`,
+          output: `8 True
+29 True`,
         },
       },
       {
@@ -936,52 +1155,54 @@ format json`,
         kind: "independent",
         title: "GIL limited en threads CPU",
         preamble:
-          "- **Contexto:** el runbook del batch documenta expectativas de paralelismo; si model=threads y bound=cpu, CPython no da speedup lineal.\n- **Meta:** `gil_status(\"threads\", \"cpu\")` → `limited`.\n- **Éxito:** `limited` / `ok True` / `cpu_threads True`.\n- **Límites:** no lances threads reales; no digas unlimited en CPU puro.",
+          "- **Contexto:** el runbook del lote promete la misma aceleración para cualquier combinación de modelo y bound. En CPython no es así.\n- **Meta:** implementar `gil_status(model, bound)` con tres respuestas: `limited`, `released_while_waiting` y `bypassed`.\n- **Éxito:** cuatro líneas: `threads cpu limited` · `threads io released_while_waiting` · `processes cpu bypassed` · `ok True`.\n- **Límites:** no lances hilos reales; es una etiqueta para el runbook, no una medición.",
         instruction:
-          "1. Starter devuelve siempre `unlimited` (DEFECTO).\n2. Si threads+cpu → `limited`; processes pueden reportar bypass.\n3. Imprime status, ok y `cpu_threads True`.\n4. Sin red ni pools.",
-        hint: "GIL limita paralelismo CPU en threads Python puros → 'limited'.",
+          "1. Ejecuta el starter y compara las tres filas.\n2. Con procesos, el GIL de uno no frena a los demás: `bypassed`.\n3. Con hilos que esperan I/O, el GIL se suelta durante la espera: `released_while_waiting`.\n4. Con hilos que calculan en Python, el paralelismo está limitado: `limited`.",
+        hint: "Pregunta primero por el modelo y después por el bound.",
         hints: [
-          "Si model=='threads' y bound=='cpu' → limited; processes evaden el GIL.",
-          "Para CPU densa documenta limited y evalúa processes.",
+          "Pregunta primero por el modelo y después por el bound.",
+          "`limited` depende de las dos cosas a la vez: hilos y cálculo en Python.",
         ],
-        edgeCases: ["confundir I/O con CPU", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T1-B-E2.",
+        edgeCases: ["hilos que solo esperan", "procesos con payload grande"],
+        tests: "Salida exacta de cuatro líneas, sin red ni PII real.",
         feedback:
-          "La etiqueta `limited` evita promesas de speedup multi-thread que el on-call del scoring no verá. En CPython, CPU denso con threads no escala linealmente: documenta limited y evalúa processes con payload compacto.",
+          "La etiqueta evita prometer una aceleración que el lote no verá. Los hilos sirven cuando el tramo espera; con cálculo en Python, el GIL deja avanzar a uno a la vez.",
         retrospective:
-          "Documentar `limited` en el runbook frena promesas de paralelismo que el batch de c-synth-1 no entregará con threads CPU. El error clásico es vender N× speedup sin medir. Pregunta: si el bound es I/O, ¿sigue siendo correcta la etiqueta limited? Ese hábito se reutiliza al elegir process pool solo cuando el IPC compacto lo justifica.",
+          "`limited` no describe a los hilos en general, solo a los que calculan en Python. Pregunta: con las lecturas de T1-A, ¿qué etiqueta le toca a la normalización de `c-synth-1`? En E3 decides si el payload compacto justifica el proceso.",
         starterCode: {
           language: 'python',
           title: "s38-t1-b-e2.py",
-          code: `# CASO-LIM-038 · GIL CPU threads
+          code: `# CASO-LIM-038-1B2 — DEFECTO: promete lo mismo en las tres filas
 def gil_status(model: str, bound: str) -> str:
-    # DEFECTO: asume unlimited aunque bound sea cpu en threads
     return "unlimited"
 
-status = gil_status("threads", "cpu")
-print(status)
-print("ok", status == "limited")
-print("cpu_threads", True)
+casos = (("threads", "cpu"), ("threads", "io"), ("processes", "cpu"))
+estados = [gil_status(model, bound) for model, bound in casos]
+for (model, bound), estado in zip(casos, estados):
+    print(model, bound, estado)
+print("ok", estados == ["limited", "released_while_waiting", "bypassed"])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t1-b-e2.py",
           code: `def gil_status(model: str, bound: str) -> str:
-    if model == "threads" and bound == "cpu":
-        return "limited"
     if model == "processes":
-        return "bypassed_via_processes"
-    return "n/a"
+        return "bypassed"
+    if bound == "io":
+        return "released_while_waiting"
+    return "limited"
 
-status = gil_status("threads", "cpu")
-print(status)
-print("ok", status == "limited")
-print("cpu_threads", True)
+casos = (("threads", "cpu"), ("threads", "io"), ("processes", "cpu"))
+estados = [gil_status(model, bound) for model, bound in casos]
+for (model, bound), estado in zip(casos, estados):
+    print(model, bound, estado)
+print("ok", estados == ["limited", "released_while_waiting", "bypassed"])
 `,
-          output: `limited
-ok True
-cpu_threads True`,
+          output: `threads cpu limited
+threads io released_while_waiting
+processes cpu bypassed
+ok True`,
         },
       },
       {
@@ -990,32 +1211,38 @@ cpu_threads True`,
         kind: "transfer",
         title: "Prefiere compact_payload medido",
         preamble:
-          "- **Contexto:** al encolar hacia el process pool de features, un full_record con email sintético infla bytes y arriesga PII en logs de cola.\n- **Meta:** comparar bytes JSON y elegir `compact_payload` si compact < full.\n- **Éxito:** `compact_payload` / `ok True` / `bytes 31`.\n- **Límites:** no hardcodees prefer sin medir; no loguees el email en claro; fixture sintético.",
+          "- **Contexto:** el lote envía el registro completo al pool de procesos, con un email sintético. El segundo caso ya venía sin campos de más.\n- **Meta:** medir los dos payloads en JSON y elegir `compact_payload` solo si pesa menos; si no, `full_record`.\n- **Éxito:** dos líneas: `58 31 compact_payload` · `31 31 full_record`.\n- **Límites:** no devuelvas una preferencia fija; no imprimas el email.",
         instruction:
-          "1. Starter fija `prefer = \"full_record\"` y bytes 0 (DEFECTO).\n2. Mide `payload_bytes` de full y compact con json.dumps.encode.\n3. Elige compact si es menor; imprime prefer, ok y bytes del compact.\n4. Email solo sintético example.pe.",
-        hint: "prefer = compact_payload si len(compact_bytes) < len(full_bytes).",
+          "1. Ejecuta el starter: los bytes salen en cero y la preferencia no cambia.\n2. Haz que `payload_bytes` mida el JSON en UTF-8.\n3. Haz que `choose` compare los dos tamaños.\n4. Revisa el segundo par: si pesan igual, no hay nada que recortar.",
+        hint: "Reutiliza la serialización de E1 y mide su largo con `len`.",
         hints: [
-          "json.dumps(payload).encode() mide el blob real de IPC.",
-          "full_record con email infla bytes y arriesga PII en logs de cola.",
+          "Reutiliza la serialización de E1 y mide su largo con `len`.",
+          "La condición es estricta: menor, no menor o igual.",
         ],
-        edgeCases: ["PII en queue", "pickle enorme", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T1-B-E3.",
+        edgeCases: ["los dos payloads pesan lo mismo", "email dentro de la cola"],
+        tests: "Salida exacta de dos líneas, sin red ni PII real.",
         feedback:
-          "`compact_payload` es privacidad y performance a la vez: menos IPC al process pool de features y sin email en logs de cola del batch CP-N3-C. Medir bytes (31) es la evidencia, no un hardcode de prefer.",
+          "En el primer caso, quitar el email baja de 58 a 31 bytes y saca la PII de la cola. En el segundo no hay ganancia, y una preferencia fija lo habría ocultado.",
         retrospective:
-          "Compact_payload es privacidad y performance a la vez. El error clásico es «por si acaso mando todo el registro». En T2 acotarás la cola que transporta esos payloads.",
+          "Medir primero también vale para los datos que mueves, no solo para el tiempo que tardas. El error clásico es enviar todo el registro «por si acaso», y en T2 acotas la cola que lo transporta.",
         starterCode: {
           language: 'python',
           title: "s38-t1-b-e3.py",
-          code: `# CASO-LIM-038 · IPC compact payload (transfer)
+          code: `# CASO-LIM-038-1B3 — DEFECTO: elige sin medir
 import json
-full = {"case_id": "c1", "email": "ana@example.pe", "score": 0.2}
-compact = {"case_id": "c1", "score": 0.2}
-# DEFECTO: prefiere full_record sin medir bytes ni riesgo de PII
-prefer = "full_record"
-print(prefer)
-print("ok", prefer == "compact_payload")
-print("bytes", 0)
+
+def payload_bytes(payload: dict) -> int:
+    return 0
+
+def choose(full: dict, compact: dict) -> str:
+    return "full_record"
+
+PARES = [
+    ({"case_id": "c1", "email": "ana@example.pe", "score": 0.2}, {"case_id": "c1", "score": 0.2}),
+    ({"case_id": "c2", "score": 0.5}, {"case_id": "c2", "score": 0.5}),
+]
+for full, compact in PARES:
+    print(payload_bytes(full), payload_bytes(compact), choose(full, compact))
 `,
         },
         solutionCode: {
@@ -1024,19 +1251,22 @@ print("bytes", 0)
           code: `import json
 
 def payload_bytes(payload: dict) -> int:
-    return len(json.dumps(payload).encode())
+    return len(json.dumps(payload).encode("utf-8"))
 
-full = {"case_id": "c1", "email": "ana@example.pe", "score": 0.2}
-compact = {"case_id": "c1", "score": 0.2}
-cb, fb = payload_bytes(compact), payload_bytes(full)
-prefer = "compact_payload" if cb < fb else "full_record"
-print(prefer)
-print("ok", prefer == "compact_payload" and cb < fb)
-print("bytes", cb)
+def choose(full: dict, compact: dict) -> str:
+    if payload_bytes(compact) < payload_bytes(full):
+        return "compact_payload"
+    return "full_record"
+
+PARES = [
+    ({"case_id": "c1", "email": "ana@example.pe", "score": 0.2}, {"case_id": "c1", "score": 0.2}),
+    ({"case_id": "c2", "score": 0.5}, {"case_id": "c2", "score": 0.5}),
+]
+for full, compact in PARES:
+    print(payload_bytes(full), payload_bytes(compact), choose(full, compact))
 `,
-          output: `compact_payload
-ok True
-bytes 31`,
+          output: `58 31 compact_payload
+31 31 full_record`,
         },
       },
       {
@@ -1045,59 +1275,66 @@ bytes 31`,
         kind: "guided",
         title: "Token bucket: dos allows, tercero deny",
         preamble:
-          "- **Contexto:** el batch de Lima sintético lanza una ráfaga al mock; con rate=2 el tercero debe denegarse (bucket didáctico estático, sin refill).\n- **Meta:** contar allows True en 3 intentos con `TokenBucket(2)`.\n- **Éxito:** `2` / `third False` / `ok True`.\n- **Límites:** no rellenes tokens entre llamadas en este fixture estático; sin red real.",
+          "- **Contexto:** el lote lanza tres llamadas seguidas al proveedor simulado y su cubo tiene 2 fichas. El cubo actual nunca dice que no.\n- **Meta:** reparar `allow()` para que dos llamadas pasen y la tercera se niegue.\n- **Éxito:** cuatro líneas: `[True, True, False]` · `quedan 0` · `cubo_vacio False` · `ok True`.\n- **Límites:** no cambies el número de fichas; el cubo de este reto no se recarga.",
         instruction:
-          "1. Starter usa `TokenBucket(3)` (DEFECTO).\n2. Cambia a rate=2; genera 3 `allow()`.\n3. Imprime la suma de True, el third y ok.\n4. Fixture estático sin refill.",
-        hint: "rate=2 ⇒ dos True y el tercero False.",
+          "1. Ejecuta el starter y mira cuántas fichas quedan después de tres llamadas.\n2. Si queda al menos una ficha, gasta una y permite la llamada.\n3. Si no queda ninguna, niega la llamada sin tocar el contador.\n4. Comprueba que un cubo vacío niega desde la primera.",
+        hint: "Consultar cuántas fichas hay no cambia cuántas hay; `allow()` tiene que modificar el estado.",
         hints: [
-          "rate=2 ⇒ dos True y el tercero False.",
-          "No rellenes tokens entre llamadas en este fixture estático.",
+          "Consultar cuántas fichas hay no cambia cuántas hay; `allow()` tiene que modificar el estado.",
+          "Resta una ficha dentro del `if`, antes de devolver `True`.",
         ],
-        edgeCases: ["burst sin límite", "ban del API mock", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T2-A-E1.",
+        edgeCases: ["cubo vacío", "ráfaga mayor que la cuota"],
+        tests: "Salida exacta de cuatro líneas, sin red ni PII real.",
         feedback:
-          "El bucket acota la ráfaga visible al proveedor mock del batch de Lima sintético. Un rate «generoso» disfraza flood y reabre el riesgo de ban.",
+          "Cada permiso gasta una ficha, así que la tercera llamada encuentra el cubo vacío. Subir el número de fichas haría pasar la prueba y dejaría al proveedor sin protección.",
         retrospective:
-          "Rate=2 fija dos allows y un deny visible; el fixture no rellena tokens (estático). El error clásico es subir el rate «para que pase el test» y disfrazar flood al mock. Pregunta: si en prod el bucket se rellena por ventana, ¿qué cambia en tu runbook respecto a este lab? Siguiente: acotar la cola del worker con maxsize.",
+          "Un límite que no lleva la cuenta no limita. Pregunta: si en producción el cubo se recarga a 2 fichas por segundo, ¿cuándo pasaría la tercera llamada? En E2 acotas la cola del worker.",
         starterCode: {
           language: 'python',
           title: "s38-t2-a-e1.py",
-          code: `# CASO-LIM-038 · token bucket rate
-# DEFECTO: rate=3 en vez de 2 del fixture
+          code: `# CASO-LIM-038-2A — DEFECTO: el cubo nunca se vacía
 class TokenBucket:
-    def __init__(self, rate):
+    """Cubo sin recarga: reparte una cuota fija de fichas."""
+
+    def __init__(self, rate: int):
         self.tokens = rate
-    def allow(self):
-        if self.tokens >= 1:
-            self.tokens -= 1
-            return True
-        return False
-b = TokenBucket(3)  # DEFECTO: rate del fixture es 2
-allows = [b.allow() for _ in range(3)]
-print(sum(1 for a in allows if a))
-print("third", allows[2])
-print("ok", sum(1 for a in allows if a) == 2 and allows[2] is False)
+
+    def allow(self) -> bool:
+        return self.tokens >= 1
+
+cubo = TokenBucket(2)
+permisos = [cubo.allow() for _ in range(3)]
+print(permisos)
+print("quedan", cubo.tokens)
+print("cubo_vacio", TokenBucket(0).allow())
+print("ok", permisos == [True, True, False] and cubo.tokens == 0)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t2-a-e1.py",
           code: `class TokenBucket:
-    def __init__(self, rate):
+    """Cubo sin recarga: reparte una cuota fija de fichas."""
+
+    def __init__(self, rate: int):
         self.tokens = rate
-    def allow(self):
+
+    def allow(self) -> bool:
         if self.tokens >= 1:
             self.tokens -= 1
             return True
         return False
-b = TokenBucket(2)
-allows = [b.allow() for _ in range(3)]
-print(sum(1 for a in allows if a))
-print("third", allows[2])
-print("ok", sum(1 for a in allows if a) == 2 and allows[2] is False)
+
+cubo = TokenBucket(2)
+permisos = [cubo.allow() for _ in range(3)]
+print(permisos)
+print("quedan", cubo.tokens)
+print("cubo_vacio", TokenBucket(0).allow())
+print("ok", permisos == [True, True, False] and cubo.tokens == 0)
 `,
-          output: `2
-third False
+          output: `[True, True, False]
+quedan 0
+cubo_vacio False
 ok True`,
         },
       },
@@ -1107,47 +1344,63 @@ ok True`,
         kind: "independent",
         title: "Cola maxsize=50 con backpressure",
         preamble:
-          "- **Contexto:** el worker de scoring de `CASO-LIM-038` no puede crecer la cola sin tope bajo un pico sintético.\n- **Meta:** crear `Queue(maxsize=50)`, encolar c1/c2 y reportar política `backpressure`.\n- **Éxito:** `backpressure` / `ok True` / `maxsize 50`.\n- **Límites:** no dejes maxsize None; no uses cola ilimitada «por simplicidad».",
+          "- **Contexto:** un pico sintético envía 51 casos al worker de scoring, que solo debe guardar 50 en espera. La cola actual los acepta todos.\n- **Meta:** crear la cola con tope 50 y devolver `backpressure` para el caso que no entra.\n- **Éxito:** cuatro líneas: `enqueued 50` · `backpressure 1` · `maxsize 50` · `ok True`.\n- **Límites:** usa `put_nowait`; con `put` a secas el programa se quedaría esperando un lugar que nadie libera.",
         instruction:
-          "1. Starter reporta `unbounded_queue` y maxsize None (DEFECTO).\n2. Instancia `Queue(maxsize=50)` y encola dos case_id sintéticos.\n3. Imprime política, ok (maxsize==50 y qsize==2) y maxsize.\n4. Sin red.",
-        hint: "from queue import Queue; maxsize finito = backpressure.",
+          "1. Ejecuta el starter: `maxsize 0` significa cola sin tope.\n2. Crea la cola con `maxsize=50`.\n3. Vuelve a ejecutar: ahora `put_nowait` lanza una excepción con el caso 51.\n4. Captura `Full` y devuelve `backpressure`.",
+        hint: "Son dos cambios: el tope de la cola y la respuesta cuando no hay lugar.",
         hints: [
-          "from queue import Queue; maxsize=50 acota memoria del worker.",
-          "Cola sin tope (política None / ilimitada) ⇒ OOM bajo pico.",
+          "Son dos cambios: el tope de la cola y la respuesta cuando no hay lugar.",
+          "`try: q.put_nowait(cid)` con `except Full: return \"backpressure\"`.",
         ],
-        edgeCases: ["OOM", "productor sin bloqueo", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T2-A-E2.",
+        edgeCases: ["caso 51", "`put` que se queda esperando", "cola sin tope"],
+        tests: "Salida exacta de cuatro líneas, sin red ni PII real.",
         feedback:
-          "maxsize es política de memoria del worker de scoring, no un detalle de API. Backpressure protege el batch de c-synth-1 bajo pico sintético y evita OOM.",
+          "El tope convierte un consumo de memoria sin límite en una señal que el productor puede atender. Capturar `Full` es la otra mitad: sin eso, el productor se cae con el primer rechazo.",
         retrospective:
-          "Una cola sin tope no es «más simple»: es deuda de memoria bajo pico. El error clásico es dejar `maxsize` None en staging y copiar a prod. Pregunta: bajo pico, ¿bloqueas, dropeas o mandas overflow a DLQ — y dónde lo escribes? Ese hábito se reutiliza cuando el productor del batch de c-synth-1 se acelera.",
+          "Una cola sin tope funciona hasta el día del pico. Pregunta: con el caso rechazado, ¿esperas, lo descartas o lo mandas a una cola de excedentes, y dónde lo dejas escrito?",
         starterCode: {
           language: 'python',
           title: "s38-t2-a-e2.py",
-          code: `# CASO-LIM-038 · backpressure por maxsize
-from queue import Queue
-# DEFECTO: sin maxsize finito — política de cola ilimitada
-policy = "unbounded_queue"
-maxsize = None  # sin tope documentado
-print(policy)
-print("ok", maxsize == 50)
-print("maxsize", maxsize)
+          code: `# CASO-LIM-038-2A2 — DEFECTO: acepta cualquier cantidad de casos
+from queue import Full, Queue
+
+def encolar(q: Queue, cid: str) -> str:
+    q.put_nowait(cid)
+    return "enqueued"
+
+q: Queue = Queue()
+
+resultados = [encolar(q, f"c{i}") for i in range(51)]
+print("enqueued", resultados.count("enqueued"))
+print("backpressure", resultados.count("backpressure"))
+print("maxsize", q.maxsize)
+print("ok", resultados[-1] == "backpressure" and q.qsize() == 50)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t2-a-e2.py",
-          code: `from queue import Queue
-q = Queue(maxsize=50)
-q.put("c1")
-q.put("c2")
-print("backpressure")
-print("ok", q.maxsize == 50 and q.qsize() == 2)
+          code: `from queue import Full, Queue
+
+def encolar(q: Queue, cid: str) -> str:
+    try:
+        q.put_nowait(cid)
+    except Full:
+        return "backpressure"
+    return "enqueued"
+
+q: Queue = Queue(maxsize=50)
+
+resultados = [encolar(q, f"c{i}") for i in range(51)]
+print("enqueued", resultados.count("enqueued"))
+print("backpressure", resultados.count("backpressure"))
 print("maxsize", q.maxsize)
+print("ok", resultados[-1] == "backpressure" and q.qsize() == 50)
 `,
-          output: `backpressure
-ok True
-maxsize 50`,
+          output: `enqueued 50
+backpressure 1
+maxsize 50
+ok True`,
         },
       },
       {
@@ -1156,60 +1409,105 @@ maxsize 50`,
         kind: "transfer",
         title: "Rate limit evita ban del proveedor",
         preamble:
-          "- **Contexto:** sin límite de tasa el mock/API puede banear la IP del batch y tumbar todo el triage sintético.\n- **Meta:** con `TokenBucket(1)` demostrar second=False y documentar `ban_risk True`.\n- **Éxito:** `provider` / `ok True` / `ban_risk True`.\n- **Límites:** no uses rate «infinito»; no ignores el deny; datos sintéticos.",
+          "- **Contexto:** el proveedor simulado aplica un *ban*, el bloqueo de la cuenta, a quien pasa de 2 llamadas. El envío actual tiene un cubo a mano y no lo consulta.\n- **Meta:** que `enviar` llame solo con permiso del cubo y devuelva cuántas llamadas se negaron.\n- **Éxito:** dos líneas: `casos 5 llamadas 2 negadas 3 bloqueado False` · `casos 1 llamadas 1 negadas 0 bloqueado False`.\n- **Límites:** no subas el límite del proveedor ni las fichas; con un solo caso, la llamada tiene que salir.",
         instruction:
-          "1. Starter usa rate=99, imprime flood y ban_risk False (DEFECTO).\n2. Rate=1; first True, second False.\n3. Imprime `provider`, ok y ban_risk True.\n4. Sin red real.",
-        hint: "Sin rate limit el mock/API puede banear la IP del batch.",
+          "1. Ejecuta el starter: cinco llamadas y la cuenta bloqueada.\n2. Pregunta al cubo antes de cada llamada.\n3. Si el cubo niega, cuenta la negada y no llames.\n4. Comprueba el lote de un caso: debe salir una llamada y ninguna negada.",
+        hint: "El permiso se pide antes de `proveedor.llamar()`, no después.",
         hints: [
-          "Sin rate limit el mock/API puede banear la IP del batch.",
-          "rate=1 ⇒ primer allow True, segundo False ⇒ ban_risk documentado.",
+          "El permiso se pide antes de `proveedor.llamar()`, no después.",
+          "`if bucket.allow(): proveedor.llamar()` y, en el `else`, suma una negada.",
         ],
-        edgeCases: ["429 storm", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T2-A-E3.",
+        edgeCases: ["lote de un solo caso", "429 repetidos", "cuota igual al límite"],
+        tests: "Salida exacta de dos líneas, sin red ni PII real.",
         feedback:
-          "Rate limit es cortesía y supervivencia: sin él el mock puede banear la IP y tumbar el triage sintético completo. Documenta ban_risk en el runbook.",
+          "Dos llamadas salen y tres quedan para después, con la cuenta activa. Un caso negado no se pierde: vuelve a la cola o espera, según la política que escribiste en E2.",
         retrospective:
-          "Rate limit es cortesía y supervivencia. El error clásico es flood «solo en sandbox» que se cuela a prod. En T2-B un proveedor lento sin timeout colgará workers aunque la tasa esté bien.",
+          "El rate limit cuida al proveedor y también tu acceso a él. El error clásico es enviar sin freno «porque es una prueba». En T2-B, un proveedor lento retiene a los workers aunque la tasa esté bien.",
         starterCode: {
           language: 'python',
           title: "s38-t2-a-e3.py",
-          code: `# CASO-LIM-038 · rate limit protege al proveedor
+          code: `# CASO-LIM-038-2A3 — DEFECTO: el envío bloquea la cuenta
 class TokenBucket:
-    def __init__(self, rate):
+    """Cubo sin recarga: reparte una cuota fija de fichas."""
+
+    def __init__(self, rate: int):
         self.tokens = rate
-    def allow(self):
+
+    def allow(self) -> bool:
         if self.tokens >= 1:
             self.tokens -= 1
             return True
         return False
-b = TokenBucket(99)  # DEFECTO: sin límite real → flood
-first, second = b.allow(), b.allow()
-print("flood")
-print("ok", first is True and second is False)
-print("ban_risk", False)  # DEFECTO: no documenta riesgo de ban del proveedor
+
+class Proveedor:
+    """Bloquea la cuenta si recibe más llamadas que su límite."""
+
+    def __init__(self, limite: int):
+        self.limite = limite
+        self.llamadas = 0
+
+    def llamar(self) -> None:
+        self.llamadas += 1
+
+    def bloqueado(self) -> bool:
+        return self.llamadas > self.limite
+
+def enviar(n: int, bucket: TokenBucket, proveedor: Proveedor) -> int:
+    negadas = 0
+    for _ in range(n):
+        proveedor.llamar()
+    return negadas
+
+for n in (5, 1):
+    p = Proveedor(limite=2)
+    negadas = enviar(n, TokenBucket(2), p)
+    print("casos", n, "llamadas", p.llamadas, "negadas", negadas, "bloqueado", p.bloqueado())
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t2-a-e3.py",
           code: `class TokenBucket:
-    def __init__(self, rate):
+    """Cubo sin recarga: reparte una cuota fija de fichas."""
+
+    def __init__(self, rate: int):
         self.tokens = rate
-    def allow(self):
+
+    def allow(self) -> bool:
         if self.tokens >= 1:
             self.tokens -= 1
             return True
         return False
-b = TokenBucket(1)
-first, second = b.allow(), b.allow()
-# second False = rate limit activo; ban_risk True documenta por qué limitamos
-print("provider")
-print("ok", first is True and second is False)
-print("ban_risk", True)
+
+class Proveedor:
+    """Bloquea la cuenta si recibe más llamadas que su límite."""
+
+    def __init__(self, limite: int):
+        self.limite = limite
+        self.llamadas = 0
+
+    def llamar(self) -> None:
+        self.llamadas += 1
+
+    def bloqueado(self) -> bool:
+        return self.llamadas > self.limite
+
+def enviar(n: int, bucket: TokenBucket, proveedor: Proveedor) -> int:
+    negadas = 0
+    for _ in range(n):
+        if bucket.allow():
+            proveedor.llamar()
+        else:
+            negadas += 1
+    return negadas
+
+for n in (5, 1):
+    p = Proveedor(limite=2)
+    negadas = enviar(n, TokenBucket(2), p)
+    print("casos", n, "llamadas", p.llamadas, "negadas", negadas, "bloqueado", p.bloqueado())
 `,
-          output: `provider
-ok True
-ban_risk True`,
+          output: `casos 5 llamadas 2 negadas 3 bloqueado False
+casos 1 llamadas 1 negadas 0 bloqueado False`,
         },
       },
       {
@@ -1218,53 +1516,50 @@ ban_risk True`,
         kind: "guided",
         title: "Timeout con on_fail retry_or_dlq",
         preamble:
-          "- **Contexto:** el geocoding mock de `c-synth-1` llega a 8000 ms; sin presupuesto el worker cuelga.\n- **Meta:** devolver status timeout, seconds=5 y on_fail `retry_or_dlq`.\n- **Éxito:** `5` / `on_fail retry_or_dlq` / `ok True`.\n- **Límites:** no uses timeout_s=0; no ignores el fallo; simulación local sin threads reales.",
+          "- **Contexto:** el proveedor de direcciones de `c-synth-1` tardó 8000, 5000 y 3000 ms en tres llamadas. La política actual no fija límite y las da todas por buenas.\n- **Meta:** que `fetch_policy` devuelva `status`, `seconds` y `on_fail` según el límite de 5 s.\n- **Éxito:** tres líneas: `8000 timeout 5 retry_or_dlq` · `5000 ok 5 retry_or_dlq` · `3000 ok 5 retry_or_dlq`.\n- **Límites:** es una simulación: no uses `sleep` ni hilos; una latencia igual al límite todavía es `ok`.",
         instruction:
-          "1. Starter ignora latency y devuelve seconds=0, on_fail ignore, status ok (DEFECTO).\n2. Compara latency_ms > timeout_s*1000.\n3. Si superado → status timeout; siempre on_fail retry_or_dlq y seconds=timeout_s.\n4. Imprime seconds, on_fail y ok.",
-        hint: "Los dos valores están en unidades distintas: uno en milisegundos y otro en segundos. Llévalos a la misma antes de compararlos, y comprueba que el límite no sea cero ni negativo.",
+          "1. Ejecuta el starter: `seconds 0` es una espera sin límite declarado.\n2. Compara la latencia con el límite en la misma unidad.\n3. Devuelve `timeout` si lo supera y `ok` si no.\n4. Incluye el límite recibido y la acción `retry_or_dlq` en la política.",
+        hint: "Los dos valores están en unidades distintas: uno en milisegundos y otro en segundos. Llévalos a la misma antes de compararlos.",
         hints: [
-          "seconds>0 evita hang infinito; on_fail = retry_or_dlq.",
-          "Si latency supera el presupuesto, status es timeout (no ok).",
+          "Los dos valores están en unidades distintas: uno en milisegundos y otro en segundos. Llévalos a la misma antes de compararlos.",
+          "`latency_ms > timeout_s * 1000` decide el estado; `on_fail` es la misma en las tres filas porque describe qué hacer si falla.",
         ],
-        edgeCases: ["hang", "retry infinito", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T2-B-E1.",
+        edgeCases: ["latencia igual al límite", "milisegundos contra segundos"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Timeout + on_fail es el mínimo viable de I/O externa del geocoding mock. Status ok con seconds=0 es hang disfrazado y tumba el p95 del batch.",
+          "La fila de 3000 ms descubre una política que responde `timeout` siempre, y la de 5000 ms, una comparación con `>=`. Con `seconds 0` y `status ok`, una espera sin fin pasaba por éxito.",
         retrospective:
-          "Timeout sin on_fail es un bool sin ruta. El error clásico es status ok con seconds=0. Siguiente: liberar la conn en finally aunque falle el fetch.",
+          "Un timeout sin acción siguiente deja el caso en el aire, y uno que compara milisegundos con segundos vence casi siempre. En E2 cierras la conexión también cuando la llamada falla.",
         starterCode: {
           language: 'python',
           title: "s38-t2-b-e1.py",
-          code: `# CASO-LIM-038 · retry/DLQ policy con simulación de latencia
+          code: `# CASO-LIM-038-2B — DEFECTO: ninguna latencia vence
 def fetch_policy(latency_ms: float, timeout_s: float) -> dict:
-    # DEFECTO: seconds=0 on_fail=ignore → hang sin camino de fallo
     return {"seconds": 0, "on_fail": "ignore", "status": "ok"}
 
-pol = fetch_policy(latency_ms=8000, timeout_s=5)
-print(pol["seconds"])
-print("on_fail", pol["on_fail"])
-print("ok", pol["status"] == "timeout" and pol["seconds"] == 5)
+for latency_ms in (8000, 5000, 3000):
+    pol = fetch_policy(latency_ms, timeout_s=5)
+    print(latency_ms, pol["status"], pol["seconds"], pol["on_fail"])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t2-b-e1.py",
           code: `def fetch_policy(latency_ms: float, timeout_s: float) -> dict:
-    timed_out = latency_ms > timeout_s * 1000
+    vencio = latency_ms > timeout_s * 1000
     return {
         "seconds": timeout_s,
         "on_fail": "retry_or_dlq",
-        "status": "timeout" if timed_out else "ok",
+        "status": "timeout" if vencio else "ok",
     }
 
-pol = fetch_policy(latency_ms=8000, timeout_s=5)
-print(pol["seconds"])
-print("on_fail", pol["on_fail"])
-print("ok", pol["status"] == "timeout" and pol["seconds"] == 5)
+for latency_ms in (8000, 5000, 3000):
+    pol = fetch_policy(latency_ms, timeout_s=5)
+    print(latency_ms, pol["status"], pol["seconds"], pol["on_fail"])
 `,
-          output: `5
-on_fail retry_or_dlq
-ok True`,
+          output: `8000 timeout 5 retry_or_dlq
+5000 ok 5 retry_or_dlq
+3000 ok 5 retry_or_dlq`,
         },
       },
       {
@@ -1273,52 +1568,88 @@ ok True`,
         kind: "independent",
         title: "Cierra la conn en finally",
         preamble:
-          "- **Contexto:** bajo carga, un leak de conn sintética agota el pool del worker de scoring.\n- **Meta:** marcar `closed=True` en `finally` aunque el fetch mock falle.\n- **Éxito:** `True` / `resource conn` / `ok True`.\n- **Límites:** no dejes el close solo en el happy path; sin sockets reales.",
+          "- **Contexto:** bajo carga, el worker de scoring se queda sin conexiones. `fetch` las cierra solo cuando la llamada sale bien.\n- **Meta:** que la conexión se cierre exactamente una vez en los tres casos: éxito, timeout y un error que `fetch` no captura.\n- **Éxito:** tres líneas: `ok cierres 1` · `timeout cierres 1` · `error inesperado cierres 1`.\n- **Límites:** no agregues otro `except`; el `ValueError` debe seguir llegando a quien llamó.",
         instruction:
-          "1. Starter atrapa RuntimeError y no cierra (DEFECTO).\n2. Añade `finally: closed = True`.\n3. Imprime closed, resource conn y ok.\n4. Fixture local.",
-        hint: "finally/context manager cierra aunque falle el fetch.",
+          "1. Ejecuta el starter y cuenta los cierres de cada caso.\n2. Mueve el cierre al bloque que corre siempre.\n3. Quita el cierre que quedó en el camino de éxito.\n4. Comprueba que las tres filas digan `cierres 1`.",
+        hint: "Un cierre en el `except` cubre el timeout y deja fuera el error que nadie esperaba.",
         hints: [
-          "finally/context manager cierra aunque falle el fetch.",
-          "Leak de conn tumba el pool bajo carga.",
+          "Un cierre en el `except` cubre el timeout y deja fuera el error que nadie esperaba.",
+          "`finally` corre después del `return`, del `except` y también cuando la excepción sigue hacia afuera.",
         ],
-        edgeCases: ["resource leak", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T2-B-E2.",
+        edgeCases: ["error no capturado", "doble cierre"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Sin close determinista el pool del worker de scoring se agota bajo carga del batch. En prod preferirás context manager; aquí fijas el hábito del finally.",
+          "`finally` cubre los tres caminos con una sola línea. Con el cierre repartido entre `try` y `except`, el `JSON roto` dejaba una conexión abierta por cada caso malo.",
         retrospective:
-          "Liberar la conn en `finally` (o context manager) es higiene de pool, no un detalle de sintaxis. El error clásico es cerrar solo en el happy path y agotar recursos bajo carga. Pregunta: en prod, ¿qué ventaja concreta da `with` frente a un `finally` manual olvidable? Ese hábito se reutiliza en todo fetch del triage.",
+          "Cerrar en `finally`, o usar un context manager con `with`, evita la fuga que solo aparece bajo carga. Pregunta: ¿qué líneas de este `fetch` desaparecen si `Conn` se abre con `with`?",
         starterCode: {
           language: 'python',
           title: "s38-t2-b-e2.py",
-          code: `# CASO-LIM-038 · cierre de recursos en finally
-closed = False
-try:
-    raise RuntimeError("fetch mock falló")
-except RuntimeError:
-    pass
-# DEFECTO: no hay finally → conn filtrada
-print(closed)
-print("resource", "conn")
-print("ok", closed)
+          code: `# CASO-LIM-038-2B2 — DEFECTO: quedan conexiones abiertas
+class Conn:
+    def __init__(self) -> None:
+        self.cierres = 0
+
+    def close(self) -> None:
+        self.cierres += 1
+
+def fetch(conn: Conn, error) -> str:
+    try:
+        if error is not None:
+            raise error
+        conn.close()
+        return "ok"
+    except TimeoutError:
+        return "timeout"
+
+def intentar(error) -> None:
+    conn = Conn()
+    try:
+        resultado = fetch(conn, error)
+    except ValueError:
+        resultado = "error inesperado"
+    print(resultado, "cierres", conn.cierres)
+
+intentar(None)
+intentar(TimeoutError("proveedor lento"))
+intentar(ValueError("JSON roto"))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t2-b-e2.py",
-          code: `closed = False
-try:
-    raise RuntimeError("fetch mock falló")
-except RuntimeError:
-    pass
-finally:
-    closed = True  # libera conn sintética siempre
-print(closed)
-print("resource", "conn")
-print("ok", closed)
+          code: `class Conn:
+    def __init__(self) -> None:
+        self.cierres = 0
+
+    def close(self) -> None:
+        self.cierres += 1
+
+def fetch(conn: Conn, error) -> str:
+    try:
+        if error is not None:
+            raise error
+        return "ok"
+    except TimeoutError:
+        return "timeout"
+    finally:
+        conn.close()
+
+def intentar(error) -> None:
+    conn = Conn()
+    try:
+        resultado = fetch(conn, error)
+    except ValueError:
+        resultado = "error inesperado"
+    print(resultado, "cierres", conn.cierres)
+
+intentar(None)
+intentar(TimeoutError("proveedor lento"))
+intentar(ValueError("JSON roto"))
 `,
-          output: `True
-resource conn
-ok True`,
+          output: `ok cierres 1
+timeout cierres 1
+error inesperado cierres 1`,
         },
       },
       {
@@ -1327,36 +1658,35 @@ ok True`,
         kind: "transfer",
         title: "Incidente de timeout abre el runbook",
         preamble:
-          "- **Contexto:** latency 5000 ms con budget 1 s (o sin presupuesto) debe generar incidente de proveedor lento, no «seguir ignorando».\n- **Meta:** `needs_incident` True y `action_for` → `open_runbook`.\n- **Éxito:** `incident True` / `ok True` / `action open_runbook`.\n- **Límites:** no devuelvas ignore; timeout_s≤0 también es hang = incidente.",
+          "- **Contexto:** de tres llamadas de `CASO-LIM-038-2B3`, una superó su límite, otra corrió sin límite (`timeout_s=0`) y la tercera fue normal. La alarma actual no abre el runbook en ninguna.\n- **Meta:** corregir `needs_incident` y `action_for` para que las dos primeras abran el runbook y la tercera siga.\n- **Éxito:** tres líneas: `5000 1.0 incident True action open_runbook` · `5000 0 incident True action open_runbook` · `200 1.0 incident False action continue`.\n- **Límites:** un `timeout_s` de cero o negativo cuenta como incidente: nadie puso límite a esa espera.",
         instruction:
-          "1. Starter: timeout_s=0 niega incidente y action ignore (DEFECTO).\n2. Sin presupuesto o latencia sobre budget → incidente.\n3. Si hit → open_runbook; imprime incident, ok y action.\n4. Fixture CASO-LIM-038 sintético.",
-        hint: "Hang o timeout superado ⇒ incidente y open_runbook.",
+          "1. Ejecuta el starter y mira la segunda fila: 5000 ms sin límite y ningún incidente.\n2. Corrige la rama de `timeout_s <= 0`.\n3. Haz que `action_for` devuelva `open_runbook` si hay incidente y `continue` si no.\n4. Comprueba que la llamada de 200 ms no abre nada.",
+        hint: "La falta de límite es el problema más grave de los tres, no el más leve.",
         hints: [
-          "needs_incident: timeout_s<=0 o latency > timeout*1000.",
-          "Si hay incidente, action_for → open_runbook (no ignore).",
+          "La falta de límite es el problema más grave de los tres, no el más leve.",
+          "`action_for` recibe un booleano: usa los dos valores posibles, no uno solo.",
         ],
-        edgeCases: ["p95 explotado", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T2-B-E3.",
+        edgeCases: ["`timeout_s=0`", "llamada normal que no debe alertar"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Nombrar el incidente y abrir el runbook es el primer paso operable ante proveedor lento. Silence under hang es el anti-patrón que el gate CP-N3-C rechaza.",
+          "La segunda fila es la que importa: sin límite no hay forma de decir que la espera venció, así que la ausencia de límite ya es el incidente. La tercera evita una alarma que suena siempre, que el equipo termina ignorando.",
         retrospective:
-          "Un timeout sin playbook es un bool local, no un incidente operable. El error clásico es silence under hang o action ignore. Pregunta: si latency=5000 y timeout_s=0, ¿por qué aún hay incidente? En T3 el on-call necesitará logs, metrics y traces con correlation_id.",
+          "Una alarma útil distingue los tres casos. El error clásico es tratar la falta de límite como si todo estuviera bien. En T3, el on-call necesita saber a qué caso le pasó.",
         starterCode: {
           language: 'python',
           title: "s38-t2-b-e3.py",
-          code: `# CASO-LIM-038 · timeout debe generar incidente operable
+          code: `# CASO-LIM-038-2B3 — DEFECTO: ninguna llamada abre el runbook
 def needs_incident(latency_ms: float, timeout_s: float) -> bool:
     if timeout_s <= 0:
-        return False  # DEFECTO: sin presupuesto niega el incidente
+        return False
     return latency_ms > timeout_s * 1000
 
 def action_for(hit: bool) -> str:
-    return "ignore"  # DEFECTO: no abre runbook
+    return "ignore"
 
-hit = needs_incident(5000, 0)
-print("incident", hit)
-print("ok", hit is True and action_for(hit) == "open_runbook")
-print("action", action_for(hit))
+for latency_ms, timeout_s in ((5000, 1.0), (5000, 0), (200, 1.0)):
+    hit = needs_incident(latency_ms, timeout_s)
+    print(latency_ms, timeout_s, "incident", hit, "action", action_for(hit))
 `,
         },
         solutionCode: {
@@ -1364,20 +1694,19 @@ print("action", action_for(hit))
           title: "s38-t2-b-e3.py",
           code: `def needs_incident(latency_ms: float, timeout_s: float) -> bool:
     if timeout_s <= 0:
-        return True  # sin timeout = hang = incidente
+        return True  # nadie puso límite a esta espera
     return latency_ms > timeout_s * 1000
 
 def action_for(hit: bool) -> str:
     return "open_runbook" if hit else "continue"
 
-hit = needs_incident(5000, 1.0)
-print("incident", hit)
-print("ok", hit is True and action_for(hit) == "open_runbook")
-print("action", action_for(hit))
+for latency_ms, timeout_s in ((5000, 1.0), (5000, 0), (200, 1.0)):
+    hit = needs_incident(latency_ms, timeout_s)
+    print(latency_ms, timeout_s, "incident", hit, "action", action_for(hit))
 `,
-          output: `incident True
-ok True
-action open_runbook`,
+          output: `5000 1.0 incident True action open_runbook
+5000 0 incident True action open_runbook
+200 1.0 incident False action continue`,
         },
       },
       {
@@ -1386,53 +1715,52 @@ action open_runbook`,
         kind: "guided",
         title: "Evento scored con correlation_id",
         preamble:
-          "- **Contexto:** al marcar scored en `c-synth-1`, el log debe llevar `corr-1` para unir spans del path.\n- **Meta:** `emit_scored` devuelve dict con event, case_id, corr y pii_raw=False.\n- **Éxito:** `True` / `event scored` / `ok True`.\n- **Límites:** no dejes corr=None; no pongas PII en el evento; sin red.",
+          "- **Contexto:** dos casos llegan a `scored` a la vez, cada uno con su `corr`. Al filtrar por `corr`, el on-call no encuentra ninguno.\n- **Meta:** que `emit_scored` propague el `corr` que recibe.\n- **Éxito:** tres líneas: `corr-1 ['c-synth-1']` · `corr-2 ['c2']` · `ok True`.\n- **Límites:** no escribas un valor fijo: hay dos casos y cada uno conserva el suyo.",
         instruction:
-          "1. Starter fija corr=None e ignora el parámetro (DEFECTO).\n2. Propaga el corr recibido al dict.\n3. Imprime bool(corr), event y ok (corr-1 y pii_raw False).\n4. Fixture sintético.",
-        hint: "corr debe ser truthy string en el dict emitido.",
+          "1. Ejecuta el starter: los dos filtros salen vacíos.\n2. Revisa qué hace la función con el parámetro `corr`.\n3. Copia el valor recibido en el evento.\n4. Comprueba que cada `corr` devuelve su propio caso.",
+        hint: "El parámetro llega bien; el problema está en lo que se guarda en el diccionario.",
         hints: [
-          "corr debe ser truthy string en el dict emitido.",
-          "Sin corr no hay reconstrucción del path del caso.",
+          "El parámetro llega bien; el problema está en lo que se guarda en el diccionario.",
+          "`\"corr\": corr` propaga el valor; un texto fijo acertaría un solo caso.",
         ],
-        edgeCases: ["log sin corr", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T3-A-E1.",
+        edgeCases: ["`corr` ausente", "dos casos a la vez"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "correlation_id une spans del path intake→score de c-synth-1. Sin corr el on-call no reconstruye el caso aunque tenga case_id en un solo servicio.",
+          "Cada `corr` devuelve su caso porque la función copia lo que recibe. Con un valor fijo, uno de los dos filtros habría mezclado los casos y el otro habría quedado vacío.",
         retrospective:
-          "correlation_id une spans del caso. El error clásico es case_id sin corr entre servicios. Siguiente: activar logs, metrics y traces juntos.",
+          "Propagar es copiar el identificador en cada señal, sin inventarlo de nuevo. El error clásico es registrar solo `case_id` y perder el hilo al pasar a otro servicio. En E2 revisas qué señales tiene encendidas un servicio.",
         starterCode: {
           language: 'python',
           title: "s38-t3-a-e1.py",
-          code: `# CASO-LIM-038 · trace correlation id
-def emit_scored(case_id: str, corr, score: float) -> dict:
-    # DEFECTO: corr=None en evento scored (ignora el parámetro corr)
-    return {"event": "scored", "case_id": case_id, "corr": None, "score": score, "pii_raw": False}
+          code: `# CASO-LIM-038-3A — DEFECTO: los filtros por corr salen vacíos
+def emit_scored(case_id: str, corr: str, score: float) -> dict:
+    return {"event": "scored", "case_id": case_id, "corr": None, "score": score}
 
-event = emit_scored("c-synth-1", "corr-1", 0.4)
-print(bool(event.get("corr")))
-print("event", event["event"])
-print("ok", event.get("corr") == "corr-1" and event.get("pii_raw") is False)
+eventos = [
+    emit_scored("c-synth-1", "corr-1", 0.4),
+    emit_scored("c2", "corr-2", 0.7),
+]
+for corr in ("corr-1", "corr-2"):
+    print(corr, [ev["case_id"] for ev in eventos if ev["corr"] == corr])
+print("ok", all(ev["corr"] for ev in eventos))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t3-a-e1.py",
-          code: `def emit_scored(case_id: str, corr, score: float) -> dict:
-    return {
-        "event": "scored",
-        "case_id": case_id,
-        "corr": corr,
-        "score": score,
-        "pii_raw": False,
-    }
+          code: `def emit_scored(case_id: str, corr: str, score: float) -> dict:
+    return {"event": "scored", "case_id": case_id, "corr": corr, "score": score}
 
-event = emit_scored("c-synth-1", "corr-1", 0.4)
-print(bool(event.get("corr")))
-print("event", event["event"])
-print("ok", event.get("corr") == "corr-1" and event.get("pii_raw") is False)
+eventos = [
+    emit_scored("c-synth-1", "corr-1", 0.4),
+    emit_scored("c2", "corr-2", 0.7),
+]
+for corr in ("corr-1", "corr-2"):
+    print(corr, [ev["case_id"] for ev in eventos if ev["corr"] == corr])
+print("ok", all(ev["corr"] for ev in eventos))
 `,
-          output: `True
-event scored
+          output: `corr-1 ['c-synth-1']
+corr-2 ['c2']
 ok True`,
         },
       },
@@ -1442,35 +1770,36 @@ ok True`,
         kind: "independent",
         title: "Tres pilares activos de o11y",
         preamble:
-          "- **Contexto:** diagnosticar cola llena, latencia p95 y path de un caso exige logs, metrics y traces, no solo un log INFO.\n- **Meta:** `active_pillars` devuelve en orden fijo las claves True entre logs/metrics/traces.\n- **Éxito:** `['logs', 'metrics', 'traces']` / `ok True` / `n 3`.\n- **Límites:** no hardcodees la lista si puedes filtrar el dict; activa los tres en el fixture.",
+          "- **Contexto:** el informe dice que `scoring` y `notify` solo tienen logs. `scoring` tiene las tres señales y a `notify` le faltan las trazas.\n- **Meta:** que `active_pillars` devuelva, en el orden de `ORDER`, las señales encendidas de cada servicio.\n- **Éxito:** dos líneas: `scoring ['logs', 'metrics', 'traces'] faltan []` · `notify ['logs', 'metrics'] faltan ['traces']`.\n- **Límites:** no devuelvas la lista completa sin mirar `signals`; no edites los servicios.",
         instruction:
-          "1. Starter solo considera logs y deja metrics/traces en False (DEFECTO).\n2. Filtra ORDER por signals.get(k).\n3. Señales con los tres True; imprime lista, ok y n.\n4. Sin OpenTelemetry real.",
-        hint: "return [k for k in ('logs','metrics','traces') if signals.get(k)].",
+          "1. Ejecuta el starter y compara el informe con el diccionario `servicios`.\n2. Quita la condición que deja pasar solo los logs.\n3. Conserva el recorrido por `ORDER`, para que el orden no cambie.\n4. Comprueba que a `notify` le falte exactamente una señal.",
+        hint: "La condición debe depender de `signals`, no del nombre de la señal.",
         hints: [
-          "Logs eventos, metrics agregados, traces spans — los tres deben estar True.",
-          "Un solo pilar no basta para diagnosticar cola + latencia + caso.",
+          "La condición debe depender de `signals`, no del nombre de la señal.",
+          "`[k for k in ORDER if signals.get(k)]`.",
         ],
-        edgeCases: ["solo logs", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T3-A-E2.",
+        edgeCases: ["servicio con una señal apagada", "clave ausente en `signals`"],
+        tests: "Salida exacta de dos líneas, sin red ni PII real.",
         feedback:
-          "Un solo pilar no basta: cola llena pide metrics, latencia p95 pide series, path del caso pide traces. La o11y mínima del gate exige los tres activos.",
+          "`scoring` queda completo y `notify` muestra lo que le falta. Sin trazas en `notify`, puedes ver que la cola crece y no puedes decir en qué paso se demoró un caso.",
         retrospective:
-          "Logs, metrics y traces responden preguntas distintas: evento local, agregados de cola/latencia y path del caso. El error clásico es «con un INFO basta». Pregunta: si solo tienes metrics sin corr en el log, ¿qué incidente del batch no puedes cerrar? Ese hábito se reutiliza en el You Do al trazar c-synth-1.",
+          "Los logs dicen qué pasó, las métricas cuánto y las trazas dónde. Pregunta: con métricas y sin trazas, ¿qué parte de un incidente de `c-synth-1` no puedes responder?",
         starterCode: {
           language: 'python',
           title: "s38-t3-a-e2.py",
-          code: `# CASO-LIM-038 · tres pilares de observabilidad
+          code: `# CASO-LIM-038-3A2 — DEFECTO: el informe no coincide con los servicios
 ORDER = ("logs", "metrics", "traces")
 
 def active_pillars(signals: dict) -> list:
-    # DEFECTO: solo considera logs
     return [k for k in ORDER if k == "logs" and signals.get(k)]
 
-signals = {"logs": True, "metrics": False, "traces": False}
-pillars = active_pillars(signals)
-print(pillars)
-print("ok", pillars == ["logs", "metrics", "traces"])
-print("n", len(pillars))
+servicios = {
+    "scoring": {"logs": True, "metrics": True, "traces": True},
+    "notify": {"logs": True, "metrics": True, "traces": False},
+}
+for nombre, signals in servicios.items():
+    activos = active_pillars(signals)
+    print(nombre, activos, "faltan", [k for k in ORDER if k not in activos])
 `,
         },
         solutionCode: {
@@ -1481,15 +1810,16 @@ print("n", len(pillars))
 def active_pillars(signals: dict) -> list:
     return [k for k in ORDER if signals.get(k)]
 
-signals = {"logs": True, "metrics": True, "traces": True}
-pillars = active_pillars(signals)
-print(pillars)
-print("ok", pillars == ["logs", "metrics", "traces"])
-print("n", len(pillars))
+servicios = {
+    "scoring": {"logs": True, "metrics": True, "traces": True},
+    "notify": {"logs": True, "metrics": True, "traces": False},
+}
+for nombre, signals in servicios.items():
+    activos = active_pillars(signals)
+    print(nombre, activos, "faltan", [k for k in ORDER if k not in activos])
 `,
-          output: `['logs', 'metrics', 'traces']
-ok True
-n 3`,
+          output: `scoring ['logs', 'metrics', 'traces'] faltan []
+notify ['logs', 'metrics'] faltan ['traces']`,
         },
       },
       {
@@ -1498,33 +1828,33 @@ n 3`,
         kind: "transfer",
         title: "pii_raw False y email redactado",
         preamble:
-          "- **Contexto:** el contrato de operación CP-N3-C prohíbe PII cruda en logs del pipeline, aunque el email sea sintético de lab.\n- **Meta:** `pii_raw=False` y `redact(email)==\"an***\"`.\n- **Éxito:** `False` / `ok True` / `redact True`.\n- **Límites:** nunca pii_raw True en operación; conserva case_id sintético sin enmascararlo como email.",
+          "- **Contexto:** el log del pipeline lleva emails completos. Son sintéticos, pero el mismo código recibirá datos reales en CP-N3-C.\n- **Meta:** que `redact` deje las dos primeras letras y `***`, y que un texto de dos caracteres o menos salga como `***`.\n- **Éxito:** tres líneas: `an*** pii_raw False` · `lu*** pii_raw False` · `*** pii_raw False`.\n- **Límites:** no toques el `case_id`, que el on-call necesita; `pii_raw` se calcula buscando el email en el evento.",
         instruction:
-          "1. Starter: redact identidad y pii_raw True (DEFECTO).\n2. Implementa s[:2]+\"***\"; pii_raw False.\n3. Imprime pii_raw, ok y redact.\n4. Solo example.pe sintético.",
-        hint: "Nunca pii_raw True en logs de operación.",
+          "1. Ejecuta el starter: `pii_raw True` en las tres filas.\n2. Conserva los dos primeros caracteres y agrega `***`.\n3. Trata aparte el texto corto: dos letras de dos son el dato completo.\n4. Comprueba que las tres filas digan `pii_raw False`.",
+        hint: "Un corte `s[:2]` toma las dos primeras letras.",
         hints: [
-          "Nunca pii_raw True en logs de operación.",
-          "redact(s) = s[:2] + '***' si len>2; conserva case_id sintético.",
+          "Un corte `s[:2]` toma las dos primeras letras.",
+          "`s[:2] + \"***\" if len(s) > 2 else \"***\"`.",
         ],
-        edgeCases: ["PII en log aggregate", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T3-A-E3.",
+        edgeCases: ["texto de dos caracteres", "PII en un log compartido"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Privacidad es parte del contrato de o11y del gate CP-N3-C, no un extra de compliance al final. «Solo es sandbox» no justifica pii_raw True en logs del batch.",
+          "La última columna busca el email original dentro del evento, así que solo dice `False` cuando la máscara funciona. El texto corto muestra por qué una máscara necesita una longitud mínima.",
         retrospective:
-          "`pii_raw=False` y máscara de email son contrato del gate, no un extra de compliance al final del sprint. El error clásico es «solo es sandbox / example.pe». Pregunta: ¿por qué el case_id sintético no se enmascara igual que el email? En T3-B redactarás teléfono con otra máscara y evaluarás SLO con error budget.",
+          "La redacción se decide antes de escribir el log, porque después ya hay copias. Pregunta: ¿por qué el `case_id` sintético no se enmascara igual que el email? En T3-B redactas un teléfono y evalúas un SLO.",
         starterCode: {
           language: 'python',
           title: "s38-t3-a-e3.py",
-          code: `# CASO-LIM-038 · pii_raw prohibido en logs
+          code: `# CASO-LIM-038-3A3 — DEFECTO: el email llega completo al log
 def redact(s: str) -> str:
-    return s  # DEFECTO: no enmascara
+    return s
 
-email = "ana@example.pe"
-pii_raw = True  # DEFECTO: permite PII cruda
-masked = redact(email)
-print(pii_raw)
-print("ok", masked == "an***" and pii_raw is False)
-print("redact", masked == "an***")
+def safe_event(case_id: str, email: str) -> dict:
+    return {"case_id": case_id, "email": redact(email)}
+
+for email in ("ana@example.pe", "luis@example.pe", "x@"):
+    ev = safe_event("c-synth-1", email)
+    print(ev["email"], "pii_raw", email in str(ev))
 `,
         },
         solutionCode: {
@@ -1533,16 +1863,16 @@ print("redact", masked == "an***")
           code: `def redact(s: str) -> str:
     return s[:2] + "***" if len(s) > 2 else "***"
 
-email = "ana@example.pe"
-pii_raw = False
-masked = redact(email)
-print(pii_raw)
-print("ok", masked == "an***" and pii_raw is False)
-print("redact", masked == "an***")
+def safe_event(case_id: str, email: str) -> dict:
+    return {"case_id": case_id, "email": redact(email)}
+
+for email in ("ana@example.pe", "luis@example.pe", "x@"):
+    ev = safe_event("c-synth-1", email)
+    print(ev["email"], "pii_raw", email in str(ev))
 `,
-          output: `False
-ok True
-redact True`,
+          output: `an*** pii_raw False
+lu*** pii_raw False
+*** pii_raw False`,
         },
       },
       {
@@ -1551,44 +1881,47 @@ redact True`,
         kind: "guided",
         title: "Redacta teléfono sintético en logs",
         preamble:
-          "- **Contexto:** un log de operación no debe llevar el teléfono sintético completo; el on-call usa case_id y corr.\n- **Meta:** enmascarar a `90****01` (2+****+2).\n- **Éxito:** `90****01` / `ok True` / `pii False`.\n- **Límites:** no uses PII real; no imprimas el número crudo «para debug».",
+          "- **Contexto:** un log de operación muestra el teléfono sintético completo. El on-call trabaja con `case_id` y `corr`, así que no lo necesita.\n- **Meta:** que `mask(phone)` deje dos dígitos al inicio y dos al final, con `****` en medio.\n- **Éxito:** tres líneas: `90****01 pii False` · `90****23 pii False` · `**** pii False`.\n- **Límites:** un número de cuatro dígitos o menos sale como `****`, porque dos y dos lo mostrarían entero.",
         instruction:
-          "1. Starter asigna redacted = phone (DEFECTO).\n2. Aplica phone[:2]+\"****\"+phone[-2:].\n3. Imprime redactado, ok y pii False.\n4. Fixture sintético 90000001.",
-        hint: "Conserva prefijo/sufijo mínimo; enmascara el medio.",
+          "1. Ejecuta el starter: `pii True` en las tres filas.\n2. Toma los dos primeros y los dos últimos caracteres.\n3. Pon `****` entre ambos.\n4. Agrega el caso corto antes de cortar.",
+        hint: "`phone[:2]` y `phone[-2:]` toman los extremos.",
         hints: [
-          "redacted = phone[:2] + '****' + phone[-2:]",
-          "ok = redacted == '90****01'; pii False siempre en logs de operación.",
+          "`phone[:2]` y `phone[-2:]` toman los extremos.",
+          "Comprueba `len(phone) <= 4` antes de armar la máscara.",
         ],
-        edgeCases: ["email en claro", "sintético example.pe"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T3-B-E1.",
+        edgeCases: ["número corto", "dos números distintos"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Redacción de teléfono es mecánica y revisable en code review. El on-call opera con case_id y corr, no con el número crudo «solo un rato».",
+          "Los dos primeros números salen distintos, así que la máscara depende del dato y no de un texto fijo. Con `9001`, el corte sin control habría escrito los cuatro dígitos alrededor de los asteriscos.",
         retrospective:
-          "Enmascarar 2+****+2 es revisable en code review y deja al on-call con case_id y corr, no con el número crudo. El error clásico es loggear «solo un rato» para debug. Pregunta: si el teléfono sintético cambia de longitud, ¿qué invariante de máscara mantienes? Siguiente: evaluar p95 y error_rate juntos.",
+          "Una máscara se revisa con el dato más corto que puede llegar. El error clásico es registrar el número completo «solo un rato» para depurar. En E2 evalúas p95 y tasa de error juntos.",
         starterCode: {
           language: 'python',
           title: "s38-t3-b-e1.py",
-          code: `# CASO-LIM-038 · redacción de PII en logs
-phone = "90000001"
-# DEFECTO: imprime teléfono crudo en el log
-redacted = phone
-print(redacted)
-print("ok", redacted == "90****01")
-print("pii", redacted == phone)
+          code: `# CASO-LIM-038-3B — DEFECTO: el teléfono sale completo en el log
+def mask(phone: str) -> str:
+    return phone
+
+for phone in ("90000001", "90000023", "9001"):
+    visto = mask(phone)
+    print(visto, "pii", phone in visto)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t3-b-e1.py",
-          code: `phone = "90000001"
-redacted = phone[:2] + "****" + phone[-2:]
-print(redacted)
-print("ok", redacted == "90****01")
-print("pii", False)
+          code: `def mask(phone: str) -> str:
+    if len(phone) <= 4:
+        return "****"
+    return phone[:2] + "****" + phone[-2:]
+
+for phone in ("90000001", "90000023", "9001"):
+    visto = mask(phone)
+    print(visto, "pii", phone in visto)
 `,
-          output: `90****01
-ok True
-pii False`,
+          output: `90****01 pii False
+90****23 pii False
+**** pii False`,
         },
       },
       {
@@ -1597,54 +1930,52 @@ pii False`,
         kind: "independent",
         title: "SLO multi-SLI: p95 y error_rate",
         preamble:
-          "- **Contexto:** celebrar p95 bueno con error_rate alto engaña al dueño del servicio de triage.\n- **Meta:** `slo_ok` True solo si p95≤200 y error_rate≤0.02.\n- **Éxito:** `True` / `p95 100` / `limit 200`.\n- **Límites:** no compares al revés; no ignores error_rate.",
+          "- **Contexto:** el tablero del servicio de triage marca en rojo un periodo sano y en verde uno lento. Compara un solo SLI y lo hace al revés.\n- **Meta:** que `slo_ok` sea `True` solo cuando p95 y tasa de error respetan su límite.\n- **Éxito:** cuatro líneas: `ambos_bien True` · `muchos_errores False` · `lento False` · `en_el_limite True`.\n- **Límites:** los valores iguales al límite cumplen; no cambies el SLO.",
         instruction:
-          "1. Starter: `p95 > limit` e ignora error_rate (DEFECTO doble).\n2. AND de ambos umbrales con `<=`.\n3. Imprime ok, p95 y limit.\n4. Fixture sintético.",
-        hint: "slo_ok = p95 <= slo_p95 AND error_rate <= slo_err.",
+          "1. Ejecuta el starter y compara cada fila con el SLO de 200 ms y 0.02.\n2. Corrige el sentido de la comparación del p95.\n3. Agrega la tasa de error con la misma regla.\n4. Une las dos condiciones de modo que ambas sean necesarias.",
+        hint: "«Respeta el límite» es menor o igual.",
         hints: [
-          "Ambos SLI deben respetar su SLO; uno solo no basta.",
-          "Comparación invertida enciende alertas falsas o las apaga.",
+          "«Respeta el límite» es menor o igual.",
+          "Si una sola condición basta para dar `True`, una de las filas del medio saldrá mal.",
         ],
-        edgeCases: ["error_rate alto con p95 ok", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T3-B-E2.",
+        edgeCases: ["errores altos con p95 bueno", "valores en el límite"],
+        tests: "Salida exacta de cuatro líneas, sin red ni PII real.",
         feedback:
-          "Un SLO multi-SLI evita celebrar latencia buena con errores altos en el servicio de triage de c-synth-1. Comparar al revés apaga o enciende alertas falsas.",
+          "Cada fila cubre un fallo posible: `muchos_errores` descubre el SLI olvidado, `lento` el otro, y `en_el_limite` un `<` donde va `<=`. Con una sola fila sana, cualquiera de esas versiones habría parecido correcta.",
         retrospective:
-          "Un SLO multi-SLI obliga a mirar p95 **y** error_rate con `<=`, no un solo umbral al revés. El error clásico del starter es alerta falsa o silencio con error_rate alto. Pregunta: si p95=100 (ok) y error_rate=0.05, ¿qué debe devolver `slo_ok` y por qué miente el dashboard si devuelves True? Luego (E3): freeze cuando el budget llega a 0.",
+          "Un SLO con dos SLI se cumple cuando se cumplen los dos. Pregunta: con p95 de 100 ms y tasa de error 0.05, ¿qué le dirías a quien celebra la latencia? En E3 mides cuánto margen queda.",
         starterCode: {
           language: 'python',
           title: "s38-t3-b-e2.py",
-          code: `# CASO-LIM-038 · SLO multi-SLI (p95 + error_rate)
-sli = {"p95_ms": 100, "error_rate": 0.01}
+          code: `# CASO-LIM-038-3B2 — DEFECTO: el tablero contradice al SLO
 slo = {"p95_ms": 200, "error_rate": 0.02}
 
 def slo_ok(sli: dict, slo: dict) -> bool:
-    # DEFECTO: solo p95 y con signo invertido; ignora error_rate
     return sli["p95_ms"] > slo["p95_ms"]
 
-ok = slo_ok(sli, slo)
-print(ok)
-print("p95", sli["p95_ms"])
-print("limit", slo["p95_ms"])
+print("ambos_bien", slo_ok({"p95_ms": 100, "error_rate": 0.01}, slo))
+print("muchos_errores", slo_ok({"p95_ms": 100, "error_rate": 0.05}, slo))
+print("lento", slo_ok({"p95_ms": 250, "error_rate": 0.01}, slo))
+print("en_el_limite", slo_ok({"p95_ms": 200, "error_rate": 0.02}, slo))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t3-b-e2.py",
-          code: `sli = {"p95_ms": 100, "error_rate": 0.01}
-slo = {"p95_ms": 200, "error_rate": 0.02}
+          code: `slo = {"p95_ms": 200, "error_rate": 0.02}
 
 def slo_ok(sli: dict, slo: dict) -> bool:
     return sli["p95_ms"] <= slo["p95_ms"] and sli["error_rate"] <= slo["error_rate"]
 
-ok = slo_ok(sli, slo)
-print(ok)
-print("p95", sli["p95_ms"])
-print("limit", slo["p95_ms"])
+print("ambos_bien", slo_ok({"p95_ms": 100, "error_rate": 0.01}, slo))
+print("muchos_errores", slo_ok({"p95_ms": 100, "error_rate": 0.05}, slo))
+print("lento", slo_ok({"p95_ms": 250, "error_rate": 0.01}, slo))
+print("en_el_limite", slo_ok({"p95_ms": 200, "error_rate": 0.02}, slo))
 `,
-          output: `True
-p95 100
-limit 200`,
+          output: `ambos_bien True
+muchos_errores False
+lento False
+en_el_limite True`,
         },
       },
       {
@@ -1653,49 +1984,51 @@ limit 200`,
         kind: "transfer",
         title: "Error budget agotado: freeze deploys",
         preamble:
-          "- **Contexto:** al agotarse el error budget del servicio de scoring sintético, la operación prioriza estabilidad sobre features nuevas.\n- **Meta:** `budget_action(0)` → `freeze_nonurgent_deploys` y documentar mecanismo `error_budget`.\n- **Éxito:** `error_budget` / `ok True` / `n 1`.\n- **Límites:** no ignores remaining; no imprimas uptime_only como si no hubiera política.",
+          "- **Contexto:** el servicio de scoring promete una tasa de error ≤ 0.02 y atendió 1000 solicitudes por periodo. Hubo periodos con 10, 20 y 27 fallos, y el equipo lanzó features en los tres.\n- **Meta:** calcular los fallos que quedan en el error budget y decidir `ship_features` o `freeze_nonurgent_deploys`.\n- **Éxito:** tres líneas: `10 quedan 10 ship_features` · `20 quedan 0 freeze_nonurgent_deploys` · `27 quedan -7 freeze_nonurgent_deploys`.\n- **Límites:** el saldo puede ser negativo; congelar corresponde cuando no queda margen.",
         instruction:
-          "1. Starter siempre ship_features e imprime uptime_only, n 0 (DEFECTO).\n2. remaining==0 → freeze; si no → ship_features.\n3. Imprime error_budget, ok y n 1.\n4. Fixture didáctico.",
-        hint: "Error budget cuantifica cuánto incumplimiento queda; al agotarse prioriza estabilidad.",
+          "1. Ejecuta el starter: el saldo no cambia con los fallos.\n2. Calcula el presupuesto: solicitudes por tasa permitida, redondeado a entero.\n3. Resta los fallos ocurridos.\n4. Congela cuando el saldo sea cero o menor.",
+        hint: "El presupuesto de 1000 solicitudes con 0.02 es de 20 fallos.",
         hints: [
-          "Error budget cuantifica cuánto incumplimiento queda en el periodo.",
-          "Si remaining==0 → freeze_nonurgent_deploys, no ship ciego.",
+          "El presupuesto de 1000 solicitudes con 0.02 es de 20 fallos.",
+          "`round(requests * allowed_rate) - failures` da el saldo; compáralo con `<= 0`, no con `== 0`.",
         ],
-        edgeCases: ["SLO sin consecuencia", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T3-B-E3.",
+        edgeCases: ["saldo cero", "saldo negativo"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Sin error budget el SLO es eslogan. Al remaining=0 el scoring sintético congela deploys no urgentes: estabilidad primero. El starter que siempre shippea e imprime `uptime_only` niega la política operativa del gate.",
+          "Con 10 fallos queda la mitad del margen y se puede lanzar. Con 20 se agotó y con 27 está sobregirado en 7: una condición `== 0` habría congelado el segundo periodo y lanzado features en el peor de los tres.",
         retrospective:
-          "El presupuesto de error convierte la violación en acción de equipo, no en un gráfico sin consecuencia. El error clásico es seguir shippeando features con remaining en cero. Pregunta: ¿qué documentarías en el runbook cuando el freeze se activa? En T4 el workflow aún necesita checkpoint e idempotencia para reanudar sin duplicar side effects.",
+          "El error budget pone un número a la discusión entre lanzar y estabilizar. El error clásico es mirarlo solo cuando el SLO ya se rompió. En T4 el workflow necesita checkpoint e idempotencia para retomar sin duplicar.",
         starterCode: {
           language: 'python',
           title: "s38-t3-b-e3.py",
-          code: `# CASO-LIM-038 · error budget como política operativa
-def budget_action(remaining: float) -> str:
-    return "ship_features"  # DEFECTO: ignora remaining → uptime_only sin consecuencia
+          code: `# CASO-LIM-038-3B3 — DEFECTO: lanza features con cualquier saldo
+def budget_remaining(requests: int, failures: int, allowed_rate: float) -> int:
+    return 0
 
-budget_remaining = 0
-action = budget_action(budget_remaining)
-print("uptime_only")
-print("ok", action == "freeze_nonurgent_deploys")
-print("n", 0)
+def budget_action(remaining: int) -> str:
+    return "ship_features"
+
+for failures in (10, 20, 27):
+    quedan = budget_remaining(1000, failures, 0.02)
+    print(failures, "quedan", quedan, budget_action(quedan))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t3-b-e3.py",
-          code: `def budget_action(remaining: float) -> str:
-    return "freeze_nonurgent_deploys" if remaining == 0 else "ship_features"
+          code: `def budget_remaining(requests: int, failures: int, allowed_rate: float) -> int:
+    return round(requests * allowed_rate) - failures
 
-budget_remaining = 0
-action = budget_action(budget_remaining)
-print("error_budget")
-print("ok", action == "freeze_nonurgent_deploys")
-print("n", 1)
+def budget_action(remaining: int) -> str:
+    return "freeze_nonurgent_deploys" if remaining <= 0 else "ship_features"
+
+for failures in (10, 20, 27):
+    quedan = budget_remaining(1000, failures, 0.02)
+    print(failures, "quedan", quedan, budget_action(quedan))
 `,
-          output: `error_budget
-ok True
-n 1`,
+          output: `10 quedan 10 ship_features
+20 quedan 0 freeze_nonurgent_deploys
+27 quedan -7 freeze_nonurgent_deploys`,
         },
       },
       {
@@ -1704,33 +2037,33 @@ n 1`,
         kind: "guided",
         title: "Cuatro estados; failed es terminal",
         preamble:
-          "- **Contexto:** el workflow de triage necesita pending/running/done/failed; sin failed no hay ruta clara a DLQ o retry.\n- **Meta:** lista de 4 estados e `is_terminal` True para done y failed.\n- **Éxito:** lista con failed / `ok True` / `n 4`.\n- **Límites:** no omitas failed; no marques pending como terminal.",
+          "- **Contexto:** un caso agotó sus reintentos y el workflow no tiene cómo decirlo: queda en `running` para siempre y nadie lo revisa.\n- **Meta:** completar los cuatro estados, en el orden `pending`, `running`, `done`, `failed`, y decir cuáles son finales.\n- **Éxito:** tres líneas: `['pending', 'running', 'done', 'failed']` · `terminales ['done', 'failed']` · `ok True`.\n- **Límites:** un estado final (terminal) es uno del que el caso ya no sale por su cuenta; `pending` y `running` no lo son.",
         instruction:
-          "1. Starter: tres estados y terminal solo done (DEFECTO).\n2. Añade failed; is_terminal en (done, failed).\n3. Imprime lista, ok y n.\n4. Fixture sintético.",
-        hint: "failed es estado terminal de error, distinto de pending.",
+          "1. Ejecuta el starter y busca el estado que falta.\n2. Agrégalo al final de la lista.\n3. Haz que `is_terminal` reconozca los dos finales.\n4. Comprueba que la lista de terminales no incluya estados en curso.",
+        hint: "Un caso termina bien o termina mal; los otros dos estados todavía avanzan.",
         hints: [
-          "failed y done son terminales; pending/running no.",
-          "Cuatro estados mínimos del workflow didáctico.",
+          "Un caso termina bien o termina mal; los otros dos estados todavía avanzan.",
+          "`status in (\"done\", \"failed\")`.",
         ],
-        edgeCases: ["estado perdido tras crash", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T4-A-E1.",
+        edgeCases: ["caso en `running` para siempre", "marcar `pending` como final"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Sin estado failed no hay ruta clara a DLQ o retry en el workflow de triage. Colapsar error en running deja al on-call sin terminal de fallo.",
+          "`failed` dice que el caso terminó mal y espera una decisión, que en T4-B es la DLQ. Los reintentos ocurren antes, mientras el caso está en `running`.",
         retrospective:
-          "Failed es estado terminal de error, distinto de pending. El error clásico es colapsar error en running. Siguiente: key case:step:ver.",
+          "Un error sin estado propio se confunde con trabajo en curso, y nadie lo busca. Pregunta: ¿qué consulta harías cada mañana si tuvieras el estado `failed`? En E2 das una clave estable a cada operación, para que un reintento no la duplique.",
         starterCode: {
           language: 'python',
           title: "s38-t4-a-e1.py",
-          code: `# CASO-LIM-038 · estados del workflow
-# DEFECTO: estados incompletos (sin failed) y terminal mal definido
+          code: `# CASO-LIM-038-4A — DEFECTO: un caso que falla no tiene dónde terminar
 WORKFLOW_STATES = ["pending", "running", "done"]
 
 def is_terminal(status: str) -> bool:
-    return status == "done"  # DEFECTO: failed también es terminal
+    return status == "done"
 
+terminales = [s for s in WORKFLOW_STATES if is_terminal(s)]
 print(WORKFLOW_STATES)
-print("ok", "failed" in WORKFLOW_STATES and is_terminal("failed"))
-print("n", len(WORKFLOW_STATES))
+print("terminales", terminales)
+print("ok", terminales == ["done", "failed"])
 `,
         },
         solutionCode: {
@@ -1741,13 +2074,14 @@ print("n", len(WORKFLOW_STATES))
 def is_terminal(status: str) -> bool:
     return status in ("done", "failed")
 
+terminales = [s for s in WORKFLOW_STATES if is_terminal(s)]
 print(WORKFLOW_STATES)
-print("ok", "failed" in WORKFLOW_STATES and is_terminal("failed"))
-print("n", len(WORKFLOW_STATES))
+print("terminales", terminales)
+print("ok", terminales == ["done", "failed"])
 `,
           output: `['pending', 'running', 'done', 'failed']
-ok True
-n 4`,
+terminales ['done', 'failed']
+ok True`,
         },
       },
       {
@@ -1756,32 +2090,34 @@ n 4`,
         kind: "independent",
         title: "Idempotency key case:step:ver",
         preamble:
-          "- **Contexto:** al reintentar features de `c-synth-1` tras un deploy de lógica v3, la key debe incluir versión para no colisionar con v2.\n- **Meta:** `idem_key` → `c-synth-1:features:v3` y dup False.\n- **Éxito:** key completa / `ok True` / `dup False`.\n- **Límites:** no omitas ver; no marques dup True en el happy path.",
+          "- **Contexto:** ayer `features` corrió con la lógica v2. Hoy se desplegó la v3 y el worker se salta el paso, porque cree que ya lo hizo.\n- **Meta:** que `idem_key` distinga la versión de la lógica y siga reconociendo un reintento de la misma versión.\n- **Éxito:** tres líneas: `c-synth-1:features:v3` · `se_salta_v3 False` · `reintento_repetido True`.\n- **Límites:** la key no lleva número de intento ni hora: tiene que salir igual en cada reintento.",
         instruction:
-          "1. Starter omite ver y deja dup True (DEFECTO).\n2. Formato f\"{case}:{step}:{ver}\".\n3. Imprime key, ok (2 dos puntos y ends with :v3) y dup False.\n4. Sin side effects reales.",
-        hint: "Incluye step y versión de lógica: f'{case}:{step}:{ver}'.",
+          "1. Ejecuta el starter: `se_salta_v3 True` es el problema.\n2. Agrega la versión a la clave, con el formato `case:step:ver`.\n3. Comprueba que la v3 ya no se confunde con la v2.\n4. Comprueba que el reintento de la v3 sí se reconoce como repetido.",
+        hint: "Dos operaciones distintas necesitan claves distintas; dos intentos de la misma, la misma clave.",
         hints: [
-          "Incluye step y versión de lógica para evitar colisiones entre deploys.",
-          "dup False = reejecutar el mismo paso no duplica side effects.",
+          "Dos operaciones distintas necesitan claves distintas; dos intentos de la misma, la misma clave.",
+          "Usa los tres parámetros de la función, separados por `:`.",
         ],
-        edgeCases: ["doble enqueue", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T4-A-E2.",
+        edgeCases: ["cambio de versión", "reintento de la misma versión"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "La key estable `case:step:ver` es la base de la idempotencia del checkpoint: sin ver, dos deploys de lógica colisionan y pueden reaplicar side effects.",
+          "Sin versión, la v3 encuentra la key de la v2 y el recálculo no ocurre. Con versión, la primera corrida de la v3 se ejecuta y su reintento se reconoce como repetido.",
         retrospective:
-          "La key estable es la base de la idempotencia del checkpoint. Pregunta: ¿qué pasa si dos deploys comparten case:step sin ver?",
+          "La key describe qué se hace, sobre qué caso y con qué lógica. Pregunta: si `notify` llevara la versión y la subieras, ¿qué recibiría el cliente? En E3 eliges el paso donde se retoma.",
         starterCode: {
           language: 'python',
           title: "s38-t4-a-e2.py",
-          code: `# CASO-LIM-038 · idempotency key case:step:ver
+          code: `# CASO-LIM-038-4A2 — DEFECTO: la lógica nueva no se ejecuta
 def idem_key(case: str, step: str, ver: str) -> str:
-    # DEFECTO: omite ver → colisiones al cambiar lógica
     return f"{case}:{step}"
 
+aplicadas = {idem_key("c-synth-1", "features", "v2")}  # la corrida de ayer
 key = idem_key("c-synth-1", "features", "v3")
 print(key)
-print("ok", key.count(":") == 2 and key.endswith(":v3"))
-print("dup", True)
+print("se_salta_v3", key in aplicadas)
+aplicadas.add(key)
+reintento = idem_key("c-synth-1", "features", "v3")
+print("reintento_repetido", reintento in aplicadas)
 `,
         },
         solutionCode: {
@@ -1790,14 +2126,17 @@ print("dup", True)
           code: `def idem_key(case: str, step: str, ver: str) -> str:
     return f"{case}:{step}:{ver}"
 
+aplicadas = {idem_key("c-synth-1", "features", "v2")}  # la corrida de ayer
 key = idem_key("c-synth-1", "features", "v3")
 print(key)
-print("ok", key.count(":") == 2 and key.endswith(":v3"))
-print("dup", False)
+print("se_salta_v3", key in aplicadas)
+aplicadas.add(key)
+reintento = idem_key("c-synth-1", "features", "v3")
+print("reintento_repetido", reintento in aplicadas)
 `,
           output: `c-synth-1:features:v3
-ok True
-dup False`,
+se_salta_v3 False
+reintento_repetido True`,
         },
       },
       {
@@ -1806,46 +2145,59 @@ dup False`,
         kind: "transfer",
         title: "Resume al siguiente, no al intake",
         preamble:
-          "- **Contexto:** tras crash con last_done=features, el worker nuevo debe ir a score; volver a intake duplica trabajo y side effects.\n- **Meta:** `resume = NEXT[last_done]` → score.\n- **Éxito:** `score` / `ok True` / `checkpoint True`.\n- **Límites:** no hardcodees intake; no reuses last_done como resume_from.",
+          "- **Contexto:** tres casos quedaron a medias tras una caída: `c1` terminó `features`, `c2` terminó `score` y `c3` no terminó ningún paso. El worker nuevo los manda a todos al inicio.\n- **Meta:** que `resume_from(state)` devuelva el paso siguiente al último terminado, o `intake` si no hay ninguno.\n- **Éxito:** tres líneas: `c1 score` · `c2 notify` · `c3 intake`.\n- **Límites:** no devuelvas `last_done`, que ya está hecho; no escribas el paso de cada caso a mano.",
         instruction:
-          "1. Starter fija resume=\"intake\" (DEFECTO).\n2. Usa NEXT[state[\"last_done\"]].\n3. Imprime resume, ok y checkpoint True.\n4. Fixture CASO-LIM-038.",
-        hint: "resume_from = NEXT[last_done], no el last_done mismo ni intake fijo.",
+          "1. Ejecuta el starter: `c1` y `c2` repetirían trabajo terminado.\n2. Busca el paso siguiente en `NEXT`.\n3. Atiende aparte el caso sin ningún paso terminado.\n4. Comprueba los tres casos.",
+        hint: "`NEXT` va del paso terminado al paso que sigue.",
         hints: [
-          "last_done=features ⇒ siguiente es score.",
-          "No vuelvas a intake si features ya está done.",
+          "`NEXT` va del paso terminado al paso que sigue.",
+          "Si `state[\"last_done\"] is None`, el caso empieza en `intake`; si no, `NEXT[state[\"last_done\"]]`.",
         ],
-        edgeCases: ["doble side effect", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T4-A-E3.",
+        edgeCases: ["caso sin pasos terminados", "repetir un paso `done`"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Reanudar mal es tan malo como no reanudar: volver a intake tras features done duplica side effects y falla el gate de idempotencia CP-N3-C.",
+          "`c1` sigue en `score`, `c2` en `notify` y `c3` empieza en `intake`. Mandar todo al inicio repite trabajo caro y, si algún efecto no tiene key, lo duplica.",
         retrospective:
-          "last_done nombra lo terminado; resume_from avanza. El error clásico es «siempre desde el inicio por seguridad». En T4-B, si score falla de forma no transitoria, irás a DLQ en lugar de reintentar infinito.",
+          "`last_done` mira hacia atrás y `resume_from` hacia adelante; el error clásico es volver al inicio «por seguridad». En T4-B decides qué pasa cuando un paso falla una y otra vez.",
         starterCode: {
           language: 'python',
           title: "s38-t4-a-e3.py",
-          code: `# CASO-LIM-038 · checkpoint resume al siguiente paso
-NEXT = {"features": "score", "score": "notify", "notify": "done"}
-state = {"last_done": "features", "status": "done"}
-# DEFECTO: hardcode intake en vez de NEXT[last_done]
-resume = "intake"
-print(resume)
-print("ok", resume == "score")
-print("checkpoint", state["status"] == "done")
+          code: `# CASO-LIM-038-4A3 — DEFECTO: todos los casos vuelven a empezar
+NEXT = {"intake": "features", "features": "score", "score": "notify", "notify": "done"}
+
+def resume_from(state: dict) -> str:
+    return "intake"
+
+estados = [
+    {"case": "c1", "last_done": "features"},
+    {"case": "c2", "last_done": "score"},
+    {"case": "c3", "last_done": None},
+]
+for state in estados:
+    print(state["case"], resume_from(state))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t4-a-e3.py",
-          code: `NEXT = {"features": "score", "score": "notify", "notify": "done"}
-state = {"last_done": "features", "status": "done"}
-resume = NEXT[state["last_done"]]
-print(resume)
-print("ok", resume == "score")
-print("checkpoint", state["status"] == "done")
+          code: `NEXT = {"intake": "features", "features": "score", "score": "notify", "notify": "done"}
+
+def resume_from(state: dict) -> str:
+    if state["last_done"] is None:
+        return "intake"
+    return NEXT[state["last_done"]]
+
+estados = [
+    {"case": "c1", "last_done": "features"},
+    {"case": "c2", "last_done": "score"},
+    {"case": "c3", "last_done": None},
+]
+for state in estados:
+    print(state["case"], resume_from(state))
 `,
-          output: `score
-ok True
-checkpoint True`,
+          output: `c1 score
+c2 notify
+c3 intake`,
         },
       },
       {
@@ -1854,46 +2206,47 @@ checkpoint True`,
         kind: "guided",
         title: "Backoff exponencial, no lineal",
         preamble:
-          "- **Contexto:** reintentos lineales golpean el mock en ráfaga; el fixture pide base×2^attempt.\n- **Meta:** `backoff(3, 0.1)` → 0.8.\n- **Éxito:** `0.8` / `ok True` / `attempt 3`.\n- **Límites:** no uses base*attempt lineal; jitter opcional en prod, no aquí.",
+          "- **Contexto:** los reintentos contra el proveedor simulado salen casi seguidos: la espera crece de a poco y el intento 0 ni siquiera espera.\n- **Meta:** que `backoff(attempt, base)` duplique la espera en cada intento, desde `base` en el intento 0.\n- **Éxito:** tres líneas: `[0.1, 0.2, 0.4, 0.8]` · `base 0.5, attempt 2: 2.0` · `ok True`.\n- **Límites:** sin jitter en este reto, para que la salida sea exacta; los intentos se numeran desde 0.",
         instruction:
-          "1. Starter: base*attempt (DEFECTO).\n2. Cambia a base * (2 ** attempt).\n3. Imprime wait, ok y attempt 3.\n4. Fixture didáctico.",
+          "1. Ejecuta el starter y mira la primera espera de la serie.\n2. Cambia el factor: en vez del número de intento, una potencia de 2.\n3. Comprueba la serie `0.1, 0.2, 0.4, 0.8`.\n4. Comprueba que `base` también cambia el resultado.",
         hint: "Fórmula didáctica: base * 2**attempt.",
         hints: [
           "Fórmula didáctica: base * 2**attempt.",
-          "En prod añadir jitter; aquí solo el valor exacto 0.8.",
+          "`2 ** 0` vale 1, así que el intento 0 espera exactamente `base`.",
         ],
-        edgeCases: ["retry storm", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T4-B-E1.",
+        edgeCases: ["intento 0", "otra base"],
+        tests: "Salida exacta de tres líneas, sin red ni PII real.",
         feedback:
-          "Backoff exponencial reduce presión sobre el proveedor mock entre reintentos de c-synth-1. Sleep lineal o fijo recrea la ráfaga que el rate limit intentaba evitar.",
+          "La espera se duplica y el proveedor gana tiempo en cada vuelta. Con la fórmula lineal, el primer reintento salía sin pausa, justo cuando el proveedor estaba peor.",
         retrospective:
-          "La espera crece como base×2^attempt y deja respirar al mock entre reintentos. El error clásico es sleep fijo o lineal que recrea la ráfaga. Pregunta: con base 0.1 y attempt 3, ¿por qué 0.8 y no 0.3? Siguiente: poison a DLQ con replay controlado.",
+          "Lineal y exponencial empiezan parecido y se separan pronto. Pregunta: con base 0.1, ¿cuánto espera el intento 6 en cada fórmula? En E2 decides qué fallos no merecen otro intento.",
         starterCode: {
           language: 'python',
           title: "s38-t4-b-e1.py",
-          code: `# CASO-LIM-038 · exponential backoff
-# DEFECTO: base*attempt lineal en vez de 2**attempt
-def backoff(attempt, base=0.1):
-    return base * attempt  # DEFECTO: exponencial base * 2**attempt
-wait = backoff(3)
-print(wait)
-print("ok", wait == 0.8)
-print("attempt", 3)
+          code: `# CASO-LIM-038-4B — DEFECTO: el primer reintento sale sin espera
+def backoff(attempt: int, base: float = 0.1) -> float:
+    return base * attempt
+
+serie = [round(backoff(i), 3) for i in range(4)]
+print(serie)
+print("base 0.5, attempt 2:", backoff(2, base=0.5))
+print("ok", serie[3] == 0.8)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t4-b-e1.py",
-          code: `def backoff(attempt, base=0.1):
+          code: `def backoff(attempt: int, base: float = 0.1) -> float:
     return base * (2 ** attempt)
-wait = backoff(3)
-print(wait)
-print("ok", wait == 0.8)
-print("attempt", 3)
+
+serie = [round(backoff(i), 3) for i in range(4)]
+print(serie)
+print("base 0.5, attempt 2:", backoff(2, base=0.5))
+print("ok", serie[3] == 0.8)
 `,
-          output: `0.8
-ok True
-attempt 3`,
+          output: `[0.1, 0.2, 0.4, 0.8]
+base 0.5, attempt 2: 2.0
+ok True`,
         },
       },
       {
@@ -1902,48 +2255,56 @@ attempt 3`,
         kind: "independent",
         title: "Poison va a DLQ, no retry forever",
         preamble:
-          "- **Contexto:** un payload malformado que falla siempre no se cura con más reintentos; contamina el throughput del batch.\n- **Meta:** `route(\"poison\")` → `dlq` y replay controlled.\n- **Éxito:** `dlq` / `ok True` / `replay controlled`.\n- **Límites:** no reintentes veneno en bucle; no borres DLQ sin análisis.",
+          "- **Contexto:** un payload malformado lleva horas reintentándose y ocupa la cola. Además, alguien reinyectó la DLQ entera y el veneno volvió.\n- **Meta:** que `route` envíe a la DLQ lo venenoso y lo que agotó el tope, y que `replay` devuelva solo lo corregido.\n- **Éxito:** cuatro líneas: `poison dlq` · `transient 0 retry` · `transient 3 dlq` · `replay ['c7']`.\n- **Límites:** un fallo transitorio en su primer intento sí se reintenta; no borres mensajes de la DLQ.",
         instruction:
-          "1. Starter: retry_forever y replay uncontrolled (DEFECTO).\n2. if kind == \"poison\": return \"dlq\".\n3. Imprime dest, ok y replay controlled.\n4. Fixture sintético.",
-        hint: "DLQ = mensajes que fallan de forma no transitoria; replay controlado tras inspección.",
+          "1. Ejecuta el starter: las tres rutas son iguales.\n2. Envía a `dlq` si el mensaje es `poison`.\n3. Envía también a `dlq` si `attempt` llegó a `max_attempts`; si no, `retry`.\n4. Filtra la DLQ con el conjunto `corregidos`.",
+        hint: "Hay dos motivos para ir a la DLQ y un solo motivo para reintentar.",
         hints: [
-          "if kind == 'poison': return 'dlq' (no retry_forever).",
-          "Replay ciego reinyecta el veneno.",
+          "Hay dos motivos para ir a la DLQ y un solo motivo para reintentar.",
+          "`[m for m in dlq if m in corregidos]` conserva el orden y deja el resto donde estaba.",
         ],
-        edgeCases: ["loop de fallo", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T4-B-E2.",
+        edgeCases: ["tope alcanzado", "replay de un mensaje sin corregir"],
+        tests: "Salida exacta de cuatro líneas, sin red ni PII real.",
         feedback:
-          "Poison + replay controlado es higiene de cola: retry_forever contamina el throughput del batch y reinyecta el mismo fallo malformado. El starter que imprime `uncontrolled` niega el contrato de DLQ del gate.",
+          "El venenoso va directo, el transitorio tiene su oportunidad y el que llega al tope se aparta. El replay trae de vuelta `c7`, cuya causa ya se corrigió, y deja los otros en la DLQ.",
         retrospective:
-          "Un mensaje que falla siempre no se cura con más intentos: se aísla y se reinyecta caso a caso tras inspección. El error clásico es borrar la DLQ «para limpiar» o reinyectar en bucle. Pregunta: ¿por qué el replay ciego devuelve el mismo poison a la cola caliente? Ese hábito se reutiliza en el runbook del You Do.",
+          "La DLQ guarda mensajes para que alguien los mire, no para olvidarlos. Pregunta: ¿qué comprobarías antes de agregar `c5` a `corregidos`? En E3 escribes lo que el on-call lee a las tres de la mañana.",
         starterCode: {
           language: 'python',
           title: "s38-t4-b-e2.py",
-          code: `# CASO-LIM-038 · poison message a DLQ
-def route(kind: str) -> str:
-    return "retry_forever"  # DEFECTO: veneno no debe reintentarse a ciegas
-dest = route("poison")
-print(dest)
-print("ok", dest == "dlq")
-print("replay", "uncontrolled")
+          code: `# CASO-LIM-038-4B2 — DEFECTO: el veneno nunca sale de la cola
+def route(kind: str, attempt: int, max_attempts: int = 3) -> str:
+    return "retry"
+
+def replay(dlq: list, corregidos: set) -> list:
+    return list(dlq)
+
+print("poison", route("poison", attempt=0))
+print("transient 0", route("transient", attempt=0))
+print("transient 3", route("transient", attempt=3))
+print("replay", replay(["c5", "c7", "c9"], corregidos={"c7"}))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t4-b-e2.py",
-          code: `def route(kind: str) -> str:
-    if kind == "poison":
+          code: `def route(kind: str, attempt: int, max_attempts: int = 3) -> str:
+    if kind == "poison" or attempt >= max_attempts:
         return "dlq"
     return "retry"
 
-dest = route("poison")
-print(dest)
-print("ok", dest == "dlq")
-print("replay", "controlled")
+def replay(dlq: list, corregidos: set) -> list:
+    return [m for m in dlq if m in corregidos]
+
+print("poison", route("poison", attempt=0))
+print("transient 0", route("transient", attempt=0))
+print("transient 3", route("transient", attempt=3))
+print("replay", replay(["c5", "c7", "c9"], corregidos={"c7"}))
 `,
-          output: `dlq
-ok True
-replay controlled`,
+          output: `poison dlq
+transient 0 retry
+transient 3 dlq
+replay ['c7']`,
         },
       },
       {
@@ -1952,44 +2313,67 @@ replay controlled`,
         kind: "transfer",
         title: "Runbook on-call con restart_worker",
         preamble:
-          "- **Contexto:** el drill sintético de `c-synth-1` exige un playbook antes de prod: síntomas (provider_slow, worker_down) y acciones (restart_worker, replay_batch, escalate_provider).\n- **Meta:** dict no vacío con `restart_worker` en actions.\n- **Éxito:** `True` / `oncall True` / `ok True`.\n- **Límites:** no dejes runbook={}; no improvises acciones solo en la cabeza bajo presión.",
+          "- **Contexto:** el simulacro de `c-synth-1` prueba tres síntomas: proveedor lento, proceso caído y un lote que hay que reejecutar. El runbook está vacío y todo termina en `escalate`, llamar a otra persona.\n- **Meta:** escribir una entrada por síntoma con `check` (qué comprobar) y `action` (`escalate_provider`, `restart_worker` o `replay_batch`).\n- **Éxito:** cinco líneas: `incompletos []` · `provider_slow escalate_provider` · `worker_down restart_worker` · `rerun_needed replay_batch` · `disk_full escalate`.\n- **Límites:** `disk_full` queda sin entrada a propósito, para ver qué pasa con un síntoma desconocido.",
         instruction:
-          "1. Starter: runbook vacío y oncall False (DEFECTO).\n2. Define symptoms y actions mínimas.\n3. Imprime bool(runbook), oncall True y ok si restart_worker ∈ actions.\n4. Transferencia a operación CP-N3-C.",
-        hint: "Runbook: síntomas → checks → acciones; no improvise bajo presión.",
+          "1. Ejecuta el starter: los tres síntomas aparecen como incompletos.\n2. Escribe la entrada de `provider_slow` con su comprobación y su acción.\n3. Haz lo mismo con `worker_down` y `rerun_needed`.\n4. Comprueba que `incompletos` quede vacío.",
+        hint: "Cada valor del runbook es un diccionario con las claves `check` y `action`.",
         hints: [
-          "Runbook mínimo: symptoms + actions con al menos restart_worker.",
-          "Tras un drill, actualiza el runbook con lo que falló en el checklist.",
+          "Cada valor del runbook es un diccionario con las claves `check` y `action`.",
+          "Para `worker_down`, la comprobación útil es leer `last_done` antes de reiniciar; la acción es `restart_worker`.",
         ],
-        edgeCases: ["incidente sin playbook", "sintético"],
-        tests: "Salida exacta de tres líneas (sin red, sin PII) — S38-T4-B-E3.",
+        edgeCases: ["síntoma sin entrada", "entrada sin comprobación"],
+        tests: "Salida exacta de cinco líneas, sin red ni PII real.",
         feedback:
-          "El runbook es entregable de operación del gate CP-N3-C, no un wiki opcional. Improvisar bajo presión es el anti-patrón del drill de c-synth-1.",
+          "Cada síntoma lleva a una comprobación y una acción distintas, y lo desconocido se escala. Sin la comprobación, el on-call reiniciaría el worker sin saber en qué paso quedó.",
         retrospective:
-          "El runbook es entregable de operación, no un wiki opcional. El error clásico es «ya lo sabíamos del incidente pasado». En el You Do ensamblarás los cuatro pilares y demostrarás resume + idempotencia + runbook para el gate.",
+          "Un runbook se escribe con calma para leerlo sin ella. El error clásico es confiar en que alguien recuerda el incidente anterior. En el You Do unes las cuatro partes y pruebas que una caída no cambia el resultado.",
         starterCode: {
           language: 'python',
           title: "s38-t4-b-e3.py",
-          code: `# CASO-LIM-038 · runbook on-call existe
-runbook = {}  # DEFECTO: vacío = sin playbook operable
-print(bool(runbook))
-print("oncall", False)
-print("ok", "restart_worker" in runbook.get("actions", []))
+          code: `# CASO-LIM-038-4B3 — DEFECTO: el on-call no tiene a dónde mirar
+SINTOMAS = ("provider_slow", "worker_down", "rerun_needed")
+
+runbook: dict = {}
+
+def incompletos(runbook: dict) -> list:
+    return [s for s in SINTOMAS if not {"check", "action"} <= set(runbook.get(s, {}))]
+
+def action_for(runbook: dict, sintoma: str) -> str:
+    return runbook.get(sintoma, {}).get("action", "escalate")
+
+print("incompletos", incompletos(runbook))
+for sintoma in SINTOMAS:
+    print(sintoma, action_for(runbook, sintoma))
+print("disk_full", action_for(runbook, "disk_full"))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s38-t4-b-e3.py",
-          code: `runbook = {
-    "symptoms": ["provider_slow", "worker_down"],
-    "actions": ["restart_worker", "replay_batch", "escalate_provider"],
+          code: `SINTOMAS = ("provider_slow", "worker_down", "rerun_needed")
+
+runbook = {
+    "provider_slow": {"check": "p95 y respuestas 429", "action": "escalate_provider"},
+    "worker_down": {"check": "last_done del checkpoint", "action": "restart_worker"},
+    "rerun_needed": {"check": "keys ya aplicadas", "action": "replay_batch"},
 }
-print(bool(runbook))
-print("oncall", True)
-print("ok", "restart_worker" in runbook["actions"])
+
+def incompletos(runbook: dict) -> list:
+    return [s for s in SINTOMAS if not {"check", "action"} <= set(runbook.get(s, {}))]
+
+def action_for(runbook: dict, sintoma: str) -> str:
+    return runbook.get(sintoma, {}).get("action", "escalate")
+
+print("incompletos", incompletos(runbook))
+for sintoma in SINTOMAS:
+    print(sintoma, action_for(runbook, sintoma))
+print("disk_full", action_for(runbook, "disk_full"))
 `,
-          output: `True
-oncall True
-ok True`,
+          output: `incompletos []
+provider_slow escalate_provider
+worker_down restart_worker
+rerun_needed replay_batch
+disk_full escalate`,
         },
       },
     ],
@@ -1997,106 +2381,138 @@ ok True`,
   youDo: {
     title: "Pipeline reanudable con trace y runbook (CP-N3-C operación)",
     context:
-      "Construye un mini-worker sintético con pool y backpressure, logs redactados, checkpoint durable e idempotente, retry con DLQ y runbook de proveedor lento. Integra el hilo de `c-synth-1` visto en T1–T4. Solo datos CASO-LIM-038; sin PII real ni servicios externos.",
+      "Construyes un worker sintético que sobrevive a una caída. El starter ya simula una corrida seguida y otra que cae después de aplicar el efecto de `score`. Tu trabajo es que las dos terminen con los mismos efectos, y completar los límites, el SLO y el runbook alrededor. Integra lo que viste con `c-synth-1` en T1 a T4, solo con datos CASO-LIM-038, sin PII real ni servicios externos.",
     retrospective:
-      "Antes de marcar listo: (1) ¿qué invariante demuestras con dos `apply_once` del mismo `case:step:ver` y un resume desde checkpoint? (2) ¿qué cambiarías con red real (timeouts, jitter, store durable) vs. el mock sintético, sin PII? (3) Escribe en el README una frase de impacto medible (p. ej. «mismo resultado tras kill del worker; 0 side effects duplicados») que puedas defender en 30 segundos ante el gate CP-N3-C / S39.",
+      "Antes de darlo por terminado, responde tres preguntas. (1) ¿Qué comprobación falla si la key lleva el número de intento, y cuál si `guardar` no escribe nada? (2) ¿Qué cambiarías con una red real: timeouts, jitter, dónde se recuerdan las keys? (3) Escribe en el README una frase con tu resultado, por ejemplo «mismos cuatro efectos tras una caída en `score`», que puedas explicar en 30 segundos cuando S39 revise CP-N3-C.",
     objectives: [
-      "Concurrencia adecuada al bound medido (ideal: ThreadPoolExecutor o ProcessPoolExecutor local)",
-      "Timeouts y backpressure acotados (put_nowait / Full)",
-      "Observabilidad (logs, metrics y traces) + SLI/SLO con redacción",
-      "Checkpoint durable, store de idempotencia, retry y runbook",
+      "Elegir la concurrencia con el bound medido y acotarla con cola y timeout",
+      "Conservar un `corr` por caso, redactar PII y evaluar el SLO con su error budget",
+      "Guardar el checkpoint en disco y usar una key por operación",
+      "Escribir el runbook de los tres fallos y ensayar uno",
     ],
     requirements: [
-      "Trace por case_id y correlation_id",
-      "Sin PII raw en logs",
-      "Runbook de fallos (lento / caído / reejecución) — obligatorio, no opcional",
-      "Documentación en español profesional",
-      "Mismo resultado tras resume controlado (last_done → siguiente paso) con store reutilizable",
-      "Idempotencia verificable: dos invocaciones del mismo case:step:ver → un solo side effect",
+      "`mismos_efectos True` y `retoma_en_score True` en la salida del programa",
+      "Ninguna línea `PENDIENTE`: bound, cola, timeout, SLO y runbook responden `True` o el modelo esperado",
+      "`case_id` y `corr` en cada evento del log, y el email solo redactado",
+      "Runbook con `check` y `action` para proveedor lento, proceso caído y reejecución",
+      "README en español con las dos lecturas (wall y CPU) que justifican el modelo elegido",
+      "Un simulacro escrito: qué síntoma ensayaste, qué paso del runbook usaste y qué le faltaba",
     ],
-    starterCode: `# workflow resiliente CASO-LIM-038 · scaffold de 4 pilares (completa lo marcado)
-from queue import Queue, Full
+    starterCode: `# Workflow resiliente CASO-LIM-038. Completa las funciones marcadas TODO.
+import json
+import os
+import tempfile
+from pathlib import Path
+from queue import Full, Queue
 
-state = {
-    "case_id": "c-synth-1",
-    "step": "intake",
-    "status": "pending",
-    "corr": "corr-038",
-}
-q: Queue[str] = Queue(maxsize=50)
 NEXT = {"intake": "features", "features": "score", "score": "notify", "notify": "done"}
-# Portafolio: persiste CKPT (JSON/SQLite) y APPLIED entre procesos para el drill de crash/resume
-CKPT: dict = {}
-APPLIED: set = set()
-SIDE_EFFECTS: list = []
+SLO = {"p95_ms": 200, "error_rate": 0.02}
+SINTOMAS = ("provider_slow", "worker_down", "rerun_needed")
+
+class Receptor:
+    """Servicio externo simulado: aplica cada key una sola vez."""
+
+    def __init__(self) -> None:
+        self.efectos: dict = {}
+
+    def aplicar(self, key: str, step: str) -> None:
+        if key not in self.efectos:
+            self.efectos[key] = step
 
 def redact(s: str) -> str:
     return s[:2] + "***" if len(s) > 2 else "***"
 
+# --- 1. Concurrencia y límites ---
 def measure_bound(wall_ms: float, cpu_ms: float) -> str:
-    # Portafolio: wall >> cpu → "io"; cpu denso (≥80% wall) → "cpu"; si no "mixed"
-    raise NotImplementedError("elige bound a partir de wall_ms/cpu_ms")
+    raise NotImplementedError("TODO: io, cpu o mixed según las dos lecturas")
 
 def pick(bound: str) -> str:
-    # Portafolio: io→async_or_threads, cpu→processes, mixed→batch_then_io
-    raise NotImplementedError("mapea io/cpu/mixed a modelo de concurrencia")
+    raise NotImplementedError("TODO: modelo de concurrencia para cada bound")
+
+def encolar(q: Queue, case_id: str) -> str:
+    raise NotImplementedError("TODO: enqueued o backpressure, con put_nowait")
 
 def fetch_policy(latency_ms: float, timeout_s: float) -> dict:
-    # Portafolio: status timeout|ok, on_fail retry_or_dlq, seconds=timeout_s
-    raise NotImplementedError("timeout mock del proveedor")
+    raise NotImplementedError("TODO: status, seconds y on_fail")
 
-def checkpoint(state: dict, step: str) -> dict:
-    out = dict(state)
-    out["step"] = step
-    out["status"] = "done"
-    out["last_done"] = step
-    out["resume_from"] = NEXT.get(step, step)
-    out["idem_key"] = f"{out['case_id']}:{step}:v1"
-    CKPT[out["case_id"]] = out  # en prod: escritura atómica a disco
-    return out
+# --- 2. Observabilidad ---
+def slo_status(p95_ms: float, requests: int, failures: int) -> dict:
+    raise NotImplementedError("TODO: slo_ok y quedan (error budget)")
 
-def apply_once(case_id: str, step: str, ver: str = "v1") -> bool:
-    """True si el side effect se aplica por primera vez; False si la key ya existía."""
-    key = f"{case_id}:{step}:{ver}"
-    if key in APPLIED:
-        return False
-    APPLIED.add(key)
-    SIDE_EFFECTS.append(key)
-    return True
+# --- 3. Estado, checkpoint e idempotencia ---
+def idem_key(case_id: str, step: str, ver: str, intento: int) -> str:
+    # TODO: la key debe identificar la operación
+    return f"{case_id}:{step}:{ver}:{intento}"
 
-def backoff(attempt: int, base: float = 0.1) -> float:
-    return base * (2 ** attempt)
+def guardar(ruta: Path, cp: dict) -> None:
+    pass  # TODO: JSON a un temporal y os.replace, como en S08
 
-def route(kind: str, attempt: int = 0, max_attempts: int = 3) -> str:
-    if kind == "poison" or attempt >= max_attempts:
-        return "dlq"
-    return "retry"
+def leer(ruta: Path, case_id: str) -> dict:
+    # TODO: si el archivo existe, devuelve lo que guardaste
+    return {"case_id": case_id, "last_done": None}
 
+def procesar(ruta: Path, receptor: Receptor, log: list, intento: int, cae_en: str = "") -> list:
+    """Avanza c-synth-1 desde su checkpoint. Con cae_en, muere antes de guardar ese paso."""
+    cp = leer(ruta, "c-synth-1")
+    step = NEXT[cp["last_done"]] if cp["last_done"] else "intake"
+    hechos = []
+    while step != "done":
+        receptor.aplicar(idem_key(cp["case_id"], step, "v1", intento), step)
+        log.append({"event": step, "case_id": cp["case_id"], "corr": "corr-038",
+                    "email": redact("ana@example.pe")})
+        hechos.append(step)
+        if step == cae_en:
+            return hechos
+        cp["last_done"] = step
+        guardar(ruta, cp)
+        step = NEXT[step]
+    return hechos
+
+# --- 4. Operación ---
 def runbook() -> dict:
-    # Portafolio: symptoms + actions (restart_worker, replay_batch, escalate_provider)
-    raise NotImplementedError("runbook de on-call")
+    raise NotImplementedError("TODO: check y action para cada síntoma")
+
+# --- Comprobaciones ---
+def comparar_con_caida() -> tuple[bool, bool]:
+    """Una corrida sin caídas contra otra que cae en score y se reanuda."""
+    with tempfile.TemporaryDirectory() as carpeta:
+        seguida, cortada, log = Receptor(), Receptor(), []
+        procesar(Path(carpeta) / "a.json", seguida, log, intento=1)
+        procesar(Path(carpeta) / "b.json", cortada, log, intento=1, cae_en="score")
+        segundo = procesar(Path(carpeta) / "b.json", cortada, log, intento=2)
+    mismos_efectos = list(seguida.efectos.values()) == list(cortada.efectos.values())
+    return mismos_efectos, segundo == ["score", "notify"]
+
+def cola_ok() -> bool:
+    q: Queue = Queue(maxsize=2)
+    return [encolar(q, c) for c in ("c1", "c2", "c3")] == ["enqueued", "enqueued", "backpressure"]
+
+def revisar(nombre: str, prueba) -> None:
+    try:
+        print(nombre, prueba())
+    except NotImplementedError as pendiente:
+        print(nombre, "PENDIENTE", pendiente)
 
 if __name__ == "__main__":
-    # Demo parcial del scaffold (completa measure/pick/fetch/runbook arriba)
-    print("log", {"event": "start", "corr": state["corr"], "email": redact("ana@example.pe")})
-    print(checkpoint(state, "features"))
-    print("first", apply_once("c-synth-1", "features"))
-    print("retry", apply_once("c-synth-1", "features"))  # debe ser False
-    print("side_effects", len(SIDE_EFFECTS))  # 1
-    print("backoff", [round(backoff(i), 3) for i in range(3)])
-    print("queue_maxsize", q.maxsize)
-    print("route_poison", route("poison"))
+    revisar("bound", lambda: [pick(measure_bound(240, 12)), pick(measure_bound(100, 95))])
+    revisar("cola", cola_ok)
+    revisar("timeout", lambda: fetch_policy(2500, 1)["status"] == "timeout")
+    revisar("slo", lambda: slo_status(120, 1000, 27) == {"slo_ok": False, "quedan": -7})
+    revisar("runbook", lambda: set(runbook()) == set(SINTOMAS))
+    mismos_efectos, retoma = comparar_con_caida()
+    print("mismos_efectos", mismos_efectos)
+    print("retoma_en_score", retoma)
 `,
     portfolioNote:
-      "Operación CP-N3-C. Evidencia de pipeline reanudable con trace por caso. Completa measure_bound + pick, fetch_policy (timeout mock), métrica de cola y runbook() con síntomas → acciones. Demuestra apply_once dos veces (un solo side effect) y, si puedes, reinicia el proceso leyendo CKPT desde disco. Documenta en markdown un drill de proveedor lento. Sin red real ni PII.",
+      "Es la parte de operación de CP-N3-C. Guarda en el portafolio la salida del programa antes y después de completar el paso 3: el cambio de `False` a `True` es la evidencia de idempotencia. Si quieres ir más lejos, detén el proceso de verdad con Ctrl+C entre dos pasos y vuelve a lanzarlo sobre el mismo archivo.",
     rubric: [
-      { criterion: "Alineación al gate de operación de la sección (CP-N3-C)", weight: "20%" },
-      { criterion: "Correctitud técnica en entorno declarado", weight: "15%" },
-      { criterion: "Privacidad / sin PII real / sin secretos / sin inferencia de fraude", weight: "15%" },
-      { criterion: "Pruebas o casos de borde documentados (incluye reintento idempotente)", weight: "15%" },
-      { criterion: "Código legible y límites claros", weight: "10%" },
-      { criterion: "Documentación en español profesional", weight: "10%" },
-      { criterion: "Idempotencia verificable + runbook de fallos (obligatorio)", weight: "15%" },
+      { criterion: "Recuperación: mismos efectos tras la caída y reanudación en el paso siguiente", weight: "25%" },
+      { criterion: "Límites de carga: bound justificado con dos lecturas, cola con maxsize y timeout con acción", weight: "20%" },
+      { criterion: "Observabilidad: corr en cada evento, SLO con dos SLI y error budget", weight: "15%" },
+      { criterion: "Privacidad: ninguna PII en claro ni secretos en código, log o README", weight: "10%" },
+      { criterion: "Runbook con comprobación y acción por síntoma, y un simulacro documentado", weight: "15%" },
+      { criterion: "Casos de borde probados: reintento, cola llena, latencia igual al límite y saldo cero", weight: "10%" },
+      { criterion: "Código legible y README en español claro", weight: "5%" },
     ],
   },
   selfCheck: {
@@ -2159,28 +2575,28 @@ if __name__ == "__main__":
   },
   resources: {
     docs: [
-      { label: "Python asyncio", url: "https://docs.python.org/3/library/asyncio.html", note: "Async I/O y event loop" },
-      { label: "concurrent.futures", url: "https://docs.python.org/3/library/concurrent.futures.html", note: "Thread/Process pools" },
-      { label: "multiprocessing", url: "https://docs.python.org/3/library/multiprocessing.html", note: "Procesos y GIL" },
-      { label: "queue (maxsize backpressure)", url: "https://docs.python.org/3/library/queue.html", note: "Backpressure acotado" },
+      { label: "Python asyncio", url: "https://docs.python.org/3/library/asyncio.html", note: "Bucle de eventos, tareas y wait_for" },
+      { label: "concurrent.futures", url: "https://docs.python.org/3/library/concurrent.futures.html", note: "Pools de hilos y de procesos" },
+      { label: "multiprocessing", url: "https://docs.python.org/3/library/multiprocessing.html", note: "Procesos, pickle y por qué evitan el GIL" },
+      { label: "queue (maxsize backpressure)", url: "https://docs.python.org/3/library/queue.html", note: "maxsize, put_nowait y Full" },
       { label: "logging", url: "https://docs.python.org/3/library/logging.html", note: "Logs estructurados sin PII" },
-      { label: "OpenTelemetry concepts", url: "https://opentelemetry.io/docs/concepts/", note: "Logs, metrics, traces y correlation" },
-      { label: "Google SRE — Service Level Objectives", url: "https://sre.google/sre-book/service-level-objectives/", note: "SLI/SLO y error budget" },
-      { label: "SRE — Addressing Cascading Failures", url: "https://sre.google/sre-book/addressing-cascading-failures/", note: "Retry, DLQ y contención" },
+      { label: "OpenTelemetry concepts", url: "https://opentelemetry.io/docs/concepts/", note: "Logs, métricas, trazas y spans" },
+      { label: "Google SRE — Service Level Objectives", url: "https://sre.google/sre-book/service-level-objectives/", note: "SLI, SLO y error budget" },
+      { label: "SRE — Addressing Cascading Failures", url: "https://sre.google/sre-book/addressing-cascading-failures/", note: "Reintentos con jitter, sobrecarga y contención" },
       { label: "Twelve-Factor App", url: "https://12factor.net/", note: "Config, logs y procesos desechables" },
-      { label: "Tenacity retries", url: "https://tenacity.readthedocs.io/", note: "Backoff con jitter conceptual" },
+      { label: "Tenacity retries", url: "https://tenacity.readthedocs.io/", note: "Biblioteca de reintentos con backoff y jitter" },
     ],
     books: [
       { label: "Site Reliability Engineering (Google)", note: "Operación, SLOs y runbooks" },
-      { label: "Release It! (Nygard)", note: "Backpressure, timeouts y isolation" },
+      { label: "Release It! (Nygard)", note: "Backpressure, timeouts y aislamiento de fallos" },
     ],
     courses: [
-      { label: "MIT 6.824 Distributed Systems", url: "https://pdos.csail.mit.edu/6.824/", note: "Fault tolerance y reejecución conceptual" },
-      { label: "MIT 6.031 Software Construction", url: "https://web.mit.edu/6.031/www/sp22/", note: "Correctness y testing bajo carga" },
-      { label: "Stanford CS110", url: "https://web.stanford.edu/class/cs110/", note: "Concurrencia y sistemas a escala de curso" },
-      { label: "Coursera Cloud Computing (Illinois pattern)", url: "https://www.coursera.org/learn/cloud-computing", note: "Distribución y resiliencia intro" },
-      { label: "Harvard CS50P", url: "https://cs50.harvard.edu/python", note: "Pedagogía progresiva" },
-      { label: "Py4E", url: "https://www.py4e.com", note: "Stdlib-first progressive disclosure" },
+      { label: "MIT 6.824 Distributed Systems", url: "https://pdos.csail.mit.edu/6.824/", note: "Tolerancia a fallos y reejecución" },
+      { label: "MIT 6.031 Software Construction", url: "https://web.mit.edu/6.031/www/sp22/", note: "Concurrencia, hilos y corrección del código" },
+      { label: "Stanford CS110", url: "https://web.stanford.edu/class/cs110/", note: "Procesos, hilos y sistemas" },
+      { label: "Coursera — Cloud Computing (Illinois)", url: "https://www.coursera.org/learn/cloud-computing", note: "Introducción a sistemas distribuidos" },
+      { label: "Harvard CS50P", url: "https://cs50.harvard.edu/python", note: "Repaso de Python desde cero" },
+      { label: "Py4E", url: "https://www.py4e.com", note: "Repaso de Python con la biblioteca estándar" },
     ],
   },
 }
