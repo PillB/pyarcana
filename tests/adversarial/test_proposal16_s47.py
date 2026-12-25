@@ -505,6 +505,7 @@ class TheYouDoCanFail(unittest.TestCase):
             ('aprobacion is None or aprobacion["digest"] != version["digest"]', "aprobacion is None", "registrar"),
             ("len(lotes) == len(linea) and ", "", "servible"),
             ("math.ceil(0.95 * len(tiempos)) - 1", "len(tiempos) // 2", "servible"),
+            ("respaldo_ms is not None and respaldo_ms <= SLO_MS", "respaldo_ms is not None", "servible"),
             (" or caida > MAX_CAIDA", "", "canary"),
             ('previa["estado"] == "lista"', "True", "vuelta_lista"),
             ('registro["alias"]["champion"] = registro["alias"]["last_good"]', 'registro["auditoria"].clear()', "auditoria"),

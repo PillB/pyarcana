@@ -440,6 +440,11 @@ class TheYouDoCanFail(unittest.TestCase):
             "copy never made": ("    db.backup(copia)\n", '    copia.execute("CREATE TABLE jobs (key TEXT, status TEXT)")\n'),
             "admin kept": ('("queue:ack", "jobs")}', '("queue:ack", "jobs"), ("iam:admin", "*")}'),
             "daily backup": ("BACKUP_EVERY_H = 6, 4", "BACKUP_EVERY_H = 6, 24"),
+            "no backups at all": ("BACKUP_EVERY_H = 6, 4", "BACKUP_EVERY_H = 6, 0"),
+            "empty backup": ("    db.backup(copia)\n    copia.close()\n    copia = sqlite3.connect(respaldo)\n", "    copia.close()\n    return 1\n"),
+            "row before the file": ('    (carpeta / key).write_bytes(msg["artifact_bytes"])\n    with db:\n        db.execute("INSERT INTO jobs VALUES (?, \'done\')", (key,))\n',
+                                    '    with db:\n        db.execute("INSERT INTO jobs VALUES (?, \'done\')", (key,))\n    (carpeta / key).write_bytes(msg["artifact_bytes"])\n'),
+            "ack permission removed": ('("queue:ack", "jobs")}', '("queue:nack", "jobs")}'),
             "spending over budget": ("= 410, 15, 30, 1000", "= 700, 15, 30, 1000"),
         }
         for name, edit in shortcuts.items():

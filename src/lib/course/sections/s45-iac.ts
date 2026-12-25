@@ -380,7 +380,7 @@ señal cpu backlog`,
       heading: "Del worker al contenedor: Docker y Kubernetes",
       paragraphs: [
         "Para tener seis workers iguales hay que poder copiar uno. En S43 construiste una **imagen** de contenedor: una plantilla con el intérprete, las librerías y tu código. Docker publicó su herramienta en 2013 y su formato de imagen se estandarizó después como OCI (*Open Container Initiative*). Un contenedor comparte el núcleo del sistema operativo con la máquina que lo ejecuta, así que una imagen para procesadores Intel puede no correr en uno ARM.",
-        "El `Dockerfile` del código de abajo sigue el orden de S43. `WORKDIR` fija la carpeta de trabajo; las dependencias se copian e instalan antes que el código, para reutilizar el caché de capas, y `USER` deja de ser administrador. La última línea, `CMD`, es el comando de arranque. Entre corchetes, Docker la lee como un arreglo JSON, y JSON solo admite comillas dobles. Con comillas simples no avisa al construir: entrega la línea a la shell y el contenedor falla al arrancar.",
+        "El `Dockerfile` del código de abajo sigue el orden de S43. `WORKDIR` fija la carpeta de trabajo; las dependencias se copian e instalan antes que el código, para reutilizar el caché de capas, y `USER` deja de ser administrador. La última línea, `CMD`, es el comando de arranque. Entre corchetes, Docker la lee como un arreglo JSON, y JSON solo admite comillas dobles. Con comillas simples, la construcción termina, a lo sumo con un aviso: Docker entrega la línea a la shell y el contenedor falla al arrancar.",
         "**Kubernetes** (K8s), publicado por Google en 2014, reparte contenedores entre varias máquinas. Tú escribes en YAML el estado deseado, y el sistema trabaja para mantenerlo. Un **Pod** es la unidad mínima que se despliega, con uno o más contenedores. Un **Deployment** dice cuántas réplicas del Pod quieres y crea otra cuando una muere. Un **Service** les da una dirección estable, aunque los Pods cambien.",
         "Un **Ingress** describe cómo se llega a un Service desde fuera. Crear ese recurso no tiene efecto si el clúster no tiene un controlador de Ingress, el programa que lo lee y hace de proxy. El proyecto recomienda hoy Gateway, su sucesor, para lo nuevo. El **Horizontal Pod Autoscaler** cambia el número de réplicas según CPU u otra métrica, como el backlog que acabas de calcular.",
         "No todo equipo necesita Kubernetes. Muchos despliegan en plataformas gestionadas que esconden esa capa, y un worker que atiende 80 mensajes cabe en una sola máquina. Conviene conocer el modelo porque sus palabras aparecen en casi cualquier conversación sobre despliegue.",
@@ -3191,13 +3191,22 @@ def comprobaciones(base: Path) -> dict:
     r["evidencia en la DLQ"] = (db.execute("SELECT * FROM dlq").fetchall(), [("job-poison", 3, "monto vacio")])
     r["reportes en la carpeta"] = ({f.name: f.read_bytes() for f in carpeta.iterdir()}, {"job-iqu-1": b"ok"})
     r["jobs restaurados"] = (restaurar(db, base / "respaldo.db"), 1)
-    r["respaldo en disco"] = ((base / "respaldo.db").exists(), True)
+    try:  # el almacén falla: no se puede escribir dentro de un archivo
+        process_once(db, archivo / "roto", {**normal, "idempotency_key": "job-2"})
+    except OSError:
+        pass
+    hechos = db.execute("SELECT count(*) FROM jobs WHERE key = 'job-2' AND status = 'done'").fetchone()[0]
+    r["sin archivo no hay fila done"] = (hechos, 0)
     db.close()
+    copia = abrir(base / "respaldo.db")  # abre el respaldo sin pasar por tu función
+    r["respaldo legible"] = (copia.execute("SELECT key FROM jobs WHERE status = 'done'").fetchall(), [("job-iqu-1",)])
+    copia.close()
+    r["confirmar un mensaje"] = (allow("queue:ack", "jobs"), True)
     r["guardar un reporte"] = (allow("object:put", "reports-iqu"), True)
     r["administrar la cuenta"] = (allow("iam:admin", "*"), False)
     r["escribir en los backups"] = (allow("object:put", "backups-iqu"), False)
     r["enviar a un host desconocido"] = (allow("object:put", "reports-iqu", "unknown.example"), False)
-    r["cadencia dentro del RPO"] = (BACKUP_EVERY_H <= RPO_H, True)
+    r["cadencia dentro del RPO"] = (0 < BACKUP_EVERY_H <= RPO_H, True)
     r["pronóstico dentro del presupuesto"] = (GASTADO_PEN / DIA * DIAS_MES <= BUDGET_PEN, True)
     return r
 

@@ -470,7 +470,7 @@ lote sin probar TUNE_BATCH_OR_CAPACITY`,
         "El **canary** de S44 daba a la versión nueva una parte pequeña del tráfico y medía sus errores. Con un modelo eso no alcanza, porque puede responder sin errores y ordenar mal. Por eso se mide también la **calidad**: qué proporción de las prioridades que dio cada modelo confirmó el equipo al revisar el caso.",
         "La calidad se compara con la del vigente **durante las mismas horas**. Si comparas el canary de un lunes con el promedio de la semana pasada, mides sobre todo la diferencia entre los días. Aquí el límite es una caída de 5 puntos y un 1 % de errores, y el tráfico del canary no pasa del 10 %.",
         "Los **hooks de monitoreo** son funciones que el servicio llama después de cada respuesta para registrar datos. Este canary necesita tres: errores, calidad y **drift** (el cambio en los datos que entran, de S46). Si uno está apagado, falta una de las señales con las que decides.",
-        "Un límite superado detiene el canary con `STOP_CANARY`, aunque la muestra sea pequeña. Si no hay daño visible, pero hay menos de 200 solicitudes o falta un monitor, la acción es `COLLECT_MORE_SHADOW_EVIDENCE`: volver a shadow, donde nadie queda expuesto, y reunir lo que falta.",
+        "Un límite superado detiene el canary con `STOP_CANARY`, aunque la muestra sea pequeña. Con menos de 100 solicitudes, un solo error ya pasa del 1 %, así que habrá alguna parada falsa; se acepta porque volver a abrir el canary cuesta poco. Si no hay daño visible, pero hay menos de 200 solicitudes o falta un monitor, la acción es `COLLECT_MORE_SHADOW_EVIDENCE`: volver a shadow, donde nadie queda expuesto, y reunir lo que falta.",
       ],
       code: {
         language: 'python',
@@ -3156,7 +3156,7 @@ sin_clave MISSING:hooks`,
         ],
         tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `STOP_CANARY`, `COLLECT_MORE_SHADOW_EVIDENCE`.",
         feedback:
-          "El starter dividía los aciertos entre todas las solicitudes, y cada caso sin revisar contaba como un desacierto. Un canary bueno se detenía solo porque la revisión humana iba con retraso.",
+          "El starter dividía los aciertos entre todas las solicitudes, y cada caso sin revisar contaba como un desacierto. Un canary bueno se detenía solo porque la revisión humana iba con retraso. La calidad espera a las 100 revisiones porque, con 10, un solo caso la mueve 10 puntos; un error, en cambio, se cuenta desde la primera solicitud.",
         retrospective:
           "Una tasa necesita el denominador que corresponde a su pregunta. Pregunta: ¿por qué se puede parar por errores sin tener revisiones? Porque el error se ve al instante. En T4-B prepararás la vuelta atrás para una versión que ya atiende a todos.",
         starterCode: {
@@ -3775,9 +3775,11 @@ def revisar() -> list[str]:
         "servible": [servible([0.3], [0.1 + 0.2], tiempos, 16, 40), servible([0.3, 0.1], [0.3], tiempos, 16, 40),
                      servible([0.3], [0.6], lentos, 16, 40), servible([0.3], [0.3], lentos, 16, 40),
                      servible([0.3], [0.3], lentos, 16, None), servible([0.3], [0.3], tiempos, 128, 40),
-                     servible([0.3], [0.3], tiempos, 16, None)]
+                     servible([0.3], [0.3], tiempos, 16, None), servible([0.3], [0.3], tiempos, 16, 450),
+                     servible([0.3], [0.3], lentos, 16, 450)]
         == ["PASS", "DISABLE_INCONSISTENT_SERVING", "DISABLE_INCONSISTENT_SERVING", "ACTIVATE_SAFE_FALLBACK",
-            "TUNE_BATCH_OR_CAPACITY", "TUNE_BATCH_OR_CAPACITY", "REHEARSE_FALLBACK"],
+            "TUNE_BATCH_OR_CAPACITY", "TUNE_BATCH_OR_CAPACITY", "REHEARSE_FALLBACK",
+            "REHEARSE_FALLBACK", "TUNE_BATCH_OR_CAPACITY"],
         "canary": [decidir_canary(SANO, BASE_CANARY, MONITORES), decidir_canary(peor, BASE_CANARY, MONITORES),
                    decidir_canary({**SANO, "errores": 3}, BASE_CANARY, MONITORES),
                    decidir_canary({"n": 10, "errores": 3, "aciertos": 9}, BASE_CANARY, MONITORES),

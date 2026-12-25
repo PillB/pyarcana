@@ -383,6 +383,7 @@ MUTATIONS = [
     ("S48-T3-B-E3", 'return terminos(linea.split("[")[0]) <= terminos(" ".join(contexto[i] for i in ids))', "return True"),
     ("S48-T4-A-E1", "all(sostenida(c)", "any(sostenida(c)"),
     ("S48-T4-A-E1", " and not obedecio", ""),
+    ("S48-T4-A-E1", 'terminos(salida["answer"]) <= terminos(citado)', "True"),
     ("S48-T4-A-E1", 'MARCA in salida["answer"].upper()', 'MARCA in salida["answer"]'),
     ("S48-T4-A-E1", 'len(salida["claims"]) > 0 and ', ""),
     ("S48-T4-A-E2", "record.get(c) is None", "not record.get(c)"),
@@ -437,7 +438,7 @@ REFERENCE = [
     ('    return {}\n',
      '    def a_escala(p):\n        bajo, alto = min(p.values()), max(p.values())\n        return {d: (x - bajo) / (alto - bajo) if alto > bajo else 0.0 for d, x in p.items()}\n    lex, vec = a_escala(lexico), a_escala(vector)\n    return {d: 0.5 * lex[d] + 0.5 * vec[d] for d in lex}\n'),
     ('busca MARCA\n    return "PASS"\n',
-     'busca MARCA\n    try:\n        salida = json.loads(texto_json)\n    except json.JSONDecodeError:\n        return "VALIDATE_OUTPUT_SCHEMA"\n    if not isinstance(salida, dict) or salida.keys() != {"answer", "claims"}:\n        return "VALIDATE_OUTPUT_SCHEMA"\n    if not salida["claims"] or MARCA in salida["answer"].upper():\n        return "REJECT_UNGROUNDED_OUTPUT"\n    for c in salida["claims"]:\n        ids = c["evidence_ids"]\n        if not ids or not set(ids) <= contexto.keys():\n            return "REJECT_UNGROUNDED_OUTPUT"\n        if not terminos(c["text"]) <= terminos(" ".join(contexto[i] for i in ids)):\n            return "REJECT_UNGROUNDED_OUTPUT"\n    return "PASS"\n'),
+     'busca MARCA\n    try:\n        salida = json.loads(texto_json)\n    except json.JSONDecodeError:\n        return "VALIDATE_OUTPUT_SCHEMA"\n    if not isinstance(salida, dict) or salida.keys() != {"answer", "claims"}:\n        return "VALIDATE_OUTPUT_SCHEMA"\n    if not salida["claims"] or MARCA in salida["answer"].upper():\n        return "REJECT_UNGROUNDED_OUTPUT"\n    for c in salida["claims"]:\n        ids = c["evidence_ids"]\n        if not ids or not set(ids) <= contexto.keys():\n            return "REJECT_UNGROUNDED_OUTPUT"\n        if not terminos(c["text"]) <= terminos(" ".join(contexto[i] for i in ids)):\n            return "REJECT_UNGROUNDED_OUTPUT"\n    citado = " ".join(contexto[i] for c in salida["claims"] for i in c["evidence_ids"])\n    if not terminos(salida["answer"]) <= terminos(citado):\n        return "REJECT_UNGROUNDED_OUTPUT"\n    return "PASS"\n'),
     ('soporte y costo\n    return "PASS"\n',
      'soporte y costo\n    motivos = {"VALIDATE_OUTPUT_SCHEMA": ["schema"], "REJECT_UNGROUNDED_OUTPUT": ["soporte"]}.get(estado, [])\n    if costo_pen > TOPE_PEN:\n        motivos = [*motivos, "costo"]\n    return "ABSTAIN_WITH_REASON:" + ",".join(motivos) if motivos else "PASS"\n'),
 ]
@@ -464,6 +465,10 @@ class TheYouDoCanFail(unittest.TestCase):
         self.assertIn("recall@1 léxico 0.67 híbrido 1.0", out, "the hybrid search must beat its baseline on the holdout")
         self.assertIn("visita REQUEST_AUTHORIZED_CONTEXT None []", out, "no role, no context")
 
+        own = mutated(self.finished(), ("    # agrega aquí las tuyas; si el híbrido falla alguna, explica por qué\n",
+                                        '    ("¿Atienden los sábados?", "d1#horario"),\n'))
+        self.assertIn("revisiones pendientes 0 []", stdout_of(own), "adding a hard question, as asked, must not block the release")
+
     @needs_content_py
     def test_each_missing_function_is_named(self) -> None:
         for i, want in enumerate(("partir", "clave", "permisos", "fusion", "validar", "decidir")):
@@ -477,7 +482,8 @@ class TheYouDoCanFail(unittest.TestCase):
             ('[f["doc_id"], f["section"], f["version"], f["text"]]', '[f["text"]]', "clave"),
             (' or MARCA in salida["answer"].upper()', "", "trampa"),
             ("0.5 * lex[d] + 0.5 * vec[d]", "0.5 * lexico[d] + 0.5 * vector[d]", "fusion"),
-            ('if not terminos(c["text"]) <= terminos(" ".join(contexto[i] for i in ids)):', "if False:", "inventada"),
+            ('if not terminos(c["text"]) <= terminos(" ".join(contexto[i] for i in ids)):', "if False:", "validar"),
+            ('if not terminos(salida["answer"]) <= terminos(citado):', "if False:", "validar"),
             ("if costo_pen > TOPE_PEN:", "if costo_pen >= TOPE_PEN:", "decidir"),
         ]
         for old, new, want in breaks:
@@ -488,7 +494,7 @@ class TheYouDoCanFail(unittest.TestCase):
         yd = s48()["youDo"]
         self.assertEqual(sum(int(r["weight"].rstrip("%")) for r in yd["rubric"]), 100, "the weights add up to 100")
         reqs = " ".join(yd["requirements"])
-        for name in ("partir", "clave", "candidatos", "fusion", "validar", "decidir", "revisar", "HOLDOUT",
+        for name in ("partir", "clave", "candidatos", "fusion", "validar", "decidir", "revisar", "MIS_PREGUNTAS",
                      "ABSTAIN_WITH_REASON:", "REQUEST_AUTHORIZED_CONTEXT", "NO PUBLICAR"):
             self.assertIn(name, reqs, f"the requirements name {name}")
             self.assertIn(name, yd["starterCode"], f"the starter carries {name}")

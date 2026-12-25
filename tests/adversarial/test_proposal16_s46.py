@@ -477,6 +477,8 @@ class TheYouDoCanFail(unittest.TestCase):
             ("if target.get(row[key]) != row:", "if row[key] not in target:", "merge"),
             ("a[1] > b[0]", "a[1] >= b[0]", "backfill"),
             ('    if not e["owner"]:\n        return "PAGE_DATA_OWNER"\n', "", "decisiones"),
+            ('    e = evidencia\n', '    e = evidencia\n    if e["null_rate"] > e["max_null"]:\n        return "OPEN_QUALITY_INCIDENT"\n', "decisiones"),
+            ('{"run_id": run_id, "inputs"', '{"corrida": run_id, "inputs"', "linaje"),
         ]
         for old, new, want in breaks:
             with self.subTest(want):

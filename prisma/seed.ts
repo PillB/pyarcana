@@ -13926,7 +13926,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
     },
     {
       concept: "shadow-canary-monitoring",
-      question: "Un canary al 5 % no muestra errores técnicos, pero sus 50 primeros casos traen menos urgentes que los del modelo vigente en las mismas horas. ¿Qué indica?",
+      question: "Un canary al 5 % no muestra errores técnicos, pero el equipo confirma el 70 % de sus prioridades y el 80 % de las del modelo vigente, en las mismas horas. ¿Qué indica?",
       options: [
         "Que todo va bien: un canary se detiene por errores técnicos, y no hubo ninguno en toda la prueba",
         "Que la comparación no sirve, porque el canary y el vigente atendieron solicitudes en el mismo horario",

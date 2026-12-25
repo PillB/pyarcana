@@ -92,7 +92,7 @@ con linaje True []`,
       },
       subtopicId: "S46-T1-A",
       paragraphs: [
-        "Una **ventana** agrupa los eventos de un tramo de event time, por ejemplo de 100 a 110. Escribimos `[100, 110)` porque incluye el 100 y deja fuera el 110, que abre la ventana siguiente. Así cada evento cae en una sola ventana, la que da la división entera: `event_time // 10 * 10`.",
+        "Una **ventana** agrupa los eventos de un tramo de event time, por ejemplo de 100 a 110. Escribimos `[100, 110)` porque incluye el 100 y deja fuera el 110, que abre la ventana siguiente. Así cada evento cae en una sola ventana, la que da la división entera: `event_time // 10 * 10`. A esta ventana, de tamaño fijo y sin solape con la siguiente, se le llama *tumbling*.",
         "El watermark se calcula con el evento más nuevo visto hasta ahora: `max_event_time − lag`. El **lag** es el atraso que esperas de la red. Si has visto 115 y el lag es 5, el watermark es 110: estimas que ya llegó todo lo anterior a 110. El watermark no retrocede cuando entra un lote viejo, así que guardas el máximo de toda la corrida y no el de cada lote.",
         "La etiqueta compara el watermark con el **fin de la ventana**, no con el evento. Mientras `watermark < window_end`, la ventana sigue abierta y el evento es `ON_TIME`. Al cerrarse empieza la gracia, **`allowed_lateness`**: el tiempo extra durante el que aceptas un evento tardío y corriges el total. Hasta `window_end + allowed_lateness` el evento es `ALLOWED_LATE`, y desde ahí es `LATE`.",
         "Sigue el ejemplo con watermark 110 y gracia 5. El evento 112 pertenece a `[110, 120)`, que está abierta. Los eventos 100 y 105 pertenecen a `[100, 110)`, que cerró en 110 y admite tardíos hasta 115. El evento 98 pertenece a `[90, 100)`, cuya gracia terminó en 105, así que va a la política para lo tardío.",
@@ -2736,7 +2736,7 @@ huerfano_y_nulos TRACE_LINEAGE`,
         preamble:
           "- **Contexto:** en `CASO-HYO-046-4A`, cada lote se une a la partición y se repite para comprobar que nada cambia.\n- **Meta:** reparar `merge_incremental` y completar las reglas de `estado`.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** cuenta cambios y no filas leídas; no edites los lotes.",
         instruction:
-          "S46-T4-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Suma un cambio solo cuando la fila es nueva o distinta de la guardada.\n2. Comprueba que la partición tenga las mismas claves que la fuente.\n3. Exige que la segunda corrida cambie cero filas.\n4. Compara `small_files` con su máximo.",
+          "S46-T4-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Suma un cambio solo cuando la fila es nueva o distinta de la guardada.\n2. Comprueba que la partición tenga las mismas claves que la fuente; en este ejercicio, `rows` trae todas las filas que la fuente tiene para ese día.\n3. Exige que la segunda corrida cambie cero filas.\n4. Compara `small_files` con su máximo.",
         hint: "`target.get(row[key]) != row` es verdadero si la clave falta o si algún valor cambió.",
         hints: [
           "`valor_corregido` cambia una fila en la primera corrida: si solo insertas claves nuevas, pierdes esa corrección.",
@@ -3479,8 +3479,8 @@ def revisar() -> list[str]:
         and not backfill_ok([[9, 13], [12, 14]], 9, 9)
         and not backfill_ok([[9, 9]], 9, 9)
         and not backfill_ok([[9, 12]], 9, 0),
-        "linaje": sorted(map(str, lineage_record("run-46", {"b", "a"}, {"c"}, "b07c", "analytics").values()))
-        == ["['a', 'b']", "['c']", "analytics", "b07c", "run-46"],
+        "linaje": lineage_record("run-46", {"b", "a"}, {"c"}, "b07c", "analytics")
+        == {"run_id": "run-46", "inputs": ["a", "b"], "outputs": ["c"], "code_version": "b07c", "owner": "analytics"},
         "decisiones": [ops_status({**sano, **cambio}) for cambio in (
             {},
             {"owner": ""},
@@ -3489,8 +3489,12 @@ def revisar() -> list[str]:
             {"null_rate": 0.3},
             {"recuperado_min": 690},
             {"acciones": []},
+            {"owner": "", "atraso_min": 80, "null_rate": 0.3, "acciones": []},
+            {"atraso_min": 80, "null_rate": 0.3, "acciones": []},
+            {"null_rate": 0.3, "acciones": []},
         )] == ["PASS", "PAGE_DATA_OWNER", "QUARANTINE_DATASET", "QUARANTINE_DATASET",
-               "OPEN_QUALITY_INCIDENT", "DECLARE_DATA_INCIDENT", "DECLARE_DATA_INCIDENT"],
+               "OPEN_QUALITY_INCIDENT", "DECLARE_DATA_INCIDENT", "DECLARE_DATA_INCIDENT",
+               "PAGE_DATA_OWNER", "QUARANTINE_DATASET", "OPEN_QUALITY_INCIDENT"],
     }
     return [nombre for nombre, cumple in revisiones.items() if not cumple]
 
