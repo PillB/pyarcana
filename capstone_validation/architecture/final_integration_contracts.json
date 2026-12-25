@@ -49,8 +49,8 @@
     },
     {
       "capstoneId": "CP-N2-A",
-      "interface": "eda.profile(dataset) -> EdaReport",
-      "version": "2.0.0",
+      "interface": "cp_n2_a.run(data_dir, out_dir, cutoff, meses) -> int",
+      "version": "3.0.0",
       "contractType": "python_module",
       "syntheticScenario": "shared_scenario_v1",
       "contractTestsPresent": true,

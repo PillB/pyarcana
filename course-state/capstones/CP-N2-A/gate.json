@@ -4,11 +4,11 @@
   "name": "Executive Data Quality & EDA Portfolio",
   "level": 2,
   "acceptance_criteria": [
-    "EDA reproducible sobre dataset sintético con métricas de calidad.",
-    "Reconciliación de conteos origen vs analizados.",
-    "Memo ejecutivo (texto) con hallazgos y limitaciones.",
-    "Sin claims de impacto no medidos.",
-    "Métricas JSON: completeness, null_rate, n_rows, recon_delta."
+    "cp_n2_a.cargar() lee clientes.csv (cliente_id,region) y tx.csv (tx_id,cliente_id,fecha,monto), normaliza ids y falla con ValueError si una columna o un tipo no cumplen.",
+    "portfolio_summary() devuelve el dict del You Do de S17 más rows_clientes, rows_tx, clave_maestro_unica y total_tx; reconciled compara contra el detalle de tx.",
+    "monto_por_mes() usa pivot_table con aggfunc=\"sum\", columnas region y monto_AAAA-MM en orden, y no pierde meses en silencio.",
+    "El memo tiene cinco secciones, muestra las cifras y no usa palabras causales; si no reconcilia, run devuelve 1 sin publicar.",
+    "Repetir la corrida da los mismos tres archivos; las 12 pruebas pasan contra la referencia y fallan contra el starter sin completar."
   ],
   "rubric_0_3": {
     "correctness": {
@@ -31,7 +31,7 @@
         "2": "Bordes y errores no críticos manejados.",
         "3": "Resiliente y con mensajes accionables."
       },
-      "focus": "Nulos y outliers reportados, no ocultos."
+      "focus": "Ids sucios, columnas o tipos distintos y un maestro duplicado se detectan, no se ocultan."
     },
     "maintainability": {
       "weight_hint": 0.25,
@@ -42,7 +42,7 @@
         "2": "Módulos/funciones claros y legibles.",
         "3": "Diseño limpio, testeable y documentado."
       },
-      "focus": "Script/notebook reproducible con seed."
+      "focus": "Funciones pequeñas y reproducibles: la misma corrida da los mismos archivos."
     },
     "responsible_use": {
       "weight_hint": 0.2,
@@ -55,7 +55,7 @@
       },
       "focus": "Limitaciones y no-go de uso listados en memo/card."
     },
-    "gate_rule": "Promedio ponderado conceptual ≥ 2.4/3 y ningún criterio crítico < 2; cero P0 de seguridad/privacidad/fraude-inference."
+    "gate_rule": "Promedio ponderado >= 2.4/3 y ningún criterio crítico < 2; cero P0."
   },
   "dependencies": [
     "CP-N1-C",
@@ -64,22 +64,14 @@
     "S16",
     "S17"
   ],
-  "wow_factor_definition": "Portfolio EDA ejecutable con reconciliación, métricas de calidad y memo ejecutivo listo para CV — datos 100% sintéticos.",
-  "scoring_weights_reference": {
-    "correctness": 0.35,
-    "edge_cases_data": 0.2,
-    "tests": 0.15,
-    "design": 0.1,
-    "reproducibility": 0.1,
-    "communication_limits": 0.1,
-    "pass_threshold": 0.8
-  },
+  "wow_factor_definition": "Portafolio reproducible que une clientes y transacciones sin inflar montos, separa el pasado del corte y lo explica en un memo sin claims causales; datos 100% sintéticos.",
   "prohibitions": [
     "No real PII",
     "No fraud inference as automatic decision",
     "No hardcoded production secrets",
     "Synthetic or legally reusable data only"
   ],
-  "package_version": "2.0.0",
-  "generated_at": "2026-07-20T14:53:43Z"
+  "package_version": "3.0.0",
+  "generated_at": "2026-07-20T14:53:43Z",
+  "rubric_source": "RUBRIC.json: los pesos y la regla de aprobación son los de ese archivo; tests/adversarial/test_cp_n2_a_contract.py comprueba que coinciden."
 }
