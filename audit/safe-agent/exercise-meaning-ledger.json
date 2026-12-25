@@ -6480,6 +6480,246 @@
       "reason": "a proven breaking change is blocked before the debt date is negotiated. Same task: continue, block or negotiate.",
       "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 649,
+      "id": "S43-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "29dfa5d6a100c23964923cf86a5d045b37909900392cf939f4916cf2f9226c54",
+      "to_fp": "6fe628989c2052055a352eb2b7d930e05160c8187d0f2107f00cb58e2ee0ab22",
+      "reason": "one case per rule replaces a single passing record, and the flags became the step order, the rebuilt layers and two digests. Same task: fix the layer cache contract.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 650,
+      "id": "S43-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "bec6c81f87d61cdbd0bf7846229d6e7d44b5dda6a6d68f4950964365922830f7",
+      "to_fp": "bda8df52183b9aa3a203208036d91b9ff6f95186d3bd9a0bd4cd599a3edf2ccd",
+      "reason": "each adverse record breaks one rule, and a None counts as missing. Same task: pass, reorder or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 651,
+      "id": "S43-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "2c948929bb4f9f6929bea36c97467ead798cc4d95878208245fcf3d669e39e73",
+      "to_fp": "71722583850594334af22fed9e907ecce501358dc5cdf56ac53da0eeb3071246",
+      "reason": "adds a file with no lock, a commented COPY and a blank file, which the old find() approved or missed. Same task: read the order in a Dockerfile.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 652,
+      "id": "S43-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "4e55e281b501e787f9aa321ae97257d41663079ab2873222c389bf607e0f5328",
+      "to_fp": "ccba9f961cbfa840cfd1c6af07e3b224908bbd3065236cefeb7dbae79805a83d",
+      "reason": "the base is a real reference checked by its 64-digit digest, with boundary cases for UID and size. Same task: pinned base and non-root.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 653,
+      "id": "S43-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "2a4cc35f9d2cd97820f53873e2e8186083769980c006b3fc3db41144976f7720",
+      "to_fp": "7aaea215843c1cc6868536fe2c3b6f316b4ad5e1819fc0e630286c7b59c596cf",
+      "reason": "UID 0 and an empty capability set are data, None is missing. Same task: pass, rebuild or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 654,
+      "id": "S43-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "7d0e2ba80dd0950b495e2c2b2e80b2f7c3f0ecbf54a0107ec593b5db3a78d61b",
+      "to_fp": "266be6b664ccebfe8c6b878be6973845f4b87b81c302b3295e5745b5cbe2218e",
+      "reason": "the last USER line counts, user:group is accepted, and the invalid reference with two tags is gone. Same task: read USER and base.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 655,
+      "id": "S43-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "2b280c6af203730b805e8a422a24695cba6adcd541b65f53efd740b91cbfdfca",
+      "to_fp": "28f4f33a7c242ba92d83fddcded6b6ec551782ba73cf2070612b9feb75cfcfdc",
+      "reason": "image variables are read by name instead of a secret_baked flag; a misclassified volume now returns CLASSIFY_VOLUME, as the theory says. Same task: no baked secrets and classified volumes.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 656,
+      "id": "S43-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "a101762c5dc42dcf387a82dbee5a3790ee6f66784c54f2a365b7a36f00e90256",
+      "to_fp": "25832061030468be77bb65e6b1ca63837f6256c1bcc90a9470a25c5d8116747b",
+      "reason": "an empty variable map is valid and None is missing. Same task: classify secrets and volumes.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 657,
+      "id": "S43-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "7d2da7c981ca37c9409fa722eb17e88a85add2076d0243726e2295b766bbdac8",
+      "to_fp": "070c9c79c42fe77b77c639194ee577dc806f5b194196cd1c6089007b41afa48e",
+      "reason": "adds ARG, a copied and deleted .env, and a _FILE path; an exposed secret is reported before a missing classification. Same task: inspect layers and mounts.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 658,
+      "id": "S43-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "477469f18325a03e72debab19b382ee0a57a1b72d7d7157b8f12bc1fad78690b",
+      "to_fp": "c9eec2e8f42961b843b6adfb2d428f9666f06bbadf4588b4bf8c8eae9114a47b",
+      "reason": "probe answers with the database down replace flags, one broken rule per case. Same task: probes and drain.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 659,
+      "id": "S43-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "69e8b4a6e42324ff1ca3ae05dc7aa6039061a84414d940458f0b311c236eefb2",
+      "to_fp": "fe544a6b0276327397f39cf38bcdf053fe885960eca14536589b3e7754f2041a",
+      "reason": "zero lost requests is data and a grace of 0 is a breach, not a hole. Same task: pass, isolate or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 660,
+      "id": "S43-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "cead645481455980a6164e2e9727c0ee3bf70cd863e58705bacd7800bd83515a",
+      "to_fp": "6c50695ce023b642dd54b1cfc2e56714c6e7237be97e5aabce151318cf3a84b5",
+      "reason": "the log is judged line by line, so an honest 503 passes. Same task: audit the probe log.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 661,
+      "id": "S43-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "71f266b566f942e33c2745c1577fda5d605d2eb896b81eebdaf6568c325307b3",
+      "to_fp": "014f40531b753cfcdde2341341e26da5aa58feb905f4d378305a32118b5c85e4",
+      "reason": "one broken rule per case, including a missing service and a single attempt. Same task: healthy stack with app retries.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 662,
+      "id": "S43-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "5355c7962e4a21960ca3b1cf526d64983ea7ca520a0af9129de288b5088c614d",
+      "to_fp": "d0482dbc5e54e6829a5153fe38a2acf3f602fd34d4e761e41ffbf8232cb6559f",
+      "reason": "an empty healthy set is a full outage, None is missing. Same task: pass, stop or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 663,
+      "id": "S43-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "5fc8dbe73d80cad5a250bae1e913b4d59bdadbe8be4c5f8c4d27fc25b035ebb6",
+      "to_fp": "49ed9111e731df15b44d325c96641ba597d8c65b48cafa12a2b4cd2c3562c5a2",
+      "reason": "services are read by block, so healthcheck retries no longer count as the application's. Same task: audit compose.yaml.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 664,
+      "id": "S43-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "488ec9c574475c0d7ed70442401c06041e8cfdc4c49c99e67845397e98208991",
+      "to_fp": "78c0057d208ef235739c11b42f2955875f92ca6a26ead33f46bde03d316e3da7",
+      "reason": "compatibility is computed from the dropped columns and the columns in use, so a timely contract passes. Same task: compatible migration and restore.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 665,
+      "id": "S43-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "c5140b6e9568c07b369b1dbc4c8188c9d0154b9c1e3606fe94499bef3bb7f130",
+      "to_fp": "961b1319e0e296de941fb74e55ec3df6be0bf331d53c0c3de6da1d55201f54cb",
+      "reason": "an empty drops set is normal and 0 restored rows is a failed drill. Same task: pass, roll back or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 666,
+      "id": "S43-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "67a8c6267ce8f992270ba31f9c48f941fb0598a5226f21e45c181602f2bbfee1",
+      "to_fp": "0b6bc7b15fb6499fa8ad1ac4a6fbacc3c1d4d3a1e9941eda5553e90826435df9",
+      "reason": "fields are parsed, so `tmp, db` is caught; SKIPPED asks for the drill, as the theory says. Same task: audit the runbook.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 667,
+      "id": "S43-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "6e0f85b559c3cecee6e0e65e939995c8bd4eb5e369e9b48455eea8178c51fd7a",
+      "to_fp": "e1d049ddf89866733fe26cb7d4d591053ab9d99e57c002de0f39301083f5709f",
+      "reason": "the digest needs 64 hex digits, and `sha256:abc` is now an adverse case. Same task: pinned lock and slim runtime.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 668,
+      "id": "S43-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "425fbeebfddcf1cb71f855db6c1c1b971e5f91cd3b2c33b860a6891ef530e554",
+      "to_fp": "fac4ae4eb844ef29513d5b7f113d08cea4472e2bd8ba0a6cfa061835c68a3ac0",
+      "reason": "an empty list of unlocked packages is the good answer, None is missing. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 669,
+      "id": "S43-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "50f2ff1dcd569868179c4cd3563cf76e7b107a2591614adfc877b26f6d46a4f9",
+      "to_fp": "41bc5bed19737efce33bcac81d9461784bc24366c02bdaec5881c3eda6a93a21",
+      "reason": "checks the base digest, and gcc counts only in the last stage. Same task: audit the two-stage Dockerfile and its lock.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 670,
+      "id": "S43-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "ac47b4d1c09f5e5edfbb740512c0576ad196d6835429cafa9cb5fa6fd1112b53",
+      "to_fp": "0462b8bc64f394de2e802b137ef604a5d0cf41b9e771c47b5901b0b6468e3f43",
+      "reason": "one case per rule and per side of each limit. Same task: clean scan and limits above 0.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 671,
+      "id": "S43-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "d758034fcfc877e421009592d731861c10e2cfc791df2e39af362726111c9451",
+      "to_fp": "73dea643e5e94490aeaeb997933da2a979f47a7c237a11c2c40051438c6ee9cf",
+      "reason": "an unscanned image is missing data instead of 0 findings. Same task: pass, quarantine or missing.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 672,
+      "id": "S43-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "3f2cb5833ff6f3572990e17f7e676b48799f9e96fa1b3f484ff9b70e169fb0f2",
+      "to_fp": "5f9ee0fe8dc50cf35ca520166af08932cd73f164e103ae836500dbeeb5f0873c",
+      "reason": "an unreadable or absent count is triaged, and a proven fault is quarantined first. Same task: audit the scan report.",
+      "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

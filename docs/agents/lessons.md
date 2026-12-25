@@ -1707,3 +1707,18 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+## Proposal 16, S43: text checks that match the wrong line (25 Dec 2026)
+
+- **A substring over a whole file reads evidence from the wrong place.** Four S43 reference solutions
+  approved bad files: `"retries" in compose` matched the healthcheck's retries instead of the
+  application's, `"ephemeral: db" not in runbook` passed `ephemeral: tmp, db`, the first `USER` line was
+  read where Docker uses the last, and `startswith("sha256:")` accepted a digest with no digits. Fix:
+  parse the unit that is judged (the service block, the list, the last instruction, the 64 hex digits)
+  and add one case where the word is present in the wrong place. Guard: `MUTATIONS` in
+  `tests/adversarial/test_proposal16_s43.py` plants each of the four.
+- **A file the lesson shows must pass the lesson's own reviewer.** The S43 test fills the placeholders of
+  the theory's Dockerfile and compose.yaml and expects `READY` from the You Do reviewer.
+- **Three contracts read a section's wording.** `test_master_curriculum_specificity` wants the eight
+  callouts to open with a fixed phrase and `meets_contract =` in the E1 exercises; the self-check keys
+  follow the cycle of `scripts/rebalance_selfcheck_positions.mjs`; a figure caption that stops naming a
+  concept (`commit`, `dependencias`) raises the figure debt in `test_concept_depth_ratchets`.
