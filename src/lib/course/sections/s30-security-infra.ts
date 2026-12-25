@@ -15,16 +15,16 @@ export const section30: CourseSection = {
   index: 30,
   title: "Entity resolution probabilístico",
   shortTitle: "ER probabilístico",
-  tagline: "Motor de entity resolution testeable: benchmark etiquetado, blocking medido, comparadores explicables y cola de revisión",
+  tagline: "Motor de entity resolution (decidir si dos registros son la misma entidad) con pruebas: comparadores explicables, blocking (comparar solo dentro de grupos) con recall medido y cola de revisión",
   estimatedHours: 9,
   level: "Práctica independiente",
   phase: 2,
   icon: "GitMerge",
   accentColor: "bg-gradient-to-br from-fuchsia-500 to-purple-900",
   jobRelevance:
-    "Aquí construyes un motor de entity resolution testeable: comparadores, blocking con recall medido (esto es, qué fracción de los pares verdaderos pasan el filtro rápido), pesos y umbrales, y métricas de precisión y recall. Los scores solo priorizan la cola de revisión clerical; nunca etiquetan fraude, parentesco ni colusión. En equipos de datos de bancos, telecom o retail en Perú y LatAm, este motor une contactos duplicados antes de alimentar grafos de evidencia y almacenes SQL.",
+    "Aquí construyes un motor de entity resolution (decidir si dos registros describen a la misma persona o empresa) que se puede probar. Tiene comparadores, pesos, umbrales y métricas de precisión y recall. Usa blocking (agrupar registros por una clave barata para comparar solo dentro del grupo) con recall medido: qué fracción de los pares verdaderos pasan ese filtro rápido. Los scores (puntajes de similitud entre 0 y 1) solo priorizan la cola de revisión clerical; nunca etiquetan fraude, parentesco ni colusión. En equipos de datos de bancos, telecom o retail en Perú y LatAm, este motor une contactos duplicados antes de alimentar grafos de evidencia y almacenes SQL.",
   learningOutcomes: [
-    { text: "Implementar comparadores exact, edit, token y fecha que devuelven score en [0,1] y registrar el aporte por campo" },
+    { text: "Implementar comparadores exacto, por edición (letras cambiadas), por tokens (palabras en cualquier orden) y de fecha que devuelven un score en [0,1], y registrar el aporte por campo" },
     { text: "Clasificar ausencia de campo como missing (vacío ≠ desacuerdo) y bajar el peso de valores frecuentes en acuerdos" },
     { text: "Diseñar claves de blocking y medir candidate recall sobre un gold sintético etiquetado" },
     { text: "Estimar el costo de pares por bloque y filtrar pares imposibles antes del scorer (filter_before_score)" },
@@ -36,18 +36,25 @@ export const section30: CourseSection = {
   theory: [
     {
             heading: "Dos fichas con el mismo nombre mal escrito de dos maneras distintas",
+      figure: {
+        id: "S30-er-pipeline",
+        caption:
+          "La zona gris no es un fallo del modelo: es el caso donde la evidencia solo alcanza para un «probablemente».",
+        alt:
+          "Grafo de dos registros a un par candidato, de ahí a un score, y del score a entidad resuelta o cola humana.",
+      },
       paragraphs: [
         "«María Rodríguez» en una, «Maria Rodriguez Perez» en otra, con teléfonos que coinciden en seis de nueve dígitos. ¿Es la misma persona? A veces sí, a veces son madre e hija, y a veces son dos desconocidas que comparten un apellido común. Esta sección trata de responder esa pregunta con evidencia y de decir con honestidad cuándo no se puede responder.",
-        "Antes de nada, un límite que ordena todo lo demás. La **entity resolution** contesta una sola pregunta: ¿estos dos registros apuntan a la misma entidad del mundo real? Un score alto no es un veredicto de fraude ni una prueba de parentesco. Lo único que hace un score es ordenar una cola para que una persona revise primero lo más probable.",
-        "Comparar todo contra todo es inviable: un millón de registros da medio billón de pares. La salida es el **blocking** — agrupar por una clave barata, como las primeras letras del apellido más el año, y comparar solo dentro de cada grupo. Se gana tiempo y se paga un precio que hay que medir: los pares verdaderos que quedaron en grupos distintos y ya nunca se compararán.",
+        "Antes de nada, un límite que ordena todo lo demás. La **entity resolution** (ER) contesta una sola pregunta: ¿estos dos registros apuntan a la misma entidad del mundo real? Un score alto no es un veredicto de fraude ni una prueba de parentesco. Lo único que hace un score es ordenar una cola para que una persona revise primero lo más probable.",
+        "Comparar todo contra todo es inviable: un millón de registros da medio billón de pares. La salida es el **blocking** — agrupar por una clave barata, como las primeras letras del apellido más el año, y comparar solo dentro de cada grupo. Se gana tiempo, pero se pierden los pares verdaderos que quedaron en grupos distintos, porque ya nunca se compararán: hay que medir cuántos.",
         "El resultado no es un sí o un no, sino tres zonas. Por encima de cierto umbral se acepta automáticamente; por debajo de otro se descarta; en medio queda la franja que va a revisión humana. Elegir esos dos umbrales es una decisión de negocio con consecuencias asimétricas — unir dos personas distintas no cuesta lo mismo que dejar duplicada a una sola.",
-        "La pregunta que gobierna la sección tiene dos partes: **¿qué evidencia tengo de que son la misma entidad, y qué hago con la duda?** Trabajas sobre contactos sintéticos de Lima con correos `@example.pe`, y la respuesta a la segunda parte nunca es adivinar: es enviar a revisión.",
+        "La pregunta que gobierna la sección tiene dos partes: **¿qué evidencia tengo de que son la misma entidad, y qué hago con la duda?** Trabajas sobre el **Caso 30**: contactos sintéticos de Lima con correos `@example.pe`. La respuesta a la segunda parte nunca es adivinar: es enviar a revisión.",
       ],
       callout: {
         type: "info",
         title: "Criterio de cierre CP-N3-A",
         content:
-          "La promoción exige un motor ER ejecutable y evidencia de sus métricas, errores y casos enviados a revisión. Ética de la sección (una sola vez, aquí): scores priorizan humanos; nunca auto-etiquetan fraude ni parentesco.",
+          "La promoción exige un motor de entity resolution (ER) ejecutable y evidencia de sus métricas, errores y casos enviados a revisión. Ética de la sección: los scores ordenan el trabajo de las personas; nunca etiquetan fraude ni parentesco.",
       },
     },
     {
@@ -62,18 +69,11 @@ export const section30: CourseSection = {
     },
     {
       heading: "exact, edit/token y fecha",
-      figure: {
-        id: "S30-missing-weight",
-        caption:
-          "La segunda opción baja el score y puede cruzar el umbral inferior: un dato que nadie tenía acaba pareciendo un desacuerdo.",
-        alt:
-          "Dos barras que comparan el score resultante al omitir el campo ausente frente a conservar su peso.",
-      },
       subtopicId: "S30-T1-A",
       paragraphs: [
-        "Tras el mapa de la sección, el primer ladrillo del motor son los **comparadores**. **Exact**: igualdad **después** de normalizar (`casefold` + colapsar espacios). **Edit** (Levenshtein normalizado): typos y diferencias de acentos leves. **Token**: Jaccard u overlap de palabras (orden “Ana López” / “López Ana”). **Fecha**: distancia en días con tolerancia. Cada uno aporta evidencia de identidad, no un veredicto de riesgo.",
-        "Cada comparador devuelve un score en **[0,1]** o un nivel ordinal (`agree` / `disagree` / `missing`) listo para un modelo tipo **Fellegi–Sunter didáctico**: aquí usamos promedio ponderado de similitudes. El FS completo usa log₂(m/u) y prior λ (ver recursos de Linacre/Splink); no digas “sé FS” solo por promediar pesos. Ese score didáctico **no es una probabilidad calibrada** de match. Mezclar escalas sin normalizar invalida los umbrales de `auto_match` / `review`.",
-        "Para auditoría clerical guarda **campo + función + aporte**. Sin vector de aportes, un 0.91 opaco no se puede cuestionar. En el Caso 30, email exacto y nombre con tokens reordenados son el primer humo de un match candidato. **Contrato missing**: si un lado está vacío, no llames a `exact`/`token` como si hubiera valor — dos vacíos no son acuerdo; T1-B formaliza el estado `missing`.",
+        "Tras el mapa de la sección, el primer ladrillo del motor son los **comparadores**. **Exact**: igualdad **después** de normalizar (`casefold` + colapsar espacios). **Edit** (por edición, con la distancia de Levenshtein normalizada): typos y diferencias de acentos leves. La **distancia de Levenshtein** cuenta cuántas letras hay que insertar, borrar o cambiar para pasar de una cadena a otra. «María» → «Maria» es 1 cambio sobre 5 letras, así que la similitud es 1 − 1/5 = 0.8. **Token**: Jaccard u overlap de palabras (orden “Ana López” / “López Ana”). **Fecha**: distancia en días con tolerancia. Cada uno aporta evidencia de identidad, no un veredicto de riesgo.",
+        "Cada comparador devuelve un score en **[0,1]** o un nivel ordinal (`agree` / `disagree` / `missing`) listo para combinarse en un score del par. El modelo clásico de record linkage es el de **Fellegi–Sunter (FS)**. Pesa cada acuerdo según cuánto más frecuente es entre pares verdaderos que entre pares al azar (ver los recursos de Linacre y Splink). Aquí usamos algo más simple: un promedio ponderado de similitudes. Ese score didáctico **no es una probabilidad calibrada** de match. Mezclar escalas sin normalizar invalida los umbrales de `auto_match` / `review`.",
+        "Para auditoría clerical guarda **campo + función + aporte**. Sin vector de aportes, un 0.91 opaco no se puede cuestionar. En el Caso 30, un email exacto y un nombre con tokens reordenados son el primer humo de un match candidato. **Contrato missing**: si un lado está vacío, los tres comparadores de texto devuelven `None` en vez de un número, porque dos vacíos no son acuerdo. T1-B formaliza el estado `missing`.",
       ],
       code: {
         language: 'python',
@@ -95,15 +95,19 @@ def token_jaccard(a, b):
     return len(ta & tb) / len(ta | tb)
 
 def edit_sim(a, b):
-    # distancia de Levenshtein normalizada (simple)
+    # 1 - distancia de Levenshtein / largo de la cadena más larga
     la, lb = len(a), len(b)
-    if la == 0 and lb == 0:
-        return 1.0
+    if la == 0 or lb == 0:
+        return None  # missing: un lado vacío no es evidencia
+    # dp[j]: cambios para pasar de las letras de a ya leídas a b[:j]
     dp = list(range(lb + 1))
     for i, ca in enumerate(a, 1):
+        # prev guarda la casilla de la diagonal (fila anterior, columna j - 1)
         prev, dp[0] = dp[0], i
         for j, cb in enumerate(b, 1):
-            cur = dp[j]
+            cur = dp[j]  # fila anterior, columna j: se pisa en la línea siguiente
+            # letra igual: cuesta lo de la diagonal; si no, 1 + la jugada más barata
+            # (cambiar = diagonal, borrar = arriba, insertar = izquierda)
             dp[j] = prev if ca == cb else 1 + min(prev, dp[j], dp[j - 1])
             prev = cur
     dist = dp[lb]
@@ -121,11 +125,13 @@ from datetime import date
 print("exact", exact("Ana@example.pe", "ana@example.pe"))
 print("token", round(token_jaccard("Ana López", "López Ana"), 3))
 print("edit", round(edit_sim("María", "Maria"), 3))
-print("date", date_sim(date(2020, 1, 1), date(2020, 1, 2)))`,
+print("date", date_sim(date(2020, 1, 1), date(2020, 1, 2)))
+print("vacios", exact("", ""), token_jaccard("", ""), edit_sim("", ""))`,
         output: `exact 1.0
 token 1.0
 edit 0.8
-date 0.5`,
+date 0.5
+vacios None None None`,
       },
       callout: {
         type: "tip",
@@ -137,17 +143,18 @@ date 0.5`,
     {
       heading: "ausencia de campo (missingness) y frecuencia",
       figure: {
-        id: "S30-er-pipeline",
+        id: "S30-missing-weight",
         caption:
-          "La zona gris no es un fallo del modelo: es el caso donde la evidencia solo alcanza para un «probablemente».",
+          "Conservar el peso con aporte 0 baja el score y puede cruzar el umbral inferior: un dato que nadie tenía acaba pareciendo un desacuerdo.",
         alt:
-          "Grafo de dos registros a un par candidato, de ahí a un score, y del score a entidad resuelta o cola humana.",
+          "Dos barras que comparan el score resultante al omitir el campo ausente frente a conservar su peso.",
       },
       subtopicId: "S30-T1-B",
       paragraphs: [
         "Los comparadores de T1-A asumen que ambos lados tienen valor. **Ausencia de campo (missingness)**: un vacío no es desacuerdo fuerte ni acuerdo. Usa el estado `missing` en la comparación (no lo trates como `disagree`). Si penalizas missing como desacuerdo, inflas non-matches espurios cuando una fuente simplemente no trae el campo.",
-        "La ausencia puede ser **informativa**: ciertas fuentes nunca publican teléfono. Modela el patrón por fuente (`source_system`); no asumas **MCAR** (missing completely at random: aleatorio completo) sin evidencia. Eso obliga a decidir qué hace un `missing` en el scorer, y hay dos opciones que se parecen y no lo son. Contribuir 0 **conservando** el peso en el denominador es una penalización: el par baja de score por un dato que nadie tenía. Omitir el campo de numerador y denominador es neutral: el par se juzga sobre lo observado. Esta sección usa la segunda, y en T3 la verás escrita como `suma(sim·peso) / suma(pesos)` sobre campos observados. La diferencia tiene consecuencia en la decisión, no solo en el número: conservar el peso baja el score agregado y puede cruzar el umbral inferior hacia `non_match`, de modo que un dato que nadie tenía acaba pareciendo un desacuerdo. Omitir el campo no puede hacer eso. Por eso el enunciado que importa es el de la ausencia: **vacío no es desacuerdo**, y solo la segunda opción lo respeta.",
-        "**Frecuencia**: valores muy comunes (nombre “María”, dominio genérico) bajan el peso de un acuerdo exacto — intuición de *u-probability* alta en Fellegi–Sunter. Aquí usamos `base/frecuencia` como **heurística didáctica**, no como estimación m/u completa. En contactos Lima sintéticos, un acuerdo en “María” pesa menos que en un apellido raro. Con comparadores y missing listos, T2 ataca el problema de escala: no puedes comparar all-pairs.",
+        "La ausencia puede ser **informativa**: ciertas fuentes nunca publican teléfono. Modela el patrón por fuente (`source_system`); no asumas **MCAR** (missing completely at random: aleatorio completo) sin evidencia. Eso obliga a decidir qué hace un `missing` en el scorer, y hay dos opciones que se parecen y no lo son. Contribuir 0 **conservando** el peso en el denominador es una penalización: el par baja de score por un dato que nadie tenía. Omitir el campo de numerador y denominador es neutral: el par se juzga sobre lo observado.",
+        "Esta sección omite el campo, y en T3 lo verás escrito como `suma(sim·peso) / suma(pesos)` sobre campos observados. La diferencia cambia la decisión, no solo el número. Conservar el peso baja el score agregado y puede cruzar un umbral: un par que era `auto_match` cae a `review`, o uno de `review` cae a `non_match`. Así, un dato que nadie tenía acaba pareciendo un desacuerdo. Omitir el campo no puede hacer eso. El código de abajo lo muestra con el mismo par calculado de las dos maneras. Por eso el enunciado que importa es el de la ausencia: **vacío no es desacuerdo**, y solo omitir el campo lo respeta.",
+        "**Frecuencia**: valores muy comunes (nombre “María”, dominio genérico) bajan el peso de un acuerdo exacto — intuición de *u-probability* alta en Fellegi–Sunter. Aquí usamos `base/frecuencia` como **heurística didáctica**, no como estimación m/u completa. En contactos Lima sintéticos, un acuerdo en “María” pesa menos que un acuerdo en un nombre raro como “Ximena”. Con comparadores y missing listos, T2 ataca el problema de escala: no puedes comparar all-pairs.",
       ],
       code: {
         language: 'python',
@@ -166,17 +173,32 @@ freq = {"maría": 50, "ximena": 2}
 print("cmp_miss", compare_field("", "Ana"))
 print("cmp_ok", compare_field("Ana", "ana"))
 print("w_common", frequency_weight("María", freq))
-print("w_rare", frequency_weight("Ximena", freq))`,
+print("w_rare", frequency_weight("Ximena", freq))
+
+# Un par sin teléfono en una de las fuentes: phone es None (missing)
+sims = {"name": 0.9, "email": 1.0, "phone": None}
+weights = {"name": 0.4, "email": 0.3, "phone": 0.3}
+
+# Error: missing aporta 0 y conserva su peso en el denominador
+num = sum((sims[k] or 0.0) * weights[k] for k in weights)
+print("penaliza", round(num / sum(weights.values()), 3))
+
+# Corrección: el campo ausente sale del numerador y del denominador
+obs = [k for k in weights if sims[k] is not None]
+num = sum(sims[k] * weights[k] for k in obs)
+print("omite", round(num / sum(weights[k] for k in obs), 3))`,
         output: `cmp_miss missing
 cmp_ok agree
 w_common 0.02
-w_rare 0.5`,
+w_rare 0.5
+penaliza 0.66
+omite 0.943`,
       },
       callout: {
         type: "warning",
         title: "Missing ≠ disagree",
         content:
-          "Penalizar missing como desacuerdo infla non-matches espurios y llena la cola de falsos negativos de revisión.",
+          "Penalizar missing como desacuerdo baja el score: con t_high = 0.9, el par del código pasa de 0.943 (`auto_match`) a 0.66 (`review`). Pares que eran match caen a `review` o a `non_match`.",
       },
     },
     {
@@ -185,54 +207,77 @@ w_rare 0.5`,
       paragraphs: [
         "Con T1 listo, el cuello de botella es la escala. **Blocking** (bloqueo de candidatos) reduce el espacio de pares: solo comparas registros que comparten una clave (apellido normalizado + prefijo de ciudad, local-part de email, últimos dígitos de teléfono, etc.). Sin blocking, all-pairs es O(n²) e inviable a escala.",
         "**Candidate recall** (recall de candidatos): de los pares verdaderamente match en el **gold** sintético (conjunto etiquetado de referencia), ¿qué fracción pasó el blocking? Si ese recall es bajo, el scorer nunca ve el match — y ninguna métrica posterior lo salva. Mide con etiquetas sintéticas **antes** de “optimizar” CPU.",
-        "Reglas en **unión (OR)** suben candidate recall; **intersección (AND)** reduce candidatos, pero puede matar recall de gold matches. En el demo de abajo el recall es **0.0 a propósito**: `López` y `lopez` generan claves distintas sin plegado de acentos. Primero normaliza (`casefold` + fold de tildes); luego mide. T2-B completa el cuadro con costo y pares imposibles.",
+        "Reglas en **unión (OR)** suben candidate recall; **intersección (AND)** reduce candidatos, pero puede matar recall de gold matches. En el código de abajo, la primera clave da un recall de **0.0 a propósito**: `López` y `lopez` generan claves distintas si no quitas las tildes. La corrección quita las tildes antes de armar la clave y vuelve a medir sobre los mismos registros: el recall sube a 1.0. Primero normaliza (`casefold` y quitar tildes); luego mide. T2-B completa el cuadro con costo y pares imposibles.",
         "`defaultdict`, de `collections`, se diferencia de un `dict` común en que crea un valor predeterminado cuando el código accede a una clave ausente. Aquí crea una lista vacía, así que puedes agrupar cada `id` sin comprobar antes si la clave ya existe.",
+        "Cada par se guarda como `frozenset((a, b))`, un conjunto inmutable. Como un conjunto no tiene orden, `frozenset(('r1', 'r2')) == frozenset(('r2', 'r1'))`: el par se cuenta una sola vez. Una tupla contaría `(r1, r2)` y `(r2, r1)` como dos pares. Y como es inmutable, puede guardarse dentro de un `set`, cosa que un `set` normal no permite.",
+        "Para quitar tildes, `unicodedata.normalize('NFD', s)` separa cada letra de su tilde, como viste en S07. `unicodedata.combining(c)` es distinto de 0 justo para esa tilde suelta, así que el filtro la descarta y deja la letra base.",
       ],
       code: {
         language: 'python',
         title: "blocking_recall.py",
-        code: `def block_key(rec):
+        code: `import unicodedata
+from collections import defaultdict
+
+def block_key(rec):
     name = " ".join(rec["name"].casefold().split())
     last = name.split()[-1] if name else ""
     return f"{last}|{rec.get('city','')[:3].casefold()}"
+
+def candidate_pairs(records, key):
+    buckets = defaultdict(list)
+    for r in records:
+        buckets[key(r)].append(r["id"])
+    candidates = set()
+    for ids in buckets.values():
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                candidates.add(frozenset((ids[i], ids[j])))
+    return buckets, candidates
 
 records = [
     {"id": "r1", "name": "Ana López", "city": "Lima"},
     {"id": "r2", "name": "ANA lopez", "city": "Lima"},
     {"id": "r3", "name": "Bob Díaz", "city": "Cusco"},
 ]
-from collections import defaultdict
-buckets = defaultdict(list)
-for r in records:
-    buckets[block_key(r)].append(r["id"])
-# gold match (r1,r2) — pero las claves difieren por acento
-gold = {frozenset(("r1", "r2"))}
-candidates = set()
-for ids in buckets.values():
-    for i in range(len(ids)):
-        for j in range(i + 1, len(ids)):
-            candidates.add(frozenset((ids[i], ids[j])))
-recall = len(gold & candidates) / len(gold)
-print("buckets", {k: v for k, v in buckets.items()})
-print("candidate_recall", recall)
+gold = {frozenset(("r1", "r2"))}  # r1 y r2 son la misma persona
+
+# Error: la clave conserva la tilde, así que r1 y r2 caen en bloques distintos
+buckets, candidates = candidate_pairs(records, block_key)
+print("buckets", dict(buckets))
+print("candidate_recall", len(gold & candidates) / len(gold))
+print("n_cand", len(candidates))
+
+# Corrección: quitar tildes (NFD + descartar la marca suelta) antes de la clave
+def sin_tildes(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+def block_key_folded(rec):
+    return sin_tildes(block_key(rec))
+
+buckets, candidates = candidate_pairs(records, block_key_folded)
+print("buckets", dict(buckets))
+print("candidate_recall", len(gold & candidates) / len(gold))
 print("n_cand", len(candidates))`,
         output: `buckets {'lópez|lim': ['r1'], 'lopez|lim': ['r2'], 'díaz|cus': ['r3']}
 candidate_recall 0.0
-n_cand 0`,
+n_cand 0
+buckets {'lopez|lim': ['r1', 'r2'], 'diaz|cus': ['r3']}
+candidate_recall 1.0
+n_cand 1`,
       },
       callout: {
         type: "tip",
-        title: "Recall 0.0 = lección de normalización",
+        title: "Varias claves: unión o intersección",
         content:
-          "Aquí el recall es 0.0 a propósito: `López` vs. `lopez` no comparten clave sin plegado de acentos. Primero normaliza; luego mide candidate recall con gold sintético.",
+          "Con dos claves (apellido|ciudad y local-part del email), la unión (OR) acepta un par si comparte cualquiera de las dos: una clave rota por una tilde no lo pierde. La intersección (AND) exige ambas, así que basta que una falle para que el par no llegue al scorer. Mide el candidate recall de cada clave y el de su combinación.",
       },
     },
     {
       heading: "combinaciones, costo y pares imposibles",
       subtopicId: "S30-T2-B",
       paragraphs: [
-        "Candidate recall alto no basta si el bloque es monstruoso. El **costo** de comparación es O(suma n_b·(n_b−1)/2) por bloque. Una clave débil (solo ciudad “Lima”) mete decenas de miles de registros en un bloque y explota CPU/memoria. Vigila el tamaño máximo de bloque como **SLO** (service level objective: objetivo de nivel de servicio, la meta cuantitativa del batch) de diseño y redefine la clave antes de escalar el batch nocturno.",
-        "**Pares imposibles**: reglas de exclusión (tipo persona vs. organización, fechas de nacimiento incompatibles en el fixture sintético) evitan gastar scorer en lo incomparable. El filtro corre **antes** del scorer pesado: política `filter_before_score` (filtrar antes de puntuar), no un post-filtro cosmético.",
+        "Candidate recall alto no basta si el bloque es monstruoso. El **costo** de comparación es el número de pares: la suma, sobre todos los bloques, de n_b·(n_b−1)/2, donde n_b es el tamaño del bloque. Una clave débil (solo ciudad “Lima”) mete decenas de miles de registros en un bloque y explota CPU/memoria. Vigila el tamaño máximo de bloque como **SLO** de diseño (service level objective: objetivo de nivel de servicio, la meta cuantitativa del batch). Si se pasa, redefine la clave antes de escalar el batch nocturno.",
+        "**Pares imposibles**: reglas de exclusión evitan gastar scorer en lo incomparable. El código de abajo usa una sola regla, tipo persona vs. organización; un motor real suma otras, como fechas de nacimiento incompatibles. El filtro corre **antes** del scorer pesado: política `filter_before_score` (filtrar antes de puntuar), no un post-filtro cosmético.",
         "Pipeline sano: blocking → filtro de imposibles → scorer → umbrales. Si inviertes el orden, pagas similitudes caras (distancia de edición, conjuntos de tokens) que nunca debieron calcularse. En el Caso 30, person vs. org se descarta sin invocar edit distance ni saturar la cola clerical. Con candidatos viables, T3 define cómo puntuar y decidir.",
       ],
       code: {
@@ -249,10 +294,25 @@ sizes = [3, 10, 100]
 print("cost", pair_cost(sizes))
 a, b = {"type": "person"}, {"type": "org"}
 print("skip", impossible(a, b))
-print("policy", "filter_before_score")`,
+
+# filter_before_score: el filtro corre antes y el scorer cuenta sus llamadas
+calls = []
+def scorer(a, b):
+    calls.append((a["id"], b["id"]))  # aquí irían edit_sim y token_jaccard
+    return 0.0
+
+pairs = [
+    ({"id": "c1", "type": "person"}, {"id": "c2", "type": "person"}),
+    ({"id": "c1", "type": "person"}, {"id": "o1", "type": "org"}),
+    ({"id": "o1", "type": "org"}, {"id": "o2", "type": "org"}),
+]
+for a, b in pairs:
+    if not impossible(a, b):
+        scorer(a, b)
+print("scored", len(calls), "of", len(pairs))`,
         output: `cost 4998
 skip True
-policy filter_before_score`,
+scored 2 of 3`,
       },
       callout: {
         type: "danger",
@@ -262,19 +322,21 @@ policy filter_before_score`,
       },
     },
     {
-      heading: "pesos, probabilidad didáctica y umbrales",
+      heading: "pesos, score didáctico y umbrales",
       subtopicId: "S30-T3-A",
       paragraphs: [
-        "Los candidatos de T2 llegan al **scorer**. Modelo **didáctico** de esta sección: `score = suma(sim·peso) / suma(pesos)` sobre similitudes en [0,1] **observadas** (campos missing se omiten del denominador). El modelo Fellegi–Sunter completo usa prior λ y pesos log₂(m/u) por acuerdo/desacuerdo; aquí priorizamos intuición operativa y umbrales duales. Etiqueta honesta: *simplificación didáctica*, no “FS en producción” ni probabilidad calibrada.",
+        "Los candidatos de T2 llegan al **scorer**. Modelo **didáctico** de esta sección: `score = suma(sim·peso) / suma(pesos)` sobre similitudes en [0,1] **observadas**: un campo `None` (missing) sale del numerador y del denominador. Es una simplificación del modelo Fellegi–Sunter de T1-A, pensada para entender los umbrales; su score no es una probabilidad calibrada.",
         "**Umbrales duales**: `auto_match` si score ≥ `t_high`; `non_match` si score ≤ `t_low`; en medio → **review** (revisión clerical / cola humana). Nunca `auto_fraud`. Un `t_high` alto reduce falsos positivos que molestan a operaciones; la banda gris va a humanos con explicación por campo.",
-        "Estima pesos con frecuencias o a mano **de forma documentada**; valida en gold sintético (T4) sin leakage de entidad. Un score 0.875 con phone en 0.0 debe aterrizar en `review`, no en `auto_match` ciego. T3-B cierra el loop operativo: cola clerical y clusters transitivos.",
+        "Estima pesos con frecuencias o a mano **de forma documentada**; valida en gold sintético (T4) sin leakage de entidad. En el código, phone vale 0.0: los dos teléfonos existen y no coinciden. Ese par saca 0.875 y debe aterrizar en `review`, no en `auto_match` ciego. Si el teléfono faltara (`None`), el campo saldría del cálculo y el par sacaría 0.972, `auto_match`. T3-B cierra el loop operativo: cola clerical y clusters transitivos.",
       ],
       code: {
         language: 'python',
         title: "weights_thresh.py",
         code: `def pair_score(sims, weights):
-    num = sum(sims[k] * weights[k] for k in weights)
-    den = sum(weights.values())
+    # solo campos observados: un None (missing) no suma ni pesa
+    obs = [k for k in weights if sims.get(k) is not None]
+    num = sum(sims[k] * weights[k] for k in obs)
+    den = sum(weights[k] for k in obs)
     return num / den if den else 0.0
 
 def decide(score, t_high=0.9, t_low=0.5):
@@ -289,10 +351,14 @@ weights = {"name": 0.5, "email": 0.4, "phone": 0.1}
 s = pair_score(sims, weights)
 print("score", round(s, 3))
 print("decision", decide(s))
-print("explain", sims)`,
+print("explain", sims)
+sin_phone = {"name": 0.95, "email": 1.0, "phone": None}
+s2 = pair_score(sin_phone, weights)
+print("phone_missing", round(s2, 3), decide(s2))`,
         output: `score 0.875
 decision review
-explain {'name': 0.95, 'email': 1.0, 'phone': 0.0}`,
+explain {'name': 0.95, 'email': 1.0, 'phone': 0.0}
+phone_missing 0.972 auto_match`,
       },
       callout: {
         type: "warning",
@@ -302,44 +368,75 @@ explain {'name': 0.95, 'email': 1.0, 'phone': 0.0}`,
       },
     },
     {
-      heading: "calibración, cola clerical y consistencia de cluster",
+      heading: "ajuste de pesos, cola clerical y consistencia de cluster",
       subtopicId: "S30-T3-B",
       paragraphs: [
-        "Decidir un par no termina el trabajo: hay que **calibrar** y **fusionar** con honestidad. **Calibración**: ajusta pesos o umbrales con pares etiquetados **sintéticos** (sin PII real — personally identifiable information, información personal identificable). Aquí “entrenamiento” significa calibración supervisada de un scorer interpretable, no un black-box que invente labels de riesgo o parentesco.",
+        "Decidir un par no termina el trabajo: hay que **ajustar** el scorer y **fusionar** con honestidad. **Ajuste de pesos y umbrales**: cambias pesos o umbrales y compruebas el efecto con pares etiquetados **sintéticos** (sin PII real — personally identifiable information, información personal identificable). Algunos textos llaman «calibración» a este ajuste. En esta sección, «calibrada» se reserva para otra cosa: un score es una probabilidad calibrada cuando, de los pares con score 0.8, son match alrededor del 80 %. Aquí “entrenamiento” significa ajustar un scorer interpretable con pares etiquetados, no un black-box que invente labels de riesgo o parentesco.",
         "**Cola clerical (clerical review)**: cada ítem lleva score, explicación por campo y acciones `match` / `non_match` / `uncertain`, más actor y timestamp. El espacio de labels de ER **no incluye** `fraud`: eso es otra tarea del path de investigación y se filtra en el borde del sistema.",
-        "**Consistencia de cluster**: si A=B y B=C entonces A=C en la misma entidad. Resuelve uniones con **Union-Find** y revisa contradicciones (A=B, B≠C, A=C) antes de exportar nodos a S31. En el demo, una **aprobación clerical** de e3–e4 cierra el cluster e1…e4 de forma transitiva. La transitividad es propiedad del cierre; un puente falso (bridge) puede sobrefundir — valida el merge, no solo el `union`. T4 mide si ese motor generaliza sin leakage.",
+        "**Consistencia de cluster**: si A=B y B=C entonces A=C en la misma entidad. Resuelve uniones con **Union-Find** y revisa contradicciones (A=B, B≠C, A=C) antes de exportar nodos a S31.",
+        "**Union-Find** guarda, para cada registro, un «padre» en el diccionario `p`. `find` sube de padre en padre hasta la raíz, que representa al grupo. De paso, apunta cada registro del camino directo a la raíz, para que la próxima búsqueda sea corta; por eso `find` se llama a sí misma. `union` cuelga la raíz de un grupo de la raíz del otro. Dos registros están en la misma entidad si `find` les devuelve la misma raíz.",
+        "En el código, cada ítem de la cola guarda la decisión del revisor, y solo `match` produce un `union`. La aprobación de e3–e4 cierra el cluster e1…e4, y el ítem `uncertain` deja e9 aparte. La transitividad también propaga errores: un solo puente falso (bridge) funde dos entidades distintas. Por eso `union_validada` rechaza una fusión que juntaría dos registros que un revisor ya marcó `non_match`. El último `union`, sin validar, muestra la sobrefusión que evita. T4 mide si ese motor generaliza sin leakage.",
       ],
       code: {
         language: 'python',
         title: "review_cluster.py",
         code: `class UnionFind:
     def __init__(self):
-        self.p = {}
+        self.p = {}  # padre de cada registro; una raíz es su propio padre
     def find(self, x):
+        # sube hasta la raíz, que representa al grupo
         self.p.setdefault(x, x)
         if self.p[x] != x:
-            self.p[x] = self.find(self.p[x])
+            self.p[x] = self.find(self.p[x])  # apunta x directo a la raíz
         return self.p[x]
     def union(self, a, b):
+        # cuelga la raíz del grupo de b de la raíz del grupo de a
         ra, rb = self.find(a), self.find(b)
         if ra != rb:
             self.p[rb] = ra
 
+LABELS = {"match", "non_match", "uncertain"}  # sin fraud ni parentesco
 uf = UnionFind()
-# auto matches
-for a, b in [("e1", "e2"), ("e2", "e3")]:
+for a, b in [("e1", "e2"), ("e2", "e3")]:  # auto_match
     uf.union(a, b)
 review_queue = [
-    {"pair": ("e3", "e4"), "score": 0.72, "explain": {"name": 0.8, "email": 0.5}}
+    {"pair": ("e3", "e4"), "score": 0.72, "explain": {"name": 0.8, "email": 0.5}, "decision": "match"},
+    {"pair": ("e4", "e9"), "score": 0.61, "explain": {"name": 0.6, "email": 0.5}, "decision": "uncertain"},
 ]
-# clerical: aprueba e3-e4
-uf.union("e3", "e4")
+for item in review_queue:
+    if item["decision"] not in LABELS:
+        raise ValueError(item["decision"])
+    if item["decision"] == "match":  # uncertain y non_match no unen
+        uf.union(*item["pair"])
 print("same_cluster", uf.find("e1") == uf.find("e4"))
-print("queue_n", len(review_queue))
-print("label_space", ["match", "non_match", "uncertain"])`,
+print("e9_aparte", uf.find("e9") != uf.find("e1"))
+
+# Puente falso: e5 = e6 es otra entidad, y un revisor ya separó e4 de e6
+uf.union("e5", "e6")
+no_match = {frozenset(("e4", "e6"))}
+
+def grupo(x):
+    raiz = uf.find(x)
+    return [y for y in list(uf.p) if uf.find(y) == raiz]
+
+def union_validada(a, b):
+    # rechaza la fusión si junta dos registros marcados non_match
+    for x in grupo(a):
+        for y in grupo(b):
+            if frozenset((x, y)) in no_match:
+                return False
+    uf.union(a, b)
+    return True
+
+print("union_validada", union_validada("e4", "e5"))
+print("sobrefusion", uf.find("e1") == uf.find("e6"))
+uf.union("e4", "e5")  # Error: el union sin validar funde las dos entidades
+print("sin_validar", uf.find("e1") == uf.find("e6"))`,
         output: `same_cluster True
-queue_n 1
-label_space ['match', 'non_match', 'uncertain']`,
+e9_aparte True
+union_validada False
+sobrefusion False
+sin_validar True`,
       },
       callout: {
         type: "info",
@@ -358,8 +455,8 @@ label_space ['match', 'non_match', 'uncertain']`,
       subtopicId: "S30-T4-A",
       paragraphs: [
         "Antes de calibrar el motor del Caso 30, asigna dos funciones distintas a los pares etiquetados. Los pares de `train` ajustan los pesos y umbrales, como en T3-B. Los pares de `test` nunca intervienen en esa calibración: se guardan aparte y solo miden el resultado. Medir con los pares que guiaron el ajuste premia la memoria del motor, no su desempeño con pares nuevos.",
-        "Sin evaluación honesta, el motor de T3 es teatro. El **benchmark etiquetado** tiene pares match/non-match **sintéticos**. Nunca uses el mismo par (ni la misma entidad) en train y test de umbrales sin control: eso es **leakage de identidad** (fuga de identidad) e infla métricas del motor de forma engañosa.",
-        "**Split por entidad**: primero particiona entidades (o componentes) en conjuntos disjuntos; luego asigna pares. Un par es `train` solo si **ambos** extremos ⊆ train; `test` solo si **ambos** están fuera de train. Un par mixto es `cross_split`: no es test limpio y se excluye de las métricas primarias (o se reporta aparte). El error clásico es un split aleatorio de pares con entidades compartidas que hace que precisión y recall se vean mejor en el notebook y oculta que el motor falla con contactos nuevos.",
+        "Sin evaluación honesta, el motor de T3 es teatro. El **benchmark etiquetado** tiene pares match/non-match **sintéticos**. Nunca uses el mismo par (ni la misma entidad) en train y en test: eso es **leakage de identidad** (fuga de identidad) e infla las métricas del motor de forma engañosa.",
+        "**Split por entidad**: primero particiona entidades (o componentes) en conjuntos disjuntos; luego asigna pares. Un par es `train` solo si **ambos** extremos están en train; `test` solo si **ambos** están fuera de train. Un par mixto es `cross_split`: no es test limpio y se excluye de las métricas primarias (o se reporta aparte). El error clásico es un split aleatorio de pares con entidades compartidas. Precisión y recall se ven mejor en el notebook, y queda oculto que el motor falla con contactos nuevos. El código lo muestra: con dos cubos, el par mixto va a test y e1 aparece en los dos lados.",
         "Documenta tamaños de split y **prevalencia** (base rate) de matches — suele ser baja: pocos matches reales entre muchos non-matches. En el Caso 30, reporta match rate del gold junto al candidate recall del blocking y a P/R en `test`. T4-B convierte predicciones y clusters en métricas y slices de error.",
       ],
       code: {
@@ -368,18 +465,27 @@ label_space ['match', 'non_match', 'uncertain']`,
         code: `pairs = [
     {"a": "e1", "b": "e2", "y": 1},
     {"a": "e1", "b": "e3", "y": 0},
-    {"a": "e1", "b": "e4", "y": 0},   # mixto: e1 esta en train, e4 no
+    {"a": "e1", "b": "e4", "y": 0},   # mixto: e1 está en train, e4 no
     {"a": "e4", "b": "e5", "y": 1},
     {"a": "e4", "b": "e6", "y": 0},
 ]
 # entidades train: e1,e2,e3
 train_entities = {"e1", "e2", "e3"}
 
+def entities(ps):
+    return {p["a"] for p in ps} | {p["b"] for p in ps}
+
+# Error: dos cubos. Todo lo que no es train va a test, también el par mixto
+def split_two(pairs, train_entities):
+    train = [p for p in pairs if {p["a"], p["b"]} <= train_entities]
+    test = [p for p in pairs if p not in train]
+    return train, test
+
+tr, te = split_two(pairs, train_entities)
+print("dos_cubos_overlap", len(entities(tr) & entities(te)))
+
+# Corrección: tres cubos. Un par con una entidad en train y otra fuera es cross_split
 def entity_split(pairs, train_entities):
-    # Tres cubos, no dos. Mandar el par mixto a test es el error clasico de
-    # esta seccion: e1 entrena y vuelve a aparecer en la evaluacion, asi que
-    # la metrica mide memoria y no generalizacion. Sin el par mixto en el
-    # fixture, un split de dos cubos imprime overlap 0 y parece correcto.
     train, test, cross = [], [], []
     for p in pairs:
         ents = {p["a"], p["b"]}
@@ -392,13 +498,12 @@ def entity_split(pairs, train_entities):
     return train, test, cross
 
 tr, te, cross = entity_split(pairs, train_entities)
-train_ents = {p["a"] for p in tr} | {p["b"] for p in tr}
-test_ents = {p["a"] for p in te} | {p["b"] for p in te}
 print("train_n", len(tr))
 print("test_n", len(te))
 print("cross_split_n", len(cross))
-print("entity_overlap", len(train_ents & test_ents))`,
-        output: `train_n 2
+print("entity_overlap", len(entities(tr) & entities(te)))`,
+        output: `dos_cubos_overlap 1
+train_n 2
 test_n 2
 cross_split_n 1
 entity_overlap 0`,
@@ -455,7 +560,7 @@ f1 0.667`,
       subtopicId: "S30-T4-B",
       paragraphs: [
         "Con el split de T4-A, mide lo que el motor predice. **Pairwise** (par a par): precisión, recall y F1 sobre pares predichos vs. gold. Un F1 pairwise alto puede esconder clusters partidos o fusionados de más. Por eso reportas también una vista de **cluster**.",
-        "**Cluster (simplificado didáctico)**: *co-cluster completeness* ≈ fracción de pares gold match que el sistema mantiene en el mismo cluster (recall de uniones). *Co-cluster quality* ≈ fracción de pares predichos como co-cluster que son match en el gold (precisión de uniones). En literatura de *blocking*, *pairs completeness* / *pairs quality* miden el espacio de candidatos; aquí reutilizamos la familia de nombres solo como vista de co-cluster, etiquetada y simplificada. En el demo calculas ambas sobre Union-Find sintético; no es toda la literatura de clustering metrics, pero ya no es solo un nombre en el párrafo.",
+        "**Cluster (simplificado didáctico)**: *co-cluster completeness* ≈ fracción de pares gold match que el sistema mantiene en el mismo cluster (recall de uniones). *Co-cluster quality* ≈ fracción de pares predichos como co-cluster que son match en el gold (precisión de uniones). En literatura de *blocking*, *pairs completeness* / *pairs quality* miden el espacio de candidatos; aquí reutilizamos la familia de nombres solo como vista de co-cluster, etiquetada y simplificada. En el código calculas ambas sobre un cluster sintético.",
         "**Error slices** (rebanadas de error): corta fallos por fuente, apellido frecuente, teléfono ausente, ciudad. Encuentra fallas sistemáticas sin convertir un error de matching en acusación de fraude. El índice de error del demo es la semilla de un slice (`missing_phone`, `common_last_name`, …). Con T1–T4 cerrados, el You Do ensambla el motor CP-N3-A completo.",
       ],
       code: {
@@ -470,14 +575,14 @@ f1 0.667`,
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
     return prec, rec, f1
 
-def pair_completeness(gold_pairs, predicted_same):
+def cocluster_completeness(gold_pairs, predicted_same):
     # recall de uniones: gold match que el cluster predicho mantiene unidos
     if not gold_pairs:
         return 0.0
     ok = sum(1 for a, b in gold_pairs if predicted_same(a, b))
     return ok / len(gold_pairs)
 
-def pair_quality(pred_pairs, gold_set, predicted_same):
+def cocluster_quality(pred_pairs, gold_set, predicted_same):
     # precisión de uniones: co-cluster predicho que es match en gold
     if not pred_pairs:
         return 0.0
@@ -499,20 +604,20 @@ clusters = {"e1": "c0", "e2": "c0", "e3": "c1"}
 same = lambda a, b: clusters[a] == clusters[b]
 # pares que el sistema predijo como co-cluster (aquí solo e1-e2)
 pred_pairs = [("e1", "e2")]
-pc = pair_completeness(gold_pairs, same)
-pq = pair_quality(pred_pairs, gold_set, same)
+pc = cocluster_completeness(gold_pairs, same)
+pq = cocluster_quality(pred_pairs, gold_set, same)
 print("precision", round(p, 3))
 print("recall", round(r, 3))
 print("f1", round(f, 3))
 print("error_idx", errors)
-print("pair_completeness", pc)
-print("pair_quality", pq)`,
+print("cocluster_completeness", pc)
+print("cocluster_quality", pq)`,
         output: `precision 0.667
 recall 0.667
 f1 0.667
 error_idx [1, 3]
-pair_completeness 0.5
-pair_quality 1.0`,
+cocluster_completeness 0.5
+cocluster_quality 1.0`,
       },
       callout: {
         type: "tip",
@@ -538,18 +643,24 @@ pair_quality 1.0`,
           code: `def exact(a, b):
     na = " ".join(a.casefold().split())
     nb = " ".join(b.casefold().split())
+    if not na or not nb:
+        return None  # missing: dos vacíos no son acuerdo
     return 1.0 if na == nb else 0.0
 
 def jac(a, b):
     ta, tb = set(a.casefold().split()), set(b.casefold().split())
-    return len(ta & tb) / len(ta | tb) if ta | tb else 1.0
+    if not ta or not tb:
+        return None  # missing
+    return len(ta & tb) / len(ta | tb)
 
 e = exact("A@example.pe", "a@example.pe")
 j = round(jac("Ana López", "López Ana"), 2)
 print("exact", e)
-print("token_jaccard", j)`,
+print("token_jaccard", j)
+print("vacios", exact("", ""), jac("", ""))`,
           output: `exact 1.0
-token_jaccard 1.0`,
+token_jaccard 1.0
+vacios None None`,
         },
         why:
           "`exact` iguala tras colapsar espacios y `casefold`; Jaccard captura orden libre de tokens. Ambos devuelven score en [0,1] listo para el scorer didáctico, no un veredicto final de identidad. Sin normalización pierdes matches triviales de email y saturas la cola. En We Do arreglarás comparación cruda, el denominador de Jaccard y la tolerancia de fechas.",
@@ -585,21 +696,27 @@ print(cmp("", "x"), cmp("Ana", "ana"), round(w("María"), 3), round(w("Zoe"), 3)
         demoId: "S30-T2-A-DEMO",
         subtopicId: "S30-T2-A",
         environment: "local-python",
-        description: "Blocking por apellido|ciudad: construye candidatos desde buckets y mide candidate recall contra gold sintético.",
+        description: "Blocking por apellido|ciudad sin tildes: construye candidatos desde buckets y mide candidate recall contra gold sintético.",
         preamble:
-          "All-pairs es inviable: el blocking reduce candidatos a pares que comparten clave. En esta demo tres registros sintéticos caen en buckets por apellido|ciudad; el gold match (r1,r2) debe aparecer en candidatos y el recall se *calcula*, no se inventa. No escribas: predice `recall` y `ncand` y verifica por qué r3 no contamina el numerador.",
+          "All-pairs es inviable: el blocking reduce candidatos a pares que comparten clave. En esta demo los tres registros de la teoría caen en buckets por apellido|ciudad, ahora sin tildes; el gold match (r1,r2) debe aparecer en candidatos y el recall se *calcula*, no se inventa. No escribas: predice `recall` y `ncand` y verifica por qué r3 no contamina el numerador.",
         code: {
           language: 'python',
           title: "block_demo.py",
-          code: `from collections import defaultdict
+          code: `import unicodedata
+from collections import defaultdict
 
-def block_key(last, city):
-    return f"{last}|{city}"
+def fold(s):
+    # casefold, espacios colapsados y sin tildes (NFD + descartar la marca suelta)
+    s = " ".join(s.casefold().split())
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
 
-recs = [("r1", "lopez", "lima"), ("r2", "lopez", "lima"), ("r3", "perez", "cusco")]
+def block_key(name, city):
+    return f"{fold(name).split()[-1]}|{fold(city)[:3]}"
+
+recs = [("r1", "Ana López", "Lima"), ("r2", "ANA lopez", "Lima"), ("r3", "Bob Díaz", "Cusco")]
 buckets = defaultdict(list)
-for rid, last, city in recs:
-    buckets[block_key(last, city)].append(rid)
+for rid, name, city in recs:
+    buckets[block_key(name, city)].append(rid)
 gold = {frozenset(("r1", "r2"))}
 candidates = set()
 for ids in buckets.values():
@@ -607,15 +724,17 @@ for ids in buckets.values():
         for j in range(i + 1, len(ids)):
             candidates.add(frozenset((ids[i], ids[j])))
 recall = len(gold & candidates) / len(gold)
+print("buckets", dict(buckets))
 print("recall", recall)
 print("ncand", len(candidates))`,
-          output: `recall 1.0
+          output: `buckets {'lopez|lim': ['r1', 'r2'], 'diaz|cus': ['r3']}
+recall 1.0
 ncand 1`,
         },
         why:
-          "Candidate recall = |gold ∩ candidates| / |gold|; si es bajo, ningún umbral posterior recupera el match. Aquí las claves ya están plegadas y el recall es 1.0; en theory el mismo gold con tildes sin fold cae a 0.0. El 1.0 se deriva de la intersección, no se imprime a mano. En We Do: fold de tildes, intersección vs. unión, y pares por bloque.",
+          "Candidate recall = |gold ∩ candidates| / |gold|; si es bajo, ningún umbral posterior recupera el match. Es la corrección de la teoría: `fold` quita tildes antes de armar la clave y el recall es 1.0; en la teoría, el mismo gold sin quitar tildes cae a 0.0. El 1.0 se deriva de la intersección, no se imprime a mano. En We Do: quitar tildes, intersección vs. unión, y pares por bloque.",
         retrospective:
-          "Blocking sin recall medido es fe en ciego. El error clásico es “optimizar CPU” sin gold sintético. Pregunta: si r3 cayera en el mismo bucket, ¿subiría el numerador del recall o solo `ncand`? We Do: clave estable, intersección honesta y pares por bloque.",
+          "Blocking sin recall medido es confiar a ciegas. El error clásico es “optimizar CPU” sin gold sintético. Pregunta: si r3 cayera en el mismo bucket, ¿subiría el numerador del recall o solo `ncand`? We Do: clave estable, intersección honesta y pares por bloque.",
       },
       {
         demoId: "S30-T2-B-DEMO",
@@ -695,14 +814,16 @@ def find(x):
 def union(a, b):
     p[find(b)] = find(a)
 
-union("e1", "e2")
-union("e2", "e3")
-union("e3", "e4")  # aprobación clerical (match explícito)
-print(find("e1") == find("e4"), "review_applied")`,
-          output: `True review_applied`,
+union("e1", "e2")  # auto_match
+union("e2", "e3")  # auto_match
+item = {"pair": ("e3", "e4"), "score": 0.72, "decision": "match"}  # del revisor
+if item["decision"] == "match":  # uncertain o non_match no unen
+    union(*item["pair"])
+print(item["decision"], find("e1") == find("e4"))`,
+          output: `match True`,
         },
         why:
-          "Union-Find materializa A=B y B=C ⇒ A=C; la aprobación clerical es un `union` explícito con label_space match/non_match/uncertain (sin fraud). Valida el merge, no solo el `union`. En We Do practicarás transitividad, el contrato de cola y el filtro de labels ajenos.",
+          "Union-Find materializa A=B y B=C ⇒ A=C: `find` devuelve la raíz del grupo y `union` cuelga una raíz de la otra. La aprobación clerical es un `union` que solo ocurre si la decisión guardada en el ítem es `match`; el espacio de labels es match/non_match/uncertain (sin fraud). Valida el merge, no solo el `union`, como en la teoría. En We Do practicarás transitividad, el contrato de cola y el filtro de labels ajenos.",
         retrospective:
           "La transitividad es el corazón de la fusión exportable a S31. El error clásico es unir un puente dudoso sin validar. Pregunta: si e3–e4 fuera `uncertain`, ¿deberías hacer `union`? We Do: cluster, contrato de cola y alcance ético de labels.",
       },
@@ -718,9 +839,8 @@ print(find("e1") == find("e4"), "review_applied")`,
           title: "split_demo.py",
           code: `def entity_split(pairs, train_e):
     tr = [p for p in pairs if {p[0], p[1]} <= train_e]
-    # "no es train" no significa "es test". El par con un pie dentro y otro
-    # fuera es cross_split, y meterlo en test devuelve al train a la
-    # evaluacion por la puerta de atras.
+    # "no es train" no significa "es test": un par con una entidad en train
+    # y otra fuera es cross_split, no test.
     cross = [p for p in pairs if not ({p[0], p[1]} <= train_e) and ({p[0], p[1]} & train_e)]
     te = [p for p in pairs if not ({p[0], p[1]} & train_e)]
     return len(tr), len(te), len(cross)
@@ -732,7 +852,7 @@ print("train", tr, "test", te, "cross_split", cross)`,
           output: `train 2 test 1 cross_split 1`,
         },
         why:
-          "Un par es train solo si ambos extremos ⊆ train_e, y test solo si ninguno lo está. El mixto es `cross_split` desde la primera demo, no una sutileza que se deja para E3: etiquetarlo test es precisamente el leakage que esta sección enseña a evitar. Leakage de identidad engaña al cierre CP-N3-A. En We Do: etiqueta train/test, prevalencia y pares mixtos.",
+          "Un par es train solo si ambos extremos están en train_e, y test solo si ninguno lo está. El par mixto es `cross_split`: si lo etiquetas test, e1 vuelve a la evaluación y eso es leakage. Leakage de identidad engaña al cierre CP-N3-A. En We Do: etiqueta train/test, prevalencia y pares mixtos.",
         retrospective:
           "Split por entidad es la guardia anti-leakage: la misma identidad no entrena y examina. El error clásico es partir *pares* al azar. Pregunta: el par e1–e4 (mixto), ¿es train limpio en esta demo simple? We Do: clasificación, base rate y `cross_split` explícito.",
       },
@@ -755,12 +875,12 @@ print("train", tr, "test", te, "cross_split", cross)`,
     errors = [i for i, (t, p) in enumerate(zip(yt, yp)) if t != p]
     return round(prec, 2), round(rec, 2), errors
 
-def pair_completeness(gold_pairs, same_cluster):
+def cocluster_completeness(gold_pairs, same_cluster):
     if not gold_pairs:
         return 0.0
     return sum(1 for a, b in gold_pairs if same_cluster(a, b)) / len(gold_pairs)
 
-def pair_quality(pred_pairs, gold_set, same_cluster):
+def cocluster_quality(pred_pairs, gold_set, same_cluster):
     if not pred_pairs:
         return 0.0
     return sum(
@@ -775,14 +895,14 @@ clusters = {"e1": "c0", "e2": "c0", "e3": "c1"}
 same = lambda a, b: clusters[a] == clusters[b]
 gold = [("e1", "e2"), ("e1", "e3")]
 gold_set = {frozenset(x) for x in gold}
-pc = pair_completeness(gold, same)
-pq = pair_quality([("e1", "e2")], gold_set, same)
+pc = cocluster_completeness(gold, same)
+pq = cocluster_quality([("e1", "e2")], gold_set, same)
 print(p, r, err)
-print("pair_completeness", pc)
-print("pair_quality", pq)`,
+print("cocluster_completeness", pc)
+print("cocluster_quality", pq)`,
           output: `1.0 0.5 [1]
-pair_completeness 0.5
-pair_quality 1.0`,
+cocluster_completeness 0.5
+cocluster_quality 1.0`,
         },
         why:
           "Precisión castiga FP de auto_match; recall castiga matches perdidos. Co-cluster completeness ≈ recall de uniones; co-cluster quality ≈ precisión de uniones. Los índices de error alimentan slices (`missing_phone`, …), no acusaciones de fraude. En We Do derivarás P y R y priorizarás slices de error.",
@@ -800,13 +920,14 @@ pair_quality 1.0`,
         kind: "guided",
         title: "Exact post-normalización con casefold",
         preamble:
-          "- **Contexto:** en el motor ER del Caso 30, dos nombres sintéticos con espacios y distinta capitalización deben contar como acuerdo exacto.\n- **Meta:** normalizar con `casefold` y colapso de espacios antes de comparar.\n- **Éxito:** una sola línea `1.0` con `a = '  Ana  '` y `b = 'ana'`.\n- **Límites:** no compares crudo; no imprimas etiquetas extra; solo datos sintéticos.",
+          "- **Contexto:** en el motor ER del Caso 30, dos nombres sintéticos con espacios y distinta capitalización deben contar como acuerdo exacto.\n- **Meta:** normalizar con `casefold` y colapso de espacios antes de comparar.\n- **Éxito:** una sola línea `1.0` con `a = '  Ana   María '` y `b = 'ana maría'`.\n- **Límites:** no compares crudo; no imprimas etiquetas extra; solo datos sintéticos.",
         instruction:
           "1. Abre el starter: `print(1.0 if a == b else 0.0)` (bug: comparación cruda).\n2. Normaliza cada lado: `\" \".join(s.casefold().split())`.\n3. Imprime `1.0` si coinciden, `0.0` si no.",
         hint: "normalize = ' '.join(s.casefold().split())",
         hints: [
           "No compares a y b crudos: hay espacios y mayúsculas",
-          "Tras normalizar, ambos deben ser 'ana'",
+          "Tras normalizar, ambos deben ser 'ana maría'",
+          "`strip()` solo quita los bordes: el triple espacio interno sigue ahí",
         ],
         edgeCases: ["doble espacio interno", "emails con distinta capitalización"],
         tests: "salida coincide con solution output",
@@ -819,14 +940,14 @@ pair_quality 1.0`,
           title: "exercise.py",
           code: `# Caso 30 · exact post-normalización
 # Error: compara crudo (espacios y mayúsculas)
-a, b = "  Ana  ", "ana"
+a, b = "  Ana   María ", "ana maría"
 print(1.0 if a == b else 0.0)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `a, b = "  Ana  ", "ana"
+          code: `a, b = "  Ana   María ", "ana maría"
 na = " ".join(a.casefold().split())
 nb = " ".join(b.casefold().split())
 print(1.0 if na == nb else 0.0)`,
@@ -876,10 +997,10 @@ print(len(ta & tb) / len(ta | tb))`,
         kind: "transfer",
         title: "date_sim con tolerancia de 3 días",
         preamble:
-          "- **Contexto:** en contactos sintéticos del Caso 30, dos fechas de alta separadas por 2 días no deben castigarse como desacuerdo total.\n- **Meta:** implementar `date_sim` con banda: 0 días → 1.0; 1..`tol_days` → 0.5; resto → 0.0.\n- **Éxito:** imprime `0.5` para 2026-01-01 y 2026-01-03 con `tol_days=3`.\n- **Límites:** no devuelvas 0.0 en la banda de tolerancia; no uses PII real; tolerancia didáctica del lab.",
+          "- **Contexto:** en contactos sintéticos del Caso 30, dos fechas de alta separadas por 2 días no deben castigarse como desacuerdo total.\n- **Meta:** implementar `date_sim` con banda: 0 días → 1.0; 1..`tol_days` → 0.5; resto → 0.0.\n- **Éxito:** dos líneas, `0.5` y `0.0`: 2026-01-01 frente a 2026-01-04 (3 días) y frente a 2026-01-05 (4 días), con `tol_days=3`.\n- **Límites:** no devuelvas 0.0 en la banda de tolerancia; no uses PII real; tolerancia didáctica del lab.",
         instruction:
-          "1. Lee el starter: tras `delta == 0` siempre retorna `0.0`.\n2. Añade `if delta <= tol_days: return 0.5`.\n3. Deja el `else` en `0.0`.\n4. Imprime solo el resultado de la llamada dada.",
-        hint: "abs(delta.days) <= 3 → 0.5",
+          "1. Lee el starter: tras `delta == 0` siempre retorna `0.0`.\n2. Añade `if delta <= tol_days: return 0.5`.\n3. Deja el `return 0.0` final.\n4. Imprime solo el resultado de las dos llamadas dadas.",
+        hint: "delta <= tol_days → 0.5 (delta ya es un número de días)",
         hints: [
           "delta = abs((d1 - d2).days)",
           "0 → 1.0; 1..3 → 0.5; else → 0.0",
@@ -903,7 +1024,8 @@ def date_sim(d1, d2, tol_days=3):
         return 1.0
     return 0.0  # falta banda de tolerancia
 
-print(date_sim(date(2026, 1, 1), date(2026, 1, 3)))
+print(date_sim(date(2026, 1, 1), date(2026, 1, 4)))
+print(date_sim(date(2026, 1, 1), date(2026, 1, 5)))
 `,
         },
         solutionCode: {
@@ -919,8 +1041,10 @@ def date_sim(d1, d2, tol_days=3):
         return 0.5
     return 0.0
 
-print(date_sim(date(2026, 1, 1), date(2026, 1, 3)))`,
-          output: `0.5`,
+print(date_sim(date(2026, 1, 1), date(2026, 1, 4)))
+print(date_sim(date(2026, 1, 1), date(2026, 1, 5)))`,
+          output: `0.5
+0.0`,
         },
       },
       {
@@ -980,7 +1104,7 @@ else:
           "Más frecuente → menos peso de acuerdo",
           "casefold del valor antes de buscar en la tabla",
         ],
-        edgeCases: ["suavizado Laplace en prod", "valor ausente → freq=1"],
+        edgeCases: ["en producción se suaviza la frecuencia (por ejemplo, sumar 1 a cada conteo, llamado suavizado de Laplace) para que un valor raro no reciba un peso enorme", "valor ausente → freq=1"],
         tests: "salida coincide con solution output",
         feedback:
           "Acuerdos en valores comunes aportan menos evidencia de identidad. Multiplicar por frecuencia invierte la intuición y engaña al scorer didáctico del Caso 30.",
@@ -1122,7 +1246,7 @@ print(f"{fold(last)}|{fold(city)[:3]}")`,
         kind: "independent",
         title: "Candidate recall con intersección",
         preamble:
-          "- **Contexto:** el batch nocturno del Caso 30 mide cuántos gold matches sobrevivieron al blocking.\n- **Meta:** imprimir `|gold ∩ candidates| / |gold|`.\n- **Éxito:** el float `0.5` con el fixture dado (1 de 2 gold en candidatos).\n- **Límites:** intersección en el numerador; denominador = |gold|; no uses unión.",
+          "- **Contexto:** el batch nocturno del Caso 30 mide cuántos gold matches sobrevivieron al blocking.\n- **Meta:** imprimir `|gold ∩ candidates| / |gold|`.\n- **Éxito:** el float `0.5` con el fixture dado (1 de 2 gold en candidatos; hay 3 candidatos).\n- **Límites:** intersección en el numerador; denominador = |gold|; no uses unión.",
         instruction:
           "1. Revisa el starter: `len(gold | candidates) / len(gold)` (bug).\n2. Cambia a `gold & candidates`.\n3. Imprime el cociente.\n4. No inventes el 0.5 a mano: derívalo de los sets.",
         hint: "len(gold & candidates) / len(gold)",
@@ -1142,7 +1266,7 @@ print(f"{fold(last)}|{fold(city)[:3]}")`,
           code: `# Caso 30 · candidate recall sobre conjuntos
 # Error: usa unión en vez de intersección
 gold = {frozenset(("r1", "r2")), frozenset(("r3", "r4"))}
-candidates = {frozenset(("r1", "r2")), frozenset(("r5", "r6"))}
+candidates = {frozenset(("r1", "r2")), frozenset(("r5", "r6")), frozenset(("r7", "r8"))}
 print(len(gold | candidates) / len(gold))
 `,
         },
@@ -1150,7 +1274,7 @@ print(len(gold | candidates) / len(gold))
           language: 'python',
           title: "exercise.py",
           code: `gold = {frozenset(("r1", "r2")), frozenset(("r3", "r4"))}
-candidates = {frozenset(("r1", "r2")), frozenset(("r5", "r6"))}
+candidates = {frozenset(("r1", "r2")), frozenset(("r5", "r6")), frozenset(("r7", "r8"))}
 print(len(gold & candidates) / len(gold))`,
           output: `0.5`,
         },
@@ -1197,37 +1321,48 @@ print(sum(n * (n - 1) // 2 for n in sizes))`,
         id: "S30-T2-B-E1",
         subtopicId: "S30-T2-B",
         kind: "guided",
-        title: "Costo de pares por bloque",
+        title: "Costo de pares y tope de bloque",
         preamble:
-          "- **Contexto:** el SLO del batch del Caso 30 vigila cuántos pares se enviarían al scorer si no filtras.\n- **Meta:** sumar C(n,2) por bloque con `sizes=[3,5]`.\n- **Éxito:** el entero `13` (3+10).\n- **Límites:** no sumes solo tamaños; monitorea también `max(block size)` en el motor real.",
+          "- **Contexto:** el SLO del batch del Caso 30 acepta bloques de hasta 4 registros; un bloque más grande obliga a redefinir la clave.\n- **Meta:** comparar con el tope el bloque más grande, no el total de registros.\n- **Éxito:** tres líneas: `costo 10`, `bloque_max 4` y `excede_tope False`, con `sizes=[3, 4, 2]`.\n- **Límites:** el costo ya está bien calculado; no cambies `TOPE`; el tope se cumple con 4 (excede solo si es mayor).",
         instruction:
-          "1. Abre el starter: `print(sum(sizes))` → 8 (bug).\n2. Usa `sum(n*(n-1)//2 for n in sizes)`.\n3. Imprime solo el costo.\n4. No inventes 13 a mano: derívalo.",
-        hint: "sum(n*(n-1)//2 for n in sizes)",
+          "1. Abre el starter: `grande = sum(sizes)` suma todos los bloques (bug).\n2. Cámbialo por el tamaño del bloque más grande.\n3. Deja la comparación `grande > TOPE`.\n4. Imprime las tres líneas.",
+        hint: "grande = max(sizes)",
         hints: [
-          "Cada bloque aporta n choose 2",
-          "No sumes solo los tamaños",
+          "El SLO mira cada bloque por separado: el que importa es el más grande",
+          "El costo es la suma de C(n,2), es decir, n·(n−1)/2, por bloque",
+          "Con sizes=[3, 4, 2], el bloque más grande tiene 4 registros: no excede un tope de 4",
         ],
-        edgeCases: ["monitor max(block size)"],
+        edgeCases: ["un bloque igual al tope no lo excede", "muchos bloques pequeños pueden sumar más que el tope sin romper el SLO"],
         tests: "salida coincide con solution output",
         feedback:
-          "El costo global es la suma de costos por bloque, no la suma de tamaños. Ese número alimenta el SLO de CPU del batch nocturno del Caso 30.",
+          "El SLO de tamaño protege cada bloque: un solo bloque monstruoso domina el costo, mientras que muchos bloques pequeños no. Comparar el total de registros con el tope marca como problema un blocking sano.",
         retrospective:
-          "El SLO del batch mira pares que llegarían al scorer, no registros en el bloque. Confundir `sum(sizes)` con costo es un error de capacidad, no de matching. Siguiente (E2): marcar person≠org como impossible *antes* de gastar similitud.",
+          "El costo dice cuántos pares llegarían al scorer; el tope dice si algún bloque creció de más. Son dos números distintos del mismo batch. Pregunta: con `sizes=[3, 5, 2]`, ¿qué imprime `excede_tope` y qué harías con la clave? Siguiente (E2): marcar person≠org como impossible *antes* de gastar similitud.",
         starterCode: {
           language: 'python',
           title: "exercise.py",
-          code: `# Caso 30 · costo multi-bloque
-# Error: suma tamaños en vez de pares
-sizes = [3, 5]
-print(sum(sizes))
+          code: `# Caso 30 · costo y tope de bloque (SLO)
+# Error: compara con el tope el total de registros, no el bloque más grande
+sizes = [3, 4, 2]
+TOPE = 4  # el SLO acepta bloques de hasta 4 registros
+print("costo", sum(n * (n - 1) // 2 for n in sizes))
+grande = sum(sizes)
+print("bloque_max", grande)
+print("excede_tope", grande > TOPE)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `sizes = [3, 5]
-print(sum(n * (n - 1) // 2 for n in sizes))`,
-          output: `13`,
+          code: `sizes = [3, 4, 2]
+TOPE = 4  # el SLO acepta bloques de hasta 4 registros
+print("costo", sum(n * (n - 1) // 2 for n in sizes))
+grande = max(sizes)
+print("bloque_max", grande)
+print("excede_tope", grande > TOPE)`,
+          output: `costo 10
+bloque_max 4
+excede_tope False`,
         },
       },
       {
@@ -1296,6 +1431,7 @@ pairs = [
     ({"type": "person", "s": 1.0}, {"type": "org", "s": 1.0}),
     ({"type": "person", "s": 0.2}, {"type": "person", "s": 0.2}),
     ({"type": "org", "s": 0.9}, {"type": "org", "s": 0.8}),
+    ({"type": "person", "s": 0.9}, {"type": "org", "s": 0.9}),
 ]
 kept = len(pairs)  # debería filtrar same-type
 print(kept)
@@ -1309,6 +1445,7 @@ print("score_first")
     ({"type": "person", "s": 1.0}, {"type": "org", "s": 1.0}),
     ({"type": "person", "s": 0.2}, {"type": "person", "s": 0.2}),
     ({"type": "org", "s": 0.9}, {"type": "org", "s": 0.8}),
+    ({"type": "person", "s": 0.9}, {"type": "org", "s": 0.9}),
 ]
 kept = sum(1 for a, b in pairs if a["type"] == b["type"])
 print(kept)
@@ -1323,13 +1460,13 @@ filter_before_score`,
         kind: "guided",
         title: "Score ponderado normalizado",
         preamble:
-          "- **Contexto:** el scorer didáctico del Caso 30 normaliza por la suma de pesos para que `t_high` sea comparable entre pares.\n- **Meta:** calcular `(sim·w)` sumado y dividir por `sum(w)` con pesos 1.0 y 1.0 (no suman a un promedio oculto).\n- **Éxito:** una línea `0.75` (numerador 1.5 / denominador 2.0).\n- **Límites:** no dejes solo la suma numerador; no vendas el score como probabilidad calibrada.",
+          "- **Contexto:** el scorer didáctico del Caso 30 normaliza por la suma de pesos para que `t_high` sea comparable entre pares.\n- **Meta:** calcular `(sim·w)` sumado y dividir por `sum(w)`, con name = 1.0 (peso 0.6) y email = 0.5 (peso 0.2). Los pesos no suman 1, así que el numerador solo no es un promedio.\n- **Éxito:** una línea `0.875` (numerador 0.7 / denominador 0.8, redondeado a 3 decimales).\n- **Límites:** no dejes solo la suma numerador; no vendas el score como probabilidad calibrada.",
         instruction:
-          "1. Abre el starter: imprime solo `1*1.0 + 0.5*1.0` → 1.5 (falta dividir).\n2. Divide por `(1.0 + 1.0)`.\n3. Imprime el cociente (`0.75`).\n4. Comprueba que sin dividir la salida no es 0.75.",
+          "1. Abre el starter: imprime solo `1*0.6 + 0.5*0.2` → 0.7 (falta dividir).\n2. Divide por `(0.6 + 0.2)`.\n3. Imprime el cociente redondeado a 3 decimales (`0.875`).\n4. Comprueba que sin dividir la salida es 0.7, y que el promedio simple (1.0 + 0.5) / 2 daría 0.75.",
         hint: "num / sum(weights)",
         hints: [
-          "(1*1.0 + 0.5*1.0) / (1.0+1.0)",
-          "Normaliza por la suma de pesos",
+          "(1*0.6 + 0.5*0.2) / (0.6 + 0.2)",
+          "Normaliza por la suma de pesos, no por el número de campos",
         ],
         edgeCases: ["pesos no tienen que sumar 1 si normalizas"],
         tests: "salida coincide con solution output",
@@ -1341,15 +1478,15 @@ filter_before_score`,
           language: 'python',
           title: "exercise.py",
           code: `# Caso 30 · score ponderado
-# Error: no divide por sum(w) — con w=1.0+1.0 el bug es visible (1.5 vs. 0.75)
-print(1 * 1.0 + 0.5 * 1.0)
+# Error: no divide por sum(w): imprime 0.7 en vez de 0.875
+print(round(1 * 0.6 + 0.5 * 0.2, 3))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `print((1 * 1.0 + 0.5 * 1.0) / (1.0 + 1.0))`,
-          output: `0.75`,
+          code: `print(round((1 * 0.6 + 0.5 * 0.2) / (0.6 + 0.2), 3))`,
+          output: `0.875`,
         },
       },
       {
@@ -1358,9 +1495,9 @@ print(1 * 1.0 + 0.5 * 1.0)
         kind: "independent",
         title: "Umbrales duales y banda review",
         preamble:
-          "- **Contexto:** un score 0.7 del Caso 30 no debe auto-fusionar entidades: la operación prefiere humanos en la banda gris.\n- **Meta:** decidir con t_high=0.9 y t_low=0.5.\n- **Éxito:** una línea `review`.\n- **Límites:** no fuerces `auto_match`; no inventes label `fraud`; ≥t_high / ≤t_low / else.",
+          "- **Contexto:** un score 0.7 del Caso 30 no debe auto-fusionar entidades: la operación prefiere humanos en la banda gris.\n- **Meta:** decidir con t_high=0.9 y t_low=0.5 para los scores 0.95, 0.7 y 0.5.\n- **Éxito:** una línea `['auto_match', 'review', 'non_match']`.\n- **Límites:** no fuerces `auto_match`; no inventes label `fraud`; ≥t_high / ≤t_low / else.",
         instruction:
-          "1. Revisa el starter: siempre imprime `\"auto_match\"`.\n2. Implementa la triple rama (o ternario anidado).\n3. Imprime solo la decisión.\n4. Con s=0.7 debe ser `review`.",
+          "1. Revisa el starter: decide `\"auto_match\"` para todo score.\n2. Implementa la triple rama en `decide` (o ternario anidado).\n3. Imprime la lista de decisiones.\n4. Con s=0.7 debe ser `review`, y con s=0.5 (igual a t_low) `non_match`.",
         hint: "banda gris entre t_low y t_high",
         hints: [
           "s >= t_high → auto_match",
@@ -1372,26 +1509,34 @@ print(1 * 1.0 + 0.5 * 1.0)
         feedback:
           "La banda gris es diseño, no limbo: protege operaciones con evidencia y humanos. Un solo umbral o auto siempre empuja fusiones dudosas al grafo S31.",
         retrospective:
-          "Tres bandas (auto / review / non) son un contrato operativo, no un umbral único disfrazado. Forzar auto con 0.7 es el error del starter y de muchos notebooks. Pregunta: con s=0.5 y t_low=0.5, ¿qué imprime y por qué el `<=` importa? Luego (E3): arma el ítem con score, decisión y explain.",
+          "Tres bandas (auto / review / non) son un contrato operativo, no un umbral único disfrazado. Forzar auto con 0.7 es el error del starter y de muchos notebooks. Pregunta: el fixture ya incluye s=0.5; ¿qué imprimiría con `<` en vez de `<=`? Luego (E3): arma el ítem con score, decisión y explain.",
         starterCode: {
           language: 'python',
           title: "exercise.py",
           code: `# Caso 30 · decide auto/review/non
 # Error: siempre auto_match
-s, t_high, t_low = 0.7, 0.9, 0.5
-print("auto_match")
+scores, t_high, t_low = [0.95, 0.7, 0.5], 0.9, 0.5
+
+def decide(s):
+    return "auto_match"
+
+print([decide(s) for s in scores])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `s, t_high, t_low = 0.7, 0.9, 0.5
-print(
-    "auto_match"
-    if s >= t_high
-    else ("non_match" if s <= t_low else "review")
-)`,
-          output: `review`,
+          code: `scores, t_high, t_low = [0.95, 0.7, 0.5], 0.9, 0.5
+
+def decide(s):
+    if s >= t_high:
+        return "auto_match"
+    if s <= t_low:
+        return "non_match"
+    return "review"
+
+print([decide(s) for s in scores])`,
+          output: `['auto_match', 'review', 'non_match']`,
         },
       },
       {
@@ -1405,14 +1550,14 @@ print(
           "1. Lee el starter: score sin `/sum(w)`, decision forzada, explain incompleto.\n2. Normaliza score; decide con 0.9/0.5.\n3. `explain = dict(sims)` completo.\n4. Imprime el dict con `round(score, 3)`.",
         hint: "score = sum(sim*w)/sum(w); explain = dict(sims)",
         hints: [
-          "Incluye name y email en explain",
+          "Incluye name, email y phone en explain (usa dict(sims))",
           "0.875 cae en review (banda gris)",
           "round(score, 3) en el dict",
         ],
         edgeCases: ["UI clerical lee explain campo a campo"],
         tests: "salida coincide con solution output",
         feedback:
-          "Sin explicación por campo y decisión explícita, la cola clerical no es accionable. Un score solo con auto_match optimista no pasa la auditoría del Caso 30. Nota: con pesos que suman 1 el numerador ya da 0.875 — divide igual: el día que cambies pesos el número miente sin normalizar.",
+          "Sin explicación por campo y decisión explícita, la cola clerical no es accionable. Un score solo con auto_match optimista no pasa la auditoría del Caso 30. Con estos pesos, que suman 2.0, el numerador solo da 1.75: sin normalizar, el score ni siquiera cae en [0,1].",
         retrospective:
           "El revisor actúa sobre score + decisión + vector de aportes; omitir un campo en `explain` es un bug de producto. El error clásico es auto_match optimista sin phone. En T3-B unirás decisiones aprobadas en clusters con Union-Find.",
         starterCode: {
@@ -1421,7 +1566,7 @@ print(
           code: `# Caso 30 · ítem clerical con explain
 # Error: omite email y no normaliza score
 sims = {"name": 0.95, "email": 1.0, "phone": 0.0}
-weights = {"name": 0.5, "email": 0.4, "phone": 0.1}
+weights = {"name": 1.0, "email": 0.8, "phone": 0.2}
 score = sum(sims[k] * weights[k] for k in weights)  # falta / sum(weights)
 print({"score": score, "decision": "auto_match", "explain": {"name": sims["name"]}})
 `,
@@ -1430,7 +1575,7 @@ print({"score": score, "decision": "auto_match", "explain": {"name": sims["name"
           language: 'python',
           title: "exercise.py",
           code: `sims = {"name": 0.95, "email": 1.0, "phone": 0.0}
-weights = {"name": 0.5, "email": 0.4, "phone": 0.1}
+weights = {"name": 1.0, "email": 0.8, "phone": 0.2}
 score = sum(sims[k] * weights[k] for k in weights) / sum(weights.values())
 decision = "auto_match" if score >= 0.9 else ("non_match" if score <= 0.5 else "review")
 print({"score": round(score, 3), "decision": decision, "explain": dict(sims)})`,
@@ -1545,7 +1690,7 @@ print({"pair": pair, "score": score, "explain": explain, "actions": actions})`,
         kind: "transfer",
         title: "Filtrar labels ajenos a ER",
         preamble:
-          "- **Contexto:** una propuesta de producto mete `fraud` y `kinship` en el motor de matching; el borde del sistema del Caso 30 debe filtrarlos.\n- **Meta:** devolver solo labels permitidos en el orden de aparición.\n- **Éxito:** `['match', 'non_match', 'uncertain']`.\n- **Límites:** no dejes pasar fraud/kinship; no reordenes alfabéticamente; ER solo decide si dos registros son la misma entidad.",
+          "- **Contexto:** una propuesta de producto mete `fraud` y `kinship` en el motor de matching; el borde del sistema del Caso 30 debe filtrarlos.\n- **Meta:** devolver solo labels permitidos en el orden de aparición.\n- **Éxito:** `['uncertain', 'match', 'non_match']`.\n- **Límites:** no dejes pasar fraud/kinship; no reordenes alfabéticamente; ER solo decide si dos registros son la misma entidad.",
         instruction:
           "1. Lee el starter: imprime `proposed` sin filtrar.\n2. Filtra con `allowed = {\"match\", \"non_match\", \"uncertain\"}`.\n3. Usa comprensión que preserve el orden de `proposed`.\n4. Imprime la lista filtrada.",
         hint: "allowed = {...}; list comprehension",
@@ -1564,7 +1709,7 @@ print({"pair": pair, "score": score, "explain": explain, "actions": actions})`,
           title: "exercise.py",
           code: `# Caso 30 · alcance de ER
 # Error: no filtra labels ajenos
-proposed = ["match", "fraud", "non_match", "kinship", "uncertain"]
+proposed = ["uncertain", "fraud", "match", "kinship", "non_match"]
 allowed = {"match", "non_match", "uncertain"}
 print(proposed)
 `,
@@ -1572,10 +1717,10 @@ print(proposed)
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `proposed = ["match", "fraud", "non_match", "kinship", "uncertain"]
+          code: `proposed = ["uncertain", "fraud", "match", "kinship", "non_match"]
 allowed = {"match", "non_match", "uncertain"}
 print([x for x in proposed if x in allowed])`,
-          output: `['match', 'non_match', 'uncertain']`,
+          output: `['uncertain', 'match', 'non_match']`,
         },
       },
       {
@@ -1584,37 +1729,46 @@ print([x for x in proposed if x in allowed])`,
         kind: "guided",
         title: "Etiqueta train por subset de entidades",
         preamble:
-          "- **Contexto:** al calibrar umbrales del Caso 30, un par solo es train si ambas entidades están en el conjunto de entrenamiento.\n- **Meta:** imprimir `train` o `test` según `{a,b} ⊆ train_e`.\n- **Éxito:** `train` para e1,e2 con train_e={e1,e2,e3}.\n- **Límites:** no inviertas la lógica; un par mixto no es train limpio.",
+          "- **Contexto:** al ajustar umbrales del Caso 30, un par solo es train si ambas entidades están en el conjunto de entrenamiento.\n- **Meta:** imprimir `train` o `no_train` según `{a,b} ⊆ train_e` para dos pares.\n- **Éxito:** `['train', 'no_train']` para (e1, e2) y (e1, e4) con train_e={e1,e2,e3}.\n- **Límites:** no inviertas la lógica; mira las dos entidades, no solo la primera; un par mixto no es train.",
         instruction:
-          "1. Abre el starter: imprime `\"test\" if subset else \"train\"` (bug invertido).\n2. Corrige a `\"train\" if {a,b} <= train_e else \"test\"`.\n3. Imprime solo la etiqueta.\n4. No mutes train_e.",
+          "1. Abre el starter: devuelve `\"no_train\" if subset else \"train\"` (bug invertido).\n2. Corrige a `\"train\" if {a,b} <= train_e else \"no_train\"`.\n3. Imprime la lista de etiquetas.\n4. No mutes train_e.",
         hint: "{a,b} <= train_e",
         hints: [
           "Subset de entidades → train",
-          "Cualquier entidad fuera → test",
+          "Si cualquiera de las dos entidades está fuera → no_train",
+          "(e1, e4): e1 está en train_e, pero e4 no",
         ],
-        edgeCases: ["par mixto train/test se va a test"],
+        edgeCases: ["un par mixto no es train; E3 decide si es test o cross_split"],
         tests: "salida coincide con solution output",
         feedback:
-          "El split por entidad es la guardia anti-leakage. Invertir train/test es un bug silencioso que infla el F1 del notebook y falla con contactos nuevos.",
+          "El split por entidad es la guardia anti-leakage. Invertir la etiqueta, o mirar solo la primera entidad del par, es un bug silencioso que infla el F1 del notebook y falla con contactos nuevos.",
         retrospective:
-          "Un par es train solo si *ambas* entidades ⊆ train_e. Invertir la rama aprueba el test de “algo se imprime” y miente al calibrar umbrales. Pregunta: con a=e1, b=e4 y train_e={e1,e2,e3}, ¿train o test en *esta* etiqueta binaria? Siguiente (E2): prevalencia de matches en el gold.",
+          "Un par es train solo si *ambas* entidades están en train_e. Mirar solo `a` aprobaría (e1, e4) como train y metería e4 en el ajuste de umbrales. Pregunta: ¿por qué (e1, e4) tampoco es un test limpio? Siguiente (E2): prevalencia de matches en el gold.",
         starterCode: {
           language: 'python',
           title: "exercise.py",
           code: `# Caso 30 · entity split
-# Error: invierte train/test
-a, b = "e1", "e2"
+# Error: invierte train/no_train
+pairs = [("e1", "e2"), ("e1", "e4")]
 train_e = {"e1", "e2", "e3"}
-print("test" if {a, b} <= train_e else "train")
+
+def label(a, b):
+    return "no_train" if {a, b} <= train_e else "train"
+
+print([label(a, b) for a, b in pairs])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `a, b = "e1", "e2"
+          code: `pairs = [("e1", "e2"), ("e1", "e4")]
 train_e = {"e1", "e2", "e3"}
-print("train" if {a, b} <= train_e else "test")`,
-          output: `train`,
+
+def label(a, b):
+    return "train" if {a, b} <= train_e else "no_train"
+
+print([label(a, b) for a, b in pairs])`,
+          output: `['train', 'no_train']`,
         },
       },
       {
@@ -1660,7 +1814,7 @@ print(matches / n)`,
         kind: "transfer",
         title: "train, test y cross_split",
         preamble:
-          "- **Contexto:** un par con un pie en train y otro fuera no es `test` limpio: la entidad de train reaparece en “evaluación”.\n- **Meta:** etiquetar train (ambos en train_e), test (ninguno en train_e), cross_split (mezcla).\n- **Éxito:** `['train', 'test', 'cross_split']` para los tres pares del fixture.\n- **Límites:** no trates el mixto como test; excluye cross_split de P/R primario.",
+          "- **Contexto:** un par con un pie en train y otro fuera no es `test` limpio: la entidad de train reaparece en “evaluación”.\n- **Meta:** etiquetar train (ambos en train_e), test (ninguno en train_e), cross_split (mezcla).\n- **Éxito:** `['train', 'test', 'cross_split', 'cross_split']` para los cuatro pares del fixture.\n- **Límites:** no trates el mixto como test; excluye cross_split de P/R primario.",
         instruction:
           "1. Lee el starter: cualquier no-train cae en `\"test\"`.\n2. Añade rama `ents.isdisjoint(train_e) → \"test\"`.\n3. El resto mixto → `\"cross_split\"`.\n4. Imprime la lista de etiquetas en orden de pares.",
         hint: "tres etiquetas: train / test / cross_split",
@@ -1668,6 +1822,7 @@ print(matches / n)`,
           "('e1','e2') → train (ambos en train_e)",
           "('e4','e5') → test (ambos fuera de train_e)",
           "('e1','e4') → cross_split (mezcla; no es test limpio)",
+          "('e5','e2') → cross_split: el orden del par no importa",
         ],
         edgeCases: [
           "Un par mixto en test sigue filtrando la entidad de train: leakage.",
@@ -1683,7 +1838,7 @@ print(matches / n)`,
           title: "exercise.py",
           code: `# Caso 30 · entity_split con detección de cross_split
 # Error: trata el par mixto como test (leakage disfrazado)
-pairs = [("e1", "e2"), ("e4", "e5"), ("e1", "e4")]
+pairs = [("e1", "e2"), ("e4", "e5"), ("e1", "e4"), ("e5", "e2")]
 train_e = {"e1", "e2", "e3"}
 
 def label(a, b):
@@ -1696,7 +1851,7 @@ print([label(a, b) for a, b in pairs])
         solutionCode: {
           language: 'python',
           title: "exercise.py",
-          code: `pairs = [("e1", "e2"), ("e4", "e5"), ("e1", "e4")]
+          code: `pairs = [("e1", "e2"), ("e4", "e5"), ("e1", "e4"), ("e5", "e2")]
 train_e = {"e1", "e2", "e3"}
 
 def label(a, b):
@@ -1708,7 +1863,7 @@ def label(a, b):
     return "cross_split"
 
 print([label(a, b) for a, b in pairs])`,
-          output: `['train', 'test', 'cross_split']`,
+          output: `['train', 'test', 'cross_split', 'cross_split']`,
         },
       },
       {
@@ -1720,7 +1875,7 @@ print([label(a, b) for a, b in pairs])`,
           "- **Contexto:** en el `test` del Caso 30, un auto_match falso duele a operaciones; la precisión lo castiga.\n- **Meta:** contar tp (t=1∧p=1) y fp (t=0∧p=1) e imprimir `round(tp/(tp+fp), 2)`.\n- **Éxito:** `0.67` con los vectores dados (tp=2, fp=1).\n- **Límites:** no uses solo `sum(y_pred)`; recorre `zip(y_true, y_pred)`.",
         instruction:
           "1. Abre el starter: `pred_pos = sum(y_pred)` y cociente 1.0 (bug).\n2. Calcula tp y fp con un bucle sobre `zip(y_true, y_pred)` o con las expresiones `sum(...)` de la pista.\n3. Imprime `round(tp/(tp+fp), 2)`.",
-        hint: "tp = sum(t==1 and p==1); fp = sum(t==0 and p==1)",
+        hint: "tp = sum(t == 1 and p == 1 for t, p in zip(y_true, y_pred)); fp = sum(t == 0 and p == 1 for t, p in zip(y_true, y_pred))",
         hints: [
           "Recorre zip(y_true, y_pred)",
           "round(tp / (tp + fp), 2)",
@@ -1848,7 +2003,7 @@ print([s for s, n in c.items() if n == top])`,
   youDo: {
     title: "Motor de entity resolution testeable — cierre CP-N3-A",
     context:
-      "Implementa el motor ER sintético de cierre de **CP-N3-A**: comparadores explicables (missing ≠ agree), blocking con candidate recall medido, scorer didáctico con umbrales auto_match/review/non_match, cola clerical, clusters (Union-Find con validación de merge) y evaluación pairwise con split por entidad (sin cross_split en métricas primarias) y error slices. Solo benchmark sintético del Caso 30 (`CASO-LIM-030`). ER responde «¿misma entidad?»; no infiere relación ni riesgo/fraude. El score ponderado no se vende como probabilidad calibrada.",
+      "Implementa el motor ER sintético de cierre de **CP-N3-A**: comparadores explicables (missing ≠ agree), blocking con candidate recall medido, scorer didáctico con umbrales auto_match/review/non_match, cola clerical, clusters (Union-Find con validación de merge: `union_validada` de T3-B rechaza fusiones con un par ya marcado non_match) y evaluación pairwise con split por entidad (sin cross_split en métricas primarias) y error slices. Solo benchmark sintético del Caso 30 (`CASO-LIM-030`). ER responde «¿misma entidad?»; no infiere relación ni riesgo/fraude. El score ponderado no se vende como probabilidad calibrada.",
     objectives: [
       "Implementar comparadores exact, edit, token y fecha con scores en [0,1] o None si falta valor; estados missing/agree/disagree y pesos por frecuencia.",
       "Diseñar claves de blocking, medir candidate recall sobre gold sintético y acotar costo con filtro de pares imposibles (filter_before_score).",
@@ -1872,6 +2027,8 @@ def normalize(s: str) -> str:
     return " ".join(s.casefold().split())
 
 def fold_accents(s: str) -> str:
+    # maketrans crea una tabla letra → letra; translate la aplica de una vez
+    # (equivale al bucle de replace de We Do T2-A-E1)
     table = str.maketrans("áéíóúüñ", "aeiouun")
     return normalize(s).translate(table)
 
@@ -1957,7 +2114,9 @@ def error_slices(rows: list) -> list:
     # Tu implementación: slices con más errores
     raise NotImplementedError("error_slices")
 
-# 3 tests mínimos sugeridos (pytest):
+# 3 tests mínimos sugeridos. Escríbelos como funciones test_ con assert:
+# corren con pytest (instálalo en tu .venv con python -m pip install pytest, como en S27)
+# o, sin pytest, llamándolas al final del archivo con python.
 # 1) exact post-normalize
 # 2) candidate_recall con gold y buckets
 # 3) decide banda gris → review
@@ -1983,7 +2142,7 @@ if __name__ == "__main__":
       { criterion: "Código legible y límites del fixture claros en README", weight: "10%" },
       { criterion: "Documentación en español profesional (métricas y umbrales legibles)", weight: "10%" },
       { criterion: "Gate ético (fallo automático): ER solo misma entidad; sin fraude/relación/colusión automática", weight: "gate" },
-      { criterion: "Stretch: candidate recall + P/R reportados, split sin leakage y política cross_split documentada", weight: "recomendado" },
+      { criterion: "Extra: co-cluster completeness y quality sobre un fixture de al menos 20 registros, con un slice de error por fuente", weight: "recomendado" },
     ],
     retrospective:
       "Antes de marcar listo: (1) ¿qué invariante demuestras con un test o print — candidate recall del blocking, o P/R sin pares `cross_split`? (2) ¿qué harías distinto con datos reales vs. el fixture `CASO-LIM-030` (PII, consentimientos, ausencia por fuente)? (3) En el README, una frase de impacto medible (p. ej. “antes all-pairs / después recall X y cola clerical explicable”) que puedas defender en 30 segundos sin invocar fraude ni parentesco. Pregunta de cierre: si un score 0.91 no trae vector de aportes, ¿por qué el revisor debe rechazarlo como evidencia insuficiente?",
@@ -2095,7 +2254,7 @@ if __name__ == "__main__":
           title: "Clave de blocking con candidate recall medido",
           authentic: true,
           deliverable:
-            "Dos claves (sin fold vs. con fold de acentos) sobre gold sintético; reporta candidate recall y n_cand. Explica el recall 0.0 de López/lopez sin normalizar.",
+            "Dos claves (sin quitar tildes y quitándolas) sobre gold sintético; reporta candidate recall y n_cand. Explica el recall 0.0 de López/lopez sin normalizar.",
         },
         {
           id: "S30-T2-TE-2",

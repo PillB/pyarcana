@@ -98,7 +98,7 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'llm-finetuning', 'llmops', 'microservices', 'mlops',
   'llm-agents', 'llm-finetuning', 'llmops', 'microservices',
   'multimodal', 'opensource', 'performance-extreme',
-  'security-infra', 'setup',
+  'setup',
   'streaming-data', 'system-design', 'tech-leadership',
   'text-unicode-regex',
 ]
@@ -147,6 +147,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. 31 -> 30.
 // 2026-12-25, proposal 16 S29: mlops (advanced SQL and relational modelling) leaves "longest" after
 // all 24 items were rewritten; its keys sit at each length rank on 6 of 24. 31 -> 30.
+// 2026-12-25, proposal 16 S30: security-infra (probabilistic entity resolution) leaves "longest"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, with no clang
+// cue. 31 -> 30.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',

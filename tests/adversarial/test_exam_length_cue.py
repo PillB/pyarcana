@@ -163,6 +163,12 @@ LONGEST_IS_CORRECT_OWED = 764
 #: columns, two :memory: connections read as one database), the key is longest on 6 of 24, and the
 #: ranks are 6/6/6/6.
 LONGEST_IS_CORRECT_OWED = 762
+#: 2026-12-25: 779 -> 761. Proposal 16 S30: every security-infra (probabilistic entity resolution)
+#: item was rewritten; distractors are misconceptions (an AND of fine blocking keys read as
+#: exploding the cost, which was the keyed answer before, missing kept in the denominator, a score of
+#: 0.8 read as an 80 % probability, the mixed pair read as test), the key is longest on 6 of 24, and
+#: the ranks are 6/6/6/6.
+LONGEST_IS_CORRECT_OWED = 761
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.
@@ -173,9 +179,9 @@ LONGEST_IS_CORRECT_OWED = 762
 #: 2026-11-25: proposal 12 S20 repaired rag (Excel automation); it leaves the set.
 #: 2026-11-25: proposal 12 S22 repaired rapidfuzz-entity (email and approval); it leaves the set.
 #: 2026-11-25: proposal 12 S24 repaired rpa-advanced (OCR and Document AI); it leaves the set.
+#: 2026-12-25: proposal 16 S30 repaired security-infra (probabilistic entity resolution); it leaves.
 PERFECT_CUE_BANKS_OWED = frozenset({
     "architecture-ddd-decisions", "career-strategy",
-    "security-infra",
 })
 
 
