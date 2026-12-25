@@ -2,78 +2,31 @@
 
 import { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Play, Loader2, RotateCcw, Terminal, CheckCircle2, XCircle, Zap } from 'lucide-react'
+import { Play, Loader2, RotateCcw, Square, Terminal, CheckCircle2, XCircle, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PYODIDE_CDN } from '@/lib/pyodide'
+import { PythonRunner, RUN_TIME_LIMIT_MS, type RunResult, type WorkerLike } from '@/lib/python-runner'
+import { siteAsset } from '@/lib/runtime-mode'
 import { resolveEditorKey } from '@/components/course/code-playground-keys'
 
-// Pyodide is loaded from CDN — only once per session
-let pyodidePromise: Promise<any> | null = null
+// Python runs in a Web Worker (public/python-worker.js) so a run that never ends cannot freeze the
+// tab; src/lib/python-runner.ts stops it on request or after RUN_TIME_LIMIT_MS. One runner per page.
+// Subresource Integrity for pyodide.js: the worker fetches it with this hash before importing it.
+// Hash of the exact bytes at PYODIDE_CDN (v0.26.2). Recompute when bumping PYODIDE_VERSION:
+// `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
+const PYODIDE_INTEGRITY = 'sha384-tVslJOEkg7nVRW3Y3/ReGX0NnonNrbcmt1R5qFbQXQdGa2chRkoJYHAjAsv3zoTq'
 
-function loadPyodide(): Promise<any> {
-  if (pyodidePromise) return pyodidePromise
+let pythonRunner: PythonRunner | null = null
 
-  pyodidePromise = new Promise((resolve, reject) => {
-    if (typeof window === 'undefined') {
-      reject(new Error('Window not available'))
-      return
-    }
-
-    // Load the script
-    const existingScript = document.getElementById('pyodide-script')
-    if (!existingScript) {
-      const script = document.createElement('script')
-      script.id = 'pyodide-script'
-      script.src = `${PYODIDE_CDN}pyodide.js`
-      script.async = true
-      // Subresource Integrity: if the CDN is compromised or a MITM swaps the
-      // script, the browser will refuse to execute it. Hash computed from the
-      // exact bytes at the URL above (v0.26.2). Recompute when bumping
-      // PYODIDE_VERSION: `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
-      script.integrity = 'sha384-tVslJOEkg7nVRW3Y3/ReGX0NnonNrbcmt1R5qFbQXQdGa2chRkoJYHAjAsv3zoTq'
-      script.crossOrigin = 'anonymous'
-      script.onload = async () => {
-        try {
-          // @ts-ignore - loadPyodide is injected by the script
-          const pyodide = await window.loadPyodide({
-            indexURL: PYODIDE_CDN,
-          })
-          // Store globally so subsequent loads can find it
-          // @ts-ignore
-          window.pyodide = pyodide
-          resolve(pyodide)
-        } catch (err) {
-          reject(err)
-        }
-      }
-      script.onerror = () => reject(new Error('Failed to load Pyodide script'))
-      document.head.appendChild(script)
-    } else {
-      // Script already loaded, try to get pyodide
-      // @ts-ignore
-      if (window.pyodide) {
-        // @ts-ignore
-        resolve(window.pyodide)
-      } else {
-        // Wait for it
-        const interval = setInterval(() => {
-          // @ts-ignore
-          if (window.pyodide) {
-            clearInterval(interval)
-            // @ts-ignore
-            resolve(window.pyodide)
-          }
-        }, 200)
-        setTimeout(() => {
-          clearInterval(interval)
-          reject(new Error('Pyodide load timeout'))
-        }, 30000)
-      }
-    }
-  })
-
-  return pyodidePromise
+function getPythonRunner(): PythonRunner {
+  if (!pythonRunner) {
+    pythonRunner = new PythonRunner({
+      createWorker: () => new Worker(siteAsset('/python-worker.js')) as unknown as WorkerLike,
+      init: { indexURL: PYODIDE_CDN, integrity: PYODIDE_INTEGRITY },
+    })
+  }
+  return pythonRunner
 }
 
 interface CodePlaygroundProps {
@@ -89,6 +42,45 @@ interface CodePlaygroundProps {
 interface OutputLine {
   type: 'stdout' | 'stderr' | 'result' | 'system'
   content: string
+}
+
+const TIME_LIMIT_S = Math.round(RUN_TIME_LIMIT_MS / 1000)
+
+/** What the learner reads after a run, one line per printed line plus a closing note. */
+export function toOutputLines(result: RunResult): OutputLine[] {
+  const lines: OutputLine[] = result.lines.map((l) => ({ type: l.stream, content: l.text }))
+  if (result.outcome === 'error') {
+    // Extract just the Python error (last line usually)
+    const errLines = (result.error ?? '').split('\n').filter((l) => l.trim())
+    return [...lines, { type: 'stderr', content: errLines[errLines.length - 1] || (result.error ?? '') }]
+  }
+  if (result.outcome === 'stopped') return [...lines, { type: 'system', content: 'Ejecución detenida.' }]
+  if (result.outcome === 'timeout') {
+    return [
+      ...lines,
+      {
+        type: 'stderr',
+        content: `Se detuvo después de ${TIME_LIMIT_S} s. Si tu código tiene un bucle que nunca termina (por ejemplo, while True sin break), corrígelo y vuelve a ejecutarlo.`,
+      },
+    ]
+  }
+  if (result.outcome === 'unavailable') return [{ type: 'stderr', content: result.error ?? 'Python no está disponible.' }]
+  return lines.length > 0 ? lines : [{ type: 'system', content: '✓ Código ejecutado (sin output)' }]
+}
+
+/** Compared with the expected output only when the run finished; a stopped run gets no verdict. */
+export function verdict(result: RunResult, lines: OutputLine[], expectedOutput?: string): boolean | null {
+  if (!expectedOutput) return null
+  if (result.outcome === 'ok') return stdoutOf(lines) === expectedOutput.trim()
+  return result.outcome === 'error' ? false : null
+}
+
+function stdoutOf(lines: OutputLine[]): string {
+  return lines
+    .filter((l) => l.type === 'stdout')
+    .map((l) => l.content)
+    .join('\n')
+    .trim()
 }
 
 export function CodePlayground({
@@ -110,17 +102,17 @@ export function CodePlayground({
   const escapeArmedRef = useRef(false)
   const keyboardHelpId = useId()
   const lineNumbersRef = useRef<HTMLDivElement>(null)
-  const pyodideRef = useRef<any>(null)
 
   useEffect(() => {
-    loadPyodide()
-      .then((pyodide) => {
-        pyodideRef.current = pyodide
-        // @ts-ignore
-        window.pyodide = pyodide
-        setPyodideReady(true)
-      })
+    const runner = getPythonRunner()
+    const unsubscribe = runner.onReadyChange(setPyodideReady)
+    runner
+      .ready()
+      .then(() => setPyodideReady(true))
       .catch((err) => setLoadError(err.message || 'Error cargando Pyodide'))
+    return () => {
+      unsubscribe()
+    }
   }, [])
 
   // Map Python import names to Pyodide package names.
@@ -162,73 +154,27 @@ export function CodePlayground({
   }
 
   const runCode = useCallback(async () => {
-    if (!pyodideReady || !pyodideRef.current) return
+    if (!pyodideReady) return
     setLoading(true)
     setOutput([])
     setPassed(null)
 
-    // Capture stdout/stderr — set BEFORE any package-load messages so we can
-    // surface progress to the student.
-    const captured: OutputLine[] = []
-
-    try {
-      const pyodide = pyodideRef.current
-
-      pyodide.setStdout({
-        batched: (text: string) => {
-          captured.push({ type: 'stdout', content: text })
-        },
-      })
-      pyodide.setStderr({
-        batched: (text: string) => {
-          captured.push({ type: 'stderr', content: text })
-        },
-      })
-
-      // Auto-load any third-party packages the student's code imports.
-      // This keeps the educational code clean (no `import micropip` boilerplate
-      // at the top of every demo) while still making numpy/pandas/sklearn work.
-      const packages = detectRequiredPackages(code)
-      if (packages.length > 0) {
-        captured.push({
-          type: 'system',
-          content: `Cargando paquetes: ${packages.join(', ')} (primera vez ~5-15s)...`,
-        })
-        setOutput([...captured])
-        await pyodide.loadPackage(packages)
-        // Drop the loading notice so the expected-output check still passes.
-        captured.pop()
-      }
-
-      // Run the code
-      await pyodide.runPythonAsync(code)
-
-      if (captured.length === 0) {
-        captured.push({ type: 'system', content: '✓ Código ejecutado (sin output)' })
-      }
-      setOutput(captured)
-
-      // Check expected output
-      if (expectedOutput) {
-        const actualOutput = captured
-          .filter((l) => l.type === 'stdout')
-          .map((l) => l.content)
-          .join('\n')
-          .trim()
-        const expected = expectedOutput.trim()
-        setPassed(actualOutput === expected)
-      }
-    } catch (err: any) {
-      const errorMsg = err.message || String(err)
-      // Extract just the Python error (last line usually)
-      const lines = errorMsg.split('\n').filter((l: string) => l.trim())
-      const pythonError = lines[lines.length - 1] || errorMsg
-      setOutput([{ type: 'stderr', content: pythonError }])
-      setPassed(false)
-    } finally {
-      setLoading(false)
-    }
+    // Auto-load any third-party packages the student's code imports.
+    // This keeps the educational code clean (no `import micropip` boilerplate
+    // at the top of every demo) while still making numpy/pandas/sklearn work.
+    const packages = detectRequiredPackages(code)
+    const result = await getPythonRunner().run(code, packages, (stage) => {
+      // The loading notice shows while packages load and is dropped before the run, so the
+      // expected-output check still passes.
+      setOutput(stage === 'packages' ? [{ type: 'system', content: `Cargando paquetes: ${packages.join(', ')} (primera vez ~5-15s)...` }] : [])
+    })
+    const lines = toOutputLines(result)
+    setOutput(lines)
+    setPassed(verdict(result, lines, expectedOutput))
+    setLoading(false)
   }, [code, pyodideReady, expectedOutput])
+
+  const stopRun = () => getPythonRunner().stop()
 
   const reset = () => {
     setCode(initialCode)
@@ -297,21 +243,30 @@ export function CodePlayground({
             <RotateCcw className="h-3 w-3" />
             Reset
           </Button>
-          <Button
-            variant="default"
-            size="sm"
-            onClick={runCode}
-            disabled={!pyodideReady || loading}
-            className="h-7 gap-1 px-3 text-xs"
-            data-testid={testId ? `${testId}-run` : 'playground-run'}
-          >
-            {loading ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
-            ) : (
+          {loading ? (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={stopRun}
+              className="h-7 gap-1 px-3 text-xs"
+              data-testid={testId ? `${testId}-stop` : 'playground-stop'}
+            >
+              <Square className="h-3 w-3" />
+              Detener
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={runCode}
+              disabled={!pyodideReady}
+              className="h-7 gap-1 px-3 text-xs"
+              data-testid={testId ? `${testId}-run` : 'playground-run'}
+            >
               <Play className="h-3 w-3" />
-            )}
-            Run
-          </Button>
+              Run
+            </Button>
+          )}
         </div>
       </div>
 
