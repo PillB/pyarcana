@@ -263,13 +263,13 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
 
   'S46-exactly-once': {
     kind: 'flow',
-    headline: 'Exactly-once no es un interruptor del broker: es una cadena',
+    headline: 'Un solo efecto por evento se logra entre tres etapas',
     stages: [
       { label: 'fuente', sub: 'at-least-once', tint: 4 },
       { label: 'motor', sub: 'checkpoint', tint: 3 },
       { label: 'sink', sub: 'idempotente por clave', tint: 2 },
     ],
-    outcome: 'Si falta un eslabón, el «exactly-once» del marketing se convierte en doble conteo en el dashboard.',
+    outcome: 'Si falta una etapa, el tablero cuenta doble o le faltan eventos.',
   },
   'S30-train-test': {
     kind: 'flow',

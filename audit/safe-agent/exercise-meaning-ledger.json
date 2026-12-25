@@ -7680,6 +7680,246 @@
       "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
       "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 769,
+      "id": "S46-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "9504084d1c4922295b92da4132bcb758d91881f1d47d5ebc428e51c70301452f",
+      "to_fp": "232de2346841c5a180dd290de978c45969efcff1b4ce85ace3fd890320fe0efa",
+      "reason": "lateness is measured from the end of the window, not from the event, and five cases separate the rules. Same task: accept an event that is on time or within the grace.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 770,
+      "id": "S46-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "e3c3c126a14fb0dce1415b92b1d02487ebdab70959d1dda5d04ce42113cb099c",
+      "to_fp": "5c9711de9f9b9d92e4479cd008146cfa990a3d1ebcbcbe454825fdd6eb790499",
+      "reason": "the window is computed from its size, a grace of 0 is a decision and an empty grace is a hole. Same task: accept, side output or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 771,
+      "id": "S46-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "51a2c3b0f5d9f42a6246d77a6bbd1242153f45f149ad59541c140b398b3e9cf8",
+      "to_fp": "aecacbcf3718a7012e6fd64151fe3b8ab4b2da721499239c970e8867baa2fe89",
+      "reason": "the watermark is computed from the newest event and the lag, and a silent source waits. Same task: continue, side output or wait.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 772,
+      "id": "S46-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "f7d0cc48d2d73b437eb78fb2ca5bfce2e2ea506633c170d712aa547cf6af14d6",
+      "to_fp": "057b7b6220ea116dca9ba2cb91a65a61a91e7b81b71ef67370a6c37464afd790",
+      "reason": "rows are compared without losing duplicates, the checkpoint equals the deliveries read instead of the constant 2, and the policy must be in the catalogue. Same task: one effect per event.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 773,
+      "id": "S46-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "d7db821f511280bddb8ea21fa3d568925f4de370672ebc495c3b765ffaf1c59a",
+      "to_fp": "5b3937e04e537eac7204986bf3d064aea6d0dcb2e95722ff238e2f7ed1a0d98a",
+      "reason": "an unknown, empty or absent policy is one hole, and a duplicated row is visible. Same task: pass, replay or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 774,
+      "id": "S46-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "322bc72e8daaabc29ca3fe7e4b3fa5f8126554e782a982a87a16d41c9773001c",
+      "to_fp": "3661b758c2fb3686c962eaa1fb5761021cfa3304cd254650679ac8dbae80b8a7",
+      "reason": "the sink arrives as a count of rows per key. Same task: continue, replay or choose the policy.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 775,
+      "id": "S46-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "3162e0065b45b419a8600cf07ebb2d8cd72a2369a171a1f80650e6e43e7b1e6b",
+      "to_fp": "bd7321a0d1a2927e0e06bbe41146af6a0ebb1e5f7302a47b998d62a12e90bfb1",
+      "reason": "typed_io names a type per edge instead of a flag, and five graphs separate the rules. Same task: a typed graph without cycles, with Kahn.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 776,
+      "id": "S46-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "f5ac08f66c340ee814d51e036ba225ee6f7fd6607ff2701d614e6861db81a69b",
+      "to_fp": "21353d66f8afc16415c803f45551371f912954f516703771f0431590f1d968db",
+      "reason": "absent, empty and partial types are one hole. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 777,
+      "id": "S46-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "30afa41d009758a0d75710af0ce00bf22d974a6db9069ffe103255b46ca50134",
+      "to_fp": "9cdf5356baf6dcb54ea4da098278c3fc13bcbfc4b9061a2de1f1abc0b88d87f4",
+      "reason": "the graph arrives as a manifest. Same task: continue, reject or declare the dependency.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 778,
+      "id": "S46-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "bb3b4c1a2a3d86eef318764065990462456b8b2373ffc835f90ff2b8ad06291f",
+      "to_fp": "2f0a7e75a7c62cf0ca458fe9f71238b9ff0f91c6dc29bd8d3bd88cfd8662ae91",
+      "reason": "unordered, touching, inverted and overlapping intervals are separate cases. Same task: no overlap, and resume equals checkpoint.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 779,
+      "id": "S46-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "ea7d034f4d996b62a7ae211c94de80f30a98cfdc74cee2a92ebc5c4169b51151",
+      "to_fp": "9efd1d79b84df2324d5eae8293c9b52a75e59ce7d61b79a7da391efd2eceb42b",
+      "reason": "midnight (0) is a checkpoint and None is a hole. Same task: pass, stop or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 780,
+      "id": "S46-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "900d2f5bb65a85b2ebf5105b7fa7d6570b6d7f16d10132eb06f5bc03510147bb",
+      "to_fp": "bc3965941b19f94b2aeb75b6e91bdd197a433ab616a04e7d3f79b29511ef4110",
+      "reason": "the plan is compared with the live job, and the checkpoint is read from the stored state. Same task: continue, stop or recover the checkpoint.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 781,
+      "id": "S46-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "085a8f40a7fdd0ed3aab40ca022791f4508445925c4a02790ba7d2009d055628",
+      "to_fp": "22c197d3098e379c11224579a0e2ec87e60adda7c82f80efdcc66bd76e855bee",
+      "reason": "an empty owner pages, as the theory says, and each broken rule has its own case. Same task: schema, freshness and owner.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 782,
+      "id": "S46-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "e6e491c2fdeee324269664c215540b573a748f0162f1db6062588243c618c5f0",
+      "to_fp": "097925c3472bc50e553f298ede3f00f9f801f6560b52dd89420f2de65b3d2266",
+      "reason": "the adverse records have a real owner, and an empty owner is the same hole as an absent one. Same task: pass, quarantine or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 783,
+      "id": "S46-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "39a57cb952e9453fdec4ab2e1844338930104162bcfca34042f3a0f93a39d3c1",
+      "to_fp": "69495185e8ef2eb4d6e0d5853dc4534b489ac95894dac0e320c58cf5e966449b",
+      "reason": "the adverse records have a real owner; the schema and the delay are measured from a row. Same task: continue, quarantine or page the owner.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 784,
+      "id": "S46-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "96ae195f64cfe75e0025bdf34d6da2c867219020aac122f61df2786ff7c079e2",
+      "to_fp": "5f88a0d6aabaa6b16cddecab2499a2082a5e32204cdce87518dc9b131e35d7d1",
+      "reason": "lineage and quality are judged separately, and the arbitrary run- prefix is gone. Same task: run, inputs, outputs, null rate and owner.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 785,
+      "id": "S46-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "22a67b4f5d52a944890d51e3f1523212e9c3f781d6ef184755ea3154a0c2023a",
+      "to_fp": "be4b9a6df6a3442866ba94c0b3e659ef5a3c88cea5ccf2dc19f9f404e1636aa4",
+      "reason": "a null rate of 0.0 is valid, and each hole is named. Same task: pass, incident or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 786,
+      "id": "S46-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "a415dde8b7103f7fcbf8c75d4a72367312fd650c510432732212c459e739325b",
+      "to_fp": "e1443ace23249ecf7cca9f2d40906897ebdeeb5ac34ead426e8da1d94cd06cfc",
+      "reason": "the run is looked up from the table it wrote. Same task: continue, incident or trace the lineage.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 787,
+      "id": "S46-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "25b522e1023b5426e4039c190ba4a726aaf5c74fdff7ea8511d652a6067ab1a4",
+      "to_fp": "3e201306b8510c1e2a5bb993bfe6added95fa2c875a9d2872de8ca5cee7661c7",
+      "reason": "the learner writes the merge, and the second run is executed instead of being declared 0. Same task: aligned keys and zero delta.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 788,
+      "id": "S46-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "890b14f3fc3cd8fc706076016a8a1389e964ade719906a9f8e6f975e30cf7d82",
+      "to_fp": "d01881d1a5a47c31161a8ecc012a602015de20652131ed79d535c54e0fac5138",
+      "reason": "a surplus key is a breach, and the limit of files is not invented. Same task: pass, rebuild or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 789,
+      "id": "S46-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "2d2d55dd5abce5f857d3e99ed29581d1108043f62c3db0a11da0a8e6d6c27cf4",
+      "to_fp": "155f66170462abc86e37965f281948c8040d7025b257ac50f4de21c0a26d3f9e",
+      "reason": "keys and files are read from the list of files of the partition. Same task: continue, rebuild or review the key.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 790,
+      "id": "S46-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "fb4b2f6d394c310c8fea1001f13f9555213b3d1b8a7e3b2e544557e4f866fef3",
+      "to_fp": "926f16ebadf4decc40b29355d4a249d472d1a90863d92f709a9316ac4f088335",
+      "reason": "the SLI is computed, the RTO is the limit and not the measure, and an empty owner activates the runbook as in the theory. Same task: SLI, recovery, actions and owner.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 791,
+      "id": "S46-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "8ef3b85984e78067fb334b3a4e52e97fbb71c59710bbbbda5d0b3b00cb883c58",
+      "to_fp": "6c845bd7954a594bc72cb0e9ef21b762f8e0f6350815d187bda55f7112d00bdc",
+      "reason": "zero actions is a breach and an unmeasured recovery is a hole. Same task: pass, incident or missing.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 792,
+      "id": "S46-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "be63447863424d4bf53454625f5f707e74186483be1ce5e763ed694a1902f727",
+      "to_fp": "a4c82bd0cd6a008250e297b53cea4a57a27a048e7b1e17b82691717025988880",
+      "reason": "the adverse records have a real owner; SLI and recovery are computed from the log. Same task: continue, incident or activate the runbook.",
+      "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

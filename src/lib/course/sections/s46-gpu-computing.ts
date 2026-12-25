@@ -15,73 +15,70 @@ export const section46: CourseSection = {
   index: 46,
   title: "Ingeniería de datos y orquestación de producción",
   shortTitle: "Data eng producción",
-  tagline: "Pipeline incremental y backfillable sin duplicar, con lineage y alertas por dato tardío o contrato roto",
+  tagline: "Pipeline (cadena de pasos de datos) incremental que puedes rehacer sin duplicar filas, con la procedencia de cada dato y alertas si llega tarde o cambia de forma",
   estimatedHours: 9,
   level: "Producción gobernada",
   phase: 3,
   icon: "GitBranch",
   accentColor: "bg-gradient-to-br from-amber-500 to-red-600",
   jobRelevance:
-    "En equipos de plataforma y producto en LatAm, ingeniería de datos y orquestación de producción convierten el job asíncrono (object store, colas, DLQ e idempotency keys) en pipelines batch y stream con calidad medible y SLA de frescura. Aquí aprendes a entregar tablas y contratos versionados, orquestación con checkpoint, lineage y alertas cuando el dato llega tarde o el schema se rompe. El objetivo es que backfills y re-runs no corrompan el sink ni dupliquen agregados.",
+    "En equipos de datos de LatAm, este trabajo lleva el job asíncrono de S45 a un pipeline: una cadena de pasos que lee, transforma y publica datos. Aquí aprendes a cerrar totales aunque falten eventos por llegar, y a ordenar los pasos según de qué dependen. También aprendes a rehacer un tramo del pasado sin duplicar filas en el sink, que es el destino donde se escriben los resultados. Cuando algo falla, el equipo necesita saber qué corrida produjo cada dato, quién responde por él y cuánto tarda en recuperarse.",
   learningOutcomes: [
-    { text: "Clasificar eventos on-time, allowed-late, late u out-of-window dado event_time, window_end, watermark y allowed_lateness, con política documentada" },
-    { text: "Componer exactly-once end-to-end: fuente at-least-once + checkpoint + sink idempotente por clave + política de late data" },
-    { text: "Validar un DAG/asset graph acíclico con nodos declarados, edges tipados y sin self-loops ni ciclos A→B→A" },
-    { text: "Planificar backfills por intervalo sin solape y reanudar desde checkpoint consistente" },
-    { text: "Evaluar data contracts (schema + owner + freshness SLO) y fallar cerrado ante drift o retraso" },
-    { text: "Registrar lineage `run_id`→`inputs`→`outputs` con `owner` y métricas de calidad para reconstruir incidentes" },
-    { text: "Implementar carga incremental por partición con merge de claves y segunda corrida con cero cambios" },
-    { text: "Operar data SLOs (SLI vs. objetivo), RTO de recuperación y post mórtem con acciones concretas" },
+    { text: "Clasificar un evento como a tiempo, tardío admitido, tardío o de otra ventana, según su ventana, el watermark (la hora hasta la que crees tener todo) y la gracia acordada" },
+    { text: "Lograr un solo efecto por evento aunque la fuente reintente, con checkpoint (punto de avance guardado), escritura por clave en el sink y una política para lo tardío" },
+    { text: "Validar un grafo de dependencias entre tablas: nodos declarados, un tipo por cada arista y ningún ciclo" },
+    { text: "Planificar un backfill (rehacer un tramo del pasado) sin pisar otra corrida y reanudar desde el checkpoint" },
+    { text: "Evaluar un contrato de datos con schema, dueño y atraso máximo, y no publicar si algo falla" },
+    { text: "Registrar el linaje de una corrida (qué leyó, qué escribió, con qué versión del código y de quién es) y medir su calidad por separado" },
+    { text: "Cargar solo lo nuevo de una partición y comprobar que la segunda corrida cambia cero filas" },
+    { text: "Comparar lo medido con el objetivo de servicio y el tiempo de recuperación, y cerrar cada incidente con acciones" },
   ],
   theory: [
     {
-            heading: "Los hechos no llegan en orden",
+      heading: "Los hechos no llegan en orden",
       paragraphs: [
-        "Un evento ocurre a las 10:03 y tu sistema lo recibe a las 10:47, porque un teléfono estuvo sin señal en el camino. Nada falló. Así se comporta cualquier flujo de datos real, y la consecuencia es incómoda: en el momento de calcular el total de las diez de la mañana, todavía no tienes todo lo que ocurrió a las diez de la mañana.",
-        "Conviene separar dos relojes que solemos confundir. El **event time** es cuándo pasó el hecho; el *processing time* es cuándo lo viste. Agrupar por el segundo es cómodo y produce cifras que no significan nada: el pico de las 10:47 sería en realidad el atasco de la red, no un pico de actividad.",
-        "Entonces, ¿cuándo cierras la cuenta? Es el problema del cierre de una edición de periódico: en algún momento la imprenta arranca, sabiendo que alguna noticia llegará después. Un **watermark** es esa hora de cierre declarada — la afirmación de que ya no esperas eventos anteriores a cierto instante. No es una certeza, es una decisión, y por eso viene acompañada de una política explícita para lo que llegue tarde. En el vocabulario que usará el contrato de T2 son tres: **drop** (descartarlo), **side-output** (guardarlo aparte, en un canal secundario que alguien revisa) y **update** (corregir el resultado ya publicado). La cuarentena de S45 es un caso particular de side-output, con dueño y SLA asignados. Lo que no es aceptable es que la llegada tardía desaparezca en silencio.",
-        "Con el tiempo resuelto aparece la segunda estructura: qué se calcula antes que qué. Un **DAG** es el grafo de esas dependencias, y su única regla dura es que no puede tener ciclos — si A espera a B y B espera a A, nada arranca nunca. Ese grafo es también lo que permite rehacer un tramo del pasado sin tocar el resto: un **backfill** acotado.",
-        "La pregunta que gobierna la sección tiene dos mitades: **¿cuándo puedo cerrar esta ventana, y qué hago con lo que llegue después?** Modelas los contratos con la biblioteca estándar; el objetivo es la política de tiempo, no el motor que la ejecuta.",
+        "Un evento ocurre a las 10:03 y tu sistema lo recibe a las 10:47, porque un teléfono estuvo sin señal. Tu código no tiene ningún error, y aun así el total de las diez de la mañana está incompleto cuando lo calculas. Una parte de lo que ocurrió a esa hora todavía viene en camino.",
+        "Hay dos relojes en juego. El **event time** es la hora en que pasó el hecho, y el **processing time** es la hora en que tu sistema lo procesó. Cada uno responde una pregunta distinta: agrupar por processing time mide la carga del sistema, no la actividad real. El pico de las 10:47 sería entonces el atasco de la red.",
+        "¿Cuándo cierras la cuenta? Un periódico tiene la misma duda: a cierta hora la imprenta arranca, aunque alguna noticia llegue después. Un **watermark** es esa hora de cierre: una estimación de que ya no llegarán eventos anteriores a cierto instante. Como es una estimación, a veces falla, y necesitas una política para lo que llegue tarde.",
+        "La sección usa tres políticas. Con **update** corriges el resultado ya publicado, y con **side-output** guardas el evento aparte para que alguien lo revise. Con **drop** lo descartas y dejas constancia de cuántos descartaste. La cola DLQ de S45 se parece al side-output, porque también aparta lo que no siguió el camino normal, pero guarda mensajes que fallaron y no eventos tardíos.",
+        "Después viene el orden de los cálculos. Un **DAG** (grafo dirigido acíclico) dibuja qué tabla depende de cuál. Si A espera a B y B espera a A, no hay un primer paso, y el orquestador rechaza el grafo. Con el grafo sano puedes hacer un **backfill**: rehacer un tramo del pasado sin tocar el resto.",
+        "Así que la sección responde dos preguntas: cuándo puedes cerrar una ventana de tiempo y qué haces con lo que llegue después. Todo el código usa la biblioteca estándar, para que veas las reglas que un motor de datos aplica por dentro.",
       ],
       callout: {
         type: "info",
-        title: "Gate de promoción",
-        content: "Evidencia mínima de S46-T1-A: caso sintético con asserts; sin evidencia no promociones.",
+        title: "Cómo trabajar esta sección",
+        content:
+          "Cada bloque de teoría trae un error que corre y su corrección con los mismos datos. Ejecuta las dos mitades y cambia un número antes de pasar a los ejercicios.",
       },
     },
     {
       heading: "Contrato de la sección (referencia)",
       optional: true,
       paragraphs: [
-        "Bloque de referencia. Reúne el entregable, el orden de los subtemas y los criterios de promoción.",
-        "**Producto incremental.** Una orquestación de producción. Recibes eventos con su `event_time`, un schema, un acuerdo de frescura y claves de idempotencia. Entregas ventanas cerradas con política de datos tardíos, un sink deduplicado, un DAG acíclico y alertas de calidad. La promoción falla si un dato tardío se pierde en silencio, si el grafo tiene ciclos, si un cambio de schema pasa inadvertido o si una segunda ejecución reescribe sin control.",
-        "**Orden de los subtemas.** T1 fija event time y watermarks. T2 arma el DAG tipado y los checkpoints. T3 cubre calidad y frescura. T4 cierra con reejecuciones e indicadores de servicio.",
-        "**Puente entre secciones.** El mismo identificador de idempotencia de S45 alimenta aquí la deduplicación del sink; una cola que entrega al menos una vez obliga a que ese sink sea idempotente. Las tablas que salgan de aquí son las que S47 convierte en features y modelos.",
+        "Bloque de consulta: reúne lo que vas a construir, el orden de los temas y lo que se revisa al final.",
+        "**Qué construyes.** Un pipeline que recibe eventos con su hora de ocurrencia, un schema, un atraso máximo y un identificador por evento. Entrega ventanas cerradas con una política para lo tardío, un sink sin duplicados, un grafo sin ciclos y alertas de calidad.",
+        "**Orden de los temas.** T1 trata el tiempo de los eventos y el efecto único. T2 ordena las tablas y rehace tramos del pasado. T3 revisa contratos, atraso y procedencia. T4 cierra con la carga incremental, los objetivos de servicio y la recuperación.",
+        "**De dónde viene y a dónde va.** La clave de idempotencia de S45, que hacía inofensivo un reintento, identifica aquí cada fila del sink. Las tablas que salen de este pipeline son las que S47 convierte en variables para un modelo.",
       ],
       code: {
         language: 'python',
         title: "s46_map_contract.py",
-        code: `def section_contract():
-    return {
-        "case": "CASO-HYO-046",
-        "gates": [
-            "idempotent_backfill",
-            "freshness_slo",
-            "lineage_recorded",
-            "no_cyclic_dag",
-        ],
-        "silent_late_data_ok": False,
-        "require_late_policy": True,
-    }
+        code: `REVISIONES = {
+    "politica_para_lo_tardio": True,
+    "segunda_corrida_sin_cambios": True,
+    "grafo_sin_ciclos": True,
+    "linaje_registrado": False,
+}
 
-c = section_contract()
-print("case", c["case"])
-print("require_late_policy", c["require_late_policy"])
-print("silent_late_data_ok", c["silent_late_data_ok"])
-`,
-        output: `case CASO-HYO-046
-require_late_policy True
-silent_late_data_ok False`,
+def puede_promoverse(revisiones: dict) -> tuple[bool, list[str]]:
+    """Se promueve solo si no queda ninguna revisión pendiente."""
+    pendientes = [nombre for nombre, cumple in revisiones.items() if not cumple]
+    return not pendientes, pendientes
+
+print("CASO-HYO-046", *puede_promoverse(REVISIONES))
+print("con linaje", *puede_promoverse({**REVISIONES, "linaje_registrado": True}))`,
+        output: `CASO-HYO-046 False ['linaje_registrado']
+con linaje True []`,
       },
     },
     {
@@ -89,50 +86,65 @@ silent_late_data_ok False`,
       figure: {
         id: "S46-event-time",
         caption:
-          "El watermark corta sobre el eje de event time, pero lo que decide la etiqueta es cuándo llega cada hecho. Por eso un evento puede ser tardío aunque su marca de tiempo sea anterior a la de otro que sí entró a tiempo.",
+          "El watermark está en 110. La ventana que termina en 120 sigue abierta, la que termina en 110 está en su gracia hasta 115, y la que termina en 100 ya la agotó. Los eventos 100 y 105 comparten ventana, así que reciben la misma etiqueta.",
         alt:
-          "Un eje horizontal de event time con una línea vertical en 110 marcada como watermark y una banda de gracia de 5 unidades a su izquierda. Tres puntos —112, 105 y 100— con flechas punteadas hacia la derecha que representan su llegada, etiquetados ON_TIME, ALLOWED_LATE y LATE respectivamente.",
+          "Un eje de event time con tres ventanas seguidas: de 90 a 100, de 100 a 110 y de 110 a 120. Una línea vertical marca el watermark en 110. El evento 98 cae en la primera ventana y es LATE. Los eventos 100 y 105 caen en la segunda y son ALLOWED_LATE. El evento 112 cae en la tercera y es ON_TIME.",
       },
       subtopicId: "S46-T1-A",
       paragraphs: [
-        "**Event time** es cuándo ocurrió el hecho en el mundo. **Processing time** es el reloj del worker. Las **ventanas** agrupan por rangos de *event time*. El **watermark** no es solo un “atraso aceptado”: es una aserción de progreso. Un watermark `t` afirma que no se esperan más eventos con una marca de tiempo ≤ `t`. Un evento es **late** si se evalúa cuando el watermark ya superó su timestamp. **Allowed lateness**, en este lab, es una banda de gracia relativa al watermark que modela el *trade-off completeness* vs. *latencia*. La condición tiene dos lados y ambos importan: `0 < wm − et ≤ gracia`. El lado derecho dice «no llegó demasiado tarde»; el izquierdo dice «llegó tarde**, para empezar**». Sin él, un evento puntual (wm 110, et 112 → −2) también cumpliría `≤ gracia` y quedaría clasificado como tardío admitido en vez de a tiempo. En motores como Beam/Flink la gracia se amarra también al cierre de ventana; aquí la simplificamos para razonar etiquetas sin cluster.",
-        "Contrato operativo de tiempo. Entrada: lista de `event_time`, `window_end`, *lag* del watermark y `allowed_lateness`. Salida: `watermark = max(event_time) − lag`, y etiqueta por evento ∈ {ON_TIME, ALLOWED_LATE, LATE, OUT_OF_WINDOW}. Error: materializar una ventana sin política de *late data* o aceptar eventos fuera de ventana. Criterio de éxito: *fixtures* en orden, desorden y tardío producen las mismas etiquetas al **reejecutar**. La política (side-output / drop / update) queda documentada.",
-        "**Timeline trabajado.** El stream `[100, 108, 115]` con lag 5 **fija** el watermark: `max(event_time) − lag = 115 − 5 = 110`. Los eventos que llegan **después** se etiquetan contra ese 110, con ventana 120 y gracia 5 — y conviene tener presentes los dos papeles, porque un mismo número puede aparecer en ambos. Un evento de `event_time` 112 es ON_TIME (por encima del watermark); uno de 105 es ALLOWED_LATE (queda por debajo, pero `wm − et = 5` cabe en la gracia); uno de 100 es LATE (`wm − et = 10 > 5`, side-output o drop según política), aunque un 100 sí formara parte del stream que estableció el watermark: lo que se juzga es el instante en que llega, no si el valor apareció antes. Misma regla en código, iDo y weDo: no inventes un bound inferior arbitrario.",
-        "Aplicación a `CASO-HYO-046` (Huancayo sintético): una clínica ficticia emite eventos de atención con retraso de red. Un parte de las 09:00 puede llegar a las 09:40 de *processing time*. El pipeline debe decidir con *event time*, no con el reloj del worker. Riesgos de ingeniería de datos (no de ER): doble conteo si se reabre la ventana en silencio, o dashboards incompletos si se **descarta** *late data* sin *side-output*.",
+        "Una **ventana** agrupa los eventos de un tramo de event time, por ejemplo de 100 a 110. Escribimos `[100, 110)` porque incluye el 100 y deja fuera el 110, que abre la ventana siguiente. Así cada evento cae en una sola ventana, la que da la división entera: `event_time // 10 * 10`.",
+        "El watermark se calcula con el evento más nuevo visto hasta ahora: `max_event_time − lag`. El **lag** es el atraso que esperas de la red. Si has visto 115 y el lag es 5, el watermark es 110: estimas que ya llegó todo lo anterior a 110. El watermark no retrocede cuando entra un lote viejo, así que guardas el máximo de toda la corrida y no el de cada lote.",
+        "La etiqueta compara el watermark con el **fin de la ventana**, no con el evento. Mientras `watermark < window_end`, la ventana sigue abierta y el evento es `ON_TIME`. Al cerrarse empieza la gracia, **`allowed_lateness`**: el tiempo extra durante el que aceptas un evento tardío y corriges el total. Hasta `window_end + allowed_lateness` el evento es `ALLOWED_LATE`, y desde ahí es `LATE`.",
+        "Sigue el ejemplo con watermark 110 y gracia 5. El evento 112 pertenece a `[110, 120)`, que está abierta. Los eventos 100 y 105 pertenecen a `[100, 110)`, que cerró en 110 y admite tardíos hasta 115. El evento 98 pertenece a `[90, 100)`, cuya gracia terminó en 105, así que va a la política para lo tardío.",
+        "Una gracia larga completa mejor los totales, pero obliga a guardar cada ventana más tiempo y a corregir cifras que alguien ya leyó. Por eso se acuerda con quien usa el dato. En `CASO-HYO-046`, una clínica ficticia de Huancayo, el equipo la elige según lo que tardan los partes de atención en llegar.",
       ],
       code: {
         language: 'python',
         title: "windows_event_time_watermarks.py",
-        code: `def advance_watermark(event_times: list[int], lag: int) -> int:
-    """Watermark ≈ max(event_time) - lag: aserción de progreso en event time."""
-    return max(event_times) - lag
+        code: `def ventana_de(event_time: int, tamano: int = 10) -> tuple[int, int]:
+    """La ventana [inicio, fin) del evento: incluye el inicio y excluye el fin."""
+    inicio = event_time // tamano * tamano
+    return inicio, inicio + tamano
+
+LAG, GRACIA = 5, 5
+lotes = [[100, 108, 115], [98, 100, 105]]  # el segundo lote llegó tarde
+
+# Error: recalcular el watermark en cada lote y compararlo con el evento
+print("error: watermark por lote", [max(lote) - LAG for lote in lotes])
+def por_evento(event_time: int, watermark: int) -> str:
+    return "aceptado" if watermark - event_time <= GRACIA else "LATE"
+print("error: 105", por_evento(105, 110), "y 100", por_evento(100, 110), "en la misma ventana")
+
+# Corrección: el watermark no retrocede y se compara con el fin de la ventana
+max_visto, historial = 0, []
+for lote in lotes:
+    max_visto = max(max_visto, *lote)
+    historial.append(max_visto - LAG)
+print("correccion: watermark acumulado", historial)
 
 def classify(event_time: int, window_end: int, watermark: int, allowed_lateness: int) -> str:
-    if event_time > window_end:
-        return "OUT_OF_WINDOW"
-    if event_time > watermark:
+    if watermark < window_end:
         return "ON_TIME"
-    if watermark - event_time <= allowed_lateness:
+    if watermark < window_end + allowed_lateness:
         return "ALLOWED_LATE"
     return "LATE"
 
-times = [100, 108, 115]
-wm = advance_watermark(times, lag=5)  # 110
-# 112 on-time; 100 too late (wm-et=10>5); 105 within grace
-labels = [
-    classify(t, window_end=120, watermark=wm, allowed_lateness=5)
-    for t in (112, 100, 105)
-]
-print("watermark", wm)
-print("labels", labels)`,
-        output: `watermark 110
-labels ['ON_TIME', 'LATE', 'ALLOWED_LATE']`,
+for event_time in (112, 105, 100, 98):
+    inicio, fin = ventana_de(event_time)
+    print("correccion:", event_time, f"[{inicio}, {fin})", classify(event_time, fin, historial[-1], GRACIA))`,
+        output: `error: watermark por lote [110, 100]
+error: 105 aceptado y 100 LATE en la misma ventana
+correccion: watermark acumulado [110, 110]
+correccion: 112 [110, 120) ON_TIME
+correccion: 105 [100, 110) ALLOWED_LATE
+correccion: 100 [100, 110) ALLOWED_LATE
+correccion: 98 [90, 100) LATE`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T1-A · Watermark y ventana",
+        title: "Una etiqueta de más: OUT_OF_WINDOW",
         content:
-          "Antes de promover S46-T1-B, verifica contrato de etiquetas y el riesgo residual de late data silenciosa.",
+          "Para S46-T1-A-E1: cuando calculas una ventana concreta, un evento de otra ventana no es tardío: pertenece a otra cuenta. Se etiqueta `OUT_OF_WINDOW` y se compara así: `window_start <= event_time < window_end`. Con `<=` en el fin, el evento 110 entraría en dos ventanas.",
       },
     },
     {
@@ -140,544 +152,673 @@ labels ['ON_TIME', 'LATE', 'ALLOWED_LATE']`,
       figure: {
         id: "S46-exactly-once",
         caption:
-          "Si falta un eslabón, el «exactly-once» del marketing se convierte en doble conteo en el dashboard.",
+          "Cada etapa cubre un fallo distinto: la fuente reintenta, el checkpoint dice desde dónde seguir y el sink reescribe la misma clave. Si falta una, el tablero cuenta doble o le faltan eventos.",
         alt:
           "Tres etapas —fuente at-least-once, motor con checkpoint, sink idempotente— unidas por flechas.",
       },
       subtopicId: "S46-T1-B",
       paragraphs: [
-        "**Exactly-once end-to-end no es un switch del broker.** Es una cadena: la fuente suele ser *at-least-once* (reintentos); el motor guarda **checkpoint** del progreso; el **sink es idempotente** por clave de negocio (`event_id`); y el *late data* tiene política explícita (update / side-output / quarantine). Si falta un eslabón, el “exactly-once” del marketing se convierte en doble conteo en el dashboard de Huancayo.",
-        "Contrato de dedup y *late policy*. Entrada: *stream* de `event_id` (con reintentos), *store* de claves vistas, *checkpoint* y `late_policy` ∈ {update, side-output, quarantine}. Salida: primer *apply* → True; *retry* del mismo id → False; *late event* no inventa una segunda fila de agregado. Error: sink sin clave o `late_policy` vacía. Criterio: `apply_once` + política documentada antes de abrir backfills.",
-        "Secuencia trabajada (`CASO-HYO-046-T1B`):\n1. Llega e1 → se escribe y se marca visto.\n2. Reintento de e1 → no reescribe.\n3. e2 *late* con política *update* → actualiza la fila o va a *side-output*; nunca “mezcla silenciosa”.\n\nExactly-once compuesto = idempotent_sink + dedup + checkpoint + late_policy; no magia del *middleware*.",
+        "**Exactly-once** significa que cada evento deja un solo efecto en el resultado final. La cola de S45 entrega **at-least-once** (al menos una vez): si no recibe la confirmación, vuelve a enviar el mensaje. Por eso el efecto único no se activa en la cola, sino que lo construyes con varias piezas a lo largo del pipeline.",
+        "La primera pieza es el **checkpoint**, el número de entregas ya procesadas, guardado fuera de la memoria del proceso. Tras una caída, el worker lee el checkpoint y sigue desde ahí. Si murió después de escribir y antes de guardarlo, repetirá algunas entregas. Para que repetir sea inofensivo hace falta la segunda pieza: un **sink idempotente**, que escribe por `event_id`, de modo que la misma clave se reescribe y no se suma.",
+        "Otra forma válida es guardar el resultado y el checkpoint en la misma transacción, de modo que se confirman los dos o ninguno. Aquí usamos la escritura por clave, porque se ve completa en pocas líneas. En ambos casos falta decidir qué pasa con lo tardío: la política debe ser `update`, `side-output` o `drop`. Sin política, o con un nombre desconocido, el evento no se escribe hasta que alguien decida.",
+        "En el código, la fuente reintenta `e1` y el worker se reinicia. Quien recuerda los eventos vistos en un `set` pierde esa memoria con el proceso, y el total sube de 100 a 140 minutos. Con la escritura por clave, repetir desde el principio deja el mismo total.",
       ],
       code: {
         language: 'python',
         title: "late_data_exactly_once.py",
-        code: `def apply_once(seen: set, event_id: str) -> bool:
-    if event_id in seen:
-        return False
-    seen.add(event_id)
-    return True
+        code: `entregas = [("e1", 40), ("e1", 40), ("e2", 60)]  # la fuente reintentó e1
+
+# Error: sumar y recordar los eventos vistos solo en memoria
+total, vistos = 0, set()
+for posicion, (event_id, minutos) in enumerate(entregas):
+    if posicion == 1:
+        vistos = set()  # el worker se reinicia y pierde su memoria
+    if event_id not in vistos:
+        vistos.add(event_id)
+        total += minutos
+print("error: total", total)
+
+# Corrección: escribir por clave y guardar cuántas entregas van
+def procesar(entregas: list, sink: dict, desde: int) -> int:
+    for event_id, minutos in entregas[desde:]:
+        sink[event_id] = minutos  # la misma clave se reescribe, no se suma
+    return len(entregas)  # el nuevo checkpoint
+
+sink = {}  # hace de tabla durable: sobrevive al worker
+procesar(entregas[:2], sink, desde=0)  # cae antes de guardar el checkpoint
+checkpoint = procesar(entregas, sink, desde=0)  # por eso repite desde 0
+print("correccion: total", sum(sink.values()), "checkpoint", checkpoint)
+checkpoint = procesar(entregas + [("e3", 20)], sink, desde=checkpoint)
+print("correccion: con e3", sum(sink.values()), "checkpoint", checkpoint)
 
 def handle_late(policy: str, event_id: str) -> str:
-    if policy not in {"update", "side-output", "quarantine"}:
+    if policy not in {"update", "side-output", "drop"}:
         return "CHOOSE_LATE_POLICY"
-    return policy + ":" + event_id
-
-seen = set()
-print(apply_once(seen, "e1"))
-print(apply_once(seen, "e1"))
-print(handle_late("side-output", "e2"))
-print("exactly_once", "idempotent_sink+dedup+checkpoint")`,
-        output: `True
-False
-side-output:e2
-exactly_once idempotent_sink+dedup+checkpoint`,
+    return f"{policy}:{event_id}"
+print(handle_late("side-output", "e4"), handle_late("ignorar", "e4"))`,
+        output: `error: total 140
+correccion: total 100 checkpoint 3
+correccion: con e3 120 checkpoint 4
+side-output:e4 CHOOSE_LATE_POLICY`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T1-B · Exactly-once y late policy",
+        title: "Qué demuestra el efecto único",
         content:
-          "La revisión de S46-T2-A exige fail-closed: reintento no reescribe y late no se mezcla en silencio.",
+          "Para S46-T1-B-E1: compara las claves del sink con las claves distintas que envió la fuente, y el checkpoint con el número de entregas. Contar filas no basta: `[e1, e1]` tiene tantas filas como `[e1, e2]`.",
       },
     },
     {
       heading: "DAG, assets y dependencias",
       subtopicId: "S46-T2-A",
       paragraphs: [
-        "Un **DAG** expresa precedencia de ejecución; un **asset graph** expresa productos (tablas, reportes) y de qué dependen. Evita dependencias implícitas por nombres de archivo o “corren a la misma hora”. Un grafo con ciclo no tiene orden topológico: el orquestador no puede decidir qué materializar primero.",
-        "Contrato operativo de orquestación. Entrada: nodos de assets (ingest, normalize, clean, report) y edges de dependencia. Salida: grafo **acíclico** con inputs/outputs tipados y dueño por asset. Error: ciclo, self-loop, edge a nodo no declarado o dependencia solo por horario coincidente. Criterio de éxito: un cambio en `normalize` invalida solo `clean` y `report`; el plan de backfill lista ancestros sin solapes.",
-        "Aplicación a `CASO-HYO-046`: assets sintéticos raw → clean → report de atenciones en Huancayo. Si alguien cierra clean → raw “para refrescar”, el ciclo rompe el plan de backfill. Riesgo de ingeniería de datos: **reejecuciones** infinitas o materialización parcial sin *lineage* claro del *asset* roto.",
+        "Un **asset** es un producto de datos con nombre: una tabla, una partición o un reporte. Cuando los nodos del DAG son assets, cada **arista** (la flecha entre dos nodos) dice qué dato necesita otro dato. Que dos tareas corran a la misma hora no es una dependencia: si una se atrasa, la otra lee datos incompletos sin que nadie lo note.",
+        "Cada arista declara además el **tipo** de lo que viaja, como `atencion_v1`. Con ese nombre se sabe qué forma espera el consumidor. Una arista sin tipo no está mal construida, sino a medio declarar, así que la acción es completarla: `DECLARE_ASSET_DEPENDENCY`. Un ciclo o un nodo que nadie declaró sí invalidan el grafo: `REJECT_DAG`.",
+        "Para encontrar ciclos usamos el **algoritmo de Kahn**. Cuenta cuántas flechas entran a cada nodo y procesa los que tienen cero. Al procesar uno, resta una entrada a cada nodo que dependía de él, y los que llegan a cero pasan a la cola. Si al final quedan nodos sin procesar, se esperan entre sí: hay un ciclo.",
+        "El mismo grafo responde qué hay que recalcular. Si cambias `normalize`, sus descendientes `clean` y `report` quedan desactualizados, e `ingest` no. En sentido contrario, para rehacer `report` sigues las flechas hacia atrás y listas de qué depende.",
       ],
       code: {
         language: 'python',
         title: "dag_assets_dependency.py",
         code: `from collections import defaultdict, deque
 
+nodes = {"ingest", "normalize", "clean", "report"}
+linea = {("ingest", "normalize"), ("normalize", "clean"), ("clean", "report")}
+ciclo = {("ingest", "normalize"), ("normalize", "clean"), ("clean", "normalize"), ("clean", "report")}
+
+# Error: buscar solo flechas de un nodo hacia sí mismo
+def sin_autociclos(edges: set) -> bool:
+    return all(a != b for a, b in edges)
+print("error: el ciclo pasa", sin_autociclos(ciclo))
+
+# Corrección: Kahn procesa los nodos que ya no esperan a nadie
 def is_acyclic(nodes: set, edges: set) -> bool:
     if any(a not in nodes or b not in nodes for a, b in edges):
         return False
-    if any(a == b for a, b in edges):
-        return False
-    adj = defaultdict(list)
-    indeg = {n: 0 for n in nodes}
+    siguientes = defaultdict(list)  # crea una lista vacía por cada nodo nuevo
+    entradas = {n: 0 for n in nodes}
     for a, b in edges:
-        adj[a].append(b)
-        indeg[b] += 1
-    q = deque([n for n in nodes if indeg[n] == 0])
-    seen = 0
-    while q:
-        u = q.popleft()
-        seen += 1
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                q.append(v)
-    return seen == len(nodes)
+        siguientes[a].append(b)
+        entradas[b] += 1
+    cola = deque(n for n in nodes if entradas[n] == 0)
+    procesados = 0
+    while cola:
+        actual = cola.popleft()  # saca el primero de la cola
+        procesados += 1
+        for hijo in siguientes[actual]:
+            entradas[hijo] -= 1
+            if entradas[hijo] == 0:
+                cola.append(hijo)
+    return procesados == len(nodes)
+print("correccion: linea", is_acyclic(nodes, linea), "ciclo", is_acyclic(nodes, ciclo))
 
-nodes = {"raw", "clean", "report"}
-ok_edges = {("raw", "clean"), ("clean", "report")}
-cycle = {("raw", "clean"), ("clean", "raw")}
-print("acyclic_ok", is_acyclic(nodes, ok_edges))
-print("acyclic_cycle", is_acyclic(nodes, cycle))
-print("asset", "report_atenciones")`,
-        output: `acyclic_ok True
-acyclic_cycle False
-asset report_atenciones`,
+def descendientes(origen: str, edges: set) -> set:
+    directos = {b for a, b in edges if a == origen}
+    return directos.union(*(descendientes(hijo, edges) for hijo in directos))
+print("recalcular tras normalize:", sorted(descendientes("normalize", linea)))`,
+        output: `error: el ciclo pasa True
+correccion: linea True ciclo False
+recalcular tras normalize: ['clean', 'report']`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T2-A · DAG acíclico",
+        title: "Primero el ciclo, después los descendientes",
         content:
-          "Contrato S46-T2-B: plan de backfill solo sobre grafo acíclico; evidencia local obligatoria.",
+          "Para S46-T2-A: `descendientes` se llama a sí misma por cada hijo, así que con un ciclo no terminaría: Python la detiene con `RecursionError`. Comprueba `is_acyclic` antes de recorrer el grafo.",
       },
     },
     {
       heading: "Schedules, backfills y state recovery",
       subtopicId: "S46-T2-B",
       paragraphs: [
-        "El **schedule** dispara corridas; no garantiza corrección ni unicidad. Un **backfill** **reprocesa** un intervalo histórico y debe parametrizar start/end sin solaparse con otra corrida viva. El **checkpoint** permite reanudar desde un estado consistente tras un fallo — reanudar “desde el inicio del día” sin control es un *double-write* disfrazado.",
-        "Contrato operativo de **reejecución**. Entrada: intervalos `[start, end)`, flag de solape, *checkpoint id* y `resume_from`. Salida: plan de backfill ordenado, sin solape, con `resume = checkpoint`. Error: dos backfills que cubren el mismo `event_time` o `resume` distinto del *checkpoint*. Criterio: *re-run* acotado produce el mismo sink que la corrida original (idempotencia de T1/T4).",
-        "Aplicación a `CASO-HYO-046`: un viernes se pierden 3 horas de eventos de clínica; el backfill cubre `[09:00, 12:00)` sin solaparse con el job horario de las 12:00. Riesgo de ingeniería de datos: costo de **recómputo** y corrupción de particiones si dos *writers* tocan la misma *key*.",
+        "Un **schedule** (horario) lanza corridas a horas fijas. No garantiza que terminen bien ni que corran una sola vez. Cuando un tramo salió mal, un **backfill** lo vuelve a calcular: el viernes se perdieron los eventos de 09:00 a 12:00, y los rehaces con el intervalo `[9, 12)`.",
+        "El riesgo es que dos corridas escriban a la vez sobre las mismas horas. Los intervalos incluyen el inicio y excluyen el fin, así que `[9, 12)` y el job vivo `[12, 13)` se tocan en las 12:00 sin pisarse. En cambio, `[9, 13)` sí pisa al job. Para detectarlo, ordena por inicio y compara cada fin con el inicio siguiente. Hay solape si el fin es mayor.",
+        "Aquí seguimos una regla prudente: dos corridas no escriben el mismo intervalo al mismo tiempo. Un orquestador como Airflow permite volver a procesar un intervalo ya terminado, y con un sink idempotente el resultado es el mismo. Lo peligroso es la escritura simultánea.",
+        "El plan también dice desde dónde seguir. `resume_from` debe ser igual al checkpoint, que aquí es la última hora completa guardada. Empezar a medianoche «por si acaso» repite horas de trabajo, y con un sink que suma también duplica filas. Si el checkpoint se perdió, no lo inventes: recupéralo primero con `RECOVER_CHECKPOINT`.",
       ],
       code: {
         language: 'python',
         title: "schedules_backfills_state.py",
-        code: `def backfill_plan(intervals: list, checkpoint: str, resume_from: str) -> dict:
-    ordered = sorted(intervals, key=lambda x: x[0])
-    overlap = any(
-        ordered[i][1] > ordered[i + 1][0] for i in range(len(ordered) - 1)
-    )
-    return {
-        "intervals": ordered,
-        "overlap": overlap,
-        "resume_ok": checkpoint == resume_from and not overlap,
-    }
+        code: `job_vivo = [12, 13]
+ticket = {"backfill": [[9, 13]], "overlap": False}  # el campo lo escribió una persona
 
-plan = backfill_plan([[1, 3], [4, 6]], "2026-07-01", "2026-07-01")
-print(plan)
-print("recover", "from_checkpoint")`,
-        output: `{'intervals': [[1, 3], [4, 6]], 'overlap': False, 'resume_ok': True}
-recover from_checkpoint`,
+# Error: creer el campo del ticket
+print("error: overlap", ticket["overlap"])
+
+# Corrección: medir el solape en los intervalos, con el job vivo incluido
+def se_solapan(intervals: list) -> bool:
+    ordenados = sorted(intervals)
+    return any(
+        ordenados[i][1] > ordenados[i + 1][0] for i in range(len(ordenados) - 1)
+    )
+
+def backfill_plan(backfill: list, checkpoint, resume_from) -> str:
+    if checkpoint is None or resume_from is None:
+        return "RECOVER_CHECKPOINT"
+    ok = (
+        all(inicio < fin for inicio, fin in backfill)
+        and not se_solapan(backfill + [job_vivo])
+        and resume_from == checkpoint
+    )
+    return "PASS" if ok else "STOP_OVERLAPPING_BACKFILL"
+
+print("correccion: overlap", se_solapan(ticket["backfill"] + [job_vivo]))
+print("[9, 13)", backfill_plan([[9, 13]], checkpoint=9, resume_from=9))
+print("[9, 12)", backfill_plan([[9, 12]], checkpoint=9, resume_from=9))
+print("desde medianoche", backfill_plan([[9, 12]], checkpoint=9, resume_from=0))
+print("sin checkpoint", backfill_plan([[9, 12]], checkpoint=None, resume_from=9))`,
+        output: `error: overlap False
+correccion: overlap True
+[9, 13) STOP_OVERLAPPING_BACKFILL
+[9, 12) PASS
+desde medianoche STOP_OVERLAPPING_BACKFILL
+sin checkpoint RECOVER_CHECKPOINT`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T2-B · Backfill y checkpoint",
+        title: "La hora 0 también es un checkpoint",
         content:
-          "Para S46-T3-A: documenta *breach* de schema/frescura y la ruta de *recovery*.",
+          "Para S46-T2-B-E2: comprueba si falta el valor con `is None`. La forma `if not checkpoint` trata la medianoche (0) como si no hubiera estado guardado.",
       },
     },
     {
       heading: "Contratos y freshness",
       subtopicId: "S46-T3-A",
       paragraphs: [
-        "Un **contrato de datos** (*data contract*) fija schema (campos y tipos), semántica (qué significa cada columna), **owner** y, por separado, un **SLO de freshness** (cuánto atraso máximo tolera el consumidor). Schema y freshness se monitorean distinto: un schema correcto con dato de ayer sigue siendo un *breach* de frescura.",
-        "Contrato operativo de calidad. Entrada: schema esperado, schema observado, lag en minutos, SLO de lag y owner. Salida: PASS solo si schema exacto, lag ≤ SLO y owner no vacío. Error: drift de tipo/columna o lag sobre el SLO → cuarentena del dataset afectado. Criterio: fail closed — no se publica la partición “casi bien”.",
-        "Aplicación a `CASO-HYO-046`: el contrato de `atenciones_diarias` exige `case_id:str` y `event_time:int` con freshness ≤ 15 min para el dashboard de operaciones. Si llega `event_time` como string o el lag es 80 min, se emite `QUARANTINE_DATASET` y se pagina al owner. Riesgo de ingeniería de datos: consumidores *downstream* que leen basura con tipos rotos.",
+        "Un **contrato de datos** es el acuerdo entre quien produce una tabla y quien la usa. Fija el schema (columnas y tipos), qué significa cada columna, quién es su dueño (**owner**) y cuánto atraso se tolera. Ese atraso máximo es la **freshness** (frescura). En `atenciones_diarias`, el tablero de operaciones tolera 15 minutos.",
+        "El schema y la frescura fallan por separado. Una tabla con el schema correcto y datos de ayer incumple la frescura. Una tabla recién llegada con `event_time` convertido en texto incumple el schema. A este segundo cambio, cuando nadie lo anunció, se le llama **drift**.",
+        "Ante un incumplimiento, la partición no se publica: se aparta con `QUARANTINE_DATASET` hasta que alguien la revise. Si falta el dueño, nadie recibiría ese aviso. Por eso la primera acción es `PAGE_DATA_OWNER` (avisar para que se nombre un responsable), y la partición tampoco se publica mientras tanto.",
+        "Este laboratorio usa un contrato estricto, en el que cualquier diferencia de schema aparta la partición. Otros equipos aceptan columnas nuevas sin cambiar de versión, porque no rompen a quien ignora los campos que no conoce. Lo que no se acepta es publicar con una advertencia. El código muestra por qué: con texto, el máximo de 995 y 1005 sale 995 y Python no avisa.",
       ],
       code: {
         language: 'python',
         title: "contracts_freshness.py",
-        code: `def check_contract(schema: dict, observed: dict, lag_min: int, slo_min: int, owner: str) -> str:
+        code: `esperado = {"case_id": "str", "event_time": "int"}
+observado = {"case_id": "str", "event_time": "str"}
+
+# Error: comparar solo los nombres de las columnas y publicar
+print("error: mismas columnas", esperado.keys() == observado.keys())
+print("error: el evento más nuevo es", max(["995", "1005"]))  # compara letra por letra
+
+# Corrección: comparar nombres y tipos, medir el atraso y exigir un dueño
+def check_contract(schema: dict, observed: dict, lag_min: int, slo_min: int, owner: str) -> str:
     if not owner:
         return "PAGE_DATA_OWNER"
     if schema != observed or lag_min > slo_min:
         return "QUARANTINE_DATASET"
     return "PASS"
 
-print(check_contract(
-    {"case_id": "str", "event_time": "int"},
-    {"case_id": "str", "event_time": "int"},
-    lag_min=8, slo_min=15, owner="data-ops",
-))
-print(check_contract(
-    {"case_id": "str", "event_time": "int"},
-    {"case_id": "int"},
-    lag_min=80, slo_min=15, owner="data-ops",
-))`,
-        output: `PASS
-QUARANTINE_DATASET`,
+print("correccion: tipo roto", check_contract(esperado, observado, 8, 15, "data-ops"))
+print("correccion: atrasado", check_contract(esperado, esperado, 80, 15, "data-ops"))
+print("correccion: sin dueño", check_contract(esperado, esperado, 8, 15, ""))
+print("correccion: limpio", check_contract(esperado, esperado, 8, 15, "data-ops"))`,
+        output: `error: mismas columnas True
+error: el evento más nuevo es 995
+correccion: tipo roto QUARANTINE_DATASET
+correccion: atrasado QUARANTINE_DATASET
+correccion: sin dueño PAGE_DATA_OWNER
+correccion: limpio PASS`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T3-A · Schema y freshness",
+        title: "Un dueño vacío es un dueño que falta",
         content:
-          "Promoción de S46-T3-B solo con evidencia reproducible de contrato y frescura.",
+          "Para S46-T3-A-E2: `owner=''`, `owner=None` y la clave ausente significan lo mismo: nadie responde por el dato. Trátalos igual en todas las revisiones.",
       },
     },
     {
       heading: "Lineage, observability y ownership",
       subtopicId: "S46-T3-B",
       paragraphs: [
-        "**Lineage** conecta dataset de salida con inputs, código y run_id. **Observabilidad de datos** combina volumen, calidad (`null_rate`) y tiempo. Sin owner, el incidente no tiene dueño de página: el on-call de plataforma no debería adivinar quién rompió el schema de `clean-v3`.",
-        "Contrato operativo de trazabilidad. Entrada: `run_id`, conjuntos de `inputs` y `outputs`, métricas (`rows`, `null_rate`) y `owner`. Salida: registro reconstruible de la corrida a los conjuntos de datos; se abre un incidente solo si falla la calidad o `owner` está vacío. Error: `inputs` vacío, `null_rate` sobre el umbral o `run_id` no trazable. Criterio: un **post mórtem** puede responder “qué corrida produjo esta fila”.",
-        "Aplicación a `CASO-HYO-046`: el *run* `run-hyo-46` materializa `clean-v3` desde `raw-v2` con `null_rate` 0.01 y *owner* `analytics`. Si `null_rate` sube a 0.3, se abre `OPEN_QUALITY_INCIDENT` con el `run_id` en el ticket. Riesgo de ingeniería de datos: “arreglar a ciegas” sin saber qué *upstream* cambió.",
+        "El **linaje** (*lineage*) registra de dónde salió cada tabla: qué corrida la produjo (`run_id`), qué leyó (`inputs`), qué escribió (`outputs`), con qué versión del código y quién responde por ella. Con ese registro sigues un dato hacia atrás hasta su fuente. En sentido contrario, encuentras qué tablas quedaron afectadas por un error.",
+        "La **observabilidad de datos** mide la corrida: filas, duración, atraso y proporción de valores vacíos (`null_rate`). Es otra pregunta. Una corrida con 30 % de nulos puede tener el linaje completo, y gracias a él encuentras la causa. Si el linaje está incompleto, el primer trabajo es reconstruirlo.",
+        "Por eso hay dos acciones. Si falta la corrida, las entradas, las salidas o el dueño, la acción es `TRACE_LINEAGE`. Si el rastro está completo y el `null_rate` supera 0.02, el umbral de este laboratorio, abres `OPEN_QUALITY_INCIDENT` con el `run_id` en el ticket.",
+        "En el código, `clean-v3` sale con 30 % de nulos. Con solo la métrica sabes que está mal, pero no qué revisar. Con el linaje llegas a `run-46`, ves que leyó `raw-v2` y sigues hasta `run-45`, que lo trajo de la API. Después del incidente, el equipo escribe un **post mórtem**: un informe con lo que pasó, la causa y lo que cambiará.",
       ],
       code: {
         language: 'python',
         title: "lineage_obs_ownership.py",
-        code: `def lineage_ok(run_id: str, inputs: set, outputs: set, null_rate: float, owner: str) -> bool:
-    return (
-        run_id.startswith("run-")
-        and bool(inputs)
-        and bool(outputs)
-        and null_rate <= 0.02
-        and bool(owner)
-    )
+        code: `MAX_NULL = 0.02
 
-print(lineage_ok("run-hyo-46", {"raw-v2"}, {"clean-v3"}, 0.01, "analytics"))
-print(lineage_ok("", set(), {"clean-v3"}, 0.3, ""))
-print("facet", "job/dataset/run")`,
-        output: `True
-False
-facet job/dataset/run`,
+# Error: guardar solo la métrica
+metrica = {"dataset": "clean-v3", "null_rate": 0.3}
+print("error: corrida que lo produjo", metrica.get("run_id"))
+
+# Corrección: cada corrida registra qué leyó, qué escribió, con qué código y de quién es
+corridas = [
+    {"run_id": "run-45", "inputs": {"api"}, "outputs": {"raw-v2"}, "code_version": "a41f", "owner": "ingesta"},
+    {"run_id": "run-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "code_version": "b07c", "owner": "analytics"},
+]
+
+def rastrear(dataset: str) -> list[str]:
+    """Las corridas que llevan hasta el dataset, de la más cercana a la más lejana."""
+    camino = []
+    for corrida in corridas:
+        if dataset in corrida["outputs"]:
+            camino.append(corrida["run_id"])
+            for origen in sorted(corrida["inputs"]):
+                camino += rastrear(origen)
+    return camino
+print("correccion: camino", rastrear("clean-v3"))
+
+def revisar(corrida: dict, null_rate: float) -> str:
+    if not all(corrida.get(c) for c in ("run_id", "inputs", "outputs", "code_version", "owner")):
+        return "TRACE_LINEAGE"
+    return "PASS" if null_rate <= MAX_NULL else "OPEN_QUALITY_INCIDENT"
+print("correccion: 30 % de nulos", revisar(corridas[1], 0.3))
+print("correccion: sin entradas", revisar({**corridas[1], "inputs": set()}, 0.01))
+print("correccion: sana", revisar(corridas[1], 0.01))`,
+        output: `error: corrida que lo produjo None
+correccion: camino ['run-46', 'run-45']
+correccion: 30 % de nulos OPEN_QUALITY_INCIDENT
+correccion: sin entradas TRACE_LINEAGE
+correccion: sana PASS`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T3-B · Lineage y owner",
+        title: "Linaje completo no significa datos buenos",
         content:
-          "El dueño de S46-T4-A responde por *rollback* de partición y evidencia de *lineage*.",
+          "Para S46-T3-B-E1: el linaje dice de dónde vino el dato; la métrica dice si sirve. Guarda las dos cosas, porque la métrica abre el incidente y el linaje permite resolverlo.",
       },
     },
     {
       heading: "Partitions e incremental loads",
       subtopicId: "S46-T4-A",
       paragraphs: [
-        "Particionar por fecha (o por acceso) limita el *blast radius* de un *re-run* (el alcance del daño si esa reejecución sale mal). Una **carga incremental** solo trae deltas respecto de un watermark/clave y hace **merge** al target: si la misma fila llega dos veces, el segundo *run* debe cambiar **cero** filas. Conecta con T1: el watermark decide qué `event_time` aún es elegible. Con T2: el *asset* particionado es un nodo del DAG que se reejecuta por intervalo.",
-        "Contrato operativo de particiones. Entrada: partition id, source_keys, target_keys, second_run_changes y límite de small files. Salida: merge idempotente con keys alineadas y second_run_changes == 0. Error: full rewrite ciego, keys drift o explosión de small files. Criterio: **reejecutar** el mismo batch no duplica ni reescribe el sink.",
-        "Aplicación a `CASO-HYO-046`: partición `2026-07-22` con *keys* `{a, b, c}`. El job horario reintenta tras un *timeout* de red: el *merge* debe reportar 0 cambios en la segunda corrida. Riesgo de ingeniería de datos: costos de *storage* y conteos inflados en el reporte diario.",
-        "Hasta aquí la partición aparece como asunto de **escritura**: acotar el *blast radius* de un *re-run* y mantener el *merge* idempotente. Tiene una segunda cara, la de **lectura**, que viste en S15: un lector puede **saltarse particiones enteras** cuando el filtro de la consulta no puede coincidir con ellas. Por eso la clave de partición se elige mirando dos patrones a la vez — cómo se reprocesa y cómo se consulta — y por eso el límite de *small files* de este contrato no es solo higiene de almacenamiento: partir de más destruye justamente la ganancia de lectura que la partición buscaba. Si nadie filtra nunca por esa columna, particionar por ella cuesta y no ahorra.",
+        "Una **partición** es un trozo de tabla que se guarda y se rehace por separado, casi siempre un día. Limita el **blast radius** (el alcance del daño): si la corrida del 22 de julio sale mal, rehaces ese día y no toda la tabla. En el DAG, cada partición se vuelve a ejecutar por su intervalo.",
+        "Una **carga incremental** trae solo las filas nuevas o cambiadas y las une a la tabla con un **merge**: si la clave ya existe, actualiza la fila; si no existe, la inserta. La prueba de que está bien hecha es repetir el mismo lote. La segunda corrida debe cambiar **cero** filas. Con `append`, que solo agrega al final, cada repetición duplica el lote.",
+        "Contar cambios también descubre un lote defectuoso. Si trae dos versiones de la misma clave, el merge escribe una y después la otra, y cada repetición vuelve a cambiar filas. Antes de unir hay que decidir qué versión vale.",
+        "Al cerrar la partición comparas sus claves con **todas** las claves que la fuente tiene para ese día, no solo con las del último lote. Si sobra o falta una, la partición se rehace: `REBUILD_PARTITION`.",
+        "La partición también ayuda a leer, como viste en S15: una consulta que filtra por fecha se salta los días que no pide. Partir de más destruye esa ventaja, porque abrir miles de archivos pequeños (**small files**) cuesta más que leerlos. Por eso el equipo acuerda un máximo de archivos por partición, y sin ese número la acción es revisar el diseño: `REVIEW_INCREMENTAL_KEY`.",
       ],
       code: {
         language: 'python',
         title: "partitions_incremental.py",
-        code: `def merge_incremental(target: dict, rows: list, key: str) -> tuple:
-    changes = 0
-    for row in rows:
-        k = row[key]
-        if target.get(k) != row:
-            target[k] = row
-            changes += 1
-    return target, changes
+        code: `lote = [{"id": "a", "v": 1}, {"id": "b", "v": 2}]
 
-sink = {}
-batch = [{"id": "a", "v": 1}, {"id": "b", "v": 2}]
-sink, c1 = merge_incremental(sink, batch, "id")
-sink, c2 = merge_incremental(sink, batch, "id")
-print("first_changes", c1)
-print("second_changes", c2)
-print("no_dup_rerun", c2 == 0)`,
-        output: `first_changes 2
-second_changes 0
-no_dup_rerun True`,
+# Error: agregar al final en cada corrida
+tabla = []
+for corrida in (1, 2):
+    tabla.extend(lote)
+print("error: filas tras repetir", len(tabla))
+
+# Corrección: merge por clave que cuenta solo lo que cambió
+def merge_incremental(target: dict, rows: list, key: str) -> int:
+    cambios = 0
+    for row in rows:
+        if target.get(row[key]) != row:
+            target[row[key]] = dict(row)
+            cambios += 1
+    return cambios
+
+particion = {}
+print("correccion: primera", merge_incremental(particion, lote, "id"))
+print("correccion: segunda", merge_incremental(particion, lote, "id"), "filas", len(particion))
+print("valor corregido", merge_incremental(particion, [{"id": "a", "v": 9}], "id"))
+
+dos_versiones = [{"id": "a", "v": 9}, {"id": "a", "v": 1}]
+print("dos versiones", [merge_incremental(particion, dos_versiones, "id") for _ in range(3)])`,
+        output: `error: filas tras repetir 4
+correccion: primera 2
+correccion: segunda 0 filas 2
+valor corregido 1
+dos versiones [1, 2, 2]`,
       },
       callout: {
         type: "tip",
-        title: "Contrato T4-A · Merge incremental",
+        title: "Mide la segunda corrida",
         content:
-          "Cierre de S46-T4-B: riesgo residual documentado y límites del lab stdlib.",
+          "Para S46-T4-A-E1: ejecuta el mismo lote dos veces y cuenta los cambios de la segunda. Un campo `sin_duplicados: true` escrito a mano no prueba nada.",
       },
     },
     {
       heading: "SLO, incidentes y data recovery",
       subtopicId: "S46-T4-B",
       paragraphs: [
-        "Un **SLO de datos** une un **SLI** (indicador medido, p. ej. proporción de particiones frescas) con un objetivo y una ventana. Un **incidente de datos** protege consumidores (dejar de publicar basura), recupera particiones y documenta causa + prevención. El **RTO** (*recovery time objective*) es el techo que te comprometes a no superar al recuperarte; lo que mides después es el tiempo real y se compara contra él — un *runbook* sin dueño es teatro.",
-        "Contrato operativo de operación. Entrada: `freshness_sli`, `freshness_slo`, `rto_minutes`, `target_rto`, `postmortem_actions` y *owner*. Salida: PASS si SLI ≥ SLO, RTO ≤ target, ≥1 acción de **post mórtem** y *owner*. Error: SLI bajo o RTO excedido → declarar incidente y activar *runbook*. Criterio: simulacro medido, no promesa en README.",
-        "Aplicación a `CASO-HYO-046`: el objetivo de **cumplimiento** de frescura del dashboard de atenciones es 0.99: el 99% de las ventanas debe caer dentro del umbral de 15 min que fijó el contrato de T3. Fíjate en que son dos magnitudes distintas con un nombre parecido — el umbral es una duración (15 min) y el objetivo es una proporción (0.99). Un lag masivo baja el SLI a 0.80 y el RTO del *replay* a 90 min (>30). Se declara `DECLARE_DATA_INCIDENT` y se activa el *runbook* de *recovery*. Riesgo de ingeniería de datos: consumidores de ML (S47) entrenan sobre datos “vivos” que en realidad están congelados.",
+        "Un **SLI** (indicador de nivel de servicio) es lo que mides, y un **SLO** (objetivo de nivel de servicio) es el valor que prometes alcanzar. Aquí el SLI es la proporción de ventanas que llegaron a tiempo y el SLO es 0.99. Son dos números con unidades distintas: los 15 minutos de T3 deciden si **una** ventana llegó a tiempo, y 0.99 es la proporción de ventanas que debe lograrlo.",
+        "El promedio de atrasos no sirve como SLI. Nueve ventanas con 5 minutos y una con 100 promedian 14.5 y parecen cumplir los 15. La proporción es 9 de 10, es decir 0.90, y muestra que un grupo de usuarios vio datos viejos.",
+        "El **RTO** (objetivo de tiempo de recuperación) es el máximo que te comprometes a tardar en restablecer el servicio. No es una medición. Lo que mides es cuánto tardó la recuperación en un simulacro o en un incidente real, y lo comparas con el RTO.",
+        "El servicio está sano si el SLI alcanza el SLO, la recuperación cabe en el RTO y el último post mórtem dejó al menos una acción. Si algo falla, la acción es `DECLARE_DATA_INCIDENT`: dejas de publicar, avisas y rehaces las particiones dañadas. Los pasos están en el **runbook**, la guía escrita de recuperación.",
+        "Un incidente necesita a alguien que lo dirija. Si no hay dueño, la acción es `ACTIVATE_RECOVERY_RUNBOOK`, porque el primer paso de la guía es nombrar un responsable de guardia. Con ese nombre vuelves a evaluar las medidas.",
       ],
       code: {
         language: 'python',
         title: "slo_incidents_data_recovery.py",
-        code: `def data_ops_status(sli: float, slo: float, rto: int, target_rto: int, actions: int, owner: str) -> str:
+        code: `atrasos = [5, 5, 5, 5, 5, 5, 5, 5, 5, 100]  # minutos por ventana
+
+# Error: usar el promedio como indicador
+promedio = sum(atrasos) / len(atrasos)
+print("error: promedio", promedio, "cumple", promedio <= 15)
+
+# Corrección: proporción de ventanas que llegaron a tiempo
+def sli_frescura(atrasos: list, umbral_min: int) -> float:
+    return sum(1 for atraso in atrasos if atraso <= umbral_min) / len(atrasos)
+
+def data_ops_status(sli: float, slo: float, recuperacion: int, rto: int, acciones: int, owner: str) -> str:
     if not owner:
         return "ACTIVATE_RECOVERY_RUNBOOK"
-    ok = sli >= slo and rto <= target_rto and actions >= 1
+    ok = sli >= slo and recuperacion <= rto and acciones >= 1
     return "PASS" if ok else "DECLARE_DATA_INCIDENT"
 
-print(data_ops_status(0.995, 0.99, 25, 30, 3, "data-oncall"))
-print(data_ops_status(0.8, 0.99, 90, 30, 0, "data-oncall"))
-print("recovery", "replay_partition")`,
-        output: `PASS
-DECLARE_DATA_INCIDENT
-recovery replay_partition`,
+sli = sli_frescura(atrasos, umbral_min=15)
+print("correccion: sli", sli, data_ops_status(sli, 0.99, 25, 30, 3, "data-oncall"))
+print("sano", data_ops_status(0.995, 0.99, 25, 30, 3, "data-oncall"))
+print("recuperación lenta", data_ops_status(0.995, 0.99, 90, 30, 3, "data-oncall"))
+print("sin dueño", data_ops_status(0.995, 0.99, 25, 30, 3, ""))`,
+        output: `error: promedio 14.5 cumple True
+correccion: sli 0.9 DECLARE_DATA_INCIDENT
+sano PASS
+recuperación lenta DECLARE_DATA_INCIDENT
+sin dueño ACTIVATE_RECOVERY_RUNBOOK`,
       },
       callout: {
         type: "tip",
-        title: "Cierre T4-B · RTO y post mórtem",
+        title: "Un simulacro se mide",
         content:
-          "Cierre S46-T4-B: simulacro cumple RTO y post mórtem con acciones. Breach → `DECLARE_DATA_INCIDENT`; sin owner → `ACTIVATE_RECOVERY_RUNBOOK`.",
+          "Para S46-T4-B-E3: anota la hora de la caída y la hora en que el tablero volvió a ser correcto. La resta es tu tiempo de recuperación, y es el número que comparas con el RTO.",
       },
     },
   ],
   iDo: {
-    intro: "Te muestro 8 demos de S46 (Ingeniería de datos y orquestación de producción) alineadas a `CP-N4-B`. Cada demo **calcula** el contrato sobre *fixtures* de Huancayo sintético — no imprime etiquetas mágicas.",
+    intro: "Ocho demos, una por subtema, sobre la clínica ficticia de Huancayo (`CASO-HYO-046`). En cada una, lee el código, escribe en papel lo que va a imprimir y después ejecútalo. Todas incluyen al menos un caso que falla.",
     steps: [
       {
         demoId: "S46-T1-A-DEMO",
         subtopicId: "S46-T1-A",
         environment: "local-python",
-        description: "Clasifica tres event_time (on-time, late, allowed-late) bajo un watermark avanzado",
+        description: "Clasifica cinco llegadas mientras el watermark avanza",
         preamble:
-          "Antes de materializar una ventana de atenciones en Huancayo, el pipeline debe decidir con **event time**, no con el reloj del worker. En esta demo un stream sintético `[100, 108, 115]` avanza el watermark a 110 (lag 5) y clasifica tres eventos de prueba. No escribas aún: predice por qué 112 es ON_TIME, por qué 100 es LATE (`wm − et = 10 > gracia 5`) y por qué 105 aún entra por `allowed_lateness`. Si confundes *processing time* con *event time*, el dashboard miente o descarta partes en silencio.",
+          "El **watermark** cambia con cada llegada, así que la etiqueta de un evento depende de cuándo llega. Aquí entran cinco eventos, en orden de llegada, con ventanas de 10, lag de 5 y gracia de 5. Antes de ejecutar, calcula el watermark después de cada uno. Fíjate en los dos últimos: ocurrieron antes que el 115, pero llegaron después.",
         code: {
           language: 'python',
           title: "demo_windows_event_time_watermarks.py",
-          code: `def advance_watermark(event_times, lag):
-    return max(event_times) - lag
+          code: `LAG, GRACIA, TAMANO = 5, 5, 10
 
-def classify(et, window_end, wm, allowed_lateness):
-    if et > window_end:
-        return "OUT_OF_WINDOW"
-    if et > wm:
+def classify(event_time, window_end, watermark, allowed_lateness):
+    if watermark < window_end:
         return "ON_TIME"
-    if wm - et <= allowed_lateness:
+    if watermark < window_end + allowed_lateness:
         return "ALLOWED_LATE"
     return "LATE"
 
-# Atención sintética Huancayo: max visto 115, lag 5 → wm 110
-stream = [100, 108, 115]
-wm = advance_watermark(stream, lag=5)
-for et in (112, 100, 105):
-    print(et, classify(et, 120, wm, 5))
-print("watermark", wm)`,
-          output: `112 ON_TIME
-100 LATE
-105 ALLOWED_LATE
-watermark 110`,
+max_visto = 0
+for event_time in (100, 108, 115, 105, 98):  # en orden de llegada
+    max_visto = max(max_visto, event_time)
+    watermark = max_visto - LAG
+    fin = event_time // TAMANO * TAMANO + TAMANO
+    print(event_time, "ventana hasta", fin, "watermark", watermark,
+          classify(event_time, fin, watermark, GRACIA))`,
+          output: `100 ventana hasta 110 watermark 95 ON_TIME
+108 ventana hasta 110 watermark 103 ON_TIME
+115 ventana hasta 120 watermark 110 ON_TIME
+105 ventana hasta 110 watermark 110 ALLOWED_LATE
+98 ventana hasta 100 watermark 110 LATE`,
         },
-        why: "El watermark es una aserción de progreso en event time, no un atraso suelto. `allowed_lateness` es la franja de gracia post-watermark (*completeness* vs. *latencia*), no un bound inferior inventado. Sin un *timeline* calculado, 100 y 105 se confunden: 100 es LATE (`wm − et = 10 > 5`); 105 aún entra. Misma regla en theory, iDo y weDo. En We Do repararás el predicado de aceptación, la tabla PASS/SIDE_OUTPUT/MISSING y la rama WAIT_FOR_WATERMARK.",
+        why: "Con la llegada del 115, el watermark sube a 110 y cierra la ventana `[100, 110)`. El 105 entra durante la gracia, que dura hasta 115, así que corrige ese total. La ventana del 98 terminó en 100 y su gracia acabó en 105. Los eventos viejos no bajan el watermark, porque `max_visto` guarda el máximo de toda la corrida.",
         retrospective:
-          "Si puedes explicar por qué 100 es LATE y 105 ALLOWED_LATE sin mirar el código, ya tienes el hábito de etiquetar por event time. El error clásico es “llegó tarde al worker ⇒ drop”. En We Do practicarás el predicado, la tabla de tres rutas y la rama WAIT_FOR_WATERMARK.",
+          "Si el 105 hubiera llegado antes que el 115, sería `ON_TIME`: la hora del hecho es la misma y cambia el momento de llegada. Un error común es comparar el watermark con el evento y no con el fin de su ventana. En la práctica repararás esa comparación.",
       },
       {
         demoId: "S46-T1-B-DEMO",
         subtopicId: "S46-T1-B",
         environment: "local-python",
-        description: "Aplica sink idempotente y enruta un late event según política",
+        description: "Reanuda desde el checkpoint y envía lo tardío a su política",
         preamble:
-          "Exactly-once end-to-end no es un switch del middleware: es sink idempotente + dedup + checkpoint + late policy. En esta demo el reintento de `e1` no reescribe y el late `e2` se enruta con política explícita, sin colarse al agregado. No escribas: predice first/retry y las keys del sink. Si el retry devolviera True, el dashboard de Huancayo contaría doble la misma atención.",
+          "Un worker procesa tres entregas, se cae y arranca de nuevo. La fuente había enviado `e1` dos veces. En esta demo el estado se guarda como texto JSON y se vuelve a leer, igual que haría un proceso nuevo con un archivo. Predice cuántas filas tendrá el sink al final y qué entregas se leen después del reinicio.",
         code: {
           language: 'python',
           title: "demo_late_data_exactly_once.py",
-          code: `def apply_once(seen, event_id):
-    if event_id in seen:
-        return False
-    seen.add(event_id)
-    return True
+          code: `import json
 
-seen = set()
-print("first", apply_once(seen, "e1"))
-print("retry", apply_once(seen, "e1"))
-late_policy = "side-output"
-print("late", late_policy, "e2")
-print("sink_keys", sorted(seen))`,
-          output: `first True
-retry False
-late side-output e2
-sink_keys ['e1']`,
+entregas = [("e1", 40), ("e1", 40), ("e2", 60), ("e3", 20)]
+
+def procesar(estado, entregas):
+    leidas = []
+    for event_id, minutos in entregas[estado["checkpoint"]:]:
+        estado["sink"][event_id] = minutos
+        estado["checkpoint"] += 1
+        leidas.append(event_id)
+    return leidas
+
+estado = {"sink": {}, "checkpoint": 0}
+print("primera corrida", procesar(estado, entregas[:3]))
+guardado = json.dumps(estado)  # lo que sobrevive a la caída
+
+nuevo = json.loads(guardado)   # otro proceso, sin memoria del anterior
+print("tras el reinicio", procesar(nuevo, entregas))
+print("sink", nuevo["sink"], "total", sum(nuevo["sink"].values()))
+
+guardado_viejo = {"sink": dict(nuevo["sink"]), "checkpoint": 0}
+print("si repite todo", procesar(guardado_viejo, entregas), sum(guardado_viejo["sink"].values()))`,
+          output: `primera corrida ['e1', 'e1', 'e2']
+tras el reinicio ['e3']
+sink {'e1': 40, 'e2': 60, 'e3': 20} total 120
+si repite todo ['e1', 'e1', 'e2', 'e3'] 120`,
         },
-        why: "La cadena at-least-once de la fuente obliga a sink por clave, checkpoint y `late_policy` documentada: juntos forman el exactly-once *compuesto*, no un flag del broker. El reintento de `e1` debe devolver False; el late `e2` no entra al agregado sin side-output. Si el retry reescribiera, el dashboard de atenciones contaría doble. En We Do practicarás set equality (no `len`), tres rutas y CHOOSE_LATE_POLICY.",
+        why: "El reintento de `e1` reescribe la misma clave, así que el total es 120 y no 160. Tras el reinicio solo se lee `e3`, porque el checkpoint quedó en 3. La última línea repite las cuatro entregas y conserva el total: el checkpoint ahorra trabajo y la escritura por clave evita el doble conteo.",
         retrospective:
-          "Exactly-once compuesto se demuestra con reintento que no reescribe y late que no se mezcla en silencio — no con un flag del broker. El error clásico es “la cola dice exactly-once ⇒ el dashboard no duplica”. Pregunta: si `retry` devolviera True sobre `e1`, ¿qué métrica de atenciones se infla? We Do: set equality (no `len`), tres rutas y CHOOSE_LATE_POLICY.",
+          "El estado que guardas debe salir del proceso. Un `set` en memoria parece deduplicar hasta el primer reinicio. En la práctica compararás las claves del sink con las de la fuente, revisarás el checkpoint y tratarás la política ausente como una decisión pendiente.",
       },
       {
         demoId: "S46-T2-A-DEMO",
         subtopicId: "S46-T2-A",
         environment: "local-python",
-        description: "Detecta grafo acíclico vs. ciclo raw→clean→raw con Kahn",
+        description: "Ordena un grafo con Kahn y encuentra los nodos atrapados en un ciclo",
         preamble:
-          "Un orquestador no puede planificar backfill si el grafo de assets no tiene orden topológico. En esta demo Kahn valida raw→clean→report y rechaza raw→clean→raw. No escribas: predice `line` y `cycle`. Si solo miras self-loops (`a==b`), el ciclo de dos nodos pasa y el plan de Huancayo se cuelga en reejecuciones infinitas.",
+          "Un **orquestador** es el programa que lanza las tareas en orden, y para eso necesita saber cuál va primero. Esta versión de Kahn devuelve el orden y los nodos que quedaron sin procesar. Predice el orden de la línea y qué nodos aparecen atrapados cuando `raw` y `clean` dependen uno del otro.",
         code: {
           language: 'python',
           title: "demo_dag_assets_dependency.py",
-          code: `from collections import defaultdict, deque
-
-def is_acyclic(nodes, edges):
-    adj, indeg = defaultdict(list), {n: 0 for n in nodes}
+          code: `def ordenar(nodes, edges):
+    entradas = {n: 0 for n in nodes}
     for a, b in edges:
-        if a not in nodes or b not in nodes or a == b:
-            return False
-        adj[a].append(b)
-        indeg[b] += 1
-    q = deque([n for n in nodes if indeg[n] == 0])
-    seen = 0
-    while q:
-        u = q.popleft()
-        seen += 1
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                q.append(v)
-    return seen == len(nodes)
+        entradas[b] += 1
+    cola = sorted(n for n in nodes if entradas[n] == 0)
+    orden = []
+    while cola:
+        actual = cola.pop(0)
+        orden.append(actual)
+        for a, b in sorted(edges):
+            if a == actual:
+                entradas[b] -= 1
+                if entradas[b] == 0:
+                    cola.append(b)
+    atrapados = sorted(set(nodes) - set(orden))
+    return orden, atrapados
 
 nodes = {"raw", "clean", "report"}
-print("line", is_acyclic(nodes, {("raw", "clean"), ("clean", "report")}))
-print("cycle", is_acyclic(nodes, {("raw", "clean"), ("clean", "raw")}))`,
-          output: `line True
-cycle False`,
+print("linea", *ordenar(nodes, {("raw", "clean"), ("clean", "report")}))
+print("ciclo", *ordenar(nodes, {("raw", "clean"), ("clean", "raw"), ("clean", "report")}))`,
+          output: `linea ['raw', 'clean', 'report'] []
+ciclo [] ['clean', 'raw', 'report']`,
         },
-        why: "`seen == len(nodes)` es la prueba de aciclicidad en Kahn: nodos no declarados y self-loops también fallan. Afirmar “DAG acíclico” sin detectar ciclos A→B→A es falsa maestría — requisito real de Airflow/Dagster antes del backfill. En We Do combinarás `typed_io` con `is_acyclic`, REJECT_DAG y DECLARE_ASSET_DEPENDENCY.",
+        why: "En la línea, `raw` no espera a nadie y libera a `clean`, que libera a `report`. En el ciclo ningún nodo empieza con cero entradas, así que la cola nace vacía. `report` también queda atrapado aunque no forme parte del ciclo, porque depende de `clean`.",
         retrospective:
-          "Acíclico se **calcula** (p. ej. Kahn: `seen == len(nodes)`), no se afirma. El error clásico es “no hay self-loop ⇒ DAG OK” y dejar pasar raw↔clean. Pregunta: si el plan de backfill de Huancayo entra en reejecuciones infinitas, ¿qué miras primero en el grafo? We Do: typed_io + is_acyclic, REJECT_DAG y DECLARE_ASSET_DEPENDENCY.",
+          "Ninguna flecha del ciclo sale y entra en el mismo nodo, así que buscar autociclos no lo encuentra. Lo que lo delata es la cuenta: se procesaron menos nodos de los que hay. En la práctica escribirás Kahn y separarás un grafo inválido de una arista a la que le falta el tipo.",
       },
       {
         demoId: "S46-T2-B-DEMO",
         subtopicId: "S46-T2-B",
         environment: "local-python",
-        description: "Valida intervalos de backfill sin solape y resume = checkpoint",
+        description: "Mide el solape de un backfill con el job vivo",
         preamble:
-          "Un schedule horario no autoriza a reprocesar el mismo rango dos veces. En esta demo se calcula solape half-open y se exige `resume_from == checkpoint`. No escribas: predice ok / overlap / bad_resume. Si el backfill de las 3 h perdidas en Huancayo solapa con el job vivo, corrompes la partición aunque “el cron diga que toca”.",
+          "El viernes se perdieron los eventos de 09:00 a 12:00 y hay un job vivo de 12:00 a 13:00. La función devuelve el motivo por el que un plan no puede correr. Predice cuál de los cuatro planes pasa y qué motivo da cada uno de los otros.",
         code: {
           language: 'python',
           title: "demo_schedules_backfills_state.py",
-          code: `def backfill_ok(intervals, checkpoint, resume_from):
-    ordered = sorted(intervals, key=lambda x: x[0])
-    no_overlap = all(
-        ordered[i][1] <= ordered[i + 1][0] for i in range(len(ordered) - 1)
-    )
-    return no_overlap and checkpoint == resume_from
+          code: `JOB_VIVO = (12, 13)
 
-print("ok", backfill_ok([[1, 3], [4, 6]], "cp-1", "cp-1"))
-print("overlap", backfill_ok([[1, 4], [3, 6]], "cp-1", "cp-1"))
-print("bad_resume", backfill_ok([[1, 3], [4, 6]], "cp-1", "start"))`,
-          output: `ok True
-overlap False
-bad_resume False`,
+def motivo(backfill, checkpoint, resume_from):
+    if any(inicio >= fin for inicio, fin in backfill):
+        return "intervalo sin duración"
+    tramos = sorted([*backfill, JOB_VIVO])
+    for actual, siguiente in zip(tramos, tramos[1:]):
+        if actual[1] > siguiente[0]:
+            return f"{actual} pisa a {siguiente}"
+    if resume_from != checkpoint:
+        return f"reanuda en {resume_from} y el checkpoint es {checkpoint}"
+    return "PASS"
+
+print(motivo([(9, 11), (11, 12)], checkpoint=9, resume_from=9))
+print(motivo([(9, 13)], checkpoint=9, resume_from=9))
+print(motivo([(12, 9)], checkpoint=9, resume_from=9))
+print(motivo([(9, 12)], checkpoint=9, resume_from=0))`,
+          output: `PASS
+(9, 13) pisa a (12, 13)
+intervalo sin duración
+reanuda en 0 y el checkpoint es 9`,
         },
-        why: "El solape se deriva de intervalos half-open ordenados; el resume alineado al checkpoint evita double-write. Un *schedule* no autoriza a reprocesar el mismo rango dos veces: sin eso, el backfill de las 3 h perdidas corrompe la partición viva. En We Do calcularás solape (no un flag), STOP_OVERLAPPING_BACKFILL y RECOVER_CHECKPOINT.",
+        why: "`(9, 11)`, `(11, 12)` y `(12, 13)` se tocan sin pisarse, porque cada intervalo excluye su fin. `(9, 13)` termina después de que el job empiece. El tercer plan está invertido y no cubre ninguna hora. El último repetiría desde la medianoche lo que ya estaba completo hasta las 09:00.",
         retrospective:
-          "Backfill seguro = intervalos half-open **sin solape** + `resume_from == checkpoint`. El error clásico es confiar en un flag `overlap` del ticket. Pregunta: si solapas con el job de las 12:00, ¿qué partición de atenciones se corrompe aunque el schedule “diga que toca”? We Do: solape calculado, STOP y RECOVER_CHECKPOINT.",
+          "Un horario que dice «toca correr» no revisa quién más está escribiendo. Un error común es creer el campo `overlap` que alguien anotó en el ticket. En la práctica calcularás el solape con los números y recuperarás el checkpoint cuando no exista.",
       },
       {
         demoId: "S46-T3-A-DEMO",
         subtopicId: "S46-T3-A",
         environment: "local-python",
-        description: "Evalúa schema exacto y freshness frente al SLO",
+        description: "Mide el schema y el atraso de tres particiones",
         preamble:
-          "Un contrato de datos une schema, owner y SLO de frescura — y falla cerrado. En esta demo el mismo schema pasa con lag 30/60, cuarentena por `case_id:int` y cuarentena por lag 90/60. No escribas: predice las tres salidas. Si “arreglas freshness” cuando el tipo de columna ya está roto, publicas basura al dashboard de operaciones de Huancayo.",
+          "El contrato de `atenciones_diarias` pide dos columnas con su tipo y un atraso máximo de 15 minutos. Aquí el schema observado se obtiene de una fila real con `type(valor).__name__`, que devuelve el nombre del tipo como texto. Predice la decisión para cada partición y qué diferencia muestra la segunda.",
         code: {
           language: 'python',
           title: "demo_contracts_freshness.py",
-          code: `def evaluate(schema, observed, lag_min, slo_min, owner):
+          code: `CONTRATO = {"case_id": "str", "event_time": "int"}
+
+def schema_de(fila):
+    return {campo: type(valor).__name__ for campo, valor in fila.items()}
+
+def evaluate(fila, lag_min, owner, slo_min=15):
     if not owner:
         return "PAGE_DATA_OWNER"
-    if schema != observed:
-        return "QUARANTINE_DATASET"
-    if lag_min > slo_min:
-        return "QUARANTINE_DATASET"
+    diferencias = sorted(set(CONTRATO.items()) ^ set(schema_de(fila).items()))
+    if diferencias or lag_min > slo_min:
+        return f"QUARANTINE_DATASET {diferencias} atraso {lag_min}"
     return "PASS"
 
-schema = {"case_id": "str", "event_time": "int"}
-print(evaluate(schema, schema, 30, 60, "data-ops"))
-print(evaluate(schema, {"case_id": "int"}, 30, 60, "data-ops"))
-print(evaluate(schema, schema, 90, 60, "data-ops"))`,
+print(evaluate({"case_id": "C-1", "event_time": 1080}, 8, "data-ops"))
+print(evaluate({"case_id": "C-1", "event_time": "1080"}, 8, "data-ops"))
+print(evaluate({"case_id": "C-1", "event_time": 1080}, 80, "data-ops"))
+print(evaluate({"case_id": "C-1", "event_time": 1080}, 8, ""))`,
           output: `PASS
-QUARANTINE_DATASET
-QUARANTINE_DATASET`,
+QUARANTINE_DATASET [('event_time', 'int'), ('event_time', 'str')] atraso 8
+QUARANTINE_DATASET [] atraso 80
+PAGE_DATA_OWNER`,
         },
-        why: "Hay dos motivos distintos de QUARANTINE: *drift* de schema vs. *lag* sobre el SLO. Owner vacío pagina al dueño en vez de adivinar. Separarlos evita “arreglar freshness” cuando el tipo de columna ya está roto — patrón dbt / Great Expectations en stdlib. En We Do practicarás el predicado, MISSING:owner y PAGE_DATA_OWNER.",
+        why: "El operador `^` deja los pares que están en uno solo de los dos conjuntos, así que muestra el tipo prometido junto al recibido. La tercera partición tiene el schema correcto y aun así se aparta, porque llegó con 80 minutos de atraso. La cuarta no tiene dueño: antes de apartarla o publicarla hace falta alguien que responda.",
         retrospective:
-          "Schema correcto con dato de ayer sigue siendo breach de frescura. Drift y lag son dos QUARANTINE distintos; un solo `if` que los mezcla “arregla” lo incorrecto. El error clásico es publicar con warning. Pregunta: si el tipo de `case_id` ya está roto, ¿sirve bajar el lag a 10 min? We Do: fail-closed, tres rutas y PAGE_DATA_OWNER.",
+          "Guarda el motivo junto a la decisión. Si solo guardas `QUARANTINE_DATASET`, quien atienda el aviso no sabe si debe arreglar un tipo o esperar datos. En la práctica usarás la misma regla para un dueño vacío y para uno ausente.",
       },
       {
         demoId: "S46-T3-B-DEMO",
         subtopicId: "S46-T3-B",
         environment: "local-python",
-        description: "Construye facet de lineage y decide si se pagina al owner",
+        description: "Separa el rastro de una corrida de su calidad",
         preamble:
-          "Lineage conecta la fila del dashboard con el run que la produjo. En esta demo un facet de `run-hyo-46` une raw-v2→clean-v3 con null_rate 0.01 y owner analytics; no se pagina. No escribas: predice el dict y `page False`. Si el run_id está vacío o faltan inputs, el post mórtem de Huancayo no puede responder “qué corrida produjo esta fila”.",
+          "Tres corridas escriben tablas de la clínica. La función revisa primero si la corrida se puede rastrear y después su `null_rate`, la proporción de valores vacíos. Predice qué acción recibe cada una. La segunda tiene mala calidad y la tercera, muy buena.",
         code: {
           language: 'python',
           title: "demo_lineage_obs_ownership.py",
-          code: `def build_facet(run_id, inputs, outputs, metrics, owner):
-    return {
-        "run": run_id,
-        "inputs": sorted(inputs),
-        "outputs": sorted(outputs),
-        "null_rate": metrics["null_rate"],
-        "owner": owner,
-    }
+          code: `RASTRO = ("run_id", "inputs", "outputs", "code_version", "owner")
 
-def should_page(facet, max_null=0.02):
-    if not facet["owner"] or not facet["run"].startswith("run-"):
-        return True
-    return facet["null_rate"] > max_null
+def revisar(corrida, max_null=0.02):
+    faltan = [campo for campo in RASTRO if not corrida.get(campo)]
+    if faltan:
+        return "TRACE_LINEAGE", faltan
+    if corrida["null_rate"] > max_null:
+        return "OPEN_QUALITY_INCIDENT", [corrida["run_id"], corrida["owner"]]
+    return "PASS", []
 
-f = build_facet("run-hyo-46", {"raw-v2"}, {"clean-v3"}, {"null_rate": 0.01}, "analytics")
-print(f)
-print("page", should_page(f))`,
-          output: `{'run': 'run-hyo-46', 'inputs': ['raw-v2'], 'outputs': ['clean-v3'], 'null_rate': 0.01, 'owner': 'analytics'}
-page False`,
+base = {
+    "run_id": "run-46", "inputs": ["raw-v2"], "outputs": ["clean-v3"],
+    "code_version": "b07c", "owner": "analytics", "null_rate": 0.01,
+}
+print(*revisar(base))
+print(*revisar({**base, "null_rate": 0.3}))
+print(*revisar({**base, "inputs": [], "null_rate": 0.0}))`,
+          output: `PASS []
+OPEN_QUALITY_INCIDENT ['run-46', 'analytics']
+TRACE_LINEAGE ['inputs']`,
         },
-        why: "El facet mínimo une run/IO/métricas/owner: no es un *print* de listas sueltas. `should_page` se activa por owner vacío, run mal formado o null_rate alto. Solo con ese facet un incidente de calidad es reconstruible en el **post mórtem** de Huancayo. En We Do practicarás el predicado completo, OPEN_QUALITY_INCIDENT y TRACE_LINEAGE.",
+        why: "La segunda corrida tiene 30 % de nulos y un rastro completo, así que el incidente nace con la corrida y el dueño a los que preguntar. La tercera no tiene nulos, pero nadie sabe qué leyó. Si mañana su fuente resulta equivocada, no podrás decir si esta tabla quedó afectada.",
         retrospective:
-          "Lineage es un facet reconstruible (run + IO + métricas + owner), no un log suelto. El error clásico es “arreglar a ciegas” sin inputs ni run_id. Pregunta: si `null_rate` es 0.01 pero `run` no empieza por `run-`, ¿por qué igual se pagina? We Do: PASS / OPEN_QUALITY_INCIDENT / TRACE_LINEAGE.",
+          "El rastro y la calidad responden preguntas distintas y se arreglan de forma distinta. Un error común es abrir un incidente de calidad cuando falta el linaje, porque el ticket queda sin corrida ni dueño. En la práctica harás esa separación y buscarás la corrida que produjo una tabla.",
       },
       {
         demoId: "S46-T4-A-DEMO",
         subtopicId: "S46-T4-A",
         environment: "local-python",
-        description: "Merge incremental: primera corrida escribe, segunda deja cero cambios",
+        description: "Une un lote por clave y mide la segunda corrida",
         preamble:
-          "El gate CP-N4-B exige que retry y backfill no dupliquen filas. En esta demo el merge por `id` escribe 2 cambios en la primera corrida y **cero** en la segunda con el mismo batch. No escribas: predice first/second/keys. Si el segundo run reescribiera, el reporte diario de Huancayo infla conteos y costos de storage.",
+          "El job horario se cortó por la red y volvió a enviar el mismo lote. Esta función devuelve qué claves insertó, cuáles actualizó y cuántas dejó igual. Predice los tres números de cada corrida. La tercera trae el valor corregido de una sola atención.",
         code: {
           language: 'python',
           title: "demo_partitions_incremental.py",
           code: `def merge_incremental(target, rows, key):
-    changes = 0
+    cuenta = {"insertadas": 0, "actualizadas": 0, "iguales": 0}
     for row in rows:
-        k = row[key]
-        if target.get(k) != row:
-            target[k] = dict(row)
-            changes += 1
-    return changes
+        clave = row[key]
+        if clave not in target:
+            cuenta["insertadas"] += 1
+        elif target[clave] != row:
+            cuenta["actualizadas"] += 1
+        else:
+            cuenta["iguales"] += 1
+        target[clave] = dict(row)
+    return cuenta
 
-sink = {}
-batch = [{"id": "a", "v": 1}, {"id": "b", "v": 2}]
-print("first", merge_incremental(sink, batch, "id"))
-print("second", merge_incremental(sink, batch, "id"))
-print("keys", sorted(sink))`,
-          output: `first 2
-second 0
-keys ['a', 'b']`,
+particion = {}
+lote = [{"id": "a", "v": 1}, {"id": "b", "v": 2}]
+print("primera", merge_incremental(particion, lote, "id"))
+print("segunda", merge_incremental(particion, lote, "id"))
+print("correccion", merge_incremental(particion, [{"id": "a", "v": 9}], "id"))
+print("filas", sorted(particion), "a vale", particion["a"]["v"])`,
+          output: `primera {'insertadas': 2, 'actualizadas': 0, 'iguales': 0}
+segunda {'insertadas': 0, 'actualizadas': 0, 'iguales': 2}
+correccion {'insertadas': 0, 'actualizadas': 1, 'iguales': 0}
+filas ['a', 'b'] a vale 9`,
         },
-        why: "Contar cambios del merge prueba idempotencia de verdad: el segundo run con el mismo batch debe dejar delta 0. Keys alineadas y small files entran en el contrato de partición — no un booleano hardcodeado `no_dup_rerun True`. En We Do practicarás `second_run_changes==0`, REBUILD_PARTITION y REVIEW_INCREMENTAL_KEY.",
+        why: "La segunda corrida deja las dos filas iguales: ningún insertado y ningún actualizado. Esa es la prueba de que repetir es inofensivo. La tercera actualiza `a` sin crear otra fila. Un merge que solo insertara claves nuevas también daría cero en la segunda corrida, pero perdería la corrección.",
         retrospective:
-          "Idempotencia se **mide** en cambios del segundo run, no en un flag `no_dup_rerun`. Full rewrite ciego infla conteos y storage del reporte diario. Pregunta: si second_run_changes=2 con el mismo batch, ¿qué prueba del gate CP-N4-B falló? We Do: predicado de partición, REBUILD y REVIEW_INCREMENTAL_KEY.",
+          "Prueba siempre las dos cosas: repetir el lote y enviar un valor corregido. Un error común es contar las filas leídas y llamarlas cambios. En la práctica medirás la segunda corrida, compararás claves y contarás archivos.",
       },
       {
         demoId: "S46-T4-B-DEMO",
         subtopicId: "S46-T4-B",
         environment: "local-python",
-        description: "Compara SLI vs. SLO y RTO vs. target para decidir incidente",
+        description: "Calcula el SLI y la recuperación antes de decidir",
         preamble:
-          "Un SLO de datos une un SLI medido con un objetivo y un RTO de recuperación. En esta demo el simulacro sano (sli 0.995, rto 25, 3 acciones, owner) pasa; el de sli 0.80 / rto 90 / sin acciones declara incidente. No escribas: predice PASS y DECLARE. Si confundes SLI con SLO, el runbook de Huancayo no sabe cuándo activarse.",
+          "El equipo hizo un simulacro: provocó una caída y anotó las horas en minutos desde la medianoche. La función calcula el **SLI** (lo medido) y la recuperación, y los compara con el SLO y el RTO, que son los límites acordados. Predice qué falla en cada uno de los cuatro casos.",
         code: {
           language: 'python',
           title: "demo_slo_incidents_data_recovery.py",
-          code: `def ops_decision(sli, slo, rto, target_rto, actions, owner):
-    if not owner:
-        return "ACTIVATE_RECOVERY_RUNBOOK"
-    if sli < slo or rto > target_rto or actions < 1:
-        return "DECLARE_DATA_INCIDENT"
-    return "PASS"
+          code: `SLO, RTO_MIN, UMBRAL_MIN = 0.99, 30, 15
 
-print(ops_decision(0.995, 0.99, 25, 30, 3, "data-oncall"))
-print(ops_decision(0.80, 0.99, 90, 30, 0, "data-oncall"))
-print("sli_vs_slo", "medida vs. objetivo")`,
-          output: `PASS
-DECLARE_DATA_INCIDENT
-sli_vs_slo medida vs. objetivo`,
+def ops_decision(atrasos, caida, recuperado, acciones, owner):
+    if not owner:
+        return "ACTIVATE_RECOVERY_RUNBOOK", {}
+    sli = sum(1 for a in atrasos if a <= UMBRAL_MIN) / len(atrasos)
+    medido = {"sli": sli, "recuperacion": recuperado - caida, "acciones": len(acciones)}
+    ok = sli >= SLO and medido["recuperacion"] <= RTO_MIN and medido["acciones"] >= 1
+    return ("PASS" if ok else "DECLARE_DATA_INCIDENT"), medido
+
+sanas = [5] * 200
+print(*ops_decision(sanas, 600, 625, ["alerta de atraso"], "data-oncall"))
+print(*ops_decision([5] * 160 + [80] * 40, 600, 625, ["alerta de atraso"], "data-oncall"))
+print(*ops_decision(sanas, 600, 690, ["alerta de atraso"], "data-oncall"))
+print(*ops_decision(sanas, 600, 625, ["alerta de atraso"], ""))`,
+          output: `PASS {'sli': 1.0, 'recuperacion': 25, 'acciones': 1}
+DECLARE_DATA_INCIDENT {'sli': 0.8, 'recuperacion': 25, 'acciones': 1}
+DECLARE_DATA_INCIDENT {'sli': 1.0, 'recuperacion': 90, 'acciones': 1}
+ACTIVATE_RECOVERY_RUNBOOK {}`,
         },
-        why: "SLI es la medición; SLO es el objetivo. El contrato de ops exige sli ≥ slo, rto ≤ target, ≥1 acción de post mórtem y owner; sin owner se activa el runbook. Vocabulario SRE que el self-check y el youDo reutilizan al declarar incidentes de datos. En We Do practicarás el predicado, MISSING:owner y ACTIVATE_RECOVERY_RUNBOOK.",
+        why: "En el segundo caso, 40 de 200 ventanas llegaron tarde y el SLI baja a 0.8. En el tercero la frescura es perfecta, pero la recuperación tardó 90 minutos y el RTO es 30. Basta un límite incumplido para declarar el incidente. En el cuarto nadie dirige la respuesta, así que la guía empieza por nombrar a esa persona.",
         retrospective:
-          "SLI es la **medida**; SLO es el **objetivo**. El error clásico es prometer frescura en el README sin simulacro de RTO y post mórtem. Pregunta: si sli=0.995 y rto=90 con target 30, ¿qué código de ops debe salir y por qué no basta el SLI “bonito”? We Do: predicado, DECLARE y ACTIVATE_RECOVERY_RUNBOOK.",
+          "El SLI y la recuperación se miden; el SLO y el RTO se acuerdan. Un error común es anotar el RTO como si fuera el tiempo real del simulacro. En la práctica calcularás ambos desde el registro.",
       },
     ],
   },
   weDo: {
-    intro: "S46 · Laboratorio de pipeline de producción: 24 retos locales sobre `CASO-HYO-046`. Cada familia T* reutiliza la forma fail-closed E1 (predicado de dominio) → E2 (valid/invalid/missing) → E3 (CONTINUE / breach / incertidumbre). El **defecto** es de ingeniería de datos real: watermark/late, exactly-once, ciclo Kahn, solape de backfill calculado, schema+freshness, lineage, merge idempotente, SLI/SLO. Los *tokens* de acción son el protocolo operativo de la sección (no *enums* internos vacíos).",
+    intro: "Veinticuatro ejercicios sobre la clínica ficticia de `CASO-HYO-046`, tres por subtema. El primero (E1) repara una función guiada. El segundo (E2) separa tres respuestas: dato correcto, dato que incumple y dato que falta. El tercero (E3) decide qué hacer con el dato en otra forma: un manifiesto, un registro o una lista de archivos. Cada caso rompe una sola regla, así que la línea que no coincide te dice cuál revisar.",
     steps: [
       {
         id: "S46-T1-A-E1",
@@ -685,70 +826,100 @@ sli_vs_slo medida vs. objetivo`,
         kind: "guided",
         title: "Aceptar ventana: ON_TIME o ALLOWED_LATE",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-1A`, un evento de atención solo entra al sink si está en ventana y es ON_TIME o ALLOWED_LATE.\n- **Meta:** corregir el predicado `meets_contract` (in_window ∧ (on_time ∨ allowed_late)).\n- **Éxito:** imprimes exactamente `S46-T1-A PASS` con el fixture válido.\n- **Límites:** no inventes un bound inferior; no mutes el fixture; no uses processing time.",
+          "- **Contexto:** en `CASO-HYO-046-1A`, un parte de atención entra al total si su ventana sigue abierta o está en su gracia.\n- **Meta:** reparar `estado` para que compare el watermark con el fin de la ventana.\n- **Éxito:** las 5 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies los casos; no uses la hora de proceso.",
         instruction:
-          "S46-T1-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `meets_contract` aprueba late/out-of-window (bug invertido).\n2. Extrae `et`, `we`, `wm`, `al` del record.\n3. `in_window = et <= we`; `on_time = et > wm`; `allowed_late = et <= wm and (wm - et) <= al`.\n4. PASS solo si `in_window and (on_time or allowed_late)`; conserva el print `S46-T1-A`.",
-        hint: "Dibuja una recta: watermark a la izquierda de los on-time; allowed_lateness es la franja a la izquierda del watermark que aún se acepta.",
+          "S46-T1-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Ejecuta el starter y mira qué casos coinciden con lo que esperas.\n2. La ventana incluye el inicio y excluye el fin: corrige `in_window`.\n3. `on_time` es verdadero mientras el watermark no alcance `window_end`.\n4. `allowed_late` cubre desde `window_end` hasta agotar la gracia, sin incluir el último instante.",
+        hint: "Escribe en una recta `window_end` y `window_end + allowed_lateness`. El watermark está antes del primero, entre los dos o después.",
         hints: [
-          "Orden mental: primero ventana (et ≤ window_end), luego on-time (et > wm), luego gracia (wm − et ≤ allowed_lateness).",
-          "PASS cuando (et <= window_end) y (et > wm o wm - et <= allowed_lateness). El fixture válido tiene et=110, wm=100, lateness=15.",
+          "El evento 101 con watermark 109 está detrás del watermark, pero su ventana termina en 110 y sigue abierta.",
+          "Las dos comparaciones son `wm < fin` y `fin <= wm < fin + gracia`.",
         ],
         edgeCases: [
-          "falta allowed_lateness → WAIT_FOR_WATERMARK / MISSING",
-          "fixture adverso: event_time demasiado temprano vs. watermark (LATE) o > window_end → SIDE_OUTPUT_LATE_EVENT",
-          "eventos sintéticos CASO-HYO-046-1A (sin PII)",
+          "Un evento detrás del watermark cuya ventana sigue abierta.",
+          "El último instante de la gracia (watermark 114) y el primero fuera de ella (115).",
+          "Un evento igual a `window_end`, que pertenece a la ventana siguiente.",
         ],
-        tests: "El fixture `CASO-HYO-046-1A` satisface el predicado de dominio; imprime `S46-T1-A PASS` y el assert booleano pasa.",
+        tests: "Imprime 5 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `SIDE_OUTPUT_LATE_EVENT`, `OUT_OF_WINDOW`.",
         feedback:
-          "PASS es ON_TIME o ALLOWED_LATE dentro de ventana. El starter invertía late/out-of-window: eso materializaría basura o silencios en el dashboard de Huancayo. Watermark + gracia, no un “mínimo inventado”.",
+          "El starter medía la distancia entre el watermark y el evento. Así apartaba el evento 101, aunque su total todavía no se había publicado. Al comparar con el fin de la ventana, todos los eventos de la misma ventana reciben el mismo trato.",
         retrospective:
-          "Aceptación de ventana = en ventana y no demasiado late (ON_TIME o ALLOWED_LATE). El starter trataba late/out-of-window como éxito: eso materializa basura. El error clásico es mezclar *processing time* o inventar un “mínimo” de event time. Pregunta: con et=105, wm=110 y gracia=5, ¿por qué aún es ALLOWED_LATE y no LATE? Siguiente (E2): tres rutas válido / late / missing de gracia.",
+          "La etiqueta depende de la ventana del evento y de cuánto avanzó el watermark. Pregunta: con watermark 112 y gracia 5, ¿qué recibe un evento de 109? Es `ALLOWED_LATE`, porque su ventana cerró en 110 y admite tardíos hasta 115. En E2 calcularás la ventana y tratarás la gracia ausente.",
         starterCode: {
           language: 'python',
           title: "s46-t1-a-e1.py",
-          code: `# CASO-HYO-046 · event time windows + watermark
-# DEFECT: PASS si event fuera de ventana o demasiado late
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {
+          code: `# CASO-HYO-046 · ¿el evento entra a su ventana?
+# DEFECT: compara el watermark con el evento, no con el fin de su ventana
+def estado(record: dict) -> str:
+    et, wm = record["event_time"], record["watermark"]
+    inicio, fin = record["window_start"], record["window_end"]
+    gracia = record["allowed_lateness"]
+    in_window = inicio <= et <= fin
+    on_time = et >= wm
+    allowed_late = wm - et <= gracia
+    meets_contract = on_time or allowed_late
+    if not in_window:
+        return "OUT_OF_WINDOW"
+    return "PASS" if meets_contract else "SIDE_OUTPUT_LATE_EVENT"
+
+BASE = {
     "case_id": "CASO-HYO-046-1A",
-    "event_time": 110,
-    "window_end": 120,
-    "watermark": 100,
-    "allowed_lateness": 15,
+    "event_time": 105,
+    "window_start": 100,
+    "window_end": 110,
+    "watermark": 104,
+    "allowed_lateness": 5,
 }
-# DEFECT: late/out-of-window marcados como contrato OK
-meets_contract = (
-    record["event_time"] > record["window_end"]
-    or record["event_time"] < record["watermark"] - record["allowed_lateness"]
-)
-status = "PASS" if meets_contract else "SIDE_OUTPUT_LATE_EVENT"
-print("S46-T1-A", status)
-` ,
+CASOS = {
+    "ventana_abierta": BASE,
+    "detras_del_watermark": {**BASE, "event_time": 101, "watermark": 109},
+    "en_gracia": {**BASE, "event_time": 100, "watermark": 114},
+    "gracia_agotada": {**BASE, "watermark": 115},
+    "ventana_siguiente": {**BASE, "event_time": 110},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T1-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t1-a-e1.py",
-          code: `record = {
+          code: `def estado(record: dict) -> str:
+    et, wm = record["event_time"], record["watermark"]
+    inicio, fin = record["window_start"], record["window_end"]
+    gracia = record["allowed_lateness"]
+    in_window = inicio <= et < fin
+    on_time = wm < fin
+    allowed_late = fin <= wm < fin + gracia
+    meets_contract = on_time or allowed_late
+    if not in_window:
+        return "OUT_OF_WINDOW"
+    return "PASS" if meets_contract else "SIDE_OUTPUT_LATE_EVENT"
+
+BASE = {
     "case_id": "CASO-HYO-046-1A",
-    "event_time": 110,
-    "window_end": 120,
-    "watermark": 100,
-    "allowed_lateness": 15,
+    "event_time": 105,
+    "window_start": 100,
+    "window_end": 110,
+    "watermark": 104,
+    "allowed_lateness": 5,
 }
-et, we, wm, al = (
-    record["event_time"],
-    record["window_end"],
-    record["watermark"],
-    record["allowed_lateness"],
-)
-in_window = et <= we
-on_time = et > wm
-allowed_late = et <= wm and (wm - et) <= al
-meets_contract = in_window and (on_time or allowed_late)
-status = "PASS" if meets_contract else "SIDE_OUTPUT_LATE_EVENT"
-print("S46-T1-A", status)
-assert meets_contract is True` ,
-          output: `S46-T1-A PASS` ,
+CASOS = {
+    "ventana_abierta": BASE,
+    "detras_del_watermark": {**BASE, "event_time": 101, "watermark": 109},
+    "en_gracia": {**BASE, "event_time": 100, "watermark": 114},
+    "gracia_agotada": {**BASE, "watermark": 115},
+    "ventana_siguiente": {**BASE, "event_time": 110},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T1-A", nombre, estado(record))
+`,
+          output: `S46-T1-A ventana_abierta PASS
+S46-T1-A detras_del_watermark PASS
+S46-T1-A en_gracia PASS
+S46-T1-A gracia_agotada SIDE_OUTPUT_LATE_EVENT
+S46-T1-A ventana_siguiente OUT_OF_WINDOW`,
         },
       },
       {
@@ -757,75 +928,96 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de watermark (PASS / SIDE_OUTPUT / MISSING)",
         preamble:
-          "- **Contexto:** el revisor de stream en Huancayo no trata igual un evento limpio, uno demasiado late y uno sin política de gracia.\n- **Meta:** implementar `assess` que distinga PASS, SIDE_OUTPUT_LATE_EVENT y MISSING:allowed_lateness.\n- **Éxito:** imprime `PASS SIDE_OUTPUT_LATE_EVENT MISSING:allowed_lateness` (y el booleano de contrato del scaffold).\n- **Límites:** si falta `allowed_lateness`, no evalúes late; no inventes la gracia; missing ≠ “aceptar”.",
+          "- **Contexto:** el equipo recibe eventos con el tamaño de ventana, y a veces la gracia no está configurada.\n- **Meta:** implementar `assess` con tres respuestas: el evento entra, va aparte o falta un dato para decidir.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no inventes una gracia por defecto; una gracia de 0 es una decisión válida.",
         instruction:
-          "S46-T1-A-E2 · Salida: debe devolver el PASS del contrato. 1. Revisa el starter: missing está bien; el predicado de dominio está invertido.\n2. Primero: campos required; si falta alguno → `MISSING:…`.\n3. Luego: `et <= we` y (`et > wm` o `wm - et <= al`) → PASS; si no → SIDE_OUTPUT_LATE_EVENT.\n4. Imprime los tres resultados en ese orden.",
-        hint: "Calcula `missing` antes de leer allowed_lateness; un KeyError no es un token de incertidumbre.",
+          "S46-T1-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Busca primero los campos sin valor: ausentes o con `None`.\n2. Si hay huecos, devuelve `MISSING:` seguido de sus nombres en orden alfabético.\n3. Calcula la ventana con división entera, como en la teoría.\n4. Compara el watermark con el fin de la ventana más la gracia.",
+        hint: "`record.get(campo)` devuelve `None` tanto si la clave falta como si su valor es `None`.",
         hints: [
-          "Si falta un campo requerido, devuelve MISSING:… sin evaluar el predicado de late.",
-          "Válido: et=110, wm=100, al=15. Adverso: et=80 (wm−et=20 > 15) → SIDE_OUTPUT_LATE_EVENT.",
+          "`or 5` cambia un 0 por un 5: así desaparece la decisión de no admitir tardíos.",
+          "El inicio es `event_time // window_size * window_size`, y el fin es el inicio más el tamaño.",
         ],
         edgeCases: [
-          "falta allowed_lateness → MISSING:allowed_lateness",
-          "fixture adverso: et=80 con wm=100 y al=15 (demasiado late) → SIDE_OUTPUT_LATE_EVENT",
-          "eventos sintéticos CASO-HYO-046-1A (sin PII)",
+          "`allowed_lateness` en 0: la ventana admite eventos hasta que cierra.",
+          "`allowed_lateness` en `None` y la clave ausente reciben la misma respuesta.",
+          "Watermark igual a `fin + gracia`: la gracia ya terminó.",
         ],
-        tests: "Produce exactamente `PASS SIDE_OUTPUT_LATE_EVENT MISSING:allowed_lateness`.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `SIDE_OUTPUT_LATE_EVENT`, `MISSING:allowed_lateness`.",
         feedback:
-          "Separaste schema incompleto (MISSING) de contenido late (SIDE_OUTPUT). No inventes `allowed_lateness` por defecto: el revisor de stream en Huancayo no “rellena” la gracia para forzar un PASS.",
+          "Un 0 es una política y un `None` es una pregunta sin responder. El starter los confundía con `or`, y aceptaba eventos con una gracia que nadie acordó.",
         retrospective:
-          "Missing es incertidumbre de **política** (aún no sabes la gracia); late es breach de frescura de evento ya medible. El error clásico es rellenar `allowed_lateness=∞` para forzar PASS y “no perder filas”. Pregunta: si el revisor inventa la gracia, ¿qué miente en el dashboard de Huancayo? Luego (E3): CONTINUE / SIDE_OUTPUT / WAIT_FOR_WATERMARK.",
+          "Falta un dato para decidir o el dato dice que no: son respuestas distintas. Pregunta: si pones una gracia enorme para no perder filas, ¿qué le pasa al total publicado? Seguiría cambiando sin que nadie sepa cuándo es definitivo. En E3 el watermark tampoco viene dado.",
         starterCode: {
           language: 'python',
           title: "s46-t1-a-e2.py",
-          code: `# CASO-HYO-046 · assess LATE_OR_OUT_OF_WINDOW
-# DEFECT: PASS con event_time inválido vs. watermark
+          code: `# CASO-HYO-046 · tres rutas para un evento
+# DEFECT: si falta la gracia, la inventa
 def assess(record: dict) -> str:
-    required = {"case_id", "event_time", "window_end", "watermark", "allowed_lateness"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if record["event_time"] > record["window_end"]
-        or record["event_time"] < record["watermark"] - record["allowed_lateness"]
-        else "SIDE_OUTPUT_LATE_EVENT"
-    )
+    gracia = record.get("allowed_lateness") or 5
+    inicio = record["event_time"] // record["window_size"] * record["window_size"]
+    fin = inicio + record["window_size"]
+    return "PASS" if record["watermark"] < fin + gracia else "SIDE_OUTPUT_LATE_EVENT"
 
-valid = {"case_id": "CASO-HYO-046-1A", "event_time": 110, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-invalid = {"case_id": "CASO-HYO-046-1A", "event_time": 80, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-incomplete = {**valid}
-incomplete.pop("allowed_lateness")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+BASE = {
+    "case_id": "CASO-HYO-046-1A",
+    "event_time": 105,
+    "window_size": 10,
+    "watermark": 104,
+    "allowed_lateness": 5,
+}
+CASOS = {
+    "abierta": BASE,
+    "en_gracia": {**BASE, "watermark": 114},
+    "agotada": {**BASE, "watermark": 115},
+    "gracia_cero_abierta": {**BASE, "watermark": 109, "allowed_lateness": 0},
+    "gracia_cero_cerrada": {**BASE, "watermark": 110, "allowed_lateness": 0},
+    "gracia_vacia": {**BASE, "allowed_lateness": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "allowed_lateness"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t1-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "event_time", "window_end", "watermark", "allowed_lateness"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    et, we, wm, al = (
-        record["event_time"],
-        record["window_end"],
-        record["watermark"],
-        record["allowed_lateness"],
-    )
-    ok = et <= we and (et > wm or (wm - et) <= al)
-    return "PASS" if ok else "SIDE_OUTPUT_LATE_EVENT"
+    campos = ("event_time", "window_size", "watermark", "allowed_lateness")
+    huecos = sorted(c for c in campos if record.get(c) is None)
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    inicio = record["event_time"] // record["window_size"] * record["window_size"]
+    fin = inicio + record["window_size"]
+    meets_contract = record["watermark"] < fin + record["allowed_lateness"]
+    return "PASS" if meets_contract else "SIDE_OUTPUT_LATE_EVENT"
 
-valid = {"case_id": "CASO-HYO-046-1A", "event_time": 110, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-invalid = {"case_id": "CASO-HYO-046-1A", "event_time": 80, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-incomplete = {**valid}
-incomplete.pop("allowed_lateness")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('1A-0' == '1A-0')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS SIDE_OUTPUT_LATE_EVENT MISSING:allowed_lateness
-meets_contract True` ,
+BASE = {
+    "case_id": "CASO-HYO-046-1A",
+    "event_time": 105,
+    "window_size": 10,
+    "watermark": 104,
+    "allowed_lateness": 5,
+}
+CASOS = {
+    "abierta": BASE,
+    "en_gracia": {**BASE, "watermark": 114},
+    "agotada": {**BASE, "watermark": 115},
+    "gracia_cero_abierta": {**BASE, "watermark": 109, "allowed_lateness": 0},
+    "gracia_cero_cerrada": {**BASE, "watermark": 110, "allowed_lateness": 0},
+    "gracia_vacia": {**BASE, "allowed_lateness": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "allowed_lateness"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `abierta PASS
+en_gracia PASS
+agotada SIDE_OUTPUT_LATE_EVENT
+gracia_cero_abierta PASS
+gracia_cero_cerrada SIDE_OUTPUT_LATE_EVENT
+gracia_vacia MISSING:allowed_lateness
+sin_clave MISSING:allowed_lateness`,
         },
       },
       {
@@ -834,78 +1026,96 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide late data: CONTINUE o WAIT",
         preamble:
-          "- **Contexto:** el worker de atenciones decide si el evento **sigue** al sink, va a side-output o espera política de watermark.\n- **Meta:** `decide` → CONTINUE (limpio), SIDE_OUTPUT_LATE_EVENT (late), WAIT_FOR_WATERMARK (sin gracia).\n- **Éxito:** `CONTINUE SIDE_OUTPUT_LATE_EVENT WAIT_FOR_WATERMARK`.\n- **Límites:** no inventes `allowed_lateness`; no conviertas missing en CONTINUE; no toques los fixtures.",
+          "- **Contexto:** el worker recibe el evento más nuevo visto (`max_event_time`) y el lag, y con ellos calcula el watermark.\n- **Meta:** escribir `decide`: seguir, apartar el evento o esperar.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no uses 0 cuando la fuente no ha enviado nada; no cambies los casos.",
         instruction:
-          "S46-T1-A-E3 · Salida: debe devolver el PASS del contrato. 1. Corrige missing: sin `allowed_lateness` → `WAIT_FOR_WATERMARK` (no CONTINUE).\n2. Con record completo, reutiliza el predicado de E1/E2.\n3. Solo el limpio es CONTINUE; el de et=80 es SIDE_OUTPUT_LATE_EVENT.\n4. Imprime los tres códigos en orden.",
-        hint: "Enruta missing primero a WAIT_FOR_WATERMARK; solo con campos completos evalúa on-time/allowed-late.",
+          "S46-T1-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si falta el máximo visto, el lag o la gracia, la decisión es `WAIT_FOR_WATERMARK`.\n2. Calcula el watermark con `max_event_time` y `lag`.\n3. Calcula la ventana del evento, como en E2.\n4. Devuelve `CONTINUE` si el evento todavía cuenta; si no, `SIDE_OUTPUT_LATE_EVENT`.",
+        hint: "El watermark es el máximo visto menos el lag. Con máximo 119 y lag 5 vale 114.",
         hints: [
-          "WAIT_FOR_WATERMARK es incertidumbre operativa, no un PASS disfrazado ni un SIDE_OUTPUT.",
-          "Orden de salida esperado: CONTINUE, SIDE_OUTPUT_LATE_EVENT, WAIT_FOR_WATERMARK.",
+          "`fuente_muda` tiene `max_event_time` en `None`: sin eventos no hay reloj con el que comparar.",
+          "Con lag 0 la resta no cambia nada, pero el lag sí está definido.",
         ],
         edgeCases: [
-          "falta allowed_lateness → WAIT_FOR_WATERMARK",
-          "fixture adverso: et demasiado early vs. wm+lateness → SIDE_OUTPUT_LATE_EVENT",
-          "eventos sintéticos CASO-HYO-046-1A (sin PII)",
+          "Un watermark de 114, dentro de la gracia, y uno de 115, fuera.",
+          "Una fuente que aún no envió eventos.",
+          "Un lag de 0, que es válido.",
         ],
-        tests: "Fixtures válido/adverso/sin allowed_lateness → CONTINUE SIDE_OUTPUT_LATE_EVENT WAIT_FOR_WATERMARK.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `SIDE_OUTPUT_LATE_EVENT`, `WAIT_FOR_WATERMARK`.",
         feedback:
-          "Fail-closed con vocabulario operativo: CONTINUE solo si el evento es ON_TIME o ALLOWED_LATE. Convertir missing en éxito silencioso promovería late data al dashboard de Huancayo.",
+          "Sin el lag, el starter cerraba las ventanas cinco unidades antes y apartaba eventos admitidos. Además convertía una fuente muda en permiso para seguir. Esperar no aparta ni publica el evento.",
         retrospective:
-          "Un evento sin política de gracia es espera operativa, no un allow optimista. El error clásico es promover late data “para no perder el dashboard”. Pregunta: ¿por qué WAIT no es lo mismo que SIDE_OUTPUT?",
+          "Esperar significa que aún no puedes calcular el watermark; apartar significa que lo calculaste y el evento llegó tarde. Pregunta: si una fuente deja de enviar durante una hora, ¿avanza el watermark? No, y las ventanas quedan abiertas. Por eso los motores vigilan las fuentes inactivas.",
         starterCode: {
           language: 'python',
           title: "s46-t1-a-e3.py",
-          code: `# CASO-HYO-046 · decide LATE_OR_OUT_OF_WINDOW
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-HYO-046 · el watermark se calcula, no viene dado
+# DEFECT: olvida el lag y sigue adelante con datos que no tiene
 def decide(record: dict) -> str:
-    required = {"case_id", "event_time", "window_end", "watermark", "allowed_lateness"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if record["event_time"] > record["window_end"]
-        or record["event_time"] < record["watermark"] - record["allowed_lateness"]
-        else "SIDE_OUTPUT_LATE_EVENT"
-    )
+    watermark = record["max_event_time"] or 0
+    gracia = record.get("allowed_lateness", 0)
+    inicio = record["event_time"] // record["window_size"] * record["window_size"]
+    fin = inicio + record["window_size"]
+    return "CONTINUE" if watermark < fin + gracia else "SIDE_OUTPUT_LATE_EVENT"
 
-valid = {"case_id": "CASO-HYO-046-1A", "event_time": 110, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-invalid = {"case_id": "CASO-HYO-046-1A", "event_time": 80, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-uncertain = {**valid}
-uncertain.pop("allowed_lateness")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+BASE = {
+    "case_id": "CASO-HYO-046-1A",
+    "event_time": 105,
+    "window_size": 10,
+    "max_event_time": 112,
+    "lag": 5,
+    "allowed_lateness": 5,
+}
+CASOS = {
+    "abierta": BASE,
+    "en_gracia": {**BASE, "max_event_time": 119},
+    "agotada": {**BASE, "max_event_time": 120},
+    "sin_lag": {**BASE, "max_event_time": 114, "lag": 0},
+    "fuente_muda": {**BASE, "max_event_time": None},
+    "sin_politica": {k: v for k, v in BASE.items() if k != "allowed_lateness"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t1-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "event_time", "window_end", "watermark", "allowed_lateness"}
-    missing = sorted(required - record.keys())
-    if missing:
+    campos = ("event_time", "window_size", "max_event_time", "lag", "allowed_lateness")
+    if any(record.get(c) is None for c in campos):
         return "WAIT_FOR_WATERMARK"
-    et, we, wm, al = (
-        record["event_time"],
-        record["window_end"],
-        record["watermark"],
-        record["allowed_lateness"],
-    )
-    ok = et <= we and (et > wm or (wm - et) <= al)
-    return "CONTINUE" if ok else "SIDE_OUTPUT_LATE_EVENT"
+    watermark = record["max_event_time"] - record["lag"]
+    inicio = record["event_time"] // record["window_size"] * record["window_size"]
+    fin = inicio + record["window_size"]
+    meets_contract = watermark < fin + record["allowed_lateness"]
+    return "CONTINUE" if meets_contract else "SIDE_OUTPUT_LATE_EVENT"
 
-valid = {"case_id": "CASO-HYO-046-1A", "event_time": 110, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-invalid = {"case_id": "CASO-HYO-046-1A", "event_time": 80, "window_end": 120, "watermark": 100, "allowed_lateness": 15}
-uncertain = {**valid}
-uncertain.pop("allowed_lateness")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "SIDE_OUTPUT_LATE_EVENT", "WAIT_FOR_WATERMARK"]
-meets_contract = ('1A-1' == '1A-1')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE SIDE_OUTPUT_LATE_EVENT WAIT_FOR_WATERMARK
-meets_contract True` ,
+BASE = {
+    "case_id": "CASO-HYO-046-1A",
+    "event_time": 105,
+    "window_size": 10,
+    "max_event_time": 112,
+    "lag": 5,
+    "allowed_lateness": 5,
+}
+CASOS = {
+    "abierta": BASE,
+    "en_gracia": {**BASE, "max_event_time": 119},
+    "agotada": {**BASE, "max_event_time": 120},
+    "sin_lag": {**BASE, "max_event_time": 114, "lag": 0},
+    "fuente_muda": {**BASE, "max_event_time": None},
+    "sin_politica": {k: v for k, v in BASE.items() if k != "allowed_lateness"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `abierta CONTINUE
+en_gracia CONTINUE
+agotada SIDE_OUTPUT_LATE_EVENT
+sin_lag CONTINUE
+fuente_muda WAIT_FOR_WATERMARK
+sin_politica WAIT_FOR_WATERMARK`,
         },
       },
       {
@@ -914,60 +1124,96 @@ meets_contract True` ,
         kind: "guided",
         title: "Exactly-once: set, checkpoint y policy",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-1B`, el sink de atenciones solo es “exactly-once compuesto” si keys, checkpoint y late_policy cierran juntos.\n- **Meta:** corregir `meets_contract` a set(event_ids)==sink_ids ∧ checkpoint==2 ∧ policy ∈ catálogo.\n- **Éxito:** `S46-T1-B PASS`.\n- **Límites:** no uses longitudes; no apruebes policy vacía; no mutes el fixture.",
+          "- **Contexto:** en `CASO-HYO-046-1B`, la fuente reenvió `e1`, y el sink debe tener una fila por evento.\n- **Meta:** reparar `estado` para que compruebe las filas, el checkpoint y la política.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cuentes filas para deduplicar; no aceptes un nombre de política desconocido.",
         instruction:
-          "S46-T1-B-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: compara `len` o aprueba sin policy (bug).\n2. Compara `set(record[\"event_ids\"])` con `sink_ids`.\n3. Exige `checkpoint == 2` y `late_policy in {\"update\", \"side-output\", \"quarantine\"}`.\n4. Conserva print `S46-T1-B` y assert.",
-        hint: "Compara conjuntos, no longitudes: [e1,e1,e2] tiene len 3 pero set size 2.",
+          "S46-T1-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si `late_policy` no está en `POLITICAS`, devuelve `CHOOSE_LATE_POLICY`.\n2. Compara las filas del sink con los eventos distintos que envió la fuente.\n3. El checkpoint debe ser igual al número de entregas, contando los reintentos.\n4. Si falla una comprobación, devuelve `REPLAY_IDEMPOTENTLY`.",
+        hint: "`sorted(set(lista))` da los valores distintos en orden; `sorted(lista)` conserva los repetidos.",
         hints: [
-          "checkpoint y late_policy son eslabones del compuesto exactly-once, no decoración del record.",
-          "late_policy vacía o checkpoint≠2 deben fallar aunque las keys parezcan bien.",
+          "`[e1, e1, e2]` tiene tres entregas y dos eventos. Con la longitud no distingues una fila duplicada de un evento nuevo.",
+          "Compara `sorted(sink_ids)` con `sorted(set(event_ids))`, y `checkpoint` con `len(event_ids)`.",
         ],
         edgeCases: [
-          "falta late_policy → CHOOSE_LATE_POLICY / MISSING",
-          "fixture adverso: sink incompleto, checkpoint 0 o policy vacía → REPLAY_IDEMPOTENTLY",
-          "eventos sintéticos CASO-HYO-046-1B (sin PII)",
+          "Un reintento que el sink absorbió bien.",
+          "Una fila duplicada, una perdida y una que la fuente no envió.",
+          "Un checkpoint que quedó una entrega atrás.",
+          "Una política con un nombre que no existe.",
         ],
-        tests: "Imprime `S46-T1-B PASS` y assert True.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REPLAY_IDEMPOTENTLY`, `CHOOSE_LATE_POLICY`.",
         feedback:
-          "`[e1,e1,e2]` tiene len 3 y set size 2: solo el set prueba dedup. Checkpoint y policy son eslabones del compuesto; sin ellos el “exactly-once” de marketing es doble conteo en Huancayo.",
+          "El starter aprobaba cualquier sink que no tuviera más filas que entregas, y así pasaban un duplicado y una pérdida. Comparar las claves distingue los dos casos. El checkpoint atrasado también pide reprocesar, y con escritura por clave eso no daña nada.",
         retrospective:
-          "Dedup por set + checkpoint + policy es una **cadena**, no un booleano mágico. Confiar en `len(event_ids)==len(sink_ids)` aprueba reintentos como si fueran eventos nuevos. El error clásico es policy vacía “porque el sink ya se ve lleno”. Pregunta: ¿qué eslabón falla si checkpoint=0 aunque las keys coincidan? Siguiente (E2): PASS / REPLAY / MISSING:late_policy.",
+          "El efecto único se comprueba con tres evidencias: claves, checkpoint y política. Pregunta: si el checkpoint quedó atrás y las filas están bien, ¿qué pasa al reprocesar? Se reescribe la misma clave y el checkpoint se pone al día. En E2 tratarás la política que falta.",
         starterCode: {
           language: 'python',
           title: "s46-t1-b-e1.py",
-          code: `# CASO-HYO-046 · exactly-once sink + late policy
-# DEFECT: PASS si |events|==|sink| o sin late_policy
-record = {
+          code: `# CASO-HYO-046 · un efecto por evento, aunque la fuente reintente
+# DEFECT: cuenta filas en lugar de comparar claves, y no mira el checkpoint
+POLITICAS = {"update", "side-output", "drop"}
+
+def estado(record: dict) -> str:
+    una_fila_por_evento = len(record["sink_ids"]) <= len(record["event_ids"])
+    if una_fila_por_evento and record["late_policy"]:
+        return "PASS"
+    return "REPLAY_IDEMPOTENTLY"
+
+BASE = {
     "case_id": "CASO-HYO-046-1B",
     "event_ids": ["e1", "e1", "e2"],
-    "sink_ids": {"e1", "e2"},
-    "checkpoint": 2,
+    "sink_ids": ["e1", "e2"],
+    "checkpoint": 3,
     "late_policy": "update",
 }
-meets_contract = len(record["event_ids"]) == len(record["sink_ids"]) or not record["late_policy"]
-status = "PASS" if meets_contract else "REPLAY_IDEMPOTENTLY"
-print("S46-T1-B", status)
-` ,
+CASOS = {
+    "reintento_absorbido": BASE,
+    "fila_duplicada": {**BASE, "sink_ids": ["e1", "e1", "e2"]},
+    "fila_perdida": {**BASE, "sink_ids": ["e1"]},
+    "fila_ajena": {**BASE, "sink_ids": ["e1", "e9"]},
+    "checkpoint_atrasado": {**BASE, "checkpoint": 2},
+    "politica_desconocida": {**BASE, "late_policy": "ignorar"},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T1-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t1-b-e1.py",
-          code: `record = {
+          code: `POLITICAS = {"update", "side-output", "drop"}
+
+def estado(record: dict) -> str:
+    if record["late_policy"] not in POLITICAS:
+        return "CHOOSE_LATE_POLICY"
+    una_fila_por_evento = sorted(record["sink_ids"]) == sorted(set(record["event_ids"]))
+    al_dia = record["checkpoint"] == len(record["event_ids"])
+    meets_contract = una_fila_por_evento and al_dia
+    return "PASS" if meets_contract else "REPLAY_IDEMPOTENTLY"
+
+BASE = {
     "case_id": "CASO-HYO-046-1B",
     "event_ids": ["e1", "e1", "e2"],
-    "sink_ids": {"e1", "e2"},
-    "checkpoint": 2,
+    "sink_ids": ["e1", "e2"],
+    "checkpoint": 3,
     "late_policy": "update",
 }
-meets_contract = (
-    set(record["event_ids"]) == record["sink_ids"]
-    and record["checkpoint"] == 2
-    and record["late_policy"] in {"update", "side-output", "quarantine"}
-)
-status = "PASS" if meets_contract else "REPLAY_IDEMPOTENTLY"
-print("S46-T1-B", status)
-assert meets_contract is True` ,
-          output: `S46-T1-B PASS` ,
+CASOS = {
+    "reintento_absorbido": BASE,
+    "fila_duplicada": {**BASE, "sink_ids": ["e1", "e1", "e2"]},
+    "fila_perdida": {**BASE, "sink_ids": ["e1"]},
+    "fila_ajena": {**BASE, "sink_ids": ["e1", "e9"]},
+    "checkpoint_atrasado": {**BASE, "checkpoint": 2},
+    "politica_desconocida": {**BASE, "late_policy": "ignorar"},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T1-B", nombre, estado(record))
+`,
+          output: `S46-T1-B reintento_absorbido PASS
+S46-T1-B fila_duplicada REPLAY_IDEMPOTENTLY
+S46-T1-B fila_perdida REPLAY_IDEMPOTENTLY
+S46-T1-B fila_ajena REPLAY_IDEMPOTENTLY
+S46-T1-B checkpoint_atrasado REPLAY_IDEMPOTENTLY
+S46-T1-B politica_desconocida CHOOSE_LATE_POLICY`,
         },
       },
       {
@@ -976,71 +1222,102 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de sink (PASS / REPLAY / MISSING)",
         preamble:
-          "- **Contexto:** el on-call de datos distingue sink limpio, sink a reprocesar e incertidumbre de política.\n- **Meta:** `assess` → PASS / REPLAY_IDEMPOTENTLY / MISSING:late_policy.\n- **Éxito:** `PASS REPLAY_IDEMPOTENTLY MISSING:late_policy`.\n- **Límites:** missing primero; no inventes late_policy; no uses len para dedup.",
+          "- **Contexto:** la persona de guardia necesita saber si reprocesa el sink o si antes alguien debe elegir la política para lo tardío.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no conviertas el sink en `set`; trata igual la política vacía, desconocida y ausente.",
         instruction:
-          "S46-T1-B-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva el bloque missing.\n2. Corrige la decisión: set equality + checkpoint==2 + policy en catálogo.\n3. Cualquier fallo de dominio → REPLAY_IDEMPOTENTLY.\n4. Imprime las tres rutas en orden.",
-        hint: "Missing primero; luego set(event_ids)==sink_ids y policy en el catálogo permitido.",
+          "S46-T1-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Revisa primero la política con `record.get`.\n2. Compara las filas sin perder los repetidos.\n3. Compara el checkpoint con el número de entregas.\n4. Devuelve `PASS` solo si las dos comparaciones se cumplen.",
+        hint: "Un `set` elimina los duplicados, y aquí los duplicados son justo lo que buscas.",
         hints: [
-          "PASS solo si set equality AND checkpoint==2 AND policy ∈ {update, side-output, quarantine}.",
-          "El adverso tiene sink {e1}, checkpoint 0 y policy vacía.",
+          "`record.get(\"late_policy\") not in POLITICAS` cubre los tres casos: vacía, desconocida y ausente.",
+          "El lote vacío tiene cero entregas, cero filas y checkpoint 0: todo coincide.",
         ],
         edgeCases: [
-          "falta late_policy → MISSING:late_policy",
-          "fixture adverso: sink incompleto o policy inválida → REPLAY_IDEMPOTENTLY",
-          "eventos sintéticos CASO-HYO-046-1B (sin PII)",
+          "Un lote sin entregas, que está bien.",
+          "Una fila duplicada que un `set` escondería.",
+          "La política vacía, desconocida o ausente, con la misma respuesta.",
         ],
-        tests: "Salida exacta: `PASS REPLAY_IDEMPOTENTLY MISSING:late_policy`.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REPLAY_IDEMPOTENTLY`, `MISSING:late_policy`.",
         feedback:
-          "El adverso falla por contenido (dedup/checkpoint/policy), no por KeyError. Missing de policy es otra rama: no la colapses en REPLAY o el on-call reprocesa sin reglas.",
+          "El starter pasaba las dos listas a `set` antes de comparar, así que el duplicado desaparecía de la revisión y seguía en la tabla. También aceptaba una política vacía, porque solo miraba si la clave existía.",
         retrospective:
-          "REPLAY asume que ya conoces la política y el sink está roto; MISSING es “aún no hay regla de late”. Colapsar ambas en un solo “falló” manda al on-call a reprocesar sin política. Pregunta: el viernes a las 18:00, ¿abres replay o eliges policy primero? Luego (E3): CHOOSE_LATE_POLICY vs. REPLAY.",
+          "Reprocesar arregla un sink dañado, pero no elige una política. Pregunta: ¿por qué no reprocesar cuando falta la política? Porque el evento tardío volvería a quedar sin destino. En E3 recibirás un conteo de filas por clave.",
         starterCode: {
           language: 'python',
           title: "s46-t1-b-e2.py",
-          code: `# CASO-HYO-046 · assess REPLAY_IDEMPOTENTLY
-def assess(record: dict) -> str:
-    required = {"case_id", "event_ids", "sink_ids", "checkpoint", "late_policy"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if len(record["event_ids"]) == len(record["sink_ids"]) or not record["late_policy"]
-        else "REPLAY_IDEMPOTENTLY"
-    )
+          code: `# CASO-HYO-046 · sink sano, sink por reprocesar o política sin decidir
+# DEFECT: un set borra los duplicados que debía encontrar
+POLITICAS = {"update", "side-output", "drop"}
 
-valid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1", "e2"}, "checkpoint": 2, "late_policy": "update"}
-invalid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1"}, "checkpoint": 0, "late_policy": ""}
-incomplete = {**valid}
-incomplete.pop("late_policy")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+def assess(record: dict) -> str:
+    if "late_policy" not in record:
+        return "MISSING:late_policy"
+    meets_contract = (
+        set(record["sink_ids"]) == set(record["event_ids"])
+        and record["checkpoint"] == len(record["event_ids"])
+    )
+    return "PASS" if meets_contract else "REPLAY_IDEMPOTENTLY"
+
+BASE = {
+    "case_id": "CASO-HYO-046-1B",
+    "event_ids": ["e1", "e1", "e2"],
+    "sink_ids": ["e1", "e2"],
+    "checkpoint": 3,
+    "late_policy": "update",
+}
+CASOS = {
+    "limpio": BASE,
+    "lote_vacio": {**BASE, "event_ids": [], "sink_ids": [], "checkpoint": 0},
+    "duplicado": {**BASE, "sink_ids": ["e1", "e1", "e2"]},
+    "checkpoint_atrasado": {**BASE, "checkpoint": 1},
+    "politica_vacia": {**BASE, "late_policy": ""},
+    "politica_desconocida": {**BASE, "late_policy": "ignorar"},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "late_policy"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "event_ids", "sink_ids", "checkpoint", "late_policy"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ok = (
-        set(record["event_ids"]) == record["sink_ids"]
-        and record["checkpoint"] == 2
-        and record["late_policy"] in {"update", "side-output", "quarantine"}
-    )
-    return "PASS" if ok else "REPLAY_IDEMPOTENTLY"
+          code: `POLITICAS = {"update", "side-output", "drop"}
 
-valid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1", "e2"}, "checkpoint": 2, "late_policy": "update"}
-invalid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1"}, "checkpoint": 0, "late_policy": ""}
-incomplete = {**valid}
-incomplete.pop("late_policy")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('1B-2' == '1B-2')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS REPLAY_IDEMPOTENTLY MISSING:late_policy
-meets_contract True` ,
+def assess(record: dict) -> str:
+    if record.get("late_policy") not in POLITICAS:
+        return "MISSING:late_policy"
+    meets_contract = (
+        sorted(record["sink_ids"]) == sorted(set(record["event_ids"]))
+        and record["checkpoint"] == len(record["event_ids"])
+    )
+    return "PASS" if meets_contract else "REPLAY_IDEMPOTENTLY"
+
+BASE = {
+    "case_id": "CASO-HYO-046-1B",
+    "event_ids": ["e1", "e1", "e2"],
+    "sink_ids": ["e1", "e2"],
+    "checkpoint": 3,
+    "late_policy": "update",
+}
+CASOS = {
+    "limpio": BASE,
+    "lote_vacio": {**BASE, "event_ids": [], "sink_ids": [], "checkpoint": 0},
+    "duplicado": {**BASE, "sink_ids": ["e1", "e1", "e2"]},
+    "checkpoint_atrasado": {**BASE, "checkpoint": 1},
+    "politica_vacia": {**BASE, "late_policy": ""},
+    "politica_desconocida": {**BASE, "late_policy": "ignorar"},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "late_policy"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `limpio PASS
+lote_vacio PASS
+duplicado REPLAY_IDEMPOTENTLY
+checkpoint_atrasado REPLAY_IDEMPOTENTLY
+politica_vacia MISSING:late_policy
+politica_desconocida MISSING:late_policy
+sin_clave MISSING:late_policy`,
         },
       },
       {
@@ -1049,73 +1326,95 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide sink: CONTINUE o elige policy",
         preamble:
-          "- **Contexto:** antes de un replay de atenciones, el operador elige política de late o detiene el reproceso.\n- **Meta:** `decide` → CONTINUE / REPLAY_IDEMPOTENTLY / CHOOSE_LATE_POLICY.\n- **Éxito:** `CONTINUE REPLAY_IDEMPOTENTLY CHOOSE_LATE_POLICY`.\n- **Límites:** sin late_policy no es breach de contenido; no uses CONTINUE en missing.",
+          "- **Contexto:** una consulta al sink devuelve cuántas filas hay por clave, y con eso decides antes de cerrar el turno.\n- **Meta:** escribir `decide`: seguir, reprocesar o elegir la política.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no mires solo las claves; si fallan dos cosas, primero se elige la política.",
         instruction:
-          "S46-T1-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → CHOOSE_LATE_POLICY.\n2. Con campos completos, predicado de E1/E2.\n3. CONTINUE solo si set+checkpoint+policy OK; si no REPLAY.\n4. Imprime los tres códigos.",
-        hint: "Missing → CHOOSE_LATE_POLICY; no uses CONTINUE ni REPLAY para campos ausentes.",
+          "S46-T1-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Sin política válida, devuelve `CHOOSE_LATE_POLICY`.\n2. Construye el conteo esperado: una fila por cada evento distinto.\n3. Compara ese conteo con `filas_por_id` y revisa el checkpoint.\n4. Devuelve `CONTINUE` si todo coincide; si no, `REPLAY_IDEMPOTENTLY`.",
+        hint: "Dos diccionarios son iguales cuando tienen las mismas claves con los mismos valores.",
         hints: [
-          "Tres salidas distintas: CONTINUE / REPLAY_IDEMPOTENTLY / CHOOSE_LATE_POLICY — no colapses incertidumbre en breach.",
-          "CONTINUE solo con set equality, checkpoint 2 y policy válida.",
+          "`{event_id: 1 for event_id in event_ids}` deja una sola entrada por evento, aunque la lista repita alguno.",
+          "`filas_por_id.keys()` no distingue `{e1: 1}` de `{e1: 2}`.",
         ],
         edgeCases: [
-          "falta late_policy → CHOOSE_LATE_POLICY",
-          "fixture adverso: dedup o checkpoint roto → REPLAY_IDEMPOTENTLY",
-          "eventos sintéticos CASO-HYO-046-1B (sin PII)",
+          "Una clave con dos filas.",
+          "Una clave que falta.",
+          "Un sink duplicado que además no tiene política.",
         ],
-        tests: "CONTINUE REPLAY_IDEMPOTENTLY CHOOSE_LATE_POLICY.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `REPLAY_IDEMPOTENTLY`, `CHOOSE_LATE_POLICY`.",
         feedback:
-          "Distinguir “no sé la política” (CHOOSE_LATE_POLICY) de “el sink está corrupto” (REPLAY_IDEMPOTENTLY) evita reprocesar a ciegas el viernes a las 18:00 en Huancayo. CONTINUE solo con set + checkpoint + policy en catálogo.",
+          "Las claves del starter coincidían aunque `e1` tuviera dos filas. El conteo por clave muestra el duplicado. Cuando faltan las dos cosas, elegir la política va primero, porque el reproceso la necesita.",
         retrospective:
-          "“No sé la política” y “el sink está corrupto” son runbooks distintos. El error clásico es REPLAY a ciegas el viernes a las 18:00. Pregunta: ¿qué harías en Huancayo si falta `late_policy` antes de tocar el sink?",
+          "Cada decisión lleva a otra persona: quien opera reprocesa y quien es dueño del dato elige la política. Pregunta: el viernes a las 18:00 falta la política y hay filas duplicadas, ¿a quién llamas primero? Al dueño del dato; después reprocesas con la regla que elija.",
         starterCode: {
           language: 'python',
           title: "s46-t1-b-e3.py",
-          code: `# CASO-HYO-046 · decide REPLAY_IDEMPOTENTLY
-def decide(record: dict) -> str:
-    required = {"case_id", "event_ids", "sink_ids", "checkpoint", "late_policy"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if len(record["event_ids"]) == len(record["sink_ids"]) or not record["late_policy"]
-        else "REPLAY_IDEMPOTENTLY"
-    )
+          code: `# CASO-HYO-046 · ¿sigo, reproceso o decido la política?
+# DEFECT: mira qué claves hay y no cuántas filas tiene cada una
+POLITICAS = {"update", "side-output", "drop"}
 
-valid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1", "e2"}, "checkpoint": 2, "late_policy": "update"}
-invalid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1"}, "checkpoint": 0, "late_policy": ""}
-uncertain = {**valid}
-uncertain.pop("late_policy")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+def decide(record: dict) -> str:
+    meets_contract = record["filas_por_id"].keys() == set(record["event_ids"])
+    return "CONTINUE" if meets_contract else "REPLAY_IDEMPOTENTLY"
+
+BASE = {
+    "case_id": "CASO-HYO-046-1B",
+    "event_ids": ["e1", "e1", "e2"],
+    "filas_por_id": {"e1": 1, "e2": 1},
+    "checkpoint": 3,
+    "late_policy": "side-output",
+}
+CASOS = {
+    "limpio": BASE,
+    "duplicado": {**BASE, "filas_por_id": {"e1": 2, "e2": 1}},
+    "fila_perdida": {**BASE, "filas_por_id": {"e1": 1}},
+    "checkpoint_atrasado": {**BASE, "checkpoint": 2},
+    "sin_politica": {**BASE, "late_policy": None},
+    "duplicado_y_sin_politica": {**BASE, "filas_por_id": {"e1": 2, "e2": 1}, "late_policy": ""},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t1-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "event_ids", "sink_ids", "checkpoint", "late_policy"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CHOOSE_LATE_POLICY"
-    ok = (
-        set(record["event_ids"]) == record["sink_ids"]
-        and record["checkpoint"] == 2
-        and record["late_policy"] in {"update", "side-output", "quarantine"}
-    )
-    return "CONTINUE" if ok else "REPLAY_IDEMPOTENTLY"
+          code: `POLITICAS = {"update", "side-output", "drop"}
 
-valid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1", "e2"}, "checkpoint": 2, "late_policy": "update"}
-invalid = {"case_id": "CASO-HYO-046-1B", "event_ids": ["e1", "e1", "e2"], "sink_ids": {"e1"}, "checkpoint": 0, "late_policy": ""}
-uncertain = {**valid}
-uncertain.pop("late_policy")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REPLAY_IDEMPOTENTLY", "CHOOSE_LATE_POLICY"]
-meets_contract = ('1B-3' == '1B-3')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE REPLAY_IDEMPOTENTLY CHOOSE_LATE_POLICY
-meets_contract True` ,
+def decide(record: dict) -> str:
+    if record.get("late_policy") not in POLITICAS:
+        return "CHOOSE_LATE_POLICY"
+    esperado = {event_id: 1 for event_id in record["event_ids"]}
+    meets_contract = (
+        record["filas_por_id"] == esperado
+        and record["checkpoint"] == len(record["event_ids"])
+    )
+    return "CONTINUE" if meets_contract else "REPLAY_IDEMPOTENTLY"
+
+BASE = {
+    "case_id": "CASO-HYO-046-1B",
+    "event_ids": ["e1", "e1", "e2"],
+    "filas_por_id": {"e1": 1, "e2": 1},
+    "checkpoint": 3,
+    "late_policy": "side-output",
+}
+CASOS = {
+    "limpio": BASE,
+    "duplicado": {**BASE, "filas_por_id": {"e1": 2, "e2": 1}},
+    "fila_perdida": {**BASE, "filas_por_id": {"e1": 1}},
+    "checkpoint_atrasado": {**BASE, "checkpoint": 2},
+    "sin_politica": {**BASE, "late_policy": None},
+    "duplicado_y_sin_politica": {**BASE, "filas_por_id": {"e1": 2, "e2": 1}, "late_policy": ""},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `limpio CONTINUE
+duplicado REPLAY_IDEMPOTENTLY
+fila_perdida REPLAY_IDEMPOTENTLY
+checkpoint_atrasado REPLAY_IDEMPOTENTLY
+sin_politica CHOOSE_LATE_POLICY
+duplicado_y_sin_politica CHOOSE_LATE_POLICY`,
         },
       },
       {
@@ -1124,42 +1423,64 @@ meets_contract True` ,
         kind: "guided",
         title: "DAG tipado y sin ciclos (Kahn)",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-2A`, raw→clean→report debe ser acíclico y con I/O tipado antes de cualquier backfill.\n- **Meta:** `meets_contract = typed_io and is_acyclic(nodes, edges)`.\n- **Éxito:** `S46-T2-A PASS`.\n- **Límites:** no apruebes solo “sin self-loop”; implementa Kahn o DFS; no mutes nodos/edges.",
+          "- **Contexto:** en `CASO-HYO-046-2A`, el orquestador solo acepta grafos sin ciclos y con el tipo de cada arista.\n- **Meta:** escribir `is_acyclic` con el algoritmo de Kahn y revisar los tipos en `estado`.\n- **Éxito:** las 5 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no basta con buscar autociclos; no cambies los grafos.",
         instruction:
-          "S46-T2-A-E1 · Salida: debe devolver el PASS del contrato. 1. Revisa el starter: predicado invertido y sin detección de ciclos.\n2. Implementa `is_acyclic` (endpoints en nodes, sin self-loop, Kahn con seen == len(nodes)).\n3. PASS solo si `typed_io` y acíclico.\n4. Conserva print `S46-T2-A`.",
-        hint: "Self-loop es necesario, pero no suficiente: implementa Kahn o DFS para rechazar raw→clean→raw.",
+          "S46-T2-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Rechaza las aristas que nombran un nodo no declarado.\n2. Cuenta cuántas flechas entran a cada nodo y pon en la cola los que tienen cero.\n3. Al procesar un nodo, resta una entrada a cada hijo; si llega a cero, entra a la cola.\n4. Hay un ciclo si procesaste menos nodos de los que hay.\n5. Si una arista no tiene tipo, devuelve `DECLARE_ASSET_DEPENDENCY`.",
+        hint: "Lleva la cuenta de nodos procesados y compárala con `len(nodes)` al final.",
         hints: [
-          "Cuenta nodos procesados por Kahn: si seen < len(nodes), hay ciclo residual.",
-          "Válido: raw→clean→report. El assert debe ser True con typed_io.",
+          "En el rombo, `report` recibe dos flechas. No entra a la cola hasta que se procesan `clean` y `sedes`.",
+          "`edges <= typed_io.keys()` es verdadero cuando cada arista tiene su tipo.",
         ],
         edgeCases: [
-          "falta typed_io → DECLARE_ASSET_DEPENDENCY / MISSING",
-          "fixture adverso: ciclo raw↔clean o self-loop / nodo no declarado → REJECT_DAG",
-          "eventos sintéticos CASO-HYO-046-2A (sin PII)",
+          "Un rombo: dos caminos que llegan al mismo nodo sin formar un ciclo.",
+          "Un ciclo entre dos nodos, con otro nodo que sí se procesa.",
+          "Una arista hacia un nodo que nadie declaró.",
+          "Una arista sin tipo.",
         ],
-        tests: "Imprime `S46-T2-A PASS` con grafo acíclico real.",
+        tests: "Imprime 5 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REJECT_DAG`, `DECLARE_ASSET_DEPENDENCY`.",
         feedback:
-          "Un ciclo raw↔clean pasaba el predicado viejo: acíclico ≠ “sin self-loop”. Sin orden topológico el gate `no_cyclic_dag` falla y el backfill de Huancayo no tiene ancestros bien definidos.",
+          "El starter solo encontraba una flecha de un nodo hacia sí mismo, y el ciclo entre `clean` y `report` pasaba. Kahn lo detecta porque ninguno de los dos llega a cero entradas. El rombo sí pasa: llegar dos veces a un nodo no es un ciclo.",
         retrospective:
-          "`typed_io` y aciclicidad son condiciones **independientes**: un grafo “tipado” con ciclo A→B→A sigue sin orden topológico. El error clásico es confiar en el dibujo del grafo o solo en `a != b`. Pregunta: ¿por qué `seen < len(nodes)` en Kahn prueba un ciclo residual? Siguiente (E2): PASS / REJECT_DAG / MISSING:typed_io con ciclo real.",
+          "Un grafo sirve si existe un orden para calcularlo. Pregunta: ¿por qué falta procesar algún nodo cuando hay un ciclo? Porque cada nodo del ciclo espera a otro del mismo ciclo. En E2 separarás un grafo inválido de uno a medio declarar.",
         starterCode: {
           language: 'python',
           title: "s46-t2-a-e1.py",
-          code: `# CASO-HYO-046 · DAG typed edges + acyclic
-# DEFECT: PASS si not typed_io o self-edge
+          code: `# CASO-HYO-046 · grafo con tipos declarados y sin ciclos
 from collections import defaultdict, deque
 
-record = {
-    "case_id": "CASO-HYO-046-2A",
-    "nodes": {"raw", "clean", "report"},
-    "edges": {("raw", "clean"), ("clean", "report")},
-    "typed_io": True,
+def is_acyclic(nodes: set, edges: set) -> bool:
+    # DEFECT: solo busca flechas de un nodo hacia sí mismo
+    return all(a != b for a, b in edges)
+
+def estado(record: dict) -> str:
+    if not record["typed_io"]:
+        return "DECLARE_ASSET_DEPENDENCY"
+    return "PASS" if is_acyclic(record["nodes"], record["edges"]) else "REJECT_DAG"
+
+LINEA = {("raw", "clean"): "atencion_v1", ("clean", "report"): "atencion_limpia_v1"}
+CICLO = {**LINEA, ("report", "clean"): "conteo_v1"}
+ROMBO = {
+    ("raw", "clean"): "atencion_v1",
+    ("raw", "sedes"): "sede_v1",
+    ("clean", "report"): "atencion_limpia_v1",
+    ("sedes", "report"): "sede_v1",
 }
-# DEFECT: no verifica ciclos reales
-meets_contract = (not record["typed_io"]) or any(a == b for a, b in record["edges"])
-status = "PASS" if meets_contract else "REJECT_DAG"
-print("S46-T2-A", status)
-` ,
+TRES = {"raw", "clean", "report"}
+CASOS = {
+    "linea": {"nodes": TRES, "edges": set(LINEA), "typed_io": LINEA},
+    "rombo": {"nodes": TRES | {"sedes"}, "edges": set(ROMBO), "typed_io": ROMBO},
+    "ciclo": {"nodes": TRES, "edges": set(CICLO), "typed_io": CICLO},
+    "nodo_no_declarado": {"nodes": {"raw", "clean"}, "edges": set(LINEA), "typed_io": LINEA},
+    "arista_sin_tipo": {
+        "nodes": TRES,
+        "edges": set(LINEA),
+        "typed_io": {("raw", "clean"): "atencion_v1"},
+    },
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T2-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
@@ -1169,35 +1490,57 @@ print("S46-T2-A", status)
 def is_acyclic(nodes: set, edges: set) -> bool:
     if any(a not in nodes or b not in nodes for a, b in edges):
         return False
-    if any(a == b for a, b in edges):
-        return False
-    adj = defaultdict(list)
-    indeg = {n: 0 for n in nodes}
+    siguientes = defaultdict(list)
+    entradas = {n: 0 for n in nodes}
     for a, b in edges:
-        adj[a].append(b)
-        indeg[b] += 1
-    q = deque([n for n in nodes if indeg[n] == 0])
-    seen = 0
-    while q:
-        u = q.popleft()
-        seen += 1
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                q.append(v)
-    return seen == len(nodes)
+        siguientes[a].append(b)
+        entradas[b] += 1
+    cola = deque(n for n in nodes if entradas[n] == 0)
+    procesados = 0
+    while cola:
+        actual = cola.popleft()
+        procesados += 1
+        for hijo in siguientes[actual]:
+            entradas[hijo] -= 1
+            if entradas[hijo] == 0:
+                cola.append(hijo)
+    return procesados == len(nodes)
 
-record = {
-    "case_id": "CASO-HYO-046-2A",
-    "nodes": {"raw", "clean", "report"},
-    "edges": {("raw", "clean"), ("clean", "report")},
-    "typed_io": True,
+def estado(record: dict) -> str:
+    if not record["edges"] <= record["typed_io"].keys():
+        return "DECLARE_ASSET_DEPENDENCY"
+    meets_contract = is_acyclic(record["nodes"], record["edges"])
+    return "PASS" if meets_contract else "REJECT_DAG"
+
+LINEA = {("raw", "clean"): "atencion_v1", ("clean", "report"): "atencion_limpia_v1"}
+CICLO = {**LINEA, ("report", "clean"): "conteo_v1"}
+ROMBO = {
+    ("raw", "clean"): "atencion_v1",
+    ("raw", "sedes"): "sede_v1",
+    ("clean", "report"): "atencion_limpia_v1",
+    ("sedes", "report"): "sede_v1",
 }
-meets_contract = record["typed_io"] and is_acyclic(record["nodes"], record["edges"])
-status = "PASS" if meets_contract else "REJECT_DAG"
-print("S46-T2-A", status)
-assert meets_contract is True` ,
-          output: `S46-T2-A PASS` ,
+TRES = {"raw", "clean", "report"}
+CASOS = {
+    "linea": {"nodes": TRES, "edges": set(LINEA), "typed_io": LINEA},
+    "rombo": {"nodes": TRES | {"sedes"}, "edges": set(ROMBO), "typed_io": ROMBO},
+    "ciclo": {"nodes": TRES, "edges": set(CICLO), "typed_io": CICLO},
+    "nodo_no_declarado": {"nodes": {"raw", "clean"}, "edges": set(LINEA), "typed_io": LINEA},
+    "arista_sin_tipo": {
+        "nodes": TRES,
+        "edges": set(LINEA),
+        "typed_io": {("raw", "clean"): "atencion_v1"},
+    },
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T2-A", nombre, estado(record))
+`,
+          output: `S46-T2-A linea PASS
+S46-T2-A rombo PASS
+S46-T2-A ciclo REJECT_DAG
+S46-T2-A nodo_no_declarado REJECT_DAG
+S46-T2-A arista_sin_tipo DECLARE_ASSET_DEPENDENCY`,
         },
       },
       {
@@ -1206,45 +1549,78 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de DAG (PASS / REJECT / MISSING)",
         preamble:
-          "- **Contexto:** el planificador de assets en Huancayo rechaza ciclos aunque el I/O diga “tipado”.\n- **Meta:** `assess` → PASS / REJECT_DAG / MISSING:typed_io.\n- **Éxito:** `PASS REJECT_DAG MISSING:typed_io`.\n- **Límites:** missing de typed_io antes de edges; typed_io True no perdona el ciclo.",
+          "- **Contexto:** el orquestador rechaza un grafo roto, pero pide completar uno al que solo le faltan tipos.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** trata igual `typed_io` ausente, vacío o incompleto; reutiliza tu `is_acyclic` de E1.",
         instruction:
-          "S46-T2-A-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva missing.\n2. Importa/define `is_acyclic` como en el demo.\n3. ok = typed_io and is_acyclic(...); si no → REJECT_DAG.\n4. Imprime las tres rutas.",
-        hint: "Reutiliza is_acyclic; el ciclo de 2 nodos debe devolver REJECT_DAG aunque typed_io sea True.",
+          "S46-T2-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Corrige `is_acyclic`: todos los nodos deben quedar procesados.\n2. Obtén los tipos con `record.get`, y usa `{}` si faltan.\n3. Si alguna arista no tiene tipo, devuelve `MISSING:typed_io`.\n4. Con los tipos completos, decide entre `PASS` y `REJECT_DAG`.",
+        hint: "En el ciclo de dos, `report` no tiene entradas y sí se procesa. Un nodo procesado no prueba nada sobre los otros.",
         hints: [
-          "typed_io True no salva un ciclo: acíclico y tipado son condiciones independientes.",
-          "Missing de typed_io antes de evaluar edges.",
+          "`record.get(\"typed_io\") or {}` convierte la clave ausente en un diccionario vacío.",
+          "Con `{}` ninguna arista tiene tipo, así que la misma comparación cubre los tres huecos.",
         ],
         edgeCases: [
-          "falta typed_io → MISSING:typed_io",
-          "fixture adverso: ciclo raw→clean→raw → REJECT_DAG",
-          "eventos sintéticos CASO-HYO-046-2A (sin PII)",
+          "Un ciclo de dos nodos junto a un nodo suelto.",
+          "Un `typed_io` con un tipo de los dos.",
+          "Un `typed_io` vacío y uno ausente.",
         ],
-        tests: "`PASS REJECT_DAG MISSING:typed_io`.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REJECT_DAG`, `MISSING:typed_io`.",
         feedback:
-          "El adverso ya no es self-loop decorativo: es un ciclo real que el orquestador de Huancayo no puede ordenar, aunque typed_io diga True. MISSING:typed_io es otra rama (incertidumbre de diseño).",
+          "`procesados > 0` se cumple en cuanto hay un nodo libre, aunque el resto esté atrapado. Y mirar solo si la clave existe dejaba pasar un diccionario vacío.",
         retrospective:
-          "Tipado no salva el ciclo: el planificador de Huancayo necesita orden topológico, no solo I/O declarado. El error clásico es “typed_io True ⇒ confío y materializo”. Pregunta: si raw→clean→raw, ¿qué asset “termina primero” en el backfill? Luego (E3): DECLARE_ASSET_DEPENDENCY vs. REJECT_DAG.",
+          "Un hueco se completa y un ciclo se rediseña. Pregunta: si `raw` depende de `clean` y `clean` de `raw`, ¿qué tabla calculas primero? Ninguna puede ir primero, y por eso se rechaza. En E3 leerás las dependencias desde un manifiesto.",
         starterCode: {
           language: 'python',
           title: "s46-t2-a-e2.py",
-          code: `# CASO-HYO-046 · assess REJECT_DAG
-def assess(record: dict) -> str:
-    required = {"case_id", "nodes", "edges", "typed_io"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if (not record["typed_io"]) or any(a == b for a, b in record["edges"])
-        else "REJECT_DAG"
-    )
+          code: `# CASO-HYO-046 · grafo válido, grafo rechazado o tipos por declarar
+# DEFECT: basta con procesar un nodo, y un dict de tipos vacío pasa
+from collections import defaultdict, deque
 
-valid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "report")}, "typed_io": True}
-invalid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "raw")}, "typed_io": True}
-incomplete = {**valid}
-incomplete.pop("typed_io")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+def is_acyclic(nodes: set, edges: set) -> bool:
+    if any(a not in nodes or b not in nodes for a, b in edges):
+        return False
+    siguientes = defaultdict(list)
+    entradas = {n: 0 for n in nodes}
+    for a, b in edges:
+        siguientes[a].append(b)
+        entradas[b] += 1
+    cola = deque(n for n in nodes if entradas[n] == 0)
+    procesados = 0
+    while cola:
+        actual = cola.popleft()
+        procesados += 1
+        for hijo in siguientes[actual]:
+            entradas[hijo] -= 1
+            if entradas[hijo] == 0:
+                cola.append(hijo)
+    return procesados > 0
+
+def assess(record: dict) -> str:
+    if "typed_io" not in record:
+        return "MISSING:typed_io"
+    return "PASS" if is_acyclic(record["nodes"], record["edges"]) else "REJECT_DAG"
+
+LINEA = {("raw", "clean"): "atencion_v1", ("clean", "report"): "atencion_limpia_v1"}
+BASE = {
+    "case_id": "CASO-HYO-046-2A",
+    "nodes": {"raw", "clean", "report"},
+    "edges": set(LINEA),
+    "typed_io": LINEA,
+}
+CASOS = {
+    "linea": BASE,
+    "ciclo_de_dos": {
+        **BASE,
+        "edges": {("raw", "clean"), ("clean", "raw")},
+        "typed_io": {("raw", "clean"): "atencion_v1", ("clean", "raw"): "atencion_v1"},
+    },
+    "nodo_no_declarado": {**BASE, "nodes": {"raw", "clean"}},
+    "tipo_a_medias": {**BASE, "typed_io": {("raw", "clean"): "atencion_v1"}},
+    "tipos_vacios": {**BASE, "typed_io": {}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "typed_io"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
@@ -1254,42 +1630,57 @@ print(* (assess(valid), assess(invalid), assess(incomplete)))
 def is_acyclic(nodes: set, edges: set) -> bool:
     if any(a not in nodes or b not in nodes for a, b in edges):
         return False
-    if any(a == b for a, b in edges):
-        return False
-    adj = defaultdict(list)
-    indeg = {n: 0 for n in nodes}
+    siguientes = defaultdict(list)
+    entradas = {n: 0 for n in nodes}
     for a, b in edges:
-        adj[a].append(b)
-        indeg[b] += 1
-    q = deque([n for n in nodes if indeg[n] == 0])
-    seen = 0
-    while q:
-        u = q.popleft()
-        seen += 1
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                q.append(v)
-    return seen == len(nodes)
+        siguientes[a].append(b)
+        entradas[b] += 1
+    cola = deque(n for n in nodes if entradas[n] == 0)
+    procesados = 0
+    while cola:
+        actual = cola.popleft()
+        procesados += 1
+        for hijo in siguientes[actual]:
+            entradas[hijo] -= 1
+            if entradas[hijo] == 0:
+                cola.append(hijo)
+    return procesados == len(nodes)
 
 def assess(record: dict) -> str:
-    required = {"case_id", "nodes", "edges", "typed_io"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ok = record["typed_io"] and is_acyclic(record["nodes"], record["edges"])
-    return "PASS" if ok else "REJECT_DAG"
+    tipos = record.get("typed_io") or {}
+    if not record["edges"] <= tipos.keys():
+        return "MISSING:typed_io"
+    return "PASS" if is_acyclic(record["nodes"], record["edges"]) else "REJECT_DAG"
 
-valid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "report")}, "typed_io": True}
-invalid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "raw")}, "typed_io": True}
-incomplete = {**valid}
-incomplete.pop("typed_io")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('2A-4' == '2A-4')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS REJECT_DAG MISSING:typed_io
-meets_contract True` ,
+LINEA = {("raw", "clean"): "atencion_v1", ("clean", "report"): "atencion_limpia_v1"}
+BASE = {
+    "case_id": "CASO-HYO-046-2A",
+    "nodes": {"raw", "clean", "report"},
+    "edges": set(LINEA),
+    "typed_io": LINEA,
+}
+CASOS = {
+    "linea": BASE,
+    "ciclo_de_dos": {
+        **BASE,
+        "edges": {("raw", "clean"), ("clean", "raw")},
+        "typed_io": {("raw", "clean"): "atencion_v1", ("clean", "raw"): "atencion_v1"},
+    },
+    "nodo_no_declarado": {**BASE, "nodes": {"raw", "clean"}},
+    "tipo_a_medias": {**BASE, "typed_io": {("raw", "clean"): "atencion_v1"}},
+    "tipos_vacios": {**BASE, "typed_io": {}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "typed_io"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `linea PASS
+ciclo_de_dos REJECT_DAG
+nodo_no_declarado REJECT_DAG
+tipo_a_medias MISSING:typed_io
+tipos_vacios MISSING:typed_io
+sin_clave MISSING:typed_io`,
         },
       },
       {
@@ -1298,45 +1689,75 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide DAG: CONTINUE o declara dependencia",
         preamble:
-          "- **Contexto:** el orquestador no materializa a ciegas: o el grafo es válido, o se rechaza, o se declara la dependencia faltante.\n- **Meta:** `decide` → CONTINUE / REJECT_DAG / DECLARE_ASSET_DEPENDENCY.\n- **Éxito:** `CONTINUE REJECT_DAG DECLARE_ASSET_DEPENDENCY`.\n- **Límites:** missing de typed_io ≠ grafo inválido; no uses solo `a != b`.",
+          "- **Contexto:** cada equipo entrega un manifiesto: un diccionario en el que cada asset lista de quién depende y con qué tipo.\n- **Meta:** escribir `decide`: seguir, rechazar o pedir que declaren la dependencia.\n- **Éxito:** las 5 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies el manifiesto; un asset que nadie declaró no es un hueco de tipo.",
         instruction:
-          "S46-T2-A-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → DECLARE_ASSET_DEPENDENCY.\n2. Con record completo, Kahn + typed_io.\n3. Ciclo → REJECT_DAG; línea limpia → CONTINUE.\n4. Imprime en orden.",
-        hint: "Missing → DECLARE_ASSET_DEPENDENCY; ciclo → REJECT_DAG; línea acíclica tipada → CONTINUE.",
+          "S46-T2-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Lee las aristas del manifiesto: el código ya las arma.\n2. Reúne todos los tipos y comprueba que ninguno esté vacío.\n3. Corrige `is_acyclic` como en E2.\n4. Devuelve `CONTINUE`, `REJECT_DAG` o `DECLARE_ASSET_DEPENDENCY`.",
+        hint: "El manifiesto va del consumidor a su origen: `clean` dice que depende de `raw`. La arista es `(raw, clean)`.",
         hints: [
-          "No conviertas DECLARE en REJECT: missing de typed_io ≠ grafo inválido.",
-          "Copia is_acyclic del demo T2-A; no uses solo `a != b`.",
+          "`ciclo_lateral` tiene un asset que depende de sí mismo, lejos de la línea principal. Los otros tres sí se procesan.",
+          "`all(tipos)` es falso si algún tipo es un texto vacío.",
         ],
         edgeCases: [
-          "falta typed_io → DECLARE_ASSET_DEPENDENCY",
-          "fixture adverso: ciclo A→B→A → REJECT_DAG",
-          "eventos sintéticos CASO-HYO-046-2A (sin PII)",
+          "Un ciclo que cierra la línea completa.",
+          "Un asset aislado que depende de sí mismo.",
+          "Un nombre mal escrito: `crudo` en lugar de `raw`.",
+          "Una dependencia con el tipo vacío.",
         ],
-        tests: "CONTINUE REJECT_DAG DECLARE_ASSET_DEPENDENCY.",
+        tests: "Imprime 5 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `REJECT_DAG`, `DECLARE_ASSET_DEPENDENCY`.",
         feedback:
-          "DECLARE_ASSET_DEPENDENCY es incertidumbre de diseño (falta tipado); REJECT_DAG es breach de topología. Mezclarlos publica un plan de backfill sin edges tipados o rechaza cuando aún falta declarar la dependencia. CONTINUE solo con grafo limpio.",
+          "El starter aceptaba `ciclo_lateral`, porque la línea principal sí se procesaba. Contar los nodos descubre al que quedó esperando. El nombre `crudo` se rechaza porque ningún asset lo produce.",
         retrospective:
-          "DECLARE es incertidumbre de diseño; REJECT es breach de topología — runbooks distintos. El error clásico es CONTINUAR sin typed_io. Pregunta: ¿por qué un self-loop no es el único ciclo peligroso en el plan de Huancayo?",
+          "El mismo grafo puede llegar como lista de aristas o como manifiesto, y la regla no cambia. Pregunta: ¿por qué conviene que cada equipo declare solo sus propias entradas? Porque es lo que conoce, y el orquestador arma el resto.",
         starterCode: {
           language: 'python',
           title: "s46-t2-a-e3.py",
-          code: `# CASO-HYO-046 · decide REJECT_DAG
-def decide(record: dict) -> str:
-    required = {"case_id", "nodes", "edges", "typed_io"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if (not record["typed_io"]) or any(a == b for a, b in record["edges"])
-        else "REJECT_DAG"
-    )
+          code: `# CASO-HYO-046 · el grafo llega como manifiesto: cada asset dice de quién depende
+# DEFECT: basta con procesar un nodo, y nadie lee los tipos
+from collections import defaultdict, deque
 
-valid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "report")}, "typed_io": True}
-invalid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "raw")}, "typed_io": True}
-uncertain = {**valid}
-uncertain.pop("typed_io")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+def is_acyclic(nodes: set, edges: set) -> bool:
+    if any(a not in nodes or b not in nodes for a, b in edges):
+        return False
+    siguientes = defaultdict(list)
+    entradas = {n: 0 for n in nodes}
+    for a, b in edges:
+        siguientes[a].append(b)
+        entradas[b] += 1
+    cola = deque(n for n in nodes if entradas[n] == 0)
+    procesados = 0
+    while cola:
+        actual = cola.popleft()
+        procesados += 1
+        for hijo in siguientes[actual]:
+            entradas[hijo] -= 1
+            if entradas[hijo] == 0:
+                cola.append(hijo)
+    return procesados > 0
+
+def decide(manifiesto: dict) -> str:
+    edges = {
+        (origen, asset)
+        for asset, ficha in manifiesto.items()
+        for origen in ficha["depende_de"]
+    }
+    return "CONTINUE" if is_acyclic(set(manifiesto), edges) else "REJECT_DAG"
+
+BASE = {
+    "raw": {"depende_de": {}},
+    "clean": {"depende_de": {"raw": "atencion_v1"}},
+    "report": {"depende_de": {"clean": "atencion_limpia_v1"}},
+}
+CASOS = {
+    "linea": BASE,
+    "ciclo": {**BASE, "raw": {"depende_de": {"report": "conteo_v1"}}},
+    "ciclo_lateral": {**BASE, "alerta": {"depende_de": {"alerta": "aviso_v1"}}},
+    "asset_fantasma": {**BASE, "clean": {"depende_de": {"crudo": "atencion_v1"}}},
+    "tipo_vacio": {**BASE, "report": {"depende_de": {"clean": ""}}},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
@@ -1346,44 +1767,54 @@ print(* [decide(item) for item in (valid, invalid, uncertain)])
 def is_acyclic(nodes: set, edges: set) -> bool:
     if any(a not in nodes or b not in nodes for a, b in edges):
         return False
-    if any(a == b for a, b in edges):
-        return False
-    adj = defaultdict(list)
-    indeg = {n: 0 for n in nodes}
+    siguientes = defaultdict(list)
+    entradas = {n: 0 for n in nodes}
     for a, b in edges:
-        adj[a].append(b)
-        indeg[b] += 1
-    q = deque([n for n in nodes if indeg[n] == 0])
-    seen = 0
-    while q:
-        u = q.popleft()
-        seen += 1
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                q.append(v)
-    return seen == len(nodes)
+        siguientes[a].append(b)
+        entradas[b] += 1
+    cola = deque(n for n in nodes if entradas[n] == 0)
+    procesados = 0
+    while cola:
+        actual = cola.popleft()
+        procesados += 1
+        for hijo in siguientes[actual]:
+            entradas[hijo] -= 1
+            if entradas[hijo] == 0:
+                cola.append(hijo)
+    return procesados == len(nodes)
 
-def decide(record: dict) -> str:
-    required = {"case_id", "nodes", "edges", "typed_io"}
-    missing = sorted(required - record.keys())
-    if missing:
+def decide(manifiesto: dict) -> str:
+    edges = {
+        (origen, asset)
+        for asset, ficha in manifiesto.items()
+        for origen in ficha["depende_de"]
+    }
+    tipos = [tipo for ficha in manifiesto.values() for tipo in ficha["depende_de"].values()]
+    if not all(tipos):
         return "DECLARE_ASSET_DEPENDENCY"
-    ok = record["typed_io"] and is_acyclic(record["nodes"], record["edges"])
-    return "CONTINUE" if ok else "REJECT_DAG"
+    return "CONTINUE" if is_acyclic(set(manifiesto), edges) else "REJECT_DAG"
 
-valid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "report")}, "typed_io": True}
-invalid = {"case_id": "CASO-HYO-046-2A", "nodes": {"raw", "clean", "report"}, "edges": {("raw", "clean"), ("clean", "raw")}, "typed_io": True}
-uncertain = {**valid}
-uncertain.pop("typed_io")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_DAG", "DECLARE_ASSET_DEPENDENCY"]
-meets_contract = ('2A-5' == '2A-5')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE REJECT_DAG DECLARE_ASSET_DEPENDENCY
-meets_contract True` ,
+BASE = {
+    "raw": {"depende_de": {}},
+    "clean": {"depende_de": {"raw": "atencion_v1"}},
+    "report": {"depende_de": {"clean": "atencion_limpia_v1"}},
+}
+CASOS = {
+    "linea": BASE,
+    "ciclo": {**BASE, "raw": {"depende_de": {"report": "conteo_v1"}}},
+    "ciclo_lateral": {**BASE, "alerta": {"depende_de": {"alerta": "aviso_v1"}}},
+    "asset_fantasma": {**BASE, "clean": {"depende_de": {"crudo": "atencion_v1"}}},
+    "tipo_vacio": {**BASE, "report": {"depende_de": {"clean": ""}}},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `linea CONTINUE
+ciclo REJECT_DAG
+ciclo_lateral REJECT_DAG
+asset_fantasma REJECT_DAG
+tipo_vacio DECLARE_ASSET_DEPENDENCY`,
         },
       },
       {
@@ -1392,66 +1823,96 @@ meets_contract True` ,
         kind: "guided",
         title: "Backfill sin solape y resume = checkpoint",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-2B`, el plan de backfill de atenciones solo es seguro si los intervalos half-open no se pisan y el resume coincide con el checkpoint.\n- **Meta:** invertir el bug: PASS si **no** hay solape y checkpoint == resume_from.\n- **Éxito:** `S46-T2-B PASS`.\n- **Límites:** calcula solape desde números; no confíes en un flag; half-open: tocar en el borde está bien.",
+          "- **Contexto:** en `CASO-HYO-046-2B`, un backfill de 09:00 a 12:00 convive con el job de 12:00 a 13:00.\n- **Meta:** reparar el cálculo del solape y completar las reglas de `estado`.\n- **Éxito:** las 5 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** calcula con los intervalos; tocarse en el borde no es pisarse.",
         instruction:
-          "S46-T2-B-E1 · Salida: debe devolver el PASS del contrato. 1. Ordena intervalos por start.\n2. `computed_overlap = any(end_i > start_{i+1})`.\n3. `meets_contract = not computed_overlap and checkpoint == resume_from`.\n4. Conserva print `S46-T2-B`.",
-        hint: "Ordena por start; hay solape si algún fin es > inicio del siguiente (half-open: tocar en el borde está bien).",
+          "S46-T2-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Ordena los intervalos por su inicio antes de comparar.\n2. Hay solape si un fin es mayor que el inicio siguiente.\n3. Exige que cada intervalo empiece antes de terminar.\n4. Exige que `resume_from` sea igual al checkpoint.",
+        hint: "`sorted(intervals)` ordena por el primer número de cada pareja.",
         hints: [
-          "computed_overlap = any(ordered[i][1] > ordered[i+1][0] …). PASS solo si not computed_overlap y resume == checkpoint.",
-          "resume_from debe ser idéntico al checkpoint (mismo string).",
+          "`[9, 12]` y `[12, 13]` comparten el 12 y no se pisan, porque cada uno excluye su fin.",
+          "Son tres condiciones: intervalos válidos, sin solape, y `resume_from == checkpoint`.",
         ],
         edgeCases: [
-          "falta resume_from → RECOVER_CHECKPOINT / MISSING",
-          "fixture adverso: intervals solapados o resume≠checkpoint → STOP_OVERLAPPING_BACKFILL",
-          "eventos sintéticos CASO-HYO-046-2B (sin PII)",
+          "Los mismos intervalos en otro orden.",
+          "Dos intervalos que comparten solo el borde.",
+          "Un intervalo invertido, de 12 a 9.",
+          "Reanudar desde la medianoche con un checkpoint de las 09:00.",
         ],
-        tests: "`S46-T2-B PASS` con intervalos [1,3) y [4,6).",
+        tests: "Imprime 5 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `STOP_OVERLAPPING_BACKFILL`.",
         feedback:
-          "El solape se **deriva** de los intervalos half-open; un flag en el record es pista, no verdad del plan. Resume ≠ checkpoint es double-write disfrazado de “reintento”.",
+          "El starter comparaba en el orden en que llegaban los intervalos y usaba `>=`. Por eso detenía un plan correcto y dejaba pasar uno invertido. Ordenar primero permite comparar cada tramo solo con el siguiente.",
         retrospective:
-          "Plan de backfill = intervalos no solapados + resume consistente. El starter aprobaba lo que debería STOP: double-write disfrazado de reintento. El error clásico es leer un booleano del payload. Pregunta: en half-open, ¿por qué tocar en el borde (`end==start` siguiente) es OK y `end > start` siguiente no? Siguiente (E2): solape 3–4 y resume “start”.",
+          "Un plan seguro se comprueba con números y no con un campo del ticket. Pregunta: ¿por qué basta comparar cada intervalo con el siguiente después de ordenar? Porque si dos tramos se pisan, alguna pareja vecina también se pisa. En E2 faltará el estado.",
         starterCode: {
           language: 'python',
           title: "s46-t2-b-e1.py",
-          code: `# CASO-HYO-046 · backfill non-overlap + resume
-# DEFECT: confía en flag overlap invertido y no calcula solape
-record = {
+          code: `# CASO-HYO-046 · ¿el plan de backfill pisa a otra corrida?
+# DEFECT: compara sin ordenar, castiga el borde común y no mira el checkpoint
+def se_solapan(intervals: list) -> bool:
+    return any(
+        intervals[i][1] >= intervals[i + 1][0] for i in range(len(intervals) - 1)
+    )
+
+def estado(record: dict) -> str:
+    meets_contract = not se_solapan(record["intervals"])
+    return "PASS" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
+
+BASE = {
     "case_id": "CASO-HYO-046-2B",
-    "intervals": [[1, 3], [4, 6]],
-    "checkpoint": "2026-07-01",
-    "resume_from": "2026-07-01",
+    "intervals": [[9, 12], [12, 13]],
+    "checkpoint": 9,
+    "resume_from": 9,
 }
-# DEFECT: aprueba si hay solape o resume roto
-ordered = sorted(record["intervals"], key=lambda x: x[0])
-computed_overlap = any(
-    ordered[i][1] > ordered[i + 1][0] for i in range(len(ordered) - 1)
-)
-meets_contract = computed_overlap or record["checkpoint"] != record["resume_from"]
-status = "PASS" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
-print("S46-T2-B", status)
-` ,
+CASOS = {
+    "backfill_y_job": BASE,
+    "en_desorden": {**BASE, "intervals": [[12, 13], [9, 12]]},
+    "solapado": {**BASE, "intervals": [[9, 13], [12, 14]]},
+    "invertido": {**BASE, "intervals": [[12, 9]]},
+    "desde_medianoche": {**BASE, "resume_from": 0},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T2-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t2-b-e1.py",
-          code: `record = {
+          code: `def se_solapan(intervals: list) -> bool:
+    ordenados = sorted(intervals)
+    return any(
+        ordenados[i][1] > ordenados[i + 1][0] for i in range(len(ordenados) - 1)
+    )
+
+def estado(record: dict) -> str:
+    meets_contract = (
+        all(inicio < fin for inicio, fin in record["intervals"])
+        and not se_solapan(record["intervals"])
+        and record["resume_from"] == record["checkpoint"]
+    )
+    return "PASS" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
+
+BASE = {
     "case_id": "CASO-HYO-046-2B",
-    "intervals": [[1, 3], [4, 6]],
-    "checkpoint": "2026-07-01",
-    "resume_from": "2026-07-01",
+    "intervals": [[9, 12], [12, 13]],
+    "checkpoint": 9,
+    "resume_from": 9,
 }
-ordered = sorted(record["intervals"], key=lambda x: x[0])
-computed_overlap = any(
-    ordered[i][1] > ordered[i + 1][0] for i in range(len(ordered) - 1)
-)
-meets_contract = (
-    not computed_overlap
-    and record["checkpoint"] == record["resume_from"]
-)
-status = "PASS" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
-print("S46-T2-B", status)
-assert meets_contract is True` ,
-          output: `S46-T2-B PASS` ,
+CASOS = {
+    "backfill_y_job": BASE,
+    "en_desorden": {**BASE, "intervals": [[12, 13], [9, 12]]},
+    "solapado": {**BASE, "intervals": [[9, 13], [12, 14]]},
+    "invertido": {**BASE, "intervals": [[12, 9]]},
+    "desde_medianoche": {**BASE, "resume_from": 0},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T2-B", nombre, estado(record))
+`,
+          output: `S46-T2-B backfill_y_job PASS
+S46-T2-B en_desorden PASS
+S46-T2-B solapado STOP_OVERLAPPING_BACKFILL
+S46-T2-B invertido STOP_OVERLAPPING_BACKFILL
+S46-T2-B desde_medianoche STOP_OVERLAPPING_BACKFILL`,
         },
       },
       {
@@ -1460,72 +1921,108 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de backfill (PASS / STOP / MISSING)",
         preamble:
-          "- **Contexto:** el planificador no puede confiar en un booleano del ticket: debe medir solape y alinear resume.\n- **Meta:** `assess` → PASS / STOP_OVERLAPPING_BACKFILL / MISSING:resume_from.\n- **Éxito:** `PASS STOP_OVERLAPPING_BACKFILL MISSING:resume_from`.\n- **Límites:** calcula half-open; resume “start” no es checkpoint; missing primero.",
+          "- **Contexto:** el planificador recibe planes con el punto de reanudación vacío, y también planes que empiezan a medianoche.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** la hora 0 es un valor; compara con `is None`.",
         instruction:
-          "S46-T2-B-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva missing de resume_from.\n2. Calcula `computed_overlap` sobre intervals ordenados.\n3. PASS solo si not overlap y resume == checkpoint.\n4. Imprime las tres rutas.",
-        hint: "Missing de resume_from antes de comparar con checkpoint; el solape se calcula sobre intervals ordenados.",
+          "S46-T2-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Busca huecos en `checkpoint` y `resume_from` con `is None`.\n2. Exige intervalos con duración: inicio menor que fin.\n3. Comprueba el solape con la función que ya tienes.\n4. Exige que `resume_from` sea igual al checkpoint.",
+        hint: "`not 0` es verdadero en Python, así que `if not resume_from` confunde la medianoche con un hueco.",
         hints: [
-          "resume_from 'start' no es un checkpoint real: debe igualar el id de checkpoint del run.",
-          "PASS: not computed_overlap AND resume_from == checkpoint.",
+          "`[9, 9]` no contiene ninguna hora: el inicio debe ser menor que el fin.",
+          "`MISSING:` lleva los nombres de los huecos en orden, separados por comas.",
         ],
         edgeCases: [
-          "falta resume_from → MISSING:resume_from",
-          "fixture adverso: solape real de intervalos → STOP_OVERLAPPING_BACKFILL",
-          "eventos sintéticos CASO-HYO-046-2B (sin PII)",
+          "Un plan que empieza a las 0 con checkpoint 0.",
+          "Un intervalo sin duración.",
+          "Reanudar a las 11 cuando el checkpoint es 9.",
+          "`resume_from` en `None` y la clave ausente.",
         ],
-        tests: "`PASS STOP_OVERLAPPING_BACKFILL MISSING:resume_from`.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `STOP_OVERLAPPING_BACKFILL`, `MISSING:resume_from`.",
         feedback:
-          "El adverso solapa 3–4 en half-open; mirar solo un booleano del ticket es print-theater de orquestación y corrompe la partición viva de atenciones.",
+          "El starter pedía el dato que ya tenía, porque trataba el 0 como vacío. También aceptaba reanudar a las 11 y dejaba sin calcular las horas de 9 a 11.",
         retrospective:
-          "El solape se **mide** en los números half-open; mirar solo `resume_from` o un flag del ticket es teatro de orquestación. STOP_OVERLAPPING_BACKFILL protege la partición viva de Huancayo. El error clásico es “el ticket dice no overlap”. Pregunta: ¿qué rango se pisa entre [1,4] y [3,6]? Luego (E3): RECOVER_CHECKPOINT cuando falta estado.",
+          "Un plan que choca se corrige; un estado perdido se busca. Pregunta: ¿qué se pierde al reanudar a las 11 con checkpoint 9? Las horas 9 y 10, y nada avisa de ese hueco. En E3 leerás el estado guardado y el job vivo.",
         starterCode: {
           language: 'python',
           title: "s46-t2-b-e2.py",
-          code: `# CASO-HYO-046 · assess STOP_OVERLAPPING_BACKFILL
-# DEFECT: no calcula solape; confía en comparación invertida de resume
-def assess(record: dict) -> str:
-    required = {"case_id", "intervals", "checkpoint", "resume_from"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if record["checkpoint"] != record["resume_from"]
-        else "STOP_OVERLAPPING_BACKFILL"
+          code: `# CASO-HYO-046 · plan seguro, plan que choca o estado perdido
+# DEFECT: trata la hora 0 como si faltara, y no compara con el checkpoint
+def se_solapan(intervals: list) -> bool:
+    ordenados = sorted(intervals)
+    return any(
+        ordenados[i][1] > ordenados[i + 1][0] for i in range(len(ordenados) - 1)
     )
 
-valid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 3], [4, 6]], "checkpoint": "2026-07-01", "resume_from": "2026-07-01"}
-invalid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 4], [3, 6]], "checkpoint": "2026-07-01", "resume_from": "start"}
-incomplete = {**valid}
-incomplete.pop("resume_from")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+def assess(record: dict) -> str:
+    if not record.get("resume_from"):
+        return "MISSING:resume_from"
+    meets_contract = not se_solapan(record["intervals"])
+    return "PASS" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
+
+BASE = {
+    "case_id": "CASO-HYO-046-2B",
+    "intervals": [[9, 12], [12, 13]],
+    "checkpoint": 9,
+    "resume_from": 9,
+}
+CASOS = {
+    "limpio": BASE,
+    "desde_cero": {**BASE, "intervals": [[0, 3]], "checkpoint": 0, "resume_from": 0},
+    "solapado": {**BASE, "intervals": [[9, 13], [12, 14]]},
+    "intervalo_vacio": {**BASE, "intervals": [[9, 9]]},
+    "otro_punto": {**BASE, "resume_from": 11},
+    "resume_vacio": {**BASE, "resume_from": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "resume_from"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t2-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "intervals", "checkpoint", "resume_from"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ordered = sorted(record["intervals"], key=lambda x: x[0])
-    computed_overlap = any(
-        ordered[i][1] > ordered[i + 1][0] for i in range(len(ordered) - 1)
+          code: `def se_solapan(intervals: list) -> bool:
+    ordenados = sorted(intervals)
+    return any(
+        ordenados[i][1] > ordenados[i + 1][0] for i in range(len(ordenados) - 1)
     )
-    ok = (not computed_overlap) and record["checkpoint"] == record["resume_from"]
-    return "PASS" if ok else "STOP_OVERLAPPING_BACKFILL"
 
-valid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 3], [4, 6]], "checkpoint": "2026-07-01", "resume_from": "2026-07-01"}
-invalid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 4], [3, 6]], "checkpoint": "2026-07-01", "resume_from": "start"}
-incomplete = {**valid}
-incomplete.pop("resume_from")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('2B-6' == '2B-6')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS STOP_OVERLAPPING_BACKFILL MISSING:resume_from
-meets_contract True` ,
+def assess(record: dict) -> str:
+    huecos = sorted(c for c in ("checkpoint", "resume_from") if record.get(c) is None)
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    meets_contract = (
+        all(inicio < fin for inicio, fin in record["intervals"])
+        and not se_solapan(record["intervals"])
+        and record["resume_from"] == record["checkpoint"]
+    )
+    return "PASS" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
+
+BASE = {
+    "case_id": "CASO-HYO-046-2B",
+    "intervals": [[9, 12], [12, 13]],
+    "checkpoint": 9,
+    "resume_from": 9,
+}
+CASOS = {
+    "limpio": BASE,
+    "desde_cero": {**BASE, "intervals": [[0, 3]], "checkpoint": 0, "resume_from": 0},
+    "solapado": {**BASE, "intervals": [[9, 13], [12, 14]]},
+    "intervalo_vacio": {**BASE, "intervals": [[9, 9]]},
+    "otro_punto": {**BASE, "resume_from": 11},
+    "resume_vacio": {**BASE, "resume_from": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "resume_from"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `limpio PASS
+desde_cero PASS
+solapado STOP_OVERLAPPING_BACKFILL
+intervalo_vacio STOP_OVERLAPPING_BACKFILL
+otro_punto STOP_OVERLAPPING_BACKFILL
+resume_vacio MISSING:resume_from
+sin_clave MISSING:resume_from`,
         },
       },
       {
@@ -1534,74 +2031,105 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide backfill: CONTINUE o recupera checkpoint",
         preamble:
-          "- **Contexto:** sin `resume_from` no hay plan ejecutable; con solape no hay plan seguro.\n- **Meta:** `decide` → CONTINUE / STOP_OVERLAPPING_BACKFILL / RECOVER_CHECKPOINT.\n- **Éxito:** `CONTINUE STOP_OVERLAPPING_BACKFILL RECOVER_CHECKPOINT`.\n- **Límites:** no trates resume_from=\"start\" como checkpoint; calcula solape siempre.",
+          "- **Contexto:** el backfill se compara con un job vivo que nadie escribió en el ticket.\n- **Meta:** escribir `decide`: seguir, detener el plan o recuperar el checkpoint.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** incluye `JOB_VIVO` en la comparación; no inventes un checkpoint.",
         instruction:
-          "S46-T2-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → RECOVER_CHECKPOINT.\n2. Calcula solape half-open.\n3. Plan limpio → CONTINUE; solape o resume roto → STOP.\n4. Imprime en orden.",
-        hint: "Missing → RECOVER_CHECKPOINT; solape o resume roto → STOP; plan limpio → CONTINUE.",
+          "S46-T2-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Lee el checkpoint desde `record[\"estado\"]`.\n2. Si no está, devuelve `RECOVER_CHECKPOINT`.\n3. Busca solapes en el backfill junto con el job vivo.\n4. Compara `resume_from` con el checkpoint.",
+        hint: "`backfill + [JOB_VIVO]` crea una lista nueva con todos los tramos que se escriben ese día.",
         hints: [
-          "RECOVER_CHECKPOINT cuando falta resume; STOP_OVERLAPPING_BACKFILL cuando computed_overlap o resume ≠ checkpoint.",
-          "No trates resume_from=\"start\" como checkpoint válido.",
+          "`dentro_del_job` repite exactamente el tramo de 12 a 13: sin el job vivo parece correcto.",
+          "Sin checkpoint no puedes juzgar el plan, así que recuperarlo va primero.",
         ],
         edgeCases: [
-          "falta resume_from → RECOVER_CHECKPOINT",
-          "fixture adverso: backfills solapados → STOP_OVERLAPPING_BACKFILL",
-          "eventos sintéticos CASO-HYO-046-2B (sin PII)",
+          "Un backfill que termina una hora tarde.",
+          "Un backfill que repite el tramo del job.",
+          "Dos partes del mismo backfill que se pisan.",
+          "Un estado perdido junto a un plan que choca.",
         ],
-        tests: "CONTINUE STOP_OVERLAPPING_BACKFILL RECOVER_CHECKPOINT.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `STOP_OVERLAPPING_BACKFILL`, `RECOVER_CHECKPOINT`.",
         feedback:
-          "RECOVER_CHECKPOINT es incertidumbre de **estado** (no hay resume ejecutable); STOP es breach de **plan** (solape o resume ≠ checkpoint). CONTINUAR sin resume reescribe la partición de las 12:00 en Huancayo como si fuera un reintento limpio.",
+          "El starter revisaba el backfill contra sí mismo y daba por bueno un plan que escribía a la vez que el job. Cuando se pierde el estado y además hay solape, recuperar el estado va primero, y nada se escribe mientras tanto.",
         retrospective:
-          "RECOVER es incertidumbre de estado; STOP es breach de planificación — distintos runbooks. El error clásico es CONTINUAR sin resume. Pregunta: ¿qué partición de atenciones corrompes si solapas con el job de las 12:00?",
+          "El plan se compara con todo lo que está corriendo. Pregunta: si necesitas rehacer también la hora de las 12, ¿qué haces? Esperas a que termine el job y lanzas otro backfill para `[12, 13)`.",
         starterCode: {
           language: 'python',
           title: "s46-t2-b-e3.py",
-          code: `# CASO-HYO-046 · decide STOP_OVERLAPPING_BACKFILL
-# DEFECT: missing→CONTINUE; no calcula solape
-def decide(record: dict) -> str:
-    required = {"case_id", "intervals", "checkpoint", "resume_from"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if record["checkpoint"] != record["resume_from"]
-        else "STOP_OVERLAPPING_BACKFILL"
+          code: `# CASO-HYO-046 · el backfill convive con el job de las 12:00
+# DEFECT: no compara con la corrida viva ni lee el estado guardado
+def se_solapan(intervals: list) -> bool:
+    ordenados = sorted(intervals)
+    return any(
+        ordenados[i][1] > ordenados[i + 1][0] for i in range(len(ordenados) - 1)
     )
 
-valid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 3], [4, 6]], "checkpoint": "2026-07-01", "resume_from": "2026-07-01"}
-invalid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 4], [3, 6]], "checkpoint": "2026-07-01", "resume_from": "start"}
-uncertain = {**valid}
-uncertain.pop("resume_from")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+def decide(record: dict) -> str:
+    meets_contract = not se_solapan(record["backfill"])
+    return "CONTINUE" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
+
+JOB_VIVO = [12, 13]
+BASE = {
+    "backfill": [[9, 11], [11, 12]],
+    "estado": {"corrida": "run-046", "checkpoint": 9},
+    "resume_from": 9,
+}
+CASOS = {
+    "limpio": BASE,
+    "pisa_al_job": {**BASE, "backfill": [[9, 13]]},
+    "dentro_del_job": {**BASE, "backfill": [[9, 12], [12, 13]]},
+    "se_pisa_solo": {**BASE, "backfill": [[9, 11], [10, 12]]},
+    "otro_punto": {**BASE, "resume_from": 0},
+    "estado_perdido": {**BASE, "estado": {}},
+    "perdido_y_pisa": {**BASE, "estado": {}, "backfill": [[9, 13]]},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t2-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "intervals", "checkpoint", "resume_from"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "RECOVER_CHECKPOINT"
-    ordered = sorted(record["intervals"], key=lambda x: x[0])
-    computed_overlap = any(
-        ordered[i][1] > ordered[i + 1][0] for i in range(len(ordered) - 1)
+          code: `def se_solapan(intervals: list) -> bool:
+    ordenados = sorted(intervals)
+    return any(
+        ordenados[i][1] > ordenados[i + 1][0] for i in range(len(ordenados) - 1)
     )
-    ok = (not computed_overlap) and record["checkpoint"] == record["resume_from"]
-    return "CONTINUE" if ok else "STOP_OVERLAPPING_BACKFILL"
 
-valid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 3], [4, 6]], "checkpoint": "2026-07-01", "resume_from": "2026-07-01"}
-invalid = {"case_id": "CASO-HYO-046-2B", "intervals": [[1, 4], [3, 6]], "checkpoint": "2026-07-01", "resume_from": "start"}
-uncertain = {**valid}
-uncertain.pop("resume_from")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "STOP_OVERLAPPING_BACKFILL", "RECOVER_CHECKPOINT"]
-meets_contract = ('2B-7' == '2B-7')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE STOP_OVERLAPPING_BACKFILL RECOVER_CHECKPOINT
-meets_contract True` ,
+def decide(record: dict) -> str:
+    checkpoint = record["estado"].get("checkpoint")
+    if checkpoint is None:
+        return "RECOVER_CHECKPOINT"
+    meets_contract = (
+        not se_solapan(record["backfill"] + [JOB_VIVO])
+        and record["resume_from"] == checkpoint
+    )
+    return "CONTINUE" if meets_contract else "STOP_OVERLAPPING_BACKFILL"
+
+JOB_VIVO = [12, 13]
+BASE = {
+    "backfill": [[9, 11], [11, 12]],
+    "estado": {"corrida": "run-046", "checkpoint": 9},
+    "resume_from": 9,
+}
+CASOS = {
+    "limpio": BASE,
+    "pisa_al_job": {**BASE, "backfill": [[9, 13]]},
+    "dentro_del_job": {**BASE, "backfill": [[9, 12], [12, 13]]},
+    "se_pisa_solo": {**BASE, "backfill": [[9, 11], [10, 12]]},
+    "otro_punto": {**BASE, "resume_from": 0},
+    "estado_perdido": {**BASE, "estado": {}},
+    "perdido_y_pisa": {**BASE, "estado": {}, "backfill": [[9, 13]]},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `limpio CONTINUE
+pisa_al_job STOP_OVERLAPPING_BACKFILL
+dentro_del_job STOP_OVERLAPPING_BACKFILL
+se_pisa_solo STOP_OVERLAPPING_BACKFILL
+otro_punto STOP_OVERLAPPING_BACKFILL
+estado_perdido RECOVER_CHECKPOINT
+perdido_y_pisa RECOVER_CHECKPOINT`,
         },
       },
       {
@@ -1610,61 +2138,98 @@ meets_contract True` ,
         kind: "guided",
         title: "Contrato schema + freshness + owner",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-3A`, `atenciones_diarias` solo publica si schema exacto, lag ≤ SLO y hay owner.\n- **Meta:** `meets_contract` con las tres conjunciones (no las inversas).\n- **Éxito:** `S46-T3-A PASS`.\n- **Límites:** no publiques “casi bien”; owner vacío es breach; no mutes el fixture.",
+          "- **Contexto:** en `CASO-HYO-046-3A`, la tabla `atenciones_diarias` se publica si cumple su contrato y tiene dueño.\n- **Meta:** reparar `estado` para que compare tipos, mida el atraso y exija un dueño.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no publiques con una advertencia; el atraso igual al máximo sí cumple.",
         instruction:
-          "S46-T3-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: predicado invertido (y sin owner).\n2. Exige schema == observed_schema.\n3. Exige freshness_min ≤ slo_min y bool(owner).\n4. PASS → print `S46-T3-A PASS`; si no QUARANTINE_DATASET.",
-        hint: "Igualdad de dicts de schema (tipos) y comparación numérica de lag vs. SLO.",
+          "S46-T3-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si `owner` está vacío, devuelve `PAGE_DATA_OWNER`.\n2. Compara los dos schemas completos: nombres y tipos.\n3. Acepta un atraso menor o igual que el máximo.\n4. Si algo no se cumple, devuelve `QUARANTINE_DATASET`.",
+        hint: "Dos diccionarios son iguales cuando coinciden sus claves y sus valores, y aquí los valores son los tipos.",
         hints: [
-          "PASS exige schema exacto (dict igual) AND lag_min ≤ slo_min AND owner no vacío.",
-          "owner vacío es breach aunque el schema coincida.",
+          "`event_time` pasó de `int` a `str`: el nombre de la columna es el mismo.",
+          "El contrato es estricto: `sede` no estaba acordada, así que también aparta la partición.",
         ],
         edgeCases: [
-          "falta owner → PAGE_DATA_OWNER / MISSING",
-          "fixture adverso: schema drift o lag>slo → QUARANTINE_DATASET",
-          "eventos sintéticos CASO-HYO-046-3A (sin PII)",
+          "Un atraso de 15 minutos con un máximo de 15.",
+          "Una columna con el nombre correcto y otro tipo.",
+          "Una columna que nadie acordó.",
+          "Un dueño vacío.",
         ],
-        tests: "`S46-T3-A PASS`.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `QUARANTINE_DATASET`, `PAGE_DATA_OWNER`.",
         feedback:
-          "Fail closed: drift o frescura rota no se publican. Owner vacío es breach de ownership aunque el schema coincida — el on-call no debe adivinar a quién paginar.",
+          "El starter comparaba nombres de columnas, y `event_time` llegaba como texto sin que nadie lo notara. También rechazaba un atraso de 15 minutos exactos, que el contrato permite.",
         retrospective:
-          "Contrato publicable = schema exacto **y** lag ≤ SLO **y** owner real. El starter invertía igualdad/lag y olvidaba el dueño: publicar “casi bien” manda basura al dashboard de operaciones. El error clásico es warning en vez de fail-closed. Pregunta: si el schema coincide pero owner=\"\", ¿a quién pagina el on-call? Siguiente (E2): cuarentena vs. MISSING:owner.",
+          "Un contrato se cumple completo o la tabla no se publica. Pregunta: ¿por qué avisar al dueño va antes que apartar la tabla? Porque alguien debe recibir la cuarentena, y mientras tanto tampoco se publica. En E2 el dueño puede faltar de dos maneras.",
         starterCode: {
           language: 'python',
           title: "s46-t3-a-e1.py",
-          code: `# CASO-HYO-046 · schema contract + freshness SLO
-record = {
+          code: `# CASO-HYO-046 · ¿se publica la partición?
+# DEFECT: mira los nombres de las columnas y no sus tipos, y nadie revisa el dueño
+def estado(record: dict) -> str:
+    meets_contract = (
+        record["schema"].keys() <= record["observed_schema"].keys()
+        and record["freshness_min"] < record["slo_min"]
+    )
+    return "PASS" if meets_contract else "QUARANTINE_DATASET"
+
+ESPERADO = {"case_id": "str", "event_time": "int"}
+BASE = {
     "case_id": "CASO-HYO-046-3A",
-    "schema": {"case_id": "str", "event_time": "int"},
-    "observed_schema": {"case_id": "str", "event_time": "int"},
+    "schema": ESPERADO,
+    "observed_schema": ESPERADO,
     "freshness_min": 8,
     "slo_min": 15,
     "owner": "data-ops",
 }
-meets_contract = record["schema"] != record["observed_schema"] or record["freshness_min"] > record["slo_min"]
-status = "PASS" if meets_contract else "QUARANTINE_DATASET"
-print("S46-T3-A", status)
-` ,
+CASOS = {
+    "limpio": BASE,
+    "en_el_limite": {**BASE, "freshness_min": 15},
+    "tipo_roto": {**BASE, "observed_schema": {"case_id": "str", "event_time": "str"}},
+    "columna_nueva": {**BASE, "observed_schema": {**ESPERADO, "sede": "str"}},
+    "atrasado": {**BASE, "freshness_min": 80},
+    "sin_owner": {**BASE, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T3-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t3-a-e1.py",
-          code: `record = {
+          code: `def estado(record: dict) -> str:
+    if not record["owner"]:
+        return "PAGE_DATA_OWNER"
+    meets_contract = (
+        record["observed_schema"] == record["schema"]
+        and record["freshness_min"] <= record["slo_min"]
+    )
+    return "PASS" if meets_contract else "QUARANTINE_DATASET"
+
+ESPERADO = {"case_id": "str", "event_time": "int"}
+BASE = {
     "case_id": "CASO-HYO-046-3A",
-    "schema": {"case_id": "str", "event_time": "int"},
-    "observed_schema": {"case_id": "str", "event_time": "int"},
+    "schema": ESPERADO,
+    "observed_schema": ESPERADO,
     "freshness_min": 8,
     "slo_min": 15,
     "owner": "data-ops",
 }
-meets_contract = (
-    record["schema"] == record["observed_schema"]
-    and record["freshness_min"] <= record["slo_min"]
-    and bool(record["owner"])
-)
-status = "PASS" if meets_contract else "QUARANTINE_DATASET"
-print("S46-T3-A", status)
-assert meets_contract is True` ,
-          output: `S46-T3-A PASS` ,
+CASOS = {
+    "limpio": BASE,
+    "en_el_limite": {**BASE, "freshness_min": 15},
+    "tipo_roto": {**BASE, "observed_schema": {"case_id": "str", "event_time": "str"}},
+    "columna_nueva": {**BASE, "observed_schema": {**ESPERADO, "sede": "str"}},
+    "atrasado": {**BASE, "freshness_min": 80},
+    "sin_owner": {**BASE, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T3-A", nombre, estado(record))
+`,
+          output: `S46-T3-A limpio PASS
+S46-T3-A en_el_limite PASS
+S46-T3-A tipo_roto QUARANTINE_DATASET
+S46-T3-A columna_nueva QUARANTINE_DATASET
+S46-T3-A atrasado QUARANTINE_DATASET
+S46-T3-A sin_owner PAGE_DATA_OWNER`,
         },
       },
       {
@@ -1673,71 +2238,104 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de contrato (PASS / QUARANTINE / MISSING)",
         preamble:
-          "- **Contexto:** el gate de calidad separa dataset roto de record de control incompleto.\n- **Meta:** `assess` → PASS / QUARANTINE_DATASET / MISSING:owner.\n- **Éxito:** `PASS QUARANTINE_DATASET MISSING:owner`.\n- **Límites:** en E2 no uses PAGE_DATA_OWNER; missing primero; no inventes owner.",
+          "- **Contexto:** los contratos llegan de varios equipos, algunos sin dueño y otros sin la medición del atraso.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** trata igual un valor vacío y una clave ausente; un atraso de 0 es válido.",
         instruction:
-          "S46-T3-A-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva missing.\n2. ok = schema exacto ∧ lag ≤ slo ∧ owner.\n3. Si no ok → QUARANTINE_DATASET.\n4. Imprime las tres rutas.",
-        hint: "Comprueba si falta `owner` antes de leer `schema`; no uses `PAGE_DATA_OWNER` aquí (E2 usa `MISSING:owner`).",
+          "S46-T3-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Recorre los campos de `BASE` y reúne los que faltan o están vacíos.\n2. Si hay huecos, devuelve `MISSING:` con sus nombres.\n3. Con el contrato completo, compara schema y atraso.\n4. Devuelve `PASS` o `QUARANTINE_DATASET`.",
+        hint: "`record.get(campo) in (None, \"\")` cubre la clave ausente, `None` y el texto vacío.",
         hints: [
-          "Adverso típico: case_id tipado como int y lag 80 con slo 15 → QUARANTINE_DATASET.",
-          "QUARANTINE_DATASET si drift o lag>slo o owner vacío en el adverso.",
+          "`not record.get(campo)` también atraparía el 0 de `recien_llegado`.",
+          "`or 0` convierte un atraso sin medir en un atraso perfecto.",
         ],
         edgeCases: [
-          "falta owner → MISSING:owner",
-          "fixture adverso: schema drift y/o lag>slo → QUARANTINE_DATASET",
-          "eventos sintéticos CASO-HYO-046-3A (sin PII)",
+          "Un atraso de 0 minutos.",
+          "Un dueño vacío y un dueño ausente, con la misma respuesta.",
+          "Un atraso que nadie midió.",
         ],
-        tests: "`PASS QUARANTINE_DATASET MISSING:owner`.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `QUARANTINE_DATASET`, `MISSING:owner`, `MISSING:freshness_min`.",
         feedback:
-          "Cuarentena es breach de contenido (drift o frescura); MISSING:owner es control incompleto. No inventes “data-ops por defecto” ni publiques al dashboard de Huancayo sin accountability.",
+          "`owner=\"\"` pasaba la revisión del starter porque la clave existía. Un atraso en `None` se convertía en 0 y la tabla se publicaba sin haberla medido.",
         retrospective:
-          "Cuarentena es breach de **contenido** (drift o frescura); MISSING:owner es schema de **control** incompleto. Tratar owner ausente como “data-ops por defecto” inventa un dueño y publica sin accountability. Pregunta: ¿por qué no conviertes MISSING en QUARANTINE automáticamente? Luego (E3): PAGE_DATA_OWNER.",
+          "Que la clave exista no significa que tenga un valor. Pregunta: ¿por qué no poner `data-ops` cuando falta el dueño? Porque el aviso llegaría a un equipo que no conoce la tabla. En E3 medirás el schema y el atraso desde una fila.",
         starterCode: {
           language: 'python',
           title: "s46-t3-a-e2.py",
-          code: `# CASO-HYO-046 · assess QUARANTINE_DATASET
+          code: `# CASO-HYO-046 · dataset sano, dataset roto o contrato incompleto
+# DEFECT: detecta la clave ausente, pero no el valor vacío
 def assess(record: dict) -> str:
-    required = {"case_id", "schema", "observed_schema", "freshness_min", "slo_min", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if record["schema"] != record["observed_schema"] or record["freshness_min"] > record["slo_min"]
-        else "QUARANTINE_DATASET"
+    huecos = sorted(BASE.keys() - record.keys())
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    meets_contract = (
+        record["observed_schema"] == record["schema"]
+        and (record["freshness_min"] or 0) <= record["slo_min"]
     )
+    return "PASS" if meets_contract else "QUARANTINE_DATASET"
 
-valid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "str", "event_time": "int"}, "freshness_min": 8, "slo_min": 15, "owner": "data-ops"}
-invalid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "int"}, "freshness_min": 80, "slo_min": 15, "owner": ""}
-incomplete = {**valid}
-incomplete.pop("owner")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+ESPERADO = {"case_id": "str", "event_time": "int"}
+BASE = {
+    "case_id": "CASO-HYO-046-3A",
+    "schema": ESPERADO,
+    "observed_schema": ESPERADO,
+    "freshness_min": 8,
+    "slo_min": 15,
+    "owner": "data-ops",
+}
+CASOS = {
+    "limpio": BASE,
+    "recien_llegado": {**BASE, "freshness_min": 0},
+    "tipo_roto": {**BASE, "observed_schema": {"case_id": "int", "event_time": "int"}},
+    "atrasado": {**BASE, "freshness_min": 16},
+    "owner_vacio": {**BASE, "owner": ""},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "owner"},
+    "sin_medicion": {**BASE, "freshness_min": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t3-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "schema", "observed_schema", "freshness_min", "slo_min", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ok = (
-        record["schema"] == record["observed_schema"]
+    huecos = sorted(c for c in BASE if record.get(c) in (None, ""))
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    meets_contract = (
+        record["observed_schema"] == record["schema"]
         and record["freshness_min"] <= record["slo_min"]
-        and bool(record["owner"])
     )
-    return "PASS" if ok else "QUARANTINE_DATASET"
+    return "PASS" if meets_contract else "QUARANTINE_DATASET"
 
-valid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "str", "event_time": "int"}, "freshness_min": 8, "slo_min": 15, "owner": "data-ops"}
-invalid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "int"}, "freshness_min": 80, "slo_min": 15, "owner": ""}
-incomplete = {**valid}
-incomplete.pop("owner")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('3A-8' == '3A-8')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS QUARANTINE_DATASET MISSING:owner
-meets_contract True` ,
+ESPERADO = {"case_id": "str", "event_time": "int"}
+BASE = {
+    "case_id": "CASO-HYO-046-3A",
+    "schema": ESPERADO,
+    "observed_schema": ESPERADO,
+    "freshness_min": 8,
+    "slo_min": 15,
+    "owner": "data-ops",
+}
+CASOS = {
+    "limpio": BASE,
+    "recien_llegado": {**BASE, "freshness_min": 0},
+    "tipo_roto": {**BASE, "observed_schema": {"case_id": "int", "event_time": "int"}},
+    "atrasado": {**BASE, "freshness_min": 16},
+    "owner_vacio": {**BASE, "owner": ""},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "owner"},
+    "sin_medicion": {**BASE, "freshness_min": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `limpio PASS
+recien_llegado PASS
+tipo_roto QUARANTINE_DATASET
+atrasado QUARANTINE_DATASET
+owner_vacio MISSING:owner
+sin_clave MISSING:owner
+sin_medicion MISSING:freshness_min`,
         },
       },
       {
@@ -1746,73 +2344,92 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide contrato: CONTINUE o page al owner",
         preamble:
-          "- **Contexto:** sin owner no se cuarentena a ciegas ni se publica: se pagina.\n- **Meta:** `decide` → CONTINUE / QUARANTINE_DATASET / PAGE_DATA_OWNER.\n- **Éxito:** `CONTINUE QUARANTINE_DATASET PAGE_DATA_OWNER`.\n- **Límites:** no inventes owner por defecto; no conviertas missing en CONTINUE.",
+          "- **Contexto:** llega una fila real, la hora en que se produjo y la hora en que la revisas, en minutos desde la medianoche.\n- **Meta:** escribir `decide`: seguir, apartar o avisar al dueño.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** calcula el schema y el atraso; no los supongas.",
         instruction:
-          "S46-T3-A-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → PAGE_DATA_OWNER.\n2. Predicado de E1/E2 con campos completos.\n3. Breach → QUARANTINE; limpio → CONTINUE.\n4. Imprime en orden.",
-        hint: "Missing → PAGE_DATA_OWNER; breach de schema/lag → QUARANTINE_DATASET.",
+          "S46-T3-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si no hay dueño, devuelve `PAGE_DATA_OWNER`.\n2. Obtén el tipo de cada valor con `type(valor).__name__`.\n3. Calcula el atraso restando las dos horas.\n4. Compara con `CONTRATO` y con `slo_min`.",
+        hint: "Recorre `record[\"fila\"].items()` y construye un diccionario de campo a nombre del tipo.",
         hints: [
-          "PAGE_DATA_OWNER es la rama de incertidumbre; no inventes owner por defecto (p. ej. data-ops).",
-          "CONTINUE solo con schema exacto, lag bajo SLO y owner presente.",
+          "`type(1080).__name__` es `\"int\"` y `type(\"1080\").__name__` es `\"str\"`.",
+          "El atraso de `atrasado` es 1160 − 1080 = 80 minutos.",
         ],
         edgeCases: [
-          "falta owner → PAGE_DATA_OWNER",
-          "fixture adverso: drift o stale → QUARANTINE_DATASET",
-          "eventos sintéticos CASO-HYO-046-3A (sin PII)",
+          "Una hora que llegó como texto.",
+          "Una columna perdida.",
+          "Una fila con 80 minutos de atraso.",
+          "Una fila atrasada y además sin dueño.",
         ],
-        tests: "CONTINUE QUARANTINE_DATASET PAGE_DATA_OWNER.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `QUARANTINE_DATASET`, `PAGE_DATA_OWNER`.",
         feedback:
-          "PAGE_DATA_OWNER es incertidumbre de ownership; QUARANTINE_DATASET es breach de contrato. Asumir `data-ops` publica basura al dashboard sin dueño real. CONTINUE solo con schema exacto, lag ≤ SLO y owner presente.",
+          "El starter veía las dos columnas y seguía. Medir el tipo descubre la hora en texto, y restar descubre el atraso. Cuando además falta el dueño, primero se avisa, y la partición sigue sin publicarse.",
         retrospective:
-          "PAGE es incertidumbre de ownership; QUARANTINE es breach de contrato — runbooks distintos. El error clásico es asumir `data-ops` por defecto. Pregunta: ¿qué publicas si lag=80 y schema drift a la vez en atenciones_diarias?",
+          "El contrato declara lo esperado y la fila muestra lo que llegó. Pregunta: la fila atrasada recibe un dueño, ¿qué decide la función en la segunda vuelta? `QUARANTINE_DATASET`, porque el atraso sigue ahí.",
         starterCode: {
           language: 'python',
           title: "s46-t3-a-e3.py",
-          code: `# CASO-HYO-046 · decide QUARANTINE_DATASET
+          code: `# CASO-HYO-046 · llega una fila real: el schema y el atraso se miden
+# DEFECT: compara los nombres de las columnas y nada más
 def decide(record: dict) -> str:
-    required = {"case_id", "schema", "observed_schema", "freshness_min", "slo_min", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if record["schema"] != record["observed_schema"] or record["freshness_min"] > record["slo_min"]
-        else "QUARANTINE_DATASET"
-    )
+    meets_contract = record["fila"].keys() == CONTRATO.keys()
+    return "CONTINUE" if meets_contract else "QUARANTINE_DATASET"
 
-valid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "str", "event_time": "int"}, "freshness_min": 8, "slo_min": 15, "owner": "data-ops"}
-invalid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "int"}, "freshness_min": 80, "slo_min": 15, "owner": ""}
-uncertain = {**valid}
-uncertain.pop("owner")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+CONTRATO = {"case_id": "str", "event_time": "int"}
+BASE = {
+    "fila": {"case_id": "CASO-HYO-046-3A", "event_time": 1080},
+    "producido_min": 1080,
+    "revisado_min": 1088,
+    "slo_min": 15,
+    "owner": "data-ops",
+}
+CASOS = {
+    "limpio": BASE,
+    "hora_como_texto": {**BASE, "fila": {**BASE["fila"], "event_time": "1080"}},
+    "columna_perdida": {**BASE, "fila": {"case_id": "CASO-HYO-046-3A"}},
+    "atrasado": {**BASE, "revisado_min": 1160},
+    "sin_owner": {**BASE, "owner": None},
+    "roto_y_sin_owner": {**BASE, "revisado_min": 1160, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t3-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "schema", "observed_schema", "freshness_min", "slo_min", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
+    if not record.get("owner"):
         return "PAGE_DATA_OWNER"
-    ok = (
-        record["schema"] == record["observed_schema"]
-        and record["freshness_min"] <= record["slo_min"]
-        and bool(record["owner"])
-    )
-    return "CONTINUE" if ok else "QUARANTINE_DATASET"
+    observado = {campo: type(valor).__name__ for campo, valor in record["fila"].items()}
+    atraso = record["revisado_min"] - record["producido_min"]
+    meets_contract = observado == CONTRATO and atraso <= record["slo_min"]
+    return "CONTINUE" if meets_contract else "QUARANTINE_DATASET"
 
-valid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "str", "event_time": "int"}, "freshness_min": 8, "slo_min": 15, "owner": "data-ops"}
-invalid = {"case_id": "CASO-HYO-046-3A", "schema": {"case_id": "str", "event_time": "int"}, "observed_schema": {"case_id": "int"}, "freshness_min": 80, "slo_min": 15, "owner": ""}
-uncertain = {**valid}
-uncertain.pop("owner")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "QUARANTINE_DATASET", "PAGE_DATA_OWNER"]
-meets_contract = ('3A-9' == '3A-9')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE QUARANTINE_DATASET PAGE_DATA_OWNER
-meets_contract True` ,
+CONTRATO = {"case_id": "str", "event_time": "int"}
+BASE = {
+    "fila": {"case_id": "CASO-HYO-046-3A", "event_time": 1080},
+    "producido_min": 1080,
+    "revisado_min": 1088,
+    "slo_min": 15,
+    "owner": "data-ops",
+}
+CASOS = {
+    "limpio": BASE,
+    "hora_como_texto": {**BASE, "fila": {**BASE["fila"], "event_time": "1080"}},
+    "columna_perdida": {**BASE, "fila": {"case_id": "CASO-HYO-046-3A"}},
+    "atrasado": {**BASE, "revisado_min": 1160},
+    "sin_owner": {**BASE, "owner": None},
+    "roto_y_sin_owner": {**BASE, "revisado_min": 1160, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `limpio CONTINUE
+hora_como_texto QUARANTINE_DATASET
+columna_perdida QUARANTINE_DATASET
+atrasado QUARANTINE_DATASET
+sin_owner PAGE_DATA_OWNER
+roto_y_sin_owner PAGE_DATA_OWNER`,
         },
       },
       {
@@ -1821,63 +2438,101 @@ meets_contract True` ,
         kind: "guided",
         title: "Lineage: run, IO, null_rate y owner",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-3B`, un run de clean solo es trazable si el facet está completo y la calidad bajo umbral.\n- **Meta:** `meets_contract` con run- + inputs + outputs + null_rate≤0.02 + owner.\n- **Éxito:** `S46-T3-B PASS`.\n- **Límites:** null_rate bajo no basta sin IO y run_id; no mutes el fixture.",
+          "- **Contexto:** en `CASO-HYO-046-3B`, una corrida debe poder rastrearse, y sus datos deben tener pocos valores vacíos.\n- **Meta:** reparar `estado` para que revise primero el rastro y después la calidad.\n- **Éxito:** las 8 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no abras un incidente de calidad por un rastro incompleto; 0.02 exacto cumple.",
         instruction:
-          "S46-T3-B-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: predicado invertido.\n2. Usa `record[\"run_id\"].startswith(\"run-\")`, `bool(record[\"inputs\"])` y `bool(record[\"outputs\"])`.\n3. Exige `record[\"metrics\"][\"null_rate\"] <= 0.02` y `bool(record[\"owner\"])`.\n4. Devuelve `PASS` u `OPEN_QUALITY_INCIDENT`; conserva `print(\"S46-T3-B\", status)`.",
-        hint: "Combina el prefijo `run-`, `bool(record[\"inputs\"])`, `bool(record[\"outputs\"])`, el umbral de `null_rate` y `bool(record[\"owner\"])`.",
+          "S46-T3-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Comprueba que los cinco campos del rastro tengan valor.\n2. Si falta alguno, devuelve `TRACE_LINEAGE`.\n3. Compara `null_rate` con `MAX_NULL`, incluido el límite.\n4. Devuelve `PASS` u `OPEN_QUALITY_INCIDENT`.",
+        hint: "Los cinco campos son la corrida, las entradas, las salidas, la versión del código y el dueño.",
         hints: [
-          "`null_rate` ≤ 0.02 no basta sin `inputs`, `outputs` y un `run_id` trazable (prefijo `run-`).",
-          "Un run_id vacío o inputs=set() es breach aunque null_rate sea bajo.",
+          "`set()` y `\"\"` cuentan como falso, así que `all(...)` detecta los vacíos.",
+          "Un `null_rate` de 0.01 no dice nada sobre las entradas: son dos revisiones.",
         ],
         edgeCases: [
-          "falta owner → TRACE_LINEAGE / MISSING",
-          "fixture adverso: sin inputs, null_rate alto o run_id vacío → OPEN_QUALITY_INCIDENT",
-          "eventos sintéticos CASO-HYO-046-3B (sin PII)",
+          "Un `null_rate` igual al umbral.",
+          "Un rastro sin corrida, sin entradas, sin salidas, sin versión o sin dueño.",
+          "Un rastro completo con mala calidad.",
         ],
-        tests: "`S46-T3-B PASS`.",
+        tests: "Imprime 8 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `OPEN_QUALITY_INCIDENT`, `TRACE_LINEAGE`.",
         feedback:
-          "Lineage mínimo = run trazable + IO + calidad + owner. Sin un eslabón, el incidente no se reconstruye y el post mórtem de Huancayo queda a ciegas.",
+          "El starter daba por buena una corrida sin entradas porque tenía pocos nulos. Y cuando faltaba el dueño abría un incidente de calidad, que nadie podía atender.",
         retrospective:
-          "Un solo eslabón roto basta para abrir incidente: run mal formado, IO vacío, null_rate alto u owner vacío. El error clásico es mirar solo `null_rate` y declarar “calidad OK”. Pregunta: ¿qué pones en el ticket de Huancayo si no hay inputs? Siguiente (E2): adverso multi-eslabón vs. MISSING:owner.",
+          "Rastro y calidad se revisan por separado porque se arreglan distinto. Pregunta: una corrida con 30 % de nulos y rastro completo, ¿tiene un problema de linaje? No, y gracias a ese linaje encontrarás la causa. En E2 verás huecos en varias formas.",
         starterCode: {
           language: 'python',
           title: "s46-t3-b-e1.py",
-          code: `# CASO-HYO-046 · lineage inputs + null_rate
-record = {
+          code: `# CASO-HYO-046 · ¿se puede rastrear la corrida, y es buena?
+# DEFECT: mezcla la calidad con la procedencia
+def estado(record: dict) -> str:
+    meets_contract = record["null_rate"] < MAX_NULL and bool(record["owner"])
+    return "PASS" if meets_contract else "OPEN_QUALITY_INCIDENT"
+
+MAX_NULL = 0.02
+BASE = {
     "case_id": "CASO-HYO-046-3B",
     "run_id": "run-hyo-46",
     "inputs": {"raw-v2"},
     "outputs": {"clean-v3"},
-    "metrics": {"rows": 120, "null_rate": 0.01},
+    "code_version": "b07c",
+    "null_rate": 0.01,
     "owner": "analytics",
 }
-meets_contract = (not record["inputs"]) or record["metrics"]["null_rate"] > 0.02
-status = "PASS" if meets_contract else "OPEN_QUALITY_INCIDENT"
-print("S46-T3-B", status)
-` ,
+CASOS = {
+    "completo": BASE,
+    "en_el_limite": {**BASE, "null_rate": 0.02},
+    "muchos_nulos": {**BASE, "null_rate": 0.3},
+    "sin_corrida": {**BASE, "run_id": ""},
+    "sin_inputs": {**BASE, "inputs": set()},
+    "sin_outputs": {**BASE, "outputs": set()},
+    "sin_version": {**BASE, "code_version": ""},
+    "sin_owner": {**BASE, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T3-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t3-b-e1.py",
-          code: `record = {
+          code: `def estado(record: dict) -> str:
+    rastro = ("run_id", "inputs", "outputs", "code_version", "owner")
+    trazable = all(record[c] for c in rastro)
+    if not trazable:
+        return "TRACE_LINEAGE"
+    meets_contract = record["null_rate"] <= MAX_NULL
+    return "PASS" if meets_contract else "OPEN_QUALITY_INCIDENT"
+
+MAX_NULL = 0.02
+BASE = {
     "case_id": "CASO-HYO-046-3B",
     "run_id": "run-hyo-46",
     "inputs": {"raw-v2"},
     "outputs": {"clean-v3"},
-    "metrics": {"rows": 120, "null_rate": 0.01},
+    "code_version": "b07c",
+    "null_rate": 0.01,
     "owner": "analytics",
 }
-meets_contract = (
-    record["run_id"].startswith("run-")
-    and bool(record["inputs"])
-    and bool(record["outputs"])
-    and record["metrics"]["null_rate"] <= 0.02
-    and bool(record["owner"])
-)
-status = "PASS" if meets_contract else "OPEN_QUALITY_INCIDENT"
-print("S46-T3-B", status)
-assert meets_contract is True` ,
-          output: `S46-T3-B PASS` ,
+CASOS = {
+    "completo": BASE,
+    "en_el_limite": {**BASE, "null_rate": 0.02},
+    "muchos_nulos": {**BASE, "null_rate": 0.3},
+    "sin_corrida": {**BASE, "run_id": ""},
+    "sin_inputs": {**BASE, "inputs": set()},
+    "sin_outputs": {**BASE, "outputs": set()},
+    "sin_version": {**BASE, "code_version": ""},
+    "sin_owner": {**BASE, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T3-B", nombre, estado(record))
+`,
+          output: `S46-T3-B completo PASS
+S46-T3-B en_el_limite PASS
+S46-T3-B muchos_nulos OPEN_QUALITY_INCIDENT
+S46-T3-B sin_corrida TRACE_LINEAGE
+S46-T3-B sin_inputs TRACE_LINEAGE
+S46-T3-B sin_outputs TRACE_LINEAGE
+S46-T3-B sin_version TRACE_LINEAGE
+S46-T3-B sin_owner TRACE_LINEAGE`,
         },
       },
       {
@@ -1886,73 +2541,99 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de lineage (PASS / INCIDENT / MISSING)",
         preamble:
-          "- **Contexto:** el revisor de calidad no confunde record incompleto con facet roto documentado.\n- **Meta:** `assess` → PASS / OPEN_QUALITY_INCIDENT / MISSING:owner.\n- **Éxito:** `PASS OPEN_QUALITY_INCIDENT MISSING:owner`.\n- **Límites:** missing primero; cualquiera de los eslabones del adverso basta para incidente.",
+          "- **Contexto:** los registros de corridas llegan con campos vacíos, ausentes o sin medir.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** un `null_rate` de 0.0 es la mejor medida posible y no un hueco.",
         instruction:
-          "S46-T3-B-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva missing.\n2. Aplica predicado completo de E1.\n3. Si no ok → OPEN_QUALITY_INCIDENT.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; luego el predicado completo de lineage.",
+          "S46-T3-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Reúne los campos sin valor: `None`, texto vacío o conjunto vacío.\n2. Si hay huecos, nómbralos en orden después de `MISSING:`.\n3. Con todo completo, compara `null_rate` con el umbral.\n4. Devuelve `PASS` u `OPEN_QUALITY_INCIDENT`.",
+        hint: "`record.get(campo) in (None, \"\", set())` cubre los tres vacíos y deja pasar el 0.0.",
         hints: [
-          "MISSING:owner ≠ OPEN_QUALITY_INCIDENT: separa schema incompleto de facet roto.",
-          "OPEN_QUALITY_INCIDENT cuando falta cualquier eslabón del facet.",
+          "`not 0.0` es verdadero en Python, y por eso el starter trataba la corrida perfecta como un hueco.",
+          "`sin_rastro` tiene dos huecos, y la respuesta nombra los dos.",
         ],
         edgeCases: [
-          "falta owner → MISSING:owner",
-          "fixture adverso: facet incompleto o null_rate alto → OPEN_QUALITY_INCIDENT",
-          "eventos sintéticos CASO-HYO-046-3B (sin PII)",
+          "Una corrida sin ningún valor vacío: 0.0.",
+          "Un dueño vacío y uno ausente.",
+          "Dos huecos a la vez.",
+          "Una calidad que nadie midió.",
         ],
-        tests: "`PASS OPEN_QUALITY_INCIDENT MISSING:owner`.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `OPEN_QUALITY_INCIDENT`, `MISSING:owner`, `MISSING:inputs,run_id`, `MISSING:null_rate`.",
         feedback:
-          "El adverso rompe varios eslabones a la vez; cualquiera basta para abrir incidente. MISSING:owner no es lo mismo que OPEN_QUALITY_INCIDENT.",
+          "El starter abría un incidente para la corrida perfecta y otro para la que no tenía rastro. Nombrar los huecos dice qué completar.",
         retrospective:
-          "MISSING:owner es incertidumbre de **control** (aún no sabes a quién paginar); OPEN_QUALITY_INCIDENT asume un facet documentado pero roto. El adverso rompe varios eslabones a la vez: cualquiera basta. El error clásico es abrir un incidente vacío de ownership. Pregunta: si solo falta owner, ¿por qué no abres OPEN de inmediato? Luego (E3): TRACE_LINEAGE recupera contexto.",
+          "Un hueco pide un dato y un incidente pide una reparación. Pregunta: ¿qué harías con un `null_rate` en `None`? Medirlo; mientras tanto no sabes si la tabla es buena. En E3 buscarás la corrida a partir de la tabla.",
         starterCode: {
           language: 'python',
           title: "s46-t3-b-e2.py",
-          code: `# CASO-HYO-046 · assess OPEN_QUALITY_INCIDENT
+          code: `# CASO-HYO-046 · corrida sana, corrida con mala calidad o rastro incompleto
+# DEFECT: un null_rate de 0.0 cuenta como hueco, y los huecos abren incidente
 def assess(record: dict) -> str:
-    required = {"case_id", "run_id", "inputs", "outputs", "metrics", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if (not record["inputs"]) or record["metrics"]["null_rate"] > 0.02
-        else "OPEN_QUALITY_INCIDENT"
-    )
+    huecos = sorted(c for c in BASE if not record.get(c))
+    if huecos == ["owner"]:
+        return "MISSING:owner"
+    return "OPEN_QUALITY_INCIDENT" if huecos or record["null_rate"] > MAX_NULL else "PASS"
 
-valid = {"case_id": "CASO-HYO-046-3B", "run_id": "run-hyo-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.01}, "owner": "analytics"}
-invalid = {"case_id": "CASO-HYO-046-3B", "run_id": "", "inputs": set(), "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.3}, "owner": ""}
-incomplete = {**valid}
-incomplete.pop("owner")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+MAX_NULL = 0.02
+BASE = {
+    "case_id": "CASO-HYO-046-3B",
+    "run_id": "run-hyo-46",
+    "inputs": {"raw-v2"},
+    "outputs": {"clean-v3"},
+    "code_version": "b07c",
+    "null_rate": 0.01,
+    "owner": "analytics",
+}
+CASOS = {
+    "completo": BASE,
+    "sin_nulos": {**BASE, "null_rate": 0.0},
+    "muchos_nulos": {**BASE, "null_rate": 0.3},
+    "owner_vacio": {**BASE, "owner": ""},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "owner"},
+    "sin_rastro": {**BASE, "run_id": "", "inputs": set()},
+    "sin_medir": {**BASE, "null_rate": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t3-b-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "run_id", "inputs", "outputs", "metrics", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ok = (
-        record["run_id"].startswith("run-")
-        and bool(record["inputs"])
-        and bool(record["outputs"])
-        and record["metrics"]["null_rate"] <= 0.02
-        and bool(record["owner"])
-    )
-    return "PASS" if ok else "OPEN_QUALITY_INCIDENT"
+    huecos = sorted(c for c in BASE if record.get(c) in (None, "", set()))
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    return "PASS" if record["null_rate"] <= MAX_NULL else "OPEN_QUALITY_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-3B", "run_id": "run-hyo-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.01}, "owner": "analytics"}
-invalid = {"case_id": "CASO-HYO-046-3B", "run_id": "", "inputs": set(), "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.3}, "owner": ""}
-incomplete = {**valid}
-incomplete.pop("owner")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('3B-10' == '3B-10')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS OPEN_QUALITY_INCIDENT MISSING:owner
-meets_contract True` ,
+MAX_NULL = 0.02
+BASE = {
+    "case_id": "CASO-HYO-046-3B",
+    "run_id": "run-hyo-46",
+    "inputs": {"raw-v2"},
+    "outputs": {"clean-v3"},
+    "code_version": "b07c",
+    "null_rate": 0.01,
+    "owner": "analytics",
+}
+CASOS = {
+    "completo": BASE,
+    "sin_nulos": {**BASE, "null_rate": 0.0},
+    "muchos_nulos": {**BASE, "null_rate": 0.3},
+    "owner_vacio": {**BASE, "owner": ""},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "owner"},
+    "sin_rastro": {**BASE, "run_id": "", "inputs": set()},
+    "sin_medir": {**BASE, "null_rate": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `completo PASS
+sin_nulos PASS
+muchos_nulos OPEN_QUALITY_INCIDENT
+owner_vacio MISSING:owner
+sin_clave MISSING:owner
+sin_rastro MISSING:inputs,run_id
+sin_medir MISSING:null_rate`,
         },
       },
       {
@@ -1961,75 +2642,90 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide lineage: CONTINUE o traza",
         preamble:
-          "- **Contexto:** sin owner se traza lineage; con facet roto se abre incidente de calidad.\n- **Meta:** `decide` → CONTINUE / OPEN_QUALITY_INCIDENT / TRACE_LINEAGE.\n- **Éxito:** `CONTINUE OPEN_QUALITY_INCIDENT TRACE_LINEAGE`.\n- **Límites:** no abras incidente por missing; no uses CONTINUE en incertidumbre.",
+          "- **Contexto:** alguien reporta un problema en una tabla, y tú tienes el registro de corridas.\n- **Meta:** escribir `decide`: seguir, abrir un incidente o reconstruir el linaje.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** busca la corrida por sus salidas; no uses el nombre de la tabla para adivinarla.",
         instruction:
-          "S46-T3-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → TRACE_LINEAGE.\n2. Predicado completo si hay campos.\n3. Facet roto → OPEN_QUALITY_INCIDENT; limpio → CONTINUE.\n4. Imprime en orden.",
-        hint: "Missing → TRACE_LINEAGE; facet roto → OPEN_QUALITY_INCIDENT.",
+          "S46-T3-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Encuentra la corrida que tiene la tabla en sus `outputs`.\n2. Comprueba que esa corrida tenga entradas, versión y dueño.\n3. Si no hay corrida o le falta algo, devuelve `TRACE_LINEAGE`.\n4. Con el rastro completo, decide por `null_rate`.",
+        hint: "Una lista por comprensión con `if dataset in corrida[\"outputs\"]` devuelve cero o una corrida.",
         hints: [
-          "TRACE_LINEAGE recupera contexto; OPEN_QUALITY_INCIDENT asume que ya conoces el facet roto.",
-          "CONTINUE solo con run-/IO/null_rate/owner completos.",
+          "`clean-v9` no aparece en ninguna salida: nadie registró quién lo produjo.",
+          "`bool(origen) and ...` evita leer `origen[0]` cuando la lista está vacía.",
         ],
         edgeCases: [
-          "falta owner → TRACE_LINEAGE",
-          "fixture adverso: calidad o run no trazable → OPEN_QUALITY_INCIDENT",
-          "eventos sintéticos CASO-HYO-046-3B (sin PII)",
+          "Una tabla cuya corrida no registró entradas.",
+          "Una tabla cuya corrida no tiene dueño.",
+          "Una tabla que ninguna corrida produjo, con pocos y con muchos nulos.",
         ],
-        tests: "CONTINUE OPEN_QUALITY_INCIDENT TRACE_LINEAGE.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `OPEN_QUALITY_INCIDENT`, `TRACE_LINEAGE`.",
         feedback:
-          "TRACE recupera contexto; OPEN asume que ya sabes qué se rompió. Un incidente vacío de ownership no sirve en el post mórtem de Huancayo — no lo disfraces de CONTINUE.",
+          "El starter solo miraba los nulos, así que daba por buena una tabla que nadie sabe de dónde salió. Con muchos nulos y sin rastro, reconstruir el linaje va primero, porque sin él no sabes dónde buscar la causa.",
         retrospective:
-          "TRACE_LINEAGE es el runbook cuando falta evidencia de ownership; OPEN_QUALITY_INCIDENT es cuando ya sabes qué se rompió en el facet. El error clásico es ticket de incidente sin run_id ni inputs. Pregunta: ¿qué tres campos del facet copias al post mórtem antes de “arreglar” clean-v3? Ese hábito alimenta el youDo y CP-N4-B.",
+          "El linaje se usa hacia atrás: de la tabla a la corrida y de ahí a sus entradas. Pregunta: ¿qué tres datos copias al ticket? La corrida, sus entradas y su dueño, para que otra persona repita la búsqueda.",
         starterCode: {
           language: 'python',
           title: "s46-t3-b-e3.py",
-          code: `# CASO-HYO-046 · decide OPEN_QUALITY_INCIDENT
-def decide(record: dict) -> str:
-    required = {"case_id", "run_id", "inputs", "outputs", "metrics", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if (not record["inputs"]) or record["metrics"]["null_rate"] > 0.02
-        else "OPEN_QUALITY_INCIDENT"
-    )
+          code: `# CASO-HYO-046 · del dataset roto a la corrida que lo produjo
+# DEFECT: solo mira la calidad y nunca busca la corrida
+def decide(dataset: str, null_rate: float) -> str:
+    return "CONTINUE" if null_rate <= MAX_NULL else "OPEN_QUALITY_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-3B", "run_id": "run-hyo-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.01}, "owner": "analytics"}
-invalid = {"case_id": "CASO-HYO-046-3B", "run_id": "", "inputs": set(), "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.3}, "owner": ""}
-uncertain = {**valid}
-uncertain.pop("owner")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+MAX_NULL = 0.02
+CORRIDAS = [
+    {"run_id": "run-45", "inputs": {"api"}, "outputs": {"raw-v2"}, "code_version": "a41f", "owner": "ingesta"},
+    {"run_id": "run-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "code_version": "b07c", "owner": "analytics"},
+    {"run_id": "run-47", "inputs": set(), "outputs": {"sedes-v1"}, "code_version": "b07c", "owner": "analytics"},
+    {"run_id": "run-48", "inputs": {"clean-v3"}, "outputs": {"report-v5"}, "code_version": "c93d", "owner": ""},
+]
+CASOS = {
+    "sano": ("clean-v3", 0.01),
+    "muchos_nulos": ("clean-v3", 0.3),
+    "sin_inputs": ("sedes-v1", 0.01),
+    "sin_owner": ("report-v5", 0.01),
+    "huerfano": ("clean-v9", 0.01),
+    "huerfano_y_nulos": ("clean-v9", 0.3),
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(*record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t3-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "run_id", "inputs", "outputs", "metrics", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "TRACE_LINEAGE"
-    ok = (
-        record["run_id"].startswith("run-")
-        and bool(record["inputs"])
-        and bool(record["outputs"])
-        and record["metrics"]["null_rate"] <= 0.02
-        and bool(record["owner"])
+          code: `def decide(dataset: str, null_rate: float) -> str:
+    origen = [corrida for corrida in CORRIDAS if dataset in corrida["outputs"]]
+    trazable = bool(origen) and all(
+        origen[0][campo] for campo in ("run_id", "inputs", "code_version", "owner")
     )
-    return "CONTINUE" if ok else "OPEN_QUALITY_INCIDENT"
+    if not trazable:
+        return "TRACE_LINEAGE"
+    meets_contract = null_rate <= MAX_NULL
+    return "CONTINUE" if meets_contract else "OPEN_QUALITY_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-3B", "run_id": "run-hyo-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.01}, "owner": "analytics"}
-invalid = {"case_id": "CASO-HYO-046-3B", "run_id": "", "inputs": set(), "outputs": {"clean-v3"}, "metrics": {"rows": 120, "null_rate": 0.3}, "owner": ""}
-uncertain = {**valid}
-uncertain.pop("owner")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "OPEN_QUALITY_INCIDENT", "TRACE_LINEAGE"]
-meets_contract = ('3B-11' == '3B-11')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE OPEN_QUALITY_INCIDENT TRACE_LINEAGE
-meets_contract True` ,
+MAX_NULL = 0.02
+CORRIDAS = [
+    {"run_id": "run-45", "inputs": {"api"}, "outputs": {"raw-v2"}, "code_version": "a41f", "owner": "ingesta"},
+    {"run_id": "run-46", "inputs": {"raw-v2"}, "outputs": {"clean-v3"}, "code_version": "b07c", "owner": "analytics"},
+    {"run_id": "run-47", "inputs": set(), "outputs": {"sedes-v1"}, "code_version": "b07c", "owner": "analytics"},
+    {"run_id": "run-48", "inputs": {"clean-v3"}, "outputs": {"report-v5"}, "code_version": "c93d", "owner": ""},
+]
+CASOS = {
+    "sano": ("clean-v3", 0.01),
+    "muchos_nulos": ("clean-v3", 0.3),
+    "sin_inputs": ("sedes-v1", 0.01),
+    "sin_owner": ("report-v5", 0.01),
+    "huerfano": ("clean-v9", 0.01),
+    "huerfano_y_nulos": ("clean-v9", 0.3),
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(*record))
+`,
+          output: `sano CONTINUE
+muchos_nulos OPEN_QUALITY_INCIDENT
+sin_inputs TRACE_LINEAGE
+sin_owner TRACE_LINEAGE
+huerfano TRACE_LINEAGE
+huerfano_y_nulos TRACE_LINEAGE`,
         },
       },
       {
@@ -2038,63 +2734,101 @@ meets_contract True` ,
         kind: "guided",
         title: "Merge incremental: keys y cero delta",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-4A`, la partición `2026-07-22` solo es sana si keys alinean, el re-run no cambia filas y los small files están bajo techo.\n- **Meta:** tres conjunciones: source_keys==target_keys ∧ second_run_changes==0 ∧ small_files≤max.\n- **Éxito:** `S46-T4-A PASS`.\n- **Límites:** no ignores small_files; no mutes el fixture.",
+          "- **Contexto:** en `CASO-HYO-046-4A`, cada lote se une a la partición y se repite para comprobar que nada cambia.\n- **Meta:** reparar `merge_incremental` y completar las reglas de `estado`.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** cuenta cambios y no filas leídas; no edites los lotes.",
         instruction:
-          "S46-T4-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: predicado invertido e incompleto.\n2. Exige equality de keys.\n3. Exige second_run_changes == 0 y small_files ≤ max_small_files.\n4. PASS o REBUILD_PARTITION; print `S46-T4-A`.",
-        hint: "Tres conjunciones: keys iguales, cero cambios en re-run y small files bajo techo.",
+          "S46-T4-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Suma un cambio solo cuando la fila es nueva o distinta de la guardada.\n2. Comprueba que la partición tenga las mismas claves que la fuente.\n3. Exige que la segunda corrida cambie cero filas.\n4. Compara `small_files` con su máximo.",
+        hint: "`target.get(row[key]) != row` es verdadero si la clave falta o si algún valor cambió.",
         hints: [
-          "source_keys == target_keys AND second_run_changes == 0 AND small_files ≤ max_small_files.",
-          "second_run_changes > 0 implica que el merge no es idempotente.",
+          "`valor_corregido` cambia una fila en la primera corrida: si solo insertas claves nuevas, pierdes esa corrección.",
+          "En `dos_versiones`, el lote trae `a` con 1 y con 9: cada repetición escribe las dos.",
         ],
         edgeCases: [
-          "falta max_small_files → REVIEW_INCREMENTAL_KEY / MISSING",
-          "fixture adverso: keys drift, re-run con cambios o small_files alto → REBUILD_PARTITION",
-          "eventos sintéticos CASO-HYO-046-4A (sin PII)",
+          "Una corrección de un valor que ya existía.",
+          "Una clave en la partición que la fuente no tiene.",
+          "Un lote con dos versiones de la misma clave.",
+          "Un número de archivos igual al máximo y otro por encima.",
         ],
-        tests: "`S46-T4-A PASS`.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REBUILD_PARTITION`.",
         feedback:
-          "Idempotencia de partición = keys alineadas + segundo run sin delta + higiene de archivos. second_run_changes > 0 implica que el merge no es función del batch de entrada.",
+          "El starter devolvía cuántas filas leyó, así que la segunda corrida nunca daba cero. Al contar cambios, las corridas limpias llegan a cero y queda a la vista el lote con dos versiones.",
         retrospective:
-          "El segundo run con cero cambios es la prueba del gate de partición. Solo mirar keys deja pasar delta>0 o small files fuera de techo. El error clásico es “las keys coinciden ⇒ merge OK”. Pregunta: ¿por qué small_files también entra al contrato y no solo el conteo de filas? Siguiente (E2): drift + delta + small files altos.",
+          "Cada línea muestra los cambios de la primera corrida, los de la segunda y la decisión. Pregunta: ¿qué arreglas en `dos_versiones`, el merge o el lote? El lote: alguien debe decidir qué versión vale. En E2 recibirás las medidas ya tomadas.",
         starterCode: {
           language: 'python',
           title: "s46-t4-a-e1.py",
-          code: `# CASO-HYO-046 · partition incremental idempotent
-record = {
-    "case_id": "CASO-HYO-046-4A",
-    "partition": "2026-07-22",
-    "source_keys": {"a", "b", "c"},
-    "target_keys": {"a", "b", "c"},
-    "second_run_changes": 0,
-    "small_files": 2,
-    "max_small_files": 5,
+          code: `# CASO-HYO-046 · el segundo run debe cambiar cero filas
+# DEFECT: devuelve las filas leídas, no las que cambiaron
+def merge_incremental(target: dict, rows: list, key: str) -> int:
+    for row in rows:
+        target[row[key]] = dict(row)
+    return len(rows)
+
+def estado(record: dict) -> str:
+    sink = dict(record["target"])
+    primera = merge_incremental(sink, record["rows"], "id")
+    segunda = merge_incremental(sink, record["rows"], "id")
+    meets_contract = segunda == 0
+    return f"{primera} {segunda} " + ("PASS" if meets_contract else "REBUILD_PARTITION")
+
+A, B = {"id": "a", "v": 1}, {"id": "b", "v": 2}
+A9 = {"id": "a", "v": 9}
+BASE = {"target": {}, "rows": [A, B], "small_files": 2, "max_small_files": 5}
+CASOS = {
+    "particion_nueva": BASE,
+    "valor_corregido": {**BASE, "target": {"a": A, "b": B}, "rows": [A9, B]},
+    "en_el_techo": {**BASE, "small_files": 5},
+    "clave_sobrante": {**BASE, "target": {"z": {"id": "z", "v": 7}}},
+    "dos_versiones": {**BASE, "rows": [A, A9]},
+    "muchos_archivos": {**BASE, "small_files": 6},
 }
-meets_contract = record["source_keys"] != record["target_keys"] or record["second_run_changes"] > 0
-status = "PASS" if meets_contract else "REBUILD_PARTITION"
-print("S46-T4-A", status)
-` ,
+
+for nombre, record in CASOS.items():
+    print("S46-T4-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t4-a-e1.py",
-          code: `record = {
-    "case_id": "CASO-HYO-046-4A",
-    "partition": "2026-07-22",
-    "source_keys": {"a", "b", "c"},
-    "target_keys": {"a", "b", "c"},
-    "second_run_changes": 0,
-    "small_files": 2,
-    "max_small_files": 5,
+          code: `def merge_incremental(target: dict, rows: list, key: str) -> int:
+    cambios = 0
+    for row in rows:
+        if target.get(row[key]) != row:
+            target[row[key]] = dict(row)
+            cambios += 1
+    return cambios
+
+def estado(record: dict) -> str:
+    sink = dict(record["target"])
+    primera = merge_incremental(sink, record["rows"], "id")
+    segunda = merge_incremental(sink, record["rows"], "id")
+    meets_contract = (
+        sink.keys() == {row["id"] for row in record["rows"]}
+        and segunda == 0
+        and record["small_files"] <= record["max_small_files"]
+    )
+    return f"{primera} {segunda} " + ("PASS" if meets_contract else "REBUILD_PARTITION")
+
+A, B = {"id": "a", "v": 1}, {"id": "b", "v": 2}
+A9 = {"id": "a", "v": 9}
+BASE = {"target": {}, "rows": [A, B], "small_files": 2, "max_small_files": 5}
+CASOS = {
+    "particion_nueva": BASE,
+    "valor_corregido": {**BASE, "target": {"a": A, "b": B}, "rows": [A9, B]},
+    "en_el_techo": {**BASE, "small_files": 5},
+    "clave_sobrante": {**BASE, "target": {"z": {"id": "z", "v": 7}}},
+    "dos_versiones": {**BASE, "rows": [A, A9]},
+    "muchos_archivos": {**BASE, "small_files": 6},
 }
-meets_contract = (
-    record["source_keys"] == record["target_keys"]
-    and record["second_run_changes"] == 0
-    and record["small_files"] <= record["max_small_files"]
-)
-status = "PASS" if meets_contract else "REBUILD_PARTITION"
-print("S46-T4-A", status)
-assert meets_contract is True` ,
-          output: `S46-T4-A PASS` ,
+
+for nombre, record in CASOS.items():
+    print("S46-T4-A", nombre, estado(record))
+`,
+          output: `S46-T4-A particion_nueva 2 0 PASS
+S46-T4-A valor_corregido 1 0 PASS
+S46-T4-A en_el_techo 2 0 PASS
+S46-T4-A clave_sobrante 2 0 REBUILD_PARTITION
+S46-T4-A dos_versiones 2 2 REBUILD_PARTITION
+S46-T4-A muchos_archivos 2 0 REBUILD_PARTITION`,
         },
       },
       {
@@ -2103,71 +2837,107 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de merge (PASS / REBUILD / MISSING)",
         preamble:
-          "- **Contexto:** el revisor de particiones reconstruye cuando el sink ya no es función del batch; no adivina el techo de small files.\n- **Meta:** `assess` → PASS / REBUILD_PARTITION / MISSING:max_small_files.\n- **Éxito:** `PASS REBUILD_PARTITION MISSING:max_small_files`.\n- **Límites:** missing de max antes de comparar; cualquier condición rota basta para REBUILD.",
+          "- **Contexto:** la revisión nocturna recibe las medidas de cada partición, y a veces nadie acordó el máximo de archivos.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 8 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no inventes un máximo; una clave que sobra también es un error.",
         instruction:
-          "S46-T4-A-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva missing.\n2. ok = keys iguales ∧ changes==0 ∧ small_files ≤ max.\n3. Si no → REBUILD_PARTITION.\n4. Imprime las tres rutas.",
-        hint: "Missing de max_small_files antes de comparar small_files.",
+          "S46-T4-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Reúne los campos sin valor y nómbralos después de `MISSING:`.\n2. Exige que las claves de la fuente y de la partición sean las mismas.\n3. Exige cero cambios en la segunda corrida.\n4. Compara los archivos con el máximo acordado.",
+        hint: "`<=` entre conjuntos pregunta si uno está dentro del otro. Para exigir que sean iguales usa `==`.",
         hints: [
-          "Keys drift o second_run_changes > 0 o small_files alto → REBUILD_PARTITION.",
-          "REBUILD_PARTITION si cualquier condición de merge/higiene falla.",
+          "Con `target_keys` igual a `{a, b, c, z}`, la fuente está contenida, pero `z` ya no existe en ella.",
+          "`second_run_changes` vale 0 en una partición sana: no lo trates como hueco.",
         ],
         edgeCases: [
-          "falta max_small_files → MISSING:max_small_files",
-          "fixture adverso: merge no idempotente o small files → REBUILD_PARTITION",
-          "eventos sintéticos CASO-HYO-046-4A (sin PII)",
+          "Una clave que falta y otra que sobra.",
+          "Cambios en la segunda corrida.",
+          "Un máximo en `None` y uno ausente.",
         ],
-        tests: "`PASS REBUILD_PARTITION MISSING:max_small_files`.",
+        tests: "Imprime 8 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REBUILD_PARTITION`, `MISSING:max_small_files`.",
         feedback:
-          "Rebuild es la respuesta a un sink que ya no es función del batch de entrada: keys drift, delta en re-run o small files fuera de techo.",
+          "El starter inventaba un máximo de 100 y aprobaba particiones que nadie había diseñado. También dejaba pasar una fila que la fuente ya borró.",
         retrospective:
-          "REBUILD_PARTITION responde a un sink que ya no es función del batch (keys drift, delta en re-run o higiene rota). MISSING:max_small_files es incertidumbre de **diseño** del techo, no un rebuild automático. El error clásico es reconstruir sin saber el límite. Pregunta: ¿qué evidencia imprime el revisor antes de REBUILD? Luego (E3): REVIEW_INCREMENTAL_KEY.",
+          "Rehacer una partición corrige los datos, pero no decide el diseño. Pregunta: ¿por qué no rehacer cuando falta el máximo? Porque volverías a crear la misma partición sin saber si está bien. En E3 inspeccionarás los archivos.",
         starterCode: {
           language: 'python',
           title: "s46-t4-a-e2.py",
-          code: `# CASO-HYO-046 · assess REBUILD_PARTITION
+          code: `# CASO-HYO-046 · partición sana, partición por rehacer o techo sin acordar
+# DEFECT: inventa un techo de 100 y no ve las claves que sobran
 def assess(record: dict) -> str:
-    required = {"case_id", "partition", "source_keys", "target_keys", "second_run_changes", "small_files", "max_small_files"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if record["source_keys"] != record["target_keys"] or record["second_run_changes"] > 0
-        else "REBUILD_PARTITION"
+    techo = record.get("max_small_files") or 100
+    meets_contract = (
+        record["source_keys"] <= record["target_keys"]
+        and record["second_run_changes"] == 0
+        and record["small_files"] <= techo
     )
+    return "PASS" if meets_contract else "REBUILD_PARTITION"
 
-valid = {"case_id": "CASO-HYO-046-4A", "partition": "2026-07-22", "source_keys": {"a", "b", "c"}, "target_keys": {"a", "b", "c"}, "second_run_changes": 0, "small_files": 2, "max_small_files": 5}
-invalid = {"case_id": "CASO-HYO-046-4A", "partition": "all", "source_keys": {"a", "b", "c"}, "target_keys": {"a"}, "second_run_changes": 3, "small_files": 30, "max_small_files": 5}
-incomplete = {**valid}
-incomplete.pop("max_small_files")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+BASE = {
+    "case_id": "CASO-HYO-046-4A",
+    "partition": "2026-07-22",
+    "source_keys": {"a", "b", "c"},
+    "target_keys": {"a", "b", "c"},
+    "second_run_changes": 0,
+    "small_files": 2,
+    "max_small_files": 5,
+}
+CASOS = {
+    "limpia": BASE,
+    "en_el_techo": {**BASE, "small_files": 5},
+    "falta_una_clave": {**BASE, "target_keys": {"a", "b"}},
+    "sobra_una_clave": {**BASE, "target_keys": {"a", "b", "c", "z"}},
+    "delta_en_el_rerun": {**BASE, "second_run_changes": 3},
+    "muchos_archivos": {**BASE, "small_files": 30},
+    "techo_vacio": {**BASE, "max_small_files": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "max_small_files"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t4-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "partition", "source_keys", "target_keys", "second_run_changes", "small_files", "max_small_files"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ok = (
+    huecos = sorted(c for c in BASE if record.get(c) in (None, ""))
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    meets_contract = (
         record["source_keys"] == record["target_keys"]
         and record["second_run_changes"] == 0
         and record["small_files"] <= record["max_small_files"]
     )
-    return "PASS" if ok else "REBUILD_PARTITION"
+    return "PASS" if meets_contract else "REBUILD_PARTITION"
 
-valid = {"case_id": "CASO-HYO-046-4A", "partition": "2026-07-22", "source_keys": {"a", "b", "c"}, "target_keys": {"a", "b", "c"}, "second_run_changes": 0, "small_files": 2, "max_small_files": 5}
-invalid = {"case_id": "CASO-HYO-046-4A", "partition": "all", "source_keys": {"a", "b", "c"}, "target_keys": {"a"}, "second_run_changes": 3, "small_files": 30, "max_small_files": 5}
-incomplete = {**valid}
-incomplete.pop("max_small_files")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('4A-12' == '4A-12')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS REBUILD_PARTITION MISSING:max_small_files
-meets_contract True` ,
+BASE = {
+    "case_id": "CASO-HYO-046-4A",
+    "partition": "2026-07-22",
+    "source_keys": {"a", "b", "c"},
+    "target_keys": {"a", "b", "c"},
+    "second_run_changes": 0,
+    "small_files": 2,
+    "max_small_files": 5,
+}
+CASOS = {
+    "limpia": BASE,
+    "en_el_techo": {**BASE, "small_files": 5},
+    "falta_una_clave": {**BASE, "target_keys": {"a", "b"}},
+    "sobra_una_clave": {**BASE, "target_keys": {"a", "b", "c", "z"}},
+    "delta_en_el_rerun": {**BASE, "second_run_changes": 3},
+    "muchos_archivos": {**BASE, "small_files": 30},
+    "techo_vacio": {**BASE, "max_small_files": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "max_small_files"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `limpia PASS
+en_el_techo PASS
+falta_una_clave REBUILD_PARTITION
+sobra_una_clave REBUILD_PARTITION
+delta_en_el_rerun REBUILD_PARTITION
+muchos_archivos REBUILD_PARTITION
+techo_vacio MISSING:max_small_files
+sin_clave MISSING:max_small_files`,
         },
       },
       {
@@ -2176,73 +2946,103 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide merge: CONTINUE o revisa la clave",
         preamble:
-          "- **Contexto:** sin `max_small_files` se revisa el diseño del merge; con delta en re-run se reconstruye.\n- **Meta:** `decide` → CONTINUE / REBUILD_PARTITION / REVIEW_INCREMENTAL_KEY.\n- **Éxito:** `CONTINUE REBUILD_PARTITION REVIEW_INCREMENTAL_KEY`.\n- **Límites:** no rebuild automático por missing; no CONTINUAR en incertidumbre.",
+          "- **Contexto:** recibes la lista de archivos de una partición, con las claves que contiene cada uno.\n- **Meta:** escribir `decide`: seguir, rehacer o revisar el diseño.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no pases las claves a un `set` antes de buscar repetidas; el máximo está en `MAX_FILES`.",
         instruction:
-          "S46-T4-A-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → REVIEW_INCREMENTAL_KEY.\n2. Predicado de E1/E2.\n3. Merge roto → REBUILD; limpio → CONTINUE.\n4. Imprime en orden.",
-        hint: "Missing → REVIEW_INCREMENTAL_KEY; merge roto → REBUILD_PARTITION.",
+          "S46-T4-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Busca el máximo de la partición en `MAX_FILES`.\n2. Si no hay máximo acordado, devuelve `REVIEW_INCREMENTAL_KEY`.\n3. Reúne las claves de todos los archivos y compáralas con la fuente, sin perder repetidas.\n4. Revisa la segunda corrida y cuenta los archivos.",
+        hint: "Una lista conserva las repetidas; `sorted(lista) == sorted(conjunto)` falla si alguna sobra.",
         hints: [
-          "REVIEW_INCREMENTAL_KEY es missing de diseño de clave; REBUILD es merge/higiene rota.",
-          "CONTINUE solo con keys iguales, second_run_changes 0 y small_files bajo techo.",
+          "En `clave_en_dos_archivos`, `b` está en dos archivos: la tabla tendría dos filas para `b`.",
+          "`MAX_FILES.get(particion)` devuelve `None` si el valor es `None` o si la partición no está.",
         ],
         edgeCases: [
-          "falta max_small_files → REVIEW_INCREMENTAL_KEY",
-          "fixture adverso: re-run con delta → REBUILD_PARTITION",
-          "eventos sintéticos CASO-HYO-046-4A (sin PII)",
+          "Una clave escrita en dos archivos.",
+          "Dos archivos vacíos que superan el máximo.",
+          "Una partición sin máximo acordado y otra sin registrar.",
         ],
-        tests: "CONTINUE REBUILD_PARTITION REVIEW_INCREMENTAL_KEY.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `REBUILD_PARTITION`, `REVIEW_INCREMENTAL_KEY`.",
         feedback:
-          "REVIEW no es un rebuild automático: primero cierras el límite de diseño. REBUILD asume que el merge ya corrompió o dejó basura de small files. CONTINUE solo con keys alineadas, delta 0 y techo respetado.",
+          "El `set` del starter juntaba las dos copias de `b` y la partición parecía sana. Contar los archivos descubre los que quedaron vacíos después de un proceso cortado.",
         retrospective:
-          "REVIEW_INCREMENTAL_KEY es incertidumbre de diseño (falta max_small_files o clave mal elegida); REBUILD es breach **materializado** en el sink. Rebuild a ciegas no arregla el contrato del portfolio ni el gate CP-N4-B. Pregunta: ¿qué prueba el `second_run_changes==0` en 30 segundos de defensa? Ese número es la evidencia del youDo.",
+          "La evidencia sale de los archivos y no de un campo que dice que todo está bien. Pregunta: ¿qué demuestra `second_run_changes == 0` que las claves no demuestran? Que los valores tampoco cambian al repetir.",
         starterCode: {
           language: 'python',
           title: "s46-t4-a-e3.py",
-          code: `# CASO-HYO-046 · decide REBUILD_PARTITION
+          code: `# CASO-HYO-046 · la partición se inspecciona archivo por archivo
+# DEFECT: un set esconde la clave repetida, y nadie cuenta los archivos
 def decide(record: dict) -> str:
-    required = {"case_id", "partition", "source_keys", "target_keys", "second_run_changes", "small_files", "max_small_files"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if record["source_keys"] != record["target_keys"] or record["second_run_changes"] > 0
-        else "REBUILD_PARTITION"
-    )
+    claves = {clave for filas in record["archivos"].values() for clave in filas}
+    meets_contract = claves == record["source_keys"]
+    return "CONTINUE" if meets_contract else "REBUILD_PARTITION"
 
-valid = {"case_id": "CASO-HYO-046-4A", "partition": "2026-07-22", "source_keys": {"a", "b", "c"}, "target_keys": {"a", "b", "c"}, "second_run_changes": 0, "small_files": 2, "max_small_files": 5}
-invalid = {"case_id": "CASO-HYO-046-4A", "partition": "all", "source_keys": {"a", "b", "c"}, "target_keys": {"a"}, "second_run_changes": 3, "small_files": 30, "max_small_files": 5}
-uncertain = {**valid}
-uncertain.pop("max_small_files")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+MAX_FILES = {"2026-07-22": 3, "2026-07-23": None}
+BASE = {
+    "partition": "2026-07-22",
+    "source_keys": {"a", "b"},
+    "archivos": {"parte-0": ["a"], "parte-1": ["b"]},
+    "second_run_changes": 0,
+}
+CASOS = {
+    "limpia": BASE,
+    "clave_en_dos_archivos": {**BASE, "archivos": {"parte-0": ["a", "b"], "parte-1": ["b"]}},
+    "falta_una_clave": {**BASE, "archivos": {"parte-0": ["a"]}},
+    "delta_en_el_rerun": {**BASE, "second_run_changes": 2},
+    "muchos_archivos": {
+        **BASE,
+        "archivos": {"parte-0": ["a"], "parte-1": ["b"], "parte-2": [], "parte-3": []},
+    },
+    "techo_sin_acordar": {**BASE, "partition": "2026-07-23"},
+    "particion_sin_registrar": {**BASE, "partition": "2026-07-24"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t4-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "partition", "source_keys", "target_keys", "second_run_changes", "small_files", "max_small_files"}
-    missing = sorted(required - record.keys())
-    if missing:
+    techo = MAX_FILES.get(record["partition"])
+    if techo is None:
         return "REVIEW_INCREMENTAL_KEY"
-    ok = (
-        record["source_keys"] == record["target_keys"]
+    claves = [clave for filas in record["archivos"].values() for clave in filas]
+    meets_contract = (
+        sorted(claves) == sorted(record["source_keys"])
         and record["second_run_changes"] == 0
-        and record["small_files"] <= record["max_small_files"]
+        and len(record["archivos"]) <= techo
     )
-    return "CONTINUE" if ok else "REBUILD_PARTITION"
+    return "CONTINUE" if meets_contract else "REBUILD_PARTITION"
 
-valid = {"case_id": "CASO-HYO-046-4A", "partition": "2026-07-22", "source_keys": {"a", "b", "c"}, "target_keys": {"a", "b", "c"}, "second_run_changes": 0, "small_files": 2, "max_small_files": 5}
-invalid = {"case_id": "CASO-HYO-046-4A", "partition": "all", "source_keys": {"a", "b", "c"}, "target_keys": {"a"}, "second_run_changes": 3, "small_files": 30, "max_small_files": 5}
-uncertain = {**valid}
-uncertain.pop("max_small_files")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REBUILD_PARTITION", "REVIEW_INCREMENTAL_KEY"]
-meets_contract = ('4A-13' == '4A-13')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE REBUILD_PARTITION REVIEW_INCREMENTAL_KEY
-meets_contract True` ,
+MAX_FILES = {"2026-07-22": 3, "2026-07-23": None}
+BASE = {
+    "partition": "2026-07-22",
+    "source_keys": {"a", "b"},
+    "archivos": {"parte-0": ["a"], "parte-1": ["b"]},
+    "second_run_changes": 0,
+}
+CASOS = {
+    "limpia": BASE,
+    "clave_en_dos_archivos": {**BASE, "archivos": {"parte-0": ["a", "b"], "parte-1": ["b"]}},
+    "falta_una_clave": {**BASE, "archivos": {"parte-0": ["a"]}},
+    "delta_en_el_rerun": {**BASE, "second_run_changes": 2},
+    "muchos_archivos": {
+        **BASE,
+        "archivos": {"parte-0": ["a"], "parte-1": ["b"], "parte-2": [], "parte-3": []},
+    },
+    "techo_sin_acordar": {**BASE, "partition": "2026-07-23"},
+    "particion_sin_registrar": {**BASE, "partition": "2026-07-24"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `limpia CONTINUE
+clave_en_dos_archivos REBUILD_PARTITION
+falta_una_clave REBUILD_PARTITION
+delta_en_el_rerun REBUILD_PARTITION
+muchos_archivos REBUILD_PARTITION
+techo_sin_acordar REVIEW_INCREMENTAL_KEY
+particion_sin_registrar REVIEW_INCREMENTAL_KEY`,
         },
       },
       {
@@ -2251,64 +3051,109 @@ meets_contract True` ,
         kind: "guided",
         title: "SLI, RTO, post mórtem y owner",
         preamble:
-          "- **Contexto:** en `CASO-HYO-046-4B`, el simulacro de operaciones de atenciones solo pasa si cumplen la frescura, el RTO, las acciones y `owner`.\n- **Meta:** `freshness_sli ≥ freshness_slo ∧ rto_minutes ≤ target_rto_minutes ∧ postmortem_actions ≥ 1 ∧ owner`.\n- **Éxito:** `S46-T4-B PASS`.\n- **Límites:** no apruebes con `postmortem_actions = 0`; no ignores `owner`.",
+          "- **Contexto:** en `CASO-HYO-046-4B`, el tablero de atenciones promete 99 % de ventanas a tiempo y recuperarse en 30 minutos.\n- **Meta:** reparar `estado` para que revise la frescura, la recuperación, las acciones y el dueño.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** los valores iguales al límite cumplen; no uses el RTO como si fuera una medida.",
         instruction:
-          "S46-T4-B-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: predicado invertido e incompleto.\n2. Compara sli con slo (≥) y rto con target (≤).\n3. Exige postmortem_actions ≥ 1 y bool(owner).\n4. PASS o DECLARE_DATA_INCIDENT; print `S46-T4-B`.",
-        hint: "SLI es la medida (≥ objetivo); RTO es tiempo de recuperación (≤ target).",
+          "S46-T4-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si no hay dueño, devuelve `ACTIVATE_RECOVERY_RUNBOOK`.\n2. Calcula el SLI: ventanas frescas entre ventanas totales.\n3. Compara la recuperación medida con el RTO.\n4. Exige al menos una acción de post mórtem.",
+        hint: "El SLI debe ser mayor o igual que su objetivo; la recuperación, menor o igual que su límite.",
         hints: [
-          "PASS si sli ≥ slo AND rto ≤ target_rto AND postmortem_actions ≥ 1 AND owner no vacío.",
-          "postmortem_actions=0 o owner vacío fallan el simulacro.",
+          "198 de 200 es 0.99: justo el objetivo, y cumple.",
+          "Un solo límite incumplido basta para `DECLARE_DATA_INCIDENT`.",
         ],
         edgeCases: [
-          "falta owner → ACTIVATE_RECOVERY_RUNBOOK / MISSING",
-          "fixture adverso: SLI bajo, RTO alto o sin acciones → DECLARE_DATA_INCIDENT",
-          "eventos sintéticos CASO-HYO-046-4B (sin PII)",
+          "Los tres límites alcanzados con exactitud.",
+          "Cada límite incumplido por separado.",
+          "Un servicio sano sin dueño.",
         ],
-        tests: "`S46-T4-B PASS`.",
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `DECLARE_DATA_INCIDENT`, `ACTIVATE_RECOVERY_RUNBOOK`.",
         feedback:
-          "SLO de datos se demuestra con desigualdades y dueño, no con un README. Un simulacro sin acciones de post mórtem o con RTO por encima del target es teatro: el on-call de Huancayo no tiene runbook ejecutable.",
+          "El starter solo miraba la frescura, y con `>` rechazaba el objetivo cumplido con exactitud. Así una recuperación de 90 minutos pasaba sin que nadie la revisara.",
         retrospective:
-          "Cuatro eslabones: sli ≥ slo, rto ≤ target, ≥1 acción de post mórtem y owner. Mirar solo el porcentaje de frescura es teatro operativo. El error clásico es PASS con `postmortem_actions=0`. Pregunta: ¿qué demuestra un simulacro sin acciones concretas? Siguiente (E2): adverso multi-indicador.",
+          "El SLO y el RTO se acuerdan; el SLI y la recuperación se miden. Pregunta: ¿qué te dice un simulacro sin acciones? Que nadie anotó qué mejorar, así que el próximo fallo costará lo mismo. En E2 faltará evidencia.",
         starterCode: {
           language: 'python',
           title: "s46-t4-b-e1.py",
-          code: `# CASO-HYO-046 · freshness SLI/SLO + RTO
-record = {
+          code: `# CASO-HYO-046 · ¿el servicio cumple lo que prometió?
+# DEFECT: mide la frescura y olvida la recuperación, las acciones y el dueño
+def estado(record: dict) -> str:
+    sli = record["ventanas_frescas"] / record["ventanas_totales"]
+    meets_contract = sli > record["freshness_slo"]
+    return "PASS" if meets_contract else "DECLARE_DATA_INCIDENT"
+
+BASE = {
     "case_id": "CASO-HYO-046-4B",
-    "freshness_sli": 0.995,
+    "ventanas_frescas": 199,
+    "ventanas_totales": 200,
     "freshness_slo": 0.99,
-    "rto_minutes": 25,
-    "target_rto_minutes": 30,
+    "recovery_minutes": 25,
+    "rto_minutes": 30,
     "postmortem_actions": 3,
     "owner": "data-oncall",
 }
-meets_contract = record["freshness_sli"] < record["freshness_slo"] or record["rto_minutes"] > record["target_rto_minutes"]
-status = "PASS" if meets_contract else "DECLARE_DATA_INCIDENT"
-print("S46-T4-B", status)
-` ,
+CASOS = {
+    "sano": BASE,
+    "justo_en_los_limites": {
+        **BASE,
+        "ventanas_frescas": 198,
+        "recovery_minutes": 30,
+        "postmortem_actions": 1,
+    },
+    "poca_frescura": {**BASE, "ventanas_frescas": 160},
+    "recuperacion_lenta": {**BASE, "recovery_minutes": 90},
+    "sin_acciones": {**BASE, "postmortem_actions": 0},
+    "sin_owner": {**BASE, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T4-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t4-b-e1.py",
-          code: `record = {
+          code: `def estado(record: dict) -> str:
+    if not record["owner"]:
+        return "ACTIVATE_RECOVERY_RUNBOOK"
+    sli = record["ventanas_frescas"] / record["ventanas_totales"]
+    meets_contract = (
+        sli >= record["freshness_slo"]
+        and record["recovery_minutes"] <= record["rto_minutes"]
+        and record["postmortem_actions"] >= 1
+    )
+    return "PASS" if meets_contract else "DECLARE_DATA_INCIDENT"
+
+BASE = {
     "case_id": "CASO-HYO-046-4B",
-    "freshness_sli": 0.995,
+    "ventanas_frescas": 199,
+    "ventanas_totales": 200,
     "freshness_slo": 0.99,
-    "rto_minutes": 25,
-    "target_rto_minutes": 30,
+    "recovery_minutes": 25,
+    "rto_minutes": 30,
     "postmortem_actions": 3,
     "owner": "data-oncall",
 }
-meets_contract = (
-    record["freshness_sli"] >= record["freshness_slo"]
-    and record["rto_minutes"] <= record["target_rto_minutes"]
-    and record["postmortem_actions"] >= 1
-    and bool(record["owner"])
-)
-status = "PASS" if meets_contract else "DECLARE_DATA_INCIDENT"
-print("S46-T4-B", status)
-assert meets_contract is True` ,
-          output: `S46-T4-B PASS` ,
+CASOS = {
+    "sano": BASE,
+    "justo_en_los_limites": {
+        **BASE,
+        "ventanas_frescas": 198,
+        "recovery_minutes": 30,
+        "postmortem_actions": 1,
+    },
+    "poca_frescura": {**BASE, "ventanas_frescas": 160},
+    "recuperacion_lenta": {**BASE, "recovery_minutes": 90},
+    "sin_acciones": {**BASE, "postmortem_actions": 0},
+    "sin_owner": {**BASE, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print("S46-T4-B", nombre, estado(record))
+`,
+          output: `S46-T4-B sano PASS
+S46-T4-B justo_en_los_limites PASS
+S46-T4-B poca_frescura DECLARE_DATA_INCIDENT
+S46-T4-B recuperacion_lenta DECLARE_DATA_INCIDENT
+S46-T4-B sin_acciones DECLARE_DATA_INCIDENT
+S46-T4-B sin_owner ACTIVATE_RECOVERY_RUNBOOK`,
         },
       },
       {
@@ -2317,72 +3162,103 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de ops (PASS / INCIDENT / MISSING)",
         preamble:
-          "- **Contexto:** el on-call declara incidente por evidencia numérica, no por “anda lento”.\n- **Meta:** `assess` → PASS / DECLARE_DATA_INCIDENT / MISSING:owner.\n- **Éxito:** `PASS DECLARE_DATA_INCIDENT MISSING:owner`.\n- **Límites:** missing primero; un solo indicador roto basta para DECLARE.",
+          "- **Contexto:** la persona de guardia recibe el resumen del servicio, a veces sin dueño o sin simulacro.\n- **Meta:** implementar `assess` con sus tres respuestas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** cero acciones es una medida mala y no un dato ausente.",
         instruction:
-          "S46-T4-B-E2 · Salida: debe devolver el PASS del contrato. 1. Conserva missing.\n2. ok = sli≥slo ∧ rto≤target ∧ actions≥1 ∧ owner.\n3. Si no → DECLARE_DATA_INCIDENT.\n4. Imprime las tres rutas.",
-        hint: "Missing de owner antes de comparar SLI; el adverso falla por varios indicadores a la vez.",
+          "S46-T4-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Reúne los campos sin valor y nómbralos.\n2. Compara el SLI con el SLO y la recuperación con el RTO.\n3. Exige al menos una acción.\n4. Devuelve `PASS` o `DECLARE_DATA_INCIDENT`.",
+        hint: "Usa `in (None, \"\")` para buscar huecos: con `not`, el 0 de `sin_acciones` parecería ausente.",
         hints: [
-          "Un solo indicador roto basta para DECLARE_DATA_INCIDENT (no esperes que fallen todos).",
-          "DECLARE_DATA_INCIDENT si sli<slo o rto>target o actions<1 o owner vacío.",
+          "Con 31 minutos y un RTO de 30, la recuperación no cabe en el límite.",
+          "`sin_simulacro` tiene la recuperación en `None`: nadie la midió, así que falta el dato.",
         ],
         edgeCases: [
-          "falta owner → MISSING:owner",
-          "fixture adverso: SLI/RTO/acciones rotas → DECLARE_DATA_INCIDENT",
-          "eventos sintéticos CASO-HYO-046-4B (sin PII)",
+          "Una recuperación un minuto por encima del RTO.",
+          "Cero acciones registradas.",
+          "Un dueño vacío y uno ausente.",
+          "Una recuperación que nadie midió.",
         ],
-        tests: "`PASS DECLARE_DATA_INCIDENT MISSING:owner`.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `DECLARE_DATA_INCIDENT`, `MISSING:owner`, `MISSING:recovery_minutes`.",
         feedback:
-          "El incidente se declara por evidencia numérica (SLI, RTO, acciones), no por sensación de “anda lento” en el dashboard de Huancayo. Un solo indicador roto basta.",
+          "El starter pedía el número de acciones cuando ya lo tenía: era 0, y eso es un incumplimiento. Tampoco comparaba la recuperación con el RTO.",
         retrospective:
-          "El incidente se declara con **evidencia numérica** (SLI, RTO, acciones), no por “anda lento”. Un solo indicador roto basta para DECLARE. MISSING:owner es otra rama: no abras un incidente vacío de ownership. Pregunta: si sli=0.8 y actions=0 a la vez, ¿necesitas dos tickets o uno con ambos hechos? Luego (E3): ACTIVATE_RECOVERY_RUNBOOK.",
+          "Un incidente se declara con números. Pregunta: el SLI baja y además no hay acciones, ¿abres un incidente o dos? Uno, con las dos medidas dentro. En E3 calcularás el SLI y la recuperación.",
         starterCode: {
           language: 'python',
           title: "s46-t4-b-e2.py",
-          code: `# CASO-HYO-046 · assess DECLARE_DATA_INCIDENT
+          code: `# CASO-HYO-046 · servicio sano, incidente o evidencia incompleta
+# DEFECT: cero acciones cuenta como hueco, y la recuperación no se compara
 def assess(record: dict) -> str:
-    required = {"case_id", "freshness_sli", "freshness_slo", "rto_minutes", "target_rto_minutes", "postmortem_actions", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return (
-        "PASS"
-        if record["freshness_sli"] < record["freshness_slo"] or record["rto_minutes"] > record["target_rto_minutes"]
-        else "DECLARE_DATA_INCIDENT"
-    )
+    huecos = sorted(c for c in BASE if not record.get(c))
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    meets_contract = record["freshness_sli"] >= record["freshness_slo"]
+    return "PASS" if meets_contract else "DECLARE_DATA_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.995, "freshness_slo": 0.99, "rto_minutes": 25, "target_rto_minutes": 30, "postmortem_actions": 3, "owner": "data-oncall"}
-invalid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.8, "freshness_slo": 0.99, "rto_minutes": 90, "target_rto_minutes": 30, "postmortem_actions": 0, "owner": ""}
-incomplete = {**valid}
-incomplete.pop("owner")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-` ,
+BASE = {
+    "case_id": "CASO-HYO-046-4B",
+    "freshness_sli": 0.995,
+    "freshness_slo": 0.99,
+    "recovery_minutes": 25,
+    "rto_minutes": 30,
+    "postmortem_actions": 3,
+    "owner": "data-oncall",
+}
+CASOS = {
+    "sano": BASE,
+    "poca_frescura": {**BASE, "freshness_sli": 0.8},
+    "recuperacion_lenta": {**BASE, "recovery_minutes": 31},
+    "sin_acciones": {**BASE, "postmortem_actions": 0},
+    "owner_vacio": {**BASE, "owner": ""},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "owner"},
+    "sin_simulacro": {**BASE, "recovery_minutes": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t4-b-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "freshness_sli", "freshness_slo", "rto_minutes", "target_rto_minutes", "postmortem_actions", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    ok = (
+    huecos = sorted(c for c in BASE if record.get(c) in (None, ""))
+    if huecos:
+        return "MISSING:" + ",".join(huecos)
+    meets_contract = (
         record["freshness_sli"] >= record["freshness_slo"]
-        and record["rto_minutes"] <= record["target_rto_minutes"]
+        and record["recovery_minutes"] <= record["rto_minutes"]
         and record["postmortem_actions"] >= 1
-        and bool(record["owner"])
     )
-    return "PASS" if ok else "DECLARE_DATA_INCIDENT"
+    return "PASS" if meets_contract else "DECLARE_DATA_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.995, "freshness_slo": 0.99, "rto_minutes": 25, "target_rto_minutes": 30, "postmortem_actions": 3, "owner": "data-oncall"}
-invalid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.8, "freshness_slo": 0.99, "rto_minutes": 90, "target_rto_minutes": 30, "postmortem_actions": 0, "owner": ""}
-incomplete = {**valid}
-incomplete.pop("owner")
-print(* (assess(valid), assess(invalid), assess(incomplete)))
-meets_contract = ('4B-14' == '4B-14')
-print('meets_contract', meets_contract)
-` ,
-          output: `PASS DECLARE_DATA_INCIDENT MISSING:owner
-meets_contract True` ,
+BASE = {
+    "case_id": "CASO-HYO-046-4B",
+    "freshness_sli": 0.995,
+    "freshness_slo": 0.99,
+    "recovery_minutes": 25,
+    "rto_minutes": 30,
+    "postmortem_actions": 3,
+    "owner": "data-oncall",
+}
+CASOS = {
+    "sano": BASE,
+    "poca_frescura": {**BASE, "freshness_sli": 0.8},
+    "recuperacion_lenta": {**BASE, "recovery_minutes": 31},
+    "sin_acciones": {**BASE, "postmortem_actions": 0},
+    "owner_vacio": {**BASE, "owner": ""},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "owner"},
+    "sin_simulacro": {**BASE, "recovery_minutes": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `sano PASS
+poca_frescura DECLARE_DATA_INCIDENT
+recuperacion_lenta DECLARE_DATA_INCIDENT
+sin_acciones DECLARE_DATA_INCIDENT
+owner_vacio MISSING:owner
+sin_clave MISSING:owner
+sin_simulacro MISSING:recovery_minutes`,
         },
       },
       {
@@ -2391,211 +3267,309 @@ meets_contract True` ,
         kind: "transfer",
         title: "Decide ops: CONTINUE o activa runbook",
         preamble:
-          "- **Contexto:** sin owner se activa el runbook de recovery; con métricas rotas se declara incidente.\n- **Meta:** `decide` → CONTINUE / DECLARE_DATA_INCIDENT / ACTIVATE_RECOVERY_RUNBOOK.\n- **Éxito:** `CONTINUE DECLARE_DATA_INCIDENT ACTIVATE_RECOVERY_RUNBOOK`.\n- **Límites:** no declares incidente vacío de ownership; no CONTINUAR en missing.",
+          "- **Contexto:** tienes el registro del día: los atrasos por ventana, la hora de la caída y la de la recuperación.\n- **Meta:** escribir `decide`: seguir, declarar un incidente o activar la guía de recuperación.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no promedies los atrasos; una ventana está a tiempo hasta los 15 minutos.",
         instruction:
-          "S46-T4-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → ACTIVATE_RECOVERY_RUNBOOK.\n2. Predicado de E1/E2.\n3. Métricas/acciones rotas → DECLARE; limpio → CONTINUE.\n4. Imprime en orden.",
-        hint: "Missing → ACTIVATE_RECOVERY_RUNBOOK; métricas rotas → DECLARE_DATA_INCIDENT.",
+          "S46-T4-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Sin dueño, devuelve `ACTIVATE_RECOVERY_RUNBOOK`.\n2. Calcula la proporción de atrasos de 15 minutos o menos.\n3. Calcula la recuperación restando las dos horas.\n4. Compara con `slo` y `RTO_MIN`, y exige una acción.",
+        hint: "La proporción es la cantidad de ventanas a tiempo entre el total.",
         hints: [
-          "ACTIVATE_RECOVERY_RUNBOOK solo por missing de owner; SLI/RTO bajos son DECLARE_DATA_INCIDENT.",
-          "CONTINUE solo si SLI, RTO, acciones y owner cumplen el simulacro.",
+          "En `dos_ventanas_tarde`, el promedio es 12.25 y parece sano, pero solo 2 de 4 ventanas llegaron a tiempo.",
+          "La recuperación de `recuperacion_lenta` es 690 − 600 = 90 minutos.",
         ],
         edgeCases: [
-          "falta owner → ACTIVATE_RECOVERY_RUNBOOK",
-          "fixture adverso: SLI/RTO fallidos → DECLARE_DATA_INCIDENT",
-          "eventos sintéticos CASO-HYO-046-4B (sin PII)",
+          "Una ventana muy atrasada que el objetivo de este registro sí tolera.",
+          "Dos ventanas apenas tardías que un promedio esconde.",
+          "Una lista de acciones vacía.",
+          "Una recuperación lenta y además sin dueño.",
         ],
-        tests: "CONTINUE DECLARE_DATA_INCIDENT ACTIVATE_RECOVERY_RUNBOOK.",
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `DECLARE_DATA_INCIDENT`, `ACTIVATE_RECOVERY_RUNBOOK`.",
         feedback:
-          "El runbook no es un incidente vacío: es la rama cuando falta ownership. DECLARE sin dueño no activa recovery real. CONTINUE solo si sli, RTO, acciones y owner cierran el simulacro.",
+          "El promedio fallaba en los dos sentidos: declaraba un incidente por una sola ventana muy tardía y callaba cuando la mitad llegaba tarde. Sin dueño, la guía empieza por nombrarlo, y después se vuelven a mirar las medidas.",
         retrospective:
-          "ACTIVATE_RECOVERY_RUNBOOK responde a incertidumbre operativa (sin owner); DECLARE_DATA_INCIDENT asume owner y métricas rotas. El error clásico es DECLARE sin dueño — nadie ejecuta el recovery. Pregunta de cierre: ¿qué RTO mides en el simulacro de Huancayo y dónde lo dejas escrito para el portfolio CP-N4-B?",
+          "Del registro salen las dos medidas que comparas con los acuerdos. Pregunta: ¿dónde anotas el tiempo de recuperación del simulacro? En el runbook, junto a la fecha, para compararlo con el siguiente.",
         starterCode: {
           language: 'python',
           title: "s46-t4-b-e3.py",
-          code: `# CASO-HYO-046 · decide DECLARE_DATA_INCIDENT
+          code: `# CASO-HYO-046 · del registro de atrasos a la decisión de guardia
+# DEFECT: promedia los atrasos, y el promedio esconde las ventanas tardías
 def decide(record: dict) -> str:
-    required = {"case_id", "freshness_sli", "freshness_slo", "rto_minutes", "target_rto_minutes", "postmortem_actions", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return (
-        "CONTINUE"
-        if record["freshness_sli"] < record["freshness_slo"] or record["rto_minutes"] > record["target_rto_minutes"]
-        else "DECLARE_DATA_INCIDENT"
-    )
+    promedio = sum(record["atrasos_min"]) / len(record["atrasos_min"])
+    return "CONTINUE" if promedio <= 15 else "DECLARE_DATA_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.995, "freshness_slo": 0.99, "rto_minutes": 25, "target_rto_minutes": 30, "postmortem_actions": 3, "owner": "data-oncall"}
-invalid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.8, "freshness_slo": 0.99, "rto_minutes": 90, "target_rto_minutes": 30, "postmortem_actions": 0, "owner": ""}
-uncertain = {**valid}
-uncertain.pop("owner")
-print(* [decide(item) for item in (valid, invalid, uncertain)])
-` ,
+RTO_MIN = 30
+BASE = {
+    "atrasos_min": [5, 8, 12, 9],
+    "slo": 0.75,
+    "caida_min": 600,
+    "recuperado_min": 625,
+    "acciones": ["alerta de atraso"],
+    "owner": "data-oncall",
+}
+CASOS = {
+    "sano": BASE,
+    "una_ventana_tarde": {**BASE, "atrasos_min": [5, 8, 12, 80]},
+    "dos_ventanas_tarde": {**BASE, "atrasos_min": [5, 8, 16, 20]},
+    "recuperacion_lenta": {**BASE, "recuperado_min": 690},
+    "sin_acciones": {**BASE, "acciones": []},
+    "sin_owner": {**BASE, "owner": None},
+    "lento_y_sin_owner": {**BASE, "recuperado_min": 690, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s46-t4-b-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "freshness_sli", "freshness_slo", "rto_minutes", "target_rto_minutes", "postmortem_actions", "owner"}
-    missing = sorted(required - record.keys())
-    if missing:
+    if not record.get("owner"):
         return "ACTIVATE_RECOVERY_RUNBOOK"
-    ok = (
-        record["freshness_sli"] >= record["freshness_slo"]
-        and record["rto_minutes"] <= record["target_rto_minutes"]
-        and record["postmortem_actions"] >= 1
-        and bool(record["owner"])
-    )
-    return "CONTINUE" if ok else "DECLARE_DATA_INCIDENT"
+    frescas = [atraso for atraso in record["atrasos_min"] if atraso <= 15]
+    sli = len(frescas) / len(record["atrasos_min"])
+    recuperacion = record["recuperado_min"] - record["caida_min"]
+    meets_contract = sli >= record["slo"] and recuperacion <= RTO_MIN and len(record["acciones"]) >= 1
+    return "CONTINUE" if meets_contract else "DECLARE_DATA_INCIDENT"
 
-valid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.995, "freshness_slo": 0.99, "rto_minutes": 25, "target_rto_minutes": 30, "postmortem_actions": 3, "owner": "data-oncall"}
-invalid = {"case_id": "CASO-HYO-046-4B", "freshness_sli": 0.8, "freshness_slo": 0.99, "rto_minutes": 90, "target_rto_minutes": 30, "postmortem_actions": 0, "owner": ""}
-uncertain = {**valid}
-uncertain.pop("owner")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DECLARE_DATA_INCIDENT", "ACTIVATE_RECOVERY_RUNBOOK"]
-meets_contract = ('4B-15' == '4B-15')
-print('meets_contract', meets_contract)
-` ,
-          output: `CONTINUE DECLARE_DATA_INCIDENT ACTIVATE_RECOVERY_RUNBOOK
-meets_contract True` ,
+RTO_MIN = 30
+BASE = {
+    "atrasos_min": [5, 8, 12, 9],
+    "slo": 0.75,
+    "caida_min": 600,
+    "recuperado_min": 625,
+    "acciones": ["alerta de atraso"],
+    "owner": "data-oncall",
+}
+CASOS = {
+    "sano": BASE,
+    "una_ventana_tarde": {**BASE, "atrasos_min": [5, 8, 12, 80]},
+    "dos_ventanas_tarde": {**BASE, "atrasos_min": [5, 8, 16, 20]},
+    "recuperacion_lenta": {**BASE, "recuperado_min": 690},
+    "sin_acciones": {**BASE, "acciones": []},
+    "sin_owner": {**BASE, "owner": None},
+    "lento_y_sin_owner": {**BASE, "recuperado_min": 690, "owner": ""},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `sano CONTINUE
+una_ventana_tarde CONTINUE
+dos_ventanas_tarde DECLARE_DATA_INCIDENT
+recuperacion_lenta DECLARE_DATA_INCIDENT
+sin_acciones DECLARE_DATA_INCIDENT
+sin_owner ACTIVATE_RECOVERY_RUNBOOK
+lento_y_sin_owner ACTIVATE_RECOVERY_RUNBOOK`,
         },
       },
     ],
   },
   youDo: {
     title: "Pipeline incremental Huancayo (CASO-HYO-046)",
-    context: "Construye un mini-pipeline de producción sobre eventos sintéticos de atención en Huancayo. Entrada: lista de eventos con event_id, event_time y payload. Debes clasificar late data, upsertar una partición sin duplicar reintentos, registrar lineage y emitir tokens fail-closed. No uses servicios externos ni PII real. Vocabulario de acción alineado a weDo: breach → `QUARANTINE_DATASET`; incertidumbre de ownership/calidad → `OPEN_QUALITY_INCIDENT`.",
+    context: "Construye un pipeline pequeño con siete llegadas de la clínica ficticia de Huancayo: un reintento, un evento tardío admitido, uno fuera de plazo y un valor corregido. Tú escribes seis funciones, y el armado que las une ya está listo. Cada evento termina en un solo destino: el sink o la lista `aparte`, que hace de side-output. El programa termina con la lista de revisiones que aún fallan y una decisión.",
     objectives: [
-      "Clasificar cada evento como ON_TIME / ALLOWED_LATE / LATE / OUT_OF_WINDOW con watermark y allowed_lateness.",
-      "Upsertar partición por event_id demostrando second_run_changes == 0 en reintento del mismo batch.",
-      "Validar un DAG acíclico de assets y un plan de backfill sin solape.",
-      "Emitir PASS / QUARANTINE_DATASET / OPEN_QUALITY_INCIDENT según contrato, freshness y owner.",
-      "Registrar lineage `run_id`→`inputs`→`outputs` y un runbook de recuperación con RTO medido.",
-      "Dejar una nota de layout: qué clave de partición elegiste, qué consultas se benefician de saltarse particiones y qué reproceso limita el blast radius.",
+      "Etiquetar cada evento como ON_TIME, ALLOWED_LATE o LATE según el fin de su ventana.",
+      "Unir filas por `event_id` y demostrar que repetir el lote cambia cero filas.",
+      "Reanudar tras una caída y obtener el mismo resultado que en una corrida sin interrupciones.",
+      "Validar un grafo sin ciclos y un backfill que no pisa otra corrida.",
+      "Registrar el linaje de la corrida y decidir con el contrato, la calidad y la recuperación.",
+      "Dejar una nota de diseño: qué clave de partición eliges, qué consultas se saltan particiones gracias a ella y cuánto se rehace si un día sale mal.",
     ],
     requirements: [
-      "Usa exclusivamente fixtures sintéticos `CASO-HYO-046`.",
-      "Implementa `classify_event`, `merge_incremental`, `is_acyclic`, `backfill_ok`, `lineage_facet` y `ops_status` (o equivalentes claros).",
-      "Caso normal: batch limpio → estado OK y second_run_changes 0.",
-      "Caso breach: schema drift o late sin política → `QUARANTINE_DATASET` (no silenciar).",
-      "Caso incierto: falta owner o lineage → `OPEN_QUALITY_INCIDENT` o `PAGE_DATA_OWNER` según tu diseño documentado.",
-      "Incluye print de evidencia: labels de eventos, changes del merge, acyclic bool, status final.",
-      "Documenta en comentarios: riesgo residual, responsable, criterio de rollback y límites (stdlib only).",
+      "Usa solo los datos sintéticos de `CASO-HYO-046` y la biblioteca estándar.",
+      "Completa `classify_event`, `merge_incremental`, `is_acyclic`, `backfill_ok`, `lineage_record` y `ops_status` sin cambiar `procesar` ni `revisar`.",
+      "La lista de revisiones pendientes queda vacía. Mientras quede alguna, la decisión es `NO PROMOVER`.",
+      "Caso normal: con al menos una acción escrita en `EVIDENCIA`, la decisión final es `PASS`.",
+      "Caso que incumple: un schema distinto o un atraso mayor que el acordado devuelve `QUARANTINE_DATASET`; demasiados nulos, `OPEN_QUALITY_INCIDENT`; una recuperación lenta o sin acciones, `DECLARE_DATA_INCIDENT`.",
+      "Caso sin dueño: devuelve `PAGE_DATA_OWNER` antes que cualquier otra decisión.",
+      "Escribe en comentarios quién responde por el pipeline, cuándo volverías atrás, qué política aplicas a `aparte` y qué riesgo queda sin cubrir.",
     ],
-    starterCode: `CASE_ID = "CASO-HYO-046"
-EVENTS = [
-    {"event_id": "e1", "event_time": 100, "payload": 1},
-    {"event_id": "e1", "event_time": 100, "payload": 1},  # reintento
-    {"event_id": "e2", "event_time": 80, "payload": 2},   # late vs. wm
-    {"event_id": "e3", "event_time": 115, "payload": 3},
+    starterCode: `import json
+
+CASE_ID = "CASO-HYO-046"
+TAMANO, LAG, GRACIA = 10, 5, 5
+LLEGADAS = [  # en orden de llegada
+    {"event_id": "e1", "event_time": 101, "minutos": 40},
+    {"event_id": "e2", "event_time": 108, "minutos": 25},
+    {"event_id": "e1", "event_time": 101, "minutos": 40},  # reintento
+    {"event_id": "e3", "event_time": 115, "minutos": 30},
+    {"event_id": "e4", "event_time": 104, "minutos": 15},
+    {"event_id": "e5", "event_time": 96, "minutos": 20},
+    {"event_id": "e2", "event_time": 108, "minutos": 90},  # valor corregido
 ]
-WINDOW_END = 120
-WATERMARK = 100
-ALLOWED_LATENESS = 15
-NODES = {"raw", "clean", "report"}
-EDGES = {("raw", "clean"), ("clean", "report")}
-BACKFILL_INTERVALS = [[9, 12], [12, 15]]  # sin solape
-CHECKPOINT = "cp-hyo-46"
-RESUME_FROM = "cp-hyo-46"
+SCHEMA = {"event_id": "str", "event_time": "int", "minutos": "int"}
+EVIDENCIA = {
+    "schema": SCHEMA,
+    "observed_schema": SCHEMA,
+    "atraso_min": 8,
+    "slo_min": 15,
+    "null_rate": 0.01,
+    "max_null": 0.02,
+    "caida_min": 600,       # hora de la caída en el simulacro
+    "recuperado_min": 624,  # hora en que el tablero volvió a ser correcto
+    "rto_min": 30,
+    "acciones": [],         # escribe aquí al menos una acción con su responsable
+    "owner": "data-ops",
+}
 
-def classify_event(et: int) -> str:
-    # Completa: ON_TIME / ALLOWED_LATE / LATE / OUT_OF_WINDOW (usa WATERMARK + ALLOWED_LATENESS)
-    return "INCOMPLETE"
+def classify_event(event_time: int, watermark: int) -> str:
+    # Completa: calcula la ventana del evento y devuelve ON_TIME, ALLOWED_LATE o LATE
+    return "PENDIENTE"
 
-def merge_incremental(target: dict, rows: list) -> int:
-    # Completa: upsert por event_id; devolver número de cambios
+def merge_incremental(target: dict, rows: list, key: str) -> int:
+    # Completa: inserta o actualiza por clave y devuelve cuántas filas cambiaron
     return -1
 
 def is_acyclic(nodes: set, edges: set) -> bool:
-    # Completa: Kahn o DFS; rechazar ciclos A→B→A
-    return False
+    # Completa: algoritmo de Kahn; rechaza ciclos y nodos no declarados
+    return True
 
-def backfill_ok(intervals: list, checkpoint: str, resume_from: str) -> bool:
-    # Completa: sin solape y resume_from == checkpoint
-    return False
+def backfill_ok(intervals: list, checkpoint, resume_from) -> bool:
+    # Completa: intervalos con duración, sin solape y resume_from igual al checkpoint
+    return True
 
-def lineage_facet(run_id: str, inputs: set, outputs: set, null_rate: float, owner: str) -> dict:
-    # Completa: facet run/inputs/outputs/null_rate/owner
+def lineage_record(run_id: str, inputs: set, outputs: set, code_version: str, owner: str) -> dict:
+    # Completa: devuelve los cinco campos; inputs y outputs como listas ordenadas
     return {}
 
-def ops_status(schema_ok: bool, lag_min: int, slo_min: int, owner: str) -> str:
-    # Completa: PASS | QUARANTINE_DATASET | OPEN_QUALITY_INCIDENT / PAGE_DATA_OWNER
-    return "INCOMPLETE"
+def ops_status(evidencia: dict) -> str:
+    # Completa: PAGE_DATA_OWNER, QUARANTINE_DATASET, OPEN_QUALITY_INCIDENT,
+    #       DECLARE_DATA_INCIDENT o PASS, en ese orden de revisión
+    return "PASS"
 
-sink = {}
-labels = [classify_event(e["event_time"]) for e in EVENTS]
-# Solo ON_TIME / ALLOWED_LATE entran al merge; LATE/OUT_OF_WINDOW → side-output (no silent accept)
-accepted = [
-    e for e, lab in zip(EVENTS, labels)
-    if lab in {"ON_TIME", "ALLOWED_LATE"}
-]
-batch = [{"event_id": e["event_id"], "payload": e["payload"]} for e in accepted]
-# Dedup de reintentos: un event_id solo una vez en el batch de merge
-seen_ids: set = set()
-unique_batch = []
-for row in batch:
-    if row["event_id"] in seen_ids:
-        continue
-    seen_ids.add(row["event_id"])
-    unique_batch.append(row)
-c1 = merge_incremental(sink, unique_batch)
-c2 = merge_incremental(sink, unique_batch)  # re-run del mismo batch → 0 cambios
-facet = lineage_facet("run-hyo-46", {"raw-v2"}, {"clean-v3"}, 0.01, "analytics")
-print(CASE_ID)
-print("labels", labels)
-print("accepted_ids", [r["event_id"] for r in unique_batch])
-print("changes", c1, c2)
-print("acyclic", is_acyclic(NODES, EDGES))
-print("backfill", backfill_ok(BACKFILL_INTERVALS, CHECKPOINT, RESUME_FROM))
-print("lineage", facet)
-print("ops", ops_status(True, 8, 15, "data-ops"))
-print("ops_breach", ops_status(False, 80, 15, "data-ops"))
-print("ops_uncertain", ops_status(True, 8, 15, ""))
+# --- El armado de aquí abajo ya está completo: léelo, no lo cambies ---
+def estado_nuevo() -> dict:
+    return {"sink": {}, "aparte": [], "etiquetas": [], "max_visto": 0, "checkpoint": 0}
+
+def procesar(estado: dict, llegadas: list) -> dict:
+    """Procesa desde el checkpoint. El watermark usa el máximo guardado y no retrocede."""
+    for evento in llegadas[estado["checkpoint"]:]:
+        estado["max_visto"] = max(estado["max_visto"], evento["event_time"])
+        etiqueta = classify_event(evento["event_time"], estado["max_visto"] - LAG)
+        estado["etiquetas"].append(etiqueta)
+        if etiqueta in {"ON_TIME", "ALLOWED_LATE"}:
+            merge_incremental(estado["sink"], [evento], "event_id")
+        else:
+            estado["aparte"].append(evento["event_id"])
+        estado["checkpoint"] += 1
+    return estado
+
+def reiniciar(estado: dict) -> dict:
+    """Guarda el estado como texto y lo vuelve a leer, como haría un proceso nuevo."""
+    return json.loads(json.dumps(estado))
+
+def revisar() -> list[str]:
+    """Nombres de las revisiones que aún fallan."""
+    completo = procesar(estado_nuevo(), LLEGADAS)
+    reanudado = procesar(reiniciar(procesar(estado_nuevo(), LLEGADAS[:4])), LLEGADAS)
+    filas = [{"id": "a", "v": 1}, {"id": "b", "v": 2}]
+    tabla = {}
+    cambios = [merge_incremental(tabla, lote, "id") for lote in (filas, filas, [{"id": "a", "v": 9}])]
+    linea = {("raw", "clean"), ("clean", "report")}
+    sano = {**EVIDENCIA, "acciones": ["alerta de atraso: data-ops"]}
+    revisiones = {
+        "ventanas": [classify_event(*caso) for caso in ((101, 109), (109, 114), (101, 115), (110, 119))]
+        == ["ON_TIME", "ALLOWED_LATE", "LATE", "ON_TIME"],
+        "merge": cambios == [2, 0, 1] and tabla.get("a") == {"id": "a", "v": 9},
+        "destino_unico": set(completo["sink"]) == {"e1", "e2", "e3", "e4"} and completo["aparte"] == ["e5"],
+        "reinicio": bool(completo["sink"]) and reanudado == completo,
+        "grafo": is_acyclic({"raw", "clean", "report"}, linea)
+        and not is_acyclic({"raw", "clean", "report"}, linea | {("report", "raw")})
+        and not is_acyclic({"raw", "clean"}, linea),
+        "backfill": backfill_ok([[12, 13], [9, 12]], 9, 9)
+        and not backfill_ok([[9, 13], [12, 14]], 9, 9)
+        and not backfill_ok([[9, 9]], 9, 9)
+        and not backfill_ok([[9, 12]], 9, 0),
+        "linaje": sorted(map(str, lineage_record("run-46", {"b", "a"}, {"c"}, "b07c", "analytics").values()))
+        == ["['a', 'b']", "['c']", "analytics", "b07c", "run-46"],
+        "decisiones": [ops_status({**sano, **cambio}) for cambio in (
+            {},
+            {"owner": ""},
+            {"atraso_min": 80},
+            {"observed_schema": {**SCHEMA, "minutos": "str"}},
+            {"null_rate": 0.3},
+            {"recuperado_min": 690},
+            {"acciones": []},
+        )] == ["PASS", "PAGE_DATA_OWNER", "QUARANTINE_DATASET", "QUARANTINE_DATASET",
+               "OPEN_QUALITY_INCIDENT", "DECLARE_DATA_INCIDENT", "DECLARE_DATA_INCIDENT"],
+    }
+    return [nombre for nombre, cumple in revisiones.items() if not cumple]
+
+corrida = procesar(estado_nuevo(), LLEGADAS)
+print(CASE_ID, "etiquetas", corrida["etiquetas"])
+print("sink", corrida["sink"])
+print("aparte", corrida["aparte"])
+pendientes = revisar()
+print("revisiones pendientes", len(pendientes), pendientes)
+print("decision", "NO PROMOVER" if pendientes else ops_status(EVIDENCIA))
 `,
-    portfolioNote: "Evidencia de CP-N4-B: baseline de eventos, decisión por etiqueta, merge idempotente, DAG acíclico, tokens de breach/incertidumbre, rollback y riesgo residual. No conviertas el scaffold en checklist de booleans: las funciones deben calcular.",
+    portfolioNote: "Este proyecto es la parte de S46 de la «Plataforma de Datos y ML en Producción» (`CP-N4-B`), que cierras en S47. Guarda la salida del programa con las revisiones en cero, la nota de diseño y el tiempo de recuperación del simulacro.",
     rubric: [
-      { criterion: "Correctitud de event-time/watermark y late policy", weight: "25%" },
-      { criterion: "Merge idempotente y prueba second-run cero cambios", weight: "20%" },
-      { criterion: "DAG acíclico + backfill/recovery razonados", weight: "15%" },
-      { criterion: "Contratos, lineage, freshness y tokens fail-closed", weight: "20%" },
-      { criterion: "Reproducibilidad stdlib y evidencia legible", weight: "10%" },
-      { criterion: "Trade-offs (completeness vs. latencia, costo de backfill)", weight: "10%" },
+      { criterion: "Ventanas, watermark y política para lo tardío", weight: "25%" },
+      { criterion: "Merge por clave, segunda corrida con cero cambios y reinicio", weight: "20%" },
+      { criterion: "Grafo sin ciclos y backfill sin solape", weight: "15%" },
+      { criterion: "Contrato, linaje, calidad y decisión de operación", weight: "20%" },
+      { criterion: "Código reproducible con la biblioteca estándar y salida legible", weight: "10%" },
+      { criterion: "Nota de diseño: clave de partición, gracia elegida y costo de rehacer", weight: "10%" },
     ],
     retrospective:
-      "Antes de marcar listo: (1) ¿qué invariante del gate CP-N4-B demuestras con second_run_changes==0 y con is_acyclic? (2) ¿qué harías distinto con datos reales vs. sintéticos (PII, late policy en producción)? (3) Escribe en el README una frase de impacto medible (antes/después: late silencioso → side-output; re-run → 0 cambios) que puedas defender en 30 segundos. Riesgo residual: el lab es stdlib — no simula cluster ni watermark de Flink completo.",
+      "Antes de darlo por terminado, responde tres preguntas. (1) ¿Por qué `max_visto` forma parte del estado guardado? Ponlo en 0 dentro de `reiniciar` y mira qué revisión falla. (2) ¿Qué harías con `e5` si el dueño del dato eligiera `update` en lugar de apartarlo? (3) ¿Qué cambia con datos reales? Piensa en datos personales, en varios workers a la vez y en un sink que sea una tabla de verdad. Este laboratorio corre en un solo proceso, así que no prueba la escritura simultánea.",
   },
   selfCheck: {
     questions: [
       {
-        question: "En un pipeline de streaming, ¿qué mide el event time frente al processing time?",
-        options: ["Event time es el reloj del worker; processing time es cuándo ocurrió el hecho", "Event time es cuándo ocurrió el hecho en el mundo; processing time es cuándo lo procesó el worker", "Son sinónimos si el watermark es cero", "Processing time solo existe en batch; event time solo en stream"],
+        question: "En un pipeline de streaming (datos que llegan sin parar), ¿qué mide el event time frente al processing time?",
+        options: [
+          "Event time es la hora en que el worker lee el evento; processing time es la hora en que ocurrió el hecho",
+          "Event time es la hora en que ocurrió el hecho; processing time es la hora en que lo procesó el worker",
+          "Las dos horas coinciden siempre que el watermark esté al día, así que da igual cuál uses",
+          "Processing time se usa para los lotes nocturnos y event time para los datos en streaming",
+        ],
         correctIndex: 1,
-        explanation: "Event time ancla la corrección de negocio; processing time solo describe la latencia del sistema. Las ventanas y watermarks se definen sobre event time.",
+        explanation: "Las ventanas se arman con event time, para que un atraso de la red no mueva un hecho a otra hora. Processing time sirve para medir la carga y el atraso del sistema. La primera opción las invierte, y un watermark al día no las iguala: un evento puede llegar tarde de todos modos.",
       },
       {
-        question: "Si el schema observado de una partición de CASO-HYO-046 no coincide con el contrato, ¿qué respuesta fail-closed es correcta en esta sección?",
-        options: ["continuar y ocultar el warning", "agregar la columna faltante con nulls y publicar la partición con una advertencia", "borrar el trace para reducir ruido", "emitir QUARANTINE_DATASET y conservar evidencia"],
+        question: "El schema observado de una partición de CASO-HYO-046 no coincide con el contrato. ¿Qué hace el pipeline de esta sección?",
+        options: [
+          "Publica la partición y deja una advertencia en el registro para que el consumidor la lea",
+          "Agrega la columna que falta con valores vacíos y publica la partición corregida",
+          "Actualiza el contrato con el schema que llegó, porque describe los datos actuales",
+          "Emite QUARANTINE_DATASET y guarda la diferencia para revisarla",
+        ],
         correctIndex: 3,
-        explanation: "El vocabulario operativo de S46 usa QUARANTINE_DATASET ante breach de contrato/freshness. No se publica basura ni se inventa evidencia.",
+        explanation: "Ante un incumplimiento, la partición se aparta y no se publica. Una advertencia no protege a quien lee la tabla. Rellenar con vacíos inventa datos, y cambiar el contrato sin acordarlo rompe a los consumidores que confiaban en él.",
       },
       {
         question: "En operación de datos, ¿qué diferencia un SLI de un SLO de frescura?",
-        options: ["SLI es la medición (p. ej. proporción de particiones frescas); SLO es el objetivo acordado (p. ej. ≥ 0.99)", "SLI y SLO son sinónimos del mismo porcentaje de uptime del cluster", "SLO se mide en el worker; SLI solo aplica a batch nocturno", "Si el schema del contrato pasa, el SLI de frescura se ignora"],
+        options: [
+          "El SLI es la proporción medida de ventanas a tiempo; el SLO es la proporción acordada",
+          "El SLI es el atraso máximo que tolera el consumidor; el SLO es el atraso promedio que tuvo el día",
+          "El SLI se calcula en cada worker y el SLO se calcula una vez al día para toda la tabla publicada",
+          "El SLI vigila la frescura y el SLO vigila que el schema cumpla el contrato",
+        ],
         correctIndex: 0,
-        explanation: "SLI = indicador medido; SLO = umbral de servicio. Un schema correcto con dato de ayer sigue siendo breach de frescura si el SLI cae bajo el SLO.",
+        explanation: "Uno se mide y el otro se promete: 0.90 de ventanas a tiempo no alcanza un objetivo de 0.99. El atraso máximo de 15 minutos decide si una ventana llegó a tiempo, y el promedio esconde las ventanas muy tardías. Los dos hablan de la misma frescura.",
       },
       {
-        question: "Watermark t = 110 y allowed_lateness = 5. Un evento con event_time = 100 se evalúa como…",
-        options: ["siempre ON_TIME porque 100 < window_end típico", "OUT_OF_WINDOW: todo evento con event_time menor que el watermark se descarta sin más", "LATE (o side-output) si 110 − 100 > 5; ALLOWED_LATE si la gracia alcanza", "processing-time error: hay que ignorar event_time"],
+        question: "El watermark está en 110 y allowed_lateness es 5. Llega un evento con event_time 100, cuya ventana es [100, 110). ¿Qué etiqueta recibe?",
+        options: [
+          "LATE, porque el watermark ya superó al evento por 10 y la gracia es 5",
+          "ON_TIME, porque el evento cae dentro de los límites de su ventana",
+          "ALLOWED_LATE, porque la ventana cerró en 110 y admite tardíos hasta 115",
+          "OUT_OF_WINDOW, porque la ventana ya cerró cuando llegó el evento",
+        ],
         correctIndex: 2,
-        explanation: "Late significa que el watermark ya superó la marca de tiempo del evento. Allowed lateness, en este lab, es gracia post-watermark (*completeness* vs. *latencia*), no un bound inferior arbitrario.",
+        explanation: "La gracia se cuenta desde el fin de la ventana: 110 + 5 = 115, y el watermark está en 110. Restar el evento al watermark daría etiquetas distintas a dos eventos de la misma ventana. ON_TIME exige que la ventana siga abierta, y OUT_OF_WINDOW es para eventos de otra ventana.",
       },
       {
-        question: "Un grafo raw→clean→raw con typed_io=True debe…",
-        options: ["aprobarse porque no hay self-loops a==b", "rechazarse: hay un ciclo y no existe orden topológico", "aprobarse si los nodos están declarados", "convertirse en schedule horario para “romper el ciclo”"],
+        question: "Un grafo raw→clean→raw declara el tipo de sus dos aristas. ¿Qué hace el orquestador?",
+        options: [
+          "Lo acepta, porque ninguna arista sale de un nodo y vuelve al mismo nodo",
+          "Lo rechaza, porque ningún nodo puede ir primero",
+          "Lo acepta, porque los nodos y los tipos de las aristas están declarados",
+          "Lo acepta y calcula raw primero, por orden alfabético inverso",
+        ],
         correctIndex: 1,
-        explanation: "Acíclico requiere detección de ciclos (p. ej. Kahn). Self-loop no es el único fallo: A→B→A también invalida el DAG.",
+        explanation: "raw espera a clean y clean espera a raw, así que no existe un orden para calcularlos. Buscar solo autociclos no lo detecta, y declarar los tipos no elimina la espera. El orquestador no elige un orden cualquiera: con un ciclo, el primer nodo leería una tabla que aún no existe.",
       },
     ],
   },
@@ -2605,6 +3579,11 @@ print("ops_uncertain", ops_status(True, 8, 15, ""))
         label: "Apache Beam Programming Guide",
         url: "https://beam.apache.org/documentation/programming-guide/",
         note: "Event time, windows y watermarks",
+      },
+      {
+        label: "Apache Beam — Basics of the Beam model",
+        url: "https://beam.apache.org/documentation/basics/",
+        note: "Qué es un watermark y cuándo vence una ventana con allowed lateness",
       },
       {
         label: "Flink — Event Time concepts",
