@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+**Read [`AGENTS.md`](./AGENTS.md) first** (the setup prompt calls it `AGENT.md`, which only points
+there). Path: `/AGENTS.md` at the repository root. It holds the process rules for this repository:
+the owner's prime directive, the R0–R8 rounds with a test per round, the decision red team,
+non-tautological testing, review roles (`docs/process/REVIEW_ROLES.md`), and the `chore(lint)`
+cyclomatic complexity ceiling of 10. If `AGENTS.md` is missing, recreate it before doing anything else.
+
 The agent policy for this repository is **[`AGENTS.md`](./AGENTS.md)**, at the repository
 root: `/Users/pabloillescas/Documents/GitHub/pyarcana/AGENTS.md`.
 
@@ -15,7 +21,7 @@ Read it before doing anything here. It is binding, and it outranks habit. In par
   test: they convert an unverified claim into a green check. A test models both the correct
   behaviour and the defect, so it passes now and alerts if the issue comes back.
 - **`chore(lint)` complexity ceiling.** `node scripts/complexity_gate.mjs` — cyclomatic
-  complexity 15, enforced as a ratchet.
+  complexity 10, TypeScript and Python, enforced as a ratchet.
 - **Try the alternatives before choosing.** A pre-execution round compares at least two
   routes at small scale; a red-team round attacks the chosen one before it ships.
 - **Simulate drift.** Code that reads lesson content gets a test that applies the edits a
