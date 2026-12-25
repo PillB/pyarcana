@@ -2154,7 +2154,7 @@ if __name__ == "__main__":
       },
       {
         question: "Provenance en una arista sirve para:",
-        options: ["Auditar source/record_id del hecho relacional", "Solo color en UI", "Entrenar redes neuronales obligatoriamente", "Ocultar el path"],
+        options: ["Auditar source/record_id del hecho relacional", "Elegir el color de la arista en la visualización según la fuente", "Deduplicar aristas: dos hechos con la misma fuente se fusionan", "Reemplazar el atributo weight cuando la arista no tiene monto"],
         correctIndex: 0,
         explanation:
           "Sin source y record_id el revisor no puede auditar el hecho.",
@@ -2168,7 +2168,7 @@ if __name__ == "__main__":
       },
       {
         question: "Shared phone entre dos entidades implica:",
-        options: ["Que las dos entidades son la misma persona mal resuelta", "Que el teléfono pertenece a una de las dos y no a la otra", "Que la arista debe pesar más que una transferencia directa", "Un hecho de contacto compartido a investigar con evidencia, no veredicto"],
+        options: ["Que las dos entidades son la misma persona, que el ER no resolvió por un error de blocking", "Que el teléfono pertenece a una de las dos y no a la otra", "Que la arista debe pesar más que una transferencia directa", "Un hecho de contacto compartido a investigar con evidencia, no veredicto"],
         correctIndex: 3,
         explanation:
           "Hecho de contacto ≠ veredicto de parentesco o fraude.",
@@ -2182,28 +2182,28 @@ if __name__ == "__main__":
       },
       {
         question: "¿Por qué modelar un multigrafo en transferencias E1→E2?",
-        options: ["Para conservar varios hechos/fuente entre el mismo par sin colapsar auditoría", "Para poder recorrer el grafo en ambas direcciones sin duplicar nodos", "Para que los pesos se sumen solos al consultar el par", "Para permitir que un par tenga aristas de ida y de vuelta distintas"],
+        options: ["Para conservar varios hechos/fuente entre el mismo par sin colapsar auditoría", "Para poder recorrer el grafo en ambas direcciones sin tener que duplicar los nodos de cada cuenta", "Para que los pesos se sumen solos al consultar el par", "Para permitir que un par tenga aristas de ida y de vuelta distintas"],
         correctIndex: 0,
         explanation:
           "Varias aristas = varios hechos auditables; el agregado es una capa aparte.",
       },
       {
         question: "Un hop limit en BFS del workbench sirve sobre todo para:",
-        options: ["Garantizar que el camino demuestre fraude", "Acotar costo y ruido de caminos largos poco accionables", "Eliminar la necesidad de provenance", "Convertir el grafo en no dirigido"],
+        options: ["Garantizar que el camino demuestre fraude", "Acotar costo y ruido de caminos largos poco accionables", "Asegurar que BFS encuentre siempre el camino de menor peso total", "Evitar ciclos: sin límite, BFS no termina en un grafo con ciclos"],
         correctIndex: 1,
         explanation:
           "Sin límite, caminos largos son caros y poco útiles para revisión humana.",
       },
       {
         question: "En el schema de esta sección, una transferencia de cuenta a cuenta se modela como arista:",
-        options: ["no dirigida con etype `owns`", "sin tipo, solo con layout visual", "siempre como `shared_phone`", "dirigida con etype `transfer` y peso en PEN (u otra unidad documentada)"],
+        options: ["no dirigida con etype `owns`, porque las dos cuentas comparten un titular", "no dirigida con etype `transfer`, porque el dinero conecta a ambas cuentas por igual", "dirigida con etype `owns`, de la cuenta de origen a la cuenta de destino", "dirigida con etype `transfer` y peso en PEN (u otra unidad documentada)"],
         correctIndex: 3,
         explanation:
           "La arista `transfer` es dirigida; `owns` es entidad→cuenta; `shared_phone` es un hecho de contacto.",
       },
       {
         question: "Un ego-subgraph con seed S y k=1 incluye:",
-        options: ["Todo el grafo del banco", "Solo nodos con centralidad máxima", "Solo S y sus vecinos directos (radio 1)", "Únicamente aristas transfer, nunca contactos"],
+        options: ["S, sus vecinos y los vecinos de sus vecinos (radio 2)", "Los nodos más cercanos a S por peso de arista, hasta k=1 de ellos", "Solo S y sus vecinos directos (radio 1)", "Únicamente aristas transfer, nunca contactos"],
         correctIndex: 2,
         explanation:
           "ego-k = semilla + vecinos hasta k saltos; k=1 es el anillo inmediato del caso.",

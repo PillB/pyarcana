@@ -1999,7 +1999,7 @@ if __name__ == "__main__":
       },
       {
         question: "Candidate recall de blocking mide:",
-        options: ["Solo CPU", "La precisión del scorer final sobre los pares que el blocking dejó pasar", "Tamaño del disco", "Fracción de verdaderos matches que sobreviven al blocking"],
+        options: ["La fracción de pares candidatos que resultan ser match verdadero", "La precisión del scorer final sobre los pares que el blocking dejó pasar", "La reducción de comparaciones frente a comparar todos los pares (reduction ratio)", "Fracción de verdaderos matches que sobreviven al blocking"],
         correctIndex: 3,
         explanation:
           "De los pares gold que son match, ¿cuántos quedaron como candidatos tras el blocking? Si el recall de candidatos es bajo, el scorer nunca ve el match.",
@@ -2009,7 +2009,7 @@ if __name__ == "__main__":
         options: ["estado `missing` (ni agree ni disagree)", "disagree fuerte, porque un dato ausente no puede confirmar que sea la misma entidad", "agree exacto por defecto", "auto_match si el otro campo está lleno"],
         correctIndex: 0,
         explanation:
-          "Missing ≠ disagree. Si penalizas el vacío como desacuerdo, inflas non-matches espurios cuando una fuente simplemente no publica el campo. En el scorer, missing suele aportar 0 al peso de ese campo.",
+          "Missing ≠ disagree. Si penalizas el vacío como desacuerdo, inflas non-matches espurios cuando una fuente simplemente no publica el campo. En el scorer de esta sección, un campo missing se omite del numerador y del denominador: aportar 0 conservando su peso sería una penalización encubierta.",
       },
       {
         question: "Reglas de blocking en unión (OR) vs. intersección (AND):",
@@ -2020,7 +2020,7 @@ if __name__ == "__main__":
       },
       {
         question: "Scores entre t_low y t_high van a:",
-        options: ["auto_match, porque superan t_low", "clerical review", "non_match", "borrado"],
+        options: ["auto_match, porque superan t_low", "revisión clerical (cola humana con explicación por campo)", "non_match, porque no alcanzan t_high", "un segundo scorer automático que fuerza match o non_match sin analista"],
         correctIndex: 1,
         explanation:
           "La banda gris se envía a revisión humana con explicación por campo. auto_match exige score ≥ t_high; non_match exige score ≤ t_low. Nunca auto_fraud.",

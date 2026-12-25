@@ -2485,28 +2485,28 @@ if __name__ == "__main__":
     questions: [
       {
         question: "Una ventana half-open [t−w, t) excluye:",
-        options: ["Todo lo anterior a t − w, pero incluye el instante t", "Solo categóricas", "El catálogo", "El instante t y el futuro"],
+        options: ["Todo lo anterior a t − w, pero incluye el instante t", "Solo los eventos posteriores a t; el instante t sí entra", "El instante t − w, que es el borde izquierdo", "El instante t y el futuro"],
         correctIndex: 3,
         explanation:
           "Half-open evita leakage temporal al no contar el momento de decisión ni timestamps futuros.",
       },
       {
         question: "Transform antes de fit debe:",
-        options: ["Rellenar con 0 en silencio", "Fallar de forma explícita", "Usar test stats", "Ignorar missing"],
+        options: ["Rellenar con 0 en silencio", "Fallar de forma explícita", "Ajustarse sobre el mismo lote que transforma (fit implícito)", "Devolver los valores sin transformar y registrar un warning"],
         correctIndex: 1,
         explanation:
           "El contrato fit→transform exige fallo explícito si no hay estado fitted.",
       },
       {
         question: "Overlap de entidades entre train y test:",
-        options: ["Es deseable, porque el modelo aprende mejor a las entidades que volverá a ver", "Solo afecta texto", "Es leakage de identidad", "Se ignora en group CV"],
+        options: ["Es deseable, porque el modelo aprende mejor a las entidades que volverá a ver", "Solo importa si la entidad tiene la misma etiqueta en train y test", "Es contaminación del split (leakage de identidad): la métrica sale inflada", "Se corrige estratificando por etiqueta en un split aleatorio"],
         correctIndex: 2,
         explanation:
           "La misma entidad en ambos lados infla métricas; overlap debe ser 0.",
       },
       {
         question: "Un nombre de feature con 'label' o 'decision':",
-        options: ["Es red flag de leakage", "Es inofensivo", "Es aceptable si la columna se calcula antes del split de train y test", "Solo importa en UI"],
+        options: ["Es una señal de alarma de leakage que hay que auditar", "Es inofensivo si la feature tiene baja importancia en el modelo", "Es aceptable si la columna se calcula antes del split de train y test", "Solo importa si la columna es categórica"],
         correctIndex: 0,
         explanation:
           "Features que embeden la decisión o el label contaminan el entrenamiento.",
@@ -2516,39 +2516,39 @@ if __name__ == "__main__":
         options: ["sobre train y test juntos, para que la escala sea más estable con más datos", "solo sobre test para validar", "de nuevo en cada fila de serve", "solo sobre train y reutilizarse en serve"],
         correctIndex: 3,
         explanation:
-          "Estadísticas de escalado/encoding se aprenden en fit (train) y se congelan; re-fit en test/serve es leakage o skew.",
+          "Estadísticas de escalado/encoding se aprenden en fit (train) y se congelan; re-ajustarlas sobre test es leakage (el test deja de ser independiente) y re-ajustarlas en serve es skew (serve deja de aplicar la transformación con la que se entrenó).",
       },
       {
         question: "Si en serve aparece una key que no está en el feature catalog:",
-        options: ["se ignora en silencio", "se rechaza (REJECT_UNKNOWN_FEATURE) o se pide REQUEST_CATALOG", "se agrega al catálogo al vuelo", "solo afecta a features de texto"],
+        options: ["se descarta en silencio y se predice con las features conocidas", "se rechaza (REJECT_UNKNOWN_FEATURE) o se pide REQUEST_CATALOG", "se agrega al catálogo al vuelo", "se rellena con la mediana de train, como cualquier missing"],
         correctIndex: 1,
         explanation:
           "Train≡serve exige keys ⊆ catálogo; una feature inventada en serve rompe el contrato.",
       },
       {
         question: "Un missing indicator junto al fill con mediana de train sirve para:",
-        options: ["ocultar la ausencia al modelo", "reestimar la mediana en cada fila de serve", "preservar la señal de ausencia y evitar silent fill", "reemplazar el z-score"],
+        options: ["ocultar la ausencia al modelo", "reestimar la mediana en cada fila de serve", "preservar la señal de ausencia y evitar silent fill", "sustituir el fill: con el indicador ya no hace falta imputar"],
         correctIndex: 2,
         explanation:
           "El indicator (1 si era None) viaja con el valor relleno; rellenar sin él es silent fill.",
       },
       {
         question: "Skew train–serve se detecta midiendo, por ejemplo:",
-        options: ["|mean_serve − mean_train| > tol sobre la misma feature", "solo el AUC offline", "el número de líneas del notebook", "si el grafo tiene degree > 0"],
+        options: ["|mean_serve − mean_train| > tol sobre la misma feature", "el AUC offline del último reentrenamiento", "la diferencia entre el AUC de train y el de test en la última corrida offline", "si el pipeline de serve usa la misma versión de Python"],
         correctIndex: 0,
         explanation:
           "Divergencia de distribuciones o de lógica entre entrenamiento e inferencia; se monitorea con umbral.",
       },
       {
         question: "Si el vocabulario de una categórica crece y cambias el schema del feature set, debes…",
-        options: ["reutilizar fs-v1 en silencio para no romper S33", "borrar la version del state para forzar re-fit en serve", "mezclar train y test al recalcular la mediana", "subir el version bump (p. ej. fs-v1 → fs-v2) y citar el nuevo id"],
+        options: ["reutilizar fs-v1 sin cambios para que S33 no tenga que actualizar sus referencias", "borrar la version del state para forzar re-fit en serve", "mezclar train y test al recalcular la mediana", "subir el version bump (p. ej. fs-v1 → fs-v2) y citar el nuevo id"],
         correctIndex: 3,
         explanation:
           "Cambio de vocab/schema invalida el contrato congelado: version bump y el baseline S33 debe citar el fs-vN nuevo.",
       },
       {
         question: "Falta el JSON de state fit en serve. La respuesta fail-closed correcta es…",
-        options: ["rellenar con 0 y continuar", "REQUEST_STATE_JSON (pedir el artefacto; no inventar defaults)", "REJECT_LEAKAGE inmediato", "promover fs-vN vacío"],
+        options: ["re-ajustar el state con los datos de serve y continuar", "REQUEST_STATE_JSON (pedir el artefacto; no inventar defaults)", "REJECT_LEAKAGE, porque un state ausente indica fuga de datos", "usar la mediana del último lote de serve como default temporal"],
         correctIndex: 1,
         explanation:
           "Ausencia de prerequisito → REQUEST_*; incumplimiento detectado (futuro, label, overlap) → REJECT_*. No silent defaults.",
