@@ -4110,6 +4110,2396 @@
       "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
       "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 412,
+      "id": "S28-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "82fc2fb37fa9838271690800fbdfafb43c9fc1161cb4a413cdfc67e4ae5a3e63",
+      "to_fp": "d4c25a576b526b794c98c41c4d7ec2d7acb40860d6e542ac154d3414fd2179dd",
+      "reason": "WEDO-02: a second batch of boundary scores [0, 0.5, 1]; strict bounds now print False there. Same task: measure the [0, 1] invariant with all().",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 413,
+      "id": "S28-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "c32cb02aa923385b1abf28ac0fb9c26e5027f96e07e96484ee93e91ff9dae90f",
+      "to_fp": "db3fddcb3553dd17c7d811460736d02ab7d22e76059ab3e4c3eb05b4cc31bc4f",
+      "reason": "WEDO-03: the test returns the generated cases and prints their count and the first three, so return n_cases without a loop no longer passes. Same task: idempotence over a seeded batch.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 414,
+      "id": "S28-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "a5125476f83e9d2b4f2dd1b565a8a1ef98f1190623cc36dfeb1fb8326fa416ab",
+      "to_fp": "42528c3159d2cd43716c33f6e08484637de499a0a43a205cc8121239ab5a4d67",
+      "reason": "WEDO-04: b gets two unshared tokens and the value 0.4 is printed, so a max or sum denominator fails. Same task: fix the directed score into symmetric Jaccard.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 415,
+      "id": "S28-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "20626ccb4a387d8980491a5418648ac638ffc2dbf843f3194335221edb6bb274",
+      "to_fp": "f8a4f0a97a1f57fd9b9904dc7c7246d4f01d97187f13f23e2f3be6c4200f22ea",
+      "reason": "WEDO-05: eq(x, y) is printed before the relation, so raw == fails. Same task: the upper metamorphic relation under casefold equality.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 416,
+      "id": "S28-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "f17c2d19dc6ff12d20e5993c32b057ba219c414f787b99f6e5bcbfae11a17a99",
+      "to_fp": "f8803515cf03479b31b1ed1a25b1cb94858702cc4c45bfd05515502b5ba05057",
+      "reason": "WEDO-06: an asymmetric eq_bad is checked too, with the symmetric pair first, so checking pairs[0] only fails. Same task: all-pairs symmetry.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 417,
+      "id": "S28-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "45ca43eeb9464d1972dc92e71364e09b16d7a7ad60000f71890dbb284c773c6f",
+      "to_fp": "3cd994faaab610ea20ad98948bbbef78c9f0131ddec520e364d4530d5453ad72",
+      "reason": "WEDO-07: three records ({}, empty id, CLI-0001), so 'id' not in r fails; authoring residue removed. Same task: id required at the ingest edge.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 418,
+      "id": "S28-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "d109df00ae1a3fdea46cb5af7d1329682db811196f8bd09be4b0b7ab545c7022",
+      "to_fp": "e53245208824868567499878b689f59ea135a563e9d5ff9bf47d0559a2f4c73c",
+      "reason": "WEDO-08: scores 1.2, 1 and 0 in a loop, so strict bounds fail. Same task: label a score outside [0, 1].",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 419,
+      "id": "S28-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "cb9b40cf78f1a77cff84214a4fe9d05c4712cf8ed6dd3b1a554868fabaca08ea",
+      "to_fp": "c1b06786fcd8f0c50d9cbd39cc63e6506fc1a701b896bd3de6fe0db7117d63be",
+      "reason": "WEDO-09: a third row breaks only the score, so an id-only validator prints 1, not 2. Same task: count rows with at least one error.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 420,
+      "id": "S28-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "e0d9c94af63e2d9b2345a2df9b2f0fda22d3ca9e6d8be393b4c976bb933f4854",
+      "to_fp": "90f9f09415c51ae2021f3e5d9873b69c2ca2efb234e96dc10d5e175a3ba7a16b",
+      "reason": "WEDO-11: three (diff, approved) cases, so ignoring approved fails. Same task: block reconcile without approval.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 421,
+      "id": "S28-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "c7a86fac483f2fa3b040f6cf626b1c270ccfedb822cb3c22f6c9c131b4168b72",
+      "to_fp": "e4f88d18805220514c9f09731c254bc4dab2e96c3c2134091fcc5c2b3b5db38c",
+      "reason": "WEDO-12: the action is printed for approved False and True. Same task: golden version and reconcile action.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 422,
+      "id": "S28-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "f346aff855bcc0cd1ff52eec30ba24fed291af99bd5966174bb9c83400f8f007",
+      "to_fp": "e6ff00bb76f1550b487b17c31286e9847f5200f1cc4d0700c31912d8215c448b",
+      "reason": "WEDO-13: the solution keeps the starter's .get helper that the instruction says to keep. Same task: read e1 from the fake DB.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 423,
+      "id": "S28-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "b8cdeb1c45eb571b13398dcaa18eb2a9a34c47bdf9d2f0d79e854a0d37eb83d4",
+      "to_fp": "5bddb410f962aa19138de9c9a2cf0495c6ef1e35f938b030a788caa43b7b1542",
+      "reason": "WEDO-15: three responses (503, slow 200, fast 200), so ignoring the timeout fails. Same task: retry on 5xx or timeout.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 424,
+      "id": "S28-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "e0bd5e11bd2e8511bb2b9fe03118310a447f52ef512db6802c9e17537ac1b9a5",
+      "to_fp": "424e57b8b66c764c66adb50a835dd4cc75a840ede863a263ee0151cf11b654ed",
+      "reason": "WEDO-16: a second comparison Straße/STRASSE, so lower on both sides fails. Same task: casefold on both sides.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 425,
+      "id": "S28-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "09d8a8b2cf326b55dc9bf9e2552bff024bc32e13bebc5e912702274565dec08b",
+      "to_fp": "60198119cf8017b841b2b24fa82622faf9b9e8fb8080bd8ed24d9bebe8b4b455",
+      "reason": "WEDO-22: ids arrive in worker order and sorted(ids) is required; the 'any expression' step is gone. Same task: sort before comparing with a golden.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 426,
+      "id": "S28-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "f9238e22c5b3381c517569b86947995625b2247fcc3bd9194556ba0bc0671264",
+      "to_fp": "8514c9684d426e40e9fb9ee5a7c1669c27379ff3fa882b6a6ab9ba2399527411",
+      "reason": "WEDO-23: rates 0.01 and 0 in a loop, so >= 0 fails. Same task: fail the job when flake_rate > 0.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 427,
+      "id": "S28-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "f8a3665fdfa4609ad246695794de8338d93a8626516288f5ade6f406827776a6",
+      "to_fp": "10f27eb8080be806dc9fea4f04b524057e0b0703cb3d6694baf16a5cd7eee1f3",
+      "reason": "Starter and solution wrap the count in n_pairs(n), so the starter keeps a function to complete after the authoring comment was removed. Same task: C(n,2) instead of n*n.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 428,
+      "id": "S29-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "e1ec78d921e77bfdee75ced8c7de5665c801ae10f0b7b3943979373a0a8e0b69",
+      "to_fp": "d3041cb8804f2ae7b3da4073cb13aa3e258b97a076a8c787f377fcd62fe0a5d4",
+      "reason": "WEDO-01.1: the duplicate insert stays inside try/except and the pin is dup_rejected then 1, so deleting the insert no longer passes. Same task: declare the PRIMARY KEY on entities(id).",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 429,
+      "id": "S29-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "34109fc15d75c0a525cbba2da7040989dedd6ebdf7c6bad1f69b2274b8cca922",
+      "to_fp": "289c6f5097f809b1277da98390ac4e2165f4186f575e851597176a1fb6c65d9c",
+      "reason": "WEDO-06.1: a second open row (e3) makes the pin 2, so is not null (1) fails. Same task: count open windows with IS NULL.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 430,
+      "id": "S29-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "7da4cfa47a0c66e49130a3d94768fea195030de43764b4a050eeff42d5660d12",
+      "to_fp": "8ee1fca46c48b6600ce260168bf79ee1e3a7a53d7f3bc6bd5db9a05d97840153",
+      "reason": "WEDO-07.1: dec keeps a NULL pair_id, as the warning describes, so NOT IN prints []. Same task: the review queue as an anti-join.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 431,
+      "id": "S29-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "0ac02501927bae549bb77154f0d2c2f71244ff7c2d3c85df46f8d31126e82333",
+      "to_fp": "defca6329e4437805841705a58004704eff8cad0f99542e25f4678b119604cdc",
+      "reason": "WEDO-14.1: a real IntegrityError (evidence pair_id NOT NULL) replaces the raise with dead code after it. Same task: decision and evidence roll back together.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 432,
+      "id": "S29-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "5695589889f56e2b2b30c1b7566d022e669b7325552fd3cba228a683f1423553",
+      "to_fp": "285e4481a16e29589e370ea59676f1990fe674a882c55e8a5ea61141ac0f33ac",
+      "reason": "WEDO-15.1: the policy runs both branches (False abort 0, True commit 1), so a flipped flag or swapped calls fail. Same task: abort without evidence.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 433,
+      "id": "S29-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "48dbf9acc9013322ccaeea22a19cc1899047474685ec58093bde444e7bbd0319",
+      "to_fp": "cb0317ed257dd13bf8eac73d7c958de234b2c7aac2def3afdea75da8b5a0e3d5",
+      "reason": "WEDO-16.1: a created_at column is printed with the name, so INSERT OR REPLACE (B None) fails. Same task: upsert the name with ON CONFLICT DO UPDATE.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 434,
+      "id": "S29-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "4d4f33ef3b3b31fc31eb2a0b62a634c8e8a4dc59259541bf175f8bdee417d9e5",
+      "to_fp": "16879dcb23225e8100b368f7f8d2a96ebc219485fc4bdcd0ef6433e2f73687ef",
+      "reason": "IDO-07.1: the title says migración instead of migration (one name per concept). Same task: read the last migration with MAX(v).",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 435,
+      "id": "S29-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "0ecdaf4520d6b636b3491526b9df3de90a38069f35d60f9bcd2734384cfe6de8",
+      "to_fp": "9d01fcddaf8f9869905385d867b13ed662a04734fa7ad712db8a79e210e3abe5",
+      "reason": "WEDO-23.1: the pin counts PRAGMA read back and connections that reject queries after close (3 3 3), not the loop counter alone. Same task: open, configure and close three connections.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 436,
+      "id": "S30-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "8b2a6a39080416b8f4cd704336979c982300b2f096bba63c02e59702d2492b7a",
+      "to_fp": "b799632c3a46807d8609010403f795eb8af13d20e19031af3ca69a9cac46b5fa",
+      "reason": "WEDO-01.1: the fixture has a triple internal space, so strip() alone no longer passes. Same task: exact comparison after casefold and collapsing spaces.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 437,
+      "id": "S30-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "b5c2d687f56a339e0f354a0befde19eb97953c8822960b103037dca77442d2c5",
+      "to_fp": "f35ac12a7eeac31d51682a86e19ddc579643434f1fb184554fa768bbae0b9829",
+      "reason": "WEDO-03.1/03.2: two calls, 3 days (0.5) and 4 days (0.0), so `<` fails; the hint uses the int delta. Same task: the tolerance band.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 438,
+      "id": "S30-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "ac0aec3103a2e9b8029afb9c4350a7a8dd52c59b5c8476a2915d2e0dc30dc980",
+      "to_fp": "6edba1e01300e04f84d20832cdc0b2bbe1a525d701a24475454d4565983ea50d",
+      "reason": "WEDO-08.1: a third candidate, so dividing by the candidates no longer gives 0.5. Same task: candidate recall over the gold.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 439,
+      "id": "S30-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "47d2f14b24c94956c4306ce4b1fc0913ffe1202680a703d5b6a218a38691f180",
+      "to_fp": "562f34a2679017540fac805b69f7b2158bd6f0a0b8ab6cdded468b64bd96d2ba",
+      "reason": "WEDO-10.1: the guided slot repeated T2-A-E3; it now compares the largest block with the SLO cap (cost given). Same subtopic: pair cost and block size.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 440,
+      "id": "S30-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "2096c35e77bf8f486cd849c33680ecb900fdeb0776e6001124def0ceb7a9edf1",
+      "to_fp": "5bc691ae3b37eeaa155a97665438b8e83773a2d95967f4a1a9ef5d79cf116eec",
+      "reason": "WEDO-12.1: a fourth pair (person-org, high score), so a score filter no longer passes. Same task: filter impossible pairs before scoring.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 441,
+      "id": "S30-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "7263da57ecc819e7f9f498c6d38f5faa70e101b724090140144fcb5d72683657",
+      "to_fp": "3ba6fa4549b6e37e48210ec5b62adb5aa09ecd710a7db657e80a26d19f75cd55",
+      "reason": "WEDO-13.1: unequal weights (0.6, 0.2), so the normalization by sum(w) is visible against the simple average. Same task: the normalized weighted score.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 442,
+      "id": "S30-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "c5308e1162d1ad45d12f4158ddd8c53bd9ad30b845ff1b97ca296b2a00e2344a",
+      "to_fp": "a81941a4f2ab98bc0a371915500998570a8847a22055415eb4230e3f26394896",
+      "reason": "WEDO-14.1: three scores (0.95, 0.7, 0.5) through decide(), so a missing non_match branch or `<` fails. Same task: dual thresholds.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 443,
+      "id": "S30-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "0a9f54fa16cc3ba7de754d457f143a73824ed7cb2e9ca74d3a6b18d71227d438",
+      "to_fp": "e34afeeb44a1038e9901e913f95c7ef8a645921d842b59fdaef296b11e9afece",
+      "reason": "WEDO-15.1/15.2: weights that do not sum to 1, so the missing normalization shows. Same task: the clerical item with score, decision and explain.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 444,
+      "id": "S30-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "72df14986801bc52bad031249d6c525527b59c16d4a0ff7afb0096181c3a122b",
+      "to_fp": "0e461d191cf138723701b9ab00c4120f0c730ea913a8690d4feeae8359049fbb",
+      "reason": "WEDO-18.1: proposed is no longer in alphabetical order, so sorting fails. Same task: keep only ER labels in order of appearance.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 445,
+      "id": "S30-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "8f271a2b2e689494d0905c0feca3cd41851b0798939fd4cdc6bd4ba706e8f4fc",
+      "to_fp": "0c7921265ea50a2a07f8ebc572f86d13b3b453491f017f60bc1af545550f876a",
+      "reason": "WEDO-19.1: two pairs, (e1,e2) train and (e1,e4) no_train, so checking only the first entity fails; the mixed pair is no longer called test. Same task: train only when both entities are in train_e.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 446,
+      "id": "S30-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "8ee7d70e4a3445cca55a033a9337e0a97b3b13312aa35231d14dd020d8a2c247",
+      "to_fp": "bd5ebd404fe35e0ccb039e10f800788e946c358771a467235fd0faa75ca68f0d",
+      "reason": "WEDO-21.1: a reversed mixed pair (e5,e2), so checking only `a` fails. Same task: train, test and cross_split.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S30 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 447,
+      "id": "S31-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "cf97ab1a2810e3196e95da3ad86953b7d9e615f06d9d2e355a43e7fab4afad70",
+      "to_fp": "1190adc699d7e39c97e0f8831f63b0229392361ab473a2da78160fcee68ecdc6",
+      "reason": "WEDO-01.1: each edge carries its weight unit (count, score), as the theory requires. Same task: the minimal typed model.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 448,
+      "id": "S31-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "a010cf8f5e9c503cc9236ce18896798c14fc2c31b941755c0fee97b1a8ffea92",
+      "to_fp": "f673bbd336bf9785f54724429bb5f8ebe6040adea58e7306ef6f95a4595cf454",
+      "reason": "WEDO-04.1: the fixture adds E2→E1, so collapsing to undirected pairs changes the output (pairs 3). Same task: count multi-edges per ordered pair.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 449,
+      "id": "S31-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "24440ba70b509899734635109d6801d5595b63c5f0f2735dd5da0488b2366090",
+      "to_fp": "e0bb586f47ef3a6533fae090a126cfc59add4d50604c27b343004caaf935037f",
+      "reason": "WEDO-05.1: the fixture adds an edge on the inclusive bound and one without record_id, so > for >= and a printed True both fail. Same task: filter by time window and check provenance.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 450,
+      "id": "S31-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "1f8c26a2244275c462c5f3c1a7869a997e72cb52fe0337232763b2f81c4f1797",
+      "to_fp": "46f55ad85ab6ef924817a5abc91c8145b74751da3b39328c56e7dd69c4c7cb7d",
+      "reason": "WEDO-08.1: the fixture repeats (e3, 902), so a list instead of a set changes the output. Same task: detect shared contact values.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 451,
+      "id": "S31-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "77b53a4090d1e873aa30cc9ee3359b298decd0992157950f95f1774f3cbb793f",
+      "to_fp": "fec34a04b8bc0f96fb9f2e047f4cd97cf52daa0d254cd79ab4c6faf1eaf7d868",
+      "reason": "WEDO-09.1: the fixture repeats the value 900, so concatenating lists gives 6, not 5. Same task: union of node sets.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 452,
+      "id": "S31-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "c711aa60bd9be3896501cf68f86466ca4b4f7f9c087ca1f1b1fae8a7a51ab3fc",
+      "to_fp": "32fb5c93a123f086715a99bccbd504966cbefc02905bf3faf9a69720a3fbd82f",
+      "reason": "WEDO-10.1, 10.2: the rewrite keeps how many raw edges fall in each canonical pair (Counter) and computes collapsed. Same task: rewrite raw ids to canonical ids after ER.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 453,
+      "id": "S31-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "71410f1f8e87a67d56fd6283749cd8757f2d5b88969a67b71e4f432ca2285938",
+      "to_fp": "cf743996e9f67e74b3068ee2324e4aa003d1d72086084d163d469035e926a01f",
+      "reason": "WEDO-11.1: detail_kept is computed from the records; the fixture adds a pair A→C so a src-only key fails. Same task: aggregate amounts and keep record_id.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 454,
+      "id": "S31-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "ab34cc3b31adfc6b66021b3956a4478a9e78a1725ecbf8e5128bd7e89f289097",
+      "to_fp": "5f6c760060f39e5eeb10cee1ed1a9f3f7b3fdb6e3e0d597ab03600285fed3531",
+      "reason": "WEDO-13.1: degree counts edges; the fixture repeats a–b, so counting distinct neighbours fails. Same task: undirected degree per node.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 455,
+      "id": "S31-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "b7007dff8a5e04c0313ff76c46ff25dd5cd0f7aa0933f79a03d6017e1d90563f",
+      "to_fp": "a3a10362e19a2d1f6cfaba243ebd83c982e86b5353cea78e97c9b5d75693afe6",
+      "reason": "WEDO-14.1: ok is computed (every node in exactly one component). Same task: connected components.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 456,
+      "id": "S31-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "bef58104139a20b9d96176cd02fc52b37e79c793221cc96c964cefb3d9fcb3ba",
+      "to_fp": "23b72830bf8cd41f26d61011df765db18aff536283236b5c50b213dcb3a37e76",
+      "reason": "WEDO-15.1: the fixture adds two tied two-hop shortcuts, so DFS and unsorted neighbours change the path. Same task: reproducible BFS from A to D.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 457,
+      "id": "S31-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "c77e3cff8130be144a12d741011d95b6307963576703c77bb2b91e34c517bf7c",
+      "to_fp": "161141fdad7e5d305b867bc7b7be7ef64d36fc70a83c241e84e2fc49539648ab",
+      "reason": "WEDO-16.1: the fixture adds an island D–E, so n-1 differs from the largest degree; the disclaimer replaces a printed guilt False. Same task: degree centrality deg/(n-1).",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 458,
+      "id": "S31-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "1bd9701aef12e7eabfc4c695463731a5d9183f5f35e40d85e299595b5d01684a",
+      "to_fp": "a5a7ec19dcd2835c59fb91b5cee995ea7ecf5ff8b8c7bce23b86e676636a3ef9",
+      "reason": "Same shape as the WEDO literal-flag findings: interpret_with_types True becomes the etypes of H it stood for. Same task: high degree read with edge types.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 459,
+      "id": "S31-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "2badf48415b34038107ea7d6ed2ae20f695605459c2105e297293a677cfc0253",
+      "to_fp": "949effcca2f73e8f2fedf372b45501b464abd9a4d3d8ffd87763622f8dd06698",
+      "reason": "WEDO-20.1: the fixture adds a weight 0 and an empty rid, so w > 0 and a printed prov True fail. Same task: graph invariants.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 460,
+      "id": "S31-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "cb2ffb360f3290a07444b71a68a90ae0a5e769405ed2a05cd192edbe82e21eb1",
+      "to_fp": "202df3a59fcebab6791f068442fef6a124b6cd0051333900dce8bef9c9d91788",
+      "reason": "WEDO-21.1, 21.2: the fixture adds c→b, so sorted(e) per edge fails; idempotent now means build twice equals build once. Same task: idempotent builder that keeps direction.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 461,
+      "id": "S31-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "16c52fbac8d90e6667d7cc8cbdd3d98c6cd856d759fad624a2a4b4b09a7139b4",
+      "to_fp": "d10ef337a1fbbb836f1b1011b8ce295683324c254e826e2bd1097300106c2162",
+      "reason": "WEDO-22.1: a two-letter local shows nothing, and full_pii is computed. Same task: redact emails in view labels.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 462,
+      "id": "S31-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "8d0829d83f211db141c63e18a3c40fde7c570ab9ca06f8d426365776b1c4f403",
+      "to_fp": "e00980aa42ef76ac057194dae401a92eb6727032fc8b3b65de51284f694830d7",
+      "reason": "WEDO-23.1: a hop without evidence gives an empty list and explainable False, computed. Same task: records per hop of a path.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 463,
+      "id": "S31-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "31f8b8ceccdcba841a3e0c5b08b4d20e9a15557c354f0675d0687efa55e5f5da",
+      "to_fp": "3a94e543a7003a5e736088497f8bb8cad4055e2b1da1e4ac5d0bc9ce7ee782a0",
+      "reason": "WEDO-24.1: the bound 500 is printed, so >= for > fails. Same task: render or summarize by threshold.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 464,
+      "id": "S32-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "6b697e1b655522dc93b95646aaf22177bad8fef62a22d840ae6aad9cb73dc86e",
+      "to_fp": "42c97a6c39762d04754aa8db2010bf2ef2f712a874c3ed42e305eed97f02ee83",
+      "reason": "WEDO-01.1: a second row with unknown_feat and a valid row missing note, so a flipped boolean or the reverse difference fails. Same task: keys of the row inside the catalog.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 465,
+      "id": "S32-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "265c4a7e8f3cd4aae40935600e3b11d5282ba7fed2f13f558eaeb9154193af05",
+      "to_fp": "30901992e839775425183a2a8004fb25977493bdbcbdbe274983bbc67d5e762a",
+      "reason": "WEDO-04.1: two batches and the train stats mu=2, sigma=2, so a copied z fails the second. Same task: z-score on the filled series.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 466,
+      "id": "S32-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "605c70ada1d3876278ee2c968070da295c52dd354103d02d5fed72d9c7a59298",
+      "to_fp": "52f907507a432b28e56a5436b47deb0629681b4a5c7665b2d954f0e0f215de3c",
+      "reason": "WEDO-07.1: a present path (E1-E2) and an absent one (E1-E9), so fixing only the flag fails. Same task: graph features without the label.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 467,
+      "id": "S32-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "2da5a0e4018ff7fdc8a08728d96a7463236bcad95e810682adab7904dd5e8c14",
+      "to_fp": "ec8532150ddb621bbbc10bdf7fde2fde18111bb39e41f1c541e959647300fef4",
+      "reason": "WEDO-08.1: the uses_label flag becomes the inputs list the calculation reads, scanned by substring. Same task: reject label-as-feature, MISSING without neighbors.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 468,
+      "id": "S32-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "ba22d97fa39e0d15b40bab3cf4117d0c88cfae8d0e43c4af6ca84adc309e44c9",
+      "to_fp": "82a0e807cbcb829560fa6d43ae97958482558d46b79d524b22f857069eb54e24",
+      "reason": "WEDO-09.1: the same inputs scan as E2, with REQUEST_GRAPH_FEAT. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 469,
+      "id": "S32-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "ad16f77e56c50b5392bec680104a8ab6269b39c693c8f92672a498c59bc2f8fc",
+      "to_fp": "69d32fc3f2c6145a9831c4e345eff07fa4fb1239ef63090d3b548c1559c3e127",
+      "reason": "WEDO-10.1: includes_t now runs the counting function on one event at t, instead of a filter that could not be true. Same task: half-open window.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 470,
+      "id": "S32-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "653e2d8e8d14637e9fce979440466851d236e5cbb309ec352de9e7471682bd2f",
+      "to_fp": "3f82eb0503ab9d4d9bd944d6cca43b6854a84b8031e6f10409edc6cc6ff6d892",
+      "reason": "WEDO-11.1: the includes_t flag becomes the pipeline's count, recounted half-open from events; the adverse counted t. Same task: REJECT_FUTURE_TS, MISSING:w.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 471,
+      "id": "S32-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "f9c1dd06eaccdee5825d0d633b89b8b1ca2333424b5abb24f2bdd2a9d089776a",
+      "to_fp": "4717c1b84ce975c2d92af4f81527e8fde75ce0ef97d2dc8a59088f35ee12bdcc",
+      "reason": "WEDO-12.1: the same recount as E2, with REQUEST_WINDOW. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 472,
+      "id": "S32-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "caa0c150c0f046dd3632c333e37a764c82afb84c97dd6ef9373c66a60462b5cb",
+      "to_fp": "5ac1b24f1881ece22952ba52e822356004e8f87090002a039517b4cbe87e9eae",
+      "reason": "WEDO-13.1: statistics.mode over non-missing values, two trains with different modes and a transform before fit, so a typed app or a missing raise fails. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 473,
+      "id": "S32-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "1f3744a0d146fd36e824d1869b5ddfd9241c5915a9f932515e9d8c365884dc5d",
+      "to_fp": "267aeee45afabe4e9a91b9405961f103c346d8a2fd9d805deb80b83961f48517",
+      "reason": "WEDO-14.1: the try_before_fit flag becomes what was served, compared with the mode learned from train_xs. Same task: REJECT_TRANSFORM_BEFORE_FIT, MISSING:train_xs.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 474,
+      "id": "S32-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "3ab0bb89b9432c3ee84f5a203d5231122ef2d60fd1390facbb48683645b7d310",
+      "to_fp": "bcce6abc4c8e0e8fa1669876df8d8e1e91d8580a020b48cd5ddcf3383f6a725b",
+      "reason": "WEDO-15.1: the same comparison as E2, with REQUEST_FIT_STATE. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 475,
+      "id": "S32-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "a07cd6319ff8ca78cf0aaafa54bc859ff2cff597cb736b1cfdfc4a627a7f4faa",
+      "to_fp": "f793ec7e19d6cbba62525d9e9cd1e6d1057a44d8f57ad550d5df4d0aa41b9e03",
+      "reason": "WEDO-16.1: two states (median 2 and 7) loaded from JSON, so a typed batch fails; a missing apply is REJECT_STATE_NOT_APPLIED. Same task: persist and apply the state.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 476,
+      "id": "S32-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "7556c1cb0913efc59dcb09317d8fc135330ded5de8cc01b3787c54ebb0a1c20c",
+      "to_fp": "4ad95ca3ae87f85234c7374e7545052af4dfb3829d0c163c95a54cc56fb081a1",
+      "reason": "WEDO-17.1: the adverse cites fs-v2 and loads an fs-v1 state; the version fallback and the hardcoded [2, 4] are gone. Same task: REJECT_UNVERSIONED.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 477,
+      "id": "S32-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "091c8c437f151644e3de7046cf1891188e052a689384bae6351258910ab95759",
+      "to_fp": "d4bf93216641953a3cb77264824fd9ac5849f51ececcc24773470df75841b4ce",
+      "reason": "WEDO-18.1: the same version check as E2, so a decide that never loads the state fails. Same task: REQUEST_STATE_JSON.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 478,
+      "id": "S32-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "cdfe746447a121be673afaa342d9b3137f63ca333f47c221713e78a2a4c049f2",
+      "to_fp": "5eff6ed37972eb6a307367288bf19a14508004ec213e23a5b08301cc96f46ff5",
+      "reason": "WEDO-19.1 (P1): the starter printed PASS. Rows now put e2 on both sides of the cut and one row on the cut; the report prints n_train, n_test, overlap and REJECT_ENTITY_OVERLAP.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 479,
+      "id": "S32-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "70f0b2467378c58c0d1d5d51d9c0b752375fab295f6232762bdf69511ef2e738",
+      "to_fp": "06b03687bfb4e1409b86cf167659bbe2f17cd8c7b0e589a85765fd2eed4d3bbb",
+      "reason": "WEDO-22.1: two candidates, fs-v2 and v2-final, so ignoring feature_set fails; skew gets REJECT_SKEW. Same task: the promote gate.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 480,
+      "id": "S32-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "82bbf2145a9cf257676fcefc851643ac70e3edd17120540156b44d9213751abd",
+      "to_fp": "77fb8c754639b42694d05ee625a44c32491248bbb389d58b40f0213ad1129e47",
+      "reason": "WEDO-23.1: one adverse per rule (leakage, skew), and skew has its own code REJECT_SKEW. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 481,
+      "id": "S32-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "702823d10ec53c7466512c5523be4aacea9f82dd60e4ef009b855b9f966d54b6",
+      "to_fp": "275941172d331e0e56cac3ce130ca866bc6de3952f6551aa07e92c73ad7dd867",
+      "reason": "WEDO-24.1: the same two adverses as E2, with REQUEST_FEATURE_SET_ID. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 482,
+      "id": "S36-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "79b5e535cb14939a852ff40cd4ae89d3e6bf24785ac74118920eeb5b2f76409e",
+      "to_fp": "c11c5987cc8cff8efba152e5752cb9b8f6a6914d9c2f3dd5ff8988d37c9c7bff",
+      "reason": "WEDO-01.1: the contract calls centroid([]) and prints the ValueError, so a missing guard fails; the hint names vals. Same task: centroid as the group mean.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 483,
+      "id": "S36-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "affb3b398a64b1475f9719082804768333de9b56a84cfb719f342ff782427d0e",
+      "to_fp": "70e25aa7054b1b156ecf4418b6b57d600542599143c9697207f641fd4316c2ad",
+      "reason": "WEDO-02.1: a second call with sd=0 prints (4.0, 1.0), so a missing guard raises. Same task: z-score with a safe sd.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 484,
+      "id": "S36-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "eba13911e626763f51ae94bf45557588b0589fbee6fd8f3c986fb16c18a8f2da",
+      "to_fp": "e81c32872f800c3de3b13a0190faaeff123935570af9cb4cd41ad05592af1488",
+      "reason": "WEDO-03.1, 03.2: eps=2 so excluding the point itself flips every core to False; an empty group keeps its previous centroid. Same task: assign-update and density without a verdict.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 485,
+      "id": "S36-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "6cfbeb8eaa509e5efa12f634001917e371f9bd91df24d22280fb10227dea6b9a",
+      "to_fp": "0fe1c101f7b832c1dea5d7f47b6065f06bcc28b4a0e29fee5b432f5f7c7f0ade",
+      "reason": "WEDO-05.1: the starter now derives sanction_from_metric from the score (the ethical defect the instruction names) instead of repeating E1's min; score is printed. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 486,
+      "id": "S36-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "c4de1d5732d66c7cedf303a6bbb73d5a9020e972a0bd6d440b1267fdc90f925d",
+      "to_fp": "aaf3ba2caeda64c053e84e1bf0e2b1634512bffd54a1c5ff489861471f94d963",
+      "reason": "WEDO-07.1: weights 0.25/0.75 give 5.5, so the plain mean (5.0) fails. Same task: weighted projection.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 487,
+      "id": "S36-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "40051fcc1453051375c709b02a2e45551c1a473eec08cb5e6a6085cd2bca64c1",
+      "to_fp": "1dfeefd3471a2f6f743c2616e2d7de4a4391cd8066f205fbc8a8450e4a2c9743",
+      "reason": "WEDO-08.1: w=(1, 0.5) so a wrong y term or inverted weights change pc. Same task: batch projection with one w.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 488,
+      "id": "S36-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "55ab48a747c73c6e9d44125c0728896e5f0e957da20b4c2219a5826cebd74f5e",
+      "to_fp": "a2e05ea984807d54e127776f090087b2377b02256adeb41d6236625b8b8ef1dd",
+      "reason": "WEDO-09.1: weights 2.0/0.5 do not sum to 1, so skipping the division fails. Same task: weight share of the first axis.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 489,
+      "id": "S36-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "c02954a818feba2805f0329b78b8503289ef5ae137a511fef5f499c285629900",
+      "to_fp": "3c857998525fbf2bce88bcb8d05e44ac7130f8732838ea13979fb990f6780ba8",
+      "reason": "WEDO-10.1: a second axis PC2_Fraude must print True, so a hardcoded False or a missing lower() fails. Same task: forbidden-token guard.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 490,
+      "id": "S36-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "a8fe66ce49f2632951a1fe7b154b0290e4c93ceab6372adf1d3c576329b923c8",
+      "to_fp": "10400e9ca24e93d5ccccc859c78824259494261d9e784eaca8f3062ba26fdc68",
+      "reason": "WEDO-11.1: scale_ok short-circuits on missing values; fixtures with None and constant values print their tuples. Same task: ready from missingness and spread.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 491,
+      "id": "S36-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "dffc52c3c58dd7bf66bb6d59830422193021483778fc1af0678103c0dbf5cb86",
+      "to_fp": "1c7aa23ede86f4ab3d9f4160b9f4b58607967e9b9a89f914ee10c272429e1737",
+      "reason": "WEDO-12.1: a second list with no far point must route to pass. Same task: far in PC queues review, never guilt.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 492,
+      "id": "S36-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "8fde4f98e1985108e94a9eab0b26ec3f3225e1dd0b81d5d578b8357ee056a321",
+      "to_fp": "2b7e2a51cc11006c9bccd158130b83accbc4a5151a6fb90f83f6dce706ad59dc",
+      "reason": "WEDO-13.1 (P1): ref [10, 11, 10, 12] has spread, so the z=0 starter over-flags; ref is its own list and the outlier is not last. Same task: sigma flags with an explicit ref.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 493,
+      "id": "S36-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "f5f6f835f60d67420f40af4bd704bbd88f216bd35f943c9c08a247b15723398b",
+      "to_fp": "857d3a5b5663d459800edcfc578c278609742be22915a2aaac7b80472f0c9de1",
+      "reason": "WEDO-15 (same pattern as WEDO-12): a quiet month must route to pass; ref is its own list. Same task: sigma flag routes to human_review.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 494,
+      "id": "S36-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "7f92b20681ffbea98f6f9291dd35d734fc3e1b0fe1bb32d1715cb2d96b6058be",
+      "to_fp": "288fdae03cd796391af137fbc25af6e2023d8de44c5db47bd44b3e85843bb3fe",
+      "reason": "WEDO-17.1: the action now follows overflow, and a case with room prints (False, 'keep'). Same task: overflow against capacity.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 495,
+      "id": "S36-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "8ddba5b032fcab2a07b0660297932eb20b74aad81e7ff7eaddbf482d390c4e8b",
+      "to_fp": "0b1b838b0b19e556bfcb093f8d35da723fa361b50ecfb664be0c7544db8faec0",
+      "reason": "WEDO-18.1: the starter computes z with a planted bug (divides by mu); z and an in-distribution case are printed. Same task: novelty against a fixed ref.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 496,
+      "id": "S36-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "7d178c497a5836c2bc791010e708bbdb400e4b742aa8decba67fa51ac197df45",
+      "to_fp": "0007a76f8003039f678e43fd36ed7b558669c34f8e04b2f7b99612dfc72bbea7",
+      "reason": "WEDO-20.1: has_leakage flags a train month equal to or after the test month; fixtures for later, clean and duplicate months. Same task: test month kept out of train.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 497,
+      "id": "S36-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "3c414a13eff074d632a6063b7c43312d925929e2e31776f4f22d3d1a9fdec4f7",
+      "to_fp": "48ea32c0191ca610a22a7e67967b5fc50a115111dc0444ac2fd38c39b62ead9c",
+      "reason": "WEDO-24.1: a second call with 50 labels in 100 prints global_accuracy, so a constant metric fails. Same task: choose P@k with scarce labels.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 498,
+      "id": "S33-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "8e8f262b69251374a7cef6896ca0a149ff4da8fb2b0c636719541896b7bb1f6d",
+      "to_fp": "c2238dc2c66b2e5c21d40efb4f60d199413b0e36a800c8c66a0b127a5c748d21",
+      "reason": "WEDO-01: the pin shows the prevalence next to the verdict, so a percentage in place of a proportion prints a different line. Same task: framing and prevalence.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 499,
+      "id": "S33-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "a2ee7d224f6f060dadb007530ec590072e4ba3a5db87919b6b2fdd34001a9651",
+      "to_fp": "7b90a3c9203737dee5eefc95387296c18d8157b7751f356c7d42296ff1a1f551",
+      "reason": "WEDO-02: the adverse target is spelled Is_Fraud and the check lower-cases it; prevalence is range-checked, not compared with 0.25; framing errors return REJECT_FRAMING. Same task: assess a framing record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 500,
+      "id": "S33-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "e0b6023760839f757fbfefb23d4ff613f8683313489ecf3655e6b7eccdca6d9f",
+      "to_fp": "f82e2977fbb7f1bc20e2720a87668b27d4e54359a5e65ec5e64ed23548e334a9",
+      "reason": "WEDO-03: the router prints the prevalence and the framing verdict; a mixed-case target is still rejected. Same task: route a framing record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 501,
+      "id": "S33-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "53804dece02f473b461c6a85bca91b074bca69279edfadca8a8c7bfd9f1f2f9b",
+      "to_fp": "25609cce9a750fb1a4f240c1485bf27f1b8753c08882027d3497f4736142e84e",
+      "reason": "WEDO-04, THEORY-03.2: the majority uses max(sorted(set(y)), key=y.count), a tie policy that does not depend on the hash seed. Same task: dummy, cost and rule baselines.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 502,
+      "id": "S33-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "6792cc4206f869f24496f99438b212f42ad49648cb4891a22ea57104ecc84e39",
+      "to_fp": "e8f5fa676920b5b3fec94d3c7f7e9669e716d901e3c8f842c5e74402cfc86613",
+      "reason": "WEDO-05: the pin shows the cost, and dummy_acc is range-checked. Same task: assess a baseline record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 503,
+      "id": "S33-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "163e1b23b238a13a5a5f93aca568b89c59a38fdd7cac8cae49498d57bac9f92d",
+      "to_fp": "487b10ee779d082d766705f4f55ccdf8eebb0717907452124964effd7c1a56d2",
+      "reason": "WEDO-06: the pin shows the cost and the costs are named as case data. Same task: route a baseline record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 504,
+      "id": "S33-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "438238a7e30ac093de226590a2a570dc091b105ed3ae6eb0a4e00376df7f3ade",
+      "to_fp": "8b8ffc8275a9a0babb47d078c09c6dd1d92c74cfa8aaf968f54d783603775abf",
+      "reason": "WEDO-07: the control is named p0 = σ(0), the feedback states σ(0.2) ≈ 0.55, and the starter's no-penalty defect is penalty=None, the value scikit-learn accepts. Same task: sigmoid, threshold and L2.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 505,
+      "id": "S33-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "85e3dab389dca36b263f3417777b313b5ffa332020e485a47b4d4ece6a3cfc9a",
+      "to_fp": "0894689720d0fc16df9122e06d5d49dc2d388c464f1defebac3f54a0757008e9",
+      "reason": "WEDO-10: a third coefficient (night_ratio -0.5) makes a signed ranking differ from the ranking by |coef|, and the whole ranking is checked. Same task: rank scaled coefficients.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 506,
+      "id": "S33-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "15074531880faae1f7b6ecdb7c1d43ad0c2ef725d51f443b4dae4005fb6b70c4",
+      "to_fp": "8369c3d7ede4feaef1d9a6195a7abc0feb5ea7b24f9f18962e276a777370b43e",
+      "reason": "WEDO-11: an unscaled record and a causal-claim record each fail one rule, so dropping either check shows. Same task: assess a coefficient record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 507,
+      "id": "S33-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "75de4b49b78f8c0aa8e3fab6d311e3c34ece8d5f6bfbb407094606cb9b2080a3",
+      "to_fp": "46e5f1b77560a9bf487a3c462d337d428b3f6e998d28c5c1454ff0ffffff3537",
+      "reason": "WEDO-12: separate unscaled and causal-claim records, each with its own verdict. Same task: route a coefficient record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 508,
+      "id": "S33-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "7930a37d01a721f1fe3e809e07e477f784b36689d72c2f8cec75d6108e90bd73",
+      "to_fp": "e3e2b0b72aeca41a6b2e202fadc84ad111142a384422e3c4aade241b1c929cf9",
+      "reason": "WEDO-13: the vote is checked on [1,0,1] and on [1,0,0], so an any-vote rule fails. Same task: stumps and majority vote.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 509,
+      "id": "S33-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "0af3694d2b3a169a890713af378f22dc2bd37d11edf18b6a388c19e71f5c38ec",
+      "to_fp": "0120702e9a760d9cbdecc30c656697fd875add6f15effe5e071c5119bf50069e",
+      "reason": "WEDO-14: an empty-stump record gets its own verdict (REJECT_EMPTY_STUMP). Same task: assess a stump record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 510,
+      "id": "S33-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "246a0ef56963f38a6ebd7d9d9135648ea2745f83a92f92403763433d0c143b60",
+      "to_fp": "131d9e90663277553de0e229323ea0aff1b087dabfc9df683928bcca7fe2a011",
+      "reason": "WEDO-15: the pin shows the stump predictions. Same task: route a stump record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 511,
+      "id": "S33-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "f59aed733b3940ae1537e0dd84656ac88513ceaf1e1257fb6a67e349a523cc2b",
+      "to_fp": "28aef56cfce85978a0fc0def117873ee6f6ec13be96366d27b5e305ff53fc200",
+      "reason": "WEDO-16: fixture 0.9/0.72 with a rounded gap; the starter's two defects no longer cancel into PASS. Same task: overfit gap and seed.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 512,
+      "id": "S33-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "15ade50163b59dd7b4049e7f541f88ffa0e17a3ddc256c7111194079ff60b050",
+      "to_fp": "220a0c9d12cc5a20c7346000e407ab96d57969d6728509337821f12b80ae875b",
+      "reason": "WEDO-17: a border record 0.8/0.6 passes only when the gap is rounded. Same task: assess a gap record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 513,
+      "id": "S33-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "f9c60b42adb857fc18760291fffebacd1713fe15e0cd519e233f870a9501c58d",
+      "to_fp": "36ba52b72c37975d877fd36f62e4ffa6b7b88daf6e3ea39c604a43b06f97c618",
+      "reason": "WEDO-18: the gap is rounded before the 0.2 threshold, as in the theory. Same task: route a gap record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 514,
+      "id": "S33-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "23d2d72afec07c213b175d65baa3a3cfa8061f587a2a10e8de818760b4604a2d",
+      "to_fp": "76718c8c63b7e2ec7b1d252eb8b07d9c572c7571edb04db66cb8b79f458e3eb0",
+      "reason": "WEDO-20: empty metrics and an empty run_id are separate records, and beats_dummy must be a bool. Same task: assess a run record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 515,
+      "id": "S33-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "d92f7dc67d0f3ead6fd148fae7563553e6efda7970bcdf5b6717e09e493e2987",
+      "to_fp": "430a6a08e0205264480af44ad7952d6565c01ae27900a296c54b9c26590fc38f",
+      "reason": "WEDO-21: a winning and a losing run both continue; empty metrics and empty run_id are rejected separately. Same task: route a run record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 516,
+      "id": "S33-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "39b6c05b2b6bda8290df65c70375f81a6198a36763c14a70e0789392256bc23e",
+      "to_fp": "73e3388bcc78198e51d448b5489983e7625d55cf95f86cce6e21378b0e3c3949",
+      "reason": "WEDO-22: the fold scores average to 0.653 and a second split leaks e1, so the disjointness check must run on both. Same task: group CV contract.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 517,
+      "id": "S33-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "444ab8146cf9791ad1b7f4962651fd3155409d5c637168189eb86bdbb4bcd176",
+      "to_fp": "b506108cbd21e70b31eb47603554a28518665546a04779e504f7c4bcb0194447",
+      "reason": "WEDO-23: the mean is recomputed from fold_scores instead of compared with 0.65. Same task: assess a group-CV record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 518,
+      "id": "S33-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "50564f00775e37e8b8ce8a2bb0318196dc6fb0de09b4a7d6c8673f5df88f260c",
+      "to_fp": "2a79313c1f4201e7b9fc097be21bc59707f5947d090e9de90c1ba905cfb870ec",
+      "reason": "WEDO-24: the pin shows n_groups. Same task: route a group-CV record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 519,
+      "id": "S35-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "963c0fadae049f52edf5cbfab49963aac5490e8bbc1548b0283dd205b886c37d",
+      "to_fp": "96231ef30e7694ca426e44c89fa60d4685c76b5d6fa442ca54b0a8e6423e527b",
+      "reason": "WEDO-01.1: the line also prints the record's means_fraud, so a tampered record no longer prints the pin. Same task: rank by max and keep means_fraud=False.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 520,
+      "id": "S35-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "70fa2e46c395dfcd578e135bee0eca9f6e3f95b36d220d8ac57f0f64b1db3048",
+      "to_fp": "998346a1352bcff3d7fa0b2baff771d709f5d2e7f3b4b0c9f2605d585e511bc8",
+      "reason": "WEDO-02.1: a fourth fixture measures accuracy, so a gate that checks only means_fraud fails. Same task: PASS, REJECT_CAUSAL_CLAIM, MISSING.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 521,
+      "id": "S35-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "620644ac177ff61dcf35256d2da1e9d3bf12d9dc03d7ba327bbb7337061f5479",
+      "to_fp": "9fe4e5ec2261005027178e21d725d13a0c049fd3f911cbf49422c359e4866bde",
+      "reason": "WEDO-05.1: a fourth fixture has causal=False with two layers, so a gate that ignores the layers fails. Same task: PASS, REJECT_CAUSAL_CLAIM, MISSING.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 522,
+      "id": "S35-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "a1e84c85afd50ef2fc61b41bf40b7622dd14e2a27d73ad47d76b757401b2ea2b",
+      "to_fp": "20129467773ef0e905099f35608a6c472e22f76c8a2a774428ea8d3b0af78b90",
+      "reason": "WEDO-06.1: a second line prints the layers build_ficha made, so a broken build shows. Same task: build the four-layer card, then route it.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 523,
+      "id": "S35-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "1755d91b3b1188f8a958facc358527db9b1cb6dea185d69a4a6e865cf8a33492",
+      "to_fp": "a22028f3b16f511d352841c62a22430ee4f4427049f7654d4e6dda871e66ab6b",
+      "reason": "WEDO-07.1: a second line prints slice_flag(30, 30), so `<=` at the border shows. Same task: low_n when n < min_n.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 524,
+      "id": "S35-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "932407fe818637f29c64af294c4f9c12c8936c35edb7f0dcf940edbad1bd701e",
+      "to_fp": "e1b3df0cb54f223d8baedf3503c987dfba800c8cf8173a9622565d4a14a01788",
+      "reason": "Same root cause as THEORY-05.1: the adverse fixture had precision 0.95 on n=5, which is not k/5; it is 1.0 (5 of 5). Same task and output.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 525,
+      "id": "S35-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "f60745fa990dc491c9e7af7200854b88850e0ecadf8054853dfefc14fafcb3a1",
+      "to_fp": "1dea5922b735749fd7d94c71451dc7c1152b4f020fef1fdb0734bea2d1140b8a",
+      "reason": "WEDO-09.1: a second line prints the flags the report built, so a decide that skips the report shows; the adverse precision 0.95 on n=5 is now 1.0. Same task.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 526,
+      "id": "S35-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "33c17df6c24efaccb1e7f41e00f832b2986026d87ff21337ffbea5773a632376",
+      "to_fp": "c71669eb3cc364bc03d2c38c40612b215d2e685946618e878969f26f9435ca06",
+      "reason": "WEDO-12.1: a second line prints the audit's high_risk and means_fraud, so an audit without them shows. Same task: build the proxy audit, then route it.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 527,
+      "id": "S35-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "abe3da9ec30adb04202df7ffc0b96e0a4b38fa568a1b23ca51400d2cd3317699",
+      "to_fp": "6869ed1a49b5981cf32227a18b38ff74be3d8761148ef925bf9cf92bdbe68aaf",
+      "reason": "WEDO-13.1: the line prints lo and hi, so a band of [0.6, 0.7] no longer prints the pin. Same task: the p±q band.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 528,
+      "id": "S35-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "cad569d548f61393c4dcfad80dd2646ab192ab59c187261a5ea9b943886be839",
+      "to_fp": "215fbdb0becefcd6e14ff6f9bb2714be7ba71fac89f4a2d90f01c759e5fb80e6",
+      "reason": "WEDO-17.1: a fourth fixture is in range with action=score and passes, so a gate that ignores z fails; the rule says abstain when OOD, score otherwise. Same task.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 529,
+      "id": "S35-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "8060b3f466979ba7e5db7828a8da261b5312e0160ff0580f5607e0b6ac26b180",
+      "to_fp": "5148e79873df0a39d7af59e81ab116b9f1ce444b7709a149b2d1b12240477ea1",
+      "reason": "WEDO-18.1: a second line prints the built layer's reason, so a build that skips ood shows. Same task: build the uncertainty layer, then route it.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 530,
+      "id": "S35-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "11126c875a78b40f6237c617f5258c5181bfd032a99ca043ecd4d155bfb4301a",
+      "to_fp": "1fe0da4ff09b3a581e284d6b46c691a96d66d19a3ecdaa4c2c8c7907aba79aa1",
+      "reason": "WEDO-19.1: a second line probes card_ok with contestability=False and an empty scope, so a check of use alone fails. Same task: card_ok.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 531,
+      "id": "S35-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "2f2ae87004551585b39ca39fd30efd2951127ce4808222bba6802b691d5dc6c1",
+      "to_fp": "ec73a0b4d7f3ec870121ddd4e10e6366b41940c579c339ef5eac0c827fa92023",
+      "reason": "WEDO-20.1: a fourth fixture has queue_rank with an empty out_of_scope, expected REJECT_SCOPE_BREACH. Same task: PASS, REJECT, MISSING.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 532,
+      "id": "S35-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "fd25b8253814bdb13e3d033f753d80623d8bdb1eedb272a6c4a84f586f759132",
+      "to_fp": "91e77ba8450812bd3a409c8e4f92a30ca4460256c612df252e314257a5a02d6d",
+      "reason": "WEDO-21.1: a fourth fixture has queue_rank with prohibited=[], expected REJECT_SCOPE_BREACH, so skipping the build shows. Same task: build_card.",
+      "decided_by": "owner request, proposal 16 (fix the lessons through S52): S35 P1/P2/P3 fixes",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 533,
+      "id": "S37-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "456fcaea4e1e6411db3af049780ac38555b3795cbfa25fe43bc6ec2a286d6a1e",
+      "to_fp": "30cadfb3c36384a2cdf20f9b4e0ab777c908563d7bc0856e4339b2f16515c2c6",
+      "reason": "Same shape as THEORY-03.2: ok compared the measured wall with 0, which reads the clock; it now checks the sum work returns. Same task: wall with the fixture's n.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 534,
+      "id": "S37-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "c6bfca48963477f96052f81a82d42c26e5789313c61d79d4289d4da3056e496e",
+      "to_fp": "0b609c44a19efb818e5653402bf4107b917e555b3ce110aaf4e4a719494bfa51",
+      "reason": "WEDO-02.0, 02.1: work builds the list tracemalloc must see, and the output names the measured metrics and whether the peak covers the list. Same task: wall, CPU and peak of the same work.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 535,
+      "id": "S37-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "26e4405376d09621a75ab869c47c93315b38592f0d00996ca5d084167bd4b0b2",
+      "to_fp": "0375444684c408719c6b7be2373659f137cd302f02a5e54d5dd0a6c3ac91d2dc",
+      "reason": "WEDO-03.0: same_result compares three inputs, so v + 10 no longer matches v * 2 by chance. Same task: same_result is computed, not declared.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 536,
+      "id": "S37-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "3f0e19c9563b858afbaae1524d25fe8e751f21c5d8a27550cd53efe3b5508553",
+      "to_fp": "bf6da4ac67069524d0defb0c459551b886a94129569d0e37934474d36312a068",
+      "reason": "WEDO-04.0: the output counts the calls (warmup included) and takes the median of a reference run with a noise peak, where the mean differs. Same task: median of measured runs after a warmup.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 537,
+      "id": "S37-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "43115915fab966f75641211111079faa8024a42fae222d8f3ebead8df1ff67ba",
+      "to_fp": "1cdfe022710fe7d081d5c2ed184ed348780bb1381edd4d5c914519957f8ca2fd",
+      "reason": "WEDO-05.0: discard_first is computed from the call count (one warmup plus three runs). Same task: the warmup keeps the cold start out.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 538,
+      "id": "S37-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "606d54786df2015502714835d096ab9650d3ea8c50921ba80bda9048f9639087",
+      "to_fp": "b501c5b16fbf147e37251f0b22678f729ca59845a04d0c9e2664a73e168d8119",
+      "reason": "Same shape as WEDO-08: blocking is computed from the pair counts instead of a printed True. Same task: reduction as the fraction removed.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 539,
+      "id": "S37-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "540968f3715fa727f3781cc09414a81bb1618028a8cbf215fe15cf7db1887ee8",
+      "to_fp": "cb23edd5ba3a8a298a798f5defc4415622943df34fbf24fd47a21e69ce2c7c29",
+      "reason": "WEDO-09.0, 09.1: both options are compared in one unit (pairs times cost per pair), on two fixtures, one where micro-optimisation wins. Same task: prefer blocking when the numbers say so.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 540,
+      "id": "S37-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "ef09135fe82995b59c0cb453043c4226b5f928db3e852bd4b8cb6d900d1bcb16",
+      "to_fp": "e74a00807dbd91505e0a1f4b9501bfb47771f57560aa953d6cb9dd884997dd2c",
+      "reason": "WEDO-10.0: three lookups on a set built once; the structure printed is the real type of the index. Same task: set membership instead of a list scan.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 541,
+      "id": "S37-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "78e93ad23473cad06781dbcdc883dc627ca190fc6f346ed2104186661e4bfbc7",
+      "to_fp": "912a69f1cd3f085e9f226715ca46c0e5dde401bac87430f9dee71b1755061a1f",
+      "reason": "WEDO-13.0: a second fixture with no remainder (n=8), where n // size + 1 is wrong. Same task: the number of chunks with a ceiling.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 542,
+      "id": "S37-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "96b437e2d65eb0b062419ccaea2976a3f53f50edb559e8d10edcf253d3ec8b15",
+      "to_fp": "4bb79e6196246fd10489e1c0cd368062ab998ccd9688894be067cf10c3d31336",
+      "reason": "Same shape as WEDO-14: columnar True became the count of columns read out of the row. Same task: project the scorer's columns.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 543,
+      "id": "S37-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "dcb7be5d1deeb146bf65bfc6858a3e0a4d4a92c484f4f3a1c990ee8e22d3d830",
+      "to_fp": "77048a0e4fb56e2809c1a27a33517b7fa877965618edcc9f7e1b37f956ba7db1",
+      "reason": "WEDO-15.0: the dtype is chosen from the values (int32 when they fit, int64 for a 3_000_000_000 id), not from i32 < i64, which is always true. Same task: a narrow dtype when the domain fits.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 544,
+      "id": "S37-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "b7bd29f5858895c692144b26fa39ee92a0b8a3496a33517e1eea0ceecfb3bf9d",
+      "to_fp": "a2bfdc8f163da3853ae3864a6d359afdad379cf0932fca603c95bc60812a1d7f",
+      "reason": "WEDO-16.0: a version-only key returns January's scores for a February cutoff; the full key misses and recomputes. Same task: the cache key carries version and cutoff.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 545,
+      "id": "S37-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "d96dfddfaf798f6adae3e8eed014e9a7ed164169936057d47b643f7b1554d318",
+      "to_fp": "c9134b084ecc06ba8b77d493f26631f1ea521fa287274039c88c12c2056f3a20",
+      "reason": "WEDO-17.0: three keys; the reason of each miss is derived by comparing versions (version_change, cutoff_change). Same task: a miss when the feature set changes.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 546,
+      "id": "S37-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "90fecb5bba2c751bc6eb5048e00435a0a3971517c9ebf4d820a4b0168133391b",
+      "to_fp": "0cd076ca34d546ea3fe1a3ef0a904a37bc8bb954fdc8cd430bc88be51624479d",
+      "reason": "WEDO-18.0: chunks is the theory's generator, and the loop counts lots and the largest one. Same task: out-of-core by chunks.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 547,
+      "id": "S37-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "abb7d1bac67e11dbbc81d144b11424b44dd1ce2250f633b8be5218c9869f0a72",
+      "to_fp": "897c7dfa66f5e0e5230f0f9face326b348c88c3e18f90526603e7ca24c2cfbce",
+      "reason": "WEDO-19.0: the boundary case measured == budget is checked, so < fails. Same task: pass when measured <= budget.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 548,
+      "id": "S37-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "84b765fe0af6aaa114164f72534a23b6da7781cb1e31619a61f6a6ca0590403d",
+      "to_fp": "d2c351f25864130f0a966ff8301dbbe496ddc4c0b724ffed5a034908f70d8872",
+      "reason": "WEDO-20.0: one change over the budget and one under it, so a hardcoded True or False fails. Same task: a budget test that can turn red.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 549,
+      "id": "S37-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "16bbf600582f014c338aa6ac08ea2366a656f69fc785896cad6e93d352a693c1",
+      "to_fp": "9ada1ba417ab77da838800aeaffc1528029310ed862db85b052409f0f22a65f4",
+      "reason": "WEDO-21.0, 21.1: a second PR with memory over its budget must print all_pass False. Same task: a budget in three dimensions.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 550,
+      "id": "S37-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "b1e1618f1ca4c9147b79a8fb38a33eeaa47bb68b7aee88c12d64bd3e622cb4dc",
+      "to_fp": "fc14719023141532ac8409ef17cb4a2ccbebc5b7d85f9009ea2e3d9c6fb0f9dd",
+      "reason": "Same shape as WEDO-22: micro_only is computed from the pair counts instead of a printed False. Same task: speedup = before / after.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 551,
+      "id": "S37-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "a218fadefcf81a4ce7515d2c2bce7f3c88ed5ffb72b9bfb399fa6def0480fb5e",
+      "to_fp": "24a36f53e47011edd80607f365a3a2f4c2cca14d993a031ea6d1cc0d31f13dbd",
+      "reason": "WEDO-23.0: gain is defined, the 0.05 rule is taught in T4-B theory, and a second fixture makes the micro-optimisation win. Same task: clarity over a 2 % shave.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 552,
+      "id": "S37-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "6d94380bf1153d79a8434413d6ec7a70b67a31df49411b9c0bb313e88ded9cff",
+      "to_fp": "d34e57ad596aa112613b0868998afb5294acd38854068fb19853888603a5e418",
+      "reason": "WEDO-24.0: the keys printed are the report's own (sorted), so a report without dataset and hardware fails. Same task: the report carries dataset and hardware.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 553,
+      "id": "S34-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "36e676d1176f6a64724fa687d640780faf8a955a94740104c235fba2b2e16c89",
+      "to_fp": "9b7f62d00b1b8716ffca2b6e42a30e9e3f5571360b1b770fb7c022c79abd910b",
+      "reason": "Three y/pred pairs replace one, the DEFECT comment no longer states tn=1, and the cells must add up to n. Same task: count TN and compute the harmonic F1.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 554,
+      "id": "S34-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "2d33ce7b567ee3791940c60e0e7a2f1b738a8aa829074ae7e7580eb0b3423ff8",
+      "to_fp": "f6b2e767c75ff0181c14f0e162092b8d86e1062e28a1050914c865a8ad959252",
+      "reason": "A record whose cells do not add up to n separates the matrix check from the accuracy_only flag. Same task: assess the confusion report.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 555,
+      "id": "S34-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "494c1a992e159039515a32473a994b003ea134d3cd0edaeb65e2eefa6b20d21f",
+      "to_fp": "b9c6d175c63194083090e6c1a57b0a59f85ca739e6381098bbc6c538e7ad417a",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 556,
+      "id": "S34-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "7339fcf4b2a427dc502b337b70ae1f12dc189ac4557c0a5f799df8e5e3569bf3",
+      "to_fp": "a5450a8c3ac594f584af9e5a969f4ccf3f5caa3daae0143d2d3d1d845d5e5146",
+      "reason": "Three shifts, one where dividing by k and by n_pos differ at equal precision, and one with no positives. Same task: recall@k divides by n_pos.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 557,
+      "id": "S34-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "95d6388ab97ffa050e6bfca92963cb258020d29db4d4811a117d3ba8ef617c35",
+      "to_fp": "9eea4c01703d089d1e6b007472b6ee695de4495a97c4bd26bee5dc47a41c555f",
+      "reason": "A load equal to the capacity and an impossible precision test each half of the condition. Same task: load against capacity.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 558,
+      "id": "S34-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "dd1eb73714b38c40f725b1cfa6a8b9d21dc94a0525a3f779635e31c848e0caf4",
+      "to_fp": "aef077149a846630d71092f62581918428a1a04ae62446eef26a313664095188",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 559,
+      "id": "S34-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "a2bb78f17699f5a826c2b9f06536ccaaa51757e0eaf61c5491f68154dd04eac1",
+      "to_fp": "917ad98f458fc80ac2dc59dd3b84b63e2f0f8f293dcd501ac89ae12cd45b4854",
+      "reason": "Three plans, one with a global resample and one with a fractional ratio, so a hardcoded True or // fails. Same task: train-only is the negation of global.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 560,
+      "id": "S34-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "8ee1b35cf36e2d71a3b383eb6ca6697f020db97e28616de664e2922d99a8e1b3",
+      "to_fp": "f1c3a54f8766e65b2cb51db19c330a129b5879391c84483c66d560bb9aa91557",
+      "reason": "n1=0 gets its own code; the feedback contradicted the old REJECT_LEAKY_RESAMPLE. Same task: assess the fold plan.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 561,
+      "id": "S34-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "8993c9bbb4c5b33755c517c11b7922b6df3e5bd9529263935b6ea82f1a8340a0",
+      "to_fp": "2254564a1305a6144d5c3ec9628b0c76247fdd0d223c04b3e99aafbe9fbddd27",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 562,
+      "id": "S34-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "28230bfc4a404ca7580d12d5a5e70e814c2549825136992e5f427c823fe45d03",
+      "to_fp": "f744aa172b142b286310efb71dd68ef9a21e669bc671c2e19d5babc562752b7c",
+      "reason": "accuracy_enough is computed from the prevalence with the rule T2-B teaches, on three queues; the old solution hardcoded False. Same task: accuracy is not enough at low prevalence.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 563,
+      "id": "S34-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "2d6f5ace0ecbbeec8d3dbeab37c3c82c96293136d82db2cc4016c8f8651be624",
+      "to_fp": "d4e440f5277f0a38cf597584451534c2851ad344c1619b06e9bc5a6df92ccc18",
+      "reason": "A prevalence written as 2.5 tests the range. Same task: assess the base rate.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 564,
+      "id": "S34-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "4f2ed735e78474b8a42c6b1a18be361d67b8c7852ed2f0c6d42d74ad77cd23dd",
+      "to_fp": "4bf5a7fadd4eea026957a70ce30676329b0b39c2436e68fd3f14e30ce43fc917",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 565,
+      "id": "S34-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "0d90aa6ae38e1070cc143c3cfed1ae619c1630df207f82822c522e0cbe029ae4",
+      "to_fp": "6268667545e1b1dd7d5a1cbac3fe991db5b1419ff8e51f9c0c092e87f7966926",
+      "reason": "Three sets, one with a low Brier and a misaligned bin. Same task: average the Brier over the set.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 566,
+      "id": "S34-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "9e4f610e01f350a0861cd0864d29a3a738d94eef1b3b1b8c58c0915d5500f166",
+      "to_fp": "e8cafeb9df2bbc7c3885286d4e312b79607b3d7d8df788a1c6dbe3c23a9a581c",
+      "reason": "One record fails only the Brier and one only the bin, so dropping either condition shows. Same task and thresholds.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 567,
+      "id": "S34-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "efbe6b307e48fa4ccd3c9bcf458eba70680e515e6c98c2c097dc74ebbb5c8f16",
+      "to_fp": "02e246adef590a798438bcc9c9ecb866d254c9d0caf0d00b94d168ca90a781de",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 568,
+      "id": "S34-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "18ce920a5b681b7f2fa83f7b7c2350977342c7e25620c52f23bef0f005446014",
+      "to_fp": "c33c32a5cb26d24bfbe580467c5bfefdbbea40d3fc21a6514f02f32560c42a90",
+      "reason": "Three stored calibrators instead of one expected list the starter printed. Same task: clip(a*x + b) with holdout coefficients.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 569,
+      "id": "S34-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "dafbff7bb46e06f69702939874163792aa1eb013a375fa85911e93867a581a02",
+      "to_fp": "d8b05838864cc131f3c52241ae2ab08a97257f00638670dcdb81c24be3214c43",
+      "reason": "A calibrator fitted on the final test and a truncated output join the records. Same task: the set must be a holdout.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 570,
+      "id": "S34-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "92904780d2b0ee6293500ca29913efcca183ae44f9fbd5a205f3ac2d150fa036",
+      "to_fp": "c10b77abbf6904907aaa91b643cb0443268a6ba70e4268129376657929c6811f",
+      "reason": "The record names where Brier was measured, and measuring on the fitting set is rejected, as the README policy of the exercise asks; None asks for the set.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 571,
+      "id": "S34-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "6dbe6732e5c01583c69b972ee43a5a7c7c14e0f8a0a1f154c37aa200614e8e95",
+      "to_fp": "615fcca2dff2dc6ab680a3a9df5e0b3ee6ed86420ffa216046387f6e59241372",
+      "reason": "P1: on the old scores a fixed 0.5 cost 0 and fitted. Now it overloads two shifts, and three shifts have three optima. Same task: search the threshold by cost under capacity.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 572,
+      "id": "S34-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "3bf0f350bd882b15cdb3601ed24963d5ce49cad033860c0e35561cd00199792b",
+      "to_fp": "939aa76fe2273c509d2145a50f3fcfd683fceddb27d255eb437e02f9871f1870",
+      "reason": "A cost of 0 is valid, a thr_id without thr-v is rejected and a queue over capacity gets the T1-B code. Same task: a versioned threshold with its cost.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 573,
+      "id": "S34-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "e837f7339afd2cbc83a149feee7dfdac310fe2d50e6e2628536baaff5b25d7fd",
+      "to_fp": "7d8a5d379eed9d157c7d822b8b967c0fde88b00834ab7357582cca493fc9d0f4",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 574,
+      "id": "S34-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "127ad20e4cbc3d8ca752e1c05b45ae51a67bd440c1a86816a8b5e36f82cd6d39",
+      "to_fp": "7f2691c698bbb4ebd49b4590be9d5dc0237d595482d5b72a324950c442fe3493",
+      "reason": "Five scores with both edges; the DEFECT comment no longer states abstain. Same task: the grey band returns abstain.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 575,
+      "id": "S34-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "35ac391e1049eb154fb53a2b60cc0a349eddd24c94ec63385c3bedb4935292ed",
+      "to_fp": "69714fba8171d167a463ea6414d419cddcd255601875d621e2113b1dbf349f91",
+      "reason": "The audit recomputes the decision from the band, edges included; the old strict comparison rejected decide(0.3). Same task: reject a forced label.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 576,
+      "id": "S34-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "3d5dae6481b92aec22c69eaf9bd18054933ea465d2e82b2e15fc0aadc9f151f0",
+      "to_fp": "c8a1da8007dd3dc77223393b8410be20ea7d9be7c0f0f3dd360c8308926afbfc",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 577,
+      "id": "S38-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "b3f9741d6cb53ecab29d43f56174c1801e8ffa2036be63f6684db60db7c4b5f6",
+      "to_fp": "83eaba815628fb5252f677c2dd4b72cd2fe76c137e5baaf105f6eaddab39d608",
+      "reason": "One bound hid a map answered with a constant; a mixed bound joins the fixture. Same task: map each bound to its model.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 578,
+      "id": "S38-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "61c3cd54107c0e0fbabc827d2f8ccba0cd156a29fd4dae41b1cd21e2ccfb9280",
+      "to_fp": "f12d28edb571add569891f354b804c40be5f6c16b049790238e1455dff193064",
+      "reason": "Same map as E1 passed on one bound; the fixture adds cpu and an unmeasured stretch (measure). Same task: async or threads for I/O.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 579,
+      "id": "S38-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "65aa6d2fe4962d5a8d187b034181309768abfc58b0698069e7550bffac9da22e",
+      "to_fp": "1d18057a14c56e687832b05a96f8ba3bca21f36036c02f6ece77fabe3cdc2383",
+      "reason": "measure_first was a printed literal; four readings, two on a threshold, exercise measure_bound. Same task: measure before choosing.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 580,
+      "id": "S38-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "88c1e7b990a149097bd0ae6dfa4589eaa1e2fa8baa91a4dd8e29cdadb7ee6ce9",
+      "to_fp": "e90ab0c3b1524183d42ad60f27bca7bebd82ce93160fb9b69f0bc1352de16126",
+      "reason": "A constant blob passed and the size of str(dict) equals the JSON one; a second payload and a read-back check. Same task: serialise with JSON.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 581,
+      "id": "S38-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "e652a1749599fe6884c2d65b28e1d77586d547cd968c2b7a78604aaa96ed6e7d",
+      "to_fp": "4991bc6e17dfa2cefb66a2ff38594854e8a4d80e4be438e299fe720d9185dc4e",
+      "reason": "cpu_threads was a printed literal; three combinations exercise the three labels. Same task: label what the GIL limits.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 582,
+      "id": "S38-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "359c07040ed2dc4ec69248486937bda9b2c6f62f195e727000c92f28350ace49",
+      "to_fp": "73cd468c5ce0c827d2e6f393adc9baa8b18f51be1f8e0a22b580e3bf91a7a3f1",
+      "reason": "A fixed preference passed; a second pair with equal sizes needs a strict comparison. Same task: prefer the compact payload when it weighs less.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 583,
+      "id": "S38-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "b992d86b48bcbabc3dc3cab57df4c57b1c604b6ff2f791cdac0ada0e4ab5f2a2",
+      "to_fp": "78a6f883728653fe6bdb1bae524e343a7303032e9188c7352051f3dd52518723",
+      "reason": "The defect is now a bucket that never spends a token, not a wrong constant; an empty bucket is checked. Same task: two allows, third denied.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 584,
+      "id": "S38-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "84278be00be08cc392ad6ed3ba8911035333ead818cd0457754d1e83a264df5d",
+      "to_fp": "a9962fa0859e31b34de544dea026d7e07465dd25bb2d309193649ba37bdd484d",
+      "reason": "The policy was a printed literal and the bound was never reached; 51 cases fill the queue. Same task: maxsize=50 with backpressure.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 585,
+      "id": "S38-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "74c2c040d0e37e9a537171e1ead91b18caf1f808524a3d8ff674a1e550b4efee",
+      "to_fp": "1ccee36e1397ba852ab303171a1b291ab0e87ad8c0618e21dbdaca4a5b2a19f2",
+      "reason": "ban_risk and provider were literals; a mock provider counts calls and blocks the account. Same task: the rate limit avoids the ban.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 586,
+      "id": "S38-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "2a30a58f9abe4d3756b2eae1cda33e7854fe75b458a523b35e8959aecd1b65bd",
+      "to_fp": "fa384af456a4cdd9a3aee68a2ae287776f2d82439f3e797df868fac965bbd70f",
+      "reason": "A policy that always answers timeout passed; latencies at and under the limit join. Same task: timeout with on_fail retry_or_dlq.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 587,
+      "id": "S38-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "ad3274f13863bcee8d4eb7221b26e5273f84ca0002b4cf56b8f721417cc6f0d6",
+      "to_fp": "4e43277d9e3b0e56e35183623adc599d10f2e93e1b205903d827ed693faec2b3",
+      "reason": "A close in the except passed; three paths count closes, one with an uncaught error. Same task: close in finally.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 588,
+      "id": "S38-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "75910a710d370baa3252baed9347cd6d3744e5d7d14f8ebf7849c8045b1906ea",
+      "to_fp": "49c06f783ed70dd242648f26c77b7db241f030fac7101f8f47918a5308573da0",
+      "reason": "The solution never called needs_incident with timeout_s=0, the branch it repairs; all three calls are printed. Same task: open the runbook.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 589,
+      "id": "S38-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "071f3fd3cdf6afb4e45853355511242c7e12b97c5bf3909f732f1e3d5cd38e4f",
+      "to_fp": "dce35365e4ac8abd3bf2d5f0193be907d52a1a02e77b1fcb52cae0022857b682",
+      "reason": "A hardcoded corr passed; two cases with two corr. Same task: propagate the correlation id.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 590,
+      "id": "S38-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "d5a8fc35007558a335f9aa7e74027f6eee81075ce7ac96d30efc86e21997d826",
+      "to_fp": "928a8bea93ff650951f9b2de98c43950130dd935371dc2747a38b6f2d8bf11e2",
+      "reason": "Returning the full list passed; a second service lacks traces. Same task: report the active pillars.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 591,
+      "id": "S38-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "2dd41763cf4110bea2fc68a82a9ea7e961469a88d07f9328c900f6717a0711e0",
+      "to_fp": "2459262f218c08849dfe210b7881c3c1c2deae68811f42df91c9d40efaa81197",
+      "reason": "pii_raw was an assigned constant; it is now searched in the event, with a two-character text. Same task: no raw PII, redacted email.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 592,
+      "id": "S38-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "c9637f94a4fc4eac43b2e5f5d6cb50ccf2b03268404e27803b0ee183eb1b6f63",
+      "to_fp": "6a81826346a0382fafb3d45a31b3069d1ccbe1d6aba133bae9f096d743a9d884",
+      "reason": "A literal mask passed; a second number and a four-digit one. Same task: redact the phone.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 593,
+      "id": "S38-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "94e8cd49f3aa98f4253a3fa94e4e163ee5a54b5596dc37b4547e96654031ba39",
+      "to_fp": "2bc7cc99fc45a06b9610f358d6565267ffa6ae8f7486b56542fd1d2774bd0ebe",
+      "reason": "A solution that checks one SLI passed; one row per possible miss and one on the limit. Same task: SLO over p95 and error_rate.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 594,
+      "id": "S38-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "bb5d27d87a376b72f01cbb0ca5cb5329f2deae0d02b831a9cd2b8a92324218e9",
+      "to_fp": "ddd6f5491785faa669ad142a13dbcfd9974945a7c471386171361a09ae8eb81c",
+      "reason": "remaining == 0 shipped features with an overspent budget; the balance is computed for 10, 20 and 27 failures. Same task: freeze when the budget is gone.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 595,
+      "id": "S38-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "04576b2abb985ab49f349a0fd5ac65c7be3912442052cc07aff3928a7719b392",
+      "to_fp": "4c5cdd080e401e8c8085f5433852df21187b09bfbfac0a27a7a6a893087b8859",
+      "reason": "is_terminal returning True passed; the terminal states are listed. Same task: four states, failed is terminal.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 596,
+      "id": "S38-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "150541b54206c178d23bc40bb980d413b9890c5a22cd78010fb0fb045c36897f",
+      "to_fp": "df516dea673e19651de0459e1fd502ba0e2ced3279ef54afc2aa05dd5979707f",
+      "reason": "dup was a printed literal; the key is checked against yesterday's v2 and a v3 retry. Same task: case:step:ver.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 597,
+      "id": "S38-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "8924a1e984a9f00292dbd775edac0b8834926bbc3fecad0a1cad60ea03dd1f4f",
+      "to_fp": "e08dee94eeae93bf7734456b2d8e27579e74686c3c76eab0012c337a9ee93d5a",
+      "reason": "A hardcoded score passed; three cases with different last_done, one with none. Same task: resume at the next step.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 598,
+      "id": "S38-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "b9c3d287f47e87de7aa7386ed493c7855724d6a2cd7f5702376c9e3e370bf427",
+      "to_fp": "a4dcb9b3c6181ca6942880c1c524d22d171e7750fa15705459c5db5f6fa13992",
+      "reason": "One value (0.8) passed; the series and a second base are printed. Same task: exponential backoff.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 599,
+      "id": "S38-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "bb5cd2b66fc362aed859d5d8935fa9ca160fea81485e004cb706aabc7bf6d7ee",
+      "to_fp": "b56da3d4122cf0e0bbf112180e7100dbd268c806618d8470a6509c0a6176bc6e",
+      "reason": "Always dlq passed and replay was a literal; transient attempts, the cap and a computed replay. Same task: poison goes to the DLQ.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 600,
+      "id": "S38-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "001c13314d88098178c1937c643b73b83846be78687667303d724fbce6ec8ea8",
+      "to_fp": "01f94a04ad6deb3cb3c4ef78d500bacecd936722fa3a91fded54d578ae95e804",
+      "reason": "oncall was a literal and one action was enough; three symptoms with check and action. Same task: a runbook with restart_worker.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 601,
+      "id": "S39-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "a4e639a6d2e7b498f48f113d19ffd69cda741cd9d2c81945121bc60f6548d7b5",
+      "to_fp": "762f269f07e38f7a391bd66611ff8d8482ce0b1470c3a6da47fb6416e589c2a0",
+      "reason": "Proposal 16, S39: fixtures for an inverted order, a fraud label and auto_fraud=True, so a fix that forgets one condition is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 602,
+      "id": "S39-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "114cba0c5717a95051f7cf584850711ecd4d850cb808a85afc90789df0df3657",
+      "to_fp": "b0c1580692da40126a7c1fe2e2bee6aeb3056bb451f8ab95352a49e8ef06e243",
+      "reason": "Proposal 16, S39: a policy breach gets its own code (REJECT_POLICY) and fixture instead of sharing REJECT_STAGE_ORDER. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 603,
+      "id": "S39-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "e3e505fdd22f3a18ce3aef1f2e1f5c6b341d6a05ab829d8e08231e650d45be20",
+      "to_fp": "004f75b88371fcf6b1a858031aba700e872007b8fed265ba7bdd417d9294903d",
+      "reason": "Proposal 16, S39: adds the policy breach fixture and code; the scope, order and missing-stages routes are unchanged. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 604,
+      "id": "S39-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "84e807a4d6cbb31755d4003869ce81d0d798d768f3e573ca6414b38671c5b604",
+      "to_fp": "ce35a5f3f524462fec5b2b7ace98f6b9e2e459202de825180ec29cd1ad9d5c02",
+      "reason": "Proposal 16, S39: the predicate accepts compatible releases (the old solution rejected every non-breaking change) and rejects an empty owner. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 605,
+      "id": "S39-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "09b3b4983cf4048e5bd8e54f6658d99da54b827a3bde402dbd18c967ad492a44",
+      "to_fp": "27dcadc059710bec2f0e4be95fc1ebdefee2632b5dc17e002d03d47d24250b6d",
+      "reason": "Proposal 16, S39: versions agree with their bump; an empty owner and a compatible patch are now reached. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 606,
+      "id": "S39-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "c338f8c03e65873573aebd74fbd87f043a5a07bc4f09abe7f19c4ddcff9b2fa6",
+      "to_fp": "c00546aab179ad5657bd2487ce04c2411fdd8054bc06a7495b0f597d6dd822c6",
+      "reason": "Proposal 16, S39: versions agree with their bump; the comments no longer give the expected line away. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 607,
+      "id": "S39-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "4ba6a892b199e778afce3ace7f10a085b0b5b75656e4644dfa0694a14a8d9529",
+      "to_fp": "48210490d13704a8b3ada226dad700e24922408cca79d15406f18621dcf304a8",
+      "reason": "Proposal 16, S39: P1: the untouched starter printed the solution's output; five fixtures, including score-only and score 0.0. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 608,
+      "id": "S39-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "78247044bf1c4aceb23d12a4b51f21fed786039531ddb6cca86d83315f224cc3",
+      "to_fp": "fa5693afdecce64c9300f25da5333c102b5dc4942cdeb5974babc018bddd7270",
+      "reason": "Proposal 16, S39: an empty graph_path fixture, so a check of evidence alone is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 609,
+      "id": "S39-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "b7df25e009a34f3908543440d976bbfb5c993a201e6f4a3bd5f4671982145bea",
+      "to_fp": "ee345da7c707a24f26c05959efaffa14dda356d22abb7c0769cf7d201bb1750a",
+      "reason": "Proposal 16, S39: the layers are S35's four and are counted from the packet instead of returned as a constant. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 610,
+      "id": "S39-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "52aeed1cd03764d8e3788df7d2cbf4f7fd852b663665f56529644f4675424012",
+      "to_fp": "9ff6951d7e02fdc3fe4a4a16aec82136137621778757dc110e742f0f7322df71",
+      "reason": "Proposal 16, S39: an override is a changed decision; the person who confirms does not count as one. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 611,
+      "id": "S39-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "7c3cdfb1e3ea2e11f8efa320814e2fea0ab4de3eb4274f886ebcaa9eb658e810",
+      "to_fp": "08883a092f81bb26746da060bc64944080793f57d2b936c80e84f7e5f708bbf3",
+      "reason": "Proposal 16, S39: the second reviewer must be another person, as the preamble says. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 612,
+      "id": "S39-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "9b218fa88692dd6069d3541d9331cedd048daed679fcb7536e068ccbf93b45f9",
+      "to_fp": "1f5bf7de2ec2441014b6831e65f6e427883a0832bad9773d1c8d5a70144eb4ba",
+      "reason": "Proposal 16, S39: author and reason are checked as in S35, and leakage has its own code (REJECT_LEAKAGE, S32). Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 613,
+      "id": "S39-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "b64e5be0a7d5d1233affaf8eafccb4d7db6bd64219d56d88b468d6209377a1bd",
+      "to_fp": "bc8829895cb71131fbb2d76bef5ac259c1decd3ee5c6bfe579ffce948a3a1701",
+      "reason": "Proposal 16, S39: fixtures with a secret and without RBAC, so deleting the control from the list is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 614,
+      "id": "S39-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "7fdaf4d9a8f43235048af1cf8f829b2ee4df6deb0019dfbadd4d00aa887a16a8",
+      "to_fp": "c6bd31f284e79ea73421fb51d9efb1389356677a0b76500d80a0ef32fe3921f7",
+      "reason": "Proposal 16, S39: a failed control (PII not minimized) reaches REJECT_RELEASE. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 615,
+      "id": "S39-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "64a44933e91f6860c92a67a7cf370dd0e262a449f604b36cb1d6e978f64805d3",
+      "to_fp": "d15e1c5ef616ee638936d9549516a9e0f2028195c8df0dd6dccf8ff379c57036",
+      "reason": "Proposal 16, S39: rates are computed per channel; a global rate or the first channel alone is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 616,
+      "id": "S39-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "58dae2d9306aa52a27091dbc9f0e060f7c5617f5f57fa70eb6873aa4fa3bb35c",
+      "to_fp": "4a3e3e7e621981276f0cd0828a89068c1b2d4aa6658e72268ff3bcfb4cb2cd80",
+      "reason": "Proposal 16, S39: drift-only and stable fixtures, so returning human_only for everything is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 617,
+      "id": "S39-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "53f2cd685531df17662461c2e486130640848f0c58017ded2c960a95aad9c15c",
+      "to_fp": "4a17c115e28022ed449a00cf807271e8bf1fa3ea4271e7b599cf7e4377515a4e",
+      "reason": "Proposal 16, S39: the table covers the fourth combination, both flags at once. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 618,
+      "id": "S39-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "04c312056fdad94d53ce69cf8202bc71f121684aab9e066ebd62fbd02f36d2d3",
+      "to_fp": "ed0990df8b0f867acb654a712c4c05d9b453cf265f7aea965c39eb72ccf63f74",
+      "reason": "Proposal 16, S39: model and threshold roll back together; six situations instead of three. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 619,
+      "id": "S39-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "decc3dff7cbe3cade7b98f0d475dcb59ada0b40b84ebfa9580b9d004a0c497f5",
+      "to_fp": "388646cec31b1bdb8afe52b0bf957c16f011f86df0467082222091c58b1e21f5",
+      "reason": "Proposal 16, S39: fixtures with the alias, without the audit log and without the run. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 620,
+      "id": "S39-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "9577191f3cfd7350c62eb5a4223486d49bd11f89d1a8e006ac49d0b6d220d98d",
+      "to_fp": "abcab4945bd635f9dda8e3fc4b8de8f9d3ba96a885a32a9cd9f48f319855fbb6",
+      "reason": "Proposal 16, S39: wrong notes and a regression that never ran or failed have their own codes; the log comes from S26. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 621,
+      "id": "S39-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "fa2e0f478d0f5e7c7c9424e34a350ef666e6b9cdc6bdac54a491de734ce55808",
+      "to_fp": "7f4805fc2e7dfcd1b0e54e6c93ce84a14945acf7096acd217bf42457a966ddb9",
+      "reason": "Proposal 16, S39: a list of three names with an alias, so counting names is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 622,
+      "id": "S39-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "9c2cc7b09c2943d70df90018f311450184aa0d8dd777303abad4ed4a0ad81cf0",
+      "to_fp": "5d1bd982dfb570008a61901a88f68ac1c6a0dc3c3670de561a9504306df85fe9",
+      "reason": "Proposal 16, S39: the three cards are a minimum: an extra card passes and does not replace a missing one. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 623,
+      "id": "S39-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "d84b164044206715ff9712e79c185486f2b73cd879fce8448f831ff2bde771b7",
+      "to_fp": "65a5c21b7ba02f5077055fcc98d8a2b03eaf0646b6ee3ef0d2b3c2f834872149",
+      "reason": "Proposal 16, S39: the three metrics of the theory are required, and a rate of 0.0 is a value. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 624,
+      "id": "S39-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "84f08613cbef77a0a738f39a4b39b63ca6767753d539b766fdd33d33095706b2",
+      "to_fp": "167622ea8eaf6e6ed03142e86c86cac8a5b9c647f61fbe646f19f43ec5ef2318",
+      "reason": "Proposal 16, S39: instructions and starter reworded; the four routes and their codes are unchanged. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 625,
+      "id": "S40-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "621ab2db951d50ce026ea1265388959477a24ccf186ca88b7d6565ca39d36372",
+      "to_fp": "60fb03c3d0f8d58e1a3896e1ec1198e8b60d8dc5470d1bad6c21d594ed628bcc",
+      "reason": "four records instead of one: on the threshold, over it, and without an owner, so < for <= and a missing owner check fail. Same task: latency within budget and an owner.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 626,
+      "id": "S40-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "bd058f1f32550209dd72934123c4c6532fa9f8f387f3308bad68c93a1b893ca3",
+      "to_fp": "536b37d5fb24e48627f97672f5ca3d2cb172ccaca62aed7fdc4939795a053bf4",
+      "reason": "an empty owner is a hole like a missing one, and a record on the threshold is added. Same task: PASS, reject or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 627,
+      "id": "S40-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "8942f828b571136a0ff68c28488a794cade2c083dbf9b886ae3cb4dc5c7265f3",
+      "to_fp": "85e9117420912598018ebfca23b27cf260b8f69ccd1bd15098c57c43bfc9fddc",
+      "reason": "a record that is both slow and ownerless fixes the order: ask first. Same task: continue, reject or request the owner.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 628,
+      "id": "S40-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "10f9b17ccfd967b9d5856fd091eb1d82b40bd2d5b28daf8826b378c580535010",
+      "to_fp": "9686cdc79e6c7f775e7da6deb397fd7270152cb4ee58660bdc8367518688c406",
+      "reason": "a costly choice and a high residual are separate records, so changing only max to min fails. Same task: min cost and residual <= 2.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 629,
+      "id": "S40-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "4251467ffc5a497414e874d417aeb3bf77f87dfbffd529b248f6cd1cb5038e72",
+      "to_fp": "cb3d334d851d5d1445aef29afbe69ca826d424d7478748de40f6ebdb439dcefa",
+      "reason": "each rejected record breaks one rule, a residual of 0 is a value, and an empty risk_owner is a hole. Same task: classify trade-offs.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 630,
+      "id": "S40-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "c32cabe5213647e9028a2b55212c2041e7be0355a3c203741d9a36d56a72dabc",
+      "to_fp": "0dab8f7f3c950d2c271dbb50d0bd69818facdf7347df69f0914c69cb809b87aa",
+      "reason": "a costly choice without a residual is escalated first. Same task: continue, reopen or escalate.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 631,
+      "id": "S40-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "355a9018f0dc5e2fffd0a78886acb45a835b92000ff75fd32350428acd662f7b",
+      "to_fp": "b4824c68e9fd124b941d770cab208baf35e349d2f1a21e57d46daae222537d6f",
+      "reason": "each forbidden arrow is added alone to a clean graph, and `domain` is looked up by name instead of by position 2. Same task: a graph without forbidden jumps.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 632,
+      "id": "S40-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "e1b7d324407ae6c8eaee8bbeabf088cd6a0972f5b2f0bb6f56eeb95c1b058708",
+      "to_fp": "8a221cdce418d8e91e92669a04e4e109edd9b90549bf9e921d358185180a8cd2",
+      "reason": "the empty graph the old solution approved is now MISSING:dependencies. Same task: clean graph, redraw or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 633,
+      "id": "S40-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "72011a66fc1cee806b09db5c57006adda2e2452ae1009e3f92773e69afea4747",
+      "to_fp": "f1cedd8d3df4737f37f66ad4c025b72b19c5f1aef0fc7067f4ce5d1fa381c7d5",
+      "reason": "the empty graph goes to REVIEW_LAYER_OWNER instead of CONTINUE. Same task: continue, redraw or ask the layer owner.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 634,
+      "id": "S40-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "e2770e4a0db74e170d8147226fa453a83196ee75efda1758fa9b6e5f2ede2f1e",
+      "to_fp": "fca7fb934b269d3722f980b1c903b8b36087c0a06720ee944dbc0756c037f3f0",
+      "reason": "the three pieces of evidence fail one at a time. Same task: implements_port, clean imports and 3 contract tests.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 635,
+      "id": "S40-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "9e16aaa3fd0ea2392764f2595265cb35e3ada37522c666ca67f1fa826e726adc",
+      "to_fp": "d9b307b3a21d77d18a61115eca2eb6968f07390e8f813a499b253c32922089b6",
+      "reason": "too few tests returns DEFINE_PORT_CONTRACT, as the theory says, instead of INVERT_DEPENDENCY. Same task: assess the port record.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 636,
+      "id": "S40-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "1f620089b97ae368c1d6cc53f6d08ab68163f7f5550eb00a93538b27168159ed",
+      "to_fp": "d97b1f9ec311bd22cefcbad0289418282765c1f8c273bce94552aeadc202e02f",
+      "reason": "a coupled domain without tests asks for the tests first. Same task: continue, invert or define the contract.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 637,
+      "id": "S40-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "bdad3c5c28d27e8b6d383bf43aab1ea60f33ae48f28a631a27a3f4a3dc7f8699",
+      "to_fp": "8e0af2642e6696dcb9faab521a467fa23fc7122a2cdc6a8c91136e2ad2e6b834",
+      "reason": "a shared word passes when the map translates it, as the theory says; disjoint vocabularies are no longer required. Same task: context map with case -> record.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 638,
+      "id": "S40-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "c7ed3500aa458adf88bd456a29994dbca840ecb10b9b98df6b160dc5160ec60c",
+      "to_fp": "e287c0d384bd48cd254b477dceddc79676c3408697813b41171b70967763366a",
+      "reason": "same rule as E1, and an empty map is missing. Same task: pass, split or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 639,
+      "id": "S40-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "764ee285d6604edc80344dcfb7512d7b4ed00f4dfebba4174d15f064bc8bf407",
+      "to_fp": "f2a36366f4c96a9554414538a156fc219da7648f1e2ecaf3cbd9e93516bb94bc",
+      "reason": "same rule as E1, and an empty map calls the workshop. Same task: continue, split or workshop.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 640,
+      "id": "S40-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "e3c2d5841e1cbd96881658ab3189d551c7108fe86ad7585ee7ee9c6eba7256e6",
+      "to_fp": "04ab04e0812ba2a8105e3b7bddaa5e3707eeed8a05b370e24b2309026a9ea684",
+      "reason": "a frozen Money replaces the vo_frozen flag, five records separate identity from value, and the starter's service keeps state. Same task: entity, Money VO and stateless merge.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 641,
+      "id": "S40-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "56a62f312437028c6f7098122154cecc6bab8e505074b165254d555db2932567",
+      "to_fp": "02ee02e5de4bc152de7264c7de479214548f039ba056618ac8676b8c6cdf4855",
+      "reason": "each rejected record breaks one invariant; the negative amount no rule read is gone. Same task: assess the tactical model.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 642,
+      "id": "S40-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "2a5dda02a86ae8ddd0b18ca2e139096f6a74cad4ee78342737bfc5b795106263",
+      "to_fp": "c8ebae7d17c736c88a4fe0f9fd2dc94e8313ab246c14d0b6029ecab2ce2a4ea1",
+      "reason": "a None flag asks instead of rejecting. Same task: continue, reject or clarify.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 643,
+      "id": "S40-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "1a159b581b580dfa5e62f58034203e002f2097e5c1c34be0893753a387e6099b",
+      "to_fp": "6f69919e31e37471cd2da68a06900cf59677eb10e50ac1b8738afe609357359a",
+      "reason": "five incomplete documents, one hole each, so a check of field names fails. Same task: C4 plus an accepted ADR-001.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 644,
+      "id": "S40-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "5630bb25b59f13b6da07595368e6e01699c7faff86d6ed3a024bde577179a25e",
+      "to_fp": "41214f13cf886e5f983965cb1f38ccebdd584845065af8069e853aaa7d1791ab",
+      "reason": "an ADR with four filled fields and no rollback fails, so counting fields fails. Same task: assess the summary.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 645,
+      "id": "S40-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "352d66d8f94a2eb5b3fba27cbf9b8f182c188489b52de0fea420476bc9e545dd",
+      "to_fp": "6d85f348eee14c33e625792025b0110e6cbe02a8a97a4a765047770bae3560b0",
+      "reason": "a document with no status and no rollback goes to the committee first. Same task: continue, return or request review.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 646,
+      "id": "S40-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "6073c8cd05e1765b4626a2a8f428969bb75ea81ba0ed784fc3a19ba92005617e",
+      "to_fp": "750a3ef1b65e2d5750d4ce574064aba36e7d656b331d828e9c3e06e8286d24bb",
+      "reason": "a renamed field and a debt without owner or date are separate records. Same task: additive evolution and dated debt.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 647,
+      "id": "S40-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "b842761e692d18f1bf871b6f629e85947425cc0d80a80cf790317767be9eacc6",
+      "to_fp": "33742ea9e8b1045405a09399a37eb26eca6a3eceedbe29a3d9b404294d268b8c",
+      "reason": "the untaught `retire_on >= 2026-12-01` rule is gone, and an empty owner is missing instead of a breaking change. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 648,
+      "id": "S40-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "043052e59407d872e5c6f4b6ba8c338edac17f8972d2d27408360e1da5c045f0",
+      "to_fp": "371dccd1019de3f1422040e91dbec3b687dc2a534ab094265bd38ede633ebe6d",
+      "reason": "a proven breaking change is blocked before the debt date is negotiated. Same task: continue, block or negotiate.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 649,
+      "id": "S40-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "41214f13cf886e5f983965cb1f38ccebdd584845065af8069e853aaa7d1791ab",
+      "to_fp": "f09ea40c97a29948133bd16c0ee00f93539dbe1daf367781c75e6971de75448c",
+      "reason": "a code comment now says that context and signature were checked in E1. Same task.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 650,
+      "id": "S40-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "6d85f348eee14c33e625792025b0110e6cbe02a8a97a4a765047770bae3560b0",
+      "to_fp": "2508a67c38aa238cfd5000abb0892530854294683a5931e7026addd0789f7eab",
+      "reason": "a code comment now says that context and signature were checked in E1. Same task.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
     }
   ]
 }

@@ -862,7 +862,7 @@ FOO → review`,
       ],
       code: {
         language: 'python',
-        title: 'invariante_contacto.py',
+        title: 'invariante_edad.py',
         code: `print("Invariante: una edad aceptada está entre 0 y 120, incluidos ambos extremos")
 
 edad = 30
@@ -870,8 +870,6 @@ if edad is None:
     resultado_30 = "review"
 elif edad < 0 or edad > 120:
     resultado_30 = "reject"
-elif edad < 18:
-    resultado_30 = "review"
 else:
     resultado_30 = "accept"
 print("30 →", resultado_30, "esperado accept →", resultado_30 == "accept")
@@ -881,8 +879,6 @@ if edad is None:
     resultado_menos_1 = "review"
 elif edad < 0 or edad > 120:
     resultado_menos_1 = "reject"
-elif edad < 18:
-    resultado_menos_1 = "review"
 else:
     resultado_menos_1 = "accept"
 print("-1 →", resultado_menos_1, "esperado reject →", resultado_menos_1 == "reject")
@@ -892,8 +888,6 @@ if edad is None:
     resultado_121 = "review"
 elif edad < 0 or edad > 120:
     resultado_121 = "reject"
-elif edad < 18:
-    resultado_121 = "review"
 else:
     resultado_121 = "accept"
 print("121 →", resultado_121, "esperado reject →", resultado_121 == "reject")
@@ -903,8 +897,6 @@ if edad is None:
     resultado_none = "review"
 elif edad < 0 or edad > 120:
     resultado_none = "reject"
-elif edad < 18:
-    resultado_none = "review"
 else:
     resultado_none = "accept"
 print("None →", resultado_none, "esperado review →", resultado_none == "review")`,

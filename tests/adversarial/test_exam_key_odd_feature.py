@@ -41,14 +41,16 @@ FEATURES = {"code": CODE, "an absolute": ABSOLUTE}
 #: or code spans in any option).
 #: 2026-11-25, proposal 12 S26: integrator-phase1 leaves the same way.
 #: 2026-11-25, proposal 12 S27: async-concurrency leaves the same way.
+#: 2026-12-25, proposal 16 keys: llmops 2 -> 1 (a wrong-key question rewritten with plausible
+#: distractors, so the key no longer stands apart).
+#: 2026-12-25, proposal 16 S30: security-infra leaves the same way (2 -> 0).
+#: 2026-12-25, proposal 16 S32: microservices leaves the same way.
+#: 2026-12-25, proposal 16 S36: ai-apis-advanced leaves the same way.
+#: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 banks -> 12.
 KEY_ODD_FEATURE_OWED = {
-    "advanced-models": 1, "ai-apis-advanced": 1, "collections": 1,
-    "exceptions-logging": 2,
-    "files-ingestion": 3, "functions-contracts": 2, "gpu-computing": 1,
-    "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 2,
-    "microservices": 1, "modules-packaging-cli": 3, "performance-extreme": 1,
-    "security-infra": 2, "setup": 6,
-    "system-design": 1, "tech-leadership": 1, "text-unicode-regex": 3,
+    "collections": 1, "exceptions-logging": 2, "files-ingestion": 3, "functions-contracts": 2,
+    "gpu-computing": 1, "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 1,
+    "modules-packaging-cli": 3, "setup": 6, "tech-leadership": 1, "text-unicode-regex": 3,
 }
 
 

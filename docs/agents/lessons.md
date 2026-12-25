@@ -1309,6 +1309,40 @@ back. Read this list before a section round; every item cost at least one failed
   puts amounts in `fecha`, and the strict date format rejects them. A test that put the line first
   in CP-N2-A passed with or without the check, so it was not added.
 
+## Proposal 16, S31 (graphs and relational evidence): errors met and how they were closed (25 Dec 2026)
+
+- **`python -I` ignores `PYTHONHASHSEED`, so a hash-order test under `-I` sees one order only.**
+  The S31 test plants "neighbours without `sorted`" in the BFS exercise and expects some hash seed
+  to change the tie between A–X–D and A–Y–D. `run_py` ran snippets with `-I`, which implies `-E`
+  and ignores every `PYTHON*` variable ([Python command line, `-I` and `-E`](https://docs.python.org/3/using/cmdline.html#cmdoption-I)),
+  so passing a seed would have changed nothing. Fix: the seeded run drops `-I`, keeps `-s`, and
+  passes an environment with only `PATH` and the seed. Guard: when a test varies an interpreter
+  environment variable, do not run it under `-I` or `-E`.
+- **A reproducibility demo on a graph with one path proves nothing.** S31's path demo compared two
+  calls in the same process on a chain A–B–C–D: one path exists, and set order is fixed inside a
+  process, so `repro True` held with or without `sorted`. The deterministic way to show the point
+  is a tie (A–B–D and A–C–D) and neighbours kept as lists in arrival order, loaded from the same rows
+  in two orders. Without `sorted` the two loads disagree in every run; with it they agree. Guard: a
+  demo of an ordering rule needs an input where the order changes the answer.
+- **A fixed formula is invisible when the fixture makes two formulas agree.** Degree centrality
+  on a star H–A,B,C gave 1.0 with `n - 1` and with the largest observed degree, because both are 3.
+  The same shape hid `>` for `>=` (no edge on the bound), distinct neighbours for degree (no
+  repeated edge) and `sorted(e)` per edge (no reversed pair). Fix: an island D–E, an edge on the
+  bound, a repeated a–b, a c→b. This is the S15 and S18 lesson again; read every exercise's fixture
+  against the mistake its feedback names before closing a section.
+- **NetworkX's `shortest_path` has no hop limit and returns nodes only.** The section said it
+  "covers the same contract". It takes `source`, `target`, `weight` and `method`, no cutoff, and
+  returns a node list ([networkx.shortest_path](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.generic.shortest_path.html));
+  the cutoff lives on `single_source_shortest_path`. NetworkX is also not in
+  `requirements-content.txt`, so the course states that it is optional and not installed rather
+  than pinning it, and a test fails if someone pins it without changing the callout.
+- **Parallel section PRs edit one CI line.** Proposal 12 listed each section file on one
+  `unittest` line, so two PRs that each append a file conflict. S31 adds a separate step that runs
+  `tests/adversarial/test_proposal16_s*.py` by glob; a PR that adds the identical step merges
+  cleanly, and later sections need no CI edit. The skip allowlist and the exercise-meaning ledger
+  still conflict between parallel PRs (rows are numbered 1..n); renumber on merge as the S22 to S27
+  entry says.
+
 ## Workers/D1 budgets: errors met and how they were closed (11 Dec 2026)
 
 - **A refused rate-limit hit was a billable write.** `hitRateLimit` incremented the bucket and
@@ -1327,3 +1361,349 @@ back. Read this list before a section round; every item cost at least one failed
   spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
   parents deleted only once their children are gone (a chunk boundary would otherwise break
   the foreign key and roll the batch back).
+
+## Proposal 16, wrong exam keys in the S40-S52 banks (25 Dec 2026)
+
+- **Nine questions graded a joke option as right.** Every key in the S40-S52 banks is stored at
+  index 1. In nine questions the author wrote the right answer first, so index 1 pointed at a
+  joke ("El logo no cargó", "Tener tests", "Reemplazar authz") while the English explanation
+  described option 0. Root cause: the same as proposal 12's first PR. The banks were generated
+  with a fixed key position, and nothing compared the key with the explanation. Fix: each
+  question keeps index 1 (options are shuffled per attempt) and gets three plausible
+  distractors and a Spanish explanation that answers each one;
+  `tests/adversarial/test_proposal16_keys.py` fails 27 checks on the old bank.
+- **A rewrite can add a length cue.** The first draft made the key the longest option in three
+  of the nine, which `test_exam_length_cue.py` would have caught only as a count. The new test
+  checks each rewritten question, and the key is shorter than the longest distractor in all nine.
+- **vitest picks up agent worktrees.** `npx vitest run <file>` from the repo root also ran the
+  copies under `.claude/worktrees/` and reported "No test suite found". These files are
+  `node:test` suites; run them with `bun test <file>`, and give the strategy simulation
+  `--timeout 120000`, because its 1000-learner loop takes about 25 s.
+## Proposal 16, S28: errors met and how they were closed (25 Dec 2026)
+
+- **`\u0301` inside a TS template literal is already the combining accent (S28, 25 Dec 2026).**
+  The first-pass review read `"Mari\u0301a"` in `s28-llm-agents.ts` and reported the integration
+  block as a tautology, because "the literal is NFC". The dumped section showed U+0301: a template
+  literal processes `\u` escapes, so the Python code the learner runs already holds the NFD string
+  ([MDN, template literals: raw strings](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#raw_strings)).
+  The finding was half right: both rows held the same string, so NFC could not change the pair. Root
+  cause: a claim about a string's code points was checked on the escaped source, not on the value.
+  Fix: read the section through tsx and print `hex(ord(c))`; the block now inserts one NFC and one NFD
+  row, and the source writes `\\u0301` so the learner sees the escape in the Python code.
+- **A sentence splitter that misses `?**` hides a run-on (S28).** The D1 check split on
+  `(?<=[.!?])\s+`, so `**¿…?** Y …` stayed one 47-word "sentence". Fix: allow closing marks
+  between the stop and the space, `(?<=[.!?])[*»”)]*\s+`.
+- **A mutation that removes a seed is a flaky negative control (S28).** Planting "no
+  `random.seed`" in an exercise whose pin is a short sorted list matches the pin by chance about
+  0.2% of the time. Fix: plant the classic mistake deterministically (the seed moved to module level,
+  so the second call continues the sequence), or change the loop bound instead of the seed.
+- **The exam clang cue survives a rank rebalance (S28).** After the 24 S28 items reached ranks
+  6/6/6/6, one key still shared "motor" with its stem and was the only option that did, which the
+  strategy simulation's clang learner picks. Fix: measure clang with the same content-word rule as
+  `exam-strategy-simulation.test.ts` while drafting, not after.
+- **A test that reads the real clock pins a value that only holds after a date (S28).** The flake
+  counterexample now calls `flaky_bad()`, which compares a July 2026 fixture with
+  `datetime.now()` and prints `False` on any date after 21 July 2026. It is deterministic from then
+  on, which is the point the block makes (a test that passed when written fails later with no code
+  change); a machine whose clock is set before that date would print `True`.
+## Proposal 16, S29: errors met and how they were closed (25 Dec 2026)
+
+- **A forward reference that the target section does not keep.** S29 told the learner three times
+  that S38 covers SQLite isolation, `SQLITE_BUSY` and `BEGIN IMMEDIATE`; `grep` over
+  `s38-performance-extreme.ts` finds none of them. Root cause: the promise was written before S38
+  was, and nothing checked it. Fix: teach the minimum in S29 (a supporting block without
+  `subtopicId`, with a two-connection lab) and drop the promise. Guard:
+  `test_proposal16_s29` allows an "S38" mention only if S38 contains `BEGIN IMMEDIATE`, and fails
+  if S38 starts teaching it, so the two sections are reconciled then.
+- **Two `:memory:` connections are two databases.** An isolation demo needs two connections to the
+  same data; `sqlite3.connect(":memory:")` twice gives two empty, separate databases
+  (https://www.sqlite.org/inmemorydb.html). Fix: a file in `tempfile.TemporaryDirectory()`,
+  both connections closed before the folder is removed.
+- **SQLite has no READ COMMITTED.** The old text listed `READ COMMITTED` and `SERIALIZABLE` beside
+  a SQLite lab. SQLite transactions are serializable; the only way to read uncommitted data is
+  shared cache plus `PRAGMA read_uncommitted` (https://www.sqlite.org/isolation.html). Name other
+  engines' levels with the engine (PostgreSQL's default is READ COMMITTED,
+  https://www.postgresql.org/docs/current/transaction-iso.html).
+- **Without BEGIN, ROLLBACK still undoes the INSERT in Python's sqlite3.** With the default
+  `isolation_level` the module opens a transaction implicitly before INSERT/UPDATE/DELETE
+  (https://docs.python.org/3/library/sqlite3.html#transaction-control), so an exercise that says
+  "do not omit BEGIN" cannot detect its omission. Say so in the feedback; do not claim BEGIN is
+  what makes the rollback work.
+- **A one-branch policy cannot catch an inverted if.** With `evidence_ok = False` and the if
+  inverted, flipping the flag to True printed the pinned `abort`. Running the policy for both
+  values was not enough either: swapping the two calls with the if still inverted printed the
+  same two lines. Fix: print the flag with the action (`False abort 0`, `True commit 1`).
+- **A patch anchor found twice.** `if not evidence_ok:` occurs in the solution and in the
+  instruction text, so the replace helper refused. Fix: anchor on two or three lines of code.
+- **A failing `assertNotIn` over the whole learner text prints the whole section.** The first run
+  produced 65 KB of output for one stray word. Fix: report the word with 80 characters of context.
+- **The prose audit gave identical numbers before and after the edit.** It read the cached
+  `.fixer/events.json` (see S14 above). `rm .fixer/events.json` before each measurement: S29 went
+  from 8 sentences over 32 words and 1 run-on to 5 and 0, then 3 after splitting three more.
+## Proposal 16, S30: errors met and how they were closed (25 Dec 2026)
+
+- **An exam key contradicted the theory block it tested (EXAM-10, P1).** The item on combining
+  fine blocking keys was keyed to "Explotar el costo de pares", but T2-B teaches the opposite: a
+  weak, coarse key (the city alone) makes huge blocks, and an AND of fine keys shrinks them at
+  the cost of recall. Root cause: the key was written from a general intuition ("more keys, more
+  work") and never checked against the section's own cost formula. Guard: the S30 test reads the
+  keyed option and the T2-B prose in the same test, so a later edit to either one shows up.
+- **Removing absolutes from distractors put them in the keys.** The first draft of the rewritten
+  bank had "nunca" and "nada" only in two keys, and `test_exam_key_odd_feature` flagged both
+  ("only the key has an absolute"). Guard: run `test_exam_key_odd_feature` together with
+  `test_exam_length_cue` after every draft of a bank, as with the length ranks.
+- **A binary label cannot test "both entities" without naming the mixed pair.** T4-A-E1 printed
+  `train` or `test`. A fixture that catches the learner who checks only the first entity must
+  contain a mixed pair, and calling that pair `test` teaches the leakage the section warns
+  against. Fix: the binary labels are `train` / `no_train`, and E3 splits `no_train` into test and
+  cross_split. Guard: before adding a fixture that separates a mistake, check that its expected
+  output is still true by the section's own rules.
+- **A forbidden-word list can be stricter than the finding.** The review flagged "ambos extremos
+  ⊆ train" (subset notation used for elements), and the first GONE entry, "⊆ train", also matched
+  the correct set notation `{a,b} ⊆ train_e`. Guard: anchor a forbidden phrase on the misuse
+  ("extremos ⊆"), not on the symbol.
+- **`npm run test:adversarial:py` refuses under the system Python 3.13** ("REFUSED: … not CI's
+  3.12"). Run `scripts/run_adversarial_py.py` with `.venv-content/bin/python`, which is 3.12.
+- **Accents in the blocking key: `unicodedata.normalize("NFD", s)` and then drop the characters where
+  `unicodedata.combining(c)` is nonzero.** NFD splits "ó" into "o" plus U+0301, and `combining`
+  returns the canonical combining class, which is nonzero for that mark
+  ([unicodedata](https://docs.python.org/3/library/unicodedata.html)). It also turns "ñ" into "n".
+  That is fine for a blocking key, but it is not a normalization to store.
+## Proposal 16, S32: errors met and how they were closed (25 Dec 2026)
+
+- **A probe that cannot fail.** T2-B's `includes_t` was computed from a list that never held an
+  event at `t`, so it printed `False` whatever the window rule was. Root cause: the probe tested
+  the fixture, not the function. Fix: `includes_t = window_count([t], t, w) > 0`, with a mutant
+  that closes the window (`<=`) and must flip it to `True`.
+- **Flag-only fixtures teach nothing.** Most S32 weDo records carried a precomputed verdict
+  (`overlap: 0`, `uses_label: False`) and the solution read the flag back, so the S32-T4-A
+  starter already printed `PASS`. Root cause: the exercise checked a field, not a computation.
+  Fix: records now hold raw inputs (events, train rows, `inputs` lists) and the solution
+  recomputes; the new test runs each solution against a mutant of the usual mistake.
+- **The youDo acceptance contradicted the half-open window.** It required `n_e1 == 2` for
+  `[2, 5)`, which is 1 (ts 1 is outside), and `overlap == 0` while E2 sat on both sides of the
+  cut. Root cause: the expected numbers were written before the rule. Fix: expected values are
+  produced by a reference implementation inside the test, and the split drops test rows whose
+  entity is in train.
+- **`python -I` ignores `PYTHONHASHSEED`.** The negative control for `max(set(xs), key=xs.count)`
+  ran under `-I` and never changed order. Root cause: `-I` implies `-E`, which ignores every
+  `PYTHON*` variable ([Python command line, -I](https://docs.python.org/3/using/cmdline.html#cmdoption-I)).
+  Fix: that one control runs without `-I` and sets the seed in the environment.
+- **`statistics.mode` breaks ties by first appearance** (Python 3.8+), so it is the deterministic
+  choice ([statistics.mode](https://docs.python.org/3/library/statistics.html#statistics.mode)).
+- **An alias inside a gloss is a first use.** Glossing AUC as "área bajo la curva ROC" made
+  `first-use-all` report `roc-auc` used before its definition in a later section. Fix: gloss
+  without the alias.
+- **Leakage and skew were one word.** One theory block called re-fitting on serve "leakage",
+  another "skew". Fix: re-fitting on test is leakage, on serve is train–serve skew, entity overlap
+  is "contaminación del split"; `REJECT_SKEW` is its own code
+  ([Rules of ML, training-serving skew](https://developers.google.com/machine-learning/guides/rules-of-ml)).
+- **A mutation anchor must match the whole comment.** `# bien` cut `# bien: half-open` and the
+  mutant was a SyntaxError, which a lax test would have counted as "caught".
+## Proposal 16, S36: errors met and how they were closed (25 Dec 2026)
+
+- **A reference with no spread hides the threshold.** S36-T3-A-E1 used `ref = [1, 1, 1]`: `pstdev`
+  is 0, the guard sets sd to 1, and with mu = 1 the starter's z = 0 flagged the same points as z = 3,
+  so the starter printed the answer (P1). Root cause: the fixture made the parameter under repair
+  irrelevant. Fix: a reference with real spread (`[10, 11, 10, 12]`), where z = 0 over-flags. Guard:
+  the section test runs every starter and asserts it misses the pin. The I Do demo had the same
+  `[10, 10]` reference and was changed with it.
+- **One column cannot show a scaling bug.** A z-score is an increasing affine map of one column, so
+  nearest-centroid labels and density cores on that column do not change when it is scaled; the
+  warning «sin scale, gana la magnitud» had no running counterexample (B8). Fix: a two-column
+  `# Error` / `# Corrección` pair (antigüedad 0–1, monto in soles) whose labels differ, with both
+  outputs pinned.
+- **Equal or normalised fixture values let the usual mistake pass.** Weights 0.5/0.5 equal the
+  plain mean, weights summing to 1 make the division a no-op, `w1 = 0` hides a wrong y term, and
+  `eps = 8` makes «count the point itself» irrelevant. Fix: unequal weights (0.25/0.75), weights
+  2.0/0.5, `w = (1, 0.5)` and `eps = 2`; each mistake is planted in the test.
+- **`int()` truncates a float product.** `100 * 0.29` is `28.999999999999996`, so
+  `int(100 * 0.29)` is 28, not 29 ([floating point](https://docs.python.org/3/tutorial/floatingpoint.html),
+  [int()](https://docs.python.org/3/library/functions.html#int)). The section keeps `int` (an exercise
+  depends on it) and prints `int_trunca 28 round 29` beside it.
+- **Membership is not a temporal leakage check.** `test in train` missed a train month after the
+  test month. Fix: `any(m >= test for m in train)`; fixed-width `AAAA-MM` strings compare in date
+  order ([value comparisons](https://docs.python.org/3/reference/expressions.html#value-comparisons)).
+- **`bun test` stops a slow `before` hook at 5 s.** `exam-strategy-simulation.test.ts` builds its
+  simulation in a hook that takes about 25 s, and bun reported «a beforeEach/afterEach hook timed
+  out». Fix: `bun test --timeout 900000 <file>` ([bun test timeouts](https://bun.com/docs/guides/test/timeout)).
+- **A regex anchored with `$` missed a line with a trailing comment.** The test read `xs = [...]  # ...`
+  with `^xs = (\[.*\])$` and found nothing. Fix: match the list only, `^xs = (\[[^\]]*\])`.
+- **A TS string takes `\n`, not a newline.** A Python patch wrote a real newline inside a
+  double-quoted preamble; it was caught on read-back. Write `\\n` in the patch source (the same two
+  escaping layers as the S2x starters above).
+## Proposal 16, S33: errors met and how they were closed (25 Dec 2026)
+
+- **`max(set(y), key=y.count)` has no fixed tie policy.** When two labels tie, `max` returns the
+  first maximal item it meets ([built-in `max`](https://docs.python.org/3/library/functions.html#max)),
+  and a set's iteration order for strings follows the hash, which `PYTHONHASHSEED` randomises per
+  process ([`PYTHONHASHSEED`](https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED)).
+  The same lesson code printed `ham` or `spam` depending on the run. Root cause: the code taught
+  "the majority" without saying what a tie returns. Fix: `max(sorted(set(y)), key=y.count)`, and
+  the test runs both forms under twelve hash seeds.
+- **`penalty='none'` is refused by the pinned scikit-learn.** scikit-learn 1.2 deprecated the
+  string and 1.4 removed it; the value is Python `None`
+  ([LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html),
+  [1.4 changelog](https://scikit-learn.org/stable/whats_new/v1.4.html)). Fixtures that wrote `"none"`
+  taught a value that raises `InvalidParameterError`. Fix: the fixtures use `None`, and the test
+  fits both under `.venv-content`.
+- **A gap of exactly 0.2 was flagged as overfit.** `0.9 - 0.7` is `0.20000000000000007` in binary
+  floating point ([floating-point tutorial](https://docs.python.org/3/tutorial/floatingpoint.html)),
+  so `gap > 0.2` was True on the border. Root cause: the rule compared an unrounded difference.
+  Fix: `round(train - valid, 2)` in the theory, the demo and every exercise, with a border record
+  that passes only when the rounding is there.
+- **Two starter defects cancelled into the pinned PASS.** The T3-B-E1 starter had a lower
+  threshold and an inverted verdict; together they printed the solution's line, so a learner who
+  ran it saw nothing to fix. Root cause: no check that each starter differs from its pin. Fix:
+  one defect only; the section test runs every starter against its pin.
+- **A generator in the You Do starter failed first-use.** `yield` is taught in S35, and
+  `first-use-all` reported `USE_BEFORE_DEFINITION generator`. Fix: `group_folds` returns a list.
+- **A figure cannot move into an optional block.** The plan was to move the neural-net loop
+  figure out of T2-A; `figure-data-schema.test.mjs` forbids a figure in an optional block. Fix:
+  the caption and a new paragraph describe the fit cycle of the logistic regression itself.
+- **The roadmap fixes the T4-A heading.** `learning_roadmap_52_V3.md` (protected) names T4 as
+  "pipeline y tracking mínimo", so the heading stays and its first paragraph defines both terms;
+  the PyTorch and TensorFlow paragraphs moved to an optional block after the neural-net block.
+## Proposal 16, S35: errors met and how they were closed (25 Dec 2026)
+
+- **A metric that is a fraction of n had a value no n allows.** S35 taught "AQP n=8, precision
+  0.9" in theory, a demo and a self-check, and the We Do used precision 0.95 on n=5. A precision over
+  n alerts is k/n, so with 8 the values are 0.75, 0.875, 1.0 and with 5 they are 0.8, 1.0. The
+  impossible value hid the very point the block makes: one alert moves the precision by 1/n. Root
+  cause: fixture numbers were chosen to look "high", not computed from counts. Fix: fixtures carry
+  hits and n and print hits / n (7 of 8 = 0.875; 5 of 5 = 1.0). Guard:
+  `test_precision_on_a_slice_is_a_possible_fraction` checks every printed and fixture pair is k/n,
+  with 0.9 × 8 as its negative control. The self-check still says 0.9 (owned by another thread).
+- **One permutation is noise.** The first draft of the runnable permutation-importance block
+  shuffled each column once; with seeds 0 to 5 the drop of `shared_phone` was 0.25, 0.75, 0.5, 0.0,
+  0.0, 0.0. scikit-learn defines the importance as the reference score minus the mean over K
+  shuffles (`n_repeats`), https://scikit-learn.org/stable/modules/permutation_importance.html. Fix:
+  20 repeats averaged with a seeded `random.Random`, so the pin is stable and the prose says why.
+- **`assert` is not a guard.** `is_ood` checked `reference_split == "train"` with `assert`, which
+  Python removes under `-O`
+  (https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement). Fix: raise
+  `ValueError`. Guard: the section test runs the guard under `python -O` and expects the error; its
+  negative control shows `-O` silently skips an `assert`.
+- **A fixture edit by text matched a sibling exercise.** Adding a fourth fixture to T3-B-E2 by
+  replacing `incomplete.pop("action")` + `results = ...` matched four times, because T2-B-E2 uses the
+  same lines; the first run changed T2-B-E2 too. It was caught by counting the matches (4, not 2)
+  and reverted inside the T2-B-E2 span. Guard: scope a fixture edit to the text between the
+  exercise's `id:` and the next one, and assert the expected count.
+- **A removed-phrase guard matched its own replacement.** The test forbade «el caso puede
+  **apelar**» (a case cannot appeal; the person can), and the fix «la persona del caso puede
+  **apelar**» contains it inside «del caso». Fix: forbid the phrase with the punctuation that
+  preceded it («; el caso puede **apelar**»). Guard: run each removed-word test on the fixed text
+  before trusting a red on main.
+- **`gh api ... -f body=@file` posts the literal string.** PR #242's body is `@/tmp/.../pr_body.md`.
+  `-f` sends raw strings; `-F` (typed field) is the one that reads `@file`. Use `-F body=@file`.
+
+## Proposal 16, S37: errors met and how they were closed (25 Dec 2026)
+
+- **A `>= 0` on a measured duration is a clock-dependent pin, not a safe one (S37 timing code).**
+  Every S37 timing snippet printed `wall_ms_ok True`, `median_ms_ok True` or `ok` built from
+  `wall_ms >= 0`. The pin held only because `perf_counter` is monotonic, and the predicate carried
+  no information: it could not be False on a real clock. Under the S14 shaky clock (random
+  `perf_counter` and `process_time` readings) 7 of the 8 S37 timing snippets printed something
+  else. Fix: each snippet still measures, and prints what does not depend on the clock: a count of
+  calls or cold builds, `same_result`, whether the tracemalloc peak covers the list, the cProfile
+  hot function, or a recorded reference run fed to a function that can return either answer.
+  Guard: `test_proposal16_s37.TimingIsHonest` runs every snippet that calls `perf_counter` or
+  `process_time` under three random clocks and expects its pin; its negative control shows a live
+  comparison moving. This closes the S37 item of the S14 entry's "Not yet done" list
+  ([`time.perf_counter` is monotonic](https://docs.python.org/3/library/time.html#time.perf_counter);
+  [timeit on run-to-run variation](https://docs.python.org/3/library/timeit.html)).
+- **NumPy reports its buffers to tracemalloc.** The theory said tracemalloc misses "NumPy y
+  pandas". On the pinned stack (NumPy 2.2.6) `np.ones(10_000_000)` raises the traced peak by 80 MB,
+  and pandas 3.0.5 does the same through NumPy; the extension calls `PyTraceMalloc_Track` (the
+  symbol is in `numpy/_core/_multiarray_umath`, and NumPy's 1.13.0 release notes announce the
+  support). Root cause: a plausible claim about C extensions was written without running it.
+  Guard: `test_tracemalloc_sees_numpy_arrays` runs the check under the content interpreter
+  ([tracemalloc C API, `PyTraceMalloc_Track`](https://docs.python.org/3/c-api/memory.html#tracemalloc-c-api)).
+- **A result that ignores the work cannot test equivalence (You Do, P1).** `before_path` and
+  `after_path` both returned `sum(v * v for v in values)`, so `same_result` was True whatever pairs
+  the blocking kept. Fix: both paths return the sorted list of matching pairs, and the match rule
+  only matches inside a block key, so blocking by that key keeps every match and blocking by
+  position loses them. Guard: the test reruns the starter with a positional block key and expects
+  the `same_result` assert to stop it.
+- **A backtick inside Python code ends the TypeScript template literal.** A docstring with
+  `` `x in lista` `` would have closed the `code:` literal in the middle of the snippet. The patch
+  helper refused it before writing (it asserts no backtick, `${` or backslash in code it inserts);
+  the docstring was rewritten without backticks. Same family as the S26 `"\n"` entry.
+- **`bun test` stops `exam-strategy-simulation.test.ts` at its 5 s hook timeout.** The `before`
+  hook simulates 1000 learners per bank (about 30 s), and bun reported "a beforeEach/afterEach hook
+  timed out" with no assertion run. Fix: `bun test --timeout 900000 <file>`; the default `node
+  --import tsx --test` run in CI has no such limit.
+- **A sentence splitter that ignores Markdown bold joins two sentences into one.** `re.split(r"(?<=[.!?])\s+")` did not split after `?**`, so two sentences were
+  measured as one of 36 words. The D1 check now also splits after `.**`, `?**` and `!**`.
+- **`python3.12` without the pinned packages fails the capstone tests, not the content.**
+  `scripts/run_adversarial_py.py` under the system 3.12 reported 18 failures in the CP-N2
+  capstone tests (`No module named 'pandas'`). The same modules pass under
+  `.venv-content/bin/python`. Root cause: the system interpreter is the right version but not the
+  pinned environment. Only `test_runtime_refuses_every_python_level_network_channel` (UDP6) stays
+  red, because this container has no IPv6.
+- **Two gates run together write into each other's tree check.** `test:adversarial:node` was
+  started while `test:python-strict` was still running. It reported the strict audit's output file
+  as "the run wrote into the tree". Run tree-checking gates one at a time.
+
+## Proposal 16, S34: errors met and how they were closed (25 Dec 2026)
+
+- **The default the lesson rejects must lose on the lesson's own numbers (P1).** T4-A said a fixed
+  0.5 overloads the queue or costs more. On scores 0.1, 0.4, 0.6, 0.9 it picked the same two cases as
+  the optimum 0.6, at cost 0. Root cause: the fixture had no score between the default and the
+  optimum, so both cuts split the cases the same way. Fix: 0.4 became 0.55. Guard: the test
+  evaluates 0.5 on the fixture and keeps the old one as a negative control. The same check applies to
+  any exercise that says "do not use the default".
+- **A policy flag the record carries is not a check.** `accuracy_enough = False` and
+  `test_untouched: True` were written by hand, so the policy could not fail. Fix: compute the flag
+  from the data (the prevalence, the ids present in train and test) and show one case of each value.
+- **One record per route hides half a condition.** With one good, one bad and one incomplete record,
+  `load <= capacity and 0 <= precision <= 1` passes without its second half. Fix: one record per
+  clause that fails that clause alone, and in the fail-closed step a `None` beside a measured 0,
+  because `if not record.get(k)` asks for a value that exists.
+- **A half-open last bin drops p = 1.0.** `lo <= p < hi` with `hi = 1.0` loses the scores that
+  clipping sends to exactly 1.0; scikit-learn's `calibration_curve` keeps them in the last bin
+  (https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html).
+## Proposal 16, S38: errors met and how they were closed (25 Dec 2026)
+
+- **A solution that changes the fixture call hides the branch it repairs (S38-T2-B-E3).** The starter
+  called `needs_incident(5000, 0)`, the case under repair, and the solution called
+  `needs_incident(5000, 1.0)`. The repaired branch never ran, so a learner who left it wrong still
+  printed the pin. Fix: starter and solution print the same calls. Guard: the section test plants the
+  wrong branch and expects another output.
+- **`remaining == 0` ships features when the budget is overspent (S38-T3-B-E3, P1).** The balance of an
+  error budget can go below zero, and the one fixture was exactly 0. Fix: `<= 0`, with 10, 20 and 27
+  failures out of a budget of 20. The budget is spent by every failure, not from the moment the SLO
+  breaks ([SRE book, Embracing Risk](https://sre.google/sre-book/embracing-risk/)).
+- **Concurrency can be pinned without a clock.** A `threading.Barrier(3)` opens only if three threads
+  wait at once, and a list of events shows whether a coroutine yields. A provider that never answers is
+  an `Event` nobody sets, so the timeout always expires and the output does not depend on the machine.
+- **A timeout on a future does not stop its thread.** `future.result(timeout=...)` raises in the caller
+  while the pool thread stays busy, and the pool's `with` then waits for it
+  ([Future.result](https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result)).
+  A lesson snippet that shows it must release the thread before the `with` ends, or it hangs.
+- **A You Do starter that already passes its central check.** The S38 starter printed "first True, retry
+  False" untouched. Fix: the checks start red, and the section test applies a reference solution and
+  removes one part at a time.
+## Proposal 16, S39: errors met and how they were closed (25 Dec 2026)
+
+- **A closing project whose starter is already finished checks nothing (You Do, P1).** The starter ran
+  end to end, typed made-up metrics into the model card and declared a regression that never ran. Cause:
+  the starter was written as a finished example. Now six TODOs each leave a named criterion of
+  `aceptacion` red, and the test solves them, undoes them one at a time, and plants wrong answers.
+- **One fixture, one `PASS` line: the shape behind eight weak E1 exercises.** With a single happy record,
+  any predicate that returns True passes, and one starter printed the solution's output (S39-T2-A-E1).
+  Give every predicate exercise one fixture per condition and print one line per fixture.
+- **`all(packet[k] for k in keys)` rejects a score of 0.0.** Presence checks on numeric fields compare
+  with `None` and the empty containers, and a fixture carries the 0.0.
+- **A starter that deletes its output folder must own it.** `shutil.rmtree(out)` ran on any path given.
+  Delete only a folder that holds the manifest the same script writes, and test the refusal.
+## Proposal 16, S40: an adverse fixture that breaks every rule at once (25 Dec 2026)
+
+- **One bad record cannot tell which rule you checked.** S40's E2 and E3 each had a single adverse
+  record with every field wrong (no owner, 410 ms, residual 4, currency USD, an empty id). A solution
+  that checked any one of them printed the pinned output, and the reference solution itself approved an
+  empty dependency graph, because `all(...)` over `[]` is `True`. Root cause: the record was written to
+  look bad, not to separate rules. Fix: start from the valid record and break one rule per case
+  (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
+  one, and one case that fails in two ways, which pins the order of the checks. The guard is the
+  `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
