@@ -1298,6 +1298,40 @@ back. Read this list before a section round; every item cost at least one failed
   `col.str.strip() == ""` before converting, and add an empty-cell case to the tests and a mutant
   that drops the check ([pandas.to_numeric](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)).
 
+## Proposal 16, S31 (graphs and relational evidence): errors met and how they were closed (25 Dec 2026)
+
+- **`python -I` ignores `PYTHONHASHSEED`, so a hash-order test under `-I` sees one order only.**
+  The S31 test plants "neighbours without `sorted`" in the BFS exercise and expects some hash seed
+  to change the tie between A–X–D and A–Y–D. `run_py` ran snippets with `-I`, which implies `-E`
+  and ignores every `PYTHON*` variable ([Python command line, `-I` and `-E`](https://docs.python.org/3/using/cmdline.html#cmdoption-I)),
+  so passing a seed would have changed nothing. Fix: the seeded run drops `-I`, keeps `-s`, and
+  passes an environment with only `PATH` and the seed. Guard: when a test varies an interpreter
+  environment variable, do not run it under `-I` or `-E`.
+- **A reproducibility demo on a graph with one path proves nothing.** S31's path demo compared two
+  calls in the same process on a chain A–B–C–D: one path exists, and set order is fixed inside a
+  process, so `repro True` held with or without `sorted`. The deterministic way to show the point
+  is a tie (A–B–D and A–C–D) and neighbours kept as lists in arrival order, loaded from the same rows
+  in two orders. Without `sorted` the two loads disagree in every run; with it they agree. Guard: a
+  demo of an ordering rule needs an input where the order changes the answer.
+- **A fixed formula is invisible when the fixture makes two formulas agree.** Degree centrality
+  on a star H–A,B,C gave 1.0 with `n - 1` and with the largest observed degree, because both are 3.
+  The same shape hid `>` for `>=` (no edge on the bound), distinct neighbours for degree (no
+  repeated edge) and `sorted(e)` per edge (no reversed pair). Fix: an island D–E, an edge on the
+  bound, a repeated a–b, a c→b. This is the S15 and S18 lesson again; read every exercise's fixture
+  against the mistake its feedback names before closing a section.
+- **NetworkX's `shortest_path` has no hop limit and returns nodes only.** The section said it
+  "covers the same contract". It takes `source`, `target`, `weight` and `method`, no cutoff, and
+  returns a node list ([networkx.shortest_path](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.generic.shortest_path.html));
+  the cutoff lives on `single_source_shortest_path`. NetworkX is also not in
+  `requirements-content.txt`, so the course states that it is optional and not installed rather
+  than pinning it, and a test fails if someone pins it without changing the callout.
+- **Parallel section PRs edit one CI line.** Proposal 12 listed each section file on one
+  `unittest` line, so two PRs that each append a file conflict. S31 adds a separate step that runs
+  `tests/adversarial/test_proposal16_s*.py` by glob; a PR that adds the identical step merges
+  cleanly, and later sections need no CI edit. The skip allowlist and the exercise-meaning ledger
+  still conflict between parallel PRs (rows are numbered 1..n); renumber on merge as the S22 to S27
+  entry says.
+
 ## Workers/D1 budgets: errors met and how they were closed (11 Dec 2026)
 
 - **A refused rate-limit hit was a billable write.** `hitRateLimit` incremented the bucket and

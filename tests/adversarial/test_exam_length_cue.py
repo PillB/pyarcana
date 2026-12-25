@@ -151,7 +151,11 @@ import exam_bank  # noqa: E402
 #: as collected, -x read as reordering, delete=False read as cleaned up, deleting asserts read as
 #: mutation testing, which was the keyed answer before), the key is longest on 6 of 24, and the ranks
 #: are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 779
+#: 2026-12-25: 779 -> 763 (this section's delta: -16). Proposal 16 S31: every streaming-data (graphs
+#: and relational evidence) item was rewritten; distractors are misconceptions (degree read as distinct
+#: neighbours, a transfer hung from a person, set order read as stable, the largest observed degree
+#: read as the denominator), the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+LONGEST_IS_CORRECT_OWED = 763
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.

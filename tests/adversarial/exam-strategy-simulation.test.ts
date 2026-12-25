@@ -98,7 +98,7 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'llm-agents', 'llm-finetuning', 'llmops', 'microservices', 'mlops',
   'multimodal', 'opensource', 'performance-extreme',
   'security-infra', 'setup',
-  'streaming-data', 'system-design', 'tech-leadership',
+  'system-design', 'tech-leadership',
   'text-unicode-regex',
 ]
 // Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
@@ -142,6 +142,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
+// 2026-12-25, proposal 16 S31: streaming-data (graphs and relational evidence) leaves "longest"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. This section's
+// delta: one bank off the list (31 -> 30 when nothing else has moved).
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',
