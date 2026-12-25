@@ -7920,6 +7920,246 @@
       "reason": "the adverse records have a real owner; SLI and recovery are computed from the log. Same task: continue, incident or activate the runbook.",
       "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 793,
+      "id": "S48-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "4c4984e3dfa4e65601d230e0041bd9b12ca4580f655298ec5a98802cd36bc322",
+      "to_fp": "63fd673a1ca54793c2fd6cee04106f9036edea08f985cbdf03839816cbfef3a0",
+      "reason": "vectors are normalized, dimension and model are checked, and ties are resolved. Same task: top fragment by dot product with emb-v2.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 794,
+      "id": "S48-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "04bb810be8f75fe68cdf4b6578546e0601936a9da7cd3e25f557f87d71fcb352",
+      "to_fp": "9c7a02bd7843b0bd07507286f87504eb0dc9adf415dd6e4c3411d6e8adb8df16",
+      "reason": "an empty and a missing expected value get one answer, and a wrong winner is rejected. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 795,
+      "id": "S48-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "223bf9fc164aef8671a14ed7ab93d84c73777bcbcb9c6e495badc1c341d38928",
+      "to_fp": "6b60163c322911d0ca59c0178bb17f710de6939426e317212bfb923a00dd2e46",
+      "reason": "the input is two index cards and a list of runs instead of the E2 record. Same task: continue, reject or review.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 796,
+      "id": "S48-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "57ddc9390460c1990788866c09693a4fbad89b473d2ee75a860da069802d326e",
+      "to_fp": "62f9bee48dde95ac62c517c0b654538ee2ed1e889381a41b28bfe78fb668141f",
+      "reason": "both results must name the same holdout, and limits and ties have their own case. Same task: promote only with the four conditions.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 797,
+      "id": "S48-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "88854aec46f05fece6e77042fcc8f3d03af8089a43f5724f4bb9fe6bc55298e3",
+      "to_fp": "55c919f4cdc259e248709ac1a468d5c928d24546fc87f1ac5792a9bca0d74ab5",
+      "reason": "a cost of 0 is data and an unknown cost is a hole. Same task: pass, keep or missing.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 798,
+      "id": "S48-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "7a9801b63fe48fa3047d8538005b2fa059f79a150c575966e4f6deeb18b68ba9",
+      "to_fp": "d9450062e8dd6a99fa8bee9fa1980ef0d49af969cd1e4d23063083794573e163",
+      "reason": "recall@2 is computed per question and per group; a group without questions is what gets evaluated. Same task: continue, keep or evaluate.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 799,
+      "id": "S48-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "6ffb7b4cd1630fd5a0780f474ccee5eede3dfb75eb58a72881e1f86555d05dd8",
+      "to_fp": "3d15b68247ad8c4da6bf7d0db43c869f04bc79704215cf2298e87a8977dc60f7",
+      "reason": "the learner builds the key from document, section, version and text instead of comparing hashes given as letters. Same task: deduplicate with metadata.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 800,
+      "id": "S48-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "ae7234fb4a1e08fcf28e3d3fa063b51ffc13967ae9a0550114f5f80d393d4fc2",
+      "to_fp": "8f213b14c6ea0c5905e5980aeebe206084be0e1c877f33141ee8b6debfd6db5f",
+      "reason": "an empty index, an empty section and an empty version have their own case. Same task: pass, rechunk or missing version.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 801,
+      "id": "S48-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "50c13c3ed813974d9cc399ff3d9653769e047f7a76f06af5ed0d4213f35a54c8",
+      "to_fp": "32dc98e60636927ec628da044d14dd7e492b75d9949ff47e0f8ee4b544dea7c3",
+      "reason": "the index is compared with the source document. Same task: continue, rechunk or restore the version.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 802,
+      "id": "S48-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "388d813d17a2afe274899f4f4cd461f90a8b0ed9e56d90ff4260c7f484268b4f",
+      "to_fp": "53123402aa7c0b308cb792aca47fb2baf615180c3ebabcdd09b90bb4a7c4912b",
+      "reason": "an empty access list, one shared role and an old cache version have their own case. Same task: permission, deletion and cache.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 803,
+      "id": "S48-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "1079df5ceedc0a21a220733a1849a45a809c310fa7add47d1928306297309f07",
+      "to_fp": "401cdbad66c4c780c0ef12dc42dc3ee2d17e29a4ff40018f156a53e18beca62d",
+      "reason": "an unknown deletion is a hole, and False or an empty list is data. Same task: pass, filter or missing.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 804,
+      "id": "S48-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "9f1e920e442a96125bb9c22ef4e93b0f7e762c6f98ded451e580af2275bf17fa",
+      "to_fp": "9666ebd41671a678a60d9213daed348cfca3219ca04a5c858a2ba470fc4f82b5",
+      "reason": "the state is rebuilt from a change log. Same task: continue, filter or verify.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 805,
+      "id": "S48-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "354609b784017ef7f7a6cf0c3f6b5fb41a644069ac8918577df28a6c255e6efd",
+      "to_fp": "caeaf7ece32fd814abbba6336ff17ec92099900a72368f52c0acb6a77c5a9f8e",
+      "reason": "scores are put on one scale before the 0.6/0.4 weights, and forbidden fragments are left out. Same task: hybrid top.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 806,
+      "id": "S48-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "ebf32d4a2dcfe83e6936042dffc3c326c74fbca9ce9ee394e0e28d56a023cd70",
+      "to_fp": "27a6a9528f8bef843e25e4304a9ad47bf97b56b939a30730de261f6f9c289e0d",
+      "reason": "a weight of 0 is valid and a weight outside 0-1 is not. Same task: pass, recalibrate or missing.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 807,
+      "id": "S48-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "15274781c02e310e95b9e958738bc801b08da6710b1e88c5e45a530d3c4f8025",
+      "to_fp": "e342ff9fe8dc1580ae879244333aaf8a1960fbd1fd1de7b3f9678d533a571388",
+      "reason": "the learner compares candidates before and after the reranker on several questions. Same task: continue, recalibrate or review candidates.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 808,
+      "id": "S48-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "a6d6985fab51117e83585464a8810f1229f06b4a51c169a2e8101b6e287d9cab",
+      "to_fp": "d9e667bd71c5e4593a7cc2a4238a043b5cc223048a2e67c773900654e7a2ecb2",
+      "reason": "each claim carries its own citations instead of one set for the whole answer. Same task: cited claims under the token limit.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 809,
+      "id": "S48-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "9cfb006b758ebddbd22481b1d86a87998315acbe3a16a83fc4633e8479eb154f",
+      "to_fp": "1184a14bd6c91c72ef6b3727b549778d123a592b57c6cdfdccbcd1ee8baa0bbb",
+      "reason": "the cited text is read, so a false number with a valid id is caught. Same task: pass, abstain or missing limit.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 810,
+      "id": "S48-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "7575b4b6d16bd23f16b7007975307b998cff7ab3f491031c6016f5c78b5e02bf",
+      "to_fp": "72f619eeb6a414adb05ebacd3c0c23ca25b51594a375fdb98980e18790b6c183",
+      "reason": "the context is built under the limit and the citations are read from written lines. Same task: continue, abstain or request context.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 811,
+      "id": "S48-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "025e5e9c0ad9d82e54348568ff1d4ffb6fc5397c18f37d500166ed9f8a03f6b0",
+      "to_fp": "a3b78043063d3abdc352c41c80a7f14f58cca02cabfcfdb8ad873d234dc45ea2",
+      "reason": "the injected-instruction flag is replaced by a search for the planted mark, and every claim needs support. Same task: schema, evidence and injection.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 812,
+      "id": "S48-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "dc2d0a3539f610212cb56ac9714bf374607969b303f38528d87bce4ea85771b4",
+      "to_fp": "7173cc1df6fa37e1f6fa681787e80905b4f03d05a27361a522ce0ea86236696b",
+      "reason": "the injection test result can be missing, and zero claims is a rejection. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 813,
+      "id": "S48-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "4989f94bfd994216e6c62907287f36d44e87511253bd1ebd49d4b73cb18e59cc",
+      "to_fp": "8aa295161876022353a6948c75487cf47c86ce1532aa64f2508d2ac8315a9e6d",
+      "reason": "the input is the raw text of the model; a broken shape is asked for again. Same task: continue, reject or validate the schema.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 814,
+      "id": "S48-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "67662f6a652890df907c587f4c830ec7dccca34b022cdbba9c38edde0d903fb3",
+      "to_fp": "acfb6ee72bfb663c044aa0ddd9c1bcea247609de100c1773fbb776fcb651ef07",
+      "reason": "the abstention names its reasons, and support counts claims instead of a flag. Same task: four thresholds to answer.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 815,
+      "id": "S48-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "a35cdb255314ca7e48830f8b71e8756733a5cf90dc6fe3e8f2eeb790b57b4fa9",
+      "to_fp": "160357c008a73fede3af64fc7a99bab94c327ce0346f0f1fb946fbc5beb7986d",
+      "reason": "the cost is computed from tokens and two prices; 0 tokens is valid. Same task: pass, abstain or missing.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 816,
+      "id": "S48-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "da0132028c49a9d85f542a33991204071e0ef0af0ae5990e6f6f39e9294c6ffc",
+      "to_fp": "93f9844e7d314261fd80090bb6414eca036cbd3fa5277a661315f3488e116ea1",
+      "reason": "the learner judges a log of questions, so always abstaining is caught. Same task: continue, abstain or tune.",
+      "decided_by": "proposal 16, S48 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
