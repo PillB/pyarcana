@@ -614,7 +614,7 @@ latest r1`,
         code: {
           language: 'python',
           title: "build_demo.py",
-          code: `from collections import Counter
+          code: `from collections import defaultdict
 
 ents = [{"id": "e1"}, {"id": "e2"}]
 accs = [{"id": "a1", "owner": "e1"}]
@@ -636,9 +636,12 @@ edges = build_edges(accs, phones)
 print("nodes", nodes)
 print("n_nodes", len(nodes))
 print("n_edges", len(edges))
-# Un valor de teléfono con dos o más entidades es un contacto compartido.
-uses = Counter(p["v"] for p in phones)
-print("shared_phone_value", [v for v, n in uses.items() if n >= 2])
+# Un valor de teléfono con dos o más entidades distintas es un contacto compartido.
+# Un set por valor: una fila repetida de la misma entidad no cuenta dos veces.
+owners = defaultdict(set)
+for p in phones:
+    owners[p["v"]].add(p["e"])
+print("shared_phone_value", sorted(v for v, es in owners.items() if len(es) >= 2))
 `,
           output: `nodes ['900', 'a1', 'e1', 'e2']
 n_nodes 4

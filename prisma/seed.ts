@@ -9222,7 +9222,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
         'Que va primero en la cola de revisión, no que sea culpable',
       ],
       correctIndex: 3,
-      explanation: 'La centralidad es estructura: ordena la cola humana y no cierra el caso. El grado cuenta aristas, no montos. Que el grafo se parta sin el nodo es otra pregunta, la de betweenness. Ninguna métrica de red prueba colusión.',
+      explanation: 'La centralidad es estructura: ordena la cola humana y no cierra el caso. El grado cuenta aristas, no montos. Que el grafo se parta sin el nodo es otra pregunta (si es un punto de articulación), y el grado no la responde. Ninguna métrica de red prueba colusión.',
     },
     {
       concept: 'centrality-limited-interp',

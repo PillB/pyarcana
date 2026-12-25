@@ -293,6 +293,14 @@ class TheCodeDoesWhatTheProseSays(unittest.TestCase):
         t2a = demo("S31-T2-A")["code"]["code"]
         unshared = mutated(t2a, ('{"e": "e2", "v": "900"}', '{"e": "e2", "v": "901"}'))
         self.assertTrue(stdout_of(unshared).endswith("shared_phone_value []"), "the shared phone must be detected, not typed")
+        # Review on #246: a repeated row of one entity is not a second owner (distinct entities, as in S31-T2-A-E2).
+        repeated = mutated(t2a, ('{"e": "e2", "v": "900"}', '{"e": "e2", "v": "901"}, {"e": "e1", "v": "900"}'))
+        self.assertTrue(stdout_of(repeated).endswith("shared_phone_value []"),
+                        "a phone listed twice for e1 alone must not be shared: count distinct entities, not rows")
+        # Negative control: the row-counting version reported it as shared.
+        old = ('from collections import Counter\nphones = [{"e": "e1", "v": "900"}, {"e": "e1", "v": "900"}]\n'
+               'uses = Counter(p["v"] for p in phones)\nprint([v for v, n in uses.items() if n >= 2])\n')
+        self.assertEqual(stdout_of(old), "['900']", "the old counter must count rows, or the control proves nothing")
 
         t3a = demo("S31-T3-A")["code"]
         lines = t3a["output"].splitlines()
@@ -509,6 +517,16 @@ class TheExamTeachesWhatTheSectionDoes(unittest.TestCase):
         self.assertEqual(len(deg), 1, "one multigraph degree item")
         self.assertTrue(deg[0]["options"][deg[0]["correctIndex"]].startswith("10"),
                         "the section defines degree as edges: ten transfers give degree 10")
+
+    def test_no_explanation_calls_a_cut_vertex_betweenness(self) -> None:
+        """Review on #246: whether removing a node splits the graph is an articulation-point question;
+        in a 4-cycle every node has positive betweenness and removing one leaves the graph connected."""
+        for q in self.bank():
+            with self.subTest(q["question"][:40]):
+                self.assertNotIn("la de betweenness", q["explanation"], "a split graph is not what betweenness measures")
+        hits = [q for q in self.bank() if "quedaría partido" in " ".join(q["options"])]
+        self.assertEqual(len(hits), 1, "one item has the split-graph distractor")
+        self.assertIn("punto de articulación", hits[0]["explanation"], "name the right concept for that distractor")
 
 
 if __name__ == "__main__":
