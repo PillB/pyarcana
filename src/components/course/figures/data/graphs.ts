@@ -89,9 +89,9 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
 
   'S48-evidence-allowlist': {
     kind: 'graph',
-    headline: 'La allowlist decide qué puede citarse, no solo qué existe',
+    headline: 'La lista de roles decide qué puede buscarse y citarse',
     nodes: [
-      { id: 'u', label: 'usuario', sub: 'rol soporte', tint: 3, col: 0, row: 0 },
+      { id: 'u', label: 'usuario', sub: 'rol public', tint: 3, col: 0, row: 0 },
       { id: 'd1', label: 'd1#sla', sub: 'permitido', tint: 2, col: 1, row: 0 },
       { id: 'd2', label: 'anexo legal', sub: 'fuera de rol', tint: 5, col: 1, row: 1 },
       { id: 'r', label: 'respuesta', tint: 1, col: 2, row: 0 },
@@ -101,7 +101,7 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
       { from: 'd1', to: 'r', label: 'cita' },
       { from: 'u', to: 'd2', label: 'no puede ver', derived: true },
     ],
-    note: 'Deduplicar por el texto colapsa fragmentos iguales de documentos con permisos distintos, y el superviviente puede ser el prohibido.',
+    note: 'El filtro va antes de ordenar: un fragmento prohibido no recibe puntaje y no le quita el lugar a uno permitido.',
   },
 
 

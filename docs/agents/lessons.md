@@ -1811,3 +1811,13 @@ back. Read this list before a section round; every item cost at least one failed
   alias moves back only when the new version already serves everyone.
 - **Every "all of them" exercise needs a mixed collection.** `any` for `all` survived a list where every rerun was far;
   one far rerun between two near ones catches it.
+
+## Proposal 16, S48: a check that never receives what it judges (25 Dec 2026)
+
+- **The section promised supported claims, and no function took the cited text (P1).** `claims <= cited` and an
+  allowed `evidence_id` passed a false number. Read the signature first: if the evidence is not among the
+  arguments, the function cannot judge it. The probe is a true id with a changed number.
+- **Reuse the paragraph's own warning on its code.** T2-A said why a hash of the text alone loses a document, and
+  the code below it hashed the text alone. Pin the warned case as `# Error` and vary one field at a time.
+- **S40-S52 rewrites must keep two shapes.** `test_master_curriculum_specificity.py` wants eight distinct
+  `meets_contract = …` first lines in the E1 solutions and eight callouts that open with «Para SNN…».

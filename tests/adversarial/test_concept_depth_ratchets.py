@@ -100,7 +100,9 @@ UNEXEMPLIFIED_CONCEPTS_OWED = 32
 # S14-view-vs-copy, a view in S14-view-scope), which pays one owed figure.
 # 2026-12-25, proposal 16 S41-S46: 274 -> 273. A rewritten S41-S46 caption names a commit where the
 # figure shows one, which pays one owed figure.
-FIGURES_OWED = 273
+# 2026-12-25, proposal 16 S48: 273 -> 272. An S48 figure caption now names a concept the figure shows,
+# which pays one owed figure.
+FIGURES_OWED = 272
 #: The total the deficit is measured AGAINST, as a floor rather than a ratchet. It may rise
 #: freely; a fall means a concept stopped being load-bearing, which is a content loss
 #: wearing the shape of a repair. 51 concepts are load-bearing today (target 5 each) and 57
