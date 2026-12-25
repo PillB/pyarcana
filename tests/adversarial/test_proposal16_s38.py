@@ -447,6 +447,13 @@ class TheYouDoCanFail(unittest.TestCase):
             with self.subTest(REFERENCE[gap][0].strip()[:40]):
                 self.assertIn(line, self.with_steps(*(i for i in everything if i != gap)),
                               "leaving this part undone must show in its check")
+        # An answer that ignores its input, or names the symptoms and says nothing about them, passed the first checks.
+        for step, stub, line in ((3, '    return {"status": "timeout"}', "timeout False"),
+                                 (5, "    return {s: {} for s in SINTOMAS}", "runbook False")):
+            with self.subTest(line):
+                edits = [REFERENCE[i] if i != step else (REFERENCE[step][0], stub) for i in everything]
+                self.assertIn(line, stdout_of(mutated(s38()["youDo"]["starterCode"], *edits)).splitlines(),
+                              "an empty answer passed its check")
 
     def test_rubric_and_requirements_match_the_checks(self) -> None:
         yd = s38()["youDo"]

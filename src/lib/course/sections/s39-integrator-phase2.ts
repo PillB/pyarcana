@@ -371,7 +371,7 @@ limpio: lanza True`,
         "Con la cola abierta vigilas la distribución de los scores, cuántos casos entran, la calibración, la latencia del paquete y la tasa de overrides. El **drift** avisa de que el ordenamiento puede estar desalineado, y la respuesta es abstenerse más y recalibrar. El código lo mide con una regla simple, la distancia entre la media del score en validación y la de hoy, como el skew de S32.",
         "Un **incidente** es otra cosa: algo ya salió mal, como un campo sensible expuesto. Los modos tienen prioridad fija, incidente > drift > normal. En `normal` actúa la política automática, mientras que `abstain_more` ensancha la franja que va a revisión humana. `human_only` corta la acción automática: todo caso espera a una persona, aunque la cola avance más lento.",
         "El **rollback** vuelve a un artefacto versionado. Modelo y umbral regresan juntos, porque el umbral se eligió para los scores de ese modelo (S34). Si el inventario no tiene una versión previa, la respuesta es pedirla con `REQUEST_PREV_MODEL`, sin adivinar un id.",
-        "En `CASO-LIM-039-T3B`, la media del score sube de 0.42 a 0.61 sin que el intake cambie, y el modo pasa a `abstain_more`. Si además se expone un campo, el modo es `human_only` y vuelven `ranker-2.0.3` y `thr-v1`. Mientras se investiga, ningún score se convierte en etiqueta de fraude.",
+        "En `CASO-LIM-039-T3B`, la media del score sube de 0.42 a 0.61 con la misma cantidad de casos por día, y el modo pasa a `abstain_more`. Si además se expone un campo, el modo es `human_only` y vuelven `ranker-2.0.3` y `thr-v1`. Mientras se investiga, ningún score se convierte en etiqueta de fraude.",
       ],
       code: {
         language: 'python',
@@ -743,15 +743,16 @@ for incident in (False, True):
 
 versiones = ["ranker-2.0.2", "ranker-2.0.3", "ranker-2.1.0"]
 actual = "ranker-2.1.0"
-previa = versiones[versiones.index(actual) - 1]
+i = versiones.index(actual)
+previa = versiones[i - 1] + " + thr-v1" if i > 0 else "REQUEST_PREV_MODEL"
 print("rollback de", actual, "a", previa)`,
           output: `incidente False drift False -> normal
 incidente False drift True -> abstain_more
 incidente True drift False -> human_only
 incidente True drift True -> human_only
-rollback de ranker-2.1.0 a ranker-2.0.3`,
+rollback de ranker-2.1.0 a ranker-2.0.3 + thr-v1`,
         },
-        why: "El orden de los `if` es la política de seguridad: con incidente y drift a la vez sale `human_only`, porque la pregunta por el incidente va primero. El drift solo pide más abstención, ya que todavía no hay daño que contener. El rollback busca la versión anterior en el inventario, y por eso puede repetirse y auditarse. En We Do fijas la prioridad, completas la tabla y decides entre rollback y monitoreo.",
+        why: "El orden de los `if` es la política de seguridad: con incidente y drift a la vez sale `human_only`, porque la pregunta por el incidente va primero. El drift solo pide más abstención, ya que todavía no hay daño que contener. El rollback busca la versión anterior en el inventario y la devuelve junto con su umbral; si no hay ninguna, la pide. En We Do fijas la prioridad, completas la tabla y decides entre rollback y monitoreo.",
         retrospective:
           "Incidente lleva a `human_only`; drift, a más abstención. El error clásico es abstenerse «un poco más» cuando ya hay datos expuestos. Pregunta: con drift alto y sin incidente, ¿revertirías el modelo?",
       },
@@ -2833,7 +2834,7 @@ if __name__ == "__main__":
       },
       {
         question: "Sobre regresión S27–S39 y CF-3 en tu entrega de S39:",
-        options: ["Documentas smoke y expediente; la promoción la confirma un revisor externo", "Tu script marca promoción automáticamente si el e2e imprime OK", "Entregas solo el expediente, porque el smoke ya corrió en cada sección", "Repites el smoke de S39; las secciones anteriores ya quedaron aprobadas"],
+        options: ["Documentas la regresión y el expediente; la promoción la confirma un revisor externo", "Tu script marca promoción automáticamente si el e2e imprime OK", "Entregas solo el expediente, porque el smoke ya corrió en cada sección", "Repites el smoke de S39; las secciones anteriores ya quedaron aprobadas"],
         correctIndex: 0,
         explanation:
           "Dejas smoke de regresión y el expediente CF-3 listos. La confirmación de promoción es una revisión externa sobre esa evidencia, no un auto-PASS del script.",
