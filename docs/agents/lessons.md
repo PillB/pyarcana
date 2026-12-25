@@ -1832,3 +1832,13 @@ back. Read this list before a section round; every item cost at least one failed
   ever be accepted, although the outcome was to choose. For each outcome that says "choose", check that both answers appear in a pin.
 - **`**name` in a fixture's signature is a taught concept.** The first-use audit reports `args-y-kwargs` as never
   defined when a starter uses it. Pass a dictionary parameter instead.
+## Proposal 16, S50: the text was right and every line of code was wrong (25 Dec 2026)
+
+- **A paragraph that corrects a rule does not correct the code beside it (P1).** The theory and the figure said that slices
+  overlap and that adding sizes breaks correct datasets; the code of the same block, the demo and three exercises asked for
+  `sum(sizes) == tasks`. When a rule changes, run the old rule and the new one on a pair of inputs that tells them apart, in
+  every place that computes it.
+- **"Missing first" can hide a proven breach.** Routers that return the missing-field answer before looking at the rest
+  turned a leak without a `severity` into "keep the trace". Put a case with both a breach and a hole in every three-way exercise.
+- **A token names a remedy.** A missing holdout asked to calibrate the rubric and a used one invalidated the judge. Read each
+  verdict as an instruction to someone and check that following it fixes that case.
