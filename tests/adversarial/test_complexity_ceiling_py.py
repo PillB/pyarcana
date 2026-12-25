@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
 CEILING = CONFIG["tool"]["ruff"]["lint"]["mccabe"]["max-complexity"]
+RUFF_VERSION = "0.16.9"
 RUFF = [shutil.which("ruff")] if shutil.which("ruff") else [sys.executable, "-m", "ruff"]
 
 
@@ -34,6 +35,8 @@ def _fn(branches: int) -> str:
 def _c901(code: str) -> list[str]:
     version = subprocess.run([*RUFF, "--version"], capture_output=True, text=True)
     assert version.returncode == 0, f"ruff is not installed or not runnable: {version.stderr.strip()}"
+    # Pinned like CI and scripts/complexity_gate.mjs: another ruff can count differently.
+    assert RUFF_VERSION in version.stdout, f"ruff is {version.stdout.strip()}, pinned {RUFF_VERSION}: pip install ruff=={RUFF_VERSION}"
     out = subprocess.run(
         [*RUFF, "check", "--no-cache", "--config", str(ROOT / "pyproject.toml"),
          "--stdin-filename", "scripts/probe.py", "-"],

@@ -60,7 +60,7 @@ export function parseVerdict(text) {
 /**
  * k runs that were all started with the same run card. Each must match the card. A valid VETO in any
  * run goes to verification even if another run broke (a majority vote would drop real defects).
- * Otherwise the most severe verdict across runs stands; an in-scope finding is at least APPROVE WITH CHANGES.
+ * Otherwise the most severe verdict across runs stands; an in-scope, critical or high finding is at least APPROVE WITH CHANGES.
  */
 export function combineRuns(texts, card) {
   if (!card || CARD.some((k) => !card[k])) throw new Error(`card needs ${CARD.join(', ')}`)
@@ -72,7 +72,10 @@ export function combineRuns(texts, card) {
   if (off) return { outcome: 'NOT REVIEWED', reasons: ['a run does not match the run card'] }
   if (valid.some((r) => r.verdict === 'VETO')) return { outcome: 'VERIFY VETO', reasons }
   if (reasons.length) return { outcome: 'NOT REVIEWED', reasons }
-  const inScope = valid.some((r) => r.findings.some((l) => l.startsWith('- [in-scope]')))
+  // An in-scope finding, or any critical or high finding, cannot sit under a plain APPROVE (QRE trial
+  // review of fefb8713, finding 6: a critical out-of-scope finding combined to APPROVE).
+  const serious = (l) => l.startsWith('- [in-scope]') || / (critical|high) \| /.test(l)
+  const inScope = valid.some((r) => r.findings.some(serious))
   const agree = new Set(valid.map((r) => r.verdict)).size === 1
   const worst = SEVERITY[Math.max(...valid.map((r) => SEVERITY.indexOf(r.verdict)), inScope ? 2 : 0)]
   return { outcome: worst, reasons: agree ? [] : ['runs disagree: the most severe verdict stands'] }

@@ -18,13 +18,15 @@
  * REFUSES if the probe is not flagged (a dropped rule or an ignored path would otherwise read as
  * "debt reduced" and silently re-baseline to zero).
  *
- *   node scripts/complexity_gate.mjs            # check against the baseline
- *   node scripts/complexity_gate.mjs --update   # re-baseline after reducing debt
+ *   node scripts/complexity_gate.mjs                     # check against the baseline
+ *   node scripts/complexity_gate.mjs --base-ref <ref>    # also: the committed baseline is no looser than <ref>'s (CI)
+ *   node scripts/complexity_gate.mjs --update            # re-baseline (a rise is still caught by --base-ref in CI)
  */
 import { ESLint } from 'eslint'
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { COMPLEXITY_CEILING } from '../eslint.config.mjs'
+import { compareToBaseline, compareToBase } from './complexity_ratchet.mjs'
 
 const CEILING = COMPLEXITY_CEILING
 const BASELINE = 'audit/fixer/complexity_baseline.json'
@@ -89,7 +91,7 @@ function pythonOffenders() {
 
 const summary = (offenders) => {
   offenders.sort((a, b) => b.score - a.score || a.file.localeCompare(b.file))
-  return { over_ceiling: offenders.length, worst: offenders[0]?.score ?? 0, worst_offenders: offenders.slice(0, 10) }
+  return { over_ceiling: offenders.length, worst: offenders[0]?.score ?? 0, offenders }
 }
 
 if (pythonCeiling() !== CEILING) {
@@ -99,31 +101,39 @@ const ts = summary(await typescriptOffenders())
 const py = summary(pythonOffenders())
 const now = { ceiling: CEILING, ...ts, python: py }
 
-if (process.argv.includes('--update') || !existsSync(BASELINE)) {
-  writeFileSync(BASELINE, JSON.stringify(now, null, 1) + '\n')
+function baseBaseline(ref) {
+  const out = spawnSync('git', ['show', `${ref}:${BASELINE}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (out.status !== 0) {
+    if (/does not exist|exists on disk, but not in/.test(out.stderr)) return null
+    refuse(`git show ${ref}:${BASELINE} failed: ${out.stderr.trim()}`, `fetch the base branch first (git fetch origin main); do not use --depth on a full clone, it makes the clone shallow`)
+  }
+  return JSON.parse(out.stdout)
+}
+
+const write = () => writeFileSync(BASELINE, JSON.stringify(now, null, 1) + '\n')
+if (process.argv.includes('--update')) {
+  write()
   console.log(`complexity baseline written: ts ${ts.over_ceiling} over, worst ${ts.worst}; python ${py.over_ceiling} over, worst ${py.worst}`)
   process.exit(0)
 }
 
-const was = JSON.parse(readFileSync(BASELINE, 'utf8'))
-if (was.ceiling !== CEILING || !was.python) {
-  refuse(`the baseline was measured at ceiling ${was.ceiling}${was.python ? '' : ' without Python'}, the gate runs at ${CEILING}`,
-    'run `node scripts/complexity_gate.mjs --update` in the commit that changes the ceiling, and state it in the PR')
+const result = compareToBaseline(now, existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null)
+if (result.status === 'refused') refuse(result.lines.join('; '), 'see the line above')
+for (const line of result.lines) console.log(line)
+if (result.status === 'fail') {
+  for (const o of [...ts.offenders.slice(0, 8), ...py.offenders.slice(0, 8)]) console.log(`  ${o.score}  ${o.file}:${o.line}`)
+  process.exit(1)
 }
-let failed = false
-let reduced = false
-for (const [name, cur, base] of [['typescript', ts, was], ['python', py, was.python]]) {
-  console.log(`${name}: ceiling ${CEILING}: ${cur.over_ceiling} functions over (baseline ${base.over_ceiling}), worst ${cur.worst} (baseline ${base.worst})`)
-  if (cur.over_ceiling > base.over_ceiling || cur.worst > base.worst) {
-    failed = true
-    console.log(`\nFAIL (${name}): complexity grew. Split the new function, or reduce elsewhere first. Never add an inline disable.`)
-    for (const o of cur.worst_offenders.slice(0, 8)) console.log(`  ${o.score}  ${o.file}:${o.line}`)
-  }
-  reduced ||= cur.over_ceiling < base.over_ceiling || cur.worst < base.worst
-}
-if (failed) process.exit(1)
-if (reduced) {
-  writeFileSync(BASELINE, JSON.stringify(now, null, 1) + '\n')
+if (result.status === 'tightened') {
+  write()
   console.log('debt reduced; baseline tightened.')
+}
+const refAt = process.argv.indexOf('--base-ref')
+if (refAt >= 0) {
+  const ref = process.argv[refAt + 1]
+  if (!ref) refuse('--base-ref needs a git ref', 'pass e.g. --base-ref FETCH_HEAD')
+  const vsBase = compareToBase(JSON.parse(readFileSync(BASELINE, 'utf8')), baseBaseline(ref))
+  for (const line of vsBase.lines) console.log(line)
+  if (vsBase.status === 'fail') process.exit(1)
 }
 process.exit(0)

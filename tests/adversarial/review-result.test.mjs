@@ -79,6 +79,10 @@ test('fixture: disagreeing runs resolve to the most severe verdict', () => {
 test('fixture: disagreement or an in-scope finding downgrades approval', () => {
   assert.equal(combineRuns([block('APPROVE'), block('APPROVE WITH CHANGES')], CARD_OK).outcome, 'APPROVE WITH CHANGES')
   assert.equal(combineRuns([block('APPROVE', '', [F])], CARD_OK).outcome, 'APPROVE WITH CHANGES')
+  const outCritical = F.replace('in-scope', 'out-of-scope').replace('high', 'critical')
+  assert.equal(combineRuns([block('APPROVE', '', [outCritical])], CARD_OK).outcome, 'APPROVE WITH CHANGES', 'a critical finding sat under APPROVE')
+  const outLow = F.replace('in-scope', 'out-of-scope').replace('high', 'low')
+  assert.equal(combineRuns([block('APPROVE', '', [outLow])], CARD_OK).outcome, 'APPROVE', 'a low advisory finding must not block approval')
 })
 
 test('recorded real reviewer runs in docs/reviews/ parse and match their run cards', () => {
@@ -87,6 +91,11 @@ test('recorded real reviewer runs in docs/reviews/ parse and match their run car
   const dir = fileURLToPath(new URL('../../docs/reviews/', import.meta.url))
   const runs = readdirSync(dir).filter((f) => f.endsWith('.txt'))
   assert.ok(runs.length > 0, 'docs/reviews/ has no recorded reviewer run (*.txt): keep at least one real output')
+  // The first real run, pinned from outside the file: its card and outcome as recorded in docs/ROUNDS.md.
+  const first = readFileSync(dir + '2026-12-25-QRE-G6-fefb8713.txt', 'utf8')
+  assert.deepEqual(combineRuns([first], { role: 'QRE', gate: 'G6', artifact: 'fefb8713', 'prompt-version': '1.0' }),
+    { outcome: 'APPROVE WITH CHANGES', reasons: [] }, 'the recorded QRE G6 trial run no longer parses to its recorded outcome')
+  assert.equal(parseVerdict(first).findings.length, 10)
   for (const f of runs) {
     const text = readFileSync(dir + f, 'utf8')
     const m = /^card: (.+)$/m.exec(text)

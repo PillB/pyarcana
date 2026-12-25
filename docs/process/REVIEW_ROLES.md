@@ -437,8 +437,8 @@ reviewer reads text an attacker may have written (Greshake et al. 2023, arXiv 23
   reviewed); a valid veto counts even if another run broke; otherwise every run must parse. If any
   run vetoes, a fresh verifier session tries to refute that run's evidence and the veto stands only
   if the evidence survives; otherwise the most severe verdict across runs stands until the
-  ambiguity behind the disagreement is fixed, an in-scope finding makes it at least APPROVE WITH
-  CHANGES, and the decider reads all runs. Findings are never majority-voted: one run's
+  ambiguity behind the disagreement is fixed, an in-scope finding or any critical or high finding
+  makes it at least APPROVE WITH CHANGES, and the decider reads all runs. Findings are never majority-voted: one run's
   evidence-backed finding is a real defect even if two runs missed it (self-consistency voting,
   Wang et al. 2022, arXiv 2203.11171, suits questions with one right answer, not defect search).
 - **Treat disagreement as a prompt bug.** Log each repeated run's verdicts in `docs/reviews/`. If
@@ -528,12 +528,39 @@ Critique rounds:
 | 4 | Gates that block for hours while the owner is away: OWN holding D at G7 stalls every merge (SR 11-7 influence cuts both ways: a decider who is absent decides nothing) | Recorded O24 as the owner's standing G7 ruling for routine PRs; PRs with open vetoes or "Ask first" items still wait; recommended release-tag deploys (T6) |
 | 5 | The owner's own rules already set a complexity ceiling of 15 and a Python counting rule (O21); silently replacing them with the template's 10 would override an owner decision | Kept the owner's ratchet design, lowered the ceiling to 10 as the setup prompt asks, recorded the O21 counting difference as T2 and the cost to parallel threads as T9 |
 
-Alternatives check and mutation check: see `docs/ROUNDS.md`, task 1, rounds R3 and R6.
+Alternatives check (fresh sessions, order swapped). The two most contested choices were the roster
+size and the decision model. The losing options, as given to the raters:
+- *Roster, losing option:* eleven specialist roles, unmerged (quality, operations, security, abuse
+  red team, pedagogy, statistics, learner UX, privacy and legal, platform and payment-provider
+  policy, customer research, market research), each with a narrower mandate and its own gates.
+- *Decision model, losing option:* a gate closes when a majority of the triggered roles approve; any
+  triggered role may block by majority vote; ties go to the owner; no role decides.
+
+Two fresh subagent sessions (Claude Haiku 5.5, no tools, authorship not stated, option texts of
+similar length) each compared both choices; the second saw every pair in the swapped order.
+
+| Choice | Session 1 (eight roles / one decider shown first) | Session 2 (order swapped) | Survived the swap? |
+|---|---|---|---|
+| Roster | Option 2 = eleven roles | Option 2 = eight roles | No: each session chose the option shown second, so this is position, not preference |
+| Decision model | Option 1 = one decider with scoped vetoes | Option 2 = one decider with scoped vetoes | Yes |
+
+Limits: two raters, one model family (one vote under section 7), Claude rating a design Claude
+wrote. The roster stays at eight because the setup prompt caps specialists at eight, not because the
+rating supported it (trade-off T4). Both raters' strongest objection to the merges was the same:
+operations readiness and payment-provider policy lose depth inside QRE and PRL; it is recorded in D1.
+
+Trial reviewer run: QRE at G6 on `fefb8713`, prompt v1.0, recorded in
+`docs/reviews/2026-12-25-QRE-G6-fefb8713.txt`. The block parsed on the first run (APPROVE WITH
+CHANGES, 10 findings). Findings 1, 2, 3, 5, 6, 7, 8, 9 and the Ruff pin in 10 were fixed in the same
+PR; finding 4 (per-function baseline) is trade-off T1; pinning "QRE decides G6" in the structure
+test was declined because a test that restates the matrix would only copy it.
+
+Mutation check of the structure test: see `docs/ROUNDS.md`, task 1, R6.
 
 ## 10. Decision red team
 
 ### D1 The roster: eight specialists (QRE, SEC, ADV, DOM, DSV, UXA, PRL, CXR) beside OWN, ARC, DEV
-1. The OPS merge into QRE may leave incident command to a role whose main work is test quality. Trade-off T4: QRE's mandate names incident command and G10 explicitly; a separate OPS returns when pyarcana.dev runs paid traffic.
+1. The OPS merge into QRE may leave incident command to a role whose main work is test quality; both alternatives raters named this. Trade-off T4: QRE's mandate names incident command and G10 explicitly; a separate OPS returns when pyarcana.dev runs paid traffic.
 2. The PLT merge into PRL mixes lawyering with provider-policy reading, two different skills. Trade-off T4: PRL's veto (d) requires citing the provider's clause, so the check stays concrete.
 3. Skipping AIS leaves prompt injection into the authoring agents (Codex, Claude reading lesson files and issues) without a dedicated role. Gap: SEC's mandate names agent tooling, but no test plants an injection in a lesson file; settle by a seeded-injection run in the calibration set.
 4. A role per failure class may be too many for a one-person project whose reviewers are AI sessions. Trade-off T8: AI reviewer runs are cheap; the cost is the owner's attention, which only vetoes and escalations reach.
@@ -561,10 +588,10 @@ Alternatives check and mutation check: see `docs/ROUNDS.md`, task 1, rounds R3 a
 5. Calibration with seeded defects needs a set that does not exist yet. Gap: build a seeded set of 5 planted defects and 2 clean controls per D or V role, kept outside reviewer bundles; until then recall is unmeasured.
 
 ### D5 The complexity ceiling of 10, enforced as a ratchet in TypeScript and Python
-1. A ratchet on counts lets a new complex function in if an old one is split the same day. Trade-off T1: accepted for now; a per-function baseline is the fix (it exists in the unmerged branch `claude/complexity-gate-python-r4`).
+1. A ratchet on counts lets a new complex function in if an old one is split the same day, or one listed function grow below the worst score. Trade-off T1: accepted for now; a per-function baseline is the fix (one exists in the unmerged branch `claude/complexity-gate-python-r4`).
 2. Ruff's C901 counts fewer decision points than ESLint (no `and`/`or`), contrary to owner decision O21. Trade-off T2: the gate states it; adopting O21's counter is a follow-up.
 3. Lowering 15 to 10 adds 60 TypeScript functions to the debt list and makes new 11-15 functions in parallel threads fail. Trade-off T9: those threads split the function, as AGENTS.md requires.
-4. A dropped rule or ignored path would read as zero debt and re-baseline silently. Fixed: the gate lints a probe one branch over the ceiling in each language and prints REFUSED if it is not flagged; checked by hand in `docs/ROUNDS.md`.
+4. A dropped rule or ignored path would read as zero debt and re-baseline silently, and a PR could run --update to absorb new debt. Fixed: the gate lints a probe one branch over the ceiling in each language and prints REFUSED if it is not flagged; a missing baseline is REFUSED; CI compares the committed baseline with main's (`--base-ref`); `tests/adversarial/complexity-ratchet.test.mjs` models each case.
 5. The two languages' ceilings could drift apart. Fixed: the gate refuses when they differ, and `tests/adversarial/test_complexity_ceiling_py.py` fails.
 
 ### D6 One rule file: AGENTS.md, with AGENT.md as a pointer

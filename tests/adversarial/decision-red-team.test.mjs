@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const DIR = 'docs/process'
-const LABEL = /(?:^|\s)(Fixed:|Does not apply:|Trade-off T\d+:|Gap:)\s/
+// A label followed by its resolution text (at least three words), so a bare label cannot pass.
+const LABEL = /(?:^|\s)(Fixed:|Does not apply:|Trade-off T\d+:|Gap:) \S+ \S+ \S+/
 
 function redTeam(md) {
   const m = /^## (?:\d+\. )?Decision red team\s*$/m.exec(md)
@@ -41,7 +42,7 @@ function problems(md) {
   return out
 }
 
-const item = (n, res) => `${n}. A way it could be wrong. ${res} the reason.`
+const item = (n, res) => `${n}. A way it could be wrong. ${res} the reason stated here.`
 const GOOD = `## 10. Decision red team\n### D1 A choice\n${['Fixed:', 'Does not apply:', 'Trade-off T1:', 'Gap:', 'Fixed:'].map((r, i) => item(i + 1, r)).join('\n')}\n`
 
 test('fixture: a complete red team passes', () => assert.deepEqual(problems(GOOD), []))
@@ -50,12 +51,13 @@ test('fixture: each defect is caught', () => {
   assert.match(problems(GOOD.replace(/^5\. .*$/m, '')).join(), /4 numbered items, need at least 5/)
   assert.match(problems(GOOD.replace('Gap:', 'test')).join(), /item 4: no resolution label/)
   assert.match(problems(GOOD.replace('Trade-off T1:', 'Trade-off:')).join(), /item 3: no resolution label/)
+  assert.match(problems(GOOD.replace('Fixed: the reason stated here.', 'Fixed:')).join(), /item 1: no resolution label/)
   assert.match(problems(GOOD.replace('## 10. Decision red team', '## 10. Other')).join(), /no "Decision red team" section/)
   assert.match(problems('## Decision red team\nnothing\n').join(), /lists no ### D<n>/)
   assert.match(problems(GOOD.replace('### D1 A choice', '### A choice')).join(), /must start with D<n>/)
 })
 
-test(`every doc in ${DIR} with a Decision red team section resolves each item`, () => {
+test(`every doc in ${DIR} with a Decision red team section carries a resolution label and text on each item`, () => {
   const docs = readdirSync(join(ROOT, DIR)).filter((f) => f.endsWith('.md'))
   const withRedTeam = docs.filter((f) => redTeam(readFileSync(join(ROOT, DIR, f), 'utf8')) !== null)
   assert.ok(withRedTeam.includes('REVIEW_ROLES.md'), `${DIR}/REVIEW_ROLES.md lost its "## 10. Decision red team" section`)

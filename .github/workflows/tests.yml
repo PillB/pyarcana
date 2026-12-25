@@ -84,8 +84,11 @@ jobs:
       # a PR that cut debt would pass and leave the old ceiling for the next PR to grow back
       # into. The diff makes the tightened baseline part of the PR that earned it.
       - name: Complexity ratchet (cyclomatic ceiling 10, TypeScript and Python)
+        # --base-ref: the committed baseline may not be looser than main's, so --update cannot be
+        # used in a PR to absorb new debt (QRE trial review of fefb8713, finding 3).
         run: |
-          node scripts/complexity_gate.mjs
+          git fetch --quiet --depth=1 origin main
+          node scripts/complexity_gate.mjs --base-ref FETCH_HEAD
           git diff --exit-code audit/fixer/complexity_baseline.json || {
             echo "::error::complexity debt fell; commit the tightened audit/fixer/complexity_baseline.json that node scripts/complexity_gate.mjs writes"
             exit 1
