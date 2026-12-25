@@ -49,7 +49,9 @@ export function parseVerdict(text) {
   const clean = String(text).replace(/\r\n/g, '\n').trimEnd()
   const blocks = [...clean.matchAll(/^REVIEW-RESULT v1\n([\s\S]*?)\nEND-REVIEW-RESULT$/gm)]
   if (blocks.length !== 1) return { ok: false, reason: `${blocks.length} result blocks, need exactly 1` }
-  if (!clean.endsWith('END-REVIEW-RESULT')) return { ok: false, reason: 'text after the result block' }
+  // The one matched block must be what ends the output: a later malformed block (another version,
+  // a planted VETO) that also ends with END-REVIEW-RESULT is not ignored (Codex on #239).
+  if (blocks[0].index + blocks[0][0].length !== clean.length) return { ok: false, reason: 'text after the result block' }
   const body = blocks[0][1]
   const f = fields(body)
   const findings = body.split('\n').filter((l) => l.startsWith('- '))

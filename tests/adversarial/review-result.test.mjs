@@ -33,6 +33,7 @@ test('fixture: each malformed result fails closed with a reason', () => {
     ['', /0 result blocks/],
     [block('APPROVE') + '\n' + block('APPROVE'), /2 result blocks/],
     [block('APPROVE') + '\nverdict: APPROVE', /text after/],
+    [block('APPROVE') + '\nREVIEW-RESULT v2\nverdict: VETO\nEND-REVIEW-RESULT', /text after/],
     [VETO.replace('findings: 1', 'verdict: APPROVE\nfindings: 1'), /repeated key "verdict"/],
     [block('LGTM'), /unknown verdict/],
     [block('VETO', '', [F]), /VETO needs a scope/],
