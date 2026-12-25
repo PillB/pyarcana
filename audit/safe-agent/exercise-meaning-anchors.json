@@ -24630,7 +24630,7 @@
     },
     "S28-T4-A-E2": {
       "section": "S28",
-      "sha256": "f8a3665fdfa4609ad246695794de8338d93a8626516288f5ade6f406827776a6",
+      "sha256": "10f27eb8080be806dc9fea4f04b524057e0b0703cb3d6694baf16a5cd7eee1f3",
       "tokens": [
         "1",
         "2",
@@ -24640,10 +24640,17 @@
         "candidatos",
         "cardinalidad",
         "de",
+        "def",
+        "del",
+        "entidades",
+        "int",
         "linea",
+        "lote",
         "n",
+        "n_pairs",
         "pares",
         "print",
+        "return",
         "una"
       ]
     },

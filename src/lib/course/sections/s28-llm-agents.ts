@@ -1618,7 +1618,7 @@ print(c.execute("select count(*) from t").fetchone()[0])`,
         preamble:
           "- **Contexto:** el join con `id_a < id_b` materializa pares no ordenados sin autopares; `n*n` infla el universo.\n- **Meta:** con n=4, calcular C(4,2)=n*(n-1)//2.\n- **Éxito:** una línea `6`.\n- **Límites:** no uses `n*n`; blocking en prod reduce pares, pero aquí mides la cota ingenua.",
         instruction:
-          "1. Revisa el starter: `n * n` → 16.\n2. Cambia a `n * (n - 1) // 2`.\n3. Imprime solo el entero.\n4. No inventes un join sqlite aquí (eso fue E1).",
+          "1. Revisa el starter: `n * n` → 16.\n2. Cambia el `return` de `n_pairs` a `n * (n - 1) // 2`.\n3. Imprime solo el entero.\n4. No inventes un join sqlite aquí (eso fue E1).",
         hint: "n * (n - 1) // 2",
         hints: [
           "n * (n - 1) // 2",
@@ -1633,16 +1633,22 @@ print(c.execute("select count(*) from t").fetchone()[0])`,
         starterCode: {
           language: "python",
           title: "exercise.py",
-          code: `# DEFECT: usa n*n (incluye diagonal)
-n = 4
-print(n * n)
+          code: `# DEFECT: usa n*n (incluye la diagonal y cuenta cada par dos veces)
+def n_pairs(n: int) -> int:
+    return n * n
+
+n = 4  # entidades del lote
+print(n_pairs(n))
 `,
         },
         solutionCode: {
           language: "python",
           title: "exercise.py",
-          code: `n = 4
-print(n * (n - 1) // 2)`,
+          code: `def n_pairs(n: int) -> int:
+    return n * (n - 1) // 2
+
+n = 4  # entidades del lote
+print(n_pairs(n))`,
           output: `6`,
         },
       },
