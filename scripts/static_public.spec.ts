@@ -388,7 +388,7 @@ test.describe('PyArcana public GitHub Pages edition', () => {
     expect(fallbackRecords.find((item: { id?: string }) => item.id === 'qa-legacy-pre-validator')).toEqual(legacyRecord)
     expect(fallbackRecords.some((item: { title?: string }) => item.title === 'La pregunta pide información que la sección no enseña')).toBeTruthy()
 
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
     await page.reload()
     await page.waitForLoadState('domcontentloaded')
     await expect(page.locator('body')).not.toContainText('Application error')
