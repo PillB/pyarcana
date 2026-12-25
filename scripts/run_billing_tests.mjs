@@ -148,6 +148,8 @@ const CLIENT_SUITES = [
   ["experiments", 10],
   ["force-sync", 12],
   ["gate", 16],
+  // Glossary search folds accents: «interprete» finds «Intérprete» (2026-12-25).
+  ["glossary-search", 5],
   ["handoff", 8],
   ["handoff-import", 6],
   ["headers", 23],

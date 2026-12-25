@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils'
 import { InlineField } from './RichText'
 import { GLOSSARY_TERMS, type GlossaryCategory } from '@/lib/glossary'
+import { matchesGlossaryQuery } from '@/lib/glossary/search'
 
 interface GlossaryEntry {
   term: string
@@ -70,13 +71,8 @@ export function Glossary({ open, onClose }: GlossaryProps) {
   }, [open])
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim()
     return GLOSSARY.filter((entry) => {
-      const matchesQuery =
-        !q ||
-        entry.term.toLowerCase().includes(q) ||
-        entry.definition.toLowerCase().includes(q) ||
-        entry.category.toLowerCase().includes(q)
+      const matchesQuery = matchesGlossaryQuery(entry, query)
       const matchesCategory = activeCategory === 'all' || entry.category === activeCategory
       return matchesQuery && matchesCategory
     }).sort((a, b) => a.term.localeCompare(b.term))
