@@ -247,17 +247,18 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
 
   'S39-triage-stages': {
     kind: 'flow',
-    headline: 'Cada etapa tiene dueño de contrato y no ve el futuro de la siguiente',
+    headline: 'Cada etapa tiene responsable y no ve lo que deciden las siguientes',
     stages: [
       { label: 'intake', tint: 1 },
       { label: 'ER', sub: 'identidad', tint: 3 },
       { label: 'grafo', tint: 3 },
       { label: 'features', tint: 2 },
+      { label: 'modelo', sub: 'score', tint: 2 },
       { label: 'cola', sub: 'humano decide', tint: 4 },
     ],
-    boundaryAfter: 3,
+    boundaryAfter: 4,
     boundaryLabel: 'el score nunca es veredicto',
-    outcome: 'Si un feature se materializa contra la cola ya resuelta, el modelo entrena sobre su propio futuro.',
+    outcome: 'Si una feature se calcula sobre la cola ya resuelta, el modelo entrena con su propio futuro.',
   },
 
   'S46-exactly-once': {

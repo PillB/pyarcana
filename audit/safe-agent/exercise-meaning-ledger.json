@@ -6000,6 +6000,246 @@
       "reason": "oncall was a literal and one action was enough; three symptoms with check and action. Same task: a runbook with restart_worker.",
       "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 601,
+      "id": "S39-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "a4e639a6d2e7b498f48f113d19ffd69cda741cd9d2c81945121bc60f6548d7b5",
+      "to_fp": "762f269f07e38f7a391bd66611ff8d8482ce0b1470c3a6da47fb6416e589c2a0",
+      "reason": "Proposal 16, S39: fixtures for an inverted order, a fraud label and auto_fraud=True, so a fix that forgets one condition is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 602,
+      "id": "S39-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "114cba0c5717a95051f7cf584850711ecd4d850cb808a85afc90789df0df3657",
+      "to_fp": "b0c1580692da40126a7c1fe2e2bee6aeb3056bb451f8ab95352a49e8ef06e243",
+      "reason": "Proposal 16, S39: a policy breach gets its own code (REJECT_POLICY) and fixture instead of sharing REJECT_STAGE_ORDER. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 603,
+      "id": "S39-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "e3e505fdd22f3a18ce3aef1f2e1f5c6b341d6a05ab829d8e08231e650d45be20",
+      "to_fp": "004f75b88371fcf6b1a858031aba700e872007b8fed265ba7bdd417d9294903d",
+      "reason": "Proposal 16, S39: adds the policy breach fixture and code; the scope, order and missing-stages routes are unchanged. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 604,
+      "id": "S39-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "84e807a4d6cbb31755d4003869ce81d0d798d768f3e573ca6414b38671c5b604",
+      "to_fp": "ce35a5f3f524462fec5b2b7ace98f6b9e2e459202de825180ec29cd1ad9d5c02",
+      "reason": "Proposal 16, S39: the predicate accepts compatible releases (the old solution rejected every non-breaking change) and rejects an empty owner. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 605,
+      "id": "S39-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "09b3b4983cf4048e5bd8e54f6658d99da54b827a3bde402dbd18c967ad492a44",
+      "to_fp": "27dcadc059710bec2f0e4be95fc1ebdefee2632b5dc17e002d03d47d24250b6d",
+      "reason": "Proposal 16, S39: versions agree with their bump; an empty owner and a compatible patch are now reached. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 606,
+      "id": "S39-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "c338f8c03e65873573aebd74fbd87f043a5a07bc4f09abe7f19c4ddcff9b2fa6",
+      "to_fp": "c00546aab179ad5657bd2487ce04c2411fdd8054bc06a7495b0f597d6dd822c6",
+      "reason": "Proposal 16, S39: versions agree with their bump; the comments no longer give the expected line away. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 607,
+      "id": "S39-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "4ba6a892b199e778afce3ace7f10a085b0b5b75656e4644dfa0694a14a8d9529",
+      "to_fp": "48210490d13704a8b3ada226dad700e24922408cca79d15406f18621dcf304a8",
+      "reason": "Proposal 16, S39: P1: the untouched starter printed the solution's output; five fixtures, including score-only and score 0.0. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 608,
+      "id": "S39-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "78247044bf1c4aceb23d12a4b51f21fed786039531ddb6cca86d83315f224cc3",
+      "to_fp": "fa5693afdecce64c9300f25da5333c102b5dc4942cdeb5974babc018bddd7270",
+      "reason": "Proposal 16, S39: an empty graph_path fixture, so a check of evidence alone is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 609,
+      "id": "S39-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "b7df25e009a34f3908543440d976bbfb5c993a201e6f4a3bd5f4671982145bea",
+      "to_fp": "ee345da7c707a24f26c05959efaffa14dda356d22abb7c0769cf7d201bb1750a",
+      "reason": "Proposal 16, S39: the layers are S35's four and are counted from the packet instead of returned as a constant. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 610,
+      "id": "S39-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "52aeed1cd03764d8e3788df7d2cbf4f7fd852b663665f56529644f4675424012",
+      "to_fp": "9ff6951d7e02fdc3fe4a4a16aec82136137621778757dc110e742f0f7322df71",
+      "reason": "Proposal 16, S39: an override is a changed decision; the person who confirms does not count as one. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 611,
+      "id": "S39-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "7c3cdfb1e3ea2e11f8efa320814e2fea0ab4de3eb4274f886ebcaa9eb658e810",
+      "to_fp": "08883a092f81bb26746da060bc64944080793f57d2b936c80e84f7e5f708bbf3",
+      "reason": "Proposal 16, S39: the second reviewer must be another person, as the preamble says. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 612,
+      "id": "S39-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "9b218fa88692dd6069d3541d9331cedd048daed679fcb7536e068ccbf93b45f9",
+      "to_fp": "1f5bf7de2ec2441014b6831e65f6e427883a0832bad9773d1c8d5a70144eb4ba",
+      "reason": "Proposal 16, S39: author and reason are checked as in S35, and leakage has its own code (REJECT_LEAKAGE, S32). Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 613,
+      "id": "S39-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "b64e5be0a7d5d1233affaf8eafccb4d7db6bd64219d56d88b468d6209377a1bd",
+      "to_fp": "bc8829895cb71131fbb2d76bef5ac259c1decd3ee5c6bfe579ffce948a3a1701",
+      "reason": "Proposal 16, S39: fixtures with a secret and without RBAC, so deleting the control from the list is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 614,
+      "id": "S39-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "7fdaf4d9a8f43235048af1cf8f829b2ee4df6deb0019dfbadd4d00aa887a16a8",
+      "to_fp": "c6bd31f284e79ea73421fb51d9efb1389356677a0b76500d80a0ef32fe3921f7",
+      "reason": "Proposal 16, S39: a failed control (PII not minimized) reaches REJECT_RELEASE. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 615,
+      "id": "S39-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "64a44933e91f6860c92a67a7cf370dd0e262a449f604b36cb1d6e978f64805d3",
+      "to_fp": "d15e1c5ef616ee638936d9549516a9e0f2028195c8df0dd6dccf8ff379c57036",
+      "reason": "Proposal 16, S39: rates are computed per channel; a global rate or the first channel alone is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 616,
+      "id": "S39-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "58dae2d9306aa52a27091dbc9f0e060f7c5617f5f57fa70eb6873aa4fa3bb35c",
+      "to_fp": "4a3e3e7e621981276f0cd0828a89068c1b2d4aa6658e72268ff3bcfb4cb2cd80",
+      "reason": "Proposal 16, S39: drift-only and stable fixtures, so returning human_only for everything is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 617,
+      "id": "S39-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "53f2cd685531df17662461c2e486130640848f0c58017ded2c960a95aad9c15c",
+      "to_fp": "4a17c115e28022ed449a00cf807271e8bf1fa3ea4271e7b599cf7e4377515a4e",
+      "reason": "Proposal 16, S39: the table covers the fourth combination, both flags at once. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 618,
+      "id": "S39-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "04c312056fdad94d53ce69cf8202bc71f121684aab9e066ebd62fbd02f36d2d3",
+      "to_fp": "ed0990df8b0f867acb654a712c4c05d9b453cf265f7aea965c39eb72ccf63f74",
+      "reason": "Proposal 16, S39: model and threshold roll back together; six situations instead of three. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 619,
+      "id": "S39-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "decc3dff7cbe3cade7b98f0d475dcb59ada0b40b84ebfa9580b9d004a0c497f5",
+      "to_fp": "388646cec31b1bdb8afe52b0bf957c16f011f86df0467082222091c58b1e21f5",
+      "reason": "Proposal 16, S39: fixtures with the alias, without the audit log and without the run. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 620,
+      "id": "S39-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "9577191f3cfd7350c62eb5a4223486d49bd11f89d1a8e006ac49d0b6d220d98d",
+      "to_fp": "abcab4945bd635f9dda8e3fc4b8de8f9d3ba96a885a32a9cd9f48f319855fbb6",
+      "reason": "Proposal 16, S39: wrong notes and a regression that never ran or failed have their own codes; the log comes from S26. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 621,
+      "id": "S39-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "fa2e0f478d0f5e7c7c9424e34a350ef666e6b9cdc6bdac54a491de734ce55808",
+      "to_fp": "7f4805fc2e7dfcd1b0e54e6c93ce84a14945acf7096acd217bf42457a966ddb9",
+      "reason": "Proposal 16, S39: a list of three names with an alias, so counting names is seen. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 622,
+      "id": "S39-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "9c2cc7b09c2943d70df90018f311450184aa0d8dd777303abad4ed4a0ad81cf0",
+      "to_fp": "5d1bd982dfb570008a61901a88f68ac1c6a0dc3c3670de561a9504306df85fe9",
+      "reason": "Proposal 16, S39: the three cards are a minimum: an extra card passes and does not replace a missing one. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 623,
+      "id": "S39-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "d84b164044206715ff9712e79c185486f2b73cd879fce8448f831ff2bde771b7",
+      "to_fp": "65a5c21b7ba02f5077055fcc98d8a2b03eaf0646b6ee3ef0d2b3c2f834872149",
+      "reason": "Proposal 16, S39: the three metrics of the theory are required, and a rate of 0.0 is a value. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 624,
+      "id": "S39-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "84f08613cbef77a0a738f39a4b39b63ca6767753d539b766fdd33d33095706b2",
+      "to_fp": "167622ea8eaf6e6ed03142e86c86cac8a5b9c647f61fbe646f19f43ec5ef2318",
+      "reason": "Proposal 16, S39: instructions and starter reworded; the four routes and their codes are unchanged. Same task and same subtopic.",
+      "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
