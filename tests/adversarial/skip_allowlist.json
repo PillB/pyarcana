@@ -1374,6 +1374,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.EveryPinRuns.test_theory_and_demo_code_prints_its_pinned_output",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1398,6 +1402,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.EveryPinRuns.test_every_solution_hits_its_pin_and_no_starter_does",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1422,6 +1430,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.EveryPinRuns.test_the_old_t3a_e1_starter_printed_the_answer",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1446,6 +1458,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheCodeDoesWhatTheProseSays.test_scaling_changes_the_groups_of_two_columns",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1470,6 +1486,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheCodeDoesWhatTheProseSays.test_the_reference_is_its_own_list",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1494,6 +1514,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheCodeDoesWhatTheProseSays.test_the_normal_path_is_the_number_of_cuts",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1518,6 +1542,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheCodeDoesWhatTheProseSays.test_one_name_for_the_fraud_rate_flag_and_int_truncation_is_shown",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1538,6 +1566,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheCodeDoesWhatTheProseSays.test_has_leakage_catches_a_train_month_after_the_test",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1554,6 +1586,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S30 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s30.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheCodeDoesWhatTheProseSays.test_the_pca_demo_scales_from_data",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1566,6 +1602,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S30 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s30.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.ExercisesCatchTheUsualMistake.test_each_planted_mistake_changes_the_output",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1574,6 +1614,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S29 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s29.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.ExercisesCatchTheUsualMistake.test_an_irrelevant_edit_is_not_caught",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1582,6 +1626,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S29 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s29.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.ExercisesCatchTheUsualMistake.test_the_planted_mistakes_passed_the_old_fixtures",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     },
     {
       "suite": "tests/adversarial",
@@ -1610,6 +1658,10 @@
       "reason_contains": "needs the pinned content interpreter",
       "why": "It runs S32 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
       "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s32.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
+      "test": "test_proposal16_s36.TheYouDoCanBeDone.test_the_context_names_the_work_the_starter_leaves",
+      "reason_contains": "needs the pinned content interpreter",
+      "why": "It runs S36 lesson code. The code uses only the standard library, but its pins are the Python 3.12 output the runtime audit checks, so it runs only under the pinned teaching interpreter; the adversarial job does not set PYARCANA_PINNED_CONTENT_ENV.",
+      "covered_by": "the content-gates job step 'Proposal 12 section tests that run lesson code' runs tests/adversarial/test_proposal16_s36.py with PYARCANA_PINNED_CONTENT_ENV=1 after installing requirements-content.txt"
     }
   ]
 }

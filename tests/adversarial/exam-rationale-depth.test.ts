@@ -141,6 +141,13 @@ const THIN_RATIONALES_OWED = 401
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
  * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
  * 18 -> 17, proposal 16 S32 (microservices was at 18 of 24). */
+ * 2026-12-25: 400 - proposal 16 S36 rewrote all 24 ai-apis-advanced (clustering, anomalies and
+ * temporal validation) explanations to say why each distractor is wrong; its 19 thin ones are gone.
+ */
+const THIN_RATIONALES_OWED = 400
+/** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
+ * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
+ * 18 -> 17, proposal 16 S36 (ai-apis-advanced was at 19 of 24). */
 const THIN_BANKS_OWED = 17
 /**
  * The same debt by bank, so a failure can name the bank that grew and list its thin items. Every
@@ -164,6 +171,10 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 21, llmops: 21, multimodal: 22,
   iac: 23, 'gpu-computing': 23, opensource: 24, 'ai-governance': 22, 'data-contracts': 1,
   'tech-leadership': 22, 'integrator-final': 24, 'career-strategy': 24,
+  'ai-apis-advanced': 0, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
+  'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 22, llmops: 23, multimodal: 23,
+  iac: 24, 'gpu-computing': 24, opensource: 24, 'ai-governance': 23, 'data-contracts': 1,
+  'tech-leadership': 23, 'integrator-final': 24, 'career-strategy': 24,
 }
 
 type Item = Pick<BankQuestion, 'question' | 'options' | 'correctIndex' | 'explanation'>

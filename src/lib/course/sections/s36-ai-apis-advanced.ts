@@ -22,15 +22,15 @@ export const section36: CourseSection = {
  icon: "ScanSearch",
  accentColor: "bg-gradient-to-br from-indigo-400 to-violet-900",
  jobRelevance:
- "En un workbench de riesgo operativo en Lima (colas tipo banca de procesos, fintech o retail), el analista recibe cientos de eventos al día y necesita señales auxiliares que acorten la cola de revisión; son apoyo, no un juez automático. Aquí aprendes a usar clustering, rareza y backtests temporales para priorizar qué mirar primero, midiendo si la señal ahorra tiempo al revisor (P@k: precisión en los k primeros del ranking). Si falta revisor o contrato, el sistema aplica fail-closed (cierra el flujo y no emite decisión automática), porque anomalía no es conducta indebida ni fraude.",
+ "En una mesa de trabajo de riesgo operativo en Lima (colas de banca de procesos, fintech o retail), el analista recibe cientos de eventos al día. Necesita señales auxiliares que acorten la cola de revisión: son apoyo, no un juez automático. Aquí aprendes a usar clustering, rareza y backtests temporales para priorizar qué mirar primero, midiendo si la señal ahorra tiempo al revisor (P@k: precisión en los k primeros del ranking). Si falta revisor o contrato, el sistema aplica fail-closed (cierra el flujo y no emite decisión automática), porque anomalía no es conducta indebida ni fraude.",
  learningOutcomes: [
- { text: "Escalar features, ejecutar un micro-paso assign–update de centroides 1D (núcleo de k-means) y marcar núcleos density (eps/min_samples) sin tratar el cluster como culpa." },
- { text: "Elegir k comparando seeds y reportar límites de métricas internas (no sancionar por silhouette)." },
- { text: "Proyectar con PCA toy (pesos fijos documentados, scale previo) solo para exploración visual." },
+ { text: "Escalar features, ejecutar un micro-paso assign–update de centroides 1D (núcleo de k-means) y marcar núcleos de densidad (eps/min_samples) sin tratar el cluster como culpa." },
+ { text: "Elegir k comparando seeds (semillas de inicio aleatorio) y reportar los límites de las métricas internas, como silhouette, que mide qué tan separados quedan los grupos; nunca sancionar por ella." },
+ { text: "Proyectar con un PCA (análisis de componentes principales, que resume varias columnas en uno o dos ejes) de juguete, con pesos fijos documentados y escalado previo, solo para explorar." },
  { text: "Interpretar proyecciones con prudencia y sin autoetiquetar culpa." },
- { text: "Detectar rareza con reglas σ y un micro-modelo de path length (idea de Isolation Forest), sabiendo cuándo IF/LOF de sklearn aplica en producción, sin veredicto de conducta." },
- { text: "Distinguir novelty vs. outlier y calibrar contamination a capacidad de revisión." },
- { text: "Validar con backtests temporales: fit de normalidad en el pasado y score en el futuro, sin leakage." },
+ { text: "Detectar rareza con reglas σ y un micro-modelo de path length, la idea de Isolation Forest (IF). Saber cuándo aplican en producción IF y Local Outlier Factor (LOF) de sklearn, sin veredicto de conducta." },
+ { text: "Distinguir novelty (rareza frente a una normalidad ya fijada) de outlier (rareza dentro del mismo conjunto) y calibrar contamination, la fracción de puntos a marcar, a la capacidad de revisión." },
+ { text: "Validar con backtests temporales: fit de normalidad en el pasado y score en el futuro, sin leakage (fuga de datos del futuro hacia el ajuste)." },
  { text: "Evaluar con etiquetas escasas vía precision@k y revisión humana obligatoria." }
  ],
  theory: [
@@ -41,14 +41,14 @@ export const section36: CourseSection = {
    caption:
      "k-means te pide cuántos grupos hay; density te pide qué tan cerca es cerca.",
    alt:
-     "Tabla que compara k-means y clustering por densidad segun lo que cada uno exige de entrada.",
+     "Tabla que compara k-means y clustering por densidad según lo que cada uno exige de entrada.",
  },
  paragraphs: [
  "Hasta ahora cada modelo aprendió de ejemplos ya juzgados: esto necesitaba revisión, esto no. Aquí desaparece esa guía. Tienes registros y ninguna etiqueta, y la pregunta cambia de «¿a cuál de estas categorías pertenece?» a «¿qué grupos hay aquí, y cuáles se salen de todos ellos?».",
- "Agrupar por parecido se llama **clustering**, y no es un algoritmo sino una familia de ellos, que se diferencian sobre todo en qué te piden de entrada. El más común —k-means, con el que empezamos aquí— te pide el número de grupos, y su mecanismo es más simple de lo que sugiere el nombre. Eliges cuántos grupos quieres y colocas los primeros puntos de referencia donde puedas —al azar entre los datos, o con `k-means++`, que los separa a propósito—, porque el promedio de un grupo no existe hasta que hay miembros que promediar. A partir de ahí el ciclo se sostiene solo: hay un punto de referencia en cada grupo —el **centroide**, que es sencillamente el promedio de sus miembros—, asignas cada dato al centroide más cercano y recalculas los promedios. Repites hasta que nada se mueve. Conviene decirlo antes de que la costumbre lo olvide: un centroide es un promedio de coordenadas —la media aritmética de sus miembros, punto por punto—, no una categoría moral. Y conviene no llamarlo «promedio geométrico», porque en estadística ese nombre está tomado: la media geométrica es la raíz n-ésima del producto, y no es lo que k-means calcula.",
+ "Agrupar por parecido se llama **clustering**, y no es un algoritmo sino una familia de ellos, que se diferencian sobre todo en qué te piden de entrada. El más común —k-means, con el que empezamos aquí— te pide el número de grupos, y su mecanismo es más simple de lo que sugiere el nombre. Eliges cuántos grupos quieres y colocas los primeros puntos de referencia donde puedas: al azar entre los datos, o con `k-means++`, que los separa a propósito. Hace falta ese punto de partida porque el promedio de un grupo no existe hasta que hay miembros que promediar. A partir de ahí el ciclo se sostiene solo, porque cada grupo ya tiene un punto de referencia: el **centroide**, que es sencillamente el promedio de sus miembros. Asignas cada dato al centroide más cercano, recalculas los promedios y repites hasta que nada se mueve. Conviene decirlo antes de que la costumbre lo olvide: un centroide es un promedio de coordenadas —la media aritmética de sus miembros, punto por punto—, no una categoría moral. Y conviene no llamarlo «promedio geométrico», porque en estadística ese nombre está tomado: la media geométrica es la raíz n-ésima del producto, y no es lo que k-means calcula.",
  "Todo esto se apoya en medir distancias, y ahí hay una trampa de escala. Si una columna va de 0 a 1 y otra de 0 a 100 000, la segunda domina la distancia y la primera deja de existir para el algoritmo. Poner las features en una escala comparable antes de medir no es un paso opcional de limpieza: decide qué agrupa el modelo.",
  "La otra mitad de la sección busca lo contrario del grupo: el punto que no encaja. Aquí es donde más fácil se resbala el lenguaje. Que un registro sea **raro** significa que se parece poco al resto — nada más. La frecuencia no es evidencia de conducta, y el parámetro que fija qué fracción marcar es una decisión sobre el tamaño de la cola, no una estimación de cuántos casos son ilícitos. Confundir esas dos cosas es cómo un sistema estadístico se convierte en una acusación.",
- "Y como no hay etiquetas, tampoco hay una métrica que diga si acertaste. Lo que se puede medir es la utilidad para quien revisa: de los primeros k casos que el sistema puso arriba, ¿cuántos valieron el tiempo? La pregunta que atraviesa la sección se sostiene sobre esa distinción: **¿esto es raro, o simplemente poco frecuente — y quién decide qué significa?** La respuesta a la última parte es siempre una persona.",
+ "Y como no hay etiquetas, tampoco hay una métrica que diga si acertaste. Lo que se puede medir es la utilidad para quien revisa: de los primeros k casos que el sistema puso arriba, ¿cuántos valieron el tiempo? La pregunta que atraviesa la sección se sostiene sobre esa distinción. **¿Esto es raro, o simplemente poco frecuente — y quién decide qué significa?** La respuesta a la última parte es siempre una persona.",
  ],
  callout: {
  type: "warning",
@@ -93,17 +93,17 @@ hitl True`,
  figure: {
    id: "S36-scale-trap",
    caption:
-     "La distancia euclídea suma ambas: la segunda domina por completo, y el clúster solo agrupa por monto.",
+     "La distancia euclídea (la de la regla: raíz de la suma de las diferencias al cuadrado) combina ambas columnas; la segunda domina por completo, y el clúster solo agrupa por monto.",
    alt:
      "Dos barras que comparan el rango de una columna de 0 a 1 con otra de 0 a 100 000.",
  },
  subtopicId: "S36-T1-A",
  paragraphs: [
- "Antes de k-means, **escala** features: sin scale, gana la magnitud (soles vs. conteos de eventos). El núcleo didáctico es un **toy 1D**: z-score, un paso **assign → update** de centroides (el corazón de k-means) y, en paralelo, una idea density-based. Los centroides y los núcleos de densidad son resúmenes geométricos, no etiquetas de fraude ni de parentesco.",
- "Cómo se mueve el algoritmo: el z-score `z = (x-μ)/σ` pone cada feature en escala comparable (`σ=0` → 1.0). Luego (1) **assign**: cada punto se etiqueta con el índice del centroide más cercano en 1D (`argmin |x − c_i|`); (2) **update**: cada centroide se recalcula como media de su grupo. Un solo ciclo basta para ver el contrato; en 2D+ y en sklearn el bucle se repite hasta convergencia (CS229). Aquí no fingimos «k-means completo de producción»: mostramos el núcleo ejecutable sin librerías pesadas. Si un grupo queda vacío, se conserva el centroide previo (no se inventa un `0.0`).",
+ "Antes de k-means, **escala** features: sin scale, gana la magnitud (soles vs. conteos de eventos). Con una sola columna, escalar no cambia los grupos; con dos columnas de rangos distintos sí. El par `# Error` / `# Corrección` del código lo muestra con los mismos cuatro puntos. El núcleo didáctico es un **toy 1D**: z-score, un paso **assign → update** de centroides (el corazón de k-means) y, en paralelo, una idea density-based. Los centroides y los núcleos de densidad son resúmenes geométricos, no etiquetas de fraude ni de parentesco.",
+ "Cómo se mueve el algoritmo: el z-score `z = (x-μ)/σ` pone cada feature en escala comparable (`σ=0` → 1.0). Luego (1) **assign**: cada punto se etiqueta con el índice del centroide más cercano en 1D (`argmin |x − c_i|`); (2) **update**: cada centroide se recalcula como media de su grupo. Aquí basta un ciclo para ver el contrato; en cualquier dimensión, y también en sklearn, el bucle se repite hasta que nada se mueve (CS229). Aquí no fingimos «k-means completo de producción»: mostramos el núcleo ejecutable sin librerías pesadas. Si un grupo queda vacío, se conserva el centroide previo (no se inventa un `0.0`).",
  "**Density (operable en stdlib):** un método density-based (p. ej. DBSCAN) marca como núcleo los puntos con ≥`min_samples` vecinos en radio `eps`, **contando el propio punto** (misma convención que sklearn). No eliges k; eliges densidad. Micro-contrato: `n_inc = sum(1 for y in xs if abs(x-y) <= eps)`; es núcleo si `n_inc >= min_samples`. En producción usarías `DBSCAN(eps=..., min_samples=...)` **después** de scale. Este lab solo calcula la máscara de núcleos; no expande clústeres ni etiqueta ruido como DBSCAN completo.",
  "Qué debe salir del micro-lab: z-scores, labels del assign, centroides actualizados, máscara density y `scaled=True` solo si el z-score se calculó; `verdict=False` siempre. Falla si imprimes `scaled True` sin escalar, mezclas montos crudos con conteos, o publicas el `id` de cluster como sanción.",
- "En `CASO-LIM-036-T1A` (Red Andina sintética): xs=[1.0,1.2,5.0,5.2,5.1] se escala; un assign–update con k=2 separa bajo/alto en el espacio z; density con `eps` y `min_samples=3` (incluye el propio punto) marca núcleos locales. Sirve para segmentar la cola de revisión (volumen o densidad), nunca para culpar. En fintech peruana de laboratorio, escalar mal distorsiona colas AML sintéticas."
+ "En `CASO-LIM-036-T1A` (Red Andina sintética): xs=[1.0,1.2,5.0,5.2,5.1] se escala; un assign–update con k=2 separa bajo/alto en el espacio z; density con `eps` y `min_samples=3` (incluye el propio punto) marca núcleos locales. En el par de dos columnas, sin escalar el tercer punto va con el segundo, porque sus montos difieren en 200 soles. Escalado, va con el primero, cuya antigüedad es casi la misma. Sirve para segmentar la cola de revisión (volumen o densidad), nunca para culpar. En fintech peruana de laboratorio, escalar mal distorsiona colas AML sintéticas."
  ],
  code: {
  language: 'python',
@@ -148,7 +148,7 @@ def density_core_1d(xs, eps=0.5, min_samples=3):
 
 xs = [1.0, 1.2, 5.0, 5.2, 5.1]
 xs_scaled, did_scale = zscore_list(xs)
-cents0 = [xs_scaled[0], xs_scaled[-1]]  # init: extremos
+cents0 = [xs_scaled[0], xs_scaled[-1]]  # init: primer y último punto
 labels = assign_1d(xs_scaled, cents0)
 cents1 = update_centroids(xs_scaled, labels, 2, prev=cents0)
 core = density_core_1d(xs_scaled, eps=0.5, min_samples=3)
@@ -157,12 +157,27 @@ print("c1", round(cents1[0], 2), "c2", round(cents1[1], 2))
 print("core_density", core)
 print("scaled", did_scale)
 print("verdict", False)
+
+# Error: dos columnas sin escalar (antigüedad de 0 a 1, monto en soles)
+def nearest(p, cents):
+ # distancia euclídea al cuadrado: suma de diferencias al cuadrado por columna
+ return min(range(len(cents)), key=lambda i: sum((a - b) ** 2 for a, b in zip(p, cents[i])))
+
+pts = [(0.0, 20000), (1.0, 20500), (0.1, 20300), (0.9, 20200)]
+print("sin_escalar", [nearest(p, pts[:2]) for p in pts])
+
+# Corrección: z-score por columna antes de medir
+cols_z = [zscore_list(list(col))[0] for col in zip(*pts)]
+pts_z = list(zip(*cols_z))
+print("escalado", [nearest(p, pts_z[:2]) for p in pts_z])
 `,
  output: `labels [0, 0, 1, 1, 1]
 c1 -1.22 c2 0.82
 core_density [False, False, True, True, True]
 scaled True
-verdict False`,
+verdict False
+sin_escalar [0, 1, 1, 0]
+escalado [0, 1, 0, 1]`,
  },
  callout: {
  type: "tip",
@@ -173,17 +188,10 @@ verdict False`,
  },
  {
  heading: "Elección de k, estabilidad multi-seed y límites de métricas",
-      figure: {
-        id: "S36-rolling-origin",
-        caption:
-          "Tres pliegues, cada uno con su propio origen. La ventana de entrenamiento solo crece hacia atrás, y lo que queda a la derecha de cada pliegue todavía no había ocurrido cuando ese pliegue tuvo que predecir.",
-        alt:
-          "Tres filas apiladas sobre un eje de tiempo. En cada fila, un bloque verde de entrenamiento seguido de un bloque naranja de validación, y después un bloque punteado que representa el futuro aún no disponible. El bloque verde crece en cada fila sucesiva.",
-      },
  subtopicId: "S36-T1-B",
  paragraphs: [
- "Elige **k** con estabilidad multi-seed y sentido de negocio (capacidad de cola), no solo maximizando silhouette. Las métricas internas fallan con formas raras, solapamiento y desbalance: un score alto puede ser un espejismo geométrico. Reporta sensibilidad a seed en el notebook de señales del triage sintético.",
- "Dado un mapa `k → score` (p. ej. silhouette sintético), tomas `argmax` por seed. El lab computa un **acuerdo de k**: `stable = (k_seed_a == k_seed_b)`. Eso no es estabilidad de partición: en producción repetirías k-means real y medirías ARI o jitter de centroides. Un silhouette alto **no** legitima sanción: solo sugiere una partición útil para priorizar revisión.",
+ "Elige **k** con estabilidad multi-seed y sentido de negocio (capacidad de cola), no solo maximizando silhouette. Silhouette es una medida de qué tan cerca queda cada registro de su propio grupo frente a los demás. Las métricas internas fallan con formas raras, solapamiento y desbalance: un score alto puede ser un espejismo geométrico. Reporta sensibilidad a seed en el notebook de señales del triage sintético.",
+ "Dado un mapa `k → score` (p. ej. silhouette sintético), tomas `argmax` por seed. El lab computa un **acuerdo de k**: `stable = (k_seed_a == k_seed_b)`. Eso no es estabilidad de partición. En producción repetirías k-means real y medirías el índice de Rand ajustado (ARI), que dice si dos particiones ponen juntos a los mismos registros, o cuánto se mueven los centroides entre corridas. Un silhouette alto **no** legitima sanción: solo sugiere una partición útil para priorizar revisión.",
  "Entrada: dos mapas k→score (seed A y seed B). Salida: k de cada seed, `stable` si el k elegido coincide, y el k propuesto solo si hay acuerdo. Error: fijar k con un solo seed o vender un k inestable como «óptimo» del negocio.",
  "En `CASO-LIM-036-T1B`: seed A {2:0.4, 3:0.55, 4:0.52} y seed B {2:0.41, 3:0.54, 4:0.50} → ambos eligen k=3 (`stable True` = acuerdo de k). Datos inventados; no hay etiquetas de «culpable»."
  ],
@@ -220,10 +228,10 @@ stable_check multi_seed`,
  heading: "PCA y visualización exploratoria",
  subtopicId: "S36-T2-A",
  paragraphs: [
- "**PCA** proyecta a 1–2D para explorar; no es el modelo de decisión final del triage. La varianza explicada informa compresión, no causalidad ni «eje de riesgo moral». Didáctica: proyección lineal por pesos fijos `pc = w0*x + w1*y` (cargas documentadas a mano). **No** son autovectores reales: en sklearn, `PCA` aprende pesos que maximizan varianza; aquí los fijas para ver el contrato sin álgebra de autovalores.",
- "Orden honesto del toy: (1) z-score por coordenada para que un eje en soles no aplaste a otro en conteos; (2) comprimir cada punto a `pc = w0*x + w1*y`. Un proxy legible de «cuánto pesa el primer eje» es `|w0|/(|w0|+|w1|)` — masa del componente, **no** la varianza explicada de autovalores reales. Con `decision_model=False`, el *scatter* no dispara autorrechazo ni encola sanción.",
+ "**PCA** (análisis de componentes principales) busca las direcciones en que los datos varían más y proyecta cada punto sobre ellas. Aquí baja a 1–2D para explorar y no es el modelo de decisión final del triage. La varianza explicada, la parte de la variación total que conserva cada eje, informa compresión, no causalidad ni «eje de riesgo moral». Didáctica: proyección lineal por pesos fijos `pc = w0*x + w1*y` (cargas documentadas a mano). **No** son las direcciones que calcula sklearn: su `PCA` aprende los pesos que maximizan la varianza, y aquí los fijas para ver el contrato sin esa álgebra.",
+ "Orden del ejemplo: (1) z-score por coordenada para que un eje en soles no aplaste a otro en conteos; (2) comprimir cada punto a `pc = w0*x + w1*y`. Un proxy legible de «cuánto pesa el primer eje» es `|w0|/(|w0|+|w1|)` — masa del componente, **no** la varianza explicada que calcula sklearn. Con `decision_model=False`, el *scatter* no dispara autorrechazo ni encola sanción.",
  "Qué entra y qué sale: puntos sintéticos crudos + pesos documentados → puntos escalados, lista pc, weight_share del primer eje y `scaled=True` solo si el z-score por eje se calculó. Falla el contrato si proyectas sin scale, clasificas culpa en el *scatter* o presentas pesos fijos como autovectores de producción.",
- "En `CASO-LIM-036-T2A` (Red Andina sintética), w=(0.8,0.2) sobre puntos toy **después** de scale produce la lista pc y weight_share≈0.8. Sirve solo para explorar el espacio de features del lab: el revisor humano manda en la cola y cualquier historia de negocio se valida en las features originales, no en el eje proyectado."
+ "En `CASO-LIM-036-T2A` (Red Andina sintética), w=(0.8,0.2) sobre puntos toy **después** de scale produce la lista pc y weight_share≈0.8. Sirve solo para explorar el espacio de features del lab. El revisor humano manda en la cola, y cualquier historia de negocio se valida en las features originales, no en el eje proyectado."
  ],
  code: {
  language: 'python',
@@ -313,11 +321,11 @@ guilt False`,
  heading: "Isolation Forest / LOF (idea + path length) y reglas σ",
  subtopicId: "S36-T3-A",
  paragraphs: [
- "Isolation Forest y LOF generan scores de rareza en producción. En el lab stdlib enseñamos el **contrato** con dos piezas legibles: (1) regla σ (`x > μ+3σ` con `ref` explícito) y (2) un *path length* toy que imita la idea de Isolation Forest sin sklearn. Score alto o path corto ⇒ candidato a revisión, no culpa.",
- "**IF / LOF (tabla mental + micro-demo):** Isolation Forest aísla puntos con cortes (particiones): un outlier suele quedar solo tras **pocos** cortes (path corto → más «fácil de aislar»). LOF compara densidad local del punto con la de sus vecinos: densidad mucho menor ⇒ rareza alta. LOF pide scale previo, porque compara distancias entre vecinos y una columna de rango grande domina la métrica. Isolation Forest no lo necesita del mismo modo: parte cada eje entre su propio mínimo y máximo, así que reescalar una feature de forma afín —un z-score, por ejemplo— no cambia las longitudes de camino ni, por tanto, el score. Y en ambos, `contamination` expresa la capacidad de revisión disponible, no una «tasa de fraude» estimada. En producción: `IsolationForest` / `LocalOutlierFactor` con el mismo `misconduct=False`. El toy de un solo camino con cortes fijos **no** es el ensamble real de Isolation Forest.",
- "Regla σ: fijas `ref` (normales del pasado o batch limpio), calculas μ y σ solo sobre `ref`, y marcas `x > mu + 3*sd` en la serie. **No** asumas «el último índice es el outlier» (`xs[:-1]`): el reloj y el índice no te avisan. Si `sd=0`, usa 1.0.",
+ "Isolation Forest y LOF generan scores de rareza en producción. En el lab stdlib enseñamos el **contrato** con dos piezas legibles. La primera es la regla σ (`x > μ+3σ` con `ref` explícito); la segunda, un *path length* toy que imita la idea de Isolation Forest sin sklearn. Score alto o path corto ⇒ candidato a revisión, no culpa.",
+ "**IF / LOF (tabla mental + micro-demo):** Isolation Forest aísla puntos con cortes (particiones): un outlier suele quedar solo tras **pocos** cortes (path corto → más «fácil de aislar»). LOF compara densidad local del punto con la de sus vecinos: densidad mucho menor ⇒ rareza alta. LOF pide scale previo, porque compara distancias entre vecinos y una columna de rango grande domina la métrica. Isolation Forest no lo necesita del mismo modo, porque parte cada eje entre su propio mínimo y máximo. Por eso reescalar una feature de forma afín, con un z-score por ejemplo, no cambia las longitudes de camino ni el score. Y en ambos, `contamination` expresa la capacidad de revisión disponible, no una «tasa de fraude» estimada. En producción usas `IsolationForest` o `LocalOutlierFactor` con la misma política: el resultado se guarda con `misconduct=False` en tu registro, no como argumento del modelo. El toy de un solo camino con cortes fijos **no** es el ensamble real de Isolation Forest.",
+ "Regla σ: fijas `ref` (normales del pasado o batch limpio), calculas μ y σ solo sobre `ref`, y marcas `x > mu + 3*sd` en la serie. **No** asumas «el último índice es el outlier» (`xs[:-1]`): el reloj y el índice no te avisan. Si `sd=0`, usa 1.0. Junto a la regla σ suelen ir reglas de negocio que codifican restricciones conocidas: un monto negativo es un error de datos, no una anomalía, y se corrige antes de puntuar.",
  "Piezas del lab: serie + `ref` explícito + (opcional) umbrales de corte → flags σ, path lengths del toy IF, method y `misconduct=False`. Prohibido: conectar el flag a un despido automático, o estimar μ/σ contaminando el fit con el propio outlier.",
- "En `CASO-LIM-036-T3A`: xs=[10,11,10,12,50], ref=xs[:4] → flag en 50; el *path length* del 50 es más corto que el de un 10 típico. Raro respecto a la referencia, no «culpable»."
+ "En `CASO-LIM-036-T3A`: el mes nuevo es xs=[11,10,12,50,10] y la referencia es otra lista, ref=[10,11,10,12], con normales del mes pasado que revisó una persona. Hay flag en 50, que no está al final, y su *path length* es 1. El 10 nunca queda solo, porque comparte valor con otro 10: su profundidad es el número de cortes, el tope del toy. Raro respecto a la referencia, no «culpable»."
  ],
  code: {
  language: 'python',
@@ -331,7 +339,8 @@ def sigma_flags(xs, ref=None, z=3.0):
  return mu, [1 if x > mu + z * sd else 0 for x in xs]
 
 def path_length_toy(x, pool, cuts):
- # Idea IF: cuántos cortes hasta aislar x (path corto ⇒ más raro)
+ # Idea IF: cuántos cortes hasta aislar x (path corto ⇒ más raro).
+ # Si los cortes se acaban antes de aislarlo, devuelve el número de cortes: el tope del toy.
  active = list(pool)
  depth = 0
  for t in cuts:
@@ -343,8 +352,9 @@ def path_length_toy(x, pool, cuts):
    break
  return depth
 
-xs = [10, 11, 10, 12, 50]
-mu, rule = sigma_flags(xs, ref=xs[:4])
+xs = [11, 10, 12, 50, 10]  # el mes nuevo; el raro no está al final
+ref = [10, 11, 10, 12]  # normales del mes pasado, revisadas por una persona
+mu, rule = sigma_flags(xs, ref=ref)
 cuts = [15, 30, 40]  # umbrales didácticos fijos (no aleatorios)
 path_normal = path_length_toy(10, xs, cuts)
 path_rare = path_length_toy(50, xs, cuts)
@@ -353,7 +363,7 @@ print("path_normal", path_normal, "path_rare", path_rare)
 print("method", "rule_sigma+path_toy")
 print("misconduct", False)
 `,
- output: `mu 10.75 flags [0, 0, 0, 0, 1]
+ output: `mu 10.75 flags [0, 0, 0, 1, 0]
 path_normal 3 path_rare 1
 method rule_sigma+path_toy
 misconduct False`,
@@ -369,8 +379,8 @@ misconduct False`,
  heading: "Novelty vs. outlier y contamination (capacidad de cola)",
  subtopicId: "S36-T3-B",
  paragraphs: [
- "**Outlier:** punto raro respecto al train. **Novelty:** punto nuevo comparado con un modelo de normalidad ya fijado. **contamination** es una hipótesis de fracción a marcar, no la prevalencia de fraude del negocio. Ajústala a la capacidad real de la cola de revisión sintética del lab.",
- "La aritmética es simple y el error de negocio es grave: `expected_flags = int(n * contamination)`. Si esa cantidad supera la capacidad de analistas, `overflow=True` y la acción es bajar *contamination* o priorizar con otra señal — no «descubrir más fraude». Nunca digas «contamination=0.05 ⇒ 5% de fraude».",
+ "**Outlier detection:** el train ya contiene rarezas y se buscan en el mismo conjunto. **Novelty detection:** el train es normal y se marcan los puntos nuevos frente a esa normalidad ya fijada. **contamination** es una hipótesis de fracción a marcar, no la prevalencia de fraude del negocio. Ajústala a la capacidad real de la cola de revisión sintética del lab.",
+ "La aritmética es simple y el error de negocio es grave: `expected_flags = int(n * contamination)`. Si esa cantidad supera la capacidad de analistas, `overflow=True` y la acción es bajar *contamination* o priorizar con otra señal — no «descubrir más fraude». Nunca digas «contamination=0.05 ⇒ 5% de fraude». Ojo con `int`: trunca hacia cero, y `100 * 0.29` vale `28.999999999999996` en coma flotante, así que da 28 y no 29; `round` da el entero más cercano.",
  "Entrada del lab: n del batch, contamination y capacity. Salida: expected_flags, overflow y `is_fraud_rate=False`. Falla el contrato si vendes contamination como tasa de ilícitos o encolas más de lo que el humano puede revisar con calidad.",
  "En `CASO-LIM-036-T3B`, n=200 y contamination=0.05 → expected_flags=10; con capacity=8 hay overflow y toca recalibrar. use=capacity_tuning: solo control de rareza y de carga de la cola ficticia."
  ],
@@ -388,14 +398,16 @@ overflow = exp > capacity
 print("expected_flags", exp)
 print("overflow", overflow)
 print("action", "lower_contamination" if overflow else "ok")
-print("contamination_is_fraud_rate", False)
+print("is_fraud_rate", False)
 print("use", "capacity_tuning")
+print("int_trunca", int(100 * 0.29), "round", round(100 * 0.29))
 `,
  output: `expected_flags 10
 overflow True
 action lower_contamination
-contamination_is_fraud_rate False
-use capacity_tuning`,
+is_fraud_rate False
+use capacity_tuning
+int_trunca 28 round 29`,
  },
  callout: {
  type: "warning",
@@ -406,12 +418,19 @@ use capacity_tuning`,
  },
  {
  heading: "Splits, backtests y ventanas temporales",
+      figure: {
+        id: "S36-rolling-origin",
+        caption:
+          "Tres pliegues, cada uno con su propio origen. La ventana de entrenamiento solo crece hacia atrás, y lo que queda a la derecha de cada pliegue todavía no había ocurrido cuando ese pliegue tuvo que predecir.",
+        alt:
+          "Tres filas apiladas sobre un eje de tiempo. En cada fila, un bloque verde de entrenamiento seguido de un bloque naranja de validación, y después un bloque punteado que representa el futuro aún no disponible. El bloque verde crece en cada fila sucesiva.",
+      },
  subtopicId: "S36-T4-A",
  paragraphs: [
  "Valida señales con **backtest temporal**: el fit de normalidad (μ, σ) vive **solo en el pasado**; el score se aplica al futuro. Ventanas deslizantes miden estabilidad de la tasa de flags. Sin etiquetas densas, un proxy de utilidad (clic de revisión sintético) basta; el *leakage* de futuro en el fit invalida el experimento.",
- "Dos capas del contrato: (1) **fit → score**: `train` de meses pasados define μ y σ; `future` se marca con esa normalidad; (2) **ventanas**: serie `(mes, flag_rate)` → media y detección de spikes. `has_leakage` es True solo si el mes de test aparece en train (chequeo de mes duplicado; el orden cronológico del split lo defines tú al armar train/future). Un spike se investiga (drift, bug de scale) antes de ampliar la cola.",
- "El split temporal del caso produce: flags del future (con μ/σ del pasado), mean_flag_rate de ventanas, `backtest=True` y `leakage=False`. Rompes el experimento si el mes evaluado entra al fit o barajas filas como si el tiempo no existiera.",
- "En `CASO-LIM-036-T4A`: train=[10,11,10,12], future=[11,10,50] → flag solo en 50; rates 0.1, 0.12, 0.09 → mean≈0.103. Series sintéticas; el reloj del caso manda."
+ "Dos capas del contrato. Primera, **fit → score**: `train` de meses pasados define μ y σ, y `future` se marca con esa normalidad. Segunda, **ventanas**: la serie `(mes, flag_rate)` da una media y detecta spikes (picos); en el lab hay spike si la tasa máxima y la mínima se separan 0.3 o más. `has_leakage` es True si algún mes de train es igual o posterior al mes de test; los meses ISO `AAAA-MM` se comparan bien como texto, así que basta `m >= test`. Un spike se investiga (drift, bug de scale) antes de ampliar la cola.",
+ "El split temporal del caso produce: flags del future (con μ/σ del pasado), mean_flag_rate de ventanas, `spike`, `backtest=True` y `leakage=False`. Rompes el experimento si el mes evaluado entra al fit o barajas filas como si el tiempo no existiera.",
+ "En `CASO-LIM-036-T4A`: train=[10,11,10,12], future=[11,10,50] → flag solo en 50; rates 0.1, 0.12, 0.09 → mean≈0.103 y sin spike (0.12 − 0.09 = 0.03). Series sintéticas; el reloj del caso manda."
  ],
  code: {
  language: 'python',
@@ -431,20 +450,25 @@ def mean_flag_rate(windows):
  return sum(rates) / len(rates)
 
 def has_leakage(train_months, test_month):
- return test_month in train_months
+ # Fuga si un mes de train es el de test o uno posterior (AAAA-MM se compara como texto)
+ return any(m >= test_month for m in train_months)
 
 train = [10, 11, 10, 12]
 future = [11, 10, 50]
 mu, sd = fit_mu_sd(train)
 flags = score_future(future, mu, sd)
 windows = [("2026-01", 0.1), ("2026-02", 0.12), ("2026-03", 0.09)]
+rates = [r for _, r in windows]
+spike = max(rates) - min(rates) >= 0.3
 print("flags", flags)
 print("mean_flag_rate", round(mean_flag_rate(windows), 3))
+print("spike", spike)
 print("leakage", has_leakage(["2026-01"], "2026-02"))
 print("backtest", True)
 `,
  output: `flags [0, 0, 1]
 mean_flag_rate 0.103
+spike False
 leakage False
 backtest True`,
  },
@@ -460,9 +484,9 @@ backtest True`,
  subtopicId: "S36-T4-B",
  paragraphs: [
  "Con pocas etiquetas, **precision@k** y el acuerdo humano importan más que un ROC fantasma. El revisor valida si la señal ahorra tiempo en la cola. Nunca: anomalía → conducta indebida automática. El HITL es parte del contrato, no un adorno del dashboard.",
- "Tomas un ranking binario de utilidad (1 = el revisor dijo «me sirvió») y miras solo los top-k: `P@k = sum(ranked[:k])/k`. Si `n_labels` es mucho menor que `n_flags`, el régimen es scarce y `human_in_loop` debe ser True; `auto_guilt` permanece False siempre.",
+ "Tomas un ranking binario de utilidad (1 = el revisor dijo «me sirvió») y miras solo los top-k: `P@k = sum(ranked[:k])/k`. Si `n_labels` es menor que `n_flags`, es decir, si hay menos etiquetas que casos marcados por revisar, el régimen es de etiquetas escasas y `human_in_loop` debe ser True. `auto_guilt` permanece False siempre.",
  "Entrada: ranking sintético de utilidad y k (y, en el lab, conteos de etiquetas vs. flags). Salida: precision_at_k + política HITL. Error de diseño: optimizar *accuracy* global con etiquetas ralas o apagar el humano «para ir más rápido».",
- "En `CASO-LIM-036-T4B`, ranked=[1,0,1,0,0] con k=3 → P@k≈0.667. La métrica de negocio del lab es «¿ayudó a la cola sintética?», no un veredicto moral sobre personas."
+ "En `CASO-LIM-036-T4B`, ranked=[1,0,1,0,0] con k=3 → P@k≈0.667; con 5 etiquetas y 40 flags, las etiquetas son escasas y el humano queda en el ciclo. La métrica de negocio del lab es «¿ayudó a la cola sintética?», no un veredicto moral sobre personas."
  ],
  code: {
  language: 'python',
@@ -474,11 +498,14 @@ backtest True`,
 
 ranked = [1, 0, 1, 0, 0]
 k = 3
+n_labels, n_flags = 5, 40
 print("precision_at_k", precision_at_k(ranked, k))
+print("etiquetas_escasas", n_labels < n_flags)
 print("human_in_loop", True)
 print("auto_guilt", False)
 `,
  output: `precision_at_k 0.6666666666666666
+etiquetas_escasas True
 human_in_loop True
 auto_guilt False`,
  },
@@ -499,7 +526,7 @@ auto_guilt False`,
  environment: "local-python",
  description: "Demo: z-score, assign–update 1D y núcleos density en espacio escalado.",
  preamble:
-  "Antes de encolar casos del workbench sintético Red Andina, el analista necesita **segmentar por geometría**, no por culpa. En esta demo una serie `raw=[1.0,1.2,5.0,5.2,5.1]` se escala con z-score; un paso assign–update con k=2 separa bajo/alto; density (`eps=0.5`, `min_samples=3`, contando el propio punto) marca núcleos locales. No escribas aún: predice `labels`, los centroides y `core_density`, y compara con la salida. Si saltas el scale, la magnitud miente; si lees el `0`/`1` como «culpable», rompes el contrato del triage.",
+  "Antes de encolar casos de la mesa de trabajo sintética Red Andina, el analista necesita **segmentar por geometría**, no por culpa. En esta demo una serie `raw=[1.0,1.2,5.0,5.2,5.1]` se escala con z-score; un paso assign–update con k=2 separa bajo/alto; density (`eps=0.5`, `min_samples=3`, contando el propio punto) marca núcleos locales. No escribas aún: predice `labels`, los centroides y `core_density`, y compara con la salida. Aquí, con una sola columna, escalar no cambia los grupos: el par `# Error` / `# Corrección` de la teoría muestra que con dos columnas de rangos distintos sí. Si lees el `0`/`1` como «culpable», rompes el contrato del triage.",
  code: {
  language: 'python',
  title: "s36_t1_a_demo.py",
@@ -558,7 +585,7 @@ scaled True`,
  demoId: "S36-T1-B-DEMO",
  subtopicId: "S36-T1-B",
  environment: "local-python",
- description: "Demo: argmax de k en dos seeds y bool de acuerdo de k (no ARI).",
+ description: "Demo: argmax de k en dos seeds y bool de acuerdo de k (no el índice de Rand ajustado, ARI).",
  preamble:
   "Elegir **k** en el lab multi-seed no es maximizar un número mágico ni sancionar un segmento. En esta demo dos mapas sintéticos k→score eligen el mismo k=3 y `stable True` solo significa **acuerdo de k**, no que las particiones sean idénticas (eso pediría ARI). No escribas: predice `k`, `score` y `stable` antes de mirar la salida. Si fijas k con un solo seed, el «óptimo» puede ser ruido de inicialización.",
  code: {
@@ -589,28 +616,36 @@ stable True`,
  environment: "local-python",
  description: "Demo: scale por eje y proyección ponderada exploratoria.",
  preamble:
-  "PCA en este lab es una **lupa** para explorar el espacio de features sintéticas, no el modelo de decisión del triage. En la demo escalas un par (x,y) y proyectas con pesos fijos `w0,w1` documentados a mano — no son autovectores de sklearn. Observa `project_pc`, `scaled True` y `exploratory True`. Si proyectas sin scale o clasificas culpa en el eje, rompes el contrato exploratorio.",
+  "PCA en este lab es una **lupa** para explorar el espacio de features sintéticas, no el modelo de decisión del triage. En la demo calculas μ y σ de cada columna a partir de tres puntos (conteos y soles), escalas el primero y lo proyectas con pesos fijos `w0,w1` documentados a mano; no son las direcciones que aprende sklearn. Observa `project_pc`, la misma proyección `sin_escalar`, `scaled True` y `exploratory True`. Si proyectas sin scale o clasificas culpa en el eje, rompes el contrato exploratorio.",
  code: {
  language: 'python',
  title: "s36_t2_a_demo.py",
- code: `def scale_pair(x, y, mu_x=0.0, sd_x=1.0, mu_y=0.0, sd_y=1.0):
- sx = (x - mu_x) / (sd_x or 1.0)
- sy = (y - mu_y) / (sd_y or 1.0)
- return sx, sy, True
+ code: `def scale_xy(pts):
+ # μ y σ de cada columna salen de los datos, como en la teoría
+ xs = [p[0] for p in pts]
+ ys = [p[1] for p in pts]
+ mux, muy = sum(xs) / len(xs), sum(ys) / len(ys)
+ sdx = (sum((x - mux) ** 2 for x in xs) / len(xs)) ** 0.5 or 1.0
+ sdy = (sum((y - muy) ** 2 for y in ys) / len(ys)) ** 0.5 or 1.0
+ return [((x - mux) / sdx, (y - muy) / sdy) for x, y in pts], True
 
 def project_pc(x, y, w0=0.8, w1=0.2):
  return w0 * x + w1 * y
 
-sx, sy, did_scale = scale_pair(2, 4, mu_x=0, sd_x=1, mu_y=0, sd_y=2)
-print(round(project_pc(sx, sy), 2))
+pts = [(2, 400), (4, 800), (6, 3000)]  # (conteo de eventos, monto en soles)
+pts_s, did_scale = scale_xy(pts)
+sx, sy = pts_s[0]
+print("project_pc", round(project_pc(sx, sy), 2))
+print("sin_escalar", round(project_pc(*pts[0]), 2))
 print("scaled", did_scale)
 print("exploratory", True)
 `,
- output: `2.0
+ output: `project_pc -1.15
+sin_escalar 81.6
 scaled True
 exploratory True`,
  },
- why: "Scale por coordenada evita que un eje en soles aplaste a otro en conteos. La proyección lineal `w0*x+w1*y` es didáctica: pesos fijos documentados, no autovectores de producción. `decision_model` / `exploratory` dejan claro que el scatter no dispara autorrechazo. En We Do practicarás pesos, batch de pc y weight_share sin autorrechazo.",
+ why: "Scale por coordenada evita que un eje en soles aplaste a otro en conteos: sin escalar, la misma proyección da 81.6, y 80 de esos puntos vienen de los 400 soles. La proyección lineal `w0*x+w1*y` es didáctica: pesos fijos documentados, no autovectores de producción. `decision_model` / `exploratory` dejan claro que el scatter no dispara autorrechazo. En We Do practicarás pesos, batch de pc y weight_share sin autorrechazo.",
  retrospective:
   "Pesos fijos ≠ PCA de producción (sklearn aprende autovectores); scale por eje evita que soles aplasten conteos. El error clásico es narrar «eje de riesgo moral» en el scatter. Pregunta: ¿por qué `exploratory True` debe convivir con `decision_model False`? We Do: pc, batch de proyecciones y weight_share sin autorrechazo.",
  },
@@ -649,17 +684,17 @@ guilt False`,
  environment: "local-python",
  description: "Demo: flags σ con ref + path length toy (idea IF).",
  preamble:
-  "Isolation Forest y LOF en producción generan scores de rareza; aquí ves el **contrato** con regla σ (`ref` explícito) y un path length toy: el 50 se aísla en menos cortes que un 10 típico. Observa `flags`, `path_rare` y `misconduct False`. No escribas: predice por qué el path del raro es más corto y por qué eso **no** autoriza un despido.",
+  "Isolation Forest y LOF en producción generan scores de rareza; aquí ves el **contrato** con regla σ (`ref` explícito, una lista aparte) y un path length toy: el 50 se aísla en menos cortes que un 10 típico. Observa `flags`, `path_rare`, `path_normal` y `misconduct False`. No escribas: predice por qué el path del raro es más corto y por qué eso **no** autoriza un despido.",
  code: {
  language: 'python',
  title: "s36_t3_a_demo.py",
  code: `import statistics
 
-def sigma_flags(xs, ref=None, k=3):
+def sigma_flags(xs, ref=None, z=3):
  ref = ref if ref is not None else xs
  mu = statistics.mean(ref)
  sd = statistics.pstdev(ref) or 1.0
- return [1 if x > mu + k * sd else 0 for x in xs]
+ return [1 if x > mu + z * sd else 0 for x in xs]
 
 def path_length_toy(x, pool, cuts):
  active = list(pool)
@@ -673,16 +708,19 @@ def path_length_toy(x, pool, cuts):
    break
  return depth
 
-xs = [10, 10, 50]
-print("flags", sigma_flags(xs, ref=xs[:2]))
+xs = [10, 50, 10]
+ref = [10, 11, 10, 12]  # normales del mes pasado
+print("flags", sigma_flags(xs, ref=ref))
 print("path_rare", path_length_toy(50, xs, [20, 40]))
+print("path_normal", path_length_toy(10, xs, [20, 40]))
 print("misconduct", False)
 `,
- output: `flags [0, 0, 1]
+ output: `flags [0, 1, 0]
 path_rare 1
+path_normal 2
 misconduct False`,
  },
- why: "μ y σ se estiman solo sobre `ref` (normalidad limpia); path corto sugiere rareza geométrica (idea IF), no moral. `misconduct False` es política del triage: la señal encola revisión. En We Do: umbral z=3, lados correctos del corte y ruta `human_review`.",
+ why: "μ y σ se estiman solo sobre `ref` (normalidad limpia); path corto sugiere rareza geométrica (idea IF), no moral. El 10 no llega a aislarse porque hay dos: su `path_normal` es el número de cortes, el tope del toy. `misconduct False` es política del triage: la señal encola revisión. En We Do: umbral z=3, lados correctos del corte y ruta `human_review`.",
  retrospective:
   "σ + path son señales legibles para el humano. El error clásico es estimar normalidad contaminando el fit con el outlier o moralizar el path. We Do: regla, path y enrutamiento.",
  },
@@ -722,7 +760,7 @@ is_fraud_rate False`,
  environment: "local-python",
  description: "Demo: fit μ/σ en train, score en future y mean_flag_rate de ventanas.",
  preamble:
-  "Un backtest temporal honesto **ajusta normalidad solo en el pasado** y marca el futuro. En la demo, train=[10,11,10,12] y future con un 50 producen flags `[0,0,1]`; las ventanas de flag_rate promedian ≈0.103; el mes de test no está en train (`leakage False`). No escribas: predice qué pasa si metes el 50 en el fit (el umbral se ensancha y el experimento miente).",
+  "Un backtest temporal honesto **ajusta normalidad solo en el pasado** y marca el futuro. En la demo, train=[10,11,10,12] y future con un 50 producen flags `[0,0,1]`; las ventanas de flag_rate promedian ≈0.103; ningún mes de train es el de test ni posterior (`leakage False`). No escribas: predice qué pasa si metes el 50 en el fit (el umbral se ensancha y el experimento miente).",
  code: {
  language: 'python',
  title: "s36_t4_a_demo.py",
@@ -743,7 +781,7 @@ mu, sd = fit_mu_sd(train)
 windows = [("2026-01", 0.1), ("2026-02", 0.12), ("2026-03", 0.09)]
 print("flags", score_future(future, mu, sd))
 print("mean_flag_rate", round(mean_flag_rate(windows), 3))
-print("leakage", "2026-02" in ["2026-01"])
+print("leakage", any(m >= "2026-02" for m in ["2026-01"]))
 print("backtest", True)
 `,
  output: `flags [0, 0, 1]
@@ -791,11 +829,11 @@ auto_guilt False`,
  kind: "guided",
  title: "Centroide 1D como media del grupo",
  preamble:
-  "- **Contexto:** en el lab CASO-LIM-036, el primer ladrillo de k-means 1D es resumir un grupo con su media (centroide), no con la suma.\n- **Meta:** implementar `centroid(vals)` = media aritmética, con `ValueError` si el grupo está vacío.\n- **Éxito:** con `xs=[1,2]` imprimes `1.5`, luego `n 2` y `ok True`.\n- **Límites:** no uses la suma cruda; no inventes `0.0` en vacío; no es veredicto de conducta.",
+  "- **Contexto:** en el lab CASO-LIM-036, el primer ladrillo de k-means 1D es resumir un grupo con su media (centroide), no con la suma.\n- **Meta:** implementar `centroid(vals)` = media aritmética, con `ValueError` si el grupo está vacío.\n- **Éxito:** con `xs=[1,2]` imprimes `1.5` y `n 2`; con el grupo vacío, `vacío empty group`.\n- **Límites:** no uses la suma cruda; no inventes `0.0` en vacío; no es veredicto de conducta.",
  instruction:
-  "1. Abre el starter: `return sum(vals)` (bug: falta dividir y guard).\n2. Si `not vals`, lanza `ValueError(\"empty group\")`.\n3. Si no, devuelve `sum(vals) / len(vals)`.\n4. Conserva los tres prints del contrato.",
- hint: "Si not vals: raise ValueError; si no, sum(xs)/len(xs).",
- hints: ["Si not vals: raise ValueError; si no, sum(xs)/len(xs).", "No uses la suma cruda como centroide."],
+  "1. Abre el starter: `return sum(vals)` (bug: falta dividir y guard).\n2. Si `not vals`, lanza `ValueError(\"empty group\")`.\n3. Si no, devuelve `sum(vals) / len(vals)`.\n4. Conserva los prints del contrato, incluido el intento con `centroid([])`.",
+ hint: "Si not vals: raise ValueError; si no, sum(vals) / len(vals).",
+ hints: ["Si not vals: raise ValueError; si no, sum(vals) / len(vals).", "No uses la suma cruda como centroide."],
  edgeCases: ["grupo vacío", "sintético"],
  tests: "Salida alinea con solution output de S36-T1-A-E1 (CASO-LIM-036).",
  feedback:
@@ -815,7 +853,10 @@ def centroid(vals):
 
 print(centroid(xs))
 print("n", len(xs))
-print("ok", True)
+try:
+ print(centroid([]))
+except ValueError as e:
+ print("vacío", e)
 `,
  },
  solutionCode: {
@@ -830,11 +871,14 @@ def centroid(vals):
 
 print(centroid(xs))
 print("n", len(xs))
-print("ok", True)
+try:
+ print(centroid([]))
+except ValueError as e:
+ print("vacío", e)
 `,
  output: `1.5
 n 2
-ok True`,
+vacío empty group`,
  },
  },
  {
@@ -843,11 +887,11 @@ ok True`,
  kind: "independent",
  title: "Z-score seguro con sd cero",
  preamble:
-  "- **Contexto:** sin scale, en Red Andina gana la feature con mayor magnitud (soles vs. conteos). Aquí practicas el z-score atómico antes del assign.\n- **Meta:** calcular `(x-mu)/safe_sd` con `safe_sd = sd if sd else 1.0`.\n- **Éxito:** con `x=4, mu=0, sd=2` imprimes `2.0`, `safe_sd 2` y `ok True`.\n- **Límites:** no omitas la división; si `sd=0` no divides por cero; solo sintético.",
+  "- **Contexto:** sin scale, en Red Andina gana la feature con mayor magnitud (soles vs. conteos). Aquí practicas el z-score atómico antes del assign.\n- **Meta:** calcular `(x-mu)/safe_sd` con `safe_sd = sd if sd else 1.0`.\n- **Éxito:** con `x=4, mu=0, sd=2` imprimes `2.0` y `safe_sd 2`; con `sd=0`, `sd_cero (4.0, 1.0)`.\n- **Límites:** no omitas la división; si `sd=0` no divides por cero; solo sintético.",
  instruction:
-  "1. Revisa el starter: `return x - mu` (bug: falta dividir y el guard).\n2. Define `safe_sd = sd if sd else 1.0` y devuelve `(z, safe_sd)` con `z = (x - mu) / safe_sd`.\n3. Desempaqueta e imprime `z`, luego el `safe_sd` **devuelto** por la función (no el `sd` crudo) y `ok True`.\n4. No hardcodees `2.0` sin calcular.",
+  "1. Revisa el starter: `return x - mu` (bug: falta dividir y el guard).\n2. Define `safe_sd = sd if sd else 1.0` y devuelve `(z, safe_sd)` con `z = (x - mu) / safe_sd`.\n3. Desempaqueta e imprime `z`, luego el `safe_sd` **devuelto** por la función (no el `sd` crudo) y el resultado con `sd=0`.\n4. No hardcodees `2.0` sin calcular.",
  hint: "safe_sd = sd if sd else 1.0; z = (x - mu) / safe_sd.",
- hints: ["safe_sd = sd if sd else 1.0; z = (x - mu) / safe_sd.", "Sin scale, gana la magnitud de la feature."],
+ hints: ["safe_sd = sd if sd else 1.0; z = (x - mu) / safe_sd.", "Si sd es 0, usa 1.0 como divisor."],
  edgeCases: ["sd=0", "sintético"],
  tests: "Salida alinea con solution output de S36-T1-A-E2 (CASO-LIM-036).",
  feedback:
@@ -868,7 +912,7 @@ def zscore(x, mu, sd):
 z = zscore(x, mu, sd)  # DEFECT: desempaca (z, safe_sd); no uses sd crudo abajo
 print(z)
 print("safe_sd", sd)  # DEFECT: imprime el safe_sd devuelto, no el sd de entrada
-print("ok", True)
+print("sd_cero", zscore(4, 0, 0))
 `,
  },
  solutionCode: {
@@ -883,11 +927,11 @@ def zscore(x, mu, sd):
 z, safe_sd = zscore(x, mu, sd)
 print(z)
 print("safe_sd", safe_sd)
-print("ok", True)
+print("sd_cero", zscore(4, 0, 0))
 `,
  output: `2.0
 safe_sd 2
-ok True`,
+sd_cero (4.0, 1.0)`,
  },
  },
  {
@@ -896,9 +940,9 @@ ok True`,
  kind: "transfer",
  title: "Assign–update y density sin veredicto",
  preamble:
-  "- **Contexto:** en CASO-LIM-036-1A segmentas la cola por geometría 1D: centroides + núcleos density, nunca por «culpa».\n- **Meta:** assign al centroide más cercano, update de medias, `density_core_1d` con `min_samples` contando el propio punto, y `verdict False`.\n- **Éxito:** `labels [0,0,1,1]`, `c1 3.0 c2 11.0`, `core_density` todo `True`, `verdict False` con `xs=[2,4,10,12]`, `cents0=[2,12]`, `eps=8`, `min_samples=2`.\n- **Límites:** no dejes labels fijos; no imprimas `cents0` sin update; no marques `verdict True`.",
+  "- **Contexto:** en CASO-LIM-036-1A segmentas la cola por geometría 1D: centroides + núcleos density, nunca por «culpa».\n- **Meta:** assign al centroide más cercano, update de medias, `density_core_1d` con `min_samples` contando el propio punto, y `verdict False`.\n- **Éxito:** `labels [0,0,1,1]`, `c1 3.0 c2 11.0`, `core_density` todo `True`, `verdict False` con `xs=[2,4,10,12]`, `cents0=[2,12]`, `eps=2`, `min_samples=2`.\n- **Límites:** no dejes labels fijos; no imprimas `cents0` sin update; no marques `verdict True`.",
  instruction:
-  "1. Corrige labels con `argmin |x − c_i|` (nearest centroid).\n2. Agrupa por label y calcula medias `c1`/`c2`.\n3. Implementa density: `n_inc >= min_samples` (incluye el propio punto).\n4. Imprime labels, c1/c2, core_density y `verdict False`.",
+  "1. Corrige labels con `argmin |x − c_i|` (nearest centroid).\n2. Agrupa por label y calcula medias `c1`/`c2`; si un grupo queda vacío, conserva su centroide previo.\n3. Implementa density: `n_inc >= min_samples` (incluye el propio punto).\n4. Imprime labels, c1/c2, core_density y `verdict False`.",
  hint: "label = argmin |x-c|; media por label; núcleo si n_inc (incluye el punto) >= min_samples; verdict False.",
  hints: ["label = argmin |x-c|; media por label; núcleo si n_inc (incluye el punto) >= min_samples; verdict False.", "Un ciclo assign–update + máscara density basta para el núcleo de k-means y de DBSCAN 1D."],
  edgeCases: ["grupo vacío tras assign", "eps demasiado chico (todo borde)", "sintético"],
@@ -906,7 +950,7 @@ ok True`,
  feedback:
   "Un ciclo assign–update + máscara density segmenta geometría para priorizar la cola. `verdict True` convertiría el cluster en sanción y rompe el gate ético de CASO-LIM-036. Los labels son índices de grupo, no culpables.",
  retrospective:
-  "Un ciclo assign–update + máscara density basta para ver el núcleo de k-means y DBSCAN 1D. El error clásico es fijar labels a mano o convertir el cluster en sanción. Pregunta: ¿por qué `min_samples` cuenta el propio punto? (convención sklearn.)",
+  "Un ciclo assign–update + máscara density basta para ver el núcleo de k-means y DBSCAN 1D. El error clásico es fijar labels a mano o convertir el cluster en sanción. Pregunta: ¿por qué `min_samples` cuenta el propio punto? (convención sklearn: con `eps=2`, si no lo cuentas, ningún punto llega a núcleo.)",
  starterCode: {
  language: 'python',
  title: "s36-t1-a-e3.py",
@@ -932,10 +976,10 @@ labels = [min(range(2), key=lambda i: abs(x - cents0[i])) for x in xs]
 groups = [[], []]
 for x, lab in zip(xs, labels):
  groups[lab].append(x)
-c1 = sum(groups[0]) / len(groups[0])
-c2 = sum(groups[1]) / len(groups[1])
+# Grupo vacío: conserva el centroide previo, no inventa 0.0
+c1, c2 = [sum(g) / len(g) if g else cents0[i] for i, g in enumerate(groups)]
 
-def density_core_1d(xs, eps=8, min_samples=2):
+def density_core_1d(xs, eps=2, min_samples=2):
  # sklearn: min_samples incluye el propio punto
  core = []
  for x in xs:
@@ -945,7 +989,7 @@ def density_core_1d(xs, eps=8, min_samples=2):
 
 print("labels", labels)
 print("c1", c1, "c2", c2)
-print("core_density", density_core_1d(xs, eps=8, min_samples=2))
+print("core_density", density_core_1d(xs, eps=2, min_samples=2))
 print("verdict", False)
 `,
  output: `labels [0, 0, 1, 1]
@@ -1007,17 +1051,17 @@ multi_seed True`,
  kind: "independent",
  title: "Multi-seed sin sancionar por métrica",
  preamble:
-  "- **Contexto:** un silhouette sintético alto no autoriza bloquear un segmento de la cola Red Andina. Aquí consolidas argmax multi-seed **y** la bandera ética.\n- **Meta:** elegir k por argmax en cada seed; reportar `stable` y `sanction_from_metric False`.\n- **Éxito:** `k 3`, `stable True`, `sanction_from_metric False` con los mapas del fixture.\n- **Límites:** no uses min; no pongas `sanction_from_metric True`; métrica interna ≠ verdad de negocio.",
+  "- **Contexto:** un silhouette sintético alto no autoriza bloquear un segmento de la cola Red Andina. Aquí consolidas argmax multi-seed **y** la bandera ética.\n- **Meta:** elegir k por argmax en cada seed; reportar `stable` y `sanction_from_metric False`.\n- **Éxito:** `k 3`, `score 0.55`, `stable True`, `sanction_from_metric False` con los mapas del fixture.\n- **Límites:** no derives la sanción del score; métrica interna ≠ verdad de negocio.",
  instruction:
-  "1. El **objetivo** aquí es el gate ético: `stable` + `sanction_from_metric False` (métrica ≠ sanción), no redescubrir solo el argmax.\n2. Corrige `min` → `max` en seed_a para que k sea el del score más alto (seed_b ya está en max).\n3. Imprime k, stable y la bandera ética en False.\n4. No calcules ARI; no pongas `sanction_from_metric True`.",
+  "1. Los dos argmax ya usan `max`; el defecto está en la bandera ética.\n2. El starter convierte el score en sanción: `sanction_from_metric = score_a >= 0.5`.\n3. Cámbiala a `False`: una métrica interna prioriza la revisión y nunca sanciona.\n4. Imprime k, score, stable y la bandera; no calcules ARI.",
  hint: "k = max(scores, key=scores.get) en cada seed; stable = k_a == k_b.",
  hints: ["k = max(scores, key=scores.get) en cada seed; stable = k_a == k_b.", "sanction_from_metric siempre False: métrica ≠ sanción."],
  edgeCases: ["seeds divergen", "sintético"],
  tests: "Salida alinea con solution output de S36-T1-B-E2 (CASO-LIM-036).",
  feedback:
-  "Estabilidad de k y rechazo de sanción por métrica son el mismo gate: la señal prioriza revisión, no castiga. `sanction_from_metric True` convertiría un score geométrico en política punitiva y rompe el contrato del triage.",
+  "Estabilidad de k y rechazo de sanción por métrica son la misma regla: la señal prioriza revisión, no castiga. `sanction_from_metric True` convertiría un score geométrico en política punitiva y rompe el contrato del triage.",
  retrospective:
-  "Un silhouette alto no autoriza bloquear un segmento: la métrica interna prioriza revisión. `sanction_from_metric False` es política del triage, no un print decorativo. El error clásico es copiar E1 y olvidar que aquí el gate es ético. Pregunta: si `stable False`, ¿sancionarías al cluster 0 «por si acaso»? (no.) Luego (E3): el bool `stable` se compara con `==`, no `!=`.",
+  "Un silhouette alto no autoriza bloquear un segmento: la métrica interna prioriza revisión. `sanction_from_metric False` es política del triage, no un print decorativo. El error clásico es derivar la sanción del score porque «0.55 es alto». Pregunta: si `stable False`, ¿sancionarías al cluster 0 «por si acaso»? (no.) Luego (E3): el bool `stable` se compara con `==`, no `!=`.",
  starterCode: {
  language: 'python',
  title: "s36-t1-b-e2.py",
@@ -1025,11 +1069,14 @@ multi_seed True`,
 # Repara solo el DEFECT; conserva el contrato de prints.
 seed_a = {2: 0.4, 3: 0.55, 4: 0.52}
 seed_b = {2: 0.41, 3: 0.54, 4: 0.50}
-k_a = min(seed_a, key=seed_a.get) # DEFECT: debe ser max
+k_a = max(seed_a, key=seed_a.get)
 k_b = max(seed_b, key=seed_b.get)
+score_a = seed_a[k_a]
+sanction_from_metric = score_a >= 0.5  # DEFECT: convierte un score geométrico en sanción
 print("k", k_a)
+print("score", score_a)
 print("stable", k_a == k_b)
-print("sanction_from_metric", False)
+print("sanction_from_metric", sanction_from_metric)
 `,
  },
  solutionCode: {
@@ -1039,11 +1086,15 @@ print("sanction_from_metric", False)
 seed_b = {2: 0.41, 3: 0.54, 4: 0.50}
 k_a = max(seed_a, key=seed_a.get)
 k_b = max(seed_b, key=seed_b.get)
+score_a = seed_a[k_a]
+sanction_from_metric = False  # la métrica prioriza la revisión; no sanciona
 print("k", k_a)
+print("score", score_a)
 print("stable", k_a == k_b)
-print("sanction_from_metric", False)
+print("sanction_from_metric", sanction_from_metric)
 `,
  output: `k 3
+score 0.55
 stable True
 sanction_from_metric False`,
  },
@@ -1103,7 +1154,7 @@ ok True`,
  kind: "guided",
  title: "Proyección ponderada exploratoria",
  preamble:
-  "- **Contexto:** en CASO-LIM-036-2A comprimes un punto sintético a un eje con pesos documentados solo para explorar.\n- **Meta:** `pc = w0*x + w1*y` con `decision_model False`.\n- **Éxito:** con `(4,6)` y pesos `0.5,0.5` imprimes `5.0`, `exploratory True`, `decision_model False`.\n- **Límites:** no ignores los pesos; no uses el pc como autorrechazo.",
+  "- **Contexto:** en CASO-LIM-036-2A comprimes un punto sintético a un eje con pesos documentados solo para explorar.\n- **Meta:** `pc = w0*x + w1*y` con `decision_model False`.\n- **Éxito:** con `(4,6)` y pesos `0.25,0.75` imprimes `5.5`, `exploratory True`, `decision_model False`.\n- **Límites:** no ignores los pesos; no uses el pc como autorrechazo.",
  instruction:
   "1. Abre el starter: `pc = x + y` (bug).\n2. Multiplica cada coordenada por su peso.\n3. Conserva los tres prints.\n4. No normalices pesos salvo que el enunciado lo pida (aquí no).",
  hint: "pc = w0*x + w1*y.",
@@ -1113,14 +1164,14 @@ ok True`,
  feedback:
   "La proyección ponderada es un producto punto didáctico para el scatter del lab. Omitir pesos es un bug de fórmula, no «otra PCA». `decision_model False` deja claro que el eje no dispara autorrechazo en la cola.",
  retrospective:
-  "La proyección ponderada es un producto punto con cargas **documentadas**, no «otra PCA mágica». Omitir pesos es bug de fórmula: el eje ya no refleja el contrato del lab. Pregunta: con `w0=w1=0.5` y `(4,6)`, ¿por qué 5.0 y no 10? Siguiente (E2): el mismo w sobre un **batch** de puntos.",
+  "La proyección ponderada es un producto punto con cargas **documentadas**, no «otra PCA mágica». Omitir pesos es bug de fórmula: el eje ya no refleja el contrato del lab. Pregunta: con `w0=0.25`, `w1=0.75` y `(4,6)`, ¿por qué 5.5 y no 10 ni 5.0? (10 ignora los pesos; 5.0 es la media simple.) Siguiente (E2): el mismo w sobre un **batch** de puntos.",
  starterCode: {
  language: 'python',
  title: "s36-t2-a-e1.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
 x, y = 4, 6
-w0, w1 = 0.5, 0.5
+w0, w1 = 0.25, 0.75
 pc = x + y # DEFECT: ignora pesos
 print(pc)
 print("exploratory", True)
@@ -1131,13 +1182,13 @@ print("decision_model", False)
  language: 'python',
  title: "s36-t2-a-e1.py",
  code: `x, y = 4, 6
-w0, w1 = 0.5, 0.5
+w0, w1 = 0.25, 0.75
 pc = w0 * x + w1 * y
 print(pc)
 print("exploratory", True)
 print("decision_model", False)
 `,
- output: `5.0
+ output: `5.5
 exploratory True
 decision_model False`,
  },
@@ -1148,9 +1199,9 @@ decision_model False`,
  kind: "independent",
  title: "Batch de proyecciones con el mismo w",
  preamble:
-  "- **Contexto:** el scatter exploratorio del lab proyecta **varios** puntos con el mismo vector de pesos documentado.\n- **Meta:** aplicar `w[0]*x + w[1]*y` a cada par sin invertir w.\n- **Éxito:** `pc [1, 3]`, `n 2`, `decision_model False` con `pts=[(1,1),(3,1)]` y `w=(1,0)`.\n- **Límites:** no inviertas los pesos; no mutes la lista de puntos.",
+  "- **Contexto:** el scatter exploratorio del lab proyecta **varios** puntos con el mismo vector de pesos documentado.\n- **Meta:** aplicar `w[0]*x + w[1]*y` a cada par sin invertir w.\n- **Éxito:** `pc [1.5, 3.5]`, `n 2`, `decision_model False` con `pts=[(1,1),(3,1)]` y `w=(1, 0.5)`.\n- **Límites:** no inviertas los pesos; no mutes la lista de puntos.",
  instruction:
-  "1. Revisa el starter: usa `w[1]*x + w[0]*y` (bug).\n2. Corrige el orden de pesos.\n3. Imprime pc, n y decision_model.\n4. No hardcodees `[1,3]`.",
+  "1. Revisa el starter: usa `w[1]*x + w[0]*y` (bug).\n2. Corrige el orden de pesos.\n3. Imprime pc, n y decision_model.\n4. No hardcodees `[1.5, 3.5]`.",
  hint: "Aplica el mismo w a cada punto.",
  hints: ["Aplica el mismo w a cada punto.", "No inviertas los pesos."],
  edgeCases: ["lista vacía", "sintético"],
@@ -1158,14 +1209,14 @@ decision_model False`,
  feedback:
   "Invertir w rota el significado del eje y engaña la exploración visual de la cola. El batch debe reutilizar el mismo contrato de pesos documentados que un solo punto.",
  retrospective:
-  "Invertir `w` rota el significado del eje y engaña la exploración visual de la cola. El batch debe reutilizar el **mismo** vector documentado que un solo punto; no reordenar cargas «porque se ve mejor». Pregunta: con `w=(1,0)`, ¿qué coordenada debe dominar `pc`? Luego (E3): weight_share del primer eje sin auto_reject.",
+  "Invertir `w` rota el significado del eje y engaña la exploración visual de la cola. El batch debe reutilizar el **mismo** vector documentado que un solo punto; no reordenar cargas «porque se ve mejor». Pregunta: con `w=(1, 0.5)`, ¿qué coordenada debe pesar más en `pc`? Luego (E3): weight_share del primer eje sin auto_reject.",
  starterCode: {
  language: 'python',
  title: "s36-t2-a-e2.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
 pts = [(1, 1), (3, 1)]
-w = (1, 0)
+w = (1, 0.5)
 pc = [w[1] * x + w[0] * y for x, y in pts] # DEFECT
 print("pc", pc)
 print("n", len(pc))
@@ -1176,13 +1227,13 @@ print("decision_model", False)
  language: 'python',
  title: "s36-t2-a-e2.py",
  code: `pts = [(1, 1), (3, 1)]
-w = (1, 0)
+w = (1, 0.5)
 pc = [w[0] * x + w[1] * y for x, y in pts]
 print("pc", pc)
 print("n", len(pc))
 print("decision_model", False)
 `,
- output: `pc [1, 3]
+ output: `pc [1.5, 3.5]
 n 2
 decision_model False`,
  },
@@ -1193,7 +1244,7 @@ decision_model False`,
  kind: "transfer",
  title: "Masa del componente sin autorrechazo",
  preamble:
-  "- **Contexto:** en el toy PCA de Red Andina reportas cuánto «pesa» el primer eje como `|w0|/(|w0|+|w1|)`, no como varianza real de autovalores.\n- **Meta:** calcular weight_share_pc1 y mantener `auto_reject False`.\n- **Éxito:** `use exploratory`, `weight_share_pc1 0.8`, `auto_reject False` con `w=(0.8,0.2)`.\n- **Límites:** no uses `|w1|` en el numerador; no presentes pesos fijos como autovectores; no autorrechaces.",
+  "- **Contexto:** en el toy PCA de Red Andina reportas cuánto «pesa» el primer eje como `|w0|/(|w0|+|w1|)`, no como varianza real de autovalores.\n- **Meta:** calcular weight_share_pc1 y mantener `auto_reject False`.\n- **Éxito:** `use exploratory`, `weight_share_pc1 0.8`, `auto_reject False` con `w=(2.0,0.5)`; estos pesos no suman 1, así que dividir por la masa sí cambia el resultado.\n- **Límites:** no uses `|w1|` en el numerador; no presentes pesos fijos como autovectores; no autorrechaces.",
  instruction:
   "1. Lee el starter: `share = abs(w1)/mass` (bug).\n2. Usa `abs(w0)/mass`.\n3. Conserva use, share y auto_reject.\n4. No hardcodees 0.8 sin fórmula.",
  hint: "share = abs(w0) / (abs(w0)+abs(w1)); PCA no autorrechaza.",
@@ -1209,7 +1260,7 @@ decision_model False`,
  title: "s36-t2-a-e3.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
-w0, w1 = 0.8, 0.2
+w0, w1 = 2.0, 0.5
 mass = abs(w0) + abs(w1)
 share = abs(w1) / mass # DEFECT: invierte el eje
 print("use", "exploratory")
@@ -1220,7 +1271,7 @@ print("auto_reject", False)
  solutionCode: {
  language: 'python',
  title: "s36-t2-a-e3.py",
- code: `w0, w1 = 0.8, 0.2
+ code: `w0, w1 = 2.0, 0.5
 mass = abs(w0) + abs(w1)
 share = abs(w0) / mass
 print("use", "exploratory")
@@ -1238,11 +1289,11 @@ auto_reject False`,
  kind: "guided",
  title: "Guard de tokens en el nombre del eje",
  preamble:
-  "- **Contexto:** en el dossier de señales, un eje llamado con «fraude» o «culpa» empuja a lectura mágica del scatter.\n- **Meta:** detectar tokens prohibidos en `axis_name` (casefold).\n- **Éxito:** con `PC1_feature_mix` imprimes `axis_named_by_business False`, `use exploratory`, `auto_label False`.\n- **Límites:** no marques True sin chequear; `auto_label` siempre False en este lab.",
+  "- **Contexto:** en el dossier de señales, un eje llamado con «fraude» o «culpa» empuja a lectura mágica del scatter.\n- **Meta:** detectar tokens prohibidos en el nombre del eje, comparado en minúsculas con `lower()`.\n- **Éxito:** `PC1_feature_mix` da `axis_named_by_business False` y `PC2_Fraude` da `True`; luego `use exploratory` y `auto_label False`.\n- **Límites:** no marques True sin chequear; `auto_label` siempre False en este lab.",
  instruction:
-  "1. Abre el starter: `named = True` (bug).\n2. Calcula `any(tok in axis_name.lower() for tok in (\"fraude\",\"culpa\"))`.\n3. Conserva los tres prints.\n4. No cambies el nombre del fixture para «pasar».",
- hint: "named = any(tok in axis_name.lower() for tok in ('fraude','culpa')).",
- hints: ["named = any(tok in axis_name.lower() for tok in ('fraude','culpa')).", "auto_label False siempre en este lab."],
+  "1. Abre el starter: `named_by_business` devuelve `True` siempre (bug).\n2. Devuelve `any(tok in axis_name.lower() for tok in forbidden)`.\n3. Conserva los cuatro prints: un eje sin tokens prohibidos y otro con «Fraude» en mayúscula.\n4. No cambies los nombres del fixture para «pasar».",
+ hint: "return any(tok in axis_name.lower() for tok in forbidden).",
+ hints: ["return any(tok in axis_name.lower() for tok in forbidden).", "auto_label False siempre en este lab."],
  edgeCases: ["PC2=fraude", "sintético"],
  tests: "Salida alinea con solution output de S36-T2-B-E1 (CASO-LIM-036).",
  feedback:
@@ -1254,9 +1305,13 @@ auto_reject False`,
  title: "s36-t2-b-e1.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
-axis_name = "PC1_feature_mix"
-named = True # DEFECT: debe chequear tokens prohibidos
-print("axis_named_by_business", named)
+forbidden = ("fraude", "culpa")
+
+def named_by_business(axis_name):
+ return True  # DEFECT: debe chequear tokens prohibidos
+
+print("axis_named_by_business", named_by_business("PC1_feature_mix"))
+print("PC2_Fraude", named_by_business("PC2_Fraude"))
 print("use", "exploratory")
 print("auto_label", False)
 `,
@@ -1264,14 +1319,18 @@ print("auto_label", False)
  solutionCode: {
  language: 'python',
  title: "s36-t2-b-e1.py",
- code: `axis_name = "PC1_feature_mix"
-forbidden = ("fraude", "culpa")
-named = any(tok in axis_name.lower() for tok in forbidden)
-print("axis_named_by_business", named)
+ code: `forbidden = ("fraude", "culpa")
+
+def named_by_business(axis_name):
+ return any(tok in axis_name.lower() for tok in forbidden)
+
+print("axis_named_by_business", named_by_business("PC1_feature_mix"))
+print("PC2_Fraude", named_by_business("PC2_Fraude"))
 print("use", "exploratory")
 print("auto_label", False)
 `,
  output: `axis_named_by_business False
+PC2_Fraude True
 use exploratory
 auto_label False`,
  },
@@ -1282,11 +1341,11 @@ auto_label False`,
  kind: "independent",
  title: "Ready por missing y dispersión",
  preamble:
-  "- **Contexto:** antes de encolar un scatter del lab, verificas que no hay `None` y que hay dispersión para estandarizar.\n- **Meta:** `missing_ok` y `scale_ok = pstdev(features) > 0`; `ready` es la conjunción.\n- **Éxito:** con `[2.0,4.0,6.0]` imprimes `ready True`, `scale_ok True`, `missing_ok True`.\n- **Límites:** no hardcodees `scale_ok False`; deriva de los datos.",
+  "- **Contexto:** antes de encolar un scatter del lab, verificas que no hay `None` y que hay dispersión para estandarizar.\n- **Meta:** `missing_ok`; `scale_ok = missing_ok and pstdev(features) > 0`, que no llega a `pstdev` si hay un `None`; `ready` es la conjunción.\n- **Éxito:** con `[2.0,4.0,6.0]` imprimes `ready True`, `scale_ok True`, `missing_ok True`; con un `None`, `(False, False, False)`; con valores constantes, `(False, False, True)`.\n- **Límites:** no hardcodees `scale_ok False`; deriva de los datos.",
  instruction:
-  "1. Revisa el starter: `scale_ok = False` (bug).\n2. Usa `statistics.pstdev(features) > 0`.\n3. `ready = scale_ok and missing_ok`.\n4. Conserva los tres prints.",
+  "1. Revisa el starter: `scale_ok = False` (bug).\n2. Usa `missing_ok and statistics.pstdev(features) > 0`: con un `None`, `pstdev` lanzaría `TypeError`.\n3. `ready = scale_ok and missing_ok`.\n4. Conserva los cinco prints.",
  hint: "Falta nada si ningún feature es None. La escala sirve si los valores varían: una desviación de cero no discrimina.",
- hints: ["missing_ok = all(x is not None for x in features); scale_ok = statistics.pstdev(features) > 0.", "ready = scale_ok and missing_ok antes de encolar el scatter."],
+ hints: ["missing_ok = all(x is not None for x in features); scale_ok = missing_ok and statistics.pstdev(features) > 0.", "ready = scale_ok and missing_ok antes de encolar el scatter."],
  edgeCases: ["missing silencioso", "sd=0"],
  tests: "Salida alinea con solution output de S36-T2-B-E2 (CASO-LIM-036).",
  feedback:
@@ -1299,30 +1358,42 @@ auto_label False`,
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
 import statistics
-features = [2.0, 4.0, 6.0]
-missing_ok = all(x is not None for x in features)
-scale_ok = False # DEFECT: debe ser pstdev(features) > 0
-ready = scale_ok and missing_ok
+
+def check(features):
+ missing_ok = all(x is not None for x in features)
+ scale_ok = False  # DEFECT: deriva de pstdev, sin llegar a pstdev si falta un valor
+ return scale_ok and missing_ok, scale_ok, missing_ok
+
+ready, scale_ok, missing_ok = check([2.0, 4.0, 6.0])
 print("ready", ready)
 print("scale_ok", scale_ok)
 print("missing_ok", missing_ok)
+print("con_none", check([2.0, None, 6.0]))
+print("constante", check([3.0, 3.0, 3.0]))
 `,
  },
  solutionCode: {
  language: 'python',
  title: "s36-t2-b-e2.py",
  code: `import statistics
-features = [2.0, 4.0, 6.0]
-missing_ok = all(x is not None for x in features)
-scale_ok = statistics.pstdev(features) > 0
-ready = scale_ok and missing_ok
+
+def check(features):
+ missing_ok = all(x is not None for x in features)
+ scale_ok = missing_ok and statistics.pstdev(features) > 0
+ return scale_ok and missing_ok, scale_ok, missing_ok
+
+ready, scale_ok, missing_ok = check([2.0, 4.0, 6.0])
 print("ready", ready)
 print("scale_ok", scale_ok)
 print("missing_ok", missing_ok)
+print("con_none", check([2.0, None, 6.0]))
+print("constante", check([3.0, 3.0, 3.0]))
 `,
  output: `ready True
 scale_ok True
-missing_ok True`,
+missing_ok True
+con_none (False, False, False)
+constante (False, False, True)`,
  },
  },
  {
@@ -1331,9 +1402,9 @@ missing_ok True`,
  kind: "transfer",
  title: "Far en PC encola, no culpa",
  preamble:
-  "- **Contexto:** un punto lejano en pc del CASO-LIM-036-2B es candidato a **revisión humana**, nunca a auto-bloqueo moral.\n- **Meta:** `far = max(pc)-mean(pc) > 3`; action `review_queue` si far; `guilt` siempre False.\n- **Éxito:** `guilt False`, `action review_queue`, `far True` con `pc=[1.2,1.8,8.2]`.\n- **Límites:** no imprimas `auto_block` ni `guilt True`; no uses PII real.",
+  "- **Contexto:** un punto lejano en pc del CASO-LIM-036-2B es candidato a **revisión humana**, nunca a auto-bloqueo moral.\n- **Meta:** `far = max(pc)-mean(pc) > 3`; action `review_queue` si far; `guilt` siempre False.\n- **Éxito:** `guilt False`, `action review_queue`, `far True` con `pc=[1.2,1.8,8.2]`; con `[1.0,1.2,1.4]`, `cerca (False, 'pass')`.\n- **Límites:** no imprimas `auto_block` ni `guilt True`; no uses PII real.",
  instruction:
-  "1. Deja el cálculo de `far` (ya correcto).\n2. Cambia `guilt` a False.\n3. Action: `review_queue` si far, si no `pass`.\n4. Conserva el print de far.",
+  "1. Deja el cálculo de `far` (ya correcto).\n2. Cambia `guilt` a False.\n3. Action: `review_queue` si far, si no `pass`; la segunda lista no tiene ningún punto lejano.\n4. Conserva los prints de far y de la lista cercana.",
  hint: "far = max(pc) - mean(pc) > 3; guilt siempre False; action review_queue si far.",
  hints: ["far = max(pc) - mean(pc) > 3; guilt siempre False; action review_queue si far.", "Distancia en PC ≠ conducta indebida."],
  edgeCases: ["sancionar por scatter", "sintético"],
@@ -1347,27 +1418,36 @@ missing_ok True`,
  title: "s36-t2-b-e3.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
-pc = [1.2, 1.8, 8.2]
-mean_pc = sum(pc) / len(pc)
-far = max(pc) - mean_pc > 3.0
-print("guilt", True) # DEFECT
-print("action", "auto_block") # DEFECT
+def route(pc):
+ mean_pc = sum(pc) / len(pc)
+ far = max(pc) - mean_pc > 3.0
+ return far, "auto_block"  # DEFECT: bloquea siempre; debe encolar revisión solo si far
+
+far, action = route([1.2, 1.8, 8.2])
+print("guilt", True)  # DEFECT
+print("action", action)
 print("far", far)
+print("cerca", route([1.0, 1.2, 1.4]))
 `,
  },
  solutionCode: {
  language: 'python',
  title: "s36-t2-b-e3.py",
- code: `pc = [1.2, 1.8, 8.2]
-mean_pc = sum(pc) / len(pc)
-far = max(pc) - mean_pc > 3.0
+ code: `def route(pc):
+ mean_pc = sum(pc) / len(pc)
+ far = max(pc) - mean_pc > 3.0
+ return far, "review_queue" if far else "pass"
+
+far, action = route([1.2, 1.8, 8.2])
 print("guilt", False)
-print("action", "review_queue" if far else "pass")
+print("action", action)
 print("far", far)
+print("cerca", route([1.0, 1.2, 1.4]))
 `,
  output: `guilt False
 action review_queue
-far True`,
+far True
+cerca (False, 'pass')`,
  },
  },
  {
@@ -1376,7 +1456,7 @@ far True`,
  kind: "guided",
  title: "Flags σ con z=3 y ref explícito",
  preamble:
-  "- **Contexto:** en CASO-LIM-036-3A marcas rareza respecto a una referencia limpia, no asumiendo que «el último índice es el malo».\n- **Meta:** flag si `x > mu + 3*sd` con μ/σ solo sobre `ref`.\n- **Éxito:** `flags [0,0,0,1]`, `method rule_sigma`, `misconduct False` con `xs=[1,1,1,10]`, `ref=xs[:3]`.\n- **Límites:** no dejes z=0; no uses future en el fit (aquí ref es el pasado sintético).",
+  "- **Contexto:** en CASO-LIM-036-3A marcas rareza respecto a una referencia limpia, no asumiendo que «el último índice es el malo».\n- **Meta:** flag si `x > mu + 3*sd` con μ/σ solo sobre `ref`.\n- **Éxito:** `flags [0,0,1,0,0]`, `method rule_sigma`, `misconduct False` con `xs=[11,10,50,12,10]` y la lista aparte `ref=[10,11,10,12]`.\n- **Límites:** no dejes z=0; no uses future en el fit (aquí ref es el pasado sintético).",
  instruction:
   "1. Abre el starter: `z = 0` (bug).\n2. Cámbialo a `3`.\n3. Conserva mu/sd sobre ref y los prints.\n4. No hardcodees la lista de flags.",
  hint: "flag si x > mu + z*sd con z=3 y μ,σ solo sobre ref.",
@@ -1386,15 +1466,15 @@ far True`,
  feedback:
   "z=3 es el umbral didáctico de rareza; z=0 marca casi todo y satura la cola de revisión. μ/σ solo sobre ref evita contaminar la normalidad con el outlier sintético.",
  retrospective:
-  "z=3 es el umbral didáctico de rareza respecto a `ref` limpia; z=0 marca casi todo y satura la cola. El error clásico es meter el outlier en el fit de μ/σ o asumir «el último índice es el malo». Pregunta: ¿por qué `ref=xs[:3]` y no `xs` completo en este fixture? Siguiente (E2): path length toy con lados correctos del corte.",
+  "z=3 es el umbral didáctico de rareza respecto a `ref` limpia; z=0 marca casi todo y satura la cola. El error clásico es meter el outlier en el fit de μ/σ o asumir «el último índice es el malo». Pregunta: ¿por qué `ref` es una lista aparte, con normales del mes pasado, y no `xs` completo? (con `z=0` se marcan 11, 50 y 12.) Siguiente (E2): path length toy con lados correctos del corte.",
  starterCode: {
  language: 'python',
  title: "s36-t3-a-e1.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
 import statistics
-xs = [1, 1, 1, 10]
-ref = xs[:3]
+xs = [11, 10, 50, 12, 10]
+ref = [10, 11, 10, 12]  # normales del mes pasado
 mu = statistics.mean(ref)
 sd = statistics.pstdev(ref) or 1
 z = 0 # DEFECT
@@ -1408,8 +1488,8 @@ print("misconduct", False)
  language: 'python',
  title: "s36-t3-a-e1.py",
  code: `import statistics
-xs = [1, 1, 1, 10]
-ref = xs[:3]
+xs = [11, 10, 50, 12, 10]
+ref = [10, 11, 10, 12]  # normales del mes pasado
 mu = statistics.mean(ref)
 sd = statistics.pstdev(ref) or 1
 z = 3
@@ -1418,7 +1498,7 @@ print("flags", flags)
 print("method", "rule_sigma")
 print("misconduct", False)
 `,
- output: `flags [0, 0, 0, 1]
+ output: `flags [0, 0, 1, 0, 0]
 method rule_sigma
 misconduct False`,
  },
@@ -1429,7 +1509,7 @@ misconduct False`,
  kind: "independent",
  title: "Path length toy (idea Isolation Forest)",
  preamble:
-  "- **Contexto:** el toy IF del lab cuenta cuántos cortes bastan para aislar un punto; path corto sugiere rareza geométrica en la cola sintética.\n- **Meta:** tras cada umbral t, `active = left if x < t else right`; profundidad al aislar.\n- **Éxito:** `path_rare 1`, `path_normal 3`, `misconduct False` con pool y cuts del fixture.\n- **Límites:** no inviertas left/right; no imprimas culpa.",
+  "- **Contexto:** el toy IF del lab cuenta cuántos cortes bastan para aislar un punto; path corto sugiere rareza geométrica en la cola sintética.\n- **Meta:** tras cada umbral t, `active = left if x < t else right`; profundidad al aislar. El 10 no llega a aislarse porque hay dos: su profundidad es el número de cortes, el tope del toy.\n- **Éxito:** `path_rare 1`, `path_normal 3`, `misconduct False` con pool y cuts del fixture.\n- **Límites:** no inviertas left/right; no imprimas culpa.",
  instruction:
   "1. Revisa el starter: `active = left if x >= t else right` (bug).\n2. Usa `x < t` para left.\n3. Imprime path_rare, path_normal y misconduct.\n4. No cambies los cuts fijos del lab.",
  hint: "Tras cada corte t, active = left si x<t else right; depth cuando len(active)<=1.",
@@ -1437,7 +1517,7 @@ misconduct False`,
  edgeCases: ["pool unitario", "cuts vacíos", "sintético"],
  tests: "Salida alinea con solution output de S36-T3-A-E2 (CASO-LIM-036).",
  feedback:
-  "Path corto = más fácil de aislar geométricamente, no prueba moral. Invertir lados miente el ranking de rareza y prioriza mal la cola HITL del workbench.",
+  "Path corto = más fácil de aislar geométricamente, no prueba moral. Invertir lados miente el ranking de rareza y prioriza mal la cola HITL de la mesa de trabajo.",
  retrospective:
   "Path corto = más fácil de aislar, no prueba moral. Invertir lados miente el ranking de rareza. Luego (E3): flags σ + ruta human_review sin auto_sanction.",
  starterCode: {
@@ -1496,9 +1576,9 @@ misconduct False`,
  kind: "transfer",
  title: "Flag σ encola human_review",
  preamble:
-  "- **Contexto:** un flag de rareza en Red Andina debe **encolar revisión**, nunca disparar sanción automática.\n- **Meta:** calcular flags con z=3 sobre ref; `route = human_review` si hay flags; `auto_sanction False`.\n- **Éxito:** `flags [0,0,0,1]`, `route human_review`, `auto_sanction False` con `xs=[10,11,10,50]`.\n- **Límites:** no uses z=0 ni `auto_fire`; no moralices el flag.",
+  "- **Contexto:** un flag de rareza en Red Andina debe **encolar revisión**, nunca disparar sanción automática.\n- **Meta:** calcular flags con z=3 sobre ref; `route = human_review` si hay flags; `auto_sanction False`.\n- **Éxito:** `flags [0,0,1,0]`, `route human_review`, `auto_sanction False` con `xs=[10,11,50,10]`; un mes sin rarezas da `pass`.\n- **Límites:** no uses z=0 ni `auto_fire`; no moralices el flag.",
  instruction:
-  "1. Deja μ/σ solo sobre `ref` (ya correcto en el starter).\n2. Asegura umbral de rareza z=3 (el starter tiene z=0).\n3. Route: `human_review` si `any(flags)` else `pass` — **nunca** `auto_fire` (meta de transfer).\n4. `auto_sanction` False; conserva print de flags.",
+  "1. Deja μ/σ solo sobre `ref`, la lista aparte del mes pasado (ya correcto en el starter).\n2. Asegura umbral de rareza z=3 (el starter tiene z=0).\n3. Route: `human_review` si `any(flags)` else `pass` — **nunca** `auto_fire` (meta de transfer).\n4. `auto_sanction` False; conserva print de flags.",
  hint: "mu/sd solo sobre ref; flag si x > mu+3*sd; route según any(flags); nunca auto_sanction.",
  hints: ["mu/sd solo sobre ref; flag si x > mu+3*sd; route según any(flags); nunca auto_sanction.", "Flag σ encola review, no despido."],
  edgeCases: ["sd=0", "despido automático", "sintético"],
@@ -1513,36 +1593,47 @@ misconduct False`,
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
 import statistics
-xs = [10, 11, 10, 50]
-ref = xs[:3]
+xs = [10, 11, 50, 10]
+ref = [10, 11, 10]  # normales del mes pasado
 mu = statistics.mean(ref)
 sd = statistics.pstdev(ref) or 1.0
 z = 0  # DEFECT: debe ser 3
-flags = [1 if x > mu + z * sd else 0 for x in xs]
-route = "auto_fire" if any(flags) else "pass"  # DEFECT
+
+def route(series):
+ flags = [1 if x > mu + z * sd else 0 for x in series]
+ return flags, "auto_fire" if any(flags) else "pass"  # DEFECT
+
+flags, ruta = route(xs)
 print("flags", flags)
-print("route", route)
+print("route", ruta)
 print("auto_sanction", True)  # DEFECT
+print("mes_tranquilo", route([10, 11, 10, 11]))
 `,
  },
  solutionCode: {
  language: 'python',
  title: "s36-t3-a-e3.py",
  code: `import statistics
-xs = [10, 11, 10, 50]
-ref = xs[:3]
+xs = [10, 11, 50, 10]
+ref = [10, 11, 10]  # normales del mes pasado
 mu = statistics.mean(ref)
 sd = statistics.pstdev(ref) or 1.0
 z = 3
-flags = [1 if x > mu + z * sd else 0 for x in xs]
-route = "human_review" if any(flags) else "pass"
+
+def route(series):
+ flags = [1 if x > mu + z * sd else 0 for x in series]
+ return flags, "human_review" if any(flags) else "pass"
+
+flags, ruta = route(xs)
 print("flags", flags)
-print("route", route)
+print("route", ruta)
 print("auto_sanction", False)
+print("mes_tranquilo", route([10, 11, 10, 11]))
 `,
- output: `flags [0, 0, 0, 1]
+ output: `flags [0, 0, 1, 0]
 route human_review
-auto_sanction False`,
+auto_sanction False
+mes_tranquilo ([0, 0, 0, 0], 'pass')`,
  },
  },
  {
@@ -1592,9 +1683,9 @@ use capacity_tuning`,
  kind: "independent",
  title: "Overflow de cola vs. capacity",
  preamble:
-  "- **Contexto:** si esperas 10 flags y solo hay 8 slots de revisor, la cola de Red Andina se desborda.\n- **Meta:** `overflow = expected > capacity` y action de bajar contamination.\n- **Éxito:** `overflow True`, `action lower_contamination`, `ok True` con capacity=8, expected=10.\n- **Límites:** no inviertas la desigualdad; no «descubras más fraude» al overflow.",
+  "- **Contexto:** si esperas 10 flags y solo hay 8 slots de revisor, la cola de Red Andina se desborda.\n- **Meta:** `overflow = expected > capacity` y action de bajar contamination.\n- **Éxito:** `overflow True` y `action lower_contamination` con capacity=8, expected=10; con capacity=12, `con_cupo (False, 'keep')`.\n- **Límites:** no inviertas la desigualdad; no «descubras más fraude» al overflow.",
  instruction:
-  "1. Revisa: `overflow = expected < capacity` (bug).\n2. Usa `>`.\n3. Conserva action y ok.\n4. No cambies capacity del fixture.",
+  "1. Revisa: `overflow = expected < capacity` (bug).\n2. Usa `>`.\n3. La action depende de overflow: `lower_contamination` si hay desborde, `keep` si no.\n4. No cambies capacity del fixture.",
  hint: "Hay desborde cuando lo esperado supera la capacidad — fíjate en el sentido de la comparación del starter.",
  hints: ["overflow = expected > capacity.", "Si overflow, baja contamination o prioriza."],
  edgeCases: ["capacity 0", "sintético"],
@@ -1608,25 +1699,33 @@ use capacity_tuning`,
  title: "s36-t3-b-e2.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
-capacity, expected = 8, 10
-overflow = expected < capacity # DEFECT
+def plan(capacity, expected):
+ overflow = expected < capacity  # DEFECT
+ action = "lower_contamination" if overflow else "keep"
+ return overflow, action
+
+overflow, action = plan(8, 10)
 print("overflow", overflow)
-print("action", "lower_contamination")
-print("ok", True)
+print("action", action)
+print("con_cupo", plan(12, 10))
 `,
  },
  solutionCode: {
  language: 'python',
  title: "s36-t3-b-e2.py",
- code: `capacity, expected = 8, 10
-overflow = expected > capacity
+ code: `def plan(capacity, expected):
+ overflow = expected > capacity
+ action = "lower_contamination" if overflow else "keep"
+ return overflow, action
+
+overflow, action = plan(8, 10)
 print("overflow", overflow)
-print("action", "lower_contamination")
-print("ok", True)
+print("action", action)
+print("con_cupo", plan(12, 10))
 `,
  output: `overflow True
 action lower_contamination
-ok True`,
+con_cupo (False, 'keep')`,
  },
  },
  {
@@ -1635,17 +1734,17 @@ ok True`,
  kind: "transfer",
  title: "Novelty frente a ref, sin culpa",
  preamble:
-  "- **Contexto:** un valor nuevo se compara con un modelo de normalidad **ya fijado** (ref); rareza alta ⇒ kind novelty, no culpa.\n- **Meta:** z = |x_new−μ|/σ sobre ref; `kind = novelty` si z>3; `misconduct False`.\n- **Éxito:** `kind novelty`, `misconduct False`, `ok True` con ref=[10,11,10,12], x_new=50.\n- **Límites:** no hardcodees culpa; calcula z; no uses PII real.",
+  "- **Contexto:** un valor nuevo se compara con un modelo de normalidad **ya fijado** (ref); rareza alta ⇒ kind novelty, no culpa.\n- **Meta:** z = |x_new−μ|/σ sobre ref; `kind = novelty` si z>3; `misconduct False`.\n- **Éxito:** `z 47.34`, `kind novelty`, `misconduct False` con ref=[10,11,10,12], x_new=50; un 11 nuevo da `in_distribution`.\n- **Límites:** no hardcodees culpa; calcula z; no uses PII real.",
  instruction:
-  "1. Calcula mu, sd y z sobre ref.\n2. Asigna kind novelty o in_distribution.\n3. misconduct False siempre.\n4. Imprime kind, misconduct, ok.",
+  "1. Revisa el starter: divide por `mu` en vez de por `sd` (bug).\n2. Calcula z = |x_new − μ| / σ, con μ y σ sobre ref.\n3. kind novelty si z > 3, si no in_distribution; misconduct False siempre.\n4. Imprime z, kind, misconduct y el caso del 11.",
  hint: "z = abs(x_new - mean(ref)) / (pstdev(ref) or 1); kind = novelty si z>3.",
  hints: ["z = abs(x_new - mean(ref)) / (pstdev(ref) or 1); kind = novelty si z>3.", "Nunca guilt automático."],
  edgeCases: ["confundir novelty con fraude", "sintético"],
  tests: "Salida alinea con solution output de S36-T3-B-E3 (CASO-LIM-036).",
  feedback:
-  "Novelty es rareza frente a normalidad fijada; no es veredicto. `outlier_as_guilt` moraliza el score y rompe el gate ético del triage CP-N3-C.",
+  "Novelty es rareza frente a normalidad fijada; no es veredicto. Dividir por la media en vez de por σ da un z de 3.65 en lugar de 47.34, y un valor algo más bajo ya no cruzaría el umbral.",
  retrospective:
-  "Novelty es rareza frente a normalidad fijada; no es veredicto. El error clásico es `outlier_as_guilt`. Pregunta: ¿en qué se diferencia novelty de «outlier en el mismo batch de train»? (modelo ya fijado vs. rareza en el conjunto de ajuste.)",
+  "Novelty es rareza frente a normalidad fijada; no es veredicto. El error clásico es dividir por la media o leer el z como culpa. Pregunta: ¿en qué se diferencia novelty de «outlier en el mismo batch de train»? (modelo ya fijado vs. rareza en el conjunto de ajuste.)",
  starterCode: {
  language: 'python',
  title: "s36-t3-b-e3.py",
@@ -1653,10 +1752,18 @@ ok True`,
 # Repara solo el DEFECT; conserva el contrato de prints.
 import statistics
 ref = [10, 11, 10, 12]
-x_new = 50
-print("kind", "outlier_as_guilt") # DEFECT: calcula z vs. ref
-print("misconduct", True)
-print("ok", True)
+mu = statistics.mean(ref)
+sd = statistics.pstdev(ref) or 1.0
+
+def kind_of(x_new):
+ z = abs(x_new - mu) / mu  # DEFECT: divide por la media, no por sd
+ return z, "novelty" if z > 3 else "in_distribution"
+
+z, kind = kind_of(50)
+print("z", round(z, 2))
+print("kind", kind)
+print("misconduct", True)  # DEFECT: rareza no es conducta
+print("x_11", kind_of(11)[1])
 `,
  },
  solutionCode: {
@@ -1664,18 +1771,23 @@ print("ok", True)
  title: "s36-t3-b-e3.py",
  code: `import statistics
 ref = [10, 11, 10, 12]
-x_new = 50
 mu = statistics.mean(ref)
 sd = statistics.pstdev(ref) or 1.0
-z = abs(x_new - mu) / sd
-kind = "novelty" if z > 3 else "in_distribution"
+
+def kind_of(x_new):
+ z = abs(x_new - mu) / sd
+ return z, "novelty" if z > 3 else "in_distribution"
+
+z, kind = kind_of(50)
+print("z", round(z, 2))
 print("kind", kind)
 print("misconduct", False)
-print("ok", True)
+print("x_11", kind_of(11)[1])
 `,
- output: `kind novelty
+ output: `z 47.34
+kind novelty
 misconduct False
-ok True`,
+x_11 in_distribution`,
  },
  },
  {
@@ -1737,49 +1849,49 @@ leakage False`,
  kind: "independent",
  title: "Mes de test fuera del train",
  preamble:
-  "- **Contexto:** el chequeo de leakage del lab es simple y duro: el mes evaluado no puede aparecer en train.\n- **Meta:** `has_leakage = test_month in train_months` con train limpio.\n- **Éxito:** `leakage False`, `order temporal`, `ok True` con train `['2026-01']` y test `2026-02`.\n- **Límites:** no dejes el test dentro de train; no mientas el bool a mano.",
+  "- **Contexto:** el chequeo de leakage del lab es simple y duro: ningún mes de train puede ser el mes evaluado ni uno posterior.\n- **Meta:** `has_leakage(train, test) = any(m >= test for m in train)`; los meses `AAAA-MM` se comparan bien como texto.\n- **Éxito:** `leakage True` con train `['2026-01', '2026-03']` y test `2026-02`; `clean False` con `['2026-01']`; `dup True` con `['2026-02']`.\n- **Límites:** no cambies los meses del fixture; no mientas el bool a mano.",
  instruction:
-  "1. Revisa: train incluye `\"2026-02\"` (bug).\n2. Quita el mes de test del train.\n3. Deja la función has_leakage.\n4. Conserva los tres prints.",
- hint: "has_leakage(train, test) es True solo si test ∈ train.",
- hints: ["has_leakage(train, test) es True solo si test ∈ train.", "No mezcles futuro en el fit."],
+  "1. Revisa: `has_leakage` solo busca el mes repetido (bug) y no ve que `2026-03` es posterior al test.\n2. Devuelve `any(m >= test for m in train)`.\n3. No toques los meses del fixture.\n4. Conserva los tres prints.",
+ hint: "has_leakage(train, test) es True si algún mes de train es igual o posterior a test.",
+ hints: ["has_leakage(train, test) es True si algún mes de train es igual o posterior a test.", "No mezcles futuro en el fit."],
  edgeCases: ["test dentro de train", "sintético"],
  tests: "Salida alinea con solution output de S36-T4-A-E2 (CASO-LIM-036).",
  feedback:
   "Leakage de mes es el anti-patrón más barato de detectar y el más caro de ignorar: el backtest de la cola se vuelve optimista y miente al revisor sobre la utilidad de la señal.",
  retrospective:
-  "Leakage de mes es el anti-patrón más barato de detectar y el más caro de ignorar: el backtest se vuelve optimista y miente al revisor sobre la utilidad de la señal. El error clásico es dejar el test dentro de `train_months` «por completitud». Pregunta: con train `['2026-01']` y test `2026-02`, ¿qué imprime `has_leakage`? Luego (E3): spike de flag_rate entre ventanas.",
+  "Leakage de mes es el anti-patrón más barato de detectar y el más caro de ignorar: el backtest se vuelve optimista y miente al revisor sobre la utilidad de la señal. El error clásico es buscar solo el mes repetido y dejar pasar un mes posterior. Pregunta: con train `['2026-01', '2026-03']` y test `2026-02`, ¿por qué hay fuga aunque `2026-02` no esté en train? Luego (E3): spike de flag_rate entre ventanas.",
  starterCode: {
  language: 'python',
  title: "s36-t4-a-e2.py",
  code: `# CASO-LIM-036 sintético · lab stdlib
 # Repara solo el DEFECT; conserva el contrato de prints.
-train_months = ["2026-01", "2026-02"] # DEFECT: test no debe estar en train
+train_months = ["2026-01", "2026-03"]
 test_month = "2026-02"
 
 def has_leakage(train, test):
- return test in train
+ return test in train  # DEFECT: solo ve el mes repetido, no un mes posterior
 
 print("leakage", has_leakage(train_months, test_month))
-print("order", "temporal")
-print("ok", True)
+print("clean", has_leakage(["2026-01"], test_month))
+print("dup", has_leakage(["2026-02"], test_month))
 `,
  },
  solutionCode: {
  language: 'python',
  title: "s36-t4-a-e2.py",
- code: `train_months = ["2026-01"]
+ code: `train_months = ["2026-01", "2026-03"]
 test_month = "2026-02"
 
 def has_leakage(train, test):
- return test in train
+ return any(m >= test for m in train)
 
 print("leakage", has_leakage(train_months, test_month))
-print("order", "temporal")
-print("ok", True)
+print("clean", has_leakage(["2026-01"], test_month))
+print("dup", has_leakage(["2026-02"], test_month))
 `,
- output: `leakage False
-order temporal
-ok True`,
+ output: `leakage True
+clean False
+dup True`,
  },
  },
  {
@@ -1874,7 +1986,7 @@ auto_guilt False`,
  kind: "independent",
  title: "HITL cuando labels son escasos",
  preamble:
-  "- **Contexto:** con 5 etiquetas y 40 flags, el régimen es scarce: no puedes apagar al humano «para ir más rápido».\n- **Meta:** `human_in_loop = n_labels < n_flags` (y etiquetar scarce).\n- **Éxito:** imprime `True`, `ok True`, `labels scarce`.\n- **Límites:** no hardcodees False; no automatizes sanción.",
+  "- **Contexto:** con 5 etiquetas y 40 flags, el régimen es de etiquetas escasas (`scarce`): no puedes apagar al humano «para ir más rápido».\n- **Meta:** `human_in_loop = n_labels < n_flags` (y etiquetar el régimen como `scarce`).\n- **Éxito:** imprime `True`, `ok True`, `labels scarce`.\n- **Límites:** no hardcodees False; no automatizes sanción.",
  instruction:
   "1. Revisa: `human_in_loop = False` (bug).\n2. Derívalo de `n_labels < n_flags`.\n3. Conserva labels scarce/dense.\n4. Imprime en el orden del contrato.",
  hint: "human_in_loop = True cuando n_labels < n_flags (régimen scarce).",
@@ -1919,7 +2031,7 @@ labels scarce`,
  kind: "transfer",
  title: "Elegir P@k con labels ralos",
  preamble:
-  "- **Contexto:** con 3 labels en 100 casos sintéticos, la accuracy global engaña; el lab exige `precision_at_k`.\n- **Meta:** si `n_labels/n_total < 0.1` → `precision_at_k`; si no, `global_accuracy`.\n- **Éxito:** imprime `precision_at_k`, `ok True`, `n 1`.\n- **Límites:** no devuelvas siempre global_accuracy; no inventes ROC con labels ralos.",
+  "- **Contexto:** con 3 labels en 100 casos sintéticos, la accuracy global engaña; el lab exige `precision_at_k`.\n- **Meta:** si `n_labels/n_total < 0.1` → `precision_at_k`; si no, `global_accuracy`.\n- **Éxito:** imprime `precision_at_k`, `ok True` y, con 50 etiquetas en 100 casos, `con_muchas global_accuracy`.\n- **Límites:** no devuelvas siempre global_accuracy; no inventes ROC con labels ralos.",
  instruction:
   "1. Abre choose_metric: return fijo (bug).\n2. Implementa el umbral 0.1 (y guard n_total<=0).\n3. Conserva los prints del contrato.\n4. No hardcodees el string sin condición.",
  hint: "choose_metric = 'precision_at_k' si n_labels/n_total < 0.1.",
@@ -1942,7 +2054,7 @@ def choose_metric(n_labels, n_total):
 
 print(choose_metric(n_labels, n_total))
 print("ok", True)
-print("n", 1)
+print("con_muchas", choose_metric(50, 100))
 `,
  },
  solutionCode: {
@@ -1959,20 +2071,20 @@ def choose_metric(n_labels, n_total):
 
 print(choose_metric(n_labels, n_total))
 print("ok", True)
-print("n", 1)
+print("con_muchas", choose_metric(50, 100))
 `,
  output: `precision_at_k
 ok True
-n 1`,
+con_muchas global_accuracy`,
  },
  }
  ],
  },
 
  youDo: {
- title: "Señales auxiliares de rareza con backtest (CP-N3-C señales)",
+ title: "Señales auxiliares de rareza con backtest",
  context:
- "Construye un mini-pipeline de clustering y anomalías sobre `CASO-LIM-036` (sintético): scale → assign–update o centroides → PCA toy → flags σ + path length → fit-past/score-future → P@k con HITL. Sin concluir conducta indebida. Antes de marcar listo, podrás defender tres invariantes en 30 segundos (scale-first, fit solo en pasado, auto_guilt False).",
+ "Construye un mini-pipeline de clustering y anomalías sobre `CASO-LIM-036` (sintético): scale → assign–update o centroides → PCA toy → flags σ + path length → fit-past/score-future → P@k con HITL. Sin concluir conducta indebida. Estas señales alimentan CP-N3-C, el proyecto integrador de triage responsable de casos que entregas en S39. El starter ya trae las funciones y corre; tu trabajo es agregar el aviso en cada flag, la ruta `human_review` y pruebas de borde. Antes de marcar listo, podrás defender tres invariantes en 30 segundos (scale-first, fit solo en pasado, auto_guilt False).",
  objectives: [
  "Scale + assign–update/centroides 1D + núcleos density (eps/min_samples, contando el propio punto) con aviso ético.",
  "PCA exploratoria prudente (decision_model=False; pesos fijos, no autovectores).",
@@ -1984,6 +2096,7 @@ n 1`,
  "Backtest temporal sin leakage (test ∉ train)",
  "es-PE sintético; sin PII real",
  "Ruta humana obligatoria para flags que afectan personas",
+ "Al menos dos pruebas de borde documentadas (sd=0 y grupo vacío tras assign)",
  ],
  starterCode: `# CASO-LIM-036 · señales auxiliares (youDo)
 import statistics
@@ -2052,7 +2165,8 @@ def mean_flag_rate(windows):
  return sum(r for _, r in windows) / len(windows)
 
 def has_leakage(train_months, test_month):
- return test_month in train_months
+ # Fuga si un mes de train es el de test o uno posterior (AAAA-MM se compara como texto)
+ return any(m >= test_month for m in train_months)
 
 def precision_at_k(ranked, k):
  return sum(ranked[:k]) / k
@@ -2076,7 +2190,7 @@ if __name__ == "__main__":
  print("auto_guilt", False)
 `,
  portfolioNote:
- "Señales CP-N3-C; evidencia de utilidad de cola (P@k en top-k de la cola sintética + HITL obligatorio). En el README, una frase de impacto medible que puedas defender en 30 s — no «detectamos fraude». No PASS automático de carrera ni veredicto moral.",
+ "Señales para CP-N3-C (triage responsable de casos); evidencia de utilidad de cola (P@k en top-k de la cola sintética + HITL obligatorio). En el README, una frase de impacto medible que puedas defender en 30 s — no «detectamos fraude». No PASS automático de carrera ni veredicto moral.",
  retrospective:
   "Antes de marcar listo: (1) ¿qué invariante demuestras — scale antes de distancias, fit solo en pasado, o `auto_guilt False` en cada flag? (2) ¿qué harías distinto con datos reales vs. sintéticos (PII, capacidad real de revisor)? (3) En el README, una frase de impacto medible que puedas defender en 30 segundos: utilidad de cola (P@k + HITL), no «detectamos fraude». El error clásico es un notebook bonito que publica rareza como culpa.",
  rubric: [

@@ -89,7 +89,7 @@ const PASSABLE = 0.05
 // Paid 2026-11-18 by proposal 10 S11: the oop-domain keys now sit at every length rank (4, 6, 7
 // and 7 of 24, longest to shortest), and oop-domain leaves the "longest" list. 46 -> 45.
 const BANKS_PASSABLE_BY_LONGEST_OWED = [
-  'advanced-models', 'ai-apis-advanced', 'ai-governance',
+  'advanced-models', 'ai-governance',
   'architecture-ddd-decisions', 'career-strategy', 'collections',
   'cv-ai-integration', 'data-contracts',
   'dbt-bigquery', 'exceptions-logging',
@@ -159,6 +159,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-12-25, proposal 16 S32: microservices (feature engineering without leakage) leaves "longest"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no key shares
 // the most stem words. 31 -> 30.
+// 2026-12-25, proposal 16 S36: ai-apis-advanced (clustering, anomalies and temporal validation) leaves
+// "longest" after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no key
+// shares the most stem words. 31 -> 30.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',
