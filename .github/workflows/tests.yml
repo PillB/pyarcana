@@ -70,14 +70,43 @@ jobs:
       - name: Run ESLint
         run: bun run lint
 
+      # The Python complexity gate (scripts/complexity_gate_py.py) refuses a verdict under any
+      # Python but 3.12, the course's interpreter.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       # The ratchet tightens by rewriting its baseline, and a CI checkout discards the write:
       # a PR that cut debt would pass and leave the old ceiling for the next PR to grow back
       # into. The diff makes the tightened baseline part of the PR that earned it.
-      - name: Complexity ratchet (cyclomatic ceiling 15)
+      - name: Complexity ratchet, TypeScript (cyclomatic ceiling 10), and both baselines against the target
+        # --base-ref: the committed baseline may not be looser than the target's, so --update cannot
+        # be used to absorb new debt (QRE trial review of fefb8713, finding 3). The target is the PR's
+        # base SHA, or the previous tip on a push; a branch's first push (forty zeros) compares with
+        # main, where it left (Codex on #239: always comparing with main let curriculum/55 loosen).
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          node scripts/complexity_gate.mjs
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            git fetch --quiet --depth=1 origin main
+          else
+            git fetch --quiet --depth=1 origin "$BASE_SHA"
+          fi
+          node scripts/complexity_gate.mjs --base-ref FETCH_HEAD
           git diff --exit-code audit/fixer/complexity_baseline.json || {
             echo "::error::complexity debt fell; commit the tightened audit/fixer/complexity_baseline.json that node scripts/complexity_gate.mjs writes"
+            exit 1
+          }
+
+      # The Python ratchet, per function, counted as ESLint counts (owner decision O21). It fails
+      # closed: an unparseable file, a missing baseline, or a function that grew or is new over the
+      # ceiling fails the job. --base-ref above already checked its baseline against the target's.
+      - name: Complexity ratchet, Python (cyclomatic ceiling 10, per function)
+        run: |
+          python3 scripts/complexity_gate_py.py
+          git diff --exit-code audit/fixer/complexity_baseline_py.json || {
+            echo "::error::complexity debt fell; commit the tightened audit/fixer/complexity_baseline_py.json that python3 scripts/complexity_gate_py.py writes"
             exit 1
           }
 

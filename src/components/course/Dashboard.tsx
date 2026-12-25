@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils'
 import { IS_STATIC_SITE, siteAsset } from '@/lib/runtime-mode'
 import { t, useI18n } from '@/lib/i18n'
 import { riseIn } from '@/lib/entrance'
+import { startLabel } from '@/lib/learner-moments'
 import { SetupIntroLink } from '@/components/setup/SetupIntroLink'
 import { useIsSignedIn } from '@/components/account/useIsSignedIn'
 import { ProgressStorageNotice } from '@/components/account/ProgressStorageNotice'
@@ -160,7 +161,7 @@ export function Dashboard({ animateEntrance, meta, sections, onSelectSection, on
               className="gap-2 shadow-glow"
             >
               <Rocket className="h-4 w-4" />
-              {isReturning ? tr('progress.continue') : tr('progress.start')}
+              {isReturning ? tr('progress.continue') : startLabel(lang, nextSection.index)}
               <ArrowRight className="h-4 w-4" />
             </Button>
             {!isSignedIn && !IS_STATIC_SITE && (

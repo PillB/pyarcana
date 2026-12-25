@@ -7,6 +7,23 @@ Rules are constraints; the reasons and incidents behind them are in
 explain-and-exemplify standard and how to use the dependency graphs (concept map, glossary, track
 graphs): [`docs/agents/lesson-writing.md`](docs/agents/lesson-writing.md).
 
+## Prime directive (the owner's rules, verbatim)
+
+Path: `/AGENTS.md` at the repository root (`AGENT.md` only points here). `CLAUDE.md` points here.
+If this file is missing, recreate it from git history before doing any work.
+
+> are all features perfect and prod ready? For every feature and For every decision, research online and ask what the
+>     best expert in that field would do (supported by evidence or prepornderance of research or authoritative resources)
+>     and why they would reject your current choice; if you can name that reason, don't make the choice. Optimize for what
+>     that expert would judge correct (validating against the evidence based benchmark or feasible ideal), never for what
+>     satisfies the stated constraints most cheaply. Every trade-off you take must be stated to the user, never absorbed. give particular focus to methodological and sicentific correctness and sota techniques and practices and usability and intuitiveness of the user flow and QOL features.
+>
+> Tautological tests considered harmful. test must be falsifiable and you must be able to first identify the goal of the correct behaviour and wrong behaviour and model both in the test so not on ly it passes if no issue but it alerts if the issue reoccurs.
+>
+> if a error fix hypothesis fails once, research the error online to find how others have solved a similar issue
+
+(Owner, project goal; kept with the owner's spelling. The sections below are how this repository applies it.)
+
 **When instructions conflict:** 1 safety and authorization · 2 explicit human requirements
 in the current task · 3 preservation invariants here · 4 approved specs · 5 existing behaviour.
 
@@ -21,13 +38,100 @@ npm run test:python-strict       # every declared output line equals what the co
 npm run test:ux-gates            # glossary, first-use, identifiers, a11y, contrast
 npm run test:course-complete
 node scripts/preservation_sentinel.mjs   # approved deletions: audit/safe-agent/deletion-allowlist.json
-node scripts/complexity_gate.mjs # cyclomatic ceiling 15, ratchet
+node scripts/complexity_gate.mjs # cyclomatic ceiling 10, ratchet (TypeScript; checks both ceilings agree)
+python3.12 scripts/complexity_gate_py.py # the same ceiling for Python, per function, counted as ESLint counts (O21)
 python3 tools/fixer/ledger.py --check
 npm run test:static-journeys     # when a change touches what a page renders: CI's browser journeys
 ```
 
 Read results case-insensitively. A grep for `adversarial` hid `ADVERSARIAL(py) FAILED` for
 four rounds. A gate that could not run did not pass.
+
+## The loop for every task (R0 to R8)
+
+Each round writes a short entry in [`docs/ROUNDS.md`](docs/ROUNDS.md) and ships at least one test that
+would fail if the round's conclusion were wrong. Never skip a round silently. If a round does not
+apply, write why in docs/ROUNDS.md. A round that reaches a conclusion about behaviour ships a test;
+R0 with no past failures and R8 write "no test: <reason>" instead. The rounds index the rules above
+(pre-execution, red team, retrospective, drift); they do not replace them.
+
+| Round | What you do | The test that proves it |
+|---|---|---|
+| R0 Retrospect | Read docs/ROUNDS.md, `docs/agents/lessons.md`, `docs/SECURITY_REDTEAM_REPORT.md` and open issues and PRs; list past failures that touch this task | A regression test for each past failure touched |
+| R1 Preamble and plan | Goal, constraints, definition of done, and the review roles this change triggers (`docs/process/REVIEW_ROLES.md` section 5) | An acceptance test written first, failing at first |
+| R2 Research | Authoritative sources; URLs in [`docs/RESEARCH.md`](docs/RESEARCH.md) | Fixtures taken from the source, with the URL in the fixture |
+| R3 Alternatives (pre-execution) | At least two routes; for each, the reason the best expert would reject it; prototype the risky part of each; keep the one with no nameable rejection | A test measuring the deciding property |
+| R4 Red team | How would an attacker, a privacy reviewer, an assistive-technology user, a slow device, or a future platform version break it? Five ways per decision | One test per attack or edge case |
+| R5 Implement | Smallest change that passes; pure logic apart from platform glue | Unit tests on logic, integration or e2e tests on glue |
+| R6 Validate | Lint, unit, e2e (those that exist; mutation testing is a listed gap); compare against the benchmark from R2/R3, not against "tests pass" | The PR names the mutation that turned each new test red; documented metrics match computed ones |
+| R7 Future-proof | Simulate drift: renamed APIs, changed formats, removed features, new browser versions, new attacker behaviour, a provider change, a platform shipping the same feature; root-cause anything found | Drift tests: the system degrades to the safe state in `docs/process/REVIEW_ROLES.md` section 0, never silently |
+| R8 Report | What was done, every trade-off, what is not verified, each review role's verdict or "not reviewed by <role>" | no test: a report |
+
+## Decision red team
+
+For every decision: two alternatives, and five ways it could be wrong, limited or improved, each
+resolved with one label: `Fixed:` (a fix with a failing-first test), `Does not apply:` (with the
+evidence or a test showing it does not apply), `Trade-off T<n>:` (its number in
+[`docs/TRADEOFFS.md`](docs/TRADEOFFS.md)) or `Gap:` (stated). Record them under a "Decision red team"
+heading in the task's doc. `tests/adversarial/decision-red-team.test.mjs` checks every such section
+under `docs/process/`.
+
+## Review roles
+
+Roles: OWN (owner), ARC (architect), DEV (developer), QRE (quality, release and operations), SEC
+(security and supply chain), ADV (abuse red team), DOM (pedagogy and subject matter), DSV (statistics
+and measurement), UXA (learner UX, accessibility and Spanish writing), PRL (privacy, legal and
+platform policy), CXR (product research). Who decides, vetoes or approves at each gate, the triggers,
+how an AI reviewer is run and the reviewer prompt: [`docs/process/REVIEW_ROLES.md`](docs/process/REVIEW_ROLES.md).
+Three rules:
+- List the triggered roles at R1.
+- The author never reviews its own change: a reviewer is a fresh session given the artifact and the criteria, never the author's argument.
+- A veto counts only inside its written scope, and only the owner overrides it.
+
+Reviewer output ends with a REVIEW-RESULT v1 block; `node scripts/review_result.mjs` parses and
+combines runs, and a missing or malformed block is "not reviewed", never approval.
+
+## Tests that are rejected, and what is required
+
+A test is rejected if it would still pass with the behaviour broken. Reject: a constant compared
+with itself; the expected value computed by the code under test; synthetic data made with the code's
+own thresholds or imports; snapshots nobody reads. Require: fixtures from outside the code (the
+fixture file does not import from the source tree), positive and negative cases including hard
+negatives, held-out evaluation for anything tuned, mutation testing where a tool exists (none is
+installed yet: a gap, so name the mutation by hand in the PR), property tests where a law exists,
+and "synthetic" labels on synthetic results.
+
+## chore(lint): cyclomatic complexity ceiling
+
+Ceiling **10** (McCabe 1976; NIST SP 500-235 section 2.5: limit to 10, or "provide a written
+explanation of why the limit was exceeded"). One number per language, which must agree:
+`COMPLEXITY_CEILING` exported from `eslint.config.mjs` (ESLint `complexity`, TypeScript) and
+`[tool.ruff.lint.mccabe] max-complexity` in `pyproject.toml` (Python; Ruff's `C901` also reads it,
+as an editor warning). `node scripts/complexity_gate.mjs` enforces it on TypeScript as a ratchet:
+existing debt is listed in `audit/fixer/complexity_baseline.json` (the written explanation), and
+the count over the ceiling and the worst score may fall and may not rise; it lints a probe one
+branch over the ceiling first and says REFUSED if the probe passes. `python3.12
+scripts/complexity_gate_py.py` enforces it on Python per function, counting as ESLint counts
+(`and`/`or`, conditional expressions, comprehension `if`s and parameter defaults each add 1; owner
+decision O21), with its baseline in `audit/fixer/complexity_baseline_py.json`. In CI,
+`--base-ref` checks that neither baseline is looser than the target branch's. Tests that prove
+it bites: `tests/adversarial/agent-policy.test.mjs`, `tests/adversarial/complexity-ratchet.test.mjs`,
+`tests/adversarial/test_complexity_gate_py.py` and `tests/adversarial/test_complexity_ceiling_py.py`
+(a function at the ceiling passes, one more branch fails).
+- Lint-only commits use `chore(lint): ...`.
+- Raising the ceiling needs a written justification and the owner's approval.
+- Never dodge it with an inline disable; split the function instead.
+
+## Trade-off ledger
+
+Every trade-off goes in [`docs/TRADEOFFS.md`](docs/TRADEOFFS.md), numbered, and in the PR description.
+An absorbed trade-off is a review failure.
+
+## Definition of done
+
+The commands under "Done means these pass" pass; the rounds are recorded in docs/ROUNDS.md; the
+trade-offs are listed; anything unverified is listed as not verified; each triggered review role's
+verdict, or "not reviewed by <role>", is in the PR.
 
 ## When fixing a section
 
@@ -244,7 +348,7 @@ swallowed on a claimed path is a defect.
 `src/lib/course/sections/` · `src/lib/course/index.ts` · `src/lib/progress-store.ts` ·
 `src/lib/progress-sanitize.ts` · `prisma/migrations/` · `public/` · `tests/` ·
 `scripts/*regression*` · `scripts/static_public.spec.ts` · `learning_roadmap_52_V3.md` ·
-`.github/workflows/` · `CODEOWNERS` · this file.
+`.github/workflows/` · `CODEOWNERS` · `docs/process/REVIEW_ROLES.md` · this file.
 Inactive legacy files are `INACTIVE_PRESERVED`: excluded from manifests, never deleted.
 
 ## Testing layers
