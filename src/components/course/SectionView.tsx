@@ -28,6 +28,7 @@ import {
   ArrowRight,
   LayoutGrid,
   ChevronDown,
+  Play,
 } from 'lucide-react'
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
@@ -49,8 +50,9 @@ import {
 } from '@/components/ui/popover'
 import { useSession } from 'next-auth/react'
 import { useProgressStore, SUB_STEPS, type SubStep } from '@/lib/progress-store'
-import type { CourseSection, TheoryBlock } from '@/lib/types'
+import type { CourseSection, TheoryBlock, WeDoStep } from '@/lib/types'
 import { theoryPlayground } from '@/lib/course/theory-playground'
+import { weDoGrading } from '@/lib/course/wedo-grading'
 import {
   SELF_CHECK_PASS_PCT,
   authoredOrders,
@@ -620,6 +622,41 @@ function IDoTab({ section, onDone, done }: { section: CourseSection; onDone: () 
 }
 
 // === We Do Tab ===
+/**
+ * The We Do step's own editor: the starter code, runnable, checked against the solution's output
+ * (UX report 25 Dec: the We Do had no autograder, only «Ver solución»). Mounted on demand, so a tab
+ * with two dozen steps does not render two dozen editors. Which steps are graded is decided, and
+ * documented, in wedo-grading.ts.
+ */
+function WeDoEditor({ step, exId }: { step: WeDoStep; exId: string }) {
+  const [open, setOpen] = useState(false)
+  const grading = weDoGrading(step)
+  if (!grading || grading.mode === 'unavailable') return null
+  if (!open) {
+    return (
+      <Button variant="secondary" size="sm" className="gap-2" onClick={() => setOpen(true)} data-testid={`wedo-open-editor-${exId}`}>
+        <Play className="h-4 w-4" />
+        Resolver aquí
+      </Button>
+    )
+  }
+  return (
+    <div className="space-y-2">
+      {grading.mode === 'ungraded' && (
+        <p className="text-xs text-muted-foreground" data-testid={`wedo-ungraded-${exId}`}>
+          Este ejercicio no se corrige solo porque {grading.reason}: compara tu salida con la de la solución.
+        </p>
+      )}
+      <CodePlayground
+        initialCode={step.starterCode.code}
+        expectedOutput={grading.mode === 'graded' ? grading.expectedOutput : undefined}
+        title={step.starterCode.title}
+        testId={`wedo-editor-${exId}`}
+      />
+    </div>
+  )
+}
+
 function WeDoTab({ section, onDone, done }: { section: CourseSection; onDone: () => void; done: boolean }) {
   const [showSolutions, setShowSolutions] = useState<Record<number, boolean>>({})
 
@@ -695,6 +732,7 @@ function WeDoTab({ section, onDone, done }: { section: CourseSection; onDone: ()
                   title={step.starterCode.title}
                 />
               </div>
+              <WeDoEditor step={step} exId={exId} />
               <div>
                 <Button
                   variant="outline"

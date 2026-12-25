@@ -231,6 +231,27 @@ test.describe('PyArcana public GitHub Pages edition', () => {
     expect(m.ligatures).toBe('none')
   })
 
+  // UX report 25 Dec: the We Do had no autograder. Each runnable step now opens an editor that is
+  // checked against the solution's output; without the editor this journey has nothing to click.
+  test('a We Do step is solved and graded in its own editor', async ({ page }) => {
+    await page.goto('/pyarcana/#basics/wedo')
+    const id = 'S02-T1-A-E1'
+    await page.getByTestId(`exercise-check-${id}`).click()
+    const solution = await page.getByTestId(`exercise-feedback-${id}`).locator('code[data-code-source]').first().getAttribute('data-code-source')
+    expect(solution, 'the solution code block carries its source').toBeTruthy()
+    await page.getByTestId(`wedo-open-editor-${id}`).click()
+    const editor = page.getByTestId(`wedo-editor-${id}`)
+    const box = editor.getByRole('textbox', { name: 'Editor de código Python' })
+    await expect(box).toBeVisible()
+    await box.fill('print("no es la respuesta")')
+    await editor.getByRole('button', { name: 'Ejecutar' }).click()
+    await expect(editor.getByText('La salida no coincide con la esperada')).toBeVisible({ timeout: 60000 })
+    await expect(editor.getByTestId(`wedo-editor-${id}-mismatch`)).toContainText('Primera diferencia en la línea 1')
+    await box.fill(solution!)
+    await editor.getByRole('button', { name: 'Ejecutar' }).click()
+    await expect(editor.getByText('¡Correcto! La salida coincide con la esperada.')).toBeVisible({ timeout: 60000 })
+  })
+
   test('Proyectos opens the projects of every level', async ({ page }) => {
     // A floor, not a ceiling (D6): it catches a catalog that lost a level.
     expect(UPPER_LEVEL_CAPSTONES.length).toBeGreaterThanOrEqual(9)
