@@ -215,3 +215,22 @@ test.describe('Accessibility (axe, WCAG 2.2 AA rules)', () => {
     })
   }
 })
+
+/**
+ * Dialog close buttons speak the UI's language (UX round 2, 25 Dec 2026). Correct: in the
+ * Spanish UI the glossary's close button is named «Cerrar». Defect it guards: the dialog
+ * primitive's English default, which made seven Spanish dialogs announce "Close".
+ */
+test('the glossary dialog\'s close button is named in Spanish', async ({ page }) => {
+  await page.goto(`${BASE}/#setup`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('[data-testid="section-root"]', { timeout: 60000 })
+  await page.getByTestId('glossary-open').first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  const names = await dialog.locator('[data-slot="dialog-close"], button:has(svg.lucide-x)').evaluateAll((els) =>
+    els.map((e) => (e.textContent || e.getAttribute('aria-label') || '').trim()),
+  )
+  expect(names.length, 'no close button found in the glossary dialog').toBeGreaterThan(0)
+  expect(names, `close buttons are named ${JSON.stringify(names)}`).not.toContain('Close')
+  expect(names).toContain('Cerrar')
+})
