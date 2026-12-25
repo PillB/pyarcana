@@ -96,6 +96,7 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'files-ingestion', 'gpu-computing', 'graph-rag', 'iac',
   'integrator-final', 'integrator-phase2', 'iteration-summaries',
   'llm-finetuning', 'llmops', 'microservices', 'mlops',
+  'llm-agents', 'llm-finetuning', 'llmops', 'microservices',
   'multimodal', 'opensource', 'performance-extreme',
   'security-infra', 'setup',
   'streaming-data', 'system-design', 'tech-leadership',
@@ -144,6 +145,8 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
 // 2026-12-25, proposal 16 S28: llm-agents (data, property and integration tests) leaves "longest"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. 31 -> 30.
+// 2026-12-25, proposal 16 S29: mlops (advanced SQL and relational modelling) leaves "longest" after
+// all 24 items were rewritten; its keys sit at each length rank on 6 of 24. 31 -> 30.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',

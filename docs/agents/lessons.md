@@ -1372,3 +1372,37 @@ back. Read this list before a section round; every item cost at least one failed
   `datetime.now()` and prints `False` on any date after 21 July 2026. It is deterministic from then
   on, which is the point the block makes (a test that passed when written fails later with no code
   change); a machine whose clock is set before that date would print `True`.
+## Proposal 16, S29: errors met and how they were closed (25 Dec 2026)
+
+- **A forward reference that the target section does not keep.** S29 told the learner three times
+  that S38 covers SQLite isolation, `SQLITE_BUSY` and `BEGIN IMMEDIATE`; `grep` over
+  `s38-performance-extreme.ts` finds none of them. Root cause: the promise was written before S38
+  was, and nothing checked it. Fix: teach the minimum in S29 (a supporting block without
+  `subtopicId`, with a two-connection lab) and drop the promise. Guard:
+  `test_proposal16_s29` allows an "S38" mention only if S38 contains `BEGIN IMMEDIATE`, and fails
+  if S38 starts teaching it, so the two sections are reconciled then.
+- **Two `:memory:` connections are two databases.** An isolation demo needs two connections to the
+  same data; `sqlite3.connect(":memory:")` twice gives two empty, separate databases
+  (https://www.sqlite.org/inmemorydb.html). Fix: a file in `tempfile.TemporaryDirectory()`,
+  both connections closed before the folder is removed.
+- **SQLite has no READ COMMITTED.** The old text listed `READ COMMITTED` and `SERIALIZABLE` beside
+  a SQLite lab. SQLite transactions are serializable; the only way to read uncommitted data is
+  shared cache plus `PRAGMA read_uncommitted` (https://www.sqlite.org/isolation.html). Name other
+  engines' levels with the engine (PostgreSQL's default is READ COMMITTED,
+  https://www.postgresql.org/docs/current/transaction-iso.html).
+- **Without BEGIN, ROLLBACK still undoes the INSERT in Python's sqlite3.** With the default
+  `isolation_level` the module opens a transaction implicitly before INSERT/UPDATE/DELETE
+  (https://docs.python.org/3/library/sqlite3.html#transaction-control), so an exercise that says
+  "do not omit BEGIN" cannot detect its omission. Say so in the feedback; do not claim BEGIN is
+  what makes the rollback work.
+- **A one-branch policy cannot catch an inverted if.** With `evidence_ok = False` and the if
+  inverted, flipping the flag to True printed the pinned `abort`. Running the policy for both
+  values was not enough either: swapping the two calls with the if still inverted printed the
+  same two lines. Fix: print the flag with the action (`False abort 0`, `True commit 1`).
+- **A patch anchor found twice.** `if not evidence_ok:` occurs in the solution and in the
+  instruction text, so the replace helper refused. Fix: anchor on two or three lines of code.
+- **A failing `assertNotIn` over the whole learner text prints the whole section.** The first run
+  produced 65 KB of output for one stray word. Fix: report the word with 80 characters of context.
+- **The prose audit gave identical numbers before and after the edit.** It read the cached
+  `.fixer/events.json` (see S14 above). `rm .fixer/events.json` before each measurement: S29 went
+  from 8 sentences over 32 words and 1 run-on to 5 and 0, then 3 after splitting three more.
