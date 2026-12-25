@@ -1707,3 +1707,17 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+## Proposal 16, S46: a simplification that changed what the word means (25 Dec 2026)
+
+- **`allowed_lateness` was measured from the event, not from the window (P1).** The lesson compared
+  `watermark - event_time` with the grace and said it simplified the engines. With the watermark at 110 and
+  a grace of 5, 105 was admitted and 100 was dropped, although both belong to `[100, 110)`. In Beam a window
+  expires when the watermark passes its maximum timestamp plus the allowed lateness
+  ([Beam basics](https://beam.apache.org/documentation/basics/)). Root cause: a disclaimer stood in for the
+  rule, and the wrong rule reached the theory, the figure, the demo, three exercises, the Autocheck and the
+  You Do. A lab may leave parts out; it may not give a named term another meaning. The probe that tells the
+  two rules apart is a pair of events of the same window that must get the same label.
+- **A process-local `set` is not deduplication.** The demo of "exactly-once" never restarted the worker.
+  Restart it inside the example (clear the memory, or a `json.dumps`/`json.loads` round trip) and pin both totals.
+- **A flag the record carries is not evidence.** `second_run_changes: 0`, `overlap: False` and `checkpoint == 2`
+  were typed into the fixture. Run the merge twice, compare the intervals, count the deliveries.
