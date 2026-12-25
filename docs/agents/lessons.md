@@ -1316,3 +1316,35 @@ back. Read this list before a section round; every item cost at least one failed
   spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
   parents deleted only once their children are gone (a chunk boundary would otherwise break
   the foreign key and roll the batch back).
+
+## Proposal 16, S32: errors met and how they were closed (25 Dec 2026)
+
+- **A probe that cannot fail.** T2-B's `includes_t` was computed from a list that never held an
+  event at `t`, so it printed `False` whatever the window rule was. Root cause: the probe tested
+  the fixture, not the function. Fix: `includes_t = window_count([t], t, w) > 0`, with a mutant
+  that closes the window (`<=`) and must flip it to `True`.
+- **Flag-only fixtures teach nothing.** Most S32 weDo records carried a precomputed verdict
+  (`overlap: 0`, `uses_label: False`) and the solution read the flag back, so the S32-T4-A
+  starter already printed `PASS`. Root cause: the exercise checked a field, not a computation.
+  Fix: records now hold raw inputs (events, train rows, `inputs` lists) and the solution
+  recomputes; the new test runs each solution against a mutant of the usual mistake.
+- **The youDo acceptance contradicted the half-open window.** It required `n_e1 == 2` for
+  `[2, 5)`, which is 1 (ts 1 is outside), and `overlap == 0` while E2 sat on both sides of the
+  cut. Root cause: the expected numbers were written before the rule. Fix: expected values are
+  produced by a reference implementation inside the test, and the split drops test rows whose
+  entity is in train.
+- **`python -I` ignores `PYTHONHASHSEED`.** The negative control for `max(set(xs), key=xs.count)`
+  ran under `-I` and never changed order. Root cause: `-I` implies `-E`, which ignores every
+  `PYTHON*` variable ([Python command line, -I](https://docs.python.org/3/using/cmdline.html#cmdoption-I)).
+  Fix: that one control runs without `-I` and sets the seed in the environment.
+- **`statistics.mode` breaks ties by first appearance** (Python 3.8+), so it is the deterministic
+  choice ([statistics.mode](https://docs.python.org/3/library/statistics.html#statistics.mode)).
+- **An alias inside a gloss is a first use.** Glossing AUC as "área bajo la curva ROC" made
+  `first-use-all` report `roc-auc` used before its definition in a later section. Fix: gloss
+  without the alias.
+- **Leakage and skew were one word.** One theory block called re-fitting on serve "leakage",
+  another "skew". Fix: re-fitting on test is leakage, on serve is train–serve skew, entity overlap
+  is "contaminación del split"; `REJECT_SKEW` is its own code
+  ([Rules of ML, training-serving skew](https://developers.google.com/machine-learning/guides/rules-of-ml)).
+- **A mutation anchor must match the whole comment.** `# bien` cut `# bien: half-open` and the
+  mutant was a SyntaxError, which a lax test would have counted as "caught".

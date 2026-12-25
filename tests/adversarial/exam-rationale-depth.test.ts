@@ -111,11 +111,14 @@ const STOP_WORDS = new Set(`
  * explanations; its 15 thin ones are gone.
  * 2026-11-25: 419 - proposal 12 S27 rewrote all 24 async-concurrency (pytest strategy) explanations;
  * its 4 thin ones are gone.
+ * 2026-12-25: 401 - proposal 16 S32 rewrote all 24 microservices (feature engineering without
+ * leakage) explanations to say why each distractor is wrong; its 18 thin ones are gone.
  */
-const THIN_RATIONALES_OWED = 419
+const THIN_RATIONALES_OWED = 401
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
- * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24). */
-const THIN_BANKS_OWED = 18
+ * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
+ * 18 -> 17, proposal 16 S32 (microservices was at 18 of 24). */
+const THIN_BANKS_OWED = 17
 /**
  * The same debt by bank, so a failure can name the bank that grew and list its thin items. Every
  * bank is listed, the clean ones at 0, so a bank that stops being read is noticed: losing a bank
@@ -128,7 +131,7 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   'data-engineering': 0, 'databases-orm': 0, rag: 0, fastapi: 0, 'rapidfuzz-entity': 0,
   'computer-vision': 0, 'rpa-advanced': 0, 'streamlit-dashboards': 0, 'integrator-phase1': 0,
   'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 4, 'streaming-data': 7,
-  microservices: 18, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
+  microservices: 0, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
   'ai-apis-advanced': 19, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
   'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 22, llmops: 23, multimodal: 23,
   iac: 24, 'gpu-computing': 24, opensource: 24, 'ai-governance': 23, 'data-contracts': 1,

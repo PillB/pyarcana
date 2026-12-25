@@ -95,7 +95,7 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'dbt-bigquery', 'exceptions-logging',
   'files-ingestion', 'gpu-computing', 'graph-rag', 'iac',
   'integrator-final', 'integrator-phase2', 'iteration-summaries',
-  'llm-agents', 'llm-finetuning', 'llmops', 'microservices', 'mlops',
+  'llm-agents', 'llm-finetuning', 'llmops', 'mlops',
   'multimodal', 'opensource', 'performance-extreme',
   'security-infra', 'setup',
   'streaming-data', 'system-design', 'tech-leadership',
@@ -142,6 +142,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
+// 2026-12-25, proposal 16 S32: microservices (feature engineering without leakage) leaves "longest"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no key shares
+// the most stem words. 31 -> 30.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',
