@@ -1962,14 +1962,14 @@ if __name__ == "__main__":
       },
       {
         question: "Actualizar un golden con drift sin revisión es:",
-        options: ["Buena práctica de velocidad en CI porque el job vuelve a verde", "Riesgo de ocultar regresiones de matching al reescribir el contrato", "Obligatorio en cada merge del matcher", "Irrelevante si el job es verde a veces en la semana"],
+        options: ["Buena práctica de velocidad en CI porque el job vuelve a verde", "Riesgo de ocultar regresiones de matching al reescribir el contrato", "Obligatorio en cada merge del matcher", "Irrelevante si el job sale verde la mayoría de las veces durante la semana"],
         correctIndex: 1,
         explanation:
           "La reconciliación debe ser aprobada por un humano con nota de cambio: sin revisión, el golden deja de proteger el contrato y esconde bugs de matching.",
       },
       {
         question: "Sobre-mocking típico en el matcher:",
-        options: ["Probar lógica pura real de normalize/comparador en el contrato de borde", "Usar sqlite en memoria para materializar pares candidatos", "Acoplar el test a detalles internos y ocultar bugs con dobles que siempre pasan", "Fijar seed en generadores de casos de propiedad"],
+        options: ["Probar lógica pura real de normalize/comparador en el contrato de borde", "Usar sqlite en memoria para materializar pares candidatos sin levantar un contenedor de Postgres", "Acoplar el test a detalles internos y ocultar bugs con dobles que siempre pasan", "Fijar seed en generadores de casos de propiedad"],
         correctIndex: 2,
         explanation:
           "Mockea solo I/O externo (HTTP/DB/reloj); deja el corazón del matching real bajo prueba cuando es puro y barato. Un lambda que siempre devuelve True es un overmock débil.",

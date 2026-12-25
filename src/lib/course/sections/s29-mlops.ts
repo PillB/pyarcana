@@ -2543,28 +2543,28 @@ if __name__ == "__main__":
     questions: [
       {
         question: "entity_a < entity_b en el par sirve para:",
-        options: ["Evitar duplicar el mismo par en orden invertido", "Inferir fraude", "Borrar historia", "Subir isolation"],
+        options: ["Evitar duplicar el mismo par en orden invertido", "Ordenar los pares por score antes de insertarlos", "Garantizar que entity_a sea siempre la entidad más antigua del registro", "Permitir que el índice de block_key se use en ambas direcciones"],
         correctIndex: 0,
         explanation:
           "Con entity_a < entity_b (orden canónico) el par (e1,e2) y (e2,e1) no coexisten. No implica fraude ni parentesco: solo evita duplicar el mismo candidato en la cola.",
       },
       {
         question: "Append-only en decisions significa:",
-        options: ["UPDATE del label in place sin rastro", "Drop de tabla cada noche", "Nueva fila por cambio de decisión", "Solo un match eterno"],
+        options: ["UPDATE del label in place sin rastro", "Guardar solo la última decisión, con un campo updated_at", "Nueva fila por cambio de decisión", "Prohibir que una decisión cambie una vez escrita"],
         correctIndex: 2,
         explanation:
           "Cada cambio de label es un INSERT nuevo. Así conservas provenance (quién/cuándo/evidence_ref) y puedes auditar la historia del par.",
       },
       {
         question: "Decisión y evidencia deben:",
-        options: ["Confirmarse en transacciones separadas siempre", "Ignorar rollback", "Vivir solo en logs de texto", "Ser atómicas en la misma transacción lógica"],
+        options: ["Confirmarse en transacciones separadas siempre", "Guardarse la evidencia en un archivo JSON aparte de la base", "Vivir solo en logs de texto", "Ser atómicas en la misma transacción lógica"],
         correctIndex: 3,
         explanation:
           "Si falla la evidencia, ROLLBACK también de la decisión. Decisión huérfana rompe el almacén de verdad (atomicidad ACID).",
       },
       {
         question: "El repository pattern:",
-        options: ["Esparce SQL por toda la app a propósito", "Encapsula acceso a datos y facilita tests con :memory:", "Reemplaza constraints", "Marca fraude automático"],
+        options: ["Genera el SQL automáticamente a partir de las clases, como un ORM completo", "Encapsula acceso a datos y facilita tests con :memory:", "Sustituye los constraints de la base por validaciones en Python", "Guarda en caché todas las consultas para no volver a la base"],
         correctIndex: 1,
         explanation:
           "El repository es el borde de persistencia: métodos como pending() y get() ocultan SQL y se prueban inyectando una conexión :memory:. Preferible NOT EXISTS a NOT IN si pair_id puede ser NULL.",
@@ -2572,7 +2572,7 @@ if __name__ == "__main__":
       {
         question:
           "Una migración que hace DROP de pairs sin backup en el lab debe…",
-        options: ["rechazarse: no_drop_without_backup es parte del contrato", "ejecutarse en producción si el SQL es corto", "silenciar el error de IntegrityError", "usar SELECT * sin WHERE para ir más rápido"],
+        options: ["rechazarse: no_drop_without_backup es parte del contrato", "ejecutarse en el lab sin backup, porque los datos son sintéticos y se regeneran", "ejecutarse dentro de una transacción, que ya sirve de respaldo", "ejecutarse si antes se exporta solo el esquema con .schema"],
         correctIndex: 0,
         explanation:
           "Gobernanza de esquema: cambios destructivos requieren backup y versionado en schema_migrations. El lab entrena el hábito antes de tocar producción.",
@@ -2580,7 +2580,7 @@ if __name__ == "__main__":
       {
         question:
           "En SQLite, un REFERENCES en el DDL garantiza la FK en runtime si…",
-        options: ["siempre, sin configuración adicional", "solo si usas PostgreSQL en la misma máquina", "solo cuando PRAGMA foreign_keys = ON en esa conexión", "solo si el score del par es > 0.5"],
+        options: ["siempre, sin configuración adicional", "solo si usas PostgreSQL en la misma máquina", "solo cuando PRAGMA foreign_keys = ON en esa conexión", "solo si la tabla referenciada se creó antes que la que la referencia"],
         correctIndex: 2,
         explanation:
           "SQLite deja las foreign keys apagadas por defecto. Cada conexión debe ejecutar PRAGMA foreign_keys = ON; si no, un entity_id fantasma se inserta sin error y el almacén miente.",
@@ -2595,7 +2595,7 @@ if __name__ == "__main__":
       {
         question:
           "Si `EXPLAIN QUERY PLAN` muestra SCAN sobre pairs al filtrar por block_key, la lectura correcta es…",
-        options: ["Ya hay índice mágico aunque no lo creaste", "El motor recorre la tabla; un índice en block_key puede pasar el plan a SEARCH/INDEX", "SCAN significa que el resultado es siempre vacío", "Debes imprimir la palabra INDEX sin mirar el plan"],
+        options: ["SCAN es el plan óptimo para un filtro por igualdad, así que no hay nada que mejorar", "El motor recorre la tabla; un índice en block_key puede pasar el plan a SEARCH/INDEX", "La consulta ya usa un índice; SCAN solo indica que lee las filas en orden", "El plan cambiará solo si reescribes el WHERE con BETWEEN en vez de ="],
         correctIndex: 1,
         explanation:
           "SCAN = recorrido completo. Tras CREATE INDEX en la columna de filtro, vuelve a pedir el plan: si aparece INDEX/SEARCH, el índice está ayudando a esa consulta concreta. El texto del plan es diagnóstico, no una API estable entre versiones.",

@@ -326,6 +326,9 @@
   font-size: 0.875rem;
   line-height: 1.65;
   tab-size: 4;
+  /* Code shows the characters typed: no ligature turns -> into an arrow or != into ≠ (UX report M6). */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 /* Dark code pane (always dark for readability of syntax) — tokens tuned for WCAG AA vs pane bg */
 .code-block-dark {

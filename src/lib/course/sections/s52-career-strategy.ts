@@ -2109,11 +2109,11 @@ assert status in {"READY", "BLOCKED"}
         explanation: "El gate es conductual y medible: 52/52, 12/12 capstones, CP-FINAL y regresión completa pasan sin compensar CP-N4-C.",
       },
       {
-        question: "En CASO-PER-052-3B con availability=0.999, slo=0.995, backup_age_h=3, rpo_h=4, rollback_min=8, rto_min=15 y restore_verified=True, ¿qué corresponde?",
+        question: "En CASO-PER-052-3B con availability=0.999, slo=0.995, backup_age_h=3, rpo_h=4, recovery_min=11, rto_min=15 y restore_verified=True, ¿qué corresponde?",
         options: ["PASS/CONTINUE: cumple SLO y RPO/RTO medidos con restore verificado", "NO_GO_RESILIENCE: un backup de 3 horas es demasiado antiguo para un release de producción", "aprobar solo con un tabletop verbal sin reloj", "RUN_DISASTER_EXERCISE aunque el flag de restore ya esté en True"],
         correctIndex: 0,
         explanation:
-          "S52-T3-B exige availability ≥ SLO, backup_age_h ≤ rpo_h, rollback_min ≤ rto_min y restore verificado. El fixture cumple; un tabletop sin números no cuenta. Breach → `NO_GO_RESILIENCE`; falta de drill → `RUN_DISASTER_EXERCISE`.",
+          "S52-T3-B exige availability ≥ SLO, backup_age_h ≤ rpo_h, recovery_min ≤ rto_min y restore verificado. El RTO se mide hasta que el servicio vuelve a funcionar, no hasta que termina el rollback. El fixture cumple; un tabletop sin números no cuenta. Breach → `NO_GO_RESILIENCE`; falta de drill → `RUN_DISASTER_EXERCISE`.",
       },
       {
         question: "En el capstone CP-FINAL, un claim de mejora de TTR sin baseline congelado ni contribución personal documentada, ¿qué corresponde?",
