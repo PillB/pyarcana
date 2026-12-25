@@ -208,7 +208,7 @@ residual 2 aceptable True`,
       subtopicId: "S40-T2-A",
       paragraphs: [
         "La alta **cohesión** agrupa reglas que cambian por la misma razón (p. ej. el scoring de triage junto a su política de abstención). El bajo **acoplamiento** evita que la interfaz o el SQL dicten el lenguaje del dominio. La presentación habla con la aplicación, y el dominio no importa drivers de base de datos ni frameworks web. En el código, las cuatro capas se llaman `presentation`, `application`, `domain` e `infrastructure`. Si mañana cambias Postgres por un almacén de documentos, el lenguaje de triage no debería reescribirse.",
-        "La revisión recibe las capas y sus flechas de dependencia, y busca dos prohibidas. `presentation→infrastructure` se salta la aplicación, y `domain→infrastructure` ata el dominio a un detalle externo. En cambio, `infrastructure→domain` está permitida, porque el adaptador mira hacia adentro. Una flecha prohibida devuelve `REDRAW_BOUNDARY`. Un grafo ausente o vacío devuelve `REVIEW_LAYER_OWNER`: sin flechas no hay nada que revisar, y eso no equivale a tener capas limpias.",
+        "La revisión recibe las capas y sus flechas de dependencia, y busca dos prohibidas. `presentation→infrastructure` se salta la aplicación, y `domain→infrastructure` ata el dominio a un detalle externo. En cambio, `infrastructure→domain` está permitida, porque el adaptador mira hacia adentro. Esta revisión busca solo esos dos atajos. Otras flechas también rompen la regla, como `application→infrastructure` o cualquiera que salga de `domain`; en tu dossier, agrégalas a `FORBIDDEN`. Una flecha prohibida devuelve `REDRAW_BOUNDARY`. Un grafo ausente o vacío devuelve `REVIEW_LAYER_OWNER`: sin flechas no hay nada que revisar, y eso no equivale a tener capas limpias.",
         "En `CASO-LIM-040`, la interfaz de intake de Red Andina (formularios sintéticos de Lima) no llama al almacén ER directamente: pasa por `application`. El worker de infraestructura implementa el puerto que el dominio declara. Si en tu diagrama la interfaz consulta la base de datos, redibuja la frontera antes de aprobar el dossier, aunque el atajo ahorre un día de trabajo.",
       ],
       code: {
@@ -418,7 +418,7 @@ merged 0.7`,
       heading: "Diagramas C4, flujo y ADRs",
       subtopicId: "S40-T4-A",
       paragraphs: [
-        "**C4** comunica la arquitectura en cuatro niveles de zoom: context, container, component y code. **Context** muestra las personas y los sistemas externos. **Container** muestra lo que se ejecuta por separado, como api, worker, db y object store (almacén de archivos). Este laboratorio usa los dos primeros. Un **ADR** acompaña al dibujo y registra el contexto, la decisión, su estado (**status**) y las **consecuencias**. Esta sección pide además las **alternativas** evaluadas y la señal de **rollback**, es decir, cómo se deshace la decisión si sale mal.",
+        "**C4** comunica la arquitectura en cuatro niveles de zoom: context, container, component y code. **Context** muestra las personas y los sistemas externos. **Container** muestra lo que se ejecuta por separado, como api, worker, db y object store (almacén de archivos). Este laboratorio usa los dos primeros. Un **diagrama de flujo** los completa: muestra en qué orden pasa un caso por intake, ER y triage, y quién responde por cada paso. Un **ADR** acompaña al dibujo y registra el contexto, la decisión, su estado (**status**) y las **consecuencias**. Esta sección pide además las **alternativas** evaluadas y la señal de **rollback**, es decir, cómo se deshace la decisión si sale mal.",
         "La revisión exige contenido. Un ADR con el título `rollback` y el valor vacío pasa una comprobación de nombres, y deja al equipo sin salida el día que falle la cola. Si un campo está vacío, hay menos de dos alternativas o el estado no es `accepted`, la salida es `RETURN_ADR_TO_DRAFT`. Si el documento no dice en qué estado está, se pide `REQUEST_ARCH_REVIEW`.",
         "En `CASO-LIM-040`, el C4 de Red Andina muestra al analista de triage y al banco partner en context; en container aparecen api, worker, db y object_store. El ADR-001 documenta por qué se eligió una cola asíncrona (picos de intake en Lima) y qué alternativas se descartaron (HTTP síncrono y un lote nocturno). Para revertirla basta `feature_flag_off`: apagar un interruptor de configuración, sin desplegar código.",
         "**Rúbrica de calidad de un ADR**, que usarás en el You Do. El **contexto** nombra un estímulo real del negocio, y hay al menos dos **alternativas** evaluadas. Las **consecuencias** incluyen la ganancia y el costo que queda. El **rollback** se puede ejecutar en una release (una entrega de versión) o menos. El estado pasa a `accepted` cuando un dueño contactable firma en `accepted_by`.",
@@ -2404,7 +2404,7 @@ def assess(record: dict) -> str:
 
 base = {
     "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
-    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido; el contexto y la firma ya se revisaron en E1
     "adr_status": "accepted",
 }
 casos = {
@@ -2435,7 +2435,7 @@ for nombre, record in casos.items():
 
 base = {
     "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
-    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido; el contexto y la firma ya se revisaron en E1
     "adr_status": "accepted",
 }
 casos = {
@@ -2489,7 +2489,7 @@ def decide(record: dict) -> str:
 
 base = {
     "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
-    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido; el contexto y la firma ya se revisaron en E1
     "adr_status": "accepted",
 }
 casos = {
@@ -2521,7 +2521,7 @@ for nombre, decision in decisiones.items():
 
 base = {
     "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
-    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido; el contexto y la firma ya se revisaron en E1
     "adr_status": "accepted",
 }
 casos = {

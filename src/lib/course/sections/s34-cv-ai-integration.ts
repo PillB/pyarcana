@@ -592,7 +592,7 @@ c_fn 10 capacity 2 thr 0.9`,
       paragraphs: [
         "Entre «claramente no revisar» y «claramente revisar» hay una **banda gris**. Forzar 0/1 ahí fabrica confianza falsa: en el código, 0.49 y 0.51 salen con etiquetas opuestas aunque el modelo casi no los distingue. La función `decide(score)` devuelve `skip` (dejar fuera) bajo `low`, `review` sobre `high` y `abstain` entre ambos, bordes incluidos.",
         "Abstenerse es una salida tan válida como las otras dos. El caso pasa a una segunda mirada humana sin etiqueta previa, así que también ocupa tiempo del equipo y se cuenta en la capacidad. El umbral de T4-A dice quién entra primero a la cola; la banda dice en qué casos el sistema no opina.",
-        "Antes de poner un umbral en producción mira dos cosas más. La **sensibilidad** cuenta cuántos casos cambian de decisión si mueves el corte un poco, por ejemplo de 0.5 a 0.6: si son muchos, el corte es frágil. Un **slice** es un subgrupo de casos que comparten un valor, como la región o el tipo de arista del grafo de S31.",
+        "Antes de poner un umbral en producción mira dos cosas más. La **sensibilidad** cuenta cuántos casos cambian de decisión si mueves el corte un poco, por ejemplo de 0.5 a 0.6: si son muchos, el corte es frágil. No la confundas con la «sensibilidad» de otros textos, que es otro nombre del recall. Un **slice** es un subgrupo de casos que comparten un valor, como la región o el tipo de arista del grafo de S31.",
         "Calcular la métrica **por slice** muestra lo que el promedio esconde. En el código, el recall global es 0.75, pero en la región sur es 0.5: allí se pierde la mitad de los casos. Es un problema para esas personas y para el producto, y S35 lo trabaja a fondo.",
         "`CASO-LIM-034`: score 0.5 (o 0.55 en el You Do) con low=0.3 y high=0.7 da `abstain`. Registrar `decision=force_1`, es decir, forzar un 1 en la banda, recibe `REJECT_FORCE_LABEL`. Si `low` o `high` no están documentados, la política pide `REQUEST_ABSTAIN_BAND`. El score ordena la revisión y nunca prueba fraude ni parentesco.",
       ],
@@ -1817,7 +1817,7 @@ print(*[decide(r) for r in (valid, panel, sin_prevalencia, prevalencia_none, cer
         kind: "guided",
         title: "Brier medio del set, no de un punto",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-3A` evalúas si el score se puede leer como probabilidad.\n- **Meta:** calcular el Brier medio de tres sets y comparar la media de `p` con la frecuencia observada.\n- **Éxito:** `parejo` PASS 0.25, `confiado` REJECT_UNCALIBRATED 0.325 y `disperso` REJECT_UNCALIBRATED 0.175.\n- **Límites:** el Brier promedia todo el set, no el primer caso; no cambies los umbrales 0.25 y 0.1.",
+          "- **Contexto:** en `CASO-LIM-034-3A` evalúas si el score se puede leer como probabilidad.\n- **Meta:** calcular el Brier medio de tres sets y comparar la media de `p` con la frecuencia observada.\n- **Éxito:** `parejo` PASS 0.25, `confiado` REJECT_UNCALIBRATED 0.325 y `disperso` REJECT_UNCALIBRATED 0.175.\n- **Límites:** el Brier promedia todo el set, no el primer caso; no cambies los umbrales 0.25 y 0.1. El 0.25 es el Brier de responder siempre 0.5 y el 0.1 es una tolerancia: los dos son topes del laboratorio. Con una clase rara, compara el Brier con el de responder siempre la prevalencia; con 0.025, esa constante ya da 0.024.",
         instruction:
           "1. Abre el starter: el Brier usa solo el primer caso (DEFECT).\n2. Promedia `(p − y)²` sobre todos los pares con `zip`.\n3. Deja `mean_p` y `freq` como están: aquí el set completo funciona como un solo bin.\n4. Compara `disperso` con `parejo`: tiene mejor Brier y aun así se rechaza.",
         hint: "Suma los cuadrados de todos los pares y divide entre la cantidad de casos.",
@@ -2760,6 +2760,7 @@ def build_workbench_report(scores, labels, capacity=CAPACITY):
         "cost": cost,
         "capacity": capacity,
         "n_review": sum(pred),
+        "n_abstain": sum(decide(s) == "abstain" for s in scores),
         "decision_sample": decide(0.55),
     }
 
@@ -2779,7 +2780,7 @@ if __name__ == "__main__":
         print(key, value)
 `,
     portfolioNote:
-      "Cierre de CP-N3-B: adjunta el `thr-v1` que devuelva tu búsqueda sobre los cinco scores, su costo, la capacidad 2 y un `reliability_bin` o el Brier. Escribe además un párrafo en español profesional que explique que el score prioriza revisión humana y no prueba fraude ni parentesco. Agrega una limitación: elegiste y mediste el umbral en los mismos cinco casos, así que su costo es optimista. En S35 conectarás este reporte con la explicación de cada score y la equidad por slice.",
+      "Cierre de CP-N3-B: adjunta el `thr-v1` que devuelva tu búsqueda sobre los cinco scores, su costo, la capacidad 2 y un `reliability_bin` o el Brier. Escribe además un párrafo en español profesional que explique que el score prioriza revisión humana y no prueba fraude ni parentesco. Agrega una limitación: elegiste y mediste el umbral en los mismos cinco casos, así que su costo es optimista. Anota también cuántos casos caen en la banda: con estos cinco scores son tres. Sumados al caso de la cola son cuatro revisiones para una capacidad de 2, y ese límite hay que decirlo. En S35 conectarás este reporte con la explicación de cada score y la equidad por slice.",
     rubric: [
       { criterion: "Reporte completo: matriz, P/R/F1, precision@k, Brier y bin, umbral con versión y banda de abstención", weight: "25%" },
       { criterion: "Correctitud técnica de confusión, Brier y choose_thr por búsqueda, con capacidad 2 y con capacidad 3", weight: "20%" },
@@ -2795,7 +2796,7 @@ if __name__ == "__main__":
     questions: [
       {
         question: "Con desbalance fuerte en una cola de revisión, conviene priorizar:",
-        options: ["Accuracy, ponderada por el peso de cada clase", "Precision/recall o PR-AUC (familia PR) de la cola", "ROC-AUC sola, sin medir la precision ni el tamaño de la cola", "La matriz de confusión sin umbral, para ver todo a la vez"],
+        options: ["Accuracy, la fracción de aciertos sobre el total de casos", "Precision/recall o PR-AUC (familia PR) de la cola", "ROC-AUC sola, sin medir la precision ni el tamaño de la cola", "La matriz de confusión sin umbral, para ver todo a la vez"],
         correctIndex: 1,
         explanation:
           "Accuracy engaña con prevalencia baja; P/R y la familia PR describen mejor la cola de revisión.",
@@ -2844,7 +2845,7 @@ if __name__ == "__main__":
       },
       {
         question: "Si precision@k es alta, pero load > capacity del equipo de analistas, el workbench debe:",
-        options: ["Mantener el umbral: la métrica de top-k ya está validada", "Ampliar la cola y priorizar por score dentro del excedente", "Tratar overload como breach operativo (reevaluar thr / k) aunque la métrica de top-k luzca bien", "Repartir el excedente entre analistas de otras colas"],
+        options: ["Mantener el umbral: la métrica de top-k ya está validada", "Ampliar la cola y priorizar por score dentro del excedente", "Tratar la sobrecarga como un incumplimiento operativo y revisar el umbral o k", "Repartir el excedente entre analistas de otras colas"],
         correctIndex: 2,
         explanation:
           "Una cola brillante en el papel que satura a los humanos no es operable: capacity y thr versionado van juntos.",

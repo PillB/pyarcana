@@ -2496,15 +2496,15 @@ def revisar(nombre: str, prueba) -> None:
 if __name__ == "__main__":
     revisar("bound", lambda: [pick(measure_bound(240, 12)), pick(measure_bound(100, 95))])
     revisar("cola", cola_ok)
-    revisar("timeout", lambda: fetch_policy(2500, 1)["status"] == "timeout")
+    revisar("timeout", lambda: [fetch_policy(ms, 1)["status"] for ms in (2500, 1000)] == ["timeout", "ok"])
     revisar("slo", lambda: slo_status(120, 1000, 27) == {"slo_ok": False, "quedan": -7})
-    revisar("runbook", lambda: set(runbook()) == set(SINTOMAS))
+    revisar("runbook", lambda: all(runbook().get(s, {}).get(k) for s in SINTOMAS for k in ("check", "action")))
     mismos_efectos, retoma = comparar_con_caida()
     print("mismos_efectos", mismos_efectos)
     print("retoma_en_score", retoma)
 `,
     portfolioNote:
-      "Es la parte de operación de CP-N3-C. Guarda en el portafolio la salida del programa antes y después de completar el paso 3: el cambio de `False` a `True` es la evidencia de idempotencia. Si quieres ir más lejos, detén el proceso de verdad con Ctrl+C entre dos pasos y vuelve a lanzarlo sobre el mismo archivo.",
+      "Es la parte de operación de CP-N3-C. Guarda en el portafolio la salida del programa antes y después de completar el paso 3: el cambio de `False` a `True` es la evidencia de idempotencia. Si quieres ir más lejos, detén el proceso de verdad con Ctrl+C entre dos pasos y vuelve a lanzarlo sobre el mismo archivo. Para eso cambia la carpeta temporal por una fija y guarda también en disco las keys del `Receptor`, porque en memoria se pierden al cerrar el programa.",
     rubric: [
       { criterion: "Recuperación: mismos efectos tras la caída y reanudación en el paso siguiente", weight: "25%" },
       { criterion: "Límites de carga: bound justificado con dos lecturas, cola con maxsize y timeout con acción", weight: "20%" },
@@ -2525,7 +2525,7 @@ if __name__ == "__main__":
       },
       {
         question: "Backpressure evita:",
-        options: ["Que los tests de carga tarden demasiado en CI", "Que un proveedor lento supere su timeout", "Que un paso se repita después de un reinicio", "Colas infinitas y OOM"],
+        options: ["Que los tests de carga tarden demasiado en CI", "Que un proveedor lento supere su timeout", "Que un paso se repita después de un reinicio", "Colas sin tope que agotan la memoria"],
         correctIndex: 3,
         explanation: "Una cola con maxsize acota memoria y fuerza al productor a esperar o rechazar bajo pico.",
       },

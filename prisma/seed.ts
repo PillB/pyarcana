@@ -11554,7 +11554,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
     },
     {
       concept: 'drift-incidents-rollback-human',
-      question: 'La media del score subió de 0.42 a 0.61 sin cambios en el intake y sin incidente. ¿Cuál es la primera respuesta?',
+      question: 'La media del score subió de 0.42 a 0.61 con la misma cantidad de casos por día y sin incidente. ¿Cuál es la primera respuesta?',
       options: [
         'Volver al modelo anterior, porque los scores se movieron',
         'Bajar el umbral para que la cola recupere el volumen que tenía en validación',
