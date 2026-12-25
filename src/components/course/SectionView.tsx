@@ -82,6 +82,7 @@ import { followOtherTabs, followProgressReset, useTheoryCheckpoints } from '@/li
 import type { StepTarget } from '@/lib/course/step-nav'
 import { ExamView } from './ExamView'
 import { CodePlayground } from './CodePlayground'
+import { readDraft } from '@/components/course/code-drafts'
 import { t, useI18n } from '@/lib/i18n'
 import { popIn, riseIn } from '@/lib/entrance'
 
@@ -631,7 +632,7 @@ function IDoTab({ section, onDone, done }: { section: CourseSection; onDone: () 
  * documented, in wedo-grading.ts.
  */
 function WeDoEditor({ step, exId }: { step: WeDoStep; exId: string }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => readDraft(exId) !== undefined)
   const grading = weDoGrading(step)
   if (!grading || grading.mode === 'unavailable') return null
   if (!open) {
@@ -653,6 +654,7 @@ function WeDoEditor({ step, exId }: { step: WeDoStep; exId: string }) {
         initialCode={step.starterCode.code}
         expectedOutput={grading.mode === 'graded' ? grading.expectedOutput : undefined}
         title={step.starterCode.title}
+        draftKey={exId}
         testId={`wedo-editor-${exId}`}
       />
     </div>

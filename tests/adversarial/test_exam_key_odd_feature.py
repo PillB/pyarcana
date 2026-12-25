@@ -47,10 +47,12 @@ FEATURES = {"code": CODE, "an absolute": ABSOLUTE}
 #: 2026-12-25, proposal 16 S32: microservices leaves the same way.
 #: 2026-12-25, proposal 16 S36: ai-apis-advanced leaves the same way.
 #: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 banks -> 12.
+#: 2026-12-25, proposal 16 batch 3 (S41 to S46): 12 banks -> 10.
+#: 2026-12-25, proposal 16 S47-S52: 10 banks -> 9.
 KEY_ODD_FEATURE_OWED = {
     "collections": 1, "exceptions-logging": 2, "files-ingestion": 3, "functions-contracts": 2,
-    "gpu-computing": 1, "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 1,
-    "modules-packaging-cli": 3, "setup": 6, "tech-leadership": 1, "text-unicode-regex": 3,
+    "integrator-phase2": 1, "iteration-summaries": 4, "modules-packaging-cli": 3, "setup": 6,
+    "text-unicode-regex": 3,
 }
 
 

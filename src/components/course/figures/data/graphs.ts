@@ -89,9 +89,9 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
 
   'S48-evidence-allowlist': {
     kind: 'graph',
-    headline: 'La allowlist decide qué puede citarse, no solo qué existe',
+    headline: 'La lista de roles decide qué puede buscarse y citarse',
     nodes: [
-      { id: 'u', label: 'usuario', sub: 'rol soporte', tint: 3, col: 0, row: 0 },
+      { id: 'u', label: 'usuario', sub: 'rol public', tint: 3, col: 0, row: 0 },
       { id: 'd1', label: 'd1#sla', sub: 'permitido', tint: 2, col: 1, row: 0 },
       { id: 'd2', label: 'anexo legal', sub: 'fuera de rol', tint: 5, col: 1, row: 1 },
       { id: 'r', label: 'respuesta', tint: 1, col: 2, row: 0 },
@@ -101,7 +101,7 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
       { from: 'd1', to: 'r', label: 'cita' },
       { from: 'u', to: 'd2', label: 'no puede ver', derived: true },
     ],
-    note: 'Deduplicar por el texto colapsa fragmentos iguales de documentos con permisos distintos, y el superviviente puede ser el prohibido.',
+    note: 'El filtro va antes de ordenar: un fragmento prohibido no recibe puntaje y no le quita el lugar a uno permitido.',
   },
 
 
@@ -143,19 +143,19 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
 
   'S51-trace-spans': {
     kind: 'graph',
-    headline: 'Una traza es un árbol, no una lista de logs',
+    headline: 'Cada paso apunta a su padre y la traza forma un árbol',
     nodes: [
       { id: 'req', label: 'petición', sub: 'trace_id', tint: 3, col: 0, row: 0 },
-      { id: 'ret', label: 'retrieval', tint: 1, col: 1, row: 0 },
-      { id: 'gen', label: 'generación', tint: 2, col: 1, row: 1 },
-      { id: 'tool', label: 'tool', tint: 4, col: 2, row: 1 },
+      { id: 'ret', label: 'retrieval', sub: 'docs', tint: 1, col: 1, row: 0 },
+      { id: 'gen', label: 'generación', sub: 'cites', tint: 2, col: 1, row: 1 },
+      { id: 'tool', label: 'tool', sub: 'get_case', tint: 4, col: 2, row: 1 },
     ],
     edges: [
       { from: 'req', to: 'ret', label: 'span hijo' },
       { from: 'req', to: 'gen', label: 'span hijo' },
       { from: 'gen', to: 'tool', label: 'span nieto' },
     ],
-    note: 'El coste y la latencia se leen por span: sumar solo el total esconde qué etapa se llevó el p95.',
+    note: 'El costo y la latencia se leen por span: con solo el total no sabes qué paso fue el lento.',
   },
 
   'S22-recipient-resolution': {
@@ -243,28 +243,28 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
     edges: [
       { from: 'c', to: 'v', label: 'payload' },
       { from: 'v', to: 'h', label: 'ya tipado' },
-      { from: 'h', to: 'w', label: '202 + id', derived: true },
+      { from: 'h', to: 'w', label: 'job en cola', derived: true },
     ],
-    note: 'El trabajo largo se encola antes de responder; devolver 200 y seguir trabajando pierde el job al reiniciar.',
+    note: 'El handler registra el job, lo deja en la cola durable y responde 201. Un job que solo vive en memoria se pierde al reiniciar.',
   },
 
   'S50-judge-ensemble': {
     kind: 'graph',
-    headline: 'Tres jueces, y el desacuerdo va a adjudicación',
+    headline: 'Primero el código, después la persona y el juez',
     nodes: [
       { id: 'r', label: 'respuesta', tint: 1, col: 0, row: 0 },
-      { id: 'd', label: 'determinista', sub: 'schema + cita', tint: 2, col: 1, row: 0 },
-      { id: 'h', label: 'humano', tint: 3, col: 1, row: 1 },
-      { id: 'l', label: 'LLM', tint: 4, col: 2, row: 1 },
-      { id: 'a', label: 'adjudicación', tint: 5, col: 2, row: 0 },
+      { id: 'd', label: 'determinista', sub: 'sin cita: nota 0', tint: 2, col: 1, row: 0 },
+      { id: 'h', label: 'persona', sub: 'una muestra', tint: 3, col: 2, row: 0 },
+      { id: 'l', label: 'juez LLM', tint: 4, col: 2, row: 1 },
+      { id: 'a', label: 'adjudicación', sub: 'segunda persona', tint: 5, col: 3, row: 0 },
     ],
     edges: [
       { from: 'r', to: 'd' },
-      { from: 'r', to: 'h' },
-      { from: 'r', to: 'l' },
-      { from: 'h', to: 'a', label: 'desacuerdo', derived: true },
-      { from: 'l', to: 'a', label: 'desacuerdo', derived: true },
+      { from: 'd', to: 'h', label: 'cumple' },
+      { from: 'd', to: 'l', label: 'cumple' },
+      { from: 'h', to: 'a', label: 'distinta nota', derived: true },
+      { from: 'l', to: 'a', label: 'distinta nota', derived: true },
     ],
-    note: 'El acuerdo humano-LLM se mide antes de usar al LLM como juez; por debajo del umbral, se recalibra.',
+    note: 'Con un acuerdo menor que 0.75 no se adjudica ítem por ítem: el juez se recalibra.',
   },
 }
