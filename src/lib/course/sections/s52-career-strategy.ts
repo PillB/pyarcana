@@ -2091,13 +2091,13 @@ assert status in {"READY", "BLOCKED"}
     questions: [
       {
         question: "¿Qué evidencia permite aprobar la revalidación CF-1 (stakeholders, jobs y métricas) en CASO-PER-052?",
-        options: ["un print sin assert ni versión", "una captura de pantalla sin fuente", "datos personales reales para que parezca auténtico", "matriz stakeholder/job/métrica con evidencia y baseline congelado"],
+        options: ["un print sin assert ni versión", "una captura de pantalla sin fuente", "una lista de stakeholders con sus métricas, sin baseline congelado ni evidencia de origen", "matriz stakeholder/job/métrica con evidencia y baseline congelado"],
         correctIndex: 3,
         explanation: "S52-T1-A exige matriz viva + baseline_frozen; evidencia decorativa o PII no satisface el contrato (REOPEN_CF1 / INTERVIEW_STAKEHOLDER).",
       },
       {
         question: "Si un release integra contexts con DB compartida y sin contract tests, ¿qué acción del laboratorio preserva el gate?",
-        options: ["continuar y ocultar el warning en el README", "STOP_INTEGRATION_RELEASE y conservar evidencia del schema roto", "inventar contract tests en el PR sin correrlos", "borrar el context relationship para simplificar el monólito"],
+        options: ["continuar y ocultar el warning en el README", "STOP_INTEGRATION_RELEASE y conservar evidencia del schema roto", "aprobar el release y abrir un ticket para agregar los contract tests en la próxima versión", "borrar el context relationship para simplificar el monólito"],
         correctIndex: 1,
         explanation:
           "S52-T2-A falla cerrado con `STOP_INTEGRATION_RELEASE` cuando faltan los seis contexts versionados o aparece shared_database; no convierte breach en éxito silencioso.",
@@ -2110,7 +2110,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "En CASO-PER-052-3B con availability=0.999, slo=0.995, backup_age_h=3, rpo_h=4, rollback_min=8, rto_min=15 y restore_verified=True, ¿qué corresponde?",
-        options: ["PASS/CONTINUE: cumple SLO y RPO/RTO medidos con restore verificado", "NO_GO_RESILIENCE porque el backup tiene 3 horas", "aprobar solo con un tabletop verbal sin reloj", "RUN_DISASTER_EXERCISE aunque el flag de restore ya esté en True"],
+        options: ["PASS/CONTINUE: cumple SLO y RPO/RTO medidos con restore verificado", "NO_GO_RESILIENCE: un backup de 3 horas es demasiado antiguo para un release de producción", "aprobar solo con un tabletop verbal sin reloj", "RUN_DISASTER_EXERCISE aunque el flag de restore ya esté en True"],
         correctIndex: 0,
         explanation:
           "S52-T3-B exige availability ≥ SLO, backup_age_h ≤ rpo_h, rollback_min ≤ rto_min y restore verificado. El fixture cumple; un tabletop sin números no cuenta. Breach → `NO_GO_RESILIENCE`; falta de drill → `RUN_DISASTER_EXERCISE`.",

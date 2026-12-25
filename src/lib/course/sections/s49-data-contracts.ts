@@ -2261,7 +2261,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Si ocurre la condición de error de S49, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["continuar y ocultar el warning", "inventar evidencia faltante", "emitir STOP_AGENT y conservar evidencia", "borrar el trace para reducir ruido"],
+        options: ["pedir al usuario que confirme por chat y continuar con el siguiente paso", "inventar evidencia faltante", "emitir STOP_AGENT y conservar evidencia", "borrar el trace para reducir ruido"],
         correctIndex: 2,
         explanation: "El contrato falla cerrado con STOP_AGENT; no convierte incertidumbre o breach en éxito.",
       },
@@ -2279,7 +2279,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Una *tool* con `side_effect` y sin `approval_present` en red abierta debe…",
-        options: ["bloquearse hasta approval y scope en granted", "ejecutarse para maximizar autonomía", "elevar privilegios de red automáticamente", "reproducir effects en cada replay sin log"],
+        options: ["bloquearse hasta approval y scope en granted", "ejecutarse para maximizar autonomía", "ejecutarse si la tool está en el allowlist, aunque la aprobación llegue después", "reproducir effects en cada replay sin log"],
         correctIndex: 0,
         explanation: "Tool-use fail-closed: side effects y network abiertos requieren approval y scope explícitos.",
       },
@@ -2291,7 +2291,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Si `steps > max_steps` o `cost_pen > max_cost_pen`, el agente debe…",
-        options: ["continuar hasta cumplir el goal a cualquier costo", "abrir network=open automáticamente", "duplicar effects para compensar", "detenerse con razón de presupuesto y no inventar éxito"],
+        options: ["continuar hasta cumplir el goal y reportar al final el costo y los pasos excedidos", "abrir network=open automáticamente", "duplicar effects para compensar", "detenerse con razón de presupuesto y no inventar éxito"],
         correctIndex: 3,
         explanation: "Stopping conditions y budgets terminan el run con estado explícito (STOP_BUDGET_EXHAUSTED).",
       },

@@ -1,8 +1,11 @@
 # Requisitos de uso responsable
 
-Evita ejes engañosos, denominadores ocultos, resultados obsoletos, claims no soportados.
+El informe describe medianas y conteos, y dice sus límites. Un hallazgo nombra su evidencia y deja
+la decisión en `None`: la decide una persona después de revisar.
 
 ## Lo que este proyecto NO hace
-- No decide adversamente sobre personas sin revisión humana.
-- No infiere automáticamente fraude, parentesco, colusión, asociación criminal, propiedad beneficiaria ni relación causal.
-- No sobreinterpreta asociaciones como causalidad.
+- No decide nada sobre personas.
+- No aprueba el paquete: `approval` siempre es `pending_review`.
+- No marca la checklist visual: la marca quien miró el dashboard, el Excel y el informe.
+- No escribe 0 donde falta un dato, ni publica una mediana sin su `n`.
+- No dice por qué una región tiene un ticket mayor.

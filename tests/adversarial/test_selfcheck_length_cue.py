@@ -27,6 +27,23 @@ BATCH_1 = [
     "s09-exceptions-logging", "s10-modules-packaging-cli", "s11-oop-domain", "s12-apis-sql-geo",
     "s13-evidence-dashboard",
 ]
+#: 2026-12-25, proposal 17: the gate covers every live section. "Always longest" passed 29 of the 52
+#: (S15, S17, S19-S21, S25, S26, S28, S30, S32, S33, S35-S52) until 88 distractors were lengthened
+#: (each keeping its wrong meaning) so that no section's key is the longest in more than half of its
+#: questions. Retired section files (s07-pandas, s08-visualization, s09-sklearn, s10-testing,
+#: s11-advanced-topics) are not in the course and are not read.
+LATER = [
+    "s14-security", "s15-stdlib-deep", "s16-wxpython-gui", "s17-packaging", "s18-data-engineering",
+    "s19-databases-orm", "s20-rag", "s21-fastapi", "s22-rapidfuzz-entity", "s23-computer-vision",
+    "s24-rpa-advanced", "s25-streamlit-dashboards", "s26-integrator-phase1", "s27-async-concurrency",
+    "s28-llm-agents", "s29-mlops", "s30-security-infra", "s31-streaming-data", "s32-microservices",
+    "s33-advanced-models", "s34-cv-ai-integration", "s35-system-design", "s36-ai-apis-advanced",
+    "s37-dbt-bigquery", "s38-performance-extreme", "s39-integrator-phase2", "s40-architecture-ddd",
+    "s41-llm-finetuning", "s42-graph-rag", "s43-llmops", "s44-multimodal", "s45-iac",
+    "s46-gpu-computing", "s47-opensource", "s48-ai-governance", "s49-data-contracts",
+    "s50-tech-leadership", "s51-integrator-final", "s52-career-strategy",
+]
+ALL_LIVE = BATCH_1 + LATER
 #: Self-checks that "always longest" passes today. Exact: remove a section once its distractors are rewritten.
 # 2026-11-11, proposal 10 S01: the commit-message self-check got a distractor longer than its key,
 # so s01-setup no longer answers to "pick the longest".
@@ -74,18 +91,19 @@ class StrategyCanFail(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("node"), "needs node to read the section modules")
-class BatchOneSelfChecks(unittest.TestCase):
+class EverySectionSelfCheck(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         done = subprocess.run(
-            ["node", "--import", "tsx", "scripts/selfcheck_export.mts", *BATCH_1],
+            ["node", "--import", "tsx", "scripts/selfcheck_export.mts", *ALL_LIVE],
             cwd=ROOT, capture_output=True, text=True, check=True, timeout=300,
         )
         cls.by_section = json.loads(done.stdout)
 
     def test_every_section_was_read(self) -> None:
-        self.assertEqual(sorted(self.by_section), sorted(BATCH_1))
-        self.assertGreaterEqual(sum(len(q) for q in self.by_section.values()), 100)
+        self.assertEqual(sorted(self.by_section), sorted(ALL_LIVE))
+        self.assertEqual(len(ALL_LIVE), 52)
+        self.assertGreaterEqual(sum(len(q) for q in self.by_section.values()), 350)
 
     def test_always_longest_is_exactly_the_owed(self) -> None:
         self.assertEqual(sorted(passable(self.by_section, max)), sorted(LONGEST_OWED))

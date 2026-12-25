@@ -2095,7 +2095,7 @@ print("manifest_written", man_path.exists())
     questions: [
       {
         question: "openpyxl sin Excel instalado evalúa fórmulas automáticamente:",
-        options: ["Siempre sí", "Solo en Linux", "Solo named ranges", "No; suele devolver la fórmula o cache si existe"],
+        options: ["Siempre sí", "Solo en Linux", "Sí, pero solo las fórmulas que usan rangos con nombre (named ranges)", "No; suele devolver la fórmula o cache si existe"],
         correctIndex: 3,
         explanation:
           "openpyxl no trae motor Excel: una fórmula recién escrita se lee como texto (`=A1+A2`). `data_only=True` solo devuelve cache si Excel ya calculó el archivo. En CI headless materializa el número en Python.",
@@ -2137,7 +2137,7 @@ print("manifest_written", man_path.exists())
       },
       {
         question: "En un batch, un xlsx con contenedor roto suele disparar:",
-        options: ["KeyError de pandas", "UnicodeDecodeError de csv", "BadZipFile (u error de zip al abrir)", "Timeout de red HTTP"],
+        options: ["Un KeyError de pandas al buscar una hoja que no existe en el libro", "UnicodeDecodeError de csv", "BadZipFile (u error de zip al abrir)", "Timeout de red HTTP"],
         correctIndex: 2,
         explanation:
           "Un `.xlsx` es un zip; contenedor dañado → `BadZipFile`. Se clasifica como corrupt, se cuarentena y el resto del lote continúa con contadores auditables.",

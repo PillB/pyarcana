@@ -2533,7 +2533,7 @@ assert not missing
       },
       {
         question: "Si un actor autenticado pide el caso de otro tenant sin resource binding, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["continuar y ocultar el warning", "inventar evidencia faltante", "borrar el trace para reducir ruido", "emitir DENY_CROSS_TENANT y conservar evidencia"],
+        options: ["devolver el caso pero registrar el acceso cruzado para revisarlo después", "inventar evidencia faltante", "borrar el trace para reducir ruido", "emitir DENY_CROSS_TENANT y conservar evidencia"],
         correctIndex: 3,
         explanation: "Authn ≠ authz: identidad correcta sin pertenencia del recurso → DENY_CROSS_TENANT con audit trail; no se convierte un breach en éxito.",
       },
@@ -2545,13 +2545,13 @@ assert not missing
       },
       {
         question: "El canal de notificaciones añade un campo opcional `currency` sin tocar `amount`, y el lector v1 sigue pasando. ¿Qué tipo de evolución es?",
-        options: ["rename_required silencioso (aceptable sin versión)", "rupture que obliga VERSION_SCHEMA siempre", "evolución aditiva segura si la unión de tags sigue exhaustiva", "permiso para omitir handled_tags en el deploy"],
+        options: ["rename_required silencioso (aceptable sin versión)", "ruptura: todo campo nuevo obliga a VERSION_SCHEMA, aunque sea opcional y el lector v1 pase", "evolución aditiva segura si la unión de tags sigue exhaustiva", "permiso para omitir handled_tags en el deploy"],
         correctIndex: 2,
         explanation: "Cambios aditivos opcionales preservan lectores previos; rename o tags sin handler exigen VERSION_SCHEMA o MIGRATE_CONSUMERS.",
       },
       {
         question: "Una URL de adjunto apunta a `http://169.254.169.254/` (metadata cloud). ¿Qué control fail-closed aplica en S42-T3-A?",
-        options: ["confiar en el esquema https del cliente", "allowlist de hosts: rechazar si el host no está en el catálogo", "aceptar y filtrar el body después del fetch", "bloquear solo si el path contiene `passwd`"],
+        options: ["confiar en el esquema https del cliente", "allowlist de hosts: rechazar si el host no está en el catálogo", "aceptar la URL y filtrar del body los datos sensibles después de hacer el fetch", "bloquear solo si el path contiene `passwd`"],
         correctIndex: 1,
         explanation: "SSRF se corta antes del socket: host ∉ allowlist → REJECT_UNTRUSTED_INPUT. No se mitiga después del fetch ni solo por path.",
       },
