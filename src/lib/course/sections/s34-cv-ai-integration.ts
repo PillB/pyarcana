@@ -16,55 +16,55 @@ export const section34: CourseSection = {
   title: "Métricas, desbalance, calibración y umbrales",
   shortTitle: "Métricas y umbrales",
   tagline:
-    "De scores del baseline a una cola humana calibrada: métricas honestas, thr versionado y abstención — nunca autofraude",
+    "Del score del baseline a una cola de revisión humana: métricas que no engañan, un umbral versionado y permiso para abstenerse, sin acusar de fraude a nadie",
   estimatedHours: 9,
   level: "Integración avanzada",
   phase: 2,
   icon: "Gauge",
   accentColor: "bg-gradient-to-br from-fuchsia-500 to-purple-900",
   jobRelevance:
-    "En un equipo de investigación de relaciones (fintech, compliance o riesgo de crédito en LatAm), cuando tu baseline ya produce scores de priorización, el paso que separa un notebook de un producto operable es convertir esos scores en una cola de revisión humana. Aquí aprendes a medir con honestidad bajo desbalance (esto es, cuando una clase es muy minoritaria), a calibrar fuera de muestra y a versionar umbrales por costo y capacidad del equipo. Entregas precision y recall de la cola, no autoetiquetas de fraude: entity resolution o matching de identidad nunca equivale a parentesco ni a fraude.",
+    "En un equipo que investiga relaciones entre clientes (fintech, cumplimiento normativo o riesgo de crédito en LatAm), tu baseline ya produce scores de prioridad. El paso que falta es convertirlos en una cola que las personas del equipo puedan atender. Aquí aprendes a medir bajo desbalance, es decir, cuando una clase es muy minoritaria. También aprendes a **calibrar** (que un 0.7 signifique cerca de 70 % de positivos) y a elegir umbrales según el costo de cada error y la capacidad del equipo. Entregas una cola medida, no etiquetas de fraude: que dos registros coincidan no prueba parentesco ni fraude.",
   learningOutcomes: [
     {
-      text: "Calcular matriz de confusión completa (TP/FP/FN/TN), precision, recall, F1 y average precision de ranking cuando la clase positiva es rara",
+      text: "Calcular la matriz de confusión completa (TP/FP/FN/TN), precision, recall, F1 y average precision, que resume la calidad de un ranking sin fijar un corte",
     },
     {
-      text: "Medir precision@k y recall@k de una cola ordenada y detectar overload frente a la capacidad diaria de analistas",
+      text: "Medir precision@k y recall@k (las mismas métricas sobre los k primeros casos de la cola) y detectar sobrecarga frente a la capacidad diaria de analistas",
     },
     {
-      text: "Aplicar pesos por clase o reequilibrar los ejemplos solo dentro del fold de train y documentar la política CV-safe (test intacto)",
+      text: "Reequilibrar clases con pesos o repitiendo ejemplos solo dentro del fold de train, y comprobar que ningún caso de test quedó en train",
     },
     {
-      text: "Reportar prevalencia (base rate) junto a P/R y rechazar accuracy como única métrica bajo desbalance",
+      text: "Reportar la prevalencia (*base rate*, la proporción de positivos) junto a precision y recall, y rechazar la accuracy como única métrica bajo desbalance",
     },
     {
-      text: "Calcular Brier medio sobre un conjunto y un bin de reliability (mean_p vs. frecuencia observada)",
+      text: "Calcular el Brier, el error cuadrático medio de las probabilidades, y comparar en un tramo de scores la probabilidad media con la frecuencia observada",
     },
     {
-      text: "Aplicar un calibrador afín (una recta recortada: no es Platt, que ajusta una sigmoide, pero basta para ver el mecanismo sin dependencias) solo sobre holdout versionado, nunca sobre el test final",
+      text: "Ajustar un calibrador afín (una recta recortada entre 0 y 1) en casos apartados y medirlo en otros, nunca en los mismos",
     },
     {
-      text: "Elegir umbral thr-vN buscando candidatos por costo (c_fp, c_fn) sujeto a capacidad de revisión",
+      text: "Elegir el umbral de menor costo entre los que caben en la capacidad de revisión y guardarlo con versión (`thr-v1`) y con los costos que lo justifican",
     },
     {
-      text: "Implementar banda de abstención (skip / abstain / review) y no forzar etiqueta 0/1 en zona gris",
+      text: "Implementar una banda de abstención con tres salidas (skip, abstain, review) que no fuerza una etiqueta 0/1 en la zona gris",
     },
   ],
   theory: [
     {
             heading: "Un score no es una decisión",
       paragraphs: [
-        "Al final de S33 cada caso tiene un número. Ese número no dice a quién revisar: para eso hace falta un corte, y elegir dónde cortar es una decisión de negocio con consecuencias que no son simétricas. Esta sección convierte el número en una cola que un equipo humano puede realmente atender.",
-        "El primer paso es dejar de mirar el acierto global. Con cinco casos y dos que importan, la exactitud es un promedio que esconde justo lo que necesitas saber: cuántos de los que marcaste valían la pena —**precisión**— y cuántos de los que valían la pena marcaste —**recall**. Subir una casi siempre baja la otra, y cuál priorizas depende de qué error duele más.",
-        "Hay una propiedad distinta del score que suele confundirse con acierto. Un modelo está **calibrado** cuando, de los casos a los que asignó 0.7, aproximadamente el 70% resulta positivo. Un modelo puede ordenar perfectamente y estar pésimamente calibrado — sirve para priorizar, no sirve para decir «hay un 70% de probabilidad». Y en cuanto alguien lea ese número como probabilidad, la diferencia importa.",
-        "Recién entonces se elige el umbral, y se elige con dos restricciones reales: cuánto cuesta cada tipo de error, y cuántos casos por día puede revisar el equipo. Un corte que produce el doble de casos de los que caben en la jornada no es más seguro; es una cola que crece hasta que alguien empieza a cerrar casos sin mirarlos.",
-        "La pregunta que gobierna la sección tiene dos partes: **¿dónde corto, y quién paga el error de cada lado?** Y el límite de siempre sigue en pie — priorizar una cola de revisión no es determinar fraude ni parentesco, y la banda intermedia existe justamente para que un humano decida.",
+        "Al final de S33 cada caso tiene un número. Ese número no dice a quién revisar: para eso hace falta un corte. Elegir dónde cortar es una decisión de negocio, porque un error de un lado cuesta más que uno del otro. Esta sección convierte el número en una cola que un equipo humano puede atender.",
+        "El primer paso es dejar de mirar solo la **accuracy**, la fracción de aciertos sobre el total. Con cinco casos y dos que importan, ese promedio esconde lo que necesitas saber. **Precision** dice cuántos de los que marcaste valían la pena, y **recall**, cuántos de los que valían la pena marcaste. Subir una casi siempre baja la otra, y cuál priorizas depende de qué error duele más.",
+        "Hay una propiedad distinta del score que suele confundirse con acierto. Un modelo está **calibrado** cuando, de los casos a los que asignó 0.7, aproximadamente el 70% resulta positivo. Un modelo puede ordenar perfectamente y estar pésimamente calibrado: sirve para priorizar, pero no para decir «hay un 70% de probabilidad». En cuanto alguien lea ese número como probabilidad, la diferencia importa.",
+        "Recién entonces se elige el umbral, y se elige con dos restricciones reales: cuánto cuesta cada tipo de error y cuántos casos por día puede revisar el equipo. Si el corte produce el doble de casos de los que caben en la jornada, la cola crece hasta que alguien empieza a cerrar casos sin mirarlos.",
+        "La pregunta que gobierna la sección tiene dos partes: **¿dónde corto, y quién sufre el error de cada lado?** El límite de siempre sigue en pie: priorizar una cola de revisión no es determinar fraude ni parentesco. Por eso hay una banda intermedia en la que el sistema se **abstiene**, es decir, no decide y deja el caso a una persona.",
       ],
       callout: {
         type: "info",
-        title: "Cierre CP-N3-B — promesa del día",
+        title: "Qué entregas al cerrar la sección",
         content:
-          "Ranking calibrado para humanos. Matching ≠ parentesco ni fraude. Sin PII real. `REJECT_*` / `REQUEST_*` son políticas de cola del workbench. Al final del You Do tendrás un reporte con confusión, precision@k, Brier, thr-v* y abstain.",
+          "Esta sección cierra CP-N3-B, el proyecto integrador «Mesa de trabajo de investigación de relaciones» que empezó en S31. Al final del You Do tendrás un reporte con la matriz de confusión, precision@k, Brier (el error de las probabilidades), un umbral versionado y la banda de abstención. Que dos registros sean la misma persona no prueba parentesco ni fraude, y aquí no hay datos personales reales.",
       },
     },
     {
@@ -72,51 +72,10 @@ export const section34: CourseSection = {
       optional: true,
       paragraphs: [
         "Bloque de referencia. Orden de los subtemas, hilo del caso y códigos de política.",
-        "**Orden de los subtemas.** T1 mide confusión y calidad del ranking. T2 enfrenta el desbalance y la prevalencia. T3 introduce Brier y la calibración sobre un holdout. T4 cierra con el umbral por costo y capacidad, y la banda de abstención.",
-        "**Hilo del caso.** El escenario es uno solo —`CASO-LIM-034`— y el You Do cierra sobre su tablero de cinco scores con sus etiquetas. Los demos de cada subtema, en cambio, usan conjuntos deliberadamente diminutos y hechos a medida de la métrica que enseñan: dos casos para la matriz de confusión, cuatro puntos para el barrido de umbral, cuatro para calibración. Es a propósito, y conviene saberlo antes de comparar cifras entre subtemas: cada juego está dimensionado para que puedas calcular la métrica **a mano**, que es la única forma de saber si la entendiste. Por eso el umbral del You Do se descubre con los cinco puntos y no se copia del demo de cuatro.",
-        "**Códigos de política del workbench** (no son de Python). `REJECT_*` significa que la evidencia está completa pero rompe la política — usar exactitud sola, remuestrear globalmente, un umbral sin versionar, forzar una etiqueta dentro de la banda de abstención. `REQUEST_*` significa que falta un campo necesario para decidir.",
+        "**Orden de los subtemas.** T1 mide confusión y calidad del ranking. T2 enfrenta el desbalance y la prevalencia. T3 introduce Brier y la calibración sobre un **holdout**, un conjunto de casos apartado que el modelo base no vio. T4 cierra con el umbral por costo y capacidad, y la banda de abstención.",
+        "**Hilo del caso.** El escenario es uno solo, `CASO-LIM-034`, y el You Do cierra sobre su tablero de cinco scores con sus etiquetas. Los demos usan conjuntos diminutos hechos a medida de la métrica que enseñan: dos casos para la matriz de confusión, cuatro puntos para el umbral, cuatro para Brier. Cada juego está dimensionado para que calcules la métrica **a mano**. Por eso las cifras no se comparan entre subtemas, y el umbral del You Do sale de su propia búsqueda.",
+        "**Códigos de política del workbench** (no son de Python). `REJECT_*` significa que la evidencia está completa pero rompe la política: publicar solo accuracy, remuestrear globalmente, un umbral sin versionar o forzar una etiqueta dentro de la banda de abstención. `REQUEST_*` significa que falta un dato necesario para decidir. El asterisco reemplaza el nombre de cada caso, y cada subtema presenta los suyos.",
       ],
-    },
-    {
-      heading: "ROC-AUC: qué mide y qué deja fuera",
-      paragraphs: [
-        "`ROC` abrevia *receiver operating characteristic*; `AUC` significa área bajo la curva. **ROC-AUC** indica qué tan bien distingue un clasificador las dos clases al considerar todos los umbrales posibles. La curva ROC recorre todos los cortes posibles. En cada corte enfrenta el **recall** con la **tasa de falsos positivos**, la fracción `FP/(FP+TN)` de negativos que entrarían por error.",
-        "**ROC-AUC** resume esa curva en un número entre 0 y 1 para medir qué tan bien ordena el score las dos clases sin elegir todavía un corte. También puede leerse así: tomas un positivo y un negativo; ROC-AUC es la fracción de pares en que el positivo recibe mayor score. Un empate cuenta como medio acierto.",
-        "Ejemplo resuelto: los positivos tienen scores `0.9` y `0.7`; los negativos, `0.8` y `0.1`. Las cuatro comparaciones dan `True, True, False, True`: tres aciertos de cuatro, por lo que ROC-AUC es `0.75`. En otro corte, `TP=2`, `FP=10` y `TN=990` producen una tasa de falsos positivos de `0.01`, pero una precision de apenas `2/12 = 0.167`.",
-        "Antes de ejecutar el código, escribe las cuatro comparaciones y predice ambas medidas. Luego cambia el segundo score positivo de `0.7` a `0.85`: lo correcto es obtener cuatro `True` y ROC-AUC `1.0`. Eso prueba un orden perfecto solo para esos cuatro casos; no prueba calibración ni una cola útil en datos nuevos.",
-      ],
-      code: {
-        language: "python",
-        title: "roc_auc_paso_a_paso.py",
-        code: `positive_scores = [0.9, 0.7]
-negative_scores = [0.8, 0.1]
-
-comparisons = [
-    positive > negative
-    for positive in positive_scores
-    for negative in negative_scores
-]
-roc_auc = sum(comparisons) / len(comparisons)
-
-print("comparisons", comparisons)
-print("roc_auc", roc_auc)
-
-tp, fp, tn = 2, 10, 990
-false_positive_rate = fp / (fp + tn)
-precision = tp / (tp + fp)
-print("false_positive_rate", round(false_positive_rate, 3))
-print("precision", round(precision, 3))`,
-        output: `comparisons [True, True, False, True]
-roc_auc 0.75
-false_positive_rate 0.01
-precision 0.167`,
-      },
-      callout: {
-        type: "info",
-        title: "Dos preguntas distintas",
-        content:
-          "ROC-AUC pregunta si el score ordena positivos por encima de negativos a través de todos los cortes. Precision y la familia PR preguntan qué proporción de la cola seleccionada resulta positiva. Para decidir una cola humana necesitas la segunda pregunta, además de capacidad y costo.",
-      },
     },
     {
       heading: "Matriz de confusión, precision, recall y F1",
@@ -125,13 +84,16 @@ precision 0.167`,
         caption:
           "Bajar el umbral atrapa más positivos y llena la cola; subirlo la vacía y deja pasar casos. No hay opción sin coste.",
         alt:
-          "Dos matrices de confusión, una con umbral bajo y otra con umbral alto.",
+          "Dos matrices de confusión sobre 100 casos, 10 de ellos positivos. Con el umbral bajo: 9 positivos atrapados, 1 perdido y 30 falsas alarmas. Con el umbral alto: 5 atrapados, 5 perdidos y 4 falsas alarmas.",
       },
       subtopicId: "S34-T1-A",
       paragraphs: [
-        "Con **desbalance**, un solo porcentaje de aciertos (accuracy) engaña: si casi nadie necesita revisión, predecir siempre «no revisar» luce genial en el dashboard y no prioriza a nadie. Piensa en la cola como un filtro de calidad, no como un concurso de aciertos globales. **Precision** responde: de lo que mandas a cola, ¿cuánto era realmente positivo? **Recall** responde: de los positivos reales, ¿cuántos atrapaste? **F1** es la media armónica de ambos: castiga cuando uno de los dos se desploma. Cuando el costo de un FN pesa más que el de un FP (perder un caso que sí merecía revisión), la familia se generaliza a **Fβ** con β>1. En el workbench anclamos en F1 y dejamos el desbalance de costos al umbral versionado de T4.",
-        "Operación concreta: a partir de `y` (verdad) y `pred` (decisión binaria) cuentas la matriz completa **TP, FP, FN y TN**. Luego `P = TP/(TP+FP)`, `R = TP/(TP+FN)`, `F1 = 2·P·R/(P+R)` (con cuidado de ceros: si no hay predicciones positivas, P=0; si no hay positivos reales, R=0). **Average precision (AP)** resume el ranking sin fijar un thr: ordenas por score descendente y promedias la precision en cada positivo recuperado. Es el espíritu de la curva precision-recall (PR) y una aproximación a PR-AUC. Para una cola con pocos positivos, PR y AP muestran directamente la calidad de lo recuperado; ROC-AUC mide el orden entre clases, pero por sí sola no muestra la precision ni el volumen de trabajo en un corte.",
-        "Mini-caso `CASO-LIM-034`: con `y=[1,0]` y `pred=[1,1]` obtienes TP=1, FP=1, FN=0, TN=0 → P=0.5, R=1.0, F1≈0.667. Atrapaste el positivo, pero la mitad de la cola era ruido. El workbench trata costos de FP (cola ruidosa, horas de analista) y FN (miss operativo) por separado en T4. Si solo publicas accuracy, la política responde `REJECT_ACCURACY_ONLY`; si faltan counts, `REQUEST_CONFUSION`.",
+        "Con **desbalance**, es decir, cuando una clase es mucho más rara que la otra, la accuracy engaña. Si casi nadie necesita revisión, predecir siempre «no revisar» luce genial en el dashboard y no prioriza a nadie. **Precision** responde: de lo que mandas a cola, ¿cuánto era realmente positivo? **Recall** responde: de los positivos reales, ¿cuántos atrapaste?",
+        "**F1** es la media armónica de ambos: castiga cuando uno de los dos se desploma. Si perder un caso que merecía revisión cuesta más que revisar uno de más, F1 se generaliza a **Fβ** (F-beta) con β mayor que 1, que da más peso al recall. En el workbench usamos F1 y dejamos la diferencia de costos al umbral de T4.",
+        "Operación concreta: a partir de `y` (verdad) y `pred` (decisión binaria) cuentas la **matriz de confusión**, que tiene cuatro celdas. **TP** son los positivos que mandaste a cola y **FP**, los negativos que mandaste por error. **FN** son los positivos que dejaste pasar y **TN**, los negativos que dejaste fuera con razón. Luego `P = TP/(TP+FP)`, `R = TP/(TP+FN)` y `F1 = 2·P·R/(P+R)`; si un denominador es cero, el lab devuelve 0.",
+        "**Average precision (AP)** resume el ranking sin fijar un umbral: ordenas por score descendente y promedias la precision en cada positivo recuperado. Es la forma habitual de resumir en un número la curva precision-recall (PR), la que dibuja ambas métricas en cada corte. Si dos casos empatan en score, esta versión corta los cuenta en el orden de llegada, así que un empate puede mover el AP.",
+        "Mini-caso `CASO-LIM-034`: con `y=[1,0]` y `pred=[1,1]` obtienes TP=1, FP=1, FN=0, TN=0. De ahí salen P=0.5, R=1.0 y F1≈0.667: atrapaste el positivo, pero la mitad de la cola era ruido.",
+        "El final del código muestra la trampa de la accuracy sobre veinte casos con un solo positivo. La regla que nunca manda a nadie a revisión acierta 0.95 y su recall es 0. Por eso, si un reporte solo publica accuracy, la política responde `REJECT_ACCURACY_ONLY`; si faltan los conteos de la matriz, responde `REQUEST_CONFUSION`.",
       ],
       code: {
         language: "python",
@@ -164,33 +126,86 @@ ap = average_precision([0.9, 0.6, 0.4, 0.1], [1, 0, 1, 0])
 print("tp_fp_fn_tn", (tp, fp, fn, tn))
 print("p_r_f1", (round(p, 3), round(r, 3), round(f1, 3)))
 print("ap", round(ap, 3))
-print("accuracy_only", False)`,
+
+# Error: publicar solo la accuracy de una regla que nunca manda a revisión
+y = [1] + [0] * 19
+nunca = [0] * 20
+accuracy = sum(a == b for a, b in zip(y, nunca)) / len(y)
+print("error: accuracy", accuracy)
+# Corrección: la matriz completa muestra el positivo perdido
+tp, fp, fn, tn = confusion_counts(y, nunca)
+print("correccion:", (tp, fp, fn, tn), "recall", precision_recall_f1(tp, fp, fn)[1])`,
         output: `tp_fp_fn_tn (1, 1, 0, 0)
 p_r_f1 (0.5, 1.0, 0.667)
 ap 0.833
-accuracy_only False`,
+error: accuracy 0.95
+correccion: (0, 0, 1, 19) recall 0.0`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "Implementa confusión completa + P/R/F1 (y AP de ranking) antes de publicar accuracy. Breach → REJECT_ACCURACY_ONLY; sin counts → REQUEST_CONFUSION.",
+          "Implementa la matriz completa, P/R/F1 y el AP del ranking antes de publicar accuracy. Un reporte que solo trae accuracy recibe REJECT_ACCURACY_ONLY; uno sin conteos, REQUEST_CONFUSION.",
+      },
+    },
+    {
+      heading: "ROC-AUC: qué mide y qué deja fuera",
+      paragraphs: [
+        "La precision y el recall que acabas de calcular dependen de un corte. La curva **ROC** (*receiver operating characteristic*) es el dibujo de todos los cortes posibles. En cada uno enfrenta el **recall** con la **tasa de falsos positivos**, la fracción `FP/(FP+TN)` de negativos que entrarían por error.",
+        "**ROC-AUC** es el área bajo esa curva (*area under the curve*), un número entre 0 y 1. Mide qué tan bien ordena el score las dos clases, sin elegir todavía un corte. También puede leerse así: tomas un positivo y un negativo; ROC-AUC es la fracción de pares en que el positivo recibe mayor score. Un empate cuenta como medio acierto.",
+        "Ejemplo resuelto: los positivos tienen scores `0.9` y `0.7`; los negativos, `0.8` y `0.1`. Las cuatro comparaciones valen `1, 1, 0, 1`: tres aciertos de cuatro, por lo que ROC-AUC es `0.75`. Si el segundo positivo empata en `0.8` con un negativo, ese par vale `0.5` y el total sube a `0.875`.",
+        "Un buen orden no garantiza una cola limpia. Con `TP=2`, `FP=10` y `TN=990`, la tasa de falsos positivos es apenas `0.01`, pero la precision es `2/12 = 0.167`: diez de cada doce casos de la cola son ruido.",
+        "Antes de ejecutar el código, escribe las cuatro comparaciones y predice ambas medidas. Luego cambia el segundo score positivo de `0.7` a `0.85`: lo correcto es obtener cuatro `1.0` y ROC-AUC `1.0`. Eso prueba un orden perfecto solo para esos cuatro casos; no prueba calibración ni una cola útil en datos nuevos.",
+      ],
+      code: {
+        language: "python",
+        title: "roc_auc_paso_a_paso.py",
+        code: `positive_scores = [0.9, 0.7]
+negative_scores = [0.8, 0.1]
+
+def comparar(positivos, negativos):
+    """1 si el positivo supera al negativo, 0.5 si empatan, 0 si queda debajo."""
+    return [
+        1.0 if p > n else 0.5 if p == n else 0.0
+        for p in positivos
+        for n in negativos
+    ]
+
+comparisons = comparar(positive_scores, negative_scores)
+roc_auc = sum(comparisons) / len(comparisons)
+
+print("comparisons", comparisons)
+print("roc_auc", roc_auc)
+
+empate = comparar([0.9, 0.8], negative_scores)
+print("con_empate", empate, sum(empate) / len(empate))
+
+tp, fp, tn = 2, 10, 990
+false_positive_rate = fp / (fp + tn)
+precision = tp / (tp + fp)
+print("false_positive_rate", round(false_positive_rate, 3))
+print("precision", round(precision, 3))`,
+        output: `comparisons [1.0, 1.0, 0.0, 1.0]
+roc_auc 0.75
+con_empate [1.0, 1.0, 0.5, 1.0] 0.875
+false_positive_rate 0.01
+precision 0.167`,
+      },
+      callout: {
+        type: "info",
+        title: "Dos preguntas distintas",
+        content:
+          "ROC-AUC pregunta si el score ordena positivos por encima de negativos a través de todos los cortes. Precision, recall y average precision (la familia PR, de *precision-recall*) preguntan cuántos positivos hay en la cola y cuántos atrapaste. Para decidir una cola humana necesitas la segunda pregunta, además de capacidad y costo.",
       },
     },
     {
       heading: "Precision@k, recall@k y carga de revisión",
-      figure: {
-        id: "S34-threshold-bands",
-        caption:
-          "La incertidumbre entra antes que el score: 0.95 con incertidumbre alta sigue yendo a revisión.",
-        alt:
-          "Cinco guardas evaluadas en orden, de invalid_input a accept.",
-      },
       subtopicId: "S34-T1-B",
       paragraphs: [
-        "En un workbench de investigación de relaciones no revisas todo el universo: miras los **k primeros** del ranking, porque el equipo de analistas tiene un tope diario. **precision@k** es la fracción de positivos en ese top-k (calidad del recorte). **recall@k** es la fracción de *todos* los positivos reales capturados en ese top-k (cobertura). Una cola con precision@k alta, pero que genera más alertas que personas, puede «ganar» el notebook y perder el turno: la métrica de ranking y la **capacidad** viajan juntas.",
-        "Para medirlos necesitas labels ya ordenados por score descendente, un entero `k` alineado a la capacidad del día y el total de positivos `n_pos` (sin él, recall@k no tiene denominador). El flag `overload = load > capacity` te dice cuándo el thr es inviable para el personal de revisión: no es un detalle de UX, es un breach operativo (`REJECT_QUEUE_OVERLOAD`). Si falta capacity en el reporte, el workbench pide `REQUEST_CAPACITY` en vez de inventar un default generoso.",
-        "Con el top-3 sintético `[1,0,1]` obtienes precision@3 ≈ 0.667 y, si `n_pos=2`, recall@3 = 1.0: atrapaste todos los positivos del set, pero un tercio del top era ruido. Cincuenta alertas frente a capacidad 10 es overload: reevalúas thr o k. El score solo prioriza humanos; entity resolution o matching de identidad no prueba parentesco ni fraude.",
+        "En un workbench de investigación de relaciones no revisas todo el universo: miras los **k primeros** del ranking, porque el equipo de analistas tiene un tope diario. **precision@k** es la fracción de positivos en ese top-k (calidad del recorte). **recall@k** es la fracción de *todos* los positivos reales capturados en ese top-k (cobertura).",
+        "Para medirlos necesitas labels ya ordenados por score descendente, un entero `k` y el total de positivos `n_pos`; sin él, recall@k no tiene denominador. Si dos casos empatan justo en el corte, fija un segundo criterio, como el id, para que la cola no cambie entre corridas.",
+        "La **carga** (`load`) es cuántos casos entran a la cola y la **capacidad** (`capacity`), cuántos puede revisar el equipo ese día. Cuando `load > capacity` hay sobrecarga, que el código llama `overload`, y la política responde `REJECT_QUEUE_OVERLOAD`. Si falta la capacidad en el reporte, el workbench pide `REQUEST_CAPACITY` en vez de inventar un valor por defecto.",
+        "Con el top-3 sintético `[1,0,1]` obtienes precision@3 ≈ 0.667 y, si `n_pos=2`, recall@3 = 1.0: atrapaste todos los positivos del set, pero un tercio del top era ruido. La segunda parte del código muestra el error de elegir `k` mirando solo el recall. Con `k=8` atrapas los cuatro positivos del día, pero el equipo revisa cinco casos; con `k=5` el recall baja a 0.75 y la cola se puede atender.",
       ],
       code: {
         language: "python",
@@ -201,50 +216,75 @@ accuracy_only False`,
 def recall_at_k(labels, k, n_pos):
     return sum(labels[:k]) / n_pos if n_pos else 0.0
 
-def queue_overload(load, cap):
-    return load > cap
+def queue_overload(load, capacity):
+    return load > capacity
 
 labels = [1, 0, 1]
 print("precision_at_k", round(precision_at_k(labels, 3), 3))
 print("recall_at_k", round(recall_at_k(labels, 3, n_pos=2), 3))
-print("overload", queue_overload(50, 10))
-print("fraud_label", False)`,
+
+# Ranking de un día: 12 casos ordenados por score; 1 = necesitaba revisión
+dia = [1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0]
+n_pos, capacity = sum(dia), 5
+
+# Error: subir k hasta atrapar todos los positivos, sin mirar la capacidad
+k = 8
+print("error: k", k, "recall", recall_at_k(dia, k, n_pos), "overload", queue_overload(k, capacity))
+# Corrección: k no pasa de la capacidad y el reporte dice cuánto recall queda
+k = min(k, capacity)
+print("correccion: k", k, "recall", recall_at_k(dia, k, n_pos), "overload", queue_overload(k, capacity))`,
         output: `precision_at_k 0.667
 recall_at_k 1.0
-overload True
-fraud_label False`,
+error: k 8 recall 1.0 overload True
+correccion: k 5 recall 0.75 overload False`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "Reporta precision@k y recall@k junto a capacidad. Si load > capacity → REJECT_QUEUE_OVERLOAD; sin capacidad → REQUEST_CAPACITY.",
+          "Reporta precision@k y recall@k junto a la capacidad. Si load > capacity, REJECT_QUEUE_OVERLOAD; sin capacidad, REQUEST_CAPACITY.",
       },
     },
     {
       heading: "Resampling: reequilibrar sin tocar el test",
       paragraphs: [
         "El **resampling** convierte el conjunto de train en una versión distinta para que la clase minoritaria no quede casi invisible. También se le llama remuestreo. Existe porque un modelo puede acertar muchas veces si favorece siempre a la clase numerosa. Repetir ejemplos de la minoría se llama **oversampling**; retirar ejemplos de la mayoría se llama **undersampling**.",
-        "Ejemplo resuelto: train contiene nueve `0` y un `1`. El código repite dos veces el único `1`, así que la nueva versión conserva nueve `0` y pasa de uno a tres `1`. Test permanece `[0, 0, 1]`: sirve para medir el resultado sobre casos que el remuestreo no modificó.",
-        "Antes de ejecutar, cuenta ambas clases y predice las tres líneas. Lo correcto es leer `train_before 9 1`, `train_after 9 3` y `test_unchanged True`. Ese último valor es la comprobación de que el cambio quedó dentro de train.",
-        "Ahora cambia `minority * 2` por `minority * 8` y vuelve a ejecutar. La comprobación correcta es `train_after 9 9`, mientras test sigue intacto. Si también cambia test, no has aplicado resampling dentro del fold: has contaminado la medición.",
+        "Ejemplo resuelto: train contiene nueve `0` y un `1`. El código repite dos veces el único `1`, así que la nueva versión conserva nueve `0` y pasa de uno a tres `1`. Test son los tres últimos casos, con etiquetas `0, 0, 1`: sirve para medir el resultado sobre casos que el remuestreo no modificó.",
+        "El bloque empieza con el orden equivocado: repite los positivos y separa después. Las copias caen a los dos lados, así que `c09` y `c12` están en train y en test. Además, los tres casos de test pasan a ser positivos, y ese test ya no se parece a los datos reales.",
+        "Antes de ejecutar, cuenta ambas clases y predice las líneas de la corrección. Lo correcto es leer `train_before 9 1`, `train_after 9 3` y `comparten []`. Esa lista vacía es la comprobación de que el cambio quedó dentro de train.",
+        "Ahora cambia `minority * 2` por `minority * 8` y vuelve a ejecutar. La comprobación correcta es `train_after 9 9`, mientras test sigue con un positivo de tres. Si también cambia test, no has aplicado resampling dentro del fold: has contaminado la medición.",
       ],
       code: {
         language: "python",
         title: "resampling_paso_a_paso.py",
-        code: `train_y = [0] * 9 + [1]
-test_y = [0, 0, 1]
-test_before = list(test_y)
+        code: `# 13 casos: c09 y c12 son los positivos; los tres últimos van a test
+casos = [(f"c{i:02d}", 1 if i in (9, 12) else 0) for i in range(13)]
 
-minority = [value for value in train_y if value == 1]
-rebalanced_train = train_y + minority * 2
+def separar(rows):
+    return rows[:-3], rows[-3:]
 
-print("train_before", train_y.count(0), train_y.count(1))
-print("train_after", rebalanced_train.count(0), rebalanced_train.count(1))
-print("test_unchanged", test_y == test_before)`,
-        output: `train_before 9 1
+def positivos(rows):
+    return [row for row in rows if row[1] == 1]
+
+def comparten(train, test):
+    """Ids que aparecen en train y también en test."""
+    return sorted({case for case, _ in train} & {case for case, _ in test})
+
+# Error: repetir los positivos y separar después
+train, test = separar(casos + positivos(casos) * 2)
+print("error: comparten", comparten(train, test), "positivos_en_test", len(positivos(test)))
+
+# Corrección: separar primero y repetir solo dentro de train
+train, test = separar(casos)
+minority = positivos(train)
+rebalanced_train = train + minority * 2
+print("train_before", len(train) - len(minority), len(minority))
+print("train_after", len(train) - len(minority), len(positivos(rebalanced_train)))
+print("correccion: comparten", comparten(rebalanced_train, test), "positivos_en_test", len(positivos(test)))`,
+        output: `error: comparten ['c09', 'c12'] positivos_en_test 3
+train_before 9 1
 train_after 9 3
-test_unchanged True`,
+correccion: comparten [] positivos_en_test 1`,
       },
       callout: {
         type: "warning",
@@ -257,10 +297,12 @@ test_unchanged True`,
       heading: "Pesos de clase y resampling dentro de CV",
       subtopicId: "S34-T2-A",
       paragraphs: [
-        "Cuando hay nueve negativos por cada positivo, el optimizador puede «aprender» a ignorar la minoría: el loss se minimiza prediciendo siempre la clase mayoritaria. **Class weights** (ratio simple `n0/n1` o mapa `{0: 1, 1: n0/n1}`) y **resampling** (oversample: repetir ejemplos de la minoría; undersample: descartar ejemplos de la mayoría) reequilibran la señal, pero solo si viven **dentro del fold de train**. Resamplear todo el dataset *antes* del cross-validation contamina la validación: el test «ve» copias sintéticas o un balance artificial y las métricas se inflan respecto a producción.",
-        "Piensa cada fold como dos cajas: train y test. El plan honesto deja la caja de test intacta y aplica oversample o weights solo a train. En código, una plantilla es `fold_plan(..., resample_global=False)` → `resample_train_only=True`, `test_untouched=True`. El flag `resample_global=True` es una fuga de pipeline: no es un detalle de estilo, es un error de evaluación. El ejemplo de abajo simula un fold con índices de train y test: el rebalance solo toca train.",
-        "Con `n0=9` y `n1=1` el weight ratio es 9.0 (división float en Python 3). Política del workbench: sin resample global y test sin tocar. Si alguien resamplea el dataset entero → `REJECT_LEAKY_RESAMPLE`. Si falta el conteo de minoría `n1` → `REQUEST_WEIGHTS` (no inventes un ratio).",
-        "Hay un paso previo que el desbalance vuelve obligatorio: **cómo se reparten las clases entre folds**. Con un positivo por cada nueve negativos, un corte aleatorio puede dejar un fold con dos positivos y otro con ninguno, y una métrica calculada sobre cero positivos no significa nada. Un **split estratificado** (*stratified split*, y su versión por folds **StratifiedKFold**) reparte manteniendo en cada fold la misma proporción de clases que en el conjunto completo. Es el complemento natural de todo lo anterior: la estratificación decide qué entra en cada caja, los weights y el resampling actúan después y solo dentro de la caja de train. Con clases muy raras, revisa además el conteo absoluto — mantener la proporción no garantiza que haya suficientes positivos para estimar nada con precisión.",
+        "Cuando hay nueve negativos por cada positivo, el entrenamiento puede aprender a ignorar la minoría. Ajustar un modelo es reducir su **pérdida** (*loss*), el número que suma los errores, y equivocarse en los pocos positivos casi no la mueve. Los **pesos de clase** (*class weights*) hacen que cada error en la minoría cuente más. Con la razón `n0/n1`, el mapa es `{0: 1, 1: 9}`: un positivo pesa como nueve negativos.",
+        "Los pesos no copian ni borran casos; el resampling del bloque anterior sí. Ambos reequilibran la señal, pero solo si viven **dentro del fold de train**. La **validación cruzada** (CV, *cross-validation*) de S33 rota qué parte de los datos hace de test. Si remuestreas todo el dataset *antes* de repartir, copias de un mismo caso caen en train y en test, y la métrica sale más alta que en producción.",
+        "Un plan que evita esa fuga se llama aquí **CV-safe** (seguro para validación cruzada). El código arma un fold de cada forma. Con `resample_global=True`, el caso 4 queda en train y en test, y `test_untouched` da `False`. Con `resample_global=False`, primero separa, después repite solo en train, y no hay ningún caso compartido.",
+        "Política del workbench: remuestrear todo el dataset recibe `REJECT_LEAKY_RESAMPLE`. Si falta `n1`, el conteo de la minoría, responde `REQUEST_WEIGHTS`, porque sin él no hay razón que calcular.",
+        "Hay un paso previo que el desbalance vuelve obligatorio: **cómo se reparten las clases entre folds**. Un corte cualquiera puede dejar un fold con dos positivos y otro con ninguno, y una métrica calculada sobre cero positivos no significa nada. Un **split estratificado** (*stratified split*, y su versión por folds **StratifiedKFold**) reparte manteniendo en cada fold, tanto como permiten los conteos, la proporción de clases del conjunto completo.",
+        "La estratificación decide qué entra en cada caja; los pesos y el resampling actúan después y solo en la caja de train. Con clases muy raras, revisa además el conteo absoluto. La última línea del código lo muestra: dos positivos no alcanzan para cinco folds, así que tres folds quedan sin ninguno, y la estratificación no puede arreglarlo.",
       ],
       code: {
         language: "python",
@@ -268,47 +310,55 @@ test_unchanged True`,
         code: `def weight_ratio(n0, n1):
     return n0 / n1
 
-def fold_plan(n_train, n_test, resample_global):
-    # Política CV-safe: rebalance solo en train; test intacto
-    return {
-        "resample_train_only": not resample_global,
-        "test_untouched": True,
-        "n_train": n_train,
-        "n_test": n_test,
-    }
+def oversample(rows, y, copies=2):
+    """Repite las filas de la minoría y deja las demás como están."""
+    return rows + [r for r in rows if y[r] == 1] * copies
 
-def apply_rebalance_in_fold(train_idx, test_idx, resample_global):
-    """Plantilla: el rebalance toca train; test nunca se toca."""
-    plan = fold_plan(len(train_idx), len(test_idx), resample_global)
-    rebalanced_train = list(train_idx)  # aquí iría oversample/weights
-    untouched_test = list(test_idx)
-    return plan, rebalanced_train, untouched_test
+def fold_plan(y, resample_global, n_folds=5, fold=4):
+    """Arma un fold y comprueba si algún caso quedó en train y en test."""
+    rows = list(range(len(y)))
+    if resample_global:
+        rows = oversample(rows, y)
+    test = rows[fold::n_folds]
+    train = [r for i, r in enumerate(rows) if i % n_folds != fold]
+    if not resample_global:
+        train = oversample(train, y)
+    shared = sorted(set(train) & set(test))
+    return {"test_untouched": not shared, "shared": shared}
 
-print("weight_ratio", weight_ratio(9, 1))
-print("plan", fold_plan(80, 20, resample_global=False))
-train_i, test_i = list(range(80)), list(range(80, 100))
-plan, tr, te = apply_rebalance_in_fold(train_i, test_i, False)
-print("test_len", len(te), "cv_safe", plan["resample_train_only"] and plan["test_untouched"])
-print("resample_global", False)`,
+# 20 casos: 18 negativos y dos positivos, el 4 y el 13
+y = [1 if i in (4, 13) else 0 for i in range(20)]
+n1 = sum(y)
+n0 = len(y) - n1
+print("weight_ratio", weight_ratio(n0, n1))
+
+# Error: remuestrear todo el dataset y separar después
+print("error:", fold_plan(y, resample_global=True))
+# Corrección: separar primero y remuestrear solo train
+print("correccion:", fold_plan(y, resample_global=False))
+
+print("positivos_por_fold", [sum(y[fold::5]) for fold in range(5)])`,
         output: `weight_ratio 9.0
-plan {'resample_train_only': True, 'test_untouched': True, 'n_train': 80, 'n_test': 20}
-test_len 20 cv_safe True
-resample_global False`,
+error: {'test_untouched': False, 'shared': [4]}
+correccion: {'test_untouched': True, 'shared': []}
+positivos_por_fold [0, 0, 0, 1, 1]`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "Weights o resample solo en el train del fold; dibuja train/test antes de rebalancear. Resample global → REJECT_LEAKY_RESAMPLE; sin n1 → REQUEST_WEIGHTS.",
+          "Aplica pesos o resampling solo en el train del fold; dibuja train y test antes de reequilibrar. Resampling global recibe REJECT_LEAKY_RESAMPLE; sin n1, REQUEST_WEIGHTS.",
       },
     },
     {
       heading: "Prevalencia y métricas engañosas",
       subtopicId: "S34-T2-B",
       paragraphs: [
-        "La **prevalencia** (base rate) es la fracción de positivos en la población que miras. Si cae de un trimestre a otro, la misma especificidad del modelo produce peor precision: aparecen más falsos positivos relativos a los verdaderos positivos. Un clasificador **all-negative** (siempre «no revisar») luce genial en accuracy cuando la clase positiva es rara — y no prioriza ninguna cola. Es el truco más barato del dashboard y el más caro en operación.",
-        "Por eso el workbench exige reportar prevalencia **junto** a P/R. Comparar precision entre Q1 y Q2 sin base rate es comparar manzanas con naranjas: un modelo «peor» puede parecer ganador si la prevalencia cambió. Marcar `accuracy_enough=True` con prevalencia baja es ceguera de producto; la política responde `REJECT_PREVALENCE_BLIND`. Si falta la base rate en el reporte → `REQUEST_BASE_RATE`.",
-        "Ejemplo sintético del tablero: 25 positivos de 1000 → prevalencia 0.025; accuracy all-neg ≈ 0.975 engaña al panel ejecutivo. Preferimos la familia PR, precision@k bajo capacidad y la carga real de cola. Cuando presentes resultados a compliance o a producto, di en voz alta la prevalencia antes de la precision: es el ancla de interpretación.",
+        "La **prevalencia** (*base rate*, tasa base) es la fracción de positivos en la población que miras. La **especificidad** es la fracción de negativos que el modelo deja fuera con razón, `TN/(TN+FP)`. Si la prevalencia cae y la especificidad no cambia, la precision empeora, porque hay más negativos de los que sacar falsas alarmas. En el código, el mismo modelo pasa de 0.471 a 0.14 cuando la prevalencia baja de 0.10 a 0.02.",
+        "Por eso el workbench exige reportar la prevalencia **junto** a P/R. Comparar la precision de dos trimestres sin ella lleva a culpar al modelo por un cambio de la población. Si falta la prevalencia en el reporte, la política responde `REQUEST_BASE_RATE`.",
+        "Un clasificador **all-negative** (siempre «no revisar») luce genial en accuracy cuando la clase positiva es rara. Con 25 positivos de 1000, la prevalencia es 0.025 y ese clasificador acierta 0.975. Un modelo útil que atrapa 20 de los 25 y manda 25 falsas alarmas acierta 0.97: elegir por accuracy te haría quedarte con el que no prioriza a nadie.",
+        "El reporte lleva por eso un campo `accuracy_enough`, que dice si la accuracy basta por sí sola. La regla del lab es: vale `True` solo si predecir siempre la clase más frecuente acierta como mucho 0.6. Ese 0.6 es política del ejercicio, no un estándar. Marcarlo `True` con prevalencia baja recibe `REJECT_PREVALENCE_BLIND`.",
+        "Cuando presentes resultados a compliance o a producto, di la prevalencia antes que la precision. Quien escucha necesita ese dato para saber si 0.14 es malo o es siete veces mejor que elegir casos al azar, que con prevalencia 0.02 daría precision 0.02.",
       ],
       code: {
         language: "python",
@@ -316,30 +366,53 @@ resample_global False`,
         code: `def prevalence(pos, n):
     return pos / n
 
-def all_neg_accuracy(prev):
-    return 1 - prev
+def accuracy_enough(prev):
+    """Regla del lab: basta si la clase más frecuente no pasa de 0.6."""
+    return max(prev, 1 - prev) <= 0.6
 
-print("prevalence", prevalence(25, 1000))
-print("all_neg_acc", round(all_neg_accuracy(0.025), 3))
-print("accuracy_enough", False)`,
+def precision_for(prev, recall, specificity):
+    tp = prev * recall
+    fp = (1 - prev) * (1 - specificity)
+    return tp / (tp + fp)
+
+prev = prevalence(25, 1000)
+print("prevalence", prev)
+print("all_neg_acc", round(1 - prev, 3))
+print("accuracy_enough", accuracy_enough(prev), "con_0.5", accuracy_enough(0.5))
+
+# Error: elegir por accuracy; el modelo útil «pierde» contra no revisar a nadie
+tp, fp, fn, tn = 20, 25, 5, 950
+print("error: accuracy modelo", (tp + tn) / 1000, "all_neg", 975 / 1000)
+# Corrección: con el recall al lado se ve quién prioriza
+print("correccion: recall modelo", tp / (tp + fn), "all_neg", 0 / 25)
+
+# El mismo modelo (recall 0.8, especificidad 0.9) en dos trimestres
+for quarter, base_rate in (("Q1", 0.10), ("Q2", 0.02)):
+    print(quarter, "prevalence", base_rate, "precision", round(precision_for(base_rate, 0.8, 0.9), 3))`,
         output: `prevalence 0.025
 all_neg_acc 0.975
-accuracy_enough False`,
+accuracy_enough False con_0.5 True
+error: accuracy modelo 0.97 all_neg 0.975
+correccion: recall modelo 0.8 all_neg 0.0
+Q1 prevalence 0.1 precision 0.471
+Q2 prevalence 0.02 precision 0.14`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "Publica la prevalencia junto a P/R. Si accuracy_enough=True bajo prev baja → REJECT_PREVALENCE_BLIND; sin prev → REQUEST_BASE_RATE.",
+          "Publica la prevalencia junto a P/R. Si accuracy_enough=True con prevalencia baja, REJECT_PREVALENCE_BLIND; sin prevalencia, REQUEST_BASE_RATE.",
       },
     },
     {
       heading: "Curvas de reliability y Brier",
       subtopicId: "S34-T3-A",
       paragraphs: [
-        "Un score de 0.8 no «es» 80 % de culpa ni de parentesco: es una señal de **priorización** para la cola. Si quieres leerlo como probabilidad útil («de cada 10 casos con ~0.8, ¿cuántos resultaron positivos?»), necesitas calibración. **Brier** promedia `(p − y)²` sobre el conjunto: más bajo es mejor entre modelos comparables. **Reliability** agrupa scores en bins y contrasta la media de `p` con la frecuencia observada de y=1. Si mean_p=0.8 y freq=0.5, el bin miente: el modelo se sobreconfía.",
-        "No basta un punto perfecto (`p=1, y=1` → Brier 0 en un solo caso). Calculas Brier **medio** sobre el set y al menos un bin. Un Brier bajo con bins desalineados, o bins perfectos con Brier alto, cuentan historias distintas (calibración vs. discriminación). Evaluar reliability «a ojo» sobre el mismo set con el que ajustaste un calibrador es autoengaño: la medición va sobre datos no usados para el fit (T3-B).",
-        "`CASO-LIM-034` (mini-set de calibración): scores `[0.1,0.2,0.8,0.9]` y labels `[0,0,0,1]` → Brier medio 0.175; bin `[0.7,1.0)` da mean_p=0.85 y freq=0.5 → no calibrado. Breach → `REJECT_UNCALIBRATED`. Sin scores/Brier en el reporte → `REQUEST_BRIER`.",
+        "Un score de 0.8 no «es» 80 % de culpa ni de parentesco: es una señal de **priorización** para la cola. Si quieres leerlo como probabilidad («de cada 10 casos con ~0.8, ¿cuántos resultaron positivos?»), necesitas calibración. El **Brier** promedia `(p − y)²` sobre el conjunto, así que mide el error de las probabilidades: más bajo es mejor entre modelos evaluados con los mismos casos.",
+        "La curva de **reliability** (fiabilidad) agrupa los scores en tramos, llamados **bins**, y compara en cada uno la media de `p` con la frecuencia observada de `y=1`. Si mean_p=0.8 y freq=0.5, el modelo se sobreconfía en ese tramo. El último bin incluye el 1.0, porque el calibrador de T3-B puede devolver exactamente ese valor y ningún caso debe quedar fuera.",
+        "El Brier mezcla dos cosas: si las probabilidades están calibradas y si además **discriminan**, es decir, separan positivos de negativos. Por eso no basta para decir «calibrado». En el código, el modelo tiene mejor Brier (0.175) que decir siempre 0.25 (0.1875), pero su bin alto está desalineado y el de la constante no. La constante está calibrada y no sirve para ordenar la cola.",
+        "Un solo acierto (`p=1, y=1`, Brier 0) tampoco demuestra nada: calculas el Brier **medio** del set y al menos un bin. Los bins de este lab tienen dos o cuatro casos para que hagas la cuenta a mano. En un reporte real cada bin necesita muchos más, y se mide sobre datos que no se usaron para ajustar el calibrador (T3-B).",
+        "`CASO-LIM-034` (mini-set de calibración): scores `[0.1,0.2,0.8,0.9]` y labels `[0,0,0,1]` dan Brier medio 0.175. El bin de 0.7 a 1.0 da mean_p=0.85 y freq=0.5, así que no está calibrado. La política responde `REJECT_UNCALIBRATED` si el reporte usa ese score como probabilidad; si falta el Brier, `REQUEST_BRIER`.",
       ],
       code: {
         language: "python",
@@ -348,112 +421,180 @@ accuracy_enough False`,
     return sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
 
 def reliability_bin(ps, ys, lo, hi):
-    pair = [(p, y) for p, y in zip(ps, ys) if lo <= p < hi]
+    """Media de p y frecuencia de y=1 en el bin; el último incluye p=1.0."""
+    pair = [(p, y) for p, y in zip(ps, ys) if lo <= p < hi or p == hi == 1.0]
     if not pair:
         return None
     mean_p = sum(p for p, _ in pair) / len(pair)
     freq = sum(y for _, y in pair) / len(pair)
     return mean_p, freq
 
+def calibrated(ps, ys, lo, hi):
+    mean_p, freq = reliability_bin(ps, ys, lo, hi)
+    return abs(mean_p - freq) <= 0.1
+
 ps = [0.1, 0.2, 0.8, 0.9]
 ys = [0, 0, 0, 1]
 mean_p, freq = reliability_bin(ps, ys, 0.7, 1.0)
 print("brier", round(brier_mean(ps, ys), 3))
 print("mean_p", round(mean_p, 2), "freq", freq)
-print("calibrated", abs(mean_p - freq) <= 0.1)`,
+
+constante = [0.25] * 4  # dice siempre la prevalencia
+# Error: llamar calibrado al modelo de menor Brier
+print("error: brier modelo", round(brier_mean(ps, ys), 4), "constante", brier_mean(constante, ys))
+# Corrección: comparar mean_p con freq en el bin de cada uno
+print("correccion: calibrated modelo", calibrated(ps, ys, 0.7, 1.0),
+      "constante", calibrated(constante, ys, 0.2, 0.3))`,
         output: `brier 0.175
 mean_p 0.85 freq 0.5
-calibrated False`,
+error: brier modelo 0.175 constante 0.1875
+correccion: calibrated modelo False constante True`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "S34-T3-A: calcula Brier medio y al menos un bin (mean_p vs. freq). Breach → REJECT_UNCALIBRATED; falta scores → REQUEST_BRIER.",
+          "Calcula el Brier medio y al menos un bin (mean_p vs. freq). Un bin desalineado recibe REJECT_UNCALIBRATED; si falta el Brier, REQUEST_BRIER.",
       },
     },
     {
       heading: "Calibradores y evaluación fuera de muestra",
       subtopicId: "S34-T3-B",
       paragraphs: [
-        "**Platt scaling** (regresión logística del score crudo hacia probabilidad) e **isotonic regression** (mapa monótono no paramétrico) se ajustan en un set de calibración **distinto** del train del modelo base. En producción verás `CalibratedClassifierCV` en sklearn. Aquí usamos un **mapa afín recortado**, `clip(a·raw + b)`, y conviene no llamarlo Platt aunque cumpla un papel parecido en el lab: Platt ajusta una **sigmoide**, `p = 1/(1+exp(A·s+B))`, que es curva, monótona y nunca toca 0 ni 1; el mapa afín es una recta que se aplasta contra los bordes en cuanto los cruza. Producen formas distintas y no debes confundirlas al leer un paper o una librería. Lo que sí compartimos con Platt es la disciplina que de verdad importa aquí: los coeficientes `a, b` se ajustan solo con el holdout versionado (`holdout_v1`), nunca con el test final del reporte.",
-        "Clip a `[0,1]` es un pre-paso de rango, **no** es calibración por sí solo: no aprende la relación entre score y frecuencia observada. El contrato del workbench exige: (1) set nombrado que empiece por `holdout`, (2) misma longitud raw/cal, (3) evaluación de Brier/reliability en un split no usado para fit. `calibrator_set=train_in_sample` activa `REJECT_IN_SAMPLE_CAL`; sin set → `REQUEST_CAL_SET`.",
-        "`CASO-LIM-034`: raw `[1.5, -0.2, 0.4]` con `a=0.8`, `b=0.1` (coeficientes ilustrativos de `holdout_v1`) → `[1.0, 0.0, 0.42]`. En el portafolio documenta: *dónde se ajustó el calibrador* y *dónde se midió Brier*. Esa frase evita el training-serving skew de las probabilidades cuando el thr de T4 se elige sobre scores «calibrados».",
+        "Un **calibrador** es una función que corrige el score crudo para que se parezca a la frecuencia observada. **Platt scaling** ajusta una **sigmoide**, `p = 1/(1+exp(A·s+B))`: una curva monótona que nunca toca 0 ni 1. **Isotonic regression** ajusta una escalera que solo sube y no asume ninguna forma; por eso necesita más datos. En scikit-learn ambos se usan con `CalibratedClassifierCV`.",
+        "Aquí usamos algo más simple, un **mapa afín recortado**: la recta `a·raw + b`, aplastada contra 0 y 1 cuando los cruza. No es Platt, porque produce una recta y no una sigmoide, y conviene no confundirlos al leer un paper o una librería. El código la ajusta por mínimos cuadrados: busca los `a` y `b` que dejan la recta más cerca de las etiquetas.",
+        "Lo que sí comparten es la disciplina. Los coeficientes se ajustan en un **holdout** con nombre (`holdout_v1`), casos que el modelo base no vio, y el Brier se mide en otros casos distintos. El modelo base ya memorizó parte de su train, así que ahí sus scores parecen más confiables de lo que son.",
+        "El código compara ambas formas. Ajustar en train da un Brier de 0.143 medido ahí mismo, pero 0.277 en casos nuevos, peor que el 0.242 del score sin calibrar. Ajustar en `holdout_v1` da 0.237 en esos mismos casos nuevos. Medir donde ajustaste esconde el daño.",
+        "Recortar a `[0,1]` (*clip*) solo arregla el rango y **no** es calibración por sí solo, porque no aprende la relación entre score y frecuencia. El contrato del workbench exige un set cuyo nombre empiece por `holdout` y la misma longitud en `raw` y `cal`. Con `calibrator_set=train_in_sample` (ajustado dentro de train) la política responde `REJECT_IN_SAMPLE_CAL`; sin el nombre del set, `REQUEST_CAL_SET`.",
+        "`CASO-LIM-034`: raw `[1.5, -0.2, 0.4]` con `a=0.8` y `b=0.1` da `[1.0, 0.0, 0.42]`. En el portafolio documenta dos cosas: *dónde se ajustó el calibrador* y *dónde se midió el Brier*. El umbral de T4 se elige sobre estos scores, así que un calibrador ajustado en train le pasaría su exceso de confianza.",
       ],
       code: {
         language: "python",
         title: "calibrator.py",
-        code: `def calibrate_affine(raw, a, b):
-    """Mapa afín + clip: implementación simplificada de Platt en holdout."""
-    return [round(min(1.0, max(0.0, a * x + b)), 2) for x in raw]
+        code: `def fit_affine(xs, ys):
+    """Mínimos cuadrados: la recta a·x + b que menos se aleja de las etiquetas."""
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    a = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+    return a, my - a * mx
 
-raw = [1.5, -0.2, 0.4]
-# a, b «ajustados» solo en holdout_v1 (no en test)
-cal = calibrate_affine(raw, a=0.8, b=0.1)
-print(cal)
-print("calibrator_set", "holdout_v1")
-print("same_len", len(raw) == len(cal))`,
-        output: `[1.0, 0.0, 0.42]
-calibrator_set holdout_v1
-same_len True`,
+def calibrate_affine(raw, a, b):
+    """Recta recortada a [0, 1]. No es Platt, que ajusta una sigmoide."""
+    return [min(1.0, max(0.0, a * x + b)) for x in raw]
+
+def brier_mean(ps, ys):
+    return sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
+
+def casos(positivos):
+    """Diez casos por cada score crudo (0.25, 0.5, 0.75), con esos positivos."""
+    xs = [score for score in (0.25, 0.5, 0.75) for _ in range(10)]
+    ys = [1 if i < pos else 0 for pos in positivos for i in range(10)]
+    return xs, ys
+
+train = casos((1, 5, 9))       # el modelo base ya vio estos casos
+holdout_v1 = casos((3, 5, 7))  # apartados: aquí se ajusta el calibrador
+nuevos = casos((4, 5, 7))      # otros distintos: aquí se mide
+
+def medir(datos, a, b):
+    xs, ys = datos
+    return round(brier_mean(calibrate_affine(xs, a, b), ys), 3)
+
+print("sin_calibrar brier_nuevos", medir(nuevos, 1, 0))
+# Error: ajustar en train y medir ahí mismo
+a, b = fit_affine(*train)
+print("error: a", round(a, 2), "b", round(b, 2), "brier_train", medir(train, a, b), "brier_nuevos", medir(nuevos, a, b))
+# Corrección: ajustar en holdout_v1 y medir en casos nuevos
+a, b = fit_affine(*holdout_v1)
+print("correccion: a", round(a, 2), "b", round(b, 2), "brier_nuevos", medir(nuevos, a, b))
+print("cal", [round(p, 2) for p in calibrate_affine([1.5, -0.2, 0.4], a, b)])`,
+        output: `sin_calibrar brier_nuevos 0.242
+error: a 1.6 b -0.3 brier_train 0.143 brier_nuevos 0.277
+correccion: a 0.8 b 0.1 brier_nuevos 0.237
+cal [1.0, 0.0, 0.42]`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "S34-T3-B: ajusta el mapa afín solo en holdout versionado; mide Brier fuera de ese set. Breach → REJECT_IN_SAMPLE_CAL; falta set → REQUEST_CAL_SET. Clip ≠ calibración completa.",
+          "Ajusta el mapa afín solo en un holdout versionado y mide el Brier fuera de ese set. Ajuste en train, REJECT_IN_SAMPLE_CAL; sin nombre de set, REQUEST_CAL_SET. Recortar a [0,1] no calibra.",
       },
     },
     {
       heading: "Umbral por costo y capacidad de revisión",
       subtopicId: "S34-T4-A",
       paragraphs: [
-        "Con scores ya calibrados en holdout (T3-B), el **umbral** no es el default 0.5 de la librería ni un número «mágico» del modelo: es una **decisión de producto**. Se elige por **costo** (`fp·c_fp + fn·c_fn`) y por **capacidad** de la cola (cuántos casos puede revisar el equipo hoy). Se **versiona** (`thr-v1`, `thr-v2`) para auditoría y rollback cuando cambian costos, *headcount* o prevalencia. Un thr fijo sin matriz de costos es `REJECT_FIXED_THR`; sin costos documentados → `REQUEST_COST_MATRIX`.",
-        "Procedimiento honesto: para cada thr candidato (p. ej. valores únicos de score), predices `s >= thr`, descartas candidatos con `n_review > capacity` o `n_review == 0`, calculas costo y te quedas con el de menor costo. Documentas thr_id, n_review y la matriz de costos. Si c_fn sube (un *miss* es más caro), el thr óptimo suele bajar: mandas más casos a cola. Si la capacidad cae, el thr suele subir: priorizas menos volumen y más precisión operativa.",
-        "Demo de cuatro puntos `CASO-LIM-034`: scores `[0.1,0.4,0.6,0.9]`, labels `[0,0,1,1]`, `c_fp=2`, `c_fn=10`, capacidad 2 → thr óptimo 0.6, n_review=2, costo 0, thr_id `thr-v1`. En el You Do de cinco puntos con capacity 2 el óptimo puede ser **otro** thr: no copies 0.6 de memoria; corre la búsqueda.",
+        "Con scores ya calibrados en holdout (T3-B), el **umbral** (`thr` en el código, de *threshold*) es una **decisión de producto**, no el 0.5 por defecto de la librería. Se elige por **costo**, `fp·c_fp + fn·c_fn`, donde `c_fp` es lo que cuesta revisar un caso de más y `c_fn`, perder uno que importaba. La segunda restricción es la **capacidad**: cuántos casos puede revisar el equipo hoy.",
+        "El procedimiento prueba como candidato cada valor de score. Predices `s >= thr`, descartas los que dejan `n_review > capacity`, calculas el costo y te quedas con el menor. Si dos candidatos empatan, este código conserva el más bajo, que manda más casos a cola. Si ninguno cabe en la capacidad, `choose_thr` devuelve `None`: no hay corte posible y toca hablar de capacidad.",
+        "Demo de cuatro puntos `CASO-LIM-034`: scores `[0.1,0.55,0.6,0.9]`, labels `[0,0,1,1]`, `c_fp=2`, `c_fn=10` y capacidad 2. El 0.5 por defecto manda tres casos a un equipo que revisa dos y cuesta 2. La búsqueda encuentra 0.6, que manda dos y cuesta 0.",
+        "El óptimo se mueve con los supuestos, y las tres últimas líneas lo muestran con otras etiquetas. Con capacidad 4 y `c_fn=10` gana 0.55, porque perder un caso es caro. Si `c_fn` baja a 1, o si la capacidad cae a 2, el umbral sube a 0.9.",
+        "Por eso el umbral se **versiona**: `thr-v1`, `thr-v2` y así (`thr-vN` en general). Guardas juntos el corte, los costos y la capacidad que lo produjeron, para auditar la decisión y volver atrás si cambia el equipo. Un umbral fijo sin versión recibe `REJECT_FIXED_THR`; si falta el costo, la política pide `REQUEST_COST_MATRIX`.",
+        "Hay una precaución más. El costo que ves en los casos con que elegiste el umbral es optimista, porque lo buscaste justo ahí. En un reporte real eliges en un set de validación y mides el costo final en otro.",
       ],
       code: {
         language: "python",
         title: "threshold.py",
-        code: `def choose_thr(scores, labels, c_fp, c_fn, capacity):
+        code: `def evaluar(scores, labels, thr, c_fp, c_fn):
+    pred = [1 if s >= thr else 0 for s in scores]
+    fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
+    fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
+    return sum(pred), fp * c_fp + fn * c_fn
+
+def choose_thr(scores, labels, c_fp, c_fn, capacity):
     best_thr, best_cost = None, float("inf")
     for thr in sorted(set(scores)):
-        pred = [1 if s >= thr else 0 for s in scores]
-        n_review = sum(pred)
-        if n_review > capacity or n_review == 0:
+        n_review, cost = evaluar(scores, labels, thr, c_fp, c_fn)
+        if n_review > capacity:
             continue
-        fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
-        fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
-        cost = fp * c_fp + fn * c_fn
         if cost < best_cost:
             best_thr, best_cost = thr, cost
     return best_thr, best_cost
 
-scores = [0.1, 0.4, 0.6, 0.9]
+scores = [0.1, 0.55, 0.6, 0.9]
 labels = [0, 0, 1, 1]
-thr, cost = choose_thr(scores, labels, c_fp=2, c_fn=10, capacity=2)
-n_review = sum(1 for s in scores if s >= thr)
-print("thr", thr, "n_review", n_review)
-print("cost", cost)
-print("thr_id", "thr-v1")`,
-        output: `thr 0.6 n_review 2
-cost 0
-thr_id thr-v1`,
+c_fp, c_fn, capacity = 2, 10, 2
+
+# Error: usar 0.5 porque es el valor por defecto
+n_review, cost = evaluar(scores, labels, 0.5, c_fp, c_fn)
+print("error: thr 0.5 n_review", n_review, "cost", cost, "cabe", n_review <= capacity)
+# Corrección: buscar por costo entre los que caben
+thr, cost = choose_thr(scores, labels, c_fp, c_fn, capacity)
+n_review, _ = evaluar(scores, labels, thr, c_fp, c_fn)
+print("correccion: thr", thr, "n_review", n_review, "cost", cost, "cabe", n_review <= capacity)
+print({"thr_id": "thr-v1", "thr": thr, "c_fp": c_fp, "c_fn": c_fn, "capacity": capacity})
+
+otras = [0, 1, 0, 1]  # mismos scores, otras etiquetas
+print("c_fn 10 capacity 4 thr", choose_thr(scores, otras, 2, 10, 4)[0])
+print("c_fn 1 capacity 4 thr", choose_thr(scores, otras, 2, 1, 4)[0])
+print("c_fn 10 capacity 2 thr", choose_thr(scores, otras, 2, 10, 2)[0])`,
+        output: `error: thr 0.5 n_review 3 cost 2 cabe False
+correccion: thr 0.6 n_review 2 cost 0 cabe True
+{'thr_id': 'thr-v1', 'thr': 0.6, 'c_fp': 2, 'c_fn': 10, 'capacity': 2}
+c_fn 10 capacity 4 thr 0.55
+c_fn 1 capacity 4 thr 0.9
+c_fn 10 capacity 2 thr 0.9`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "Busca thr por costo bajo capacidad y versiona thr-vN. Thr fijo o sin costos → REJECT_FIXED_THR / REQUEST_COST_MATRIX.",
+          "Busca el umbral por costo bajo capacidad y guárdalo como thr-vN con sus costos. Un umbral fijo sin versión recibe REJECT_FIXED_THR; si falta el costo, REQUEST_COST_MATRIX.",
       },
     },
     {
       heading: "Abstención, slices y sensibilidad",
+      figure: {
+        id: "S34-threshold-bands",
+        caption:
+          "La banda del lab: un score bajo 0.3 queda fuera, uno sobre 0.7 va a revisión y el resto recibe `abstain`, una segunda mirada sin etiqueta.",
+        alt:
+          "Tres guardas evaluadas en orden: score menor que 0.3 devuelve skip, score mayor que 0.7 devuelve review y el resto, bordes incluidos, devuelve abstain.",
+      },
       subtopicId: "S34-T4-B",
       paragraphs: [
-        "Entre «claramente no revisar» y «claramente revisar» hay una **banda gris**. Forzar 0/1 ahí fabrica confianza falsa: el sistema parece decisivo y en realidad está adivinando. La política `decide(score)` devuelve `skip` (bajo low), `review` (sobre high) o `abstain` (en banda). Abstener es salida de **primera clase**, no un error del pipeline: protege al sujeto investigado y al analista de un thr frágil.",
-        "Además, antes de promover el thr conviene mirar **sensibilidad** (cuántos casos cambian de decisión al mover low/high o el thr 0.5→0.6). También conviene mirar métricas **por slice** (cohorte, región sintética, tipo de edge del grafo de S31). Un thr que luce bien en global y se rompe en un slice es una deuda de equidad y de producto. Nunca conviertas el score en autofraude ni en prueba de parentesco.",
-        "`CASO-LIM-034`: score 0.5 (o 0.55 en el You Do) con low=0.3 y high=0.7 → `abstain`. `decision=force_1` en banda activa `REJECT_FORCE_LABEL`. Sin low/high documentados → `REQUEST_ABSTAIN_BAND`. Así cierras el arco: ranking para humanos, no veredicto automático.",
+        "Entre «claramente no revisar» y «claramente revisar» hay una **banda gris**. Forzar 0/1 ahí fabrica confianza falsa: en el código, 0.49 y 0.51 salen con etiquetas opuestas aunque el modelo casi no los distingue. La función `decide(score)` devuelve `skip` (dejar fuera) bajo `low`, `review` sobre `high` y `abstain` entre ambos, bordes incluidos.",
+        "Abstenerse es una salida tan válida como las otras dos. El caso pasa a una segunda mirada humana sin etiqueta previa, así que también ocupa tiempo del equipo y se cuenta en la capacidad. El umbral de T4-A dice quién entra primero a la cola; la banda dice en qué casos el sistema no opina.",
+        "Antes de poner un umbral en producción mira dos cosas más. La **sensibilidad** cuenta cuántos casos cambian de decisión si mueves el corte un poco, por ejemplo de 0.5 a 0.6: si son muchos, el corte es frágil. Un **slice** es un subgrupo de casos que comparten un valor, como la región o el tipo de arista del grafo de S31.",
+        "Calcular la métrica **por slice** muestra lo que el promedio esconde. En el código, el recall global es 0.75, pero en la región sur es 0.5: allí se pierde la mitad de los casos. Es un problema para esas personas y para el producto, y S35 lo trabaja a fondo.",
+        "`CASO-LIM-034`: score 0.5 (o 0.55 en el You Do) con low=0.3 y high=0.7 da `abstain`. Registrar `decision=force_1`, es decir, forzar un 1 en la banda, recibe `REJECT_FORCE_LABEL`. Si `low` o `high` no están documentados, la política pide `REQUEST_ABSTAIN_BAND`. El score ordena la revisión y nunca prueba fraude ni parentesco.",
       ],
       code: {
         language: "python",
@@ -466,42 +607,57 @@ thr_id thr-v1`,
     return "abstain"
 
 def thr_sensitivity(scores, thr_a, thr_b):
-    """Cuántos casos cambian de lado al mover el thr (sensibilidad)."""
+    """Cuántos casos cambian de lado al mover el umbral."""
     pred_a = [1 if s >= thr_a else 0 for s in scores]
     pred_b = [1 if s >= thr_b else 0 for s in scores]
     return sum(a != b for a, b in zip(pred_a, pred_b))
 
-print(decide(0.5))
-print(decide(0.15))
-print(decide(0.9))
+def recall(rows, thr=0.6):
+    positives = [score for _, score, y in rows if y == 1]
+    return sum(score >= thr for score in positives) / len(positives)
+
+print([decide(s) for s in (0.15, 0.5, 0.9)])
+# Error: forzar 0/1 en la banda gris
+print("error:", [1 if s >= 0.5 else 0 for s in (0.49, 0.51)])
+# Corrección: los dos casos reciben la misma respuesta
+print("correccion:", [decide(s) for s in (0.49, 0.51)])
 print("n_flip_0.5_to_0.6", thr_sensitivity([0.1, 0.4, 0.55, 0.6, 0.9], 0.5, 0.6))
-print("force_label", False)`,
-        output: `abstain
-skip
-review
+
+casos = [  # (región sintética, score, necesitaba revisión)
+    ("norte", 0.9, 1), ("norte", 0.8, 1), ("norte", 0.2, 0),
+    ("sur", 0.75, 1), ("sur", 0.45, 1), ("sur", 0.1, 0),
+]
+print("recall global", recall(casos))
+for region in ("norte", "sur"):
+    print("recall", region, recall([row for row in casos if row[0] == region]))`,
+        output: `['skip', 'abstain', 'review']
+error: [0, 1]
+correccion: ['abstain', 'abstain']
 n_flip_0.5_to_0.6 1
-force_label False`,
+recall global 0.75
+recall norte 1.0
+recall sur 0.5`,
       },
       callout: {
         type: "tip",
         title: "Qué escribir ahora",
         content:
-          "En banda gris devuelve abstain (no force 0/1). Mide sensibilidad al mover thr. Forzar label → REJECT_FORCE_LABEL; sin low/high → REQUEST_ABSTAIN_BAND.",
+          "En la banda gris devuelve abstain, sin forzar 0/1, y mide cuántos casos cambian al mover el umbral. Forzar una etiqueta recibe REJECT_FORCE_LABEL; sin low o high, REQUEST_ABSTAIN_BAND.",
       },
     },
   ],
   iDo: {
     intro:
-      "Te muestro, paso a paso, cómo el workbench de Red Andina convierte el mini-set `CASO-LIM-034` en números auditables. Pasamos por confusión y F1, precision@k / recall@k, pesos CV-safe, prevalencia, Brier y bin de reliability, calibración afín en holdout, thr por costo bajo capacidad y decide() con abstain. Observa el cálculo — no solo el print final — porque en We Do repararás el mismo tipo de defecto.",
+      "Te muestro, paso a paso, cómo el workbench de Red Andina convierte el mini-set `CASO-LIM-034` en números que puedes rehacer a mano. Pasamos por la matriz de confusión y F1, precision@k y recall@k, pesos dentro del fold, prevalencia y Brier con su bin. Cerramos con la calibración en holdout, el umbral por costo bajo capacidad y `decide()` con abstención. Sigue el cálculo y no solo el print final, porque en We Do repararás el mismo tipo de defecto.",
     steps: [
       {
         demoId: "S34-T1-A-DEMO",
         subtopicId: "S34-T1-A",
         environment: "local-python",
         description:
-          "Matriz completa TP/FP/FN/TN, F1 y average precision de ranking; rechaza accuracy como única métrica.",
+          "Matriz completa TP/FP/FN/TN, F1 y average precision del ranking; detecta el reporte que solo trae accuracy.",
         preamble:
-          "En Red Andina el baseline de S33 ya da scores; hoy mides si la *decisión* binaria y el *ranking* son honestos. Esta demo arma confusión completa sobre `y=[1,0]` / `pred=[1,1]`, calcula F1 y average precision sobre un mini-ranking. No escribas aún: predice TP/FP/FN/TN, el F1 (~0.667) y el AP; observa que `accuracy_only` queda en `False`. Si solo publicaras accuracy, la cola de revisión humana se autovalida con un espejo.",
+          "En Red Andina el baseline de S33 ya da scores; hoy mides por separado la *decisión* binaria y el *ranking*. Esta demo arma la matriz completa sobre `y=[1,0]` y `pred=[1,1]`, y calcula F1 y average precision sobre un mini-ranking. No escribas aún: predice las cuatro celdas, el F1 (~0.667) y el AP. Predice también cuál de los dos reportes del final marca `accuracy_only` en `True`.",
         code: {
           language: "python",
           title: "cm_demo.py",
@@ -526,28 +682,34 @@ def average_precision(scores, labels):
             precs.append(hit / i)
     return sum(precs) / len(precs) if precs else 0.0
 
+def accuracy_only(report):
+    """True si el reporte publica accuracy sin las celdas de la matriz."""
+    return "accuracy" in report and not {"tp", "fp", "fn", "tn"} <= report.keys()
+
 tp, fp, fn, tn = confusion_counts([1, 0], [1, 1])
 print("tp_fp_fn_tn", (tp, fp, fn, tn))
 print("f1", round(f1(tp, fp, fn), 3))
 print("ap", round(average_precision([0.9, 0.6, 0.4, 0.1], [1, 0, 1, 0]), 3))
-print("accuracy_only", False)`,
+print("accuracy_only panel", accuracy_only({"accuracy": 0.95}))
+print("accuracy_only reporte", accuracy_only({"accuracy": 0.5, "tp": tp, "fp": fp, "fn": fn, "tn": tn}))`,
           output: `tp_fp_fn_tn (1, 1, 0, 0)
 f1 0.667
 ap 0.833
-accuracy_only False`,
+accuracy_only panel True
+accuracy_only reporte False`,
         },
-        why: "La matriz completa ancla precision, recall y F1: sin TP/FP/FN/TN el informe de cola miente aunque el dashboard se vea limpio. Average precision resume la calidad del ranking sin fijar un thr. Accuracy sola bajo desbalance es `REJECT_ACCURACY_ONLY`. TN importa: olvidarlo deja el informe incompleto. En We Do repararás la media armónica y el conteo de TN.",
+        why: "Precision, recall y F1 salen de las cuatro celdas: sin TP/FP/FN/TN nadie puede comprobar el informe, aunque el dashboard se vea limpio. Average precision resume la calidad del ranking sin fijar un umbral. El panel que solo trae accuracy recibe `REJECT_ACCURACY_ONLY`. El TN no entra en F1, pero sin él la matriz no suma el total de casos.",
         retrospective:
-          "Si puedes explicar por qué F1 no es `P+R` y por qué AP no es accuracy, ya tienes el hábito de métricas de cola. El error clásico es publicar un solo porcentaje de aciertos. En We Do repararás la media armónica y el conteo de TN.",
+          "Si puedes explicar por qué F1 no es `P+R` y por qué AP no es accuracy, ya sabes leer una cola. El error clásico es publicar un solo porcentaje de aciertos. En We Do repararás la media armónica y el conteo de TN.",
       },
       {
         demoId: "S34-T1-B-DEMO",
         subtopicId: "S34-T1-B",
         environment: "local-python",
         description:
-          "precision@k y recall@k del top-3; overload cuando alertas superan capacidad.",
+          "precision@k y recall@k del top-3; sobrecarga cuando las alertas superan la capacidad.",
         preamble:
-          "En un workbench de relaciones no revisas el universo: miras el top-k del ranking porque el equipo tiene tope diario. Esta demo calcula precision@3 y recall@3 sobre labels ya ordenados, y marca overload cuando 50 alertas superan capacidad 10. No escribas: predice 0.667, 1.0 y `True`; piensa qué pasa si optimizas solo el notebook y saturas a tres analistas.",
+          "En un workbench de relaciones no revisas el universo: miras el top-k del ranking porque el equipo tiene tope diario. Esta demo calcula precision@3 y recall@3 sobre labels ya ordenados. Luego compara dos cargas, 50 y 10 alertas, con una capacidad de 10. No escribas: predice las dos métricas y decide si una cola que llena justo la capacidad cuenta como sobrecarga.",
         code: {
           language: "python",
           title: "topk_demo.py",
@@ -557,78 +719,92 @@ accuracy_only False`,
 def recall_at_k(labels, k, n_pos):
     return sum(labels[:k]) / n_pos if n_pos else 0.0
 
+def queue_overload(load, capacity):
+    return load > capacity
+
 labels = [1, 0, 1]
 print("precision_at_k", round(precision_at_k(labels, 3), 3))
 print("recall_at_k", round(recall_at_k(labels, 3, 2), 3))
-print("overload", 50 > 10)`,
+for load in (50, 10):
+    print("load", load, "overload", queue_overload(load, capacity=10))`,
           output: `precision_at_k 0.667
 recall_at_k 1.0
-overload True`,
+load 50 overload True
+load 10 overload False`,
         },
-        why: "Precision@k mide qué tan limpio es el recorte del top; recall@k mide cuántos positivos del set atrapaste. Capacity y thr viajan juntos: overload es breach operativo (`REJECT_QUEUE_OVERLOAD`), no un detalle de UX. Sin capacidad documentada el workbench pide `REQUEST_CAPACITY`. En We Do corregirás el denominador de recall y triages overload.",
+        why: "Precision@k mide qué tan limpio es el recorte del top; recall@k, cuántos positivos del set atrapaste. La carga se compara con la capacidad del turno: 50 alertas para 10 revisiones es sobrecarga (`REJECT_QUEUE_OVERLOAD`), y 10 para 10 cabe. Sin capacidad documentada el workbench pide `REQUEST_CAPACITY`.",
         retrospective:
-          "Top-k sin capacidad es métrica de pizarra, no de turno. El error clásico es dividir recall entre k. Pregunta: si n_pos=2 y el top-3 atrapa ambos, ¿recall@3 puede ser 1.0 con precision 0.667? We Do: corrige el denominador y triages overload.",
+          "Un top-k sin capacidad no sirve para planificar el turno. El error clásico es dividir recall entre k. Pregunta: si n_pos=2 y el top-3 atrapa ambos, ¿recall@3 puede ser 1.0 con precision 0.667? En We Do corriges ese denominador y separas la cola que cabe de la que no.",
       },
       {
         demoId: "S34-T2-A-DEMO",
         subtopicId: "S34-T2-A",
         environment: "local-python",
         description:
-          "Weight ratio n0/n1 y plan de fold con rebalance solo en train (test intacto).",
+          "Peso de clase n0/n1 y dos planes de fold: con remuestreo global, un caso queda en train y en test.",
         preamble:
-          "Con nueve negativos por un positivo, el optimizador puede ignorar la minoría. Esta demo muestra `weight_ratio=9.0` y un plan de fold con rebalance solo en train (`resample_global=False`). No escribas: predice el dict del plan y por qué tocar el test del fold inflaría la validación respecto a producción.",
+          "Con nueve negativos por un positivo, el entrenamiento puede ignorar la minoría. Esta demo calcula el peso 9.0 y arma el mismo fold de dos formas: remuestreando todo antes de separar, y separando antes de remuestrear. No escribas: predice en cuál de los dos planes el caso 4 aparece a ambos lados, y qué métrica saldría inflada.",
         code: {
           language: "python",
           title: "w_demo.py",
           code: `def weight_ratio(n0, n1):
     return n0 / n1
 
-def fold_plan(resample_global):
-    return {"resample_train_only": not resample_global, "test_untouched": True}
+def oversample(rows, y, copies=2):
+    return rows + [r for r in rows if y[r] == 1] * copies
 
-def rebalance_train_only(train_y, resample_global):
-    # Plantilla: aquí iría oversample; el test del fold no entra
-    plan = fold_plan(resample_global)
-    assert plan["test_untouched"] is True
-    return plan, len(train_y)
+def fold_plan(y, resample_global, n_folds=5, fold=4):
+    rows = list(range(len(y)))
+    if resample_global:
+        rows = oversample(rows, y)
+    test = rows[fold::n_folds]
+    train = [r for i, r in enumerate(rows) if i % n_folds != fold]
+    if not resample_global:
+        train = oversample(train, y)
+    shared = sorted(set(train) & set(test))
+    return {"test_untouched": not shared, "shared": shared}
 
-print(weight_ratio(9, 1))
-print(fold_plan(False))
-print(rebalance_train_only([0] * 9 + [1], False))
-print("resample_global", False)`,
-          output: `9.0
-{'resample_train_only': True, 'test_untouched': True}
-({'resample_train_only': True, 'test_untouched': True}, 10)
-resample_global False`,
+y = [1 if i in (4, 13) else 0 for i in range(20)]
+print("weight_ratio", weight_ratio(y.count(0), y.count(1)))
+for resample_global in (True, False):
+    print("resample_global", resample_global, fold_plan(y, resample_global))`,
+          output: `weight_ratio 9.0
+resample_global True {'test_untouched': False, 'shared': [4]}
+resample_global False {'test_untouched': True, 'shared': []}`,
         },
-        why: "Weights o resample reequilibran la señal solo dentro del train del fold; el test debe quedar intacto. Resample global contamina la validación (`REJECT_LEAKY_RESAMPLE`). Sin conteo de minoría n1 no hay ratio defendible (`REQUEST_WEIGHTS`). En We Do corregirás el flag invertido y cerrarás la política del fold.",
+        why: "El plan calcula `test_untouched`: busca casos que estén en train y en test. Con remuestreo global, las copias del caso 4 caen a ambos lados y el modelo se evalúa con un caso que ya vio (`REJECT_LEAKY_RESAMPLE`). Separar primero lo evita. Sin el conteo de la minoría `n1` no hay peso que calcular (`REQUEST_WEIGHTS`).",
         retrospective:
-          "CV-safe = rebalance en train, test intacto. El error clásico es balancear todo el CSV al inicio. Pregunta: si el test del fold «ve» copias sintéticas, ¿qué se infla — train loss o métrica de validación? We Do: corrige el flag invertido y cierra la política de pesos.",
+          "Un plan seguro separa primero y reequilibra solo train. El error clásico es balancear todo el CSV al inicio. Pregunta: si copias de un caso de train aparecen en test, ¿qué sale más alto de lo real, el error de train o la métrica de validación? En We Do corriges un plan que copia el flag en lugar de negarlo.",
       },
       {
         demoId: "S34-T2-B-DEMO",
         subtopicId: "S34-T2-B",
         environment: "local-python",
         description:
-          "Prevalencia 0.025 y accuracy all-negative engañosa para la clase rara.",
+          "Prevalencia 0.025, accuracy all-negative de 0.975 y la regla que decide si la accuracy basta.",
         preamble:
-          "La prevalencia ancla toda interpretación de precision. Esta demo calcula 25/1000 = 0.025 y muestra que un clasificador all-negative luce 0.975 en accuracy sin mandar a nadie a cola. No escribas: predice los tres prints y por qué `accuracy_enough` debe quedar en False en un tablero de revisión.",
+          "La prevalencia ancla la lectura de la precision. Esta demo calcula 25/1000 = 0.025 y muestra que un clasificador all-negative (siempre «no revisar») acierta 0.975 sin mandar a nadie a cola. No escribas: predice los tres prints y di por qué `accuracy_enough` cambia de `False` a `True` cuando la mitad de los casos es positiva.",
         code: {
           language: "python",
           title: "prev_demo.py",
           code: `def prevalence(pos, n):
     return pos / n
 
-print(prevalence(25, 1000))
-print("all_neg_acc", round(1 - 0.025, 3))
-print("accuracy_enough", False)`,
+def accuracy_enough(prev):
+    """Regla del lab: basta si la clase más frecuente no pasa de 0.6."""
+    return max(prev, 1 - prev) <= 0.6
+
+prev = prevalence(25, 1000)
+print(prev)
+print("all_neg_acc", round(1 - prev, 3))
+print("accuracy_enough", accuracy_enough(prev), "con_mitad", accuracy_enough(prevalence(500, 1000)))`,
           output: `0.025
 all_neg_acc 0.975
-accuracy_enough False`,
+accuracy_enough False con_mitad True`,
         },
-        why: "La base rate cambia entre trimestres; comparar precision sin prevalencia engaña. All-neg es el truco barato del dashboard cuando la clase positiva es rara. Accuracy sola con prev baja es ceguera de prevalencia (`REJECT_PREVALENCE_BLIND`). En We Do forzarás `accuracy_enough=False` y pedirás base rate.",
+        why: "La prevalencia cambia entre trimestres, y con ella cambia la precision aunque el modelo sea el mismo. Decir siempre «no» acierta mucho cuando la clase positiva es rara, así que la accuracy no distingue un modelo útil de no hacer nada. Declararla suficiente con prevalencia baja recibe `REJECT_PREVALENCE_BLIND`.",
         retrospective:
-          "Sin base rate, precision no es comparable entre periodos. El error clásico es celebrar accuracy alta con clase rara. Pregunta: si la prevalencia cae a la mitad y el thr no se mueve, ¿precision suele subir o bajar? We Do: fuerza accuracy_enough=False y pide base rate.",
+          "Sin prevalencia, la precision de dos periodos no se puede comparar. El error clásico es celebrar una accuracy alta con clase rara. Pregunta: si la prevalencia cae a la mitad y el umbral no se mueve, ¿la precision suele subir o bajar? En We Do calculas `accuracy_enough` para tres colas distintas.",
       },
       {
         demoId: "S34-T3-A-DEMO",
@@ -637,7 +813,7 @@ accuracy_enough False`,
         description:
           "Brier medio sobre un mini-set y bin de reliability desalineado.",
         preamble:
-          "Un score de priorización no es veredicto de culpa. Esta demo calcula Brier medio sobre un mini-set y un bin [0.7, 1.0) con mean_p=0.85 y freq=0.5: el bin miente. No escribas: predice brier 0.175 y `calibrated False`; resiste la tentación de confiar en un solo caso perfecto.",
+          "Un score de priorización no es veredicto de culpa. Esta demo calcula el Brier medio de cuatro casos y compara, en el bin de 0.7 a 1.0, la probabilidad media con la frecuencia observada. No escribas: predice el Brier (0.175) y si `calibrated` sale `True` o `False` con mean_p=0.85 y freq=0.5.",
         code: {
           language: "python",
           title: "brier_demo.py",
@@ -645,7 +821,7 @@ accuracy_enough False`,
     return sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
 
 def reliability_bin(ps, ys, lo, hi):
-    pair = [(p, y) for p, y in zip(ps, ys) if lo <= p < hi]
+    pair = [(p, y) for p, y in zip(ps, ys) if lo <= p < hi or p == hi == 1.0]
     if not pair:
         return None
     mean_p = sum(p for p, _ in pair) / len(pair)
@@ -653,84 +829,93 @@ def reliability_bin(ps, ys, lo, hi):
     return mean_p, freq
 
 ps, ys = [0.1, 0.2, 0.8, 0.9], [0, 0, 0, 1]
-bin_out = reliability_bin(ps, ys, 0.7, 1.0)
-mean_p, freq = bin_out
+mean_p, freq = reliability_bin(ps, ys, 0.7, 1.0)
 print("brier", round(brier_mean(ps, ys), 3))
 print("bin", (round(mean_p, 2), freq))
-print("calibrated", False)`,
+print("calibrated", abs(mean_p - freq) <= 0.1)`,
           output: `brier 0.175
 bin (0.85, 0.5)
 calibrated False`,
         },
-        why: "Brier promedia (p−y)² sobre el set; reliability contrasta mean_p vs. frecuencia observada en un bin. Un punto perfecto no calibra el modelo. La medición debe vivir fuera del set de fit del calibrador (T3-B). En We Do calcularás Brier medio 0.25 en un mini-set equilibrado.",
+        why: "El Brier promedia (p−y)² sobre el set; el bin compara mean_p con la frecuencia observada. Aquí el modelo dice 0.85 y acierta la mitad, así que se sobreconfía. Un solo caso perfecto no calibra el modelo, y la medición se hace fuera del set donde se ajustó el calibrador (T3-B).",
         retrospective:
-          "Calibración se mide en conjunto y en bins, no en un solo acierto. El error clásico es «p=1, y=1 ⇒ ya está». Pregunta: ¿un Brier bajo con bins desalineados cuenta la misma historia que bins perfectos con Brier alto? We Do: Brier medio 0.25 en un mini-set equilibrado.",
+          "La calibración se mide en el conjunto y en sus bins. El error clásico es «p=1, y=1, ya está». Pregunta: ¿por qué un modelo con menor Brier puede estar peor calibrado que otro? En We Do calculas el Brier medio de tres sets.",
       },
       {
         demoId: "S34-T3-B-DEMO",
         subtopicId: "S34-T3-B",
         environment: "local-python",
         description:
-          "Mapa afín + clip ajustado en holdout_v1 (Platt simplificado), no in-sample.",
+          "Mapa afín recortado con los coeficientes de holdout_v1 y control del set donde se ajustó.",
         preamble:
-          "Platt real vive en sklearn; aquí un mapa afín `clip(a·raw + b)` simula el contrato del workbench: coeficientes de `holdout_v1`, no del test final. Esta demo transforma `[1.5, -0.2, 0.4]` en `[1.0, 0.0, 0.42]`. No escribas: predice la lista y por qué `train_in_sample` activaría `REJECT_IN_SAMPLE_CAL`.",
+          "Aquí el calibrador es una recta recortada, `clip(a·raw + b)`, con los coeficientes que la teoría ajustó en `holdout_v1`. Esta demo transforma `[1.5, -0.2, 0.4]` y revisa el nombre del set de ajuste. No escribas: predice la lista calibrada y cuál de los dos sets recibe `REJECT_IN_SAMPLE_CAL`.",
         code: {
           language: "python",
           title: "cal_demo.py",
           code: `def calibrate_affine(raw, a, b):
-    return [round(min(1.0, max(0.0, a * x + b)), 2) for x in raw]
+    return [min(1.0, max(0.0, a * x + b)) for x in raw]
 
-print(calibrate_affine([1.5, -0.2, 0.4], 0.8, 0.1))
-print("calibrator_set", "holdout_v1")`,
+def check_set(calibrator_set):
+    """El calibrador se ajusta en un holdout con nombre, nunca en train."""
+    return "ok" if calibrator_set.startswith("holdout") else "REJECT_IN_SAMPLE_CAL"
+
+print([round(p, 2) for p in calibrate_affine([1.5, -0.2, 0.4], 0.8, 0.1)])
+for calibrator_set in ("holdout_v1", "train_in_sample"):
+    print("calibrator_set", calibrator_set, check_set(calibrator_set))`,
           output: `[1.0, 0.0, 0.42]
-calibrator_set holdout_v1`,
+calibrator_set holdout_v1 ok
+calibrator_set train_in_sample REJECT_IN_SAMPLE_CAL`,
         },
-        why: "Calibrar fuera de muestra evita autoengaño y training-serving skew de probabilidades. Clip solo recorta rango; no aprende mean_p vs. freq. Documenta el set versionado (`holdout_vN`); sin él el gate pide `REQUEST_CAL_SET`. En We Do repararás el mapa y cerrarás la política del set.",
+        why: "Un calibrador ajustado en train hereda el exceso de confianza del modelo base; en la teoría, eso subió el Brier de los casos nuevos de 0.237 a 0.277. Recortar solo arregla el rango y no acerca mean_p a freq. Documenta el set versionado (`holdout_vN`); sin él la política pide `REQUEST_CAL_SET`.",
         retrospective:
-          "Clip recorta rango; calibración aprende la relación score–frecuencia. El error clásico es fit in-sample. Pregunta: si `calibrator_set=train_in_sample`, ¿qué código de política activa el workbench? We Do: repara el mapa y cierra la política del set.",
+          "Recortar deja el score entre 0 y 1; calibrar lo acerca a la frecuencia observada. El error clásico es ajustar y medir en los mismos casos. Pregunta: si `calibrator_set=train_in_sample`, ¿qué código de política responde el workbench? En We Do reparas el mapa y luego el control del set.",
       },
       {
         demoId: "S34-T4-A-DEMO",
         subtopicId: "S34-T4-A",
         environment: "local-python",
         description:
-          "Búsqueda de thr por costo bajo capacidad 2; thr-v1 documentado.",
+          "Búsqueda del umbral por costo bajo capacidad 2; el 0.5 por defecto no cabe en el turno.",
         preamble:
-          "Con scores calibrados, el umbral es decisión de producto: costo FP/FN y capacidad del equipo. Esta demo busca thr sobre cuatro puntos y capacidad 2; el óptimo es 0.6 con costo 0 y thr-v1. No escribas: predice thr y cost; **no memorices 0.6** — en el You Do con cinco puntos el óptimo cambia.",
+          "Con scores calibrados, el umbral depende del costo de FP y FN y de la capacidad del equipo. Esta demo busca `thr` sobre cuatro puntos y capacidad 2, y compara con el 0.5 por defecto. No escribas: predice cuántos casos manda cada corte y cuánto cuesta. No memorices el 0.6, porque el You Do tiene otros scores.",
         code: {
           language: "python",
           title: "thr_demo.py",
-          code: `def choose_thr(scores, labels, c_fp, c_fn, capacity):
+          code: `def evaluar(scores, labels, thr, c_fp, c_fn):
+    pred = [1 if s >= thr else 0 for s in scores]
+    fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
+    fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
+    return sum(pred), fp * c_fp + fn * c_fn
+
+def choose_thr(scores, labels, c_fp, c_fn, capacity):
     best_thr, best_cost = None, float("inf")
     for thr in sorted(set(scores)):
-        pred = [1 if s >= thr else 0 for s in scores]
-        if sum(pred) > capacity or sum(pred) == 0:
-            continue
-        fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
-        fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
-        cost = fp * c_fp + fn * c_fn
-        if cost < best_cost:
+        n_review, cost = evaluar(scores, labels, thr, c_fp, c_fn)
+        if n_review <= capacity and cost < best_cost:
             best_thr, best_cost = thr, cost
     return best_thr, best_cost
 
-thr, cost = choose_thr([0.1, 0.4, 0.6, 0.9], [0, 0, 1, 1], 2, 10, 2)
-print("thr", thr, "cost", cost)
-print("thr_id", "thr-v1")`,
-          output: `thr 0.6 cost 0
-thr_id thr-v1`,
+scores, labels = [0.1, 0.55, 0.6, 0.9], [0, 0, 1, 1]
+thr, cost = choose_thr(scores, labels, 2, 10, 2)
+print("thr", thr, "cost", cost, "thr_id", "thr-v1")
+for corte in (0.5, thr):
+    print("corte", corte, "n_review y costo", evaluar(scores, labels, corte, 2, 10))`,
+          output: `thr 0.6 cost 0 thr_id thr-v1
+corte 0.5 n_review y costo (3, 2)
+corte 0.6 n_review y costo (2, 0)`,
         },
-        why: "Se itera thr candidato, se descarta n_review > capacity o 0, se minimiza fp·c_fp+fn·c_fn y se versiona thr-vN. El thr no es el default 0.5 de la librería. Sin matriz de costos el gate pide `REQUEST_COST_MATRIX`. En We Do implementarás la búsqueda real — no hardcodees el thr del demo.",
+        why: "La búsqueda prueba cada score como corte, descarta los que no caben en la capacidad y se queda con el menor `fp·c_fp + fn·c_fn`. El 0.5 manda tres casos a un equipo que revisa dos. El resultado se guarda como `thr-v1` junto con sus costos; si falta el costo, la política pide `REQUEST_COST_MATRIX`.",
         retrospective:
-          "Thr versionado = auditoría y rollback cuando cambia headcount o prevalencia. El error clásico es thr fijo 0.5. Pregunta: si capacity cae a 1, ¿el thr óptimo suele subir o bajar? We Do: implementa la búsqueda — no hardcodees el thr del demo.",
+          "Un umbral con versión se puede auditar y revertir cuando cambia el equipo o la prevalencia. El error clásico es dejar 0.5. Pregunta: si la capacidad cae a 1, ¿el umbral óptimo sube o baja? En We Do implementas la búsqueda para tres turnos.",
       },
       {
         demoId: "S34-T4-B-DEMO",
         subtopicId: "S34-T4-B",
         environment: "local-python",
         description:
-          "Decisión abstain en banda gris 0.3–0.7 y sensibilidad al mover thr; sin forzar label 0/1.",
+          "Decisión abstain en la banda gris 0.3–0.7 y sensibilidad al mover el umbral; sin forzar etiqueta 0/1.",
         preamble:
-          "Entre skip y review hay banda gris. Forzar label fabrica confianza falsa. Esta demo devuelve abstain en 0.5, skip en 0.15, review en 0.9, y cuenta 1 flip al mover thr 0.5→0.6. No escribas: predice las salidas y por qué `force_label` queda en False en el cierre de CP-N3-B.",
+          "Entre `skip` y `review` hay una banda gris, y forzar una etiqueta ahí fabrica confianza falsa. Esta demo aplica `decide()` a cinco scores, bordes incluidos, y a los mismos cinco un corte forzado en 0.5. No escribas: predice qué casos reciben una etiqueta que la banda no les daría, y cuántos cambian al mover el umbral de 0.5 a 0.6.",
         code: {
           language: "python",
           title: "abs_demo.py",
@@ -746,22 +931,23 @@ def thr_sensitivity(scores, thr_a, thr_b):
     pred_b = [1 if s >= thr_b else 0 for s in scores]
     return sum(a != b for a, b in zip(pred_a, pred_b))
 
-print(decide(0.5))
-print("n_flip", thr_sensitivity([0.1, 0.4, 0.55, 0.6, 0.9], 0.5, 0.6))
-print("force_label", False)`,
-          output: `abstain
-n_flip 1
-force_label False`,
+scores = [0.15, 0.3, 0.5, 0.7, 0.9]
+print([decide(s) for s in scores])
+print("forzado", [1 if s >= 0.5 else 0 for s in scores])
+print("n_flip", thr_sensitivity([0.1, 0.4, 0.55, 0.6, 0.9], 0.5, 0.6))`,
+          output: `['skip', 'abstain', 'abstain', 'abstain', 'review']
+forzado [0, 0, 1, 1, 1]
+n_flip 1`,
         },
-        why: "Abstain protege al sujeto y al analista en zona gris; sensibilidad al thr evita promover un corte frágil. Matching o entity resolution no prueba parentesco ni fraude. Forzar label es `REJECT_FORCE_LABEL`; sin low/high el gate pide `REQUEST_ABSTAIN_BAND`. En We Do repararás la banda y cerrarás fail-closed.",
+        why: "La abstención protege a la persona investigada y al analista en la zona gris. Los scores 0.3, 0.5 y 0.7 pasan a una segunda mirada en vez de salir con un 0 o un 1. La sensibilidad avisa si el corte es frágil. Forzar la etiqueta recibe `REJECT_FORCE_LABEL`; sin `low` o `high`, la política pide `REQUEST_ABSTAIN_BAND`.",
         retrospective:
-          "Abstener es salida de producto, no un error del pipeline. El error clásico es force_1 en zona gris. Pregunta: con score 0.55, low=0.3 y high=0.7, ¿qué decide el workbench y por qué no es fraude? We Do: decide(0.5)==abstain y política fail-closed.",
+          "Abstenerse es una salida del producto. El error clásico es forzar un 1 en la zona gris para que el dashboard se vea decidido. Pregunta: con score 0.55, low=0.3 y high=0.7, ¿qué decide el workbench y por qué eso no dice nada sobre fraude? En We Do reparas la banda y sus bordes.",
       },
     ],
   },
   weDo: {
     intro:
-      "Ahora te toca operar el Relationship Investigation Workbench sobre `CASO-LIM-034` (Red Andina, sintético) y cerrar **CP-N3-B**. En cada unidad practicas el cálculo de la métrica o la política de decisión (E1), y triages un fixture válido frente a uno adverso y uno incompleto (E2). Luego cierras fail-closed con CONTINUE / REJECT_* / REQUEST_* (E3). Los fixtures usan `case_id` peruanos sintéticos, sin PII real ni autofraude: el score solo prioriza revisión humana.",
+      "Ahora te toca operar el Relationship Investigation Workbench, la mesa de trabajo del investigador, sobre `CASO-LIM-034` (Red Andina, sintético) y cerrar el proyecto **CP-N3-B**. En cada unidad practicas primero el cálculo de la métrica o de la política (E1). Después clasificas reportes válidos, adversos e incompletos con `assess` (E2). Al final decides qué hacer con cada uno, CONTINUE, REJECT_* o REQUEST_*, sin seguir de largo cuando falta un dato (E3). Los `case_id` son sintéticos, sin datos personales reales: el score solo prioriza revisión humana.",
     steps: [
       {
         id: "S34-T1-A-E1",
@@ -769,60 +955,75 @@ force_label False`,
         kind: "guided",
         title: "F1 armónica y TN contado",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-1A` la cola de Red Andina necesita confusión completa, no un F1 «a ojo» ni un TN inventado.\n- **Meta:** contar TP/FP/FN/**TN** y calcular F1 como media armónica.\n- **Éxito:** `S34-T1-A PASS` con `|f1 − 2/3| < 1e-9` y `tn == 1`.\n- **Límites:** no cambies `y`/`pred`; no uses suma `p+r` como F1; no hardcodees `tn=0`.",
+          "- **Contexto:** en `CASO-LIM-034-1A` la cola de Red Andina necesita la matriz completa, no un F1 «a ojo» ni un TN inventado.\n- **Meta:** contar TP/FP/FN/**TN** y calcular F1 como media armónica en tres casos.\n- **Éxito:** los tres casos imprimen PASS, con F1 0.667 en `A`, 0.5 en `B` y 0.0 en `sin_alertas`.\n- **Límites:** no cambies `y` ni `pred`; F1 no es la suma `p+r`; no escribas el TN a mano.",
         instruction:
-          "1. Abre el starter: `f1 = p + r` y `tn = 0` (DEFECT).\n2. Cuenta TN con `zip` (pares y=0, pred=0).\n3. Reemplaza F1 por `2·P·R/(P+R)` con guarda si P+R=0.\n4. Imprime `S34-T1-A PASS` solo si pasan las dos condiciones del ok.",
-        hint: "F1 = 2·P·R / (P+R); con P=0.5 y R=1.0 da 2/3. TN = pares (y=0, pred=0) — aquí hay uno.",
+          "1. Abre el starter: hay dos DEFECT, en el conteo de TN y en F1.\n2. Cuenta TN con `zip`, igual que las otras tres celdas.\n3. Calcula F1 como `2·P·R/(P+R)` y devuelve 0.0 si `P+R` es cero.\n4. Ejecuta: el status dice PASS cuando las cuatro celdas suman el total de casos. Compara también cada F1 con el de **Éxito**.",
+        hint: "F1 = 2·P·R / (P+R) cuando P+R > 0. En `A`, P=0.5 y R=1.0; el promedio simple daría 0.75.",
         hints: [
-          "F1 = 2·P·R / (P+R) cuando P+R > 0; con P=0.5 y R=1.0 debe dar 2/3.",
-          "Cuenta TN con zip: y==0 y pred==0. En este mini-caso tn=1 (el tercer caso es verdadero negativo).",
+          "F1 = 2·P·R / (P+R) cuando P+R > 0. En `A`, P=0.5 y R=1.0; el promedio simple daría 0.75.",
+          "TN cuenta los pares con `a == 0 and b == 0`. En `sin_alertas` no hay predicciones positivas, así que P y R son 0 y la división necesita la guarda.",
         ],
         edgeCases: [
-          "falta tn o divisiones por cero en P/R",
-          "fixture adverso: accuracy_only=True o counts todos en cero",
+          "`sin_alertas`: P+R es cero y la fórmula dividiría entre cero",
+          "`B`: P=1.0 y R≈0.333, donde F1 y el promedio simple se separan mucho",
           "CASO-LIM-034-1A es sintético",
         ],
-        tests: "Con y/pred del starter, F1=2/3 y tn=1 → `S34-T1-A PASS` y assert True.",
+        tests: "Tres líneas con PASS: `A` (1, 1, 0, 1) 0.667, `B` (1, 0, 2, 5) 0.5 y `sin_alertas` (0, 0, 1, 1) 0.0.",
         feedback:
-          "Con P=0.5 y R=1.0 la media armónica es 2/3, no 1.5. TN=1 completa la matriz: sin él el informe miente aunque P y R «cuadran».",
+          "En `B`, precision es 1.0 y recall 0.333: F1 baja a 0.5, mientras el promedio simple diría 0.667. Con el TN contado, las celdas suman el total y el informe se puede comprobar.",
         retrospective:
-          "F1 castiga el desbalance entre P y R; sumar no es media armónica. El error clásico es ignorar TN porque «no va a la cola». Pregunta: con P=0.5 y R=1.0, ¿por qué 2/3 y no 0.75? Siguiente (E2): triages PASS / REJECT / MISSING sobre counts.",
+          "F1 castiga la distancia entre P y R; sumar o promediar la esconde. El error clásico es ignorar el TN porque «no va a la cola». Pregunta: ¿qué celda tendrías que mirar para saber cuántos casos quedaron fuera con razón? En E2 revisas reportes que ya traen los conteos.",
         starterCode: {
           language: "python",
           title: "s34-t1-a-e1.py",
-          code: `# CASO-LIM-034-1A · confusión completa + F1 (media armónica)
-# DEFECT: f1 = p + r (suma, no armónica) y tn hardcodeado en 0
-y, pred = [1, 0, 0], [1, 1, 0]
-tp = sum(a == 1 and b == 1 for a, b in zip(y, pred))
-fp = sum(a == 0 and b == 1 for a, b in zip(y, pred))
-fn = sum(a == 1 and b == 0 for a, b in zip(y, pred))
-tn = 0  # DEFECT: debe contar pares (0, 0); aquí tn=1
-p = tp / (tp + fp) if (tp + fp) else 0.0
-r = tp / (tp + fn) if (tp + fn) else 0.0
-f1 = p + r  # DEFECT
-ok = abs(f1 - 2 / 3) < 1e-9 and tn == 1
-status = "PASS" if ok else "REJECT_ACCURACY_ONLY"
-print("S34-T1-A", status)
+          code: `# CASO-LIM-034-1A · matriz completa + F1 (media armónica)
+def medir(y, pred):
+    tp = sum(a == 1 and b == 1 for a, b in zip(y, pred))
+    fp = sum(a == 0 and b == 1 for a, b in zip(y, pred))
+    fn = sum(a == 1 and b == 0 for a, b in zip(y, pred))
+    tn = 0  # DEFECT: no cuenta la cuarta celda
+    p = tp / (tp + fp) if (tp + fp) else 0.0
+    r = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = p + r  # DEFECT: esto no es la media armónica
+    return (tp, fp, fn, tn), f1
+
+casos = {
+    "A": ([1, 0, 0], [1, 1, 0]),
+    "B": ([1, 1, 1, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0]),
+    "sin_alertas": ([1, 0], [0, 0]),
+}
+for nombre, (y, pred) in casos.items():
+    celdas, f1 = medir(y, pred)
+    status = "PASS" if sum(celdas) == len(y) else "FALTAN_CASOS"
+    print("S34-T1-A", nombre, status, celdas, round(f1, 3))
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t1-a-e1.py",
-          code: `y, pred = [1, 0, 0], [1, 1, 0]
-tp = sum(a == 1 and b == 1 for a, b in zip(y, pred))
-fp = sum(a == 0 and b == 1 for a, b in zip(y, pred))
-fn = sum(a == 1 and b == 0 for a, b in zip(y, pred))
-tn = sum(a == 0 and b == 0 for a, b in zip(y, pred))
-p = tp / (tp + fp) if (tp + fp) else 0.0
-r = tp / (tp + fn) if (tp + fn) else 0.0
-f1 = 2 * p * r / (p + r) if (p + r) else 0.0
-ok = abs(f1 - 2 / 3) < 1e-9 and tn == 1
-status = "PASS" if ok else "REJECT_ACCURACY_ONLY"
-print("S34-T1-A", status)
-assert ok is True
-assert (tp, fp, fn, tn) == (1, 1, 0, 1)
+          code: `def medir(y, pred):
+    tp = sum(a == 1 and b == 1 for a, b in zip(y, pred))
+    fp = sum(a == 0 and b == 1 for a, b in zip(y, pred))
+    fn = sum(a == 1 and b == 0 for a, b in zip(y, pred))
+    tn = sum(a == 0 and b == 0 for a, b in zip(y, pred))
+    p = tp / (tp + fp) if (tp + fp) else 0.0
+    r = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = 2 * p * r / (p + r) if (p + r) else 0.0
+    return (tp, fp, fn, tn), f1
+
+casos = {
+    "A": ([1, 0, 0], [1, 1, 0]),
+    "B": ([1, 1, 1, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0, 0]),
+    "sin_alertas": ([1, 0], [0, 0]),
+}
+for nombre, (y, pred) in casos.items():
+    celdas, f1 = medir(y, pred)
+    status = "PASS" if sum(celdas) == len(y) else "FALTAN_CASOS"
+    print("S34-T1-A", nombre, status, celdas, round(f1, 3))
 `,
-          output: `S34-T1-A PASS`,
+          output: `S34-T1-A A PASS (1, 1, 0, 1) 0.667
+S34-T1-A B PASS (1, 0, 2, 5) 0.5
+S34-T1-A sin_alertas PASS (0, 0, 1, 1) 0.0`,
         },
       },
       {
@@ -831,31 +1032,31 @@ assert (tp, fp, fn, tn) == (1, 1, 0, 1)
         kind: "independent",
         title: "Assess: counts honestos vs. accuracy sola",
         preamble:
-          "- **Contexto:** el workbench triages tres fixtures de confusión: válido, adverso (accuracy sola o counts cero) e incompleto (sin `tp`).\n- **Meta:** reparar `assess` para que el predicado de dominio sea honesto.\n- **Éxito:** `PASS REJECT_ACCURACY_ONLY MISSING:tp`.\n- **Límites:** missing antes de leer campos; `region`/`team` son contexto, no gates; no inventes `tp`.",
+          "- **Contexto:** el workbench recibe cuatro reportes: uno válido, uno que solo publica accuracy, uno cuyos conteos no suman `n` y uno sin `tp`.\n- **Meta:** reparar `assess` para que cada problema reciba su propio código.\n- **Éxito:** `PASS REJECT_ACCURACY_ONLY REJECT_COUNTS_MISMATCH MISSING:tp`.\n- **Límites:** revisa lo que falta antes de leer campos; `region` y `team` son contexto y no deciden; no inventes `tp`.",
         instruction:
-          "1. Revisa el starter: da PASS cuando `accuracy_only` es True (DEFECT).\n2. Mantén la rama `MISSING:` primero.\n3. PASS solo si `accuracy_only is False` y suma de counts ≥ 1.\n4. Imprime las tres rutas en un solo print.",
-        hint: "Primero `missing`; después exige accuracy_only is False y suma de counts ≥ 1.",
+          "1. Revisa el starter: aprueba el reporte que solo trae accuracy (DEFECT).\n2. Mantén primero la rama `MISSING:`.\n3. Si `accuracy_only` es `True`, devuelve `REJECT_ACCURACY_ONLY`.\n4. Si `tp + fp + fn + tn` no suma `n`, devuelve `REJECT_COUNTS_MISMATCH`: a la matriz le falta algún caso. Si todo cuadra, `PASS`.",
+        hint: "Son tres preguntas en orden: ¿falta un campo?, ¿solo hay accuracy?, ¿las celdas suman `n`?",
         hints: [
-          "Primero `missing`; después exige accuracy_only is False y suma de counts ≥ 1.",
-          "El adverso debe fallar por contenido (accuracy_only o counts), no por schema; region/team son contexto, no gates.",
+          "Son tres preguntas en orden: ¿falta un campo?, ¿solo hay accuracy?, ¿las celdas suman `n`?",
+          "El reporte `descuadre` trae `accuracy_only=False`; solo la suma de las cuatro celdas lo delata.",
         ],
         edgeCases: [
-          "falta tp",
-          "fixture adverso: accuracy_only=True o counts todos en cero",
+          "falta `tp`",
+          "`descuadre`: `tn=0` y las celdas suman 2 de 3 casos",
           "CASO-LIM-034-1A es sintético",
         ],
-        tests: "Salida exacta: `PASS REJECT_ACCURACY_ONLY MISSING:tp`.",
+        tests: "Salida exacta: `PASS REJECT_ACCURACY_ONLY REJECT_COUNTS_MISMATCH MISSING:tp`.",
         feedback:
-          "Ausencia de campo ≠ breach de contenido: primero MISSING, luego REJECT por política. region/team van al reporte, no al predicado de PASS.",
+          "Un campo ausente y un conteo que no cuadra son problemas distintos: el primero se pide, el segundo se corrige en el cálculo. `region` y `team` van al reporte, no a la decisión.",
         retrospective:
-          "Tres rutas distintas protegen el informe: evidencia incompleta, evidencia mala y evidencia usable. El error clásico es mezclar «falta `tp`» con «accuracy sola». Pregunta: si `region` falta pero `tp` está, ¿debe fallar el predicado de PASS? Luego (E3): CONTINUE / REJECT / REQUEST.",
+          "Cada código le dice a alguien qué arreglar. El error clásico es mezclar «falta `tp`» con «solo hay accuracy». Pregunta: si `region` falta pero las celdas suman `n`, ¿debe fallar el reporte? En E3 decides qué hacer cuando el dato está ausente, vacío o vale cero.",
         starterCode: {
           language: "python",
           title: "s34-t1-a-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_ACCURACY_ONLY
-# DEFECT: PASS si accuracy_only True
+          code: `# CASO-LIM-034 · assess: ¿la matriz del reporte cubre todos los casos?
+# DEFECT: la condición aprueba el reporte equivocado y nadie compara las celdas con n
 def assess(record: dict) -> str:
-    required = {"case_id", "tp", "fp", "fn", "accuracy_only"}
+    required = {"case_id", "tp", "fp", "fn", "tn", "n", "accuracy_only"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
@@ -866,42 +1067,51 @@ valid = {
     "tp": 1,
     "fp": 1,
     "fn": 0,
+    "tn": 1,
+    "n": 3,
     "accuracy_only": False,
     "region": "Lima-sintetica",
     "team": "cola-relaciones",
 }
-invalid = {"case_id": "CASO-LIM-034-1A", "tp": 0, "fp": 0, "fn": 0, "accuracy_only": True}
+solo_accuracy = {**valid, "accuracy_only": True}
+descuadre = {**valid, "tn": 0}
 incomplete = {**valid}
 incomplete.pop("tp")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, solo_accuracy, descuadre, incomplete)))
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t1-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "tp", "fp", "fn", "accuracy_only"}
+    required = {"case_id", "tp", "fp", "fn", "tn", "n", "accuracy_only"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["accuracy_only"] is False and record["tp"] + record["fp"] + record["fn"] >= 1
-    return "PASS" if ok else "REJECT_ACCURACY_ONLY"
+    if record["accuracy_only"]:
+        return "REJECT_ACCURACY_ONLY"
+    if record["tp"] + record["fp"] + record["fn"] + record["tn"] != record["n"]:
+        return "REJECT_COUNTS_MISMATCH"
+    return "PASS"
 
 valid = {
     "case_id": "CASO-LIM-034-1A",
     "tp": 1,
     "fp": 1,
     "fn": 0,
+    "tn": 1,
+    "n": 3,
     "accuracy_only": False,
     "region": "Lima-sintetica",
     "team": "cola-relaciones",
 }
-invalid = {"case_id": "CASO-LIM-034-1A", "tp": 0, "fp": 0, "fn": 0, "accuracy_only": True}
+solo_accuracy = {**valid, "accuracy_only": True}
+descuadre = {**valid, "tn": 0}
 incomplete = {**valid}
 incomplete.pop("tp")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, solo_accuracy, descuadre, incomplete)))
 `,
-          output: `PASS REJECT_ACCURACY_ONLY MISSING:tp`,
+          output: `PASS REJECT_ACCURACY_ONLY REJECT_COUNTS_MISMATCH MISSING:tp`,
         },
       },
       {
@@ -910,63 +1120,64 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_CONFUSION",
         preamble:
-          "- **Contexto:** en el gate del workbench, un informe a compliance no puede inventar counts ni seguir si solo hay accuracy.\n- **Meta:** mapear válido → CONTINUE, adverso → REJECT_ACCURACY_ONLY, sin `tp` → REQUEST_CONFUSION.\n- **Éxito:** `CONTINUE REJECT_ACCURACY_ONLY REQUEST_CONFUSION`.\n- **Límites:** no rellenes evidencia; no uses CONTINUE ante missing; no inviertas el predicado.",
+          "- **Contexto:** un informe a compliance no puede inventar conteos ni seguir adelante si solo hay accuracy.\n- **Meta:** decidir CONTINUE, REJECT_ACCURACY_ONLY o REQUEST_CONFUSION en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_ACCURACY_ONLY REQUEST_CONFUSION REQUEST_CONFUSION CONTINUE`.\n- **Límites:** un `tp` ausente o `None` se pide; un `tp` igual a 0 es un dato medido y no se pide.",
         instruction:
-          "1. Lee el DEFECT: missing devuelve CONTINUE y el pred está invertido.\n2. Sin `tp` → `REQUEST_CONFUSION`.\n3. Con datos: CONTINUE solo si accuracy_only False y hay al menos un count no nulo.\n4. Imprime las tres decisiones.",
-        hint: "Ausencia ≠ breach: REQUEST_CONFUSION antes de evaluar contenido.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición de rechazo está al revés.\n2. Cuenta como faltante toda clave requerida ausente o con valor `None`, y devuelve `REQUEST_CONFUSION`.\n3. Con los datos completos, rechaza si `accuracy_only` es `True`; si no, `CONTINUE`.\n4. Imprime las cinco decisiones y comprueba que `tp_cero` continúa.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Ausencia ≠ breach: REQUEST_CONFUSION antes de evaluar contenido.",
-          "Datos completos: CONTINUE solo si accuracy_only is False y hay al menos un count no nulo.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "Si escribes `if not record.get(\"tp\")`, el reporte `tp_cero` pide un dato que ya tiene.",
         ],
         edgeCases: [
-          "falta tp",
-          "fixture adverso: accuracy_only=True o counts todos en cero",
+          "`tp` ausente y `tp=None` significan lo mismo: nadie lo midió",
+          "`tp_cero`: el modelo no atrapó ningún positivo y el conteo existe",
           "CASO-LIM-034-1A es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_ACCURACY_ONLY REQUEST_CONFUSION`.",
+        tests: "Salida: `CONTINUE REJECT_ACCURACY_ONLY REQUEST_CONFUSION REQUEST_CONFUSION CONTINUE`.",
         feedback:
-          "REQUEST_CONFUSION protege mejor que inventar tp=0: ausencia no es «cero observados». Fail-closed evita fabricar matriz en un informe a compliance.",
+          "Ausente no es lo mismo que cero. Pedir el conteo evita fabricar una matriz para compliance; rechazar un cero medido escondería que el modelo falló.",
         retrospective:
-          "Fallar abierto (CONTINUE ante missing) fabrica matriz y miente a compliance. El error clásico es rellenar tp=0 «para que el informe corra». Pregunta: ¿qué frase dirías si el reporte llega sin counts? En T1-B el mismo patrón protege capacity, no confusión.",
+          "Seguir de largo cuando falta un dato fabrica una matriz. El error clásico es rellenar tp=0 «para que el informe corra». Pregunta: ¿qué escribirías a quien te mandó un reporte sin conteos? En T1-B la misma regla protege la capacidad.",
         starterCode: {
           language: "python",
           title: "s34-t1-a-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_ACCURACY_ONLY
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir el dato
+# DEFECT: lo incompleto sigue de largo, None pasa por dato y la condición está al revés
 def decide(record: dict) -> str:
-    required = {"case_id", "tp", "fp", "fn", "accuracy_only"}
+    required = {"case_id", "tp", "fp", "fn", "tn", "accuracy_only"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["accuracy_only"] is True else "REJECT_ACCURACY_ONLY"
 
-valid = {"case_id": "CASO-LIM-034-1A", "tp": 1, "fp": 1, "fn": 0, "accuracy_only": False}
-invalid = {"case_id": "CASO-LIM-034-1A", "tp": 0, "fp": 0, "fn": 0, "accuracy_only": True}
-uncertain = {**valid}
-uncertain.pop("tp")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+valid = {"case_id": "CASO-LIM-034-1A", "tp": 1, "fp": 1, "fn": 0, "tn": 1, "accuracy_only": False}
+solo_accuracy = {**valid, "accuracy_only": True}
+sin_tp = {**valid}
+sin_tp.pop("tp")
+tp_none = {**valid, "tp": None}
+tp_cero = {**valid, "tp": 0, "fn": 1}
+print(*[decide(r) for r in (valid, solo_accuracy, sin_tp, tp_none, tp_cero)])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t1-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "tp", "fp", "fn", "accuracy_only"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "tp", "fp", "fn", "tn", "accuracy_only"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_CONFUSION"
-    ok = record["accuracy_only"] is False and record["tp"] + record["fp"] + record["fn"] >= 1
-    return "CONTINUE" if ok else "REJECT_ACCURACY_ONLY"
+    return "REJECT_ACCURACY_ONLY" if record["accuracy_only"] else "CONTINUE"
 
-valid = {"case_id": "CASO-LIM-034-1A", "tp": 1, "fp": 1, "fn": 0, "accuracy_only": False}
-invalid = {"case_id": "CASO-LIM-034-1A", "tp": 0, "fp": 0, "fn": 0, "accuracy_only": True}
-uncertain = {**valid}
-uncertain.pop("tp")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_ACCURACY_ONLY", "REQUEST_CONFUSION"]
+valid = {"case_id": "CASO-LIM-034-1A", "tp": 1, "fp": 1, "fn": 0, "tn": 1, "accuracy_only": False}
+solo_accuracy = {**valid, "accuracy_only": True}
+sin_tp = {**valid}
+sin_tp.pop("tp")
+tp_none = {**valid, "tp": None}
+tp_cero = {**valid, "tp": 0, "fn": 1}
+print(*[decide(r) for r in (valid, solo_accuracy, sin_tp, tp_none, tp_cero)])
 `,
-          output: `CONTINUE REJECT_ACCURACY_ONLY REQUEST_CONFUSION`,
+          output: `CONTINUE REJECT_ACCURACY_ONLY REQUEST_CONFUSION REQUEST_CONFUSION CONTINUE`,
         },
       },
       {
@@ -975,61 +1186,67 @@ assert results == ["CONTINUE", "REJECT_ACCURACY_ONLY", "REQUEST_CONFUSION"]
         kind: "guided",
         title: "recall@k divide entre n_pos",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-1B` mides el top-3 de una cola con capacidad 10 y load 8.\n- **Meta:** corregir precision@k y recall@k (denominadores distintos).\n- **Éxito:** `S34-T1-B PASS` con precision≈0.667, recall=1.0 y load ≤ capacity.\n- **Límites:** no uses k como denominador de recall; no ignores capacity en el ok.",
+          "- **Contexto:** en `CASO-LIM-034-1B` mides el top-3 de tres turnos con capacidad 10.\n- **Meta:** calcular precision@k y recall@k con sus denominadores, que son distintos.\n- **Éxito:** `manana` PASS 0.667 1.0, `tarde` REJECT_QUEUE_OVERLOAD 0.667 0.5 y `sin_positivos` PASS 0.0 0.0.\n- **Límites:** `k` no es el denominador del recall; no cambies las cargas ni la capacidad.",
         instruction:
-          "1. Abre el starter: `recall_at_k` divide entre k (DEFECT).\n2. Usa `sum(labels[:k]) / n_pos` (con guarda si n_pos=0).\n3. Mantén precision = suma / k.\n4. Exige también `load <= capacity` antes del PASS.",
+          "1. Abre el starter: el recall divide entre `k` (DEFECT).\n2. Divide entre `n_pos`, el total de positivos del turno, y devuelve 0.0 si no hay ninguno.\n3. Deja la precision como está: suma de los k primeros entre `k`.\n4. Compara `manana` y `tarde`: tienen la misma precision y distinto recall.",
         hint: "recall@k = sum(labels[:k]) / n_pos; precision@k = sum(labels[:k]) / k.",
         hints: [
           "recall@k = sum(labels[:k]) / n_pos; precision@k = sum(labels[:k]) / k.",
-          "También exige load <= capacity para no saturar la cola de Red Andina.",
+          "En `tarde` hay 4 positivos y el top-3 atrapa 2, así que el recall no puede ser igual a la precision.",
         ],
         edgeCases: [
-          "falta capacity",
-          "fixture adverso: load > capacity",
+          "`sin_positivos`: `n_pos` es 0 y la división necesita una guarda",
+          "`manana`: la carga llena justo la capacidad y cabe",
           "CASO-LIM-034-1B es sintético",
         ],
-        tests: "Salida `S34-T1-B PASS` con métricas y capacidad válidas.",
+        tests: "Tres líneas: `manana` PASS 0.667 1.0, `tarde` REJECT_QUEUE_OVERLOAD 0.667 0.5, `sin_positivos` PASS 0.0 0.0.",
         feedback:
-          "Precision@k es «qué tan limpio es el top»; recall@k es «cuántos positivos del set atrapaste». Mezclar denominadores rompe el informe del turno.",
+          "Precision@k dice qué tan limpio es el top; recall@k, cuántos positivos del turno atrapaste. `tarde` muestra por qué hacen falta los dos: el top se ve igual y afuera quedó la mitad.",
         retrospective:
-          "k mide el recorte del top; n_pos mide el universo de positivos reales. Confundirlos rompe el informe del turno aunque el print «se vea numérico». Siguiente (E2): assess de overload vs. missing capacity — no re-enseñar la fórmula.",
+          "`k` mide el recorte del top; `n_pos`, el universo de positivos. Confundirlos rompe el informe aunque el número parezca razonable. En E2 pasas de calcular la métrica a decidir si la cola cabe.",
         starterCode: {
           language: "python",
           title: "s34-t1-b-e1.py",
-          code: `# CASO-LIM-034-1B · precision@k y recall@k
-# DEFECT: recall divide entre k (no n_pos)
-labels = [1, 0, 1]
-k, n_pos = 3, 2
-load, capacity = 8, 10
-precision_at_k = sum(labels[:k]) / k
-recall_at_k = sum(labels[:k]) / k  # DEFECT
-ok = (
-    abs(precision_at_k - 2 / 3) < 1e-9
-    and abs(recall_at_k - 1.0) < 1e-9
-    and load <= capacity
-)
-status = "PASS" if ok else "REJECT_QUEUE_OVERLOAD"
-print("S34-T1-B", status)
+          code: `# CASO-LIM-034-1B · precision@k y recall@k por turno
+def medir(labels, k, n_pos):
+    precision_at_k = sum(labels[:k]) / k
+    recall_at_k = sum(labels[:k]) / k  # DEFECT: denominador equivocado
+    return precision_at_k, recall_at_k
+
+capacity = 10
+turnos = {  # labels ordenados por score, k, n_pos, load
+    "manana": ([1, 0, 1, 0, 0], 3, 2, 10),
+    "tarde": ([1, 0, 1, 0, 0, 1, 1], 3, 4, 12),
+    "sin_positivos": ([0, 0, 0], 3, 0, 3),
+}
+for nombre, (labels, k, n_pos, load) in turnos.items():
+    p, r = medir(labels, k, n_pos)
+    status = "PASS" if load <= capacity else "REJECT_QUEUE_OVERLOAD"
+    print("S34-T1-B", nombre, status, round(p, 3), round(r, 3))
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t1-b-e1.py",
-          code: `labels = [1, 0, 1]
-k, n_pos = 3, 2
-load, capacity = 8, 10
-precision_at_k = sum(labels[:k]) / k
-recall_at_k = sum(labels[:k]) / n_pos if n_pos else 0.0
-ok = (
-    abs(precision_at_k - 2 / 3) < 1e-9
-    and abs(recall_at_k - 1.0) < 1e-9
-    and load <= capacity
-)
-status = "PASS" if ok else "REJECT_QUEUE_OVERLOAD"
-print("S34-T1-B", status)
-assert ok is True
+          code: `def medir(labels, k, n_pos):
+    precision_at_k = sum(labels[:k]) / k
+    recall_at_k = sum(labels[:k]) / n_pos if n_pos else 0.0
+    return precision_at_k, recall_at_k
+
+capacity = 10
+turnos = {  # labels ordenados por score, k, n_pos, load
+    "manana": ([1, 0, 1, 0, 0], 3, 2, 10),
+    "tarde": ([1, 0, 1, 0, 0, 1, 1], 3, 4, 12),
+    "sin_positivos": ([0, 0, 0], 3, 0, 3),
+}
+for nombre, (labels, k, n_pos, load) in turnos.items():
+    p, r = medir(labels, k, n_pos)
+    status = "PASS" if load <= capacity else "REJECT_QUEUE_OVERLOAD"
+    print("S34-T1-B", nombre, status, round(p, 3), round(r, 3))
 `,
-          output: `S34-T1-B PASS`,
+          output: `S34-T1-B manana PASS 0.667 1.0
+S34-T1-B tarde REJECT_QUEUE_OVERLOAD 0.667 0.5
+S34-T1-B sin_positivos PASS 0.0 0.0`,
         },
       },
       {
@@ -1038,29 +1255,29 @@ assert ok is True
         kind: "independent",
         title: "Assess: load vs. capacity",
         preamble:
-          "- **Contexto:** la cola `cola-revision-manana` en Lima-sintética reporta precision@k, load y capacity.\n- **Meta:** PASS solo con load ≤ capacity y precision en [0,1]; overload y missing con códigos distintos.\n- **Éxito:** `PASS REJECT_QUEUE_OVERLOAD MISSING:capacity`.\n- **Límites:** missing primero; `region`/`queue` no son predicados; no inventes capacity.",
+          "- **Contexto:** la cola `cola-revision-manana` de Lima-sintética reporta precision@k, carga y capacidad.\n- **Meta:** aprobar solo la cola que cabe en el turno y separar sobrecarga, precision imposible y dato ausente.\n- **Éxito:** `PASS PASS REJECT_QUEUE_OVERLOAD REJECT_PRECISION_RANGE MISSING:capacity`.\n- **Límites:** revisa lo que falta primero; `region` y `queue` no deciden; no inventes la capacidad.",
         instruction:
-          "1. Revisa el starter: PASS cuando load > capacity (DEFECT).\n2. Invierte el predicado y valida rango de precision_at_k.\n3. Mantén MISSING:capacity si falta la clave.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; luego load <= capacity y 0 <= precision_at_k <= 1.",
+          "1. Revisa el starter: aprueba la cola que no cabe (DEFECT).\n2. Rechaza con `REJECT_QUEUE_OVERLOAD` cuando la carga supera la capacidad.\n3. Si la precision no está entre 0 y 1, devuelve `REJECT_PRECISION_RANGE`: es un error de cálculo del reporte.\n4. Mantén `MISSING:capacity` e imprime las cinco rutas.",
+        hint: "Una carga igual a la capacidad cabe: el reporte `al_tope` debe aprobar.",
         hints: [
-          "Missing primero; luego load <= capacity y 0 <= precision_at_k <= 1.",
-          "El adverso tiene load=50, capacity=10. region/queue son contexto del turno, no predicados.",
+          "Una carga igual a la capacidad cabe: el reporte `al_tope` debe aprobar.",
+          "Una precision de 1.4 es imposible, porque la suma de los k primeros no pasa de k.",
         ],
         edgeCases: [
-          "falta capacity",
-          "fixture adverso: load > capacity",
+          "`al_tope`: load y capacity valen 10",
+          "`imposible`: precision_at_k=1.4 con una carga que sí cabe",
           "CASO-LIM-034-1B es sintético",
         ],
-        tests: "Salida: `PASS REJECT_QUEUE_OVERLOAD MISSING:capacity`.",
+        tests: "Salida: `PASS PASS REJECT_QUEUE_OVERLOAD REJECT_PRECISION_RANGE MISSING:capacity`.",
         feedback:
-          "Una cola brillante en el notebook y saturada en el turno es breach. Maximizar recall@k ignorando headcount quema al equipo; region/queue son contexto, no predicados.",
+          "Una cola con buena precision que no cabe en el turno deja casos sin revisar. Por eso la carga decide antes que la métrica, y `region` o `queue` solo dan contexto.",
         retrospective:
-          "Capacity es un predicado de producto, no decoración del JSON. El error clásico es maximizar recall@k e ignorar headcount. Pregunta: con load=8 y capacity=10, ¿por qué PASS aunque precision no sea 1.0? Luego (E3): REQUEST_CAPACITY fail-closed.",
+          "La capacidad decide si la cola se puede operar. El error clásico es maximizar recall@k y olvidar cuántas personas hay. Pregunta: con load=8 y capacity=10, ¿por qué aprueba aunque la precision no sea 1.0? En E3 llega un reporte con la capacidad vacía y otro con capacidad cero.",
         starterCode: {
           language: "python",
           title: "s34-t1-b-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_QUEUE_OVERLOAD
-# DEFECT: PASS si load > capacity
+          code: `# CASO-LIM-034 · assess: ¿la cola cabe en el turno?
+# DEFECT: la comparación está al revés y nadie revisa el rango de la precision
 def assess(record: dict) -> str:
     required = {"case_id", "precision_at_k", "load", "capacity"}
     missing = sorted(required - record.keys())
@@ -1076,10 +1293,12 @@ valid = {
     "region": "Lima-sintetica",
     "queue": "cola-revision-manana",
 }
-invalid = {"case_id": "CASO-LIM-034-1B", "precision_at_k": 0.667, "load": 50, "capacity": 10}
+al_tope = {**valid, "load": 10}
+sobrecarga = {**valid, "load": 50}
+imposible = {**valid, "precision_at_k": 1.4}
 incomplete = {**valid}
 incomplete.pop("capacity")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, al_tope, sobrecarga, imposible, incomplete)))
 `,
         },
         solutionCode: {
@@ -1090,8 +1309,11 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["load"] <= record["capacity"] and 0 <= record["precision_at_k"] <= 1
-    return "PASS" if ok else "REJECT_QUEUE_OVERLOAD"
+    if record["load"] > record["capacity"]:
+        return "REJECT_QUEUE_OVERLOAD"
+    if not 0 <= record["precision_at_k"] <= 1:
+        return "REJECT_PRECISION_RANGE"
+    return "PASS"
 
 valid = {
     "case_id": "CASO-LIM-034-1B",
@@ -1101,12 +1323,14 @@ valid = {
     "region": "Lima-sintetica",
     "queue": "cola-revision-manana",
 }
-invalid = {"case_id": "CASO-LIM-034-1B", "precision_at_k": 0.667, "load": 50, "capacity": 10}
+al_tope = {**valid, "load": 10}
+sobrecarga = {**valid, "load": 50}
+imposible = {**valid, "precision_at_k": 1.4}
 incomplete = {**valid}
 incomplete.pop("capacity")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, al_tope, sobrecarga, imposible, incomplete)))
 `,
-          output: `PASS REJECT_QUEUE_OVERLOAD MISSING:capacity`,
+          output: `PASS PASS REJECT_QUEUE_OVERLOAD REJECT_PRECISION_RANGE MISSING:capacity`,
         },
       },
       {
@@ -1115,63 +1339,64 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_CAPACITY",
         preamble:
-          "- **Contexto:** sin capacidad documentada no hay thr operativo defendible ante el equipo de 3 analistas.\n- **Meta:** CONTINUE / REJECT_QUEUE_OVERLOAD / REQUEST_CAPACITY.\n- **Éxito:** `CONTINUE REJECT_QUEUE_OVERLOAD REQUEST_CAPACITY`.\n- **Límites:** no rellenes capacity por defecto; no CONTINUEs ante missing.",
+          "- **Contexto:** sin capacidad documentada no puedes defender un umbral ante un equipo de tres analistas.\n- **Meta:** decidir CONTINUE, REJECT_QUEUE_OVERLOAD o REQUEST_CAPACITY en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_QUEUE_OVERLOAD REQUEST_CAPACITY REQUEST_CAPACITY REJECT_QUEUE_OVERLOAD`.\n- **Límites:** no rellenes la capacidad con un valor por defecto; una capacidad 0 (feriado) es un dato, no una ausencia.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin capacity → REQUEST_CAPACITY.\n3. CONTINUE solo con load ≤ capacity y precision válida.\n4. Imprime las tres decisiones.",
-        hint: "REQUEST_CAPACITY ante ausencia; CONTINUE solo con load ≤ capacity y precision válida.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la comparación está al revés.\n2. Si `capacity` falta o es `None`, devuelve `REQUEST_CAPACITY`.\n3. Con el dato presente, rechaza si la carga supera la capacidad; si no, `CONTINUE`.\n4. Imprime las cinco decisiones y comprueba que `feriado` se rechaza en vez de pedir el dato.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "REQUEST_CAPACITY ante ausencia; CONTINUE solo con load ≤ capacity y precision válida.",
-          "No rellenes capacity por defecto: sin capacidad no hay thr operativo.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "En `feriado` la capacidad es 0 y la carga es 8: el dato existe y la cola no cabe.",
         ],
         edgeCases: [
-          "falta capacity",
-          "fixture adverso: load > capacity",
+          "`capacity` ausente y `capacity=None`",
+          "`feriado`: capacity=0 con 8 alertas",
           "CASO-LIM-034-1B es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_QUEUE_OVERLOAD REQUEST_CAPACITY`.",
+        tests: "Salida: `CONTINUE REJECT_QUEUE_OVERLOAD REQUEST_CAPACITY REQUEST_CAPACITY REJECT_QUEUE_OVERLOAD`.",
         feedback:
-          "Pedir capacity es más seguro que asumir 100 alertas/día en un equipo de 3 analistas. Un default «generoso» quema el turno.",
+          "Pedir la capacidad es más seguro que suponer 100 alertas al día para tres analistas. Y un cero medido dice algo concreto: hoy nadie revisa, así que ninguna cola cabe.",
         retrospective:
-          "Sin tope del turno no hay thr defendible ante producto. El error clásico es CONTINUE ante missing y «seguir el thr del notebook». Pregunta: sin capacity, ¿qué thr elegirías y por qué no es defendible? En T2-A el mismo fail-closed protege el plan de fold, no la cola.",
+          "Sin tope del turno no hay umbral que defender. El error clásico es seguir con el corte del notebook cuando falta el dato. Pregunta: ¿qué pasaría en `feriado` si tu código tratara el 0 como dato faltante? En T2-A la misma regla protege el plan del fold.",
         starterCode: {
           language: "python",
           title: "s34-t1-b-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_QUEUE_OVERLOAD
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir la capacidad
+# DEFECT: lo incompleto sigue de largo, un None se convierte en 0 y la comparación está al revés
 def decide(record: dict) -> str:
-    required = {"case_id", "precision_at_k", "load", "capacity"}
+    required = {"case_id", "load", "capacity"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["load"] > record["capacity"] else "REJECT_QUEUE_OVERLOAD"
+    return "CONTINUE" if record["load"] > (record["capacity"] or 0) else "REJECT_QUEUE_OVERLOAD"
 
-valid = {"case_id": "CASO-LIM-034-1B", "precision_at_k": 0.667, "load": 8, "capacity": 10}
-invalid = {"case_id": "CASO-LIM-034-1B", "precision_at_k": 0.667, "load": 50, "capacity": 10}
-uncertain = {**valid}
-uncertain.pop("capacity")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+valid = {"case_id": "CASO-LIM-034-1B", "load": 8, "capacity": 10}
+sobrecarga = {**valid, "load": 50}
+sin_capacidad = {**valid}
+sin_capacidad.pop("capacity")
+capacidad_none = {**valid, "capacity": None}
+feriado = {**valid, "capacity": 0}
+print(*[decide(r) for r in (valid, sobrecarga, sin_capacidad, capacidad_none, feriado)])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t1-b-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "precision_at_k", "load", "capacity"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "load", "capacity"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_CAPACITY"
-    ok = record["load"] <= record["capacity"] and 0 <= record["precision_at_k"] <= 1
-    return "CONTINUE" if ok else "REJECT_QUEUE_OVERLOAD"
+    return "REJECT_QUEUE_OVERLOAD" if record["load"] > record["capacity"] else "CONTINUE"
 
-valid = {"case_id": "CASO-LIM-034-1B", "precision_at_k": 0.667, "load": 8, "capacity": 10}
-invalid = {"case_id": "CASO-LIM-034-1B", "precision_at_k": 0.667, "load": 50, "capacity": 10}
-uncertain = {**valid}
-uncertain.pop("capacity")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_QUEUE_OVERLOAD", "REQUEST_CAPACITY"]
+valid = {"case_id": "CASO-LIM-034-1B", "load": 8, "capacity": 10}
+sobrecarga = {**valid, "load": 50}
+sin_capacidad = {**valid}
+sin_capacidad.pop("capacity")
+capacidad_none = {**valid, "capacity": None}
+feriado = {**valid, "capacity": 0}
+print(*[decide(r) for r in (valid, sobrecarga, sin_capacidad, capacidad_none, feriado)])
 `,
-          output: `CONTINUE REJECT_QUEUE_OVERLOAD REQUEST_CAPACITY`,
+          output: `CONTINUE REJECT_QUEUE_OVERLOAD REQUEST_CAPACITY REQUEST_CAPACITY REJECT_QUEUE_OVERLOAD`,
         },
       },
       {
@@ -1180,59 +1405,67 @@ assert results == ["CONTINUE", "REJECT_QUEUE_OVERLOAD", "REQUEST_CAPACITY"]
         kind: "guided",
         title: "Plan CV-safe: not resample_global",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-2A` documentas el ratio de clase y el plan del fold antes de entrenar.\n- **Meta:** ratio 9.0 y `resample_train_only=True` cuando `resample_global=False`.\n- **Éxito:** `S34-T2-A PASS`.\n- **Límites:** `resample_train_only = not resample_global`; n1 > 0; no toques el test del fold.",
+          "- **Contexto:** en `CASO-LIM-034-2A` documentas el peso de clase y el plan del fold antes de entrenar.\n- **Meta:** calcular la razón `n0/n1` y marcar qué planes remuestrean solo dentro de train.\n- **Éxito:** `por_fold` PASS 9.0, `todo_el_csv` REJECT_LEAKY_RESAMPLE 9.0 y `medio` PASS 2.5.\n- **Límites:** `resample_train_only` se deriva de `resample_global`; no lo escribas a mano ni toques el test del fold.",
         instruction:
-          "1. Abre el starter: el flag de train-only copia el global (DEFECT).\n2. Cambia a `not resample_global`.\n3. Mantén weight_ratio = n0/n1 (float 9.0).\n4. Imprime PASS solo si ratio, flag y n1 cumplen.",
-        hint: "resample_train_only debe ser not resample_global; n1 > 0.",
+          "1. Abre el starter: `resample_train_only` copia el flag global (DEFECT).\n2. Remuestrear solo en train es lo contrario de remuestrear todo: deriva un flag del otro.\n3. Deja la razón `n0 / n1` con división decimal.\n4. Ejecuta: `todo_el_csv` debe ser el único plan rechazado.",
+        hint: "Busca el operador que invierte un booleano: `resample_train_only` es `True` justo cuando `resample_global` es `False`.",
         hints: [
-          "resample_train_only debe ser not resample_global; n1 > 0.",
-          "weight_ratio en Python 3 es float: 9.0, no 9.",
+          "Busca el operador que invierte un booleano: `resample_train_only` es `True` justo cuando `resample_global` es `False`.",
+          "Con `//` el plan `medio` daría 2 en vez de 2.5 y el peso saldría corto.",
         ],
         edgeCases: [
-          "falta n1",
-          "fixture adverso: resample_global=True",
+          "`todo_el_csv`: remuestrea antes de separar y debe rechazarse",
+          "`medio`: 30 negativos y 12 positivos, razón con decimales",
           "CASO-LIM-034-2A es sintético",
         ],
-        tests: "PASS cuando ratio 9.0 y plan train-only.",
+        tests: "Tres líneas: `por_fold` PASS 9.0, `todo_el_csv` REJECT_LEAKY_RESAMPLE 9.0, `medio` PASS 2.5.",
         feedback:
-          "El flag «train only» es la negación del resample global, no su copia. Oversample vive en train del fold; resample global infla la validación.",
+          "El flag «solo train» es la negación del remuestreo global. Con el plan `todo_el_csv`, copias de un mismo caso caen en train y en test, y la métrica de validación sale inflada.",
         retrospective:
-          "Un solo booleano al revés convierte un plan CV-safe en fuga de pipeline. El error clásico no es «olvidar weights»; es copiar el flag global. Siguiente (E2): assess de política de fold con n0/n1 auditables.",
+          "Un booleano al revés convierte un plan seguro en una fuga, y el código corre sin avisar. Por eso lo pruebas con un plan de cada tipo. En E2 revisas planes escritos por otras personas.",
         starterCode: {
           language: "python",
           title: "s34-t2-a-e1.py",
-          code: `# CASO-LIM-034-2A · pesos + fold CV-safe
-# DEFECT: resample_train_only = resample_global
-n0, n1 = 9, 1
-resample_global = False
-weight_ratio = n0 / n1
-resample_train_only = resample_global  # DEFECT
-ok = (
-    abs(weight_ratio - 9.0) < 1e-9
-    and resample_train_only is True
-    and n1 > 0
-)
-status = "PASS" if ok else "REJECT_LEAKY_RESAMPLE"
-print("S34-T2-A", status)
+          code: `# CASO-LIM-034-2A · peso de clase y plan del fold
+def plan_de_fold(n0, n1, resample_global):
+    return {
+        "weight_ratio": n0 / n1,
+        "resample_train_only": resample_global,  # DEFECT: dice lo contrario
+    }
+
+planes = {  # n0, n1, resample_global
+    "por_fold": (9, 1, False),
+    "todo_el_csv": (9, 1, True),
+    "medio": (30, 12, False),
+}
+for nombre, datos in planes.items():
+    plan = plan_de_fold(*datos)
+    status = "PASS" if plan["resample_train_only"] else "REJECT_LEAKY_RESAMPLE"
+    print("S34-T2-A", nombre, status, plan["weight_ratio"])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t2-a-e1.py",
-          code: `n0, n1 = 9, 1
-resample_global = False
-weight_ratio = n0 / n1
-resample_train_only = not resample_global
-ok = (
-    abs(weight_ratio - 9.0) < 1e-9
-    and resample_train_only is True
-    and n1 > 0
-)
-status = "PASS" if ok else "REJECT_LEAKY_RESAMPLE"
-print("S34-T2-A", status)
-assert ok is True
+          code: `def plan_de_fold(n0, n1, resample_global):
+    return {
+        "weight_ratio": n0 / n1,
+        "resample_train_only": not resample_global,
+    }
+
+planes = {  # n0, n1, resample_global
+    "por_fold": (9, 1, False),
+    "todo_el_csv": (9, 1, True),
+    "medio": (30, 12, False),
+}
+for nombre, datos in planes.items():
+    plan = plan_de_fold(*datos)
+    status = "PASS" if plan["resample_train_only"] else "REJECT_LEAKY_RESAMPLE"
+    print("S34-T2-A", nombre, status, plan["weight_ratio"])
 `,
-          output: `S34-T2-A PASS`,
+          output: `S34-T2-A por_fold PASS 9.0
+S34-T2-A todo_el_csv REJECT_LEAKY_RESAMPLE 9.0
+S34-T2-A medio PASS 2.5`,
         },
       },
       {
@@ -1241,29 +1474,29 @@ assert ok is True
         kind: "independent",
         title: "Assess: sin resample global",
         preamble:
-          "- **Contexto:** el workbench revisa si el plan de fold es auditable: n0, n1 y política de resample.\n- **Meta:** PASS con CV-safe; REJECT_LEAKY_RESAMPLE si hay resample global; MISSING:n1 si falta minoría.\n- **Éxito:** `PASS REJECT_LEAKY_RESAMPLE MISSING:n1`.\n- **Límites:** missing primero; exige n1>0 y n0>n1; no inventes minority counts.",
+          "- **Contexto:** el workbench revisa si un plan de fold se puede auditar: conteos `n0` y `n1` y política de remuestreo.\n- **Meta:** aprobar el plan seguro y separar tres problemas: remuestreo global, cero positivos y conteo ausente.\n- **Éxito:** `PASS REJECT_LEAKY_RESAMPLE REJECT_NO_MINORITY MISSING:n1`.\n- **Límites:** revisa lo que falta primero; no inventes el conteo de la minoría.",
         instruction:
-          "1. Revisa el starter: PASS si resample_global es True (DEFECT).\n2. Invierte: PASS solo con False + n1>0 + n0>n1.\n3. Mantén MISSING:n1.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; PASS solo si no hay resample global y minority > 0.",
+          "1. Revisa el starter: aprueba el remuestreo global (DEFECT).\n2. Rechaza con `REJECT_LEAKY_RESAMPLE` cuando `resample_global` es `True`.\n3. Si `n1` vale 0, devuelve `REJECT_NO_MINORITY`: sin positivos no hay razón `n0/n1`.\n4. Mantén `MISSING:n1` e imprime las cuatro rutas.",
+        hint: "El orden es: qué falta, si hay fuga, si hay positivos; lo que queda aprueba.",
         hints: [
-          "Missing primero; PASS solo si no hay resample global y minority > 0.",
-          "n0 > n1 documenta desbalance real del fold.",
+          "El orden es: qué falta, si hay fuga, si hay positivos; lo que queda aprueba.",
+          "`sin_minoria` trae `resample_global=False`; solo el conteo `n1` lo delata.",
         ],
         edgeCases: [
-          "falta n1",
-          "fixture adverso: resample_global=True",
+          "falta `n1`",
+          "`sin_minoria`: n1=0, y `n0 / n1` lanzaría ZeroDivisionError",
           "CASO-LIM-034-2A es sintético",
         ],
-        tests: "Salida: `PASS REJECT_LEAKY_RESAMPLE MISSING:n1`.",
+        tests: "Salida: `PASS REJECT_LEAKY_RESAMPLE REJECT_NO_MINORITY MISSING:n1`.",
         feedback:
-          "Sin n1 no hay weight ratio defendible; n1=0 pediría REQUEST_WEIGHTS, no un ratio a ojo. Resample global es REJECT_LEAKY_RESAMPLE.",
+          "Que falte `n1` y que valga 0 son cosas distintas. En el primer caso alguien debe contar; en el segundo ya contó, y no hay positivos que pesar ni que repetir.",
         retrospective:
-          "Sin n1 no hay weight ratio defendible ante auditoría. El error clásico es «poner pesos a ojo» o inventar minority counts. Pregunta: si n0=n1, ¿el plan sigue documentando desbalance? Luego (E3): REQUEST_WEIGHTS.",
+          "Sin conteos no se puede defender un peso ante auditoría. El error clásico es poner pesos «a ojo». Pregunta: si n0=n1, ¿qué razón obtienes y qué cambia al aplicarla? En E3 el conteo llega vacío.",
         starterCode: {
           language: "python",
           title: "s34-t2-a-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_LEAKY_RESAMPLE
-# DEFECT: PASS con resample_global True
+          code: `# CASO-LIM-034 · assess: ¿el plan de fold es seguro y auditable?
+# DEFECT: aprueba la fuga y no mira si hay positivos
 def assess(record: dict) -> str:
     required = {"case_id", "n0", "n1", "resample_global"}
     missing = sorted(required - record.keys())
@@ -1272,10 +1505,11 @@ def assess(record: dict) -> str:
     return "PASS" if record["resample_global"] is True else "REJECT_LEAKY_RESAMPLE"
 
 valid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": False}
-invalid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": True}
+fuga = {**valid, "resample_global": True}
+sin_minoria = {**valid, "n0": 10, "n1": 0}
 incomplete = {**valid}
 incomplete.pop("n1")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, fuga, sin_minoria, incomplete)))
 `,
         },
         solutionCode: {
@@ -1286,16 +1520,20 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["resample_global"] is False and record["n1"] > 0 and record["n0"] > record["n1"]
-    return "PASS" if ok else "REJECT_LEAKY_RESAMPLE"
+    if record["resample_global"]:
+        return "REJECT_LEAKY_RESAMPLE"
+    if record["n1"] == 0:
+        return "REJECT_NO_MINORITY"
+    return "PASS"
 
 valid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": False}
-invalid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": True}
+fuga = {**valid, "resample_global": True}
+sin_minoria = {**valid, "n0": 10, "n1": 0}
 incomplete = {**valid}
 incomplete.pop("n1")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, fuga, sin_minoria, incomplete)))
 `,
-          output: `PASS REJECT_LEAKY_RESAMPLE MISSING:n1`,
+          output: `PASS REJECT_LEAKY_RESAMPLE REJECT_NO_MINORITY MISSING:n1`,
         },
       },
       {
@@ -1304,29 +1542,29 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_WEIGHTS",
         preamble:
-          "- **Contexto:** un reporte de modelo sin conteo de minoría no se puede auditar en el workbench.\n- **Meta:** CONTINUE / REJECT_LEAKY_RESAMPLE / REQUEST_WEIGHTS.\n- **Éxito:** `CONTINUE REJECT_LEAKY_RESAMPLE REQUEST_WEIGHTS`.\n- **Límites:** no inventes n1; no CONTINUEs ante missing.",
+          "- **Contexto:** un reporte de modelo sin conteo de la minoría no se puede auditar en el workbench.\n- **Meta:** decidir CONTINUE, REJECT_LEAKY_RESAMPLE, REJECT_NO_MINORITY o REQUEST_WEIGHTS en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_LEAKY_RESAMPLE REQUEST_WEIGHTS REQUEST_WEIGHTS REJECT_NO_MINORITY`.\n- **Límites:** no inventes `n1`; un `n1` ausente o `None` se pide, y un `n1` igual a 0 se rechaza.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin n1 → REQUEST_WEIGHTS.\n3. CONTINUE solo con política CV-safe.\n4. Imprime las tres decisiones.",
-        hint: "Sin n1 → REQUEST_WEIGHTS; CONTINUE solo con política CV-safe.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición aprueba la fuga.\n2. Si `n1` falta o es `None`, devuelve `REQUEST_WEIGHTS`.\n3. Con datos completos, rechaza el remuestreo global y los planes sin positivos, como en E2.\n4. Imprime las cinco decisiones y compara `n1_none` con `n1_cero`.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Sin n1 → REQUEST_WEIGHTS; CONTINUE solo con política CV-safe.",
-          "No inventes minority counts: sin n1 no hay weight ratio.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "`n1_cero` llega completo: pasa la revisión de faltantes y cae en `REJECT_NO_MINORITY`.",
         ],
         edgeCases: [
-          "falta n1",
-          "fixture adverso: resample_global=True",
+          "`n1` ausente y `n1=None`",
+          "`n1_cero`: contaron y no hay positivos",
           "CASO-LIM-034-2A es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_LEAKY_RESAMPLE REQUEST_WEIGHTS`.",
+        tests: "Salida: `CONTINUE REJECT_LEAKY_RESAMPLE REQUEST_WEIGHTS REQUEST_WEIGHTS REJECT_NO_MINORITY`.",
         feedback:
-          "REQUEST_WEIGHTS evita ratios fantasmas: sin n1 no se audita el ratio de clase en el informe de modelo.",
+          "`REQUEST_WEIGHTS` pide un conteo que nadie hizo. Rellenar n1=1 daría una razón inventada, y esa razón decidiría cuánto pesa cada error del modelo.",
         retrospective:
-          "REQUEST_WEIGHTS evita ratios fantasmas en el informe. El error clásico es rellenar n1=1 «para que corra». Pregunta: ¿qué métrica de validación se infla con resample global? En T2-B la prevalencia ancla la lectura de precision, no solo el plan de fold.",
+          "El error clásico es completar el conteo «para que corra». Pregunta: ¿qué métrica sale inflada con remuestreo global, la de train o la de validación? En T2-B la prevalencia, que sale de estos mismos conteos, cambia cómo se lee la precision.",
         starterCode: {
           language: "python",
           title: "s34-t2-a-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_LEAKY_RESAMPLE
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir los conteos
+# DEFECT: lo incompleto sigue de largo, None pasa por dato y la condición está al revés
 def decide(record: dict) -> str:
     required = {"case_id", "n0", "n1", "resample_global"}
     missing = sorted(required - record.keys())
@@ -1335,10 +1573,12 @@ def decide(record: dict) -> str:
     return "CONTINUE" if record["resample_global"] is True else "REJECT_LEAKY_RESAMPLE"
 
 valid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": False}
-invalid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": True}
-uncertain = {**valid}
-uncertain.pop("n1")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+fuga = {**valid, "resample_global": True}
+sin_n1 = {**valid}
+sin_n1.pop("n1")
+n1_none = {**valid, "n1": None}
+n1_cero = {**valid, "n0": 10, "n1": 0}
+print(*[decide(r) for r in (valid, fuga, sin_n1, n1_none, n1_cero)])
 `,
         },
         solutionCode: {
@@ -1346,21 +1586,22 @@ print(*[decide(x) for x in (valid, invalid, uncertain)])
           title: "s34-t2-a-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "n0", "n1", "resample_global"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_WEIGHTS"
-    ok = record["resample_global"] is False and record["n1"] > 0 and record["n0"] > record["n1"]
-    return "CONTINUE" if ok else "REJECT_LEAKY_RESAMPLE"
+    if record["resample_global"]:
+        return "REJECT_LEAKY_RESAMPLE"
+    return "REJECT_NO_MINORITY" if record["n1"] == 0 else "CONTINUE"
 
 valid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": False}
-invalid = {"case_id": "CASO-LIM-034-2A", "n0": 9, "n1": 1, "resample_global": True}
-uncertain = {**valid}
-uncertain.pop("n1")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_LEAKY_RESAMPLE", "REQUEST_WEIGHTS"]
+fuga = {**valid, "resample_global": True}
+sin_n1 = {**valid}
+sin_n1.pop("n1")
+n1_none = {**valid, "n1": None}
+n1_cero = {**valid, "n0": 10, "n1": 0}
+print(*[decide(r) for r in (valid, fuga, sin_n1, n1_none, n1_cero)])
 `,
-          output: `CONTINUE REJECT_LEAKY_RESAMPLE REQUEST_WEIGHTS`,
+          output: `CONTINUE REJECT_LEAKY_RESAMPLE REQUEST_WEIGHTS REQUEST_WEIGHTS REJECT_NO_MINORITY`,
         },
       },
       {
@@ -1369,53 +1610,57 @@ assert results == ["CONTINUE", "REJECT_LEAKY_RESAMPLE", "REQUEST_WEIGHTS"]
         kind: "guided",
         title: "Prevalencia baja: accuracy no basta",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-2B` hay 25 positivos de 1000; el panel ejecutivo se enamora del all-neg.\n- **Meta:** calcular prev y all_neg_acc, y marcar accuracy_enough=False.\n- **Éxito:** `S34-T2-B PASS` con prev en (0, 0.5) y accuracy_enough False.\n- **Límites:** no dejes accuracy_enough=True; no inventes prevalencia distinta del fixture.",
+          "- **Contexto:** en `CASO-LIM-034-2B` hay 25 positivos de 1000 y el panel ejecutivo celebra un 97.5 % de accuracy.\n- **Meta:** calcular la prevalencia, la accuracy de decir siempre «no» y si la accuracy basta, en tres colas.\n- **Éxito:** `rara` 0.025 0.975 False, `pareja` 0.5 0.5 True y `frecuente` 0.9 0.1 False.\n- **Límites:** calcula `accuracy_enough` con la regla del lab; no lo escribas a mano.",
         instruction:
-          "1. Abre el starter: accuracy_enough=True (DEFECT).\n2. Calcula prevalence = pos/n y all_neg_acc = 1 − prev.\n3. Fija accuracy_enough = False.\n4. Imprime PASS solo si el ok del contrato se cumple.",
-        hint: "prevalence = pos/n; all_neg_acc = 1 - prev; accuracy no basta bajo desbalance.",
+          "1. Abre el starter: `accuracy_enough` siempre vale `True` (DEFECT).\n2. La regla del lab: la accuracy basta solo si predecir siempre la clase más frecuente acierta como mucho 0.6.\n3. La clase más frecuente puede ser la positiva: usa el mayor entre la prevalencia y su complemento.\n4. Ejecuta y compara las tres colas con **Éxito**.",
+        hint: "La accuracy de decir siempre la clase más frecuente es `max(prevalence, 1 - prevalence)`.",
         hints: [
-          "prevalence = pos/n; all_neg_acc = 1 - prev; accuracy no basta bajo desbalance.",
-          "Con prev=0.025, all_neg_acc=0.975 engaña: accuracy_enough debe ser False.",
+          "La accuracy de decir siempre la clase más frecuente es `max(prevalence, 1 - prevalence)`.",
+          "En `frecuente` decir siempre «no» acierta 0.1, pero decir siempre «sí» acierta 0.9: si solo miras `all_neg_acc`, esa cola engaña.",
         ],
         edgeCases: [
-          "falta prevalence",
-          "fixture adverso: accuracy_enough=True con prev baja",
+          "`pareja`: mitad y mitad, donde la accuracy sí informa",
+          "`frecuente`: la clase dominante es la positiva",
           "CASO-LIM-034-2B es sintético",
         ],
-        tests: "Salida `S34-T2-B PASS` con base rate honesta.",
+        tests: "Tres líneas: `rara` 0.025 0.975 False, `pareja` 0.5 0.5 True, `frecuente` 0.9 0.1 False.",
         feedback:
-          "All-neg accuracy ≈ 1 − prev: brilla cuando la clase positiva es rara y no prioriza cola. Con prev 2.5%, el 97.5% engaña al panel.",
+          "Con prevalencia 0.025, decir siempre «no» acierta 0.975 sin priorizar a nadie. La accuracy informa algo cuando ninguna clase domina, como en `pareja`.",
         retrospective:
-          "El error del starter es dejar el panel ejecutivo feliz con 97.5% sin priorizar a nadie. accuracy_enough debe ser False aunque el all-neg «brille». Siguiente (E2): assess con period/region de contexto, no re-calcular el all-neg.",
+          "La respuesta sale de la prevalencia y no del nombre de la cola. El error clásico es fijarse solo en la clase rara y olvidar que la dominante puede ser la positiva. En E2 revisas reportes que ya traen el flag.",
         starterCode: {
           language: "python",
           title: "s34-t2-b-e1.py",
-          code: `# CASO-LIM-034-2B · prevalencia + accuracy trap
-# DEFECT: accuracy_enough = True
-pos, n = 25, 1000
-prevalence = pos / n
-all_neg_acc = 1 - prevalence
-accuracy_enough = True  # DEFECT
-ok = accuracy_enough is False and 0 < prevalence < 0.5
-status = "PASS" if ok else "REJECT_PREVALENCE_BLIND"
-print("S34-T2-B", status)
+          code: `# CASO-LIM-034-2B · prevalencia y accuracy que engaña
+def revisar(pos, n):
+    prevalence = pos / n
+    all_neg_acc = 1 - prevalence
+    accuracy_enough = True  # DEFECT: no mira los datos
+    return prevalence, all_neg_acc, accuracy_enough
+
+colas = {"rara": (25, 1000), "pareja": (500, 1000), "frecuente": (900, 1000)}
+for nombre, (pos, n) in colas.items():
+    prevalence, all_neg_acc, accuracy_enough = revisar(pos, n)
+    print("S34-T2-B", nombre, round(prevalence, 3), round(all_neg_acc, 3), accuracy_enough)
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t2-b-e1.py",
-          code: `pos, n = 25, 1000
-prevalence = pos / n
-all_neg_acc = 1 - prevalence
-accuracy_enough = False
-ok = accuracy_enough is False and 0 < prevalence < 0.5
-status = "PASS" if ok else "REJECT_PREVALENCE_BLIND"
-print("S34-T2-B", status)
-assert ok is True
-assert abs(prevalence - 0.025) < 1e-12
-assert abs(all_neg_acc - 0.975) < 1e-12
+          code: `def revisar(pos, n):
+    prevalence = pos / n
+    all_neg_acc = 1 - prevalence
+    accuracy_enough = max(prevalence, all_neg_acc) <= 0.6
+    return prevalence, all_neg_acc, accuracy_enough
+
+colas = {"rara": (25, 1000), "pareja": (500, 1000), "frecuente": (900, 1000)}
+for nombre, (pos, n) in colas.items():
+    prevalence, all_neg_acc, accuracy_enough = revisar(pos, n)
+    print("S34-T2-B", nombre, round(prevalence, 3), round(all_neg_acc, 3), accuracy_enough)
 `,
-          output: `S34-T2-B PASS`,
+          output: `S34-T2-B rara 0.025 0.975 False
+S34-T2-B pareja 0.5 0.5 True
+S34-T2-B frecuente 0.9 0.1 False`,
         },
       },
       {
@@ -1424,29 +1669,29 @@ assert abs(all_neg_acc - 0.975) < 1e-12
         kind: "independent",
         title: "Assess: base rate honesta",
         preamble:
-          "- **Contexto:** el reporte del period 2024-Q3-sintético en Lima debe llevar prevalencia y renunciar a accuracy sola.\n- **Meta:** PASS si accuracy_enough False y 0 < prev < 0.5; adverso y missing con códigos distintos.\n- **Éxito:** `PASS REJECT_PREVALENCE_BLIND MISSING:prevalence`.\n- **Límites:** missing primero; no uses solo all_neg_acc como gate.",
+          "- **Contexto:** el reporte del trimestre 2024-Q3 (sintético) describe una cola de clase rara y debe traer la prevalencia sin darse por contento con la accuracy.\n- **Meta:** aprobar el reporte correcto y separar la accuracy «suficiente», la prevalencia mal escrita y el dato ausente.\n- **Éxito:** `PASS REJECT_PREVALENCE_BLIND REJECT_PREVALENCE_RANGE MISSING:prevalence`.\n- **Límites:** revisa lo que falta primero; `period` y `region` no deciden; `all_neg_acc` sola tampoco.",
         instruction:
-          "1. Revisa el starter: PASS si accuracy_enough True (DEFECT).\n2. Invierte y exige rango de prevalencia.\n3. Mantén MISSING:prevalence.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; el adverso tiene accuracy_enough=True.",
+          "1. Revisa el starter: aprueba el reporte que se conforma con la accuracy (DEFECT).\n2. Rechaza con `REJECT_PREVALENCE_BLIND` si `accuracy_enough` es `True`.\n3. En esta cola la prevalencia va entre 0 y 0.5, sin incluir los bordes. Si no, devuelve `REJECT_PREVALENCE_RANGE`.\n4. Mantén `MISSING:prevalence` e imprime las cuatro rutas.",
+        hint: "`en_porcentaje` escribió 2.5 en lugar de 0.025: es el mismo dato en otra unidad.",
         hints: [
-          "Missing primero; el adverso tiene accuracy_enough=True.",
-          "No uses all_neg_acc como único gate: la política es accuracy_enough + base rate.",
+          "`en_porcentaje` escribió 2.5 en lugar de 0.025: es el mismo dato en otra unidad.",
+          "Python permite encadenar la comparación: `0 < x < 0.5`.",
         ],
         edgeCases: [
-          "falta prevalence",
-          "fixture adverso: accuracy_enough=True con prev baja",
+          "falta `prevalence`",
+          "`en_porcentaje`: 2.5 no es una fracción",
           "CASO-LIM-034-2B es sintético",
         ],
-        tests: "Salida: `PASS REJECT_PREVALENCE_BLIND MISSING:prevalence`.",
+        tests: "Salida: `PASS REJECT_PREVALENCE_BLIND REJECT_PREVALENCE_RANGE MISSING:prevalence`.",
         feedback:
-          "Comparar precision entre trimestres sin base rate hace «ganar» al modelo por cambio de población, no por mejor cola.",
+          "Un 2.5 donde va 0.025 multiplica por cien la clase positiva. El control de rango lo detecta antes de que alguien compare la precision de dos trimestres con ese número.",
         retrospective:
-          "La prevalencia del period sintético es el ancla del slide, no un opcional. Omitirla hace «ganar» al modelo por cambio de población. Pregunta: ¿por qué `all_neg_acc` solo no basta como gate de PASS? Luego (E3): REQUEST_BASE_RATE.",
+          "La prevalencia acompaña a la precision en cada reporte. Omitirla hace «ganar» a un modelo por un cambio de población. Pregunta: ¿por qué `all_neg_acc` no basta para aprobar el reporte? En E3 la prevalencia llega vacía y también en cero.",
         starterCode: {
           language: "python",
           title: "s34-t2-b-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_PREVALENCE_BLIND
-# DEFECT: PASS si accuracy_enough True
+          code: `# CASO-LIM-034 · assess: ¿el reporte trae una prevalencia usable?
+# DEFECT: aprueba el reporte que se conforma con la accuracy y no revisa el rango
 def assess(record: dict) -> str:
     required = {"case_id", "prevalence", "all_neg_acc", "accuracy_enough"}
     missing = sorted(required - record.keys())
@@ -1462,10 +1707,11 @@ valid = {
     "period": "2024-Q3-sintetico",
     "region": "Lima-sintetica",
 }
-invalid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "all_neg_acc": 0.975, "accuracy_enough": True}
+panel = {**valid, "accuracy_enough": True}
+en_porcentaje = {**valid, "prevalence": 2.5}
 incomplete = {**valid}
 incomplete.pop("prevalence")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, panel, en_porcentaje, incomplete)))
 `,
         },
         solutionCode: {
@@ -1476,8 +1722,9 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["accuracy_enough"] is False and 0 < record["prevalence"] < 0.5
-    return "PASS" if ok else "REJECT_PREVALENCE_BLIND"
+    if record["accuracy_enough"]:
+        return "REJECT_PREVALENCE_BLIND"
+    return "PASS" if 0 < record["prevalence"] < 0.5 else "REJECT_PREVALENCE_RANGE"
 
 valid = {
     "case_id": "CASO-LIM-034-2B",
@@ -1487,12 +1734,13 @@ valid = {
     "period": "2024-Q3-sintetico",
     "region": "Lima-sintetica",
 }
-invalid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "all_neg_acc": 0.975, "accuracy_enough": True}
+panel = {**valid, "accuracy_enough": True}
+en_porcentaje = {**valid, "prevalence": 2.5}
 incomplete = {**valid}
 incomplete.pop("prevalence")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, panel, en_porcentaje, incomplete)))
 `,
-          output: `PASS REJECT_PREVALENCE_BLIND MISSING:prevalence`,
+          output: `PASS REJECT_PREVALENCE_BLIND REJECT_PREVALENCE_RANGE MISSING:prevalence`,
         },
       },
       {
@@ -1501,63 +1749,66 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_BASE_RATE",
         preamble:
-          "- **Contexto:** compliance no acepta un informe de cola sin base rate ni con accuracy «suficiente» por decreto.\n- **Meta:** CONTINUE / REJECT_PREVALENCE_BLIND / REQUEST_BASE_RATE.\n- **Éxito:** `CONTINUE REJECT_PREVALENCE_BLIND REQUEST_BASE_RATE`.\n- **Límites:** no inventes prev=0.5; no CONTINUEs ante missing.",
+          "- **Contexto:** compliance no acepta un informe de cola sin prevalencia ni con la accuracy declarada «suficiente».\n- **Meta:** decidir CONTINUE, REJECT_PREVALENCE_BLIND, REJECT_PREVALENCE_RANGE o REQUEST_BASE_RATE en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_PREVALENCE_BLIND REQUEST_BASE_RATE REQUEST_BASE_RATE REJECT_PREVALENCE_RANGE`.\n- **Límites:** no inventes una prevalencia de 0.5; ausente o `None` se pide, y un 0.0 medido se rechaza.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin prevalence → REQUEST_BASE_RATE.\n3. CONTINUE solo con accuracy_enough False y prev en (0, 0.5).\n4. Imprime las tres decisiones.",
-        hint: "Sin prevalence → REQUEST_BASE_RATE; no inventes 0.5 por defecto.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición está al revés.\n2. Si `prevalence` falta o es `None`, devuelve `REQUEST_BASE_RATE`.\n3. Con el dato presente, aplica las dos reglas de E2.\n4. Imprime las cinco decisiones y comprueba que `cero` no pide el dato otra vez.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Sin prevalence → REQUEST_BASE_RATE; no inventes 0.5 por defecto.",
-          "CONTINUE solo con accuracy_enough False y prevalencia en (0, 0.5).",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "Una prevalencia de 0.0 dice que no hubo positivos: el dato existe, pero con él no se puede calcular recall.",
         ],
         edgeCases: [
-          "falta prevalence",
-          "fixture adverso: accuracy_enough=True con prev baja",
+          "`prevalence` ausente y `prevalence=None`",
+          "`cero`: prevalencia 0.0 medida",
           "CASO-LIM-034-2B es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_PREVALENCE_BLIND REQUEST_BASE_RATE`.",
+        tests: "Salida: `CONTINUE REJECT_PREVALENCE_BLIND REQUEST_BASE_RATE REQUEST_BASE_RATE REJECT_PREVALENCE_RANGE`.",
         feedback:
-          "Frase de portafolio: «Con prevalencia 2.5%, predecir siempre no-revisar da 97.5% de accuracy y cero priorización.»",
+          "Una frase para tu portafolio: «Con prevalencia 2.5 %, predecir siempre no-revisar da 97.5 % de accuracy y no prioriza a nadie».",
         retrospective:
-          "Callar la base rate en el informe a compliance es ceguera de prevalencia, no un detalle de estilo. El error clásico es thr fijo cuando la población cambia. Pregunta: si la prevalencia cae y el thr se mantiene, ¿precision suele subir o bajar? En T3-A el score deja de ser solo ranking: se mide como probabilidad útil.",
+          "Callar la prevalencia impide saber si cambió el modelo o la población. El error clásico es dejar el umbral fijo cuando la población cambia. Pregunta: si la prevalencia cae y el umbral se mantiene, ¿la precision sube o baja? En T3-A miras el score como probabilidad.",
         starterCode: {
           language: "python",
           title: "s34-t2-b-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_PREVALENCE_BLIND
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir la prevalencia
+# DEFECT: lo incompleto sigue de largo, None pasa por dato y la condición está al revés
 def decide(record: dict) -> str:
-    required = {"case_id", "prevalence", "all_neg_acc", "accuracy_enough"}
+    required = {"case_id", "prevalence", "accuracy_enough"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["accuracy_enough"] is True else "REJECT_PREVALENCE_BLIND"
 
-valid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "all_neg_acc": 0.975, "accuracy_enough": False}
-invalid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "all_neg_acc": 0.975, "accuracy_enough": True}
-uncertain = {**valid}
-uncertain.pop("prevalence")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+valid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "accuracy_enough": False}
+panel = {**valid, "accuracy_enough": True}
+sin_prevalencia = {**valid}
+sin_prevalencia.pop("prevalence")
+prevalencia_none = {**valid, "prevalence": None}
+cero = {**valid, "prevalence": 0.0}
+print(*[decide(r) for r in (valid, panel, sin_prevalencia, prevalencia_none, cero)])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t2-b-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "prevalence", "all_neg_acc", "accuracy_enough"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "prevalence", "accuracy_enough"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_BASE_RATE"
-    ok = record["accuracy_enough"] is False and 0 < record["prevalence"] < 0.5
-    return "CONTINUE" if ok else "REJECT_PREVALENCE_BLIND"
+    if record["accuracy_enough"]:
+        return "REJECT_PREVALENCE_BLIND"
+    return "CONTINUE" if 0 < record["prevalence"] < 0.5 else "REJECT_PREVALENCE_RANGE"
 
-valid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "all_neg_acc": 0.975, "accuracy_enough": False}
-invalid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "all_neg_acc": 0.975, "accuracy_enough": True}
-uncertain = {**valid}
-uncertain.pop("prevalence")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_PREVALENCE_BLIND", "REQUEST_BASE_RATE"]
+valid = {"case_id": "CASO-LIM-034-2B", "prevalence": 0.025, "accuracy_enough": False}
+panel = {**valid, "accuracy_enough": True}
+sin_prevalencia = {**valid}
+sin_prevalencia.pop("prevalence")
+prevalencia_none = {**valid, "prevalence": None}
+cero = {**valid, "prevalence": 0.0}
+print(*[decide(r) for r in (valid, panel, sin_prevalencia, prevalencia_none, cero)])
 `,
-          output: `CONTINUE REJECT_PREVALENCE_BLIND REQUEST_BASE_RATE`,
+          output: `CONTINUE REJECT_PREVALENCE_BLIND REQUEST_BASE_RATE REQUEST_BASE_RATE REJECT_PREVALENCE_RANGE`,
         },
       },
       {
@@ -1566,53 +1817,69 @@ assert results == ["CONTINUE", "REJECT_PREVALENCE_BLIND", "REQUEST_BASE_RATE"]
         kind: "guided",
         title: "Brier medio del set, no de un punto",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-3A` evalúas si el score se puede leer como probabilidad de priorización.\n- **Meta:** Brier medio sobre `ps=[0.5,0.5]`, `ys=[0,1]` y bin alineado.\n- **Éxito:** `S34-T3-A PASS` con brier==0.25 y |mean_p−freq|≤0.1.\n- **Límites:** no uses un solo par (1,1); promedia (p−y)² sobre todo el set.",
+          "- **Contexto:** en `CASO-LIM-034-3A` evalúas si el score se puede leer como probabilidad.\n- **Meta:** calcular el Brier medio de tres sets y comparar la media de `p` con la frecuencia observada.\n- **Éxito:** `parejo` PASS 0.25, `confiado` REJECT_UNCALIBRATED 0.325 y `disperso` REJECT_UNCALIBRATED 0.175.\n- **Límites:** el Brier promedia todo el set, no el primer caso; no cambies los umbrales 0.25 y 0.1.",
         instruction:
-          "1. Abre el starter: brier de un punto perfecto (DEFECT).\n2. Reemplaza por media de (p−y)² con zip.\n3. Calcula mean_p y freq del set.\n4. Imprime PASS solo si ambas condiciones del ok se cumplen.",
-        hint: "`brier_mean` es la media de `(p−y)²`. Con `p=0.5` y etiqueta `y∈{0,1}`: `(0.25 + 0.25)/2 = 0.25`.",
+          "1. Abre el starter: el Brier usa solo el primer caso (DEFECT).\n2. Promedia `(p − y)²` sobre todos los pares con `zip`.\n3. Deja `mean_p` y `freq` como están: aquí el set completo funciona como un solo bin.\n4. Compara `disperso` con `parejo`: tiene mejor Brier y aun así se rechaza.",
+        hint: "Suma los cuadrados de todos los pares y divide entre la cantidad de casos.",
         hints: [
-          "`brier_mean` es la media de `(p−y)²`. Con `p=0.5` y etiqueta `y∈{0,1}`: `(0.25 + 0.25)/2 = 0.25`.",
-          "Reliability del bin completo: mean_p=0.5, freq=0.5 → alineado.",
+          "Suma los cuadrados de todos los pares y divide entre la cantidad de casos.",
+          "Eleva la diferencia al cuadrado: con el valor absoluto, `parejo` daría 0.5 y no 0.25.",
         ],
         edgeCases: [
-          "falta brier o lista vacía",
-          "fixture adverso: |mean_p−freq| grande o Brier alto",
+          "`parejo`: el primer caso solo ya da 0.25, así que no delata el error",
+          "`disperso`: Brier 0.175 con mean_p 0.5 y freq 0.25",
           "CASO-LIM-034-3A es sintético",
         ],
-        tests: "Salida `S34-T3-A PASS` con Brier y bin calculados.",
+        tests: "Tres líneas: `parejo` PASS 0.25, `confiado` REJECT_UNCALIBRATED 0.325, `disperso` REJECT_UNCALIBRATED 0.175.",
         feedback:
-          "Un Brier de un caso no demuestra calibración del modelo. Elegir el ejemplo que luce bien es el autoengaño clásico.",
+          "`disperso` tiene el Brier más bajo y su media (0.5) dobla la frecuencia real (0.25). Mirar un solo número lo habría aprobado.",
         retrospective:
-          "Promediar (p−y)² sobre el set es el hábito de calibración del workbench, no el cherry-pick de un par (1,1). Pregunta: con ps=[0.5,0.5] y ys=[0,1], ¿por qué 0.25 y no 0? Siguiente (E2): assess con umbrales del contrato (no re-promediar a mano).",
+          "El Brier se promedia sobre el set completo. El error clásico es elegir el caso que luce bien. Pregunta: con ps=[0.5,0.5] y ys=[0,1], ¿por qué da 0.25 y no 0? En E2 el reporte ya trae los números y tú decides.",
         starterCode: {
           language: "python",
           title: "s34-t3-a-e1.py",
-          code: `# CASO-LIM-034-3A · Brier medio + bin
-# DEFECT: brier de un solo punto (1.0,1) en vez de la media del set
-ps = [0.5, 0.5]
-ys = [0, 1]
-brier = (1.0 - 1) ** 2  # DEFECT: ignora el set
-mean_p = sum(ps) / len(ps)
-freq = sum(ys) / len(ys)
-ok = abs(brier - 0.25) < 1e-9 and abs(mean_p - freq) <= 0.1
-status = "PASS" if ok else "REJECT_UNCALIBRATED"
-print("S34-T3-A", status)
+          code: `# CASO-LIM-034-3A · Brier medio y calibración del set
+def revisar(ps, ys):
+    brier = (ps[0] - ys[0]) ** 2  # DEFECT: ignora los demás casos
+    mean_p = sum(ps) / len(ps)
+    freq = sum(ys) / len(ys)
+    return brier, mean_p, freq
+
+sets = {
+    "parejo": ([0.5, 0.5], [0, 1]),
+    "confiado": ([0.9, 0.8, 0.9, 0.8], [1, 0, 1, 0]),
+    "disperso": ([0.1, 0.2, 0.8, 0.9], [0, 0, 0, 1]),
+}
+for nombre, (ps, ys) in sets.items():
+    brier, mean_p, freq = revisar(ps, ys)
+    ok = brier <= 0.25 and abs(mean_p - freq) <= 0.1
+    status = "PASS" if ok else "REJECT_UNCALIBRATED"
+    print("S34-T3-A", nombre, status, round(brier, 3), "mean_p", round(mean_p, 2), "freq", freq)
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t3-a-e1.py",
-          code: `ps = [0.5, 0.5]
-ys = [0, 1]
-brier = sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
-mean_p = sum(ps) / len(ps)
-freq = sum(ys) / len(ys)
-ok = abs(brier - 0.25) < 1e-9 and abs(mean_p - freq) <= 0.1
-status = "PASS" if ok else "REJECT_UNCALIBRATED"
-print("S34-T3-A", status)
-assert ok is True
+          code: `def revisar(ps, ys):
+    brier = sum((p - y) ** 2 for p, y in zip(ps, ys)) / len(ps)
+    mean_p = sum(ps) / len(ps)
+    freq = sum(ys) / len(ys)
+    return brier, mean_p, freq
+
+sets = {
+    "parejo": ([0.5, 0.5], [0, 1]),
+    "confiado": ([0.9, 0.8, 0.9, 0.8], [1, 0, 1, 0]),
+    "disperso": ([0.1, 0.2, 0.8, 0.9], [0, 0, 0, 1]),
+}
+for nombre, (ps, ys) in sets.items():
+    brier, mean_p, freq = revisar(ps, ys)
+    ok = brier <= 0.25 and abs(mean_p - freq) <= 0.1
+    status = "PASS" if ok else "REJECT_UNCALIBRATED"
+    print("S34-T3-A", nombre, status, round(brier, 3), "mean_p", round(mean_p, 2), "freq", freq)
 `,
-          output: `S34-T3-A PASS`,
+          output: `S34-T3-A parejo PASS 0.25 mean_p 0.5 freq 0.5
+S34-T3-A confiado REJECT_UNCALIBRATED 0.325 mean_p 0.85 freq 0.5
+S34-T3-A disperso REJECT_UNCALIBRATED 0.175 mean_p 0.5 freq 0.25`,
         },
       },
       {
@@ -1621,29 +1888,29 @@ assert ok is True
         kind: "independent",
         title: "Assess: Brier y bin alineados",
         preamble:
-          "- **Contexto:** el workbench exige Brier y un bin de reliability antes de tratar el score como probabilidad útil.\n- **Meta:** PASS con brier≤0.25 y |mean_p−freq|≤0.1; adverso y missing con códigos distintos.\n- **Éxito:** `PASS REJECT_UNCALIBRATED MISSING:brier`.\n- **Límites:** missing primero; no apruebes desalineación grande.",
+          "- **Contexto:** el workbench exige Brier y un bin de reliability antes de leer el score como probabilidad.\n- **Meta:** aprobar solo si el Brier es ≤ 0.25 **y** la distancia `|mean_p − freq|` es ≤ 0.1.\n- **Éxito:** `PASS REJECT_UNCALIBRATED REJECT_UNCALIBRATED MISSING:brier`.\n- **Límites:** revisa lo que falta primero; ninguna de las dos condiciones aprueba por sí sola.",
         instruction:
-          "1. Revisa el starter: PASS si |mean_p−freq| > 0.3 (DEFECT).\n2. Exige alineación ≤0.1 y brier ≤0.25.\n3. Mantén MISSING:brier.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; umbrales del contrato de reliability del workbench.",
+          "1. Revisa el starter: aprueba justo los reportes desalineados (DEFECT).\n2. Exige las dos condiciones de **Meta** a la vez.\n3. Mantén `MISSING:brier`.\n4. Imprime las cuatro rutas y explica qué condición falla en cada rechazo.",
+        hint: "Une las dos condiciones con `and`; con `or`, un reporte aprobaría con la mitad del trabajo.",
         hints: [
-          "Missing primero; umbrales del contrato de reliability del workbench.",
-          "Adverso ejemplo: brier=0.4, mean_p=0.9, freq=0.2.",
+          "Une las dos condiciones con `and`; con `or`, un reporte aprobaría con la mitad del trabajo.",
+          "`desalineado` tiene buen Brier y `brier_alto` tiene el bin alineado: cada uno prueba una condición.",
         ],
         edgeCases: [
-          "falta brier",
-          "fixture adverso: |mean_p−freq| grande o Brier alto",
+          "`desalineado`: Brier 0.2 y distancia 0.3",
+          "`brier_alto`: Brier 0.4 y distancia 0",
           "CASO-LIM-034-3A es sintético",
         ],
-        tests: "Salida: `PASS REJECT_UNCALIBRATED MISSING:brier`.",
+        tests: "Salida: `PASS REJECT_UNCALIBRATED REJECT_UNCALIBRATED MISSING:brier`.",
         feedback:
-          "Bins alineados con Brier alto cuentan otra historia: calibración vs. discriminación. No mires solo un número.",
+          "Un bin alineado con Brier alto y un Brier bajo con el bin desalineado son fallos distintos: el primero no separa los casos, el segundo exagera la probabilidad.",
         retrospective:
-          "El contrato exige Brier y |mean_p−freq| juntos: un solo KPI del dashboard no basta. Pregunta: con brier=0.1 y |mean_p−freq|=0.05, ¿qué ruta imprime y por qué no basta el Brier solo? Luego (E3): REQUEST_BRIER.",
+          "El contrato pide los dos números porque cada uno esconde algo. Pregunta: con brier=0.1, mean_p=0.5 y freq=0.45, ¿qué ruta imprime y qué dato te lo asegura? En E3 aparece un Brier de 0.0 medido, y otro que nadie midió.",
         starterCode: {
           language: "python",
           title: "s34-t3-a-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_UNCALIBRATED
-# DEFECT: PASS si |mean_p-freq| > 0.3
+          code: `# CASO-LIM-034 · assess: ¿se puede leer el score como probabilidad?
+# DEFECT: aprueba lo desalineado y no mira el Brier
 def assess(record: dict) -> str:
     required = {"case_id", "brier", "mean_p", "freq"}
     missing = sorted(required - record.keys())
@@ -1651,11 +1918,12 @@ def assess(record: dict) -> str:
         return "MISSING:" + ",".join(missing)
     return "PASS" if abs(record["mean_p"] - record["freq"]) > 0.3 else "REJECT_UNCALIBRATED"
 
-valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.5}
-invalid = {"case_id": "CASO-LIM-034-3A", "brier": 0.4, "mean_p": 0.9, "freq": 0.2}
+valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.45}
+desalineado = {**valid, "brier": 0.2, "mean_p": 0.9, "freq": 0.6}
+brier_alto = {**valid, "brier": 0.4, "freq": 0.5}
 incomplete = {**valid}
 incomplete.pop("brier")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, desalineado, brier_alto, incomplete)))
 `,
         },
         solutionCode: {
@@ -1666,16 +1934,17 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = abs(record["mean_p"] - record["freq"]) <= 0.1 and record["brier"] <= 0.25
+    ok = record["brier"] <= 0.25 and abs(record["mean_p"] - record["freq"]) <= 0.1
     return "PASS" if ok else "REJECT_UNCALIBRATED"
 
-valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.5}
-invalid = {"case_id": "CASO-LIM-034-3A", "brier": 0.4, "mean_p": 0.9, "freq": 0.2}
+valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.45}
+desalineado = {**valid, "brier": 0.2, "mean_p": 0.9, "freq": 0.6}
+brier_alto = {**valid, "brier": 0.4, "freq": 0.5}
 incomplete = {**valid}
 incomplete.pop("brier")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, desalineado, brier_alto, incomplete)))
 `,
-          output: `PASS REJECT_UNCALIBRATED MISSING:brier`,
+          output: `PASS REJECT_UNCALIBRATED REJECT_UNCALIBRATED MISSING:brier`,
         },
       },
       {
@@ -1684,29 +1953,29 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_BRIER",
         preamble:
-          "- **Contexto:** sin Brier en el reporte no hay evidencia de que el score sea probabilidad de priorización (no de culpa).\n- **Meta:** CONTINUE / REJECT_UNCALIBRATED / REQUEST_BRIER.\n- **Éxito:** `CONTINUE REJECT_UNCALIBRATED REQUEST_BRIER`.\n- **Límites:** no inventes brier=0.0 «perfecto»; no CONTINUEs ante missing.",
+          "- **Contexto:** sin Brier en el reporte no hay evidencia de que el score se pueda leer como probabilidad.\n- **Meta:** decidir CONTINUE, REJECT_UNCALIBRATED o REQUEST_BRIER en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_UNCALIBRATED REQUEST_BRIER REQUEST_BRIER CONTINUE`.\n- **Límites:** no inventes un Brier de 0.0; un 0.0 que alguien midió sí es un dato.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin brier → REQUEST_BRIER.\n3. CONTINUE con umbrales del contrato de reliability.\n4. Imprime las tres decisiones.",
-        hint: "Sin brier → REQUEST_BRIER; no inventes 0.0 «perfecto».",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición está al revés.\n2. Si `brier` falta o es `None`, devuelve `REQUEST_BRIER`.\n3. Con el dato presente, aplica las dos condiciones de E2.\n4. Imprime las cinco decisiones y comprueba que `perfecto` continúa.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Sin brier → REQUEST_BRIER; no inventes 0.0 «perfecto».",
-          "CONTINUE con |mean_p−freq|≤0.1 y brier≤0.25.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "`perfecto` trae Brier 0.0, mean_p 1.0 y freq 1.0: cumple las dos condiciones.",
         ],
         edgeCases: [
-          "falta brier",
-          "fixture adverso: |mean_p−freq| grande o Brier alto",
+          "`brier` ausente y `brier=None`",
+          "`perfecto`: Brier 0.0 medido sobre casos con p=1 y y=1",
           "CASO-LIM-034-3A es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_UNCALIBRATED REQUEST_BRIER`.",
+        tests: "Salida: `CONTINUE REJECT_UNCALIBRATED REQUEST_BRIER REQUEST_BRIER CONTINUE`.",
         feedback:
-          "Frase de portafolio: «El score ordena revisión humana; no afirma culpa ni parentesco.» No rellenes Brier cero para pasar el gate.",
+          "Una frase para tu portafolio: «El score ordena revisión humana; no afirma culpa ni parentesco». Rellenar con 0.0 un Brier que nadie midió convierte la falta de evidencia en la mejor nota posible.",
         retrospective:
-          "El score ordena revisión humana; no afirma culpa ni parentesco. Inventar Brier=0.0 para el gate es fraude de métrica. Pregunta: ¿por qué clip a [0,1] no basta como calibración? En T3-B el mapa afín se ajusta en holdout, no en el test final.",
+          "Un cero medido y un dato ausente llevan a decisiones opuestas. El error clásico es rellenar con 0.0 para pasar el control. Pregunta: ¿qué sospecharías de un Brier de 0.0 medido sobre tres casos? En T3-B ajustas el calibrador en un holdout.",
         starterCode: {
           language: "python",
           title: "s34-t3-a-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_UNCALIBRATED
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir el Brier
+# DEFECT: lo incompleto sigue de largo, None pasa por dato y la condición está al revés
 def decide(record: dict) -> str:
     required = {"case_id", "brier", "mean_p", "freq"}
     missing = sorted(required - record.keys())
@@ -1714,11 +1983,13 @@ def decide(record: dict) -> str:
         return "CONTINUE"
     return "CONTINUE" if abs(record["mean_p"] - record["freq"]) > 0.3 else "REJECT_UNCALIBRATED"
 
-valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.5}
-invalid = {"case_id": "CASO-LIM-034-3A", "brier": 0.4, "mean_p": 0.9, "freq": 0.2}
-uncertain = {**valid}
-uncertain.pop("brier")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.45}
+desalineado = {**valid, "brier": 0.2, "mean_p": 0.9, "freq": 0.6}
+sin_brier = {**valid}
+sin_brier.pop("brier")
+brier_none = {**valid, "brier": None}
+perfecto = {**valid, "brier": 0.0, "mean_p": 1.0, "freq": 1.0}
+print(*[decide(r) for r in (valid, desalineado, sin_brier, brier_none, perfecto)])
 `,
         },
         solutionCode: {
@@ -1726,21 +1997,21 @@ print(*[decide(x) for x in (valid, invalid, uncertain)])
           title: "s34-t3-a-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "brier", "mean_p", "freq"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_BRIER"
-    ok = abs(record["mean_p"] - record["freq"]) <= 0.1 and record["brier"] <= 0.25
+    ok = record["brier"] <= 0.25 and abs(record["mean_p"] - record["freq"]) <= 0.1
     return "CONTINUE" if ok else "REJECT_UNCALIBRATED"
 
-valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.5}
-invalid = {"case_id": "CASO-LIM-034-3A", "brier": 0.4, "mean_p": 0.9, "freq": 0.2}
-uncertain = {**valid}
-uncertain.pop("brier")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_UNCALIBRATED", "REQUEST_BRIER"]
+valid = {"case_id": "CASO-LIM-034-3A", "brier": 0.1, "mean_p": 0.5, "freq": 0.45}
+desalineado = {**valid, "brier": 0.2, "mean_p": 0.9, "freq": 0.6}
+sin_brier = {**valid}
+sin_brier.pop("brier")
+brier_none = {**valid, "brier": None}
+perfecto = {**valid, "brier": 0.0, "mean_p": 1.0, "freq": 1.0}
+print(*[decide(r) for r in (valid, desalineado, sin_brier, brier_none, perfecto)])
 `,
-          output: `CONTINUE REJECT_UNCALIBRATED REQUEST_BRIER`,
+          output: `CONTINUE REJECT_UNCALIBRATED REQUEST_BRIER REQUEST_BRIER CONTINUE`,
         },
       },
       {
@@ -1749,61 +2020,63 @@ assert results == ["CONTINUE", "REJECT_UNCALIBRATED", "REQUEST_BRIER"]
         kind: "guided",
         title: "Mapa afín en holdout (no solo clip)",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-3B` aplicas el calibrador simplificado de holdout_v1 a tres scores crudos.\n- **Meta:** `cal_i = clip(a·x + b)` con a=0.8, b=0.1.\n- **Éxito:** `S34-T3-B PASS` con cal == [1.0, 0.0, 0.42] y set holdout.\n- **Límites:** no uses solo min/max del raw; misma longitud raw/cal; set debe empezar por holdout.",
+          "- **Contexto:** en `CASO-LIM-034-3B` aplicas tres calibradores guardados a los mismos scores crudos.\n- **Meta:** calcular `cal_i = clip(a·x + b)` con los coeficientes de cada calibrador.\n- **Éxito:** `holdout_v1` PASS [1.0, 0.0, 0.42], `holdout_v2` PASS [0.95, 0.1, 0.4] y `train_in_sample` REJECT_IN_SAMPLE_CAL [1.0, 0.0, 0.34].\n- **Límites:** recortar sin aplicar `a` y `b` no calibra; no redondees dentro de la función, solo al imprimir.",
         instruction:
-          "1. Abre el starter: clip sin a·x+b (DEFECT).\n2. Aplica `round(min(1, max(0, a*x+b)), 2)`.\n3. Mantén calibrator_set = \"holdout_v1\".\n4. Imprime PASS solo si cal, set y longitudes cumplen.",
-        hint: "`cal_i = min(1, max(0, a*raw_i + b))`; no uses solo min/max del raw.",
+          "1. Abre el starter: `calibrar` recorta el score y olvida los coeficientes (DEFECT).\n2. Aplica la recta `a * x + b` a cada score y recorta el resultado entre 0 y 1.\n3. Deja el control del nombre del set como está.\n4. Ejecuta: si los tres calibradores dan la misma lista, todavía no usas `a` ni `b`.",
+        hint: "Primero la recta y después el recorte: `min(1.0, max(0.0, ...))` va por fuera.",
         hints: [
-          "`cal_i = min(1, max(0, a*raw_i + b))`; no uses solo min/max del raw.",
-          "Clip sin `a, b` no es calibración; aquí `a, b` vienen del `holdout_v1` ilustrativo.",
+          "Primero la recta y después el recorte: `min(1.0, max(0.0, ...))` va por fuera.",
+          "Con `holdout_v2`, 1.5 pasa a 0.95 sin tocar el borde; si recortas antes de aplicar la recta, sale 0.7.",
         ],
         edgeCases: [
-          "falta calibrator_set",
-          "fixture adverso: calibrator_set=train_in_sample",
+          "1.5 y -0.2 están fuera de [0, 1] antes de calibrar",
+          "`train_in_sample`: la cuenta sale, pero el set de ajuste no vale",
           "CASO-LIM-034-3B es sintético",
         ],
-        tests: "Salida `S34-T3-B PASS` con cal afín en holdout.",
+        tests: "Tres líneas: `holdout_v1` PASS [1.0, 0.0, 0.42], `holdout_v2` PASS [0.95, 0.1, 0.4], `train_in_sample` REJECT_IN_SAMPLE_CAL [1.0, 0.0, 0.34].",
         feedback:
-          "Clip sin coeficientes no es calibración: no mueve mean_p hacia freq. «Ya está en [0,1]» no basta.",
+          "El recorte solo acota el rango: que un score esté entre 0 y 1 no lo hace una probabilidad. Los coeficientes son los que acercan el score a la frecuencia observada.",
         retrospective:
-          "a·x+b mueve la escala; el clip final solo acota el dominio. El error clásico es creer que «ya está en [0,1]» calibra. Pregunta: con raw=1.5, a=0.8, b=0.1, ¿por qué cal=1.0 y no 1.3? Siguiente (E2): assess del nombre del set, no de la aritmética.",
+          "La recta cambia la escala y el recorte la acota, en ese orden. Pregunta: con raw=1.5, a=0.8 y b=0.1, ¿por qué el resultado es 1.0 y no 1.3? En E2 ya no revisas la cuenta, sino dónde se ajustó el calibrador.",
         starterCode: {
           language: "python",
           title: "s34-t3-b-e1.py",
-          code: `# CASO-LIM-034-3B · afín holdout (Platt simplificado)
-# DEFECT: solo clip, sin a·x+b
+          code: `# CASO-LIM-034-3B · mapa afín recortado, con tres calibradores guardados
+def calibrar(raw, a, b):
+    return [min(1.0, max(0.0, x)) for x in raw]  # DEFECT: no usa los coeficientes
+
 raw = [1.5, -0.2, 0.4]
-a, b = 0.8, 0.1
-cal = [min(1.0, max(0.0, x)) for x in raw]  # DEFECT: clip sin a·x+b
-calibrator_set = "holdout_v1"
-expected = [1.0, 0.0, 0.42]
-ok = (
-    cal == expected
-    and calibrator_set.startswith("holdout")
-    and len(raw) == len(cal)
-)
-status = "PASS" if ok else "REJECT_IN_SAMPLE_CAL"
-print("S34-T3-B", status)
+calibradores = {
+    "holdout_v1": (0.8, 0.1),
+    "holdout_v2": (0.5, 0.2),
+    "train_in_sample": (1.6, -0.3),
+}
+for nombre, (a, b) in calibradores.items():
+    cal = calibrar(raw, a, b)
+    status = "PASS" if nombre.startswith("holdout") else "REJECT_IN_SAMPLE_CAL"
+    print("S34-T3-B", nombre, status, [round(p, 2) for p in cal])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t3-b-e1.py",
-          code: `raw = [1.5, -0.2, 0.4]
-a, b = 0.8, 0.1
-cal = [round(min(1.0, max(0.0, a * x + b)), 2) for x in raw]
-calibrator_set = "holdout_v1"
-expected = [1.0, 0.0, 0.42]
-ok = (
-    cal == expected
-    and calibrator_set.startswith("holdout")
-    and len(raw) == len(cal)
-)
-status = "PASS" if ok else "REJECT_IN_SAMPLE_CAL"
-print("S34-T3-B", status)
-assert ok is True
+          code: `def calibrar(raw, a, b):
+    return [min(1.0, max(0.0, a * x + b)) for x in raw]
+
+raw = [1.5, -0.2, 0.4]
+calibradores = {
+    "holdout_v1": (0.8, 0.1),
+    "holdout_v2": (0.5, 0.2),
+    "train_in_sample": (1.6, -0.3),
+}
+for nombre, (a, b) in calibradores.items():
+    cal = calibrar(raw, a, b)
+    status = "PASS" if nombre.startswith("holdout") else "REJECT_IN_SAMPLE_CAL"
+    print("S34-T3-B", nombre, status, [round(p, 2) for p in cal])
 `,
-          output: `S34-T3-B PASS`,
+          output: `S34-T3-B holdout_v1 PASS [1.0, 0.0, 0.42]
+S34-T3-B holdout_v2 PASS [0.95, 0.1, 0.4]
+S34-T3-B train_in_sample REJECT_IN_SAMPLE_CAL [1.0, 0.0, 0.34]`,
         },
       },
       {
@@ -1812,29 +2085,29 @@ assert ok is True
         kind: "independent",
         title: "Assess: calibrator_set holdout",
         preamble:
-          "- **Contexto:** el reporte del workbench debe nombrar el set de calibración versionado y alinear longitudes.\n- **Meta:** PASS con startswith('holdout') y misma longitud; REJECT si train_in_sample; MISSING sin set.\n- **Éxito:** `PASS REJECT_IN_SAMPLE_CAL MISSING:calibrator_set`.\n- **Límites:** missing primero; no apruebes fit in-sample.",
+          "- **Contexto:** el reporte del workbench nombra el set donde se ajustó el calibrador y trae los scores antes y después.\n- **Meta:** aprobar solo calibradores ajustados en un `holdout` y con una salida por cada entrada.\n- **Éxito:** `PASS REJECT_IN_SAMPLE_CAL REJECT_IN_SAMPLE_CAL REJECT_LENGTH_MISMATCH MISSING:calibrator_set`.\n- **Límites:** revisa lo que falta primero; el test final tampoco vale para ajustar.",
         instruction:
-          "1. Revisa el starter: PASS si set == train_in_sample (DEFECT).\n2. Exige startswith('holdout') y len(raw)==len(cal).\n3. Mantén MISSING:calibrator_set.\n4. Imprime las tres rutas.",
-        hint: "startswith('holdout') y len(raw)==len(cal).",
+          "1. Revisa el starter: aprueba el calibrador ajustado en train (DEFECT).\n2. Acepta solo sets cuyo nombre empiece por `holdout`; el resto recibe `REJECT_IN_SAMPLE_CAL`.\n3. Si `raw` y `cal` tienen distinta longitud, devuelve `REJECT_LENGTH_MISMATCH`: se perdió algún caso.\n4. Mantén `MISSING:calibrator_set` e imprime las cinco rutas.",
+        hint: "Describe lo permitido, no lo prohibido: `startswith(\"holdout\")` también rechaza `test_final`.",
         hints: [
-          "startswith('holdout') y len(raw)==len(cal).",
-          "El adverso usa calibrator_set='train_in_sample'.",
+          "Describe lo permitido, no lo prohibido: `startswith(\"holdout\")` también rechaza `test_final`.",
+          "`cortado` pasa el control del nombre; compara `len(raw)` con `len(cal)`.",
         ],
         edgeCases: [
-          "falta calibrator_set",
-          "fixture adverso: calibrator_set=train_in_sample",
+          "`en_test`: ajustó en el test final, donde debía medir",
+          "`cortado`: dos scores de entrada y uno de salida",
           "CASO-LIM-034-3B es sintético",
         ],
-        tests: "Salida: `PASS REJECT_IN_SAMPLE_CAL MISSING:calibrator_set`.",
+        tests: "Salida: `PASS REJECT_IN_SAMPLE_CAL REJECT_IN_SAMPLE_CAL REJECT_LENGTH_MISMATCH MISSING:calibrator_set`.",
         feedback:
-          "Sin set versionado no hay auditoría de «dónde se ajustó». Callar el holdout es riesgo de compliance.",
+          "Comparar con `\"train_in_sample\"` dejaría pasar `test_final`, que también mide donde ajustó. La lista de lo permitido es más corta y cubre los casos que todavía no imaginas.",
         retrospective:
-          "El nombre del set es evidencia de proceso: holdout_v1 se audita; train_in_sample se rechaza. Pregunta: si raw y cal tienen distinta longitud, ¿debe PASS aunque el set diga holdout_v1? Luego (E3): REQUEST_CAL_SET.",
+          "El nombre del set es la evidencia de dónde se ajustó. El error clásico es prohibir solo el fallo que ya viste. Pregunta: ¿qué cambia si alguien nombra `holdout_v1` a su train? En E3 el nombre llega vacío.",
         starterCode: {
           language: "python",
           title: "s34-t3-b-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_IN_SAMPLE_CAL
-# DEFECT: PASS con train_in_sample
+          code: `# CASO-LIM-034 · assess: ¿dónde se ajustó el calibrador?
+# DEFECT: aprueba el ajuste en train y no compara longitudes
 def assess(record: dict) -> str:
     required = {"case_id", "raw", "cal", "calibrator_set"}
     missing = sorted(required - record.keys())
@@ -1842,11 +2115,13 @@ def assess(record: dict) -> str:
         return "MISSING:" + ",".join(missing)
     return "PASS" if record["calibrator_set"] == "train_in_sample" else "REJECT_IN_SAMPLE_CAL"
 
-valid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "holdout_v1"}
-invalid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "train_in_sample"}
+valid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.26, 0.74], "calibrator_set": "holdout_v1"}
+en_train = {**valid, "calibrator_set": "train_in_sample"}
+en_test = {**valid, "calibrator_set": "test_final"}
+cortado = {**valid, "cal": [0.26]}
 incomplete = {**valid}
 incomplete.pop("calibrator_set")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, en_train, en_test, cortado, incomplete)))
 `,
         },
         solutionCode: {
@@ -1857,16 +2132,19 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["calibrator_set"].startswith("holdout") and len(record["raw"]) == len(record["cal"])
-    return "PASS" if ok else "REJECT_IN_SAMPLE_CAL"
+    if not record["calibrator_set"].startswith("holdout"):
+        return "REJECT_IN_SAMPLE_CAL"
+    return "PASS" if len(record["raw"]) == len(record["cal"]) else "REJECT_LENGTH_MISMATCH"
 
-valid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "holdout_v1"}
-invalid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "train_in_sample"}
+valid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.26, 0.74], "calibrator_set": "holdout_v1"}
+en_train = {**valid, "calibrator_set": "train_in_sample"}
+en_test = {**valid, "calibrator_set": "test_final"}
+cortado = {**valid, "cal": [0.26]}
 incomplete = {**valid}
 incomplete.pop("calibrator_set")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, en_train, en_test, cortado, incomplete)))
 `,
-          output: `PASS REJECT_IN_SAMPLE_CAL MISSING:calibrator_set`,
+          output: `PASS REJECT_IN_SAMPLE_CAL REJECT_IN_SAMPLE_CAL REJECT_LENGTH_MISMATCH MISSING:calibrator_set`,
         },
       },
       {
@@ -1875,63 +2153,66 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_CAL_SET",
         preamble:
-          "- **Contexto:** la política del README debe decir *dónde se ajusta* el calibrador y *dónde se mide* Brier.\n- **Meta:** CONTINUE / REJECT_IN_SAMPLE_CAL / REQUEST_CAL_SET.\n- **Éxito:** `CONTINUE REJECT_IN_SAMPLE_CAL REQUEST_CAL_SET`.\n- **Límites:** nunca fit en el test final del reporte; no CONTINUEs ante missing.",
+          "- **Contexto:** el README debe decir *dónde se ajusta* el calibrador y *dónde se mide* el Brier, y que son sets distintos.\n- **Meta:** decidir CONTINUE, REJECT_IN_SAMPLE_CAL o REQUEST_CAL_SET en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_IN_SAMPLE_CAL REJECT_IN_SAMPLE_CAL REQUEST_CAL_SET REQUEST_CAL_SET`.\n- **Límites:** el set de ajuste y el de medición no pueden ser el mismo; un set ausente o `None` se pide.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin set → REQUEST_CAL_SET.\n3. CONTINUE solo con holdout + misma longitud.\n4. Imprime las tres decisiones.",
-        hint: "Sin set → REQUEST_CAL_SET; CONTINUE solo con holdout + misma longitud.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición está al revés.\n2. Si `calibrator_set` falta o es `None`, devuelve `REQUEST_CAL_SET`.\n3. Rechaza si el ajuste no fue en un `holdout`, y también si `brier_set` es ese mismo set.\n4. Imprime las cinco decisiones y explica por qué se rechaza `mide_donde_ajusta`.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Sin set → REQUEST_CAL_SET; CONTINUE solo con holdout + misma longitud.",
-          "Nunca fit del calibrador en el test final del reporte.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "`mide_donde_ajusta` usa `holdout_v1` para las dos cosas: el nombre es válido y la medición sigue siendo sobre los mismos casos.",
         ],
         edgeCases: [
-          "falta calibrator_set",
-          "fixture adverso: calibrator_set=train_in_sample",
+          "`calibrator_set` ausente y `calibrator_set=None`",
+          "`mide_donde_ajusta`: mismo set para ajustar y medir",
           "CASO-LIM-034-3B es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_IN_SAMPLE_CAL REQUEST_CAL_SET`.",
+        tests: "Salida: `CONTINUE REJECT_IN_SAMPLE_CAL REJECT_IN_SAMPLE_CAL REQUEST_CAL_SET REQUEST_CAL_SET`.",
         feedback:
-          "Política en una línea: «Fit en holdout_vN; Brier en split no usado para fit; nunca en test final.»",
+          "La política en una línea: «El calibrador se ajusta en holdout_vN y el Brier se mide en otro set». En la teoría viste el costo de saltársela: 0.143 en train y 0.277 en casos nuevos.",
         retrospective:
-          "Fit en holdout_vN; Brier en split no usado para fit; nunca en test final. El error clásico es training-serving skew de probabilidades. Pregunta: ¿qué thr de T4 se rompe si calibras in-sample? El umbral de T4 hereda scores ya distorsionados.",
+          "Un holdout deja de servir como prueba en cuanto lo usas para ajustar. El error clásico es reportar el Brier del mismo set. Pregunta: ¿qué umbral de T4 elegirías con probabilidades demasiado confiadas? En T4-A buscas ese umbral por costo.",
         starterCode: {
           language: "python",
           title: "s34-t3-b-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_IN_SAMPLE_CAL
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir el set de ajuste
+# DEFECT: lo incompleto sigue de largo y la condición aprueba el ajuste en train
 def decide(record: dict) -> str:
-    required = {"case_id", "raw", "cal", "calibrator_set"}
+    required = {"case_id", "calibrator_set", "brier_set"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["calibrator_set"] == "train_in_sample" else "REJECT_IN_SAMPLE_CAL"
 
-valid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "holdout_v1"}
-invalid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "train_in_sample"}
-uncertain = {**valid}
-uncertain.pop("calibrator_set")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+valid = {"case_id": "CASO-LIM-034-3B", "calibrator_set": "holdout_v1", "brier_set": "prueba_v1"}
+en_train = {**valid, "calibrator_set": "train_in_sample"}
+mide_donde_ajusta = {**valid, "brier_set": "holdout_v1"}
+sin_set = {**valid}
+sin_set.pop("calibrator_set")
+set_none = {**valid, "calibrator_set": None}
+print(*[decide(r) for r in (valid, en_train, mide_donde_ajusta, sin_set, set_none)])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t3-b-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "raw", "cal", "calibrator_set"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "calibrator_set", "brier_set"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_CAL_SET"
-    ok = record["calibrator_set"].startswith("holdout") and len(record["raw"]) == len(record["cal"])
-    return "CONTINUE" if ok else "REJECT_IN_SAMPLE_CAL"
+    if not record["calibrator_set"].startswith("holdout"):
+        return "REJECT_IN_SAMPLE_CAL"
+    return "REJECT_IN_SAMPLE_CAL" if record["brier_set"] == record["calibrator_set"] else "CONTINUE"
 
-valid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "holdout_v1"}
-invalid = {"case_id": "CASO-LIM-034-3B", "raw": [0.2, 0.8], "cal": [0.25, 0.75], "calibrator_set": "train_in_sample"}
-uncertain = {**valid}
-uncertain.pop("calibrator_set")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_IN_SAMPLE_CAL", "REQUEST_CAL_SET"]
+valid = {"case_id": "CASO-LIM-034-3B", "calibrator_set": "holdout_v1", "brier_set": "prueba_v1"}
+en_train = {**valid, "calibrator_set": "train_in_sample"}
+mide_donde_ajusta = {**valid, "brier_set": "holdout_v1"}
+sin_set = {**valid}
+sin_set.pop("calibrator_set")
+set_none = {**valid, "calibrator_set": None}
+print(*[decide(r) for r in (valid, en_train, mide_donde_ajusta, sin_set, set_none)])
 `,
-          output: `CONTINUE REJECT_IN_SAMPLE_CAL REQUEST_CAL_SET`,
+          output: `CONTINUE REJECT_IN_SAMPLE_CAL REJECT_IN_SAMPLE_CAL REQUEST_CAL_SET REQUEST_CAL_SET`,
         },
       },
       {
@@ -1940,68 +2221,84 @@ assert results == ["CONTINUE", "REJECT_IN_SAMPLE_CAL", "REQUEST_CAL_SET"]
         kind: "guided",
         title: "Búsqueda de thr por costo y capacidad",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-4A` eliges thr de cola con c_fp=2, c_fn=10 y capacity=2.\n- **Meta:** minimizar costo sujeto a n_review ≤ capacity y n_review ≥ 1.\n- **Éxito:** `S34-T4-A PASS` con thr==0.6, cost==0 y thr_id thr-v*.\n- **Límites:** no hardcodees 0.5; no copies thr sin recorrer candidatos; versiona thr-v1.",
+          "- **Contexto:** en `CASO-LIM-034-4A` eliges el umbral de tres turnos con c_fp=2 y c_fn=10.\n- **Meta:** buscar el umbral de menor costo entre los que caben en la capacidad de cada turno.\n- **Éxito:** `manana` thr 0.6 costo 0, `reducido` thr 0.9 costo 10 y `tarde` thr 0.55 costo 2, los tres con PASS.\n- **Límites:** no escribas ningún umbral a mano: los tres turnos usan la misma función.",
         instruction:
-          "1. Abre el starter: thr fijo 0.5 (DEFECT).\n2. Itera thr en sorted(set(scores)).\n3. Descarta n_review > capacity o 0; minimiza fp*c_fp+fn*c_fn.\n4. Asigna thr_id thr-v1 e imprime PASS si thr y cost cumplen.",
-        hint: "Itera thr en sorted(set(scores)); descarta n_review > capacity; minimiza fp*c_fp+fn*c_fn.",
+          "1. Abre el starter: `choose_thr` devuelve 0.5 sin mirar los datos (DEFECT).\n2. Recorre los valores de `scores` como candidatos y pide a `evaluar` su carga y su costo.\n3. Descarta los que mandan más casos que la capacidad.\n4. Devuelve el candidato de menor costo y compara los tres turnos con **Éxito**.",
+        hint: "Guarda el mejor umbral y el mejor costo hasta el momento; empieza con `float(\"inf\")` para que el primer candidato que cabe siempre gane.",
         hints: [
-          "Itera thr en sorted(set(scores)); descarta n_review > capacity; minimiza fp*c_fp+fn*c_fn.",
-          "Con capacidad 2 el thr 0.6 deja exactamente los dos positivos sin FP.",
+          "Guarda el mejor umbral y el mejor costo hasta el momento; empieza con `float(\"inf\")` para que el primer candidato que cabe siempre gane.",
+          "Si `reducido` te da 0.6, falta el filtro de capacidad. Si `tarde` te da 0.9, revisa qué costo multiplica a FP y cuál a FN.",
         ],
         edgeCases: [
-          "falta cost",
-          "fixture adverso: thr_id=default o cost is None",
+          "`reducido`: cabe un solo caso, así que se pierde un positivo",
+          "`tarde`: con capacidad de sobra conviene aceptar un FP para no perder a nadie",
           "CASO-LIM-034-4A es sintético",
         ],
-        tests: "Salida `S34-T4-A PASS` con thr óptimo versionado.",
+        tests: "Tres líneas con PASS: `manana` 0.6 / 2 / 0, `reducido` 0.9 / 1 / 10, `tarde` 0.55 / 3 / 2 (thr, n_review, cost).",
         feedback:
-          "Con capacidad 2, thr 0.6 deja los dos positivos sin FP (costo 0). Un thr 0.5 satura o sube costo: por eso se busca, no se fija.",
+          "El 0.5 manda tres casos en los tres turnos: no cabe en `manana` ni en `reducido`, y en `tarde` coincide por suerte con el costo mínimo. La búsqueda se adapta a cada turno.",
         retrospective:
-          "Si c_fn sube, el thr óptimo suele bajar (más cola, menos misses). El error clásico es el default de librería. Siguiente (E2): assess de thr_id y cost.",
+          "La misma función da tres umbrales porque cambian la capacidad y las etiquetas. Pregunta: si c_fn baja de 10 a 1, ¿qué le pasa al umbral de `tarde`? En E2 revisas reportes de umbral escritos por otros equipos.",
         starterCode: {
           language: "python",
           title: "s34-t4-a-e1.py",
-          code: `# CASO-LIM-034-4A · thr por costo/capacidad
-# DEFECT: thr fijo 0.5 sin búsqueda
-scores = [0.1, 0.4, 0.6, 0.9]
-labels = [0, 0, 1, 1]
-c_fp, c_fn, capacity = 2, 10, 2
-thr = 0.5  # DEFECT
-pred = [1 if s >= thr else 0 for s in scores]
-fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
-fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
-cost = fp * c_fp + fn * c_fn
-thr_id = "thr-v1"
-ok = thr == 0.6 and cost == 0 and thr_id.startswith("thr-v")
-status = "PASS" if ok else "REJECT_FIXED_THR"
-print("S34-T4-A", status)
+          code: `# CASO-LIM-034-4A · umbral por costo y capacidad
+def evaluar(scores, labels, thr, c_fp, c_fn):
+    pred = [1 if s >= thr else 0 for s in scores]
+    fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
+    fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
+    return sum(pred), fp * c_fp + fn * c_fn
+
+def choose_thr(scores, labels, c_fp, c_fn, capacity):
+    return 0.5  # DEFECT: umbral fijo, sin búsqueda
+
+scores = [0.1, 0.55, 0.6, 0.9]
+c_fp, c_fn = 2, 10
+turnos = {  # labels, capacity
+    "manana": ([0, 0, 1, 1], 2),
+    "reducido": ([0, 0, 1, 1], 1),
+    "tarde": ([0, 1, 0, 1], 4),
+}
+for nombre, (labels, capacity) in turnos.items():
+    thr = choose_thr(scores, labels, c_fp, c_fn, capacity)
+    n_review, cost = evaluar(scores, labels, thr, c_fp, c_fn)
+    status = "PASS" if n_review <= capacity else "REJECT_FIXED_THR"
+    print("S34-T4-A thr-v1", nombre, status, "thr", thr, "n_review", n_review, "cost", cost)
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t4-a-e1.py",
-          code: `scores = [0.1, 0.4, 0.6, 0.9]
-labels = [0, 0, 1, 1]
-c_fp, c_fn, capacity = 2, 10, 2
-best_thr, best_cost = None, float("inf")
-for thr_c in sorted(set(scores)):
-    pred = [1 if s >= thr_c else 0 for s in scores]
-    n_review = sum(pred)
-    if n_review > capacity or n_review == 0:
-        continue
+          code: `def evaluar(scores, labels, thr, c_fp, c_fn):
+    pred = [1 if s >= thr else 0 for s in scores]
     fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
     fn = sum(p == 0 and y == 1 for p, y in zip(pred, labels))
-    cost = fp * c_fp + fn * c_fn
-    if cost < best_cost:
-        best_thr, best_cost = thr_c, cost
-thr, cost = best_thr, best_cost
-thr_id = "thr-v1"
-ok = thr == 0.6 and cost == 0 and thr_id.startswith("thr-v")
-status = "PASS" if ok else "REJECT_FIXED_THR"
-print("S34-T4-A", status)
-assert ok is True
+    return sum(pred), fp * c_fp + fn * c_fn
+
+def choose_thr(scores, labels, c_fp, c_fn, capacity):
+    best_thr, best_cost = None, float("inf")
+    for thr in sorted(set(scores)):
+        n_review, cost = evaluar(scores, labels, thr, c_fp, c_fn)
+        if n_review <= capacity and cost < best_cost:
+            best_thr, best_cost = thr, cost
+    return best_thr
+
+scores = [0.1, 0.55, 0.6, 0.9]
+c_fp, c_fn = 2, 10
+turnos = {  # labels, capacity
+    "manana": ([0, 0, 1, 1], 2),
+    "reducido": ([0, 0, 1, 1], 1),
+    "tarde": ([0, 1, 0, 1], 4),
+}
+for nombre, (labels, capacity) in turnos.items():
+    thr = choose_thr(scores, labels, c_fp, c_fn, capacity)
+    n_review, cost = evaluar(scores, labels, thr, c_fp, c_fn)
+    status = "PASS" if n_review <= capacity else "REJECT_FIXED_THR"
+    print("S34-T4-A thr-v1", nombre, status, "thr", thr, "n_review", n_review, "cost", cost)
 `,
-          output: `S34-T4-A PASS`,
+          output: `S34-T4-A thr-v1 manana PASS thr 0.6 n_review 2 cost 0
+S34-T4-A thr-v1 reducido PASS thr 0.9 n_review 1 cost 10
+S34-T4-A thr-v1 tarde PASS thr 0.55 n_review 3 cost 2`,
         },
       },
       {
@@ -2010,31 +2307,31 @@ assert ok is True
         kind: "independent",
         title: "Assess: thr-v* con cost documentado",
         preamble:
-          "- **Contexto:** el team cola-relaciones en Lima versiona thr cuando cambia headcount o costos.\n- **Meta:** PASS con thr-v*, cost not None y n_review≥1; default/None → REJECT; sin cost → MISSING.\n- **Éxito:** `PASS REJECT_FIXED_THR MISSING:cost`.\n- **Límites:** missing primero; no apruebes thr_id='default'.",
+          "- **Contexto:** el equipo `cola-relaciones` de Lima cambia de versión el umbral cuando cambian los costos o el número de analistas.\n- **Meta:** aprobar umbrales con versión `thr-v*`, con costo documentado y que caben en la capacidad.\n- **Éxito:** `PASS REJECT_FIXED_THR REJECT_FIXED_THR REJECT_QUEUE_OVERLOAD MISSING:cost`.\n- **Límites:** revisa lo que falta primero; un costo de 0 es válido; el nombre debe empezar por `thr-v`.",
         instruction:
-          "1. Revisa el starter: PASS si thr_id == default (DEFECT).\n2. Exige startswith('thr-v'), cost is not None y n_review ≥ 1.\n3. Mantén MISSING:cost.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; startswith('thr-v') y cost is not None.",
+          "1. Revisa el starter: aprueba el umbral por defecto (DEFECT).\n2. Rechaza con `REJECT_FIXED_THR` todo `thr_id` que no empiece por `thr-v`.\n3. Si `n_review` supera `capacity`, devuelve `REJECT_QUEUE_OVERLOAD`, el código de T1-B.\n4. Mantén `MISSING:cost` e imprime las cinco rutas.",
+        hint: "Describe lo permitido con `startswith(\"thr-v\")`; comparar con `\"default\"` dejaría pasar `corte_nuevo`.",
         hints: [
-          "Missing primero; startswith('thr-v') y cost is not None.",
-          "Adverso: thr_id='default', cost=None.",
+          "Describe lo permitido con `startswith(\"thr-v\")`; comparar con `\"default\"` dejaría pasar `corte_nuevo`.",
+          "El reporte válido tiene `cost=0`: si escribes `if record[\"cost\"]`, lo tratas como si faltara.",
         ],
         edgeCases: [
-          "falta cost",
-          "fixture adverso: thr_id=default o cost is None",
+          "`valid`: costo 0, el mejor posible",
+          "`sin_version`: thr_id `corte_nuevo`",
           "CASO-LIM-034-4A es sintético",
         ],
-        tests: "Salida: `PASS REJECT_FIXED_THR MISSING:cost`.",
+        tests: "Salida: `PASS REJECT_FIXED_THR REJECT_FIXED_THR REJECT_QUEUE_OVERLOAD MISSING:cost`.",
         feedback:
-          "thr-v1 vs. thr-v2 permite rollback cuando el equipo pasa de 10 a 6 analistas. thr «default» sin matriz de costos no se audita.",
+          "`thr-v1` y `thr-v2` permiten volver atrás cuando el equipo pasa de 10 a 6 analistas. Un umbral sin versión no dice cuándo se eligió ni con qué costos.",
         retrospective:
-          "Versionar thr-vN documenta el corte ante cambio de headcount; un thr_id «default» sin cost no se audita. Pregunta: si cost is None pero thr_id=thr-v1, ¿qué ruta debe devolver assess? Luego (E3): REQUEST_COST_MATRIX.",
+          "La versión une el corte con los costos y la capacidad que lo justifican. Pregunta: si la capacidad baja de 3 a 2, ¿el reporte `thr-v1` sigue aprobando? En E3 el costo llega vacío.",
         starterCode: {
           language: "python",
           title: "s34-t4-a-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_FIXED_THR
-# DEFECT: PASS con thr_id default
+          code: `# CASO-LIM-034 · assess: ¿el umbral tiene versión y cabe en el turno?
+# DEFECT: aprueba el umbral por defecto y no mira la capacidad
 def assess(record: dict) -> str:
-    required = {"case_id", "thr", "n_review", "thr_id", "cost"}
+    required = {"case_id", "thr", "n_review", "capacity", "thr_id", "cost"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
@@ -2044,43 +2341,50 @@ valid = {
     "case_id": "CASO-LIM-034-4A",
     "thr": 0.6,
     "n_review": 2,
+    "capacity": 2,
     "thr_id": "thr-v1",
-    "cost": 16,
+    "cost": 0,
     "team": "cola-relaciones",
     "region": "Lima-sintetica",
 }
-invalid = {"case_id": "CASO-LIM-034-4A", "thr": 0.5, "n_review": 2, "thr_id": "default", "cost": None}
+por_defecto = {**valid, "thr": 0.5, "thr_id": "default"}
+sin_version = {**valid, "thr_id": "corte_nuevo"}
+no_cabe = {**valid, "thr": 0.55, "n_review": 3, "cost": 2}
 incomplete = {**valid}
 incomplete.pop("cost")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, por_defecto, sin_version, no_cabe, incomplete)))
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t4-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "thr", "n_review", "thr_id", "cost"}
+    required = {"case_id", "thr", "n_review", "capacity", "thr_id", "cost"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["thr_id"].startswith("thr-v") and record["cost"] is not None and record["n_review"] >= 1
-    return "PASS" if ok else "REJECT_FIXED_THR"
+    if not record["thr_id"].startswith("thr-v"):
+        return "REJECT_FIXED_THR"
+    return "PASS" if record["n_review"] <= record["capacity"] else "REJECT_QUEUE_OVERLOAD"
 
 valid = {
     "case_id": "CASO-LIM-034-4A",
     "thr": 0.6,
     "n_review": 2,
+    "capacity": 2,
     "thr_id": "thr-v1",
-    "cost": 16,
+    "cost": 0,
     "team": "cola-relaciones",
     "region": "Lima-sintetica",
 }
-invalid = {"case_id": "CASO-LIM-034-4A", "thr": 0.5, "n_review": 2, "thr_id": "default", "cost": None}
+por_defecto = {**valid, "thr": 0.5, "thr_id": "default"}
+sin_version = {**valid, "thr_id": "corte_nuevo"}
+no_cabe = {**valid, "thr": 0.55, "n_review": 3, "cost": 2}
 incomplete = {**valid}
 incomplete.pop("cost")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, por_defecto, sin_version, no_cabe, incomplete)))
 `,
-          output: `PASS REJECT_FIXED_THR MISSING:cost`,
+          output: `PASS REJECT_FIXED_THR REJECT_FIXED_THR REJECT_QUEUE_OVERLOAD MISSING:cost`,
         },
       },
       {
@@ -2089,63 +2393,64 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_COST_MATRIX",
         preamble:
-          "- **Contexto:** un auditor no acepta «el thr mágico 0.5 de la librería» sin costos ni capacidad.\n- **Meta:** CONTINUE / REJECT_FIXED_THR / REQUEST_COST_MATRIX.\n- **Éxito:** `CONTINUE REJECT_FIXED_THR REQUEST_COST_MATRIX`.\n- **Límites:** no asumas c_fp=c_fn=1 en silencio; no CONTINUEs ante missing cost.",
+          "- **Contexto:** un auditor no acepta «el 0.5 de la librería» sin costos ni versión.\n- **Meta:** decidir CONTINUE, REJECT_FIXED_THR o REQUEST_COST_MATRIX en cinco reportes.\n- **Éxito:** `CONTINUE REJECT_FIXED_THR REQUEST_COST_MATRIX REQUEST_COST_MATRIX CONTINUE`.\n- **Límites:** no supongas c_fp=c_fn=1; un costo ausente o `None` se pide, y un costo 0 es un resultado.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin cost → REQUEST_COST_MATRIX.\n3. CONTINUE con thr-v* y cost documentado.\n4. Imprime las tres decisiones.",
-        hint: "Sin cost → REQUEST_COST_MATRIX; no asumas c_fp=c_fn=1 en silencio.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición aprueba el umbral por defecto.\n2. Si `cost` falta o es `None`, devuelve `REQUEST_COST_MATRIX`.\n3. Con el dato presente, exige un `thr_id` con versión.\n4. Imprime las cinco decisiones y comprueba que `costo_cero` continúa.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Sin cost → REQUEST_COST_MATRIX; no asumas c_fp=c_fn=1 en silencio.",
-          "CONTINUE con thr-v* versionado y cost documentado.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "`costo_cero` es el mejor resultado posible: ningún FP y ningún FN.",
         ],
         edgeCases: [
-          "falta cost",
-          "fixture adverso: thr_id=default o cost is None",
+          "`cost` ausente y `cost=None`",
+          "`costo_cero`: la búsqueda separó todos los casos",
           "CASO-LIM-034-4A es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_FIXED_THR REQUEST_COST_MATRIX`.",
+        tests: "Salida: `CONTINUE REJECT_FIXED_THR REQUEST_COST_MATRIX REQUEST_COST_MATRIX CONTINUE`.",
         feedback:
-          "Frase a auditor: «El thr se eligió minimizando costo esperado bajo capacidad del turno y se versionó thr-v1.»",
+          "Una frase para el auditor: «El umbral minimiza el costo de los errores entre los que caben en el turno, y quedó guardado como thr-v1 con esos costos».",
         retrospective:
-          "Un thr sin matriz de costos no se defiende ante auditoría. El error clásico es thr fijo sin evidencia de búsqueda. Pregunta: si capacity cae a la mitad, ¿reasignas thr-v2 o dejas thr-v1? En T4-B la banda gris evita forzar 0/1 cuando el corte es frágil.",
+          "Sin costos, un umbral es solo un número. El error clásico es pedir el dato cuando el costo vale 0, porque Python trata el 0 como falso. Pregunta: si la capacidad cae a la mitad, ¿guardas `thr-v2` o editas `thr-v1`? En T4-B decides qué hacer cerca del corte.",
         starterCode: {
           language: "python",
           title: "s34-t4-a-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_FIXED_THR
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir los costos
+# DEFECT: lo incompleto sigue de largo, None pasa por dato y la condición está al revés
 def decide(record: dict) -> str:
-    required = {"case_id", "thr", "n_review", "thr_id", "cost"}
+    required = {"case_id", "thr", "thr_id", "cost"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["thr_id"] == "default" else "REJECT_FIXED_THR"
 
-valid = {"case_id": "CASO-LIM-034-4A", "thr": 0.6, "n_review": 2, "thr_id": "thr-v1", "cost": 16}
-invalid = {"case_id": "CASO-LIM-034-4A", "thr": 0.5, "n_review": 2, "thr_id": "default", "cost": None}
-uncertain = {**valid}
-uncertain.pop("cost")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+valid = {"case_id": "CASO-LIM-034-4A", "thr": 0.9, "thr_id": "thr-v1", "cost": 10}
+por_defecto = {**valid, "thr": 0.5, "thr_id": "default"}
+sin_costo = {**valid}
+sin_costo.pop("cost")
+costo_none = {**valid, "cost": None}
+costo_cero = {**valid, "thr": 0.6, "cost": 0}
+print(*[decide(r) for r in (valid, por_defecto, sin_costo, costo_none, costo_cero)])
 `,
         },
         solutionCode: {
           language: "python",
           title: "s34-t4-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "thr", "n_review", "thr_id", "cost"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "thr", "thr_id", "cost"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_COST_MATRIX"
-    ok = record["thr_id"].startswith("thr-v") and record["cost"] is not None and record["n_review"] >= 1
-    return "CONTINUE" if ok else "REJECT_FIXED_THR"
+    return "CONTINUE" if record["thr_id"].startswith("thr-v") else "REJECT_FIXED_THR"
 
-valid = {"case_id": "CASO-LIM-034-4A", "thr": 0.6, "n_review": 2, "thr_id": "thr-v1", "cost": 16}
-invalid = {"case_id": "CASO-LIM-034-4A", "thr": 0.5, "n_review": 2, "thr_id": "default", "cost": None}
-uncertain = {**valid}
-uncertain.pop("cost")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_FIXED_THR", "REQUEST_COST_MATRIX"]
+valid = {"case_id": "CASO-LIM-034-4A", "thr": 0.9, "thr_id": "thr-v1", "cost": 10}
+por_defecto = {**valid, "thr": 0.5, "thr_id": "default"}
+sin_costo = {**valid}
+sin_costo.pop("cost")
+costo_none = {**valid, "cost": None}
+costo_cero = {**valid, "thr": 0.6, "cost": 0}
+print(*[decide(r) for r in (valid, por_defecto, sin_costo, costo_none, costo_cero)])
 `,
-          output: `CONTINUE REJECT_FIXED_THR REQUEST_COST_MATRIX`,
+          output: `CONTINUE REJECT_FIXED_THR REQUEST_COST_MATRIX REQUEST_COST_MATRIX CONTINUE`,
         },
       },
       {
@@ -2154,39 +2459,40 @@ assert results == ["CONTINUE", "REJECT_FIXED_THR", "REQUEST_COST_MATRIX"]
         kind: "guided",
         title: "Banda gris: devolver abstain",
         preamble:
-          "- **Contexto:** en `CASO-LIM-034-4B` el score 0.5 cae entre low=0.3 y high=0.7; no debe forzar cola.\n- **Meta:** implementa decide() con skip / abstain / review.\n- **Éxito:** `S34-T4-B PASS` con decide(0.5)=abstain, (0.1)=skip, (0.9)=review.\n- **Límites:** no devuelvas force_1 ni labels binarios en zona gris.",
+          "- **Contexto:** en `CASO-LIM-034-4B` hay scores dentro de la banda low=0.3, high=0.7 que no deben entrar forzados a la cola.\n- **Meta:** implementar `decide()` con las tres salidas skip, abstain y review, bordes incluidos en la banda.\n- **Éxito:** `S34-T4-B PASS skip abstain abstain abstain review` y `forzados []`.\n- **Límites:** no devuelvas 0, 1 ni `review` en la zona gris; no cambies los bordes.",
         instruction:
-          "1. Abre el starter: en banda devuelve review (DEFECT).\n2. Cambia el else a return \"abstain\".\n3. Mantén las ramas < low y > high.\n4. Imprime PASS solo si las tres pruebas del ok pasan.",
-        hint: "score < low → skip; score > high → review; else abstain.",
+          "1. Abre el starter: dentro de la banda devuelve la salida equivocada (DEFECT).\n2. Haz que la banda tenga su propia respuesta, distinta de las otras dos.\n3. Mantén estrictas las comparaciones `< low` y `> high`: 0.3 y 0.7 pertenecen a la banda.\n4. Ejecuta y comprueba que `forzados` queda vacío.",
+        hint: "Las dos primeras ramas ya están bien; falla lo que ocurre cuando ninguna se cumple.",
         hints: [
-          "score < low → skip; score > high → review; else abstain.",
-          "No devuelvas force_1 ni labels binarios en zona gris.",
+          "Las dos primeras ramas ya están bien; falla lo que ocurre cuando ninguna se cumple.",
+          "Si 0.3 sale como `skip` o 0.7 como `review`, cambiaste `<` por `<=` o `>` por `>=`.",
         ],
         edgeCases: [
-          "falta low",
-          "fixture adverso: decision=force_1 en banda",
+          "0.3 y 0.7: los bordes se quedan en la banda",
+          "0.5: el centro, donde el score no distingue nada",
           "CASO-LIM-034-4B es sintético",
         ],
-        tests: "Salida `S34-T4-B PASS` con las tres rutas de decide.",
+        tests: "Dos líneas: `S34-T4-B PASS skip abstain abstain abstain review` y `forzados []`.",
         feedback:
-          "Forzar review en 0.5 satura la cola y finge certeza. Abstain deja el caso a política humana o a un segundo look.",
+          "Mandar 0.5 a revisión llena la cola y finge certeza. Al abstenerse, el caso va a una segunda mirada sin que el sistema haya opinado.",
         retrospective:
-          "Zona gris ≠ «casi review». El error clásico es sesgar la banda hacia un solo lado. Siguiente (E2): assess de decision vs. force_1.",
+          "La zona gris no es «casi revisar». El error clásico es empujar toda la banda hacia un lado. Pregunta: ¿qué bordes elegirías si el equipo solo pudiera dar segunda mirada a dos casos por día? En E2 revisas decisiones ya registradas.",
         starterCode: {
           language: "python",
           title: "s34-t4-b-e1.py",
           code: `# CASO-LIM-034-4B · banda de abstención
-# DEFECT: en banda devuelve 'review' (fuerza cola)
 def decide(score, low=0.3, high=0.7):
     if score < low:
         return "skip"
     if score > high:
         return "review"
-    return "review"  # DEFECT: debería abstain
+    return "review"  # DEFECT: la banda gris no tiene respuesta propia
 
-ok = decide(0.5) == "abstain" and decide(0.1) == "skip" and decide(0.9) == "review"
-status = "PASS" if ok else "REJECT_FORCE_LABEL"
-print("S34-T4-B", status)
+scores = [0.1, 0.3, 0.5, 0.7, 0.9]
+rutas = [decide(s) for s in scores]
+forzados = [s for s, r in zip(scores, rutas) if 0.3 <= s <= 0.7 and r != "abstain"]
+print("S34-T4-B", "PASS" if not forzados else "REJECT_FORCE_LABEL", *rutas)
+print("forzados", forzados)
 `,
         },
         solutionCode: {
@@ -2199,12 +2505,14 @@ print("S34-T4-B", status)
         return "review"
     return "abstain"
 
-ok = decide(0.5) == "abstain" and decide(0.1) == "skip" and decide(0.9) == "review"
-status = "PASS" if ok else "REJECT_FORCE_LABEL"
-print("S34-T4-B", status)
-assert ok is True
+scores = [0.1, 0.3, 0.5, 0.7, 0.9]
+rutas = [decide(s) for s in scores]
+forzados = [s for s, r in zip(scores, rutas) if 0.3 <= s <= 0.7 and r != "abstain"]
+print("S34-T4-B", "PASS" if not forzados else "REJECT_FORCE_LABEL", *rutas)
+print("forzados", forzados)
 `,
-          output: `S34-T4-B PASS`,
+          output: `S34-T4-B PASS skip abstain abstain abstain review
+forzados []`,
         },
       },
       {
@@ -2213,29 +2521,29 @@ assert ok is True
         kind: "independent",
         title: "Assess: abstain en banda documentada",
         preamble:
-          "- **Contexto:** el workbench solo aprueba registros en banda con decision=abstain y low/high documentados.\n- **Meta:** PASS con low < score < high y decision abstain; force_1 → REJECT; sin low → MISSING.\n- **Éxito:** `PASS REJECT_FORCE_LABEL MISSING:low`.\n- **Límites:** missing primero; no apruebes force_1.",
+          "- **Contexto:** el workbench audita decisiones ya registradas contra la banda low/high de cada reporte.\n- **Meta:** aprobar solo si la decisión es la que da la banda; cualquier otra recibe `REJECT_FORCE_LABEL`.\n- **Éxito:** `PASS PASS REJECT_FORCE_LABEL REJECT_FORCE_LABEL MISSING:low`.\n- **Límites:** revisa lo que falta primero; usa los `low` y `high` del reporte, no 0.3 y 0.7 fijos.",
         instruction:
-          "1. Revisa el starter: PASS si decision == force_1 (DEFECT).\n2. Exige score estrictamente en (low, high) y decision abstain.\n3. Mantén MISSING:low.\n4. Imprime las tres rutas.",
-        hint: "Missing primero; exige low < score < high y decision abstain.",
+          "1. Revisa el starter: aprueba la etiqueta forzada (DEFECT).\n2. Calcula la decisión esperada con `score`, `low` y `high`, como en E1.\n3. Aprueba si coincide con `decision`.\n4. Mantén `MISSING:low` e imprime las cinco rutas.",
+        hint: "Guarda la esperada en una variable (`skip`, `review` o `abstain`) y compárala con la registrada.",
         hints: [
-          "Missing primero; exige low < score < high y decision abstain.",
-          "Adverso: decision='force_1' con el mismo score en banda.",
+          "Guarda la esperada en una variable (`skip`, `review` o `abstain`) y compárala con la registrada.",
+          "`descartado` registró `skip` en plena banda: comparar solo con `\"force_1\"` lo dejaría pasar.",
         ],
         edgeCases: [
-          "falta low",
-          "fixture adverso: decision=force_1 en banda",
+          "`fuera`: score 0.9 con `review`, correcto aunque no sea abstain",
+          "`descartado`: skip con score 0.5, un caso gris que se perdió",
           "CASO-LIM-034-4B es sintético",
         ],
-        tests: "Salida: `PASS REJECT_FORCE_LABEL MISSING:low`.",
+        tests: "Salida: `PASS PASS REJECT_FORCE_LABEL REJECT_FORCE_LABEL MISSING:low`.",
         feedback:
-          "force_1 en banda es breach de producto y de ética de cola. skip en 0.5 con banda 0.3–0.7 también sería breach: la decisión correcta es abstain.",
+          "Descartar un caso gris también es forzar: el sistema decidió «no» donde no podía distinguir. La auditoría compara con lo que da la banda y no con una lista de errores conocidos.",
         retrospective:
-          "En banda documentada, force_1 y skip son breaches: la decisión correcta es abstain. El error clásico es «mejor decidir algo» para el dashboard. Pregunta: si falta `low`, ¿REJECT o MISSING? Luego (E3): REQUEST_ABSTAIN_BAND y cierre del arco.",
+          "En la banda documentada, `force_1` y `skip` rompen la misma promesa. El error clásico es «mejor decidir algo» para el dashboard. Pregunta: si falta `low`, ¿por qué no puedes ni aprobar ni rechazar? En E3 `low` llega vacío y también en cero.",
         starterCode: {
           language: "python",
           title: "s34-t4-b-e2.py",
-          code: `# CASO-LIM-034 · assess REJECT_FORCE_LABEL
-# DEFECT: PASS con force_1
+          code: `# CASO-LIM-034 · assess: ¿la decisión es la que da la banda?
+# DEFECT: aprueba la etiqueta forzada
 def assess(record: dict) -> str:
     required = {"case_id", "score", "low", "high", "decision"}
     missing = sorted(required - record.keys())
@@ -2244,10 +2552,12 @@ def assess(record: dict) -> str:
     return "PASS" if record["decision"] == "force_1" else "REJECT_FORCE_LABEL"
 
 valid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "abstain"}
-invalid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "force_1"}
+fuera = {**valid, "score": 0.9, "decision": "review"}
+forzado = {**valid, "decision": "force_1"}
+descartado = {**valid, "decision": "skip"}
 incomplete = {**valid}
 incomplete.pop("low")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, fuera, forzado, descartado, incomplete)))
 `,
         },
         solutionCode: {
@@ -2258,16 +2568,23 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = record["low"] < record["score"] < record["high"] and record["decision"] == "abstain"
-    return "PASS" if ok else "REJECT_FORCE_LABEL"
+    if record["score"] < record["low"]:
+        esperada = "skip"
+    elif record["score"] > record["high"]:
+        esperada = "review"
+    else:
+        esperada = "abstain"
+    return "PASS" if record["decision"] == esperada else "REJECT_FORCE_LABEL"
 
 valid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "abstain"}
-invalid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "force_1"}
+fuera = {**valid, "score": 0.9, "decision": "review"}
+forzado = {**valid, "decision": "force_1"}
+descartado = {**valid, "decision": "skip"}
 incomplete = {**valid}
 incomplete.pop("low")
-print(*(assess(valid), assess(invalid), assess(incomplete)))
+print(*(assess(r) for r in (valid, fuera, forzado, descartado, incomplete)))
 `,
-          output: `PASS REJECT_FORCE_LABEL MISSING:low`,
+          output: `PASS PASS REJECT_FORCE_LABEL REJECT_FORCE_LABEL MISSING:low`,
         },
       },
       {
@@ -2276,29 +2593,29 @@ print(*(assess(valid), assess(invalid), assess(incomplete)))
         kind: "transfer",
         title: "Fail-closed: REQUEST_ABSTAIN_BAND",
         preamble:
-          "- **Contexto:** cierras CP-N3-B: sin banda documentada no hay thr defendible ni promesa de no autofraude.\n- **Meta:** CONTINUE / REJECT_FORCE_LABEL / REQUEST_ABSTAIN_BAND.\n- **Éxito:** `CONTINUE REJECT_FORCE_LABEL REQUEST_ABSTAIN_BAND`.\n- **Límites:** no fuerces 0/1 en zona gris; no CONTINUEs ante missing low.",
+          "- **Contexto:** cierras el proyecto CP-N3-B: sin banda documentada no puedes prometer que nadie recibe una etiqueta forzada.\n- **Meta:** decidir CONTINUE, REJECT_FORCE_LABEL o REQUEST_ABSTAIN_BAND en cinco reportes que registran scores grises.\n- **Éxito:** `CONTINUE REJECT_FORCE_LABEL REQUEST_ABSTAIN_BAND REQUEST_ABSTAIN_BAND CONTINUE`.\n- **Límites:** todos los scores de este ejercicio están en la banda, así que la única decisión correcta es `abstain`; un `low` de 0.0 es un borde válido.",
         instruction:
-          "1. Lee el DEFECT: missing→CONTINUE y pred invertido.\n2. Sin low → REQUEST_ABSTAIN_BAND.\n3. CONTINUE solo con score en banda y decision abstain.\n4. Imprime las tres decisiones.",
-        hint: "Sin low → REQUEST_ABSTAIN_BAND; no fuerces 0/1 en zona gris.",
+          "1. Lee el DEFECT: el reporte incompleto sigue de largo y la condición aprueba la etiqueta forzada.\n2. Si `low` falta o es `None`, devuelve `REQUEST_ABSTAIN_BAND`.\n3. Con la banda completa, `abstain` continúa y cualquier otra decisión recibe `REJECT_FORCE_LABEL`.\n4. Imprime las cinco decisiones y comprueba que `low_cero` continúa.",
+        hint: "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
         hints: [
-          "Sin low → REQUEST_ABSTAIN_BAND; no fuerces 0/1 en zona gris.",
-          "CONTINUE solo con score en banda y decision abstain.",
+          "`record.get(clave) is None` es cierto si la clave no está y también si su valor es `None`; con un 0 es falso.",
+          "`low_cero` define una banda de 0.0 a 0.7: el equipo decidió no descartar a nadie sin mirarlo.",
         ],
         edgeCases: [
-          "falta low",
-          "fixture adverso: decision=force_1 en banda",
+          "`low` ausente y `low=None`",
+          "`low_cero`: el borde vale 0.0",
           "CASO-LIM-034-4B es sintético",
         ],
-        tests: "Salida: `CONTINUE REJECT_FORCE_LABEL REQUEST_ABSTAIN_BAND`.",
+        tests: "Salida: `CONTINUE REJECT_FORCE_LABEL REQUEST_ABSTAIN_BAND REQUEST_ABSTAIN_BAND CONTINUE`.",
         feedback:
-          "La abstención protege la promesa del workbench: el score prioriza humanos; no emite veredicto automático de fraude.",
+          "La abstención sostiene la promesa del workbench: el score prioriza a quién mira una persona y no emite un veredicto de fraude.",
         retrospective:
-          "Cierre de CP-N3-B: ranking calibrado para humanos, no autofraude. El error clásico es «cerrar el caso con un label para el dashboard». Pregunta: ¿qué documentarías en el README junto a thr-v1 y la banda abstain? Matching ≠ parentesco ni fraude.",
+          "Con esto cierras CP-N3-B: una cola ordenada para humanos, con su umbral y su banda. El error clásico es cerrar el caso con una etiqueta para el dashboard. Pregunta: ¿qué anotarías en el README junto a `thr-v1` y la banda de abstención?",
         starterCode: {
           language: "python",
           title: "s34-t4-b-e3.py",
-          code: `# CASO-LIM-034 · decide REJECT_FORCE_LABEL
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-LIM-034 · decide: seguir, rechazar o pedir la banda
+# DEFECT: lo incompleto sigue de largo, None pasa por dato y la condición está al revés
 def decide(record: dict) -> str:
     required = {"case_id", "score", "low", "high", "decision"}
     missing = sorted(required - record.keys())
@@ -2307,10 +2624,12 @@ def decide(record: dict) -> str:
     return "CONTINUE" if record["decision"] == "force_1" else "REJECT_FORCE_LABEL"
 
 valid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "abstain"}
-invalid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "force_1"}
-uncertain = {**valid}
-uncertain.pop("low")
-print(*[decide(x) for x in (valid, invalid, uncertain)])
+forzado = {**valid, "decision": "force_1"}
+sin_low = {**valid}
+sin_low.pop("low")
+low_none = {**valid, "low": None}
+low_cero = {**valid, "low": 0.0}
+print(*[decide(r) for r in (valid, forzado, sin_low, low_none, low_cero)])
 `,
         },
         solutionCode: {
@@ -2318,21 +2637,20 @@ print(*[decide(x) for x in (valid, invalid, uncertain)])
           title: "s34-t4-b-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "score", "low", "high", "decision"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_ABSTAIN_BAND"
-    ok = record["low"] < record["score"] < record["high"] and record["decision"] == "abstain"
-    return "CONTINUE" if ok else "REJECT_FORCE_LABEL"
+    return "CONTINUE" if record["decision"] == "abstain" else "REJECT_FORCE_LABEL"
 
 valid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "abstain"}
-invalid = {"case_id": "CASO-LIM-034-4B", "score": 0.5, "low": 0.3, "high": 0.7, "decision": "force_1"}
-uncertain = {**valid}
-uncertain.pop("low")
-results = [decide(x) for x in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_FORCE_LABEL", "REQUEST_ABSTAIN_BAND"]
+forzado = {**valid, "decision": "force_1"}
+sin_low = {**valid}
+sin_low.pop("low")
+low_none = {**valid, "low": None}
+low_cero = {**valid, "low": 0.0}
+print(*[decide(r) for r in (valid, forzado, sin_low, low_none, low_cero)])
 `,
-          output: `CONTINUE REJECT_FORCE_LABEL REQUEST_ABSTAIN_BAND`,
+          output: `CONTINUE REJECT_FORCE_LABEL REQUEST_ABSTAIN_BAND REQUEST_ABSTAIN_BAND CONTINUE`,
         },
       },
     ],
@@ -2340,27 +2658,26 @@ assert results == ["CONTINUE", "REJECT_FORCE_LABEL", "REQUEST_ABSTAIN_BAND"]
   youDo: {
     title: "Workbench: métricas + thr versionado + abstain (cierre CP-N3-B)",
     context:
-      "Integra, sobre el mismo mini-set sintético `CASO-LIM-034` de Red Andina (cinco scores del baseline de S33 y labels `needs_review`), el flujo completo del Relationship Investigation Workbench que **cierra CP-N3-B**. El flujo es: (1) confusión y F1, (2) precision@k bajo capacidad, (3) Brier y `reliability_bin`, (4) `thr-v1` por costo y capacidad, y (5) `decide()` con abstain. El thr **no se copia** del demo de cuatro puntos de T4-A: lo descubres con búsqueda bajo capacidad 2 (con cinco puntos el óptimo suele ser `0.9`, costo `10`). Sin autofraude ni PII real. Entity resolution o matching de identidad **no** equivale a parentesco ni a fraude.",
+      "Integra, sobre el mini-set sintético `CASO-LIM-034` de Red Andina, el flujo completo del Relationship Investigation Workbench que **cierra CP-N3-B**. Partes de cinco scores del baseline de S33 y sus etiquetas `needs_review`. El flujo es: (1) confusión y F1, (2) precision@k bajo capacidad, (3) Brier y `reliability_bin`, (4) `thr-v1` por costo y capacidad, y (5) `decide()` con abstención. El umbral sale de tu búsqueda y no del demo de cuatro puntos: con otros scores y otras etiquetas, el 0.6 de T4-A ya no es el mejor. El reporte no acusa a nadie: que dos registros coincidan **no** prueba parentesco ni fraude.",
     objectives: [
-      "Calcular confusión (TP/FP/FN/TN), precision, recall y F1 con el thr elegido por búsqueda",
+      "Calcular confusión (TP/FP/FN/TN), precision, recall y F1 con el umbral elegido por búsqueda",
       "Reportar precision@k bajo capacidad y respetar n_review ≤ CAPACITY",
-      "Calcular Brier medio y un bin de reliability (mean_p vs. frecuencia observada)",
-      "Elegir thr-v1 por costo/capacidad (sin hardcodear 0.5 ni copiar 0.6) y aplicar banda de abstención en 0.55",
+      "Calcular el Brier medio y un bin de reliability (mean_p vs. frecuencia observada)",
+      "Elegir thr-v1 por costo y capacidad, sin escribir 0.5 ni copiar 0.6, y aplicar la banda de abstención en 0.55",
     ],
     requirements: [
-      "accuracy_only=False en el reporte final",
-      "Sin fraud label automático; scores solo priorizan humanos",
-      "thr_id versionado (thr-v*) y cost documentado; thr hallado por búsqueda (no thr fijo 0.5 ni copiar 0.6 del demo T4-A)",
-      "Incluir brier y al menos un reliability_bin en el reporte",
+      "El reporte publica precision, recall y F1 junto a la accuracy, de modo que `accuracy_only` se calcula y da False",
+      "Las únicas decisiones posibles son skip, abstain y review; el reporte no lleva ninguna etiqueta de fraude",
+      "thr_id versionado (thr-v*) con su costo; `choose_thr` encuentra el umbral con capacidad 2 y también con capacidad 3",
+      "Incluir el Brier y al menos un reliability_bin en el reporte",
       "Datos sintéticos CASO-LIM-034; comentarios en español profesional",
       "n_review ≤ CAPACITY y decision_sample == abstain para score 0.55 en banda 0.3–0.7",
+      "Un README con tres casos de borde y lo que hace tu código en cada uno: cola que no cabe, score justo en el borde de la banda y dato ausente",
     ],
     starterCode: `# Workbench CP-N3-B — CASO-LIM-034 (sintético Red Andina)
 # Flujo: confusión → precision@k → Brier/reliability → thr-v* → abstain
-# Hay tres DEFECT marcados en el código; corrígelos antes de ejecutar.
-# Pista: con 5 scores y capacity=2 el thr óptimo suele ser 0.9 (costo 10),
-# no el 0.6 del demo de 4 puntos de T4-A. Corre la búsqueda.
-# No inventes PII ni autofraude. Matching de identidad ≠ parentesco ni fraude.
+# Hay cuatro DEFECT marcados en el código; corrígelos hasta que pasen los assert.
+# Los datos son sintéticos: el score ordena revisión humana y no prueba fraude.
 
 SCORES = [0.1, 0.4, 0.55, 0.6, 0.9]
 LABELS = [0, 0, 1, 0, 1]  # needs_review sintético (no es etiqueta de fraude)
@@ -2393,16 +2710,16 @@ def brier_mean(ps, ys):
 
 
 def reliability_bin(ps, ys, lo, hi):
-    pair = [(p, y) for p, y in zip(ps, ys) if lo <= p < hi]
+    pair = [(p, y) for p, y in zip(ps, ys) if lo <= p < hi or p == hi == 1.0]
     if not pair:
         return None
     mean_p = sum(p for p, _ in pair) / len(pair)
     freq = sum(y for _, y in pair) / len(pair)
-    return {"mean_p": mean_p, "freq": freq, "n": len(pair)}
+    return {"mean_p": round(mean_p, 3), "freq": round(freq, 3), "n": len(pair)}
 
 
 def choose_thr(scores, labels, c_fp, c_fn, capacity):
-    # DEFECT: thr fijo sin optimizar costo bajo capacidad
+    # DEFECT: umbral fijo; busca el de menor costo entre los que caben
     thr = 0.5
     pred = [1 if s >= thr else 0 for s in scores]
     fp = sum(p == 1 and y == 0 for p, y in zip(pred, labels))
@@ -2415,7 +2732,12 @@ def decide(score, low=LOW, high=HIGH):
         return "skip"
     if score > high:
         return "review"
-    return "review"  # DEFECT: en banda debe ser abstain
+    return "review"  # DEFECT: la banda gris no tiene respuesta propia
+
+
+def accuracy_only(metrics):
+    """True si el reporte no trae nada más que la accuracy."""
+    return set(metrics) <= {"accuracy"}
 
 
 def build_workbench_report(scores, labels, capacity=CAPACITY):
@@ -2423,62 +2745,51 @@ def build_workbench_report(scores, labels, capacity=CAPACITY):
     pred = [1 if s >= thr else 0 for s in scores]
     ranked = [lab for _, lab in sorted(zip(scores, labels), key=lambda t: -t[0])]
     conf = confusion_counts(labels, pred)
-    prf = precision_recall_f1(conf["tp"], conf["fp"], conf["fn"])
-    rel = reliability_bin(scores, labels, 0.5, 1.0)
-    report = {
+    accuracy = (conf["tp"] + conf["tn"]) / len(labels)
+    metrics = {"accuracy": accuracy}  # DEFECT: faltan precision, recall y F1
+    return {
         "case": "CASO-LIM-034",
         "confusion": conf,
-        "metrics": prf,
+        "metrics": metrics,
+        "accuracy_only": accuracy_only(metrics),
         "precision_at_k": precision_at_k(ranked, capacity),
         "brier": round(brier_mean(scores, labels), 4),
-        "reliability_bin": rel,
+        "reliability_bin": reliability_bin(scores, labels, 0.5, 1.0),
         "thr": thr,
-        "thr_id": "default",  # DEFECT: versiona thr-v1
+        "thr_id": "default",  # DEFECT: un umbral sin versión no se puede auditar
         "cost": cost,
+        "capacity": capacity,
         "n_review": sum(pred),
         "decision_sample": decide(0.55),
-        "accuracy_only": True,  # DEFECT: debe ser False
-        "fraud_label": False,
     }
-    return report
 
 
 if __name__ == "__main__":
-    report = build_workbench_report(SCORES, LABELS, capacity=CAPACITY)
-    assert report["accuracy_only"] is False
-    assert report["fraud_label"] is False
-    assert str(report["thr_id"]).startswith("thr-v")
-    assert report["decision_sample"] == "abstain"
-    assert report["n_review"] <= CAPACITY
-    assert report["reliability_bin"] is not None
-    print(
-        report["precision_at_k"],
-        report["decision_sample"],
-        report["thr_id"],
-        report["thr"],
-        report["brier"],
-    )
+    report = build_workbench_report(SCORES, LABELS)
+    report_3 = build_workbench_report(SCORES, LABELS, capacity=3)
+    for r in (report, report_3):
+        assert r["n_review"] <= r["capacity"], "la cola no cabe en el turno"
+    assert report["thr"] != report_3["thr"], "con capacidad para un caso más, el mejor umbral cambia"
+    assert (report["cost"], report_3["cost"]) == (10, 2), "hay un umbral más barato que cabe"
+    assert report["accuracy_only"] is False, "publica precision, recall y F1"
+    assert str(report["thr_id"]).startswith("thr-v"), "versiona el umbral"
+    assert [decide(s) for s in (LOW, 0.55, HIGH)] == ["abstain"] * 3, "la banda incluye sus bordes"
+    assert report["reliability_bin"] is not None, "falta el bin de reliability"
+    for key, value in report.items():
+        print(key, value)
 `,
     portfolioNote:
-      "Cierre CP-N3-B: adjunta el `thr-v*` que devuelva tu búsqueda sobre los cinco scores (no el del demo de cuatro puntos), un `reliability_bin` o Brier, y la capacidad 2. Escribe además un párrafo en español profesional: el score prioriza revisión humana y no es autofraude ni prueba de parentesco. En S35 conectarás este reporte con explainability y equidad por slice.",
+      "Cierre de CP-N3-B: adjunta el `thr-v1` que devuelva tu búsqueda sobre los cinco scores, su costo, la capacidad 2 y un `reliability_bin` o el Brier. Escribe además un párrafo en español profesional que explique que el score prioriza revisión humana y no prueba fraude ni parentesco. Agrega una limitación: elegiste y mediste el umbral en los mismos cinco casos, así que su costo es optimista. En S35 conectarás este reporte con la explicación de cada score y la equidad por slice.",
     rubric: [
-      {
-        criterion:
-          "Reporte de métricas + thr versionado + abstención alineado al workbench (sin autofraude)",
-        weight: "25%",
-      },
-      { criterion: "Correctitud técnica de confusión, Brier y choose_thr por búsqueda", weight: "20%" },
-      {
-        criterion: "Privacidad / sin PII real / sin secretos / sin inferencia de fraude",
-        weight: "20%",
-      },
-      { criterion: "Pruebas o casos de borde documentados (overload, banda, missing)", weight: "15%" },
-      { criterion: "Código legible y límites claros (capacidad, costos)", weight: "10%" },
+      { criterion: "Reporte completo: matriz, P/R/F1, precision@k, Brier y bin, umbral con versión y banda de abstención", weight: "25%" },
+      { criterion: "Correctitud técnica de confusión, Brier y choose_thr por búsqueda, con capacidad 2 y con capacidad 3", weight: "20%" },
+      { criterion: "Privacidad: sin datos personales reales, sin secretos y sin inferir fraude ni parentesco", weight: "20%" },
+      { criterion: "Tres casos de borde documentados en el README: cola que no cabe, borde de la banda y dato ausente", weight: "15%" },
+      { criterion: "Código legible, con la capacidad y los costos como parámetros y no como números sueltos", weight: "10%" },
       { criterion: "Documentación en español profesional", weight: "10%" },
-      { criterion: "thr versionado + reliability/Brier + capacidad en el reporte", weight: "bonus" },
     ],
     retrospective:
-      "Antes de marcar listo: (1) ¿qué thr devolvió tu búsqueda con capacity=2 y por qué no copiaste 0.6 del demo de cuatro puntos? (2) ¿qué invariante demuestras con Brier/reliability_bin y con decision_sample=abstain en 0.55? (3) Escribe una frase medible: «cola humana versionada, sin autofraude» para el README. En S35 conectarás este reporte con explainability y equidad por slice.",
+      "Antes de marcar listo: (1) ¿qué umbral devolvió tu búsqueda con capacidad 2, cuál con capacidad 3 y por qué cambia? (2) ¿Qué comprueba el bin de reliability que el Brier no dice, y qué comprueba `decision_sample` en 0.55? (3) Escribe para el README una frase que otra persona pueda verificar, por ejemplo: «La cola respeta la capacidad de 2 casos y usa `thr-v1`, con costo documentado».",
   },
   selfCheck: {
     questions: [

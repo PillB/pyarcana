@@ -1644,3 +1644,22 @@ back. Read this list before a section round; every item cost at least one failed
 - **Two gates run together write into each other's tree check.** `test:adversarial:node` was
   started while `test:python-strict` was still running. It reported the strict audit's output file
   as "the run wrote into the tree". Run tree-checking gates one at a time.
+
+## Proposal 16, S34: errors met and how they were closed (25 Dec 2026)
+
+- **The default the lesson rejects must lose on the lesson's own numbers (P1).** T4-A said a fixed
+  0.5 overloads the queue or costs more. On scores 0.1, 0.4, 0.6, 0.9 it picked the same two cases as
+  the optimum 0.6, at cost 0. Root cause: the fixture had no score between the default and the
+  optimum, so both cuts split the cases the same way. Fix: 0.4 became 0.55. Guard: the test
+  evaluates 0.5 on the fixture and keeps the old one as a negative control. The same check applies to
+  any exercise that says "do not use the default".
+- **A policy flag the record carries is not a check.** `accuracy_enough = False` and
+  `test_untouched: True` were written by hand, so the policy could not fail. Fix: compute the flag
+  from the data (the prevalence, the ids present in train and test) and show one case of each value.
+- **One record per route hides half a condition.** With one good, one bad and one incomplete record,
+  `load <= capacity and 0 <= precision <= 1` passes without its second half. Fix: one record per
+  clause that fails that clause alone, and in the fail-closed step a `None` beside a measured 0,
+  because `if not record.get(k)` asks for a value that exists.
+- **A half-open last bin drops p = 1.0.** `lo <= p < hi` with `hi = 1.0` loses the scores that
+  clipping sends to exactly 1.0; scikit-learn's `calibration_curve` keeps them in the last bin
+  (https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html).

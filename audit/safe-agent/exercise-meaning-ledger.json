@@ -5520,6 +5520,246 @@
       "reason": "WEDO-24.0: the keys printed are the report's own (sorted), so a report without dataset and hardware fails. Same task: the report carries dataset and hardware.",
       "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
       "date": "2026-12-25"
+    },
+    {
+      "row": 553,
+      "id": "S34-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "36e676d1176f6a64724fa687d640780faf8a955a94740104c235fba2b2e16c89",
+      "to_fp": "9b7f62d00b1b8716ffca2b6e42a30e9e3f5571360b1b770fb7c022c79abd910b",
+      "reason": "Three y/pred pairs replace one, the DEFECT comment no longer states tn=1, and the cells must add up to n. Same task: count TN and compute the harmonic F1.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 554,
+      "id": "S34-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "2d33ce7b567ee3791940c60e0e7a2f1b738a8aa829074ae7e7580eb0b3423ff8",
+      "to_fp": "f6b2e767c75ff0181c14f0e162092b8d86e1062e28a1050914c865a8ad959252",
+      "reason": "A record whose cells do not add up to n separates the matrix check from the accuracy_only flag. Same task: assess the confusion report.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 555,
+      "id": "S34-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "494c1a992e159039515a32473a994b003ea134d3cd0edaeb65e2eefa6b20d21f",
+      "to_fp": "b9c6d175c63194083090e6c1a57b0a59f85ca739e6381098bbc6c538e7ad417a",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 556,
+      "id": "S34-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "7339fcf4b2a427dc502b337b70ae1f12dc189ac4557c0a5f799df8e5e3569bf3",
+      "to_fp": "a5450a8c3ac594f584af9e5a969f4ccf3f5caa3daae0143d2d3d1d845d5e5146",
+      "reason": "Three shifts, one where dividing by k and by n_pos differ at equal precision, and one with no positives. Same task: recall@k divides by n_pos.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 557,
+      "id": "S34-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "95d6388ab97ffa050e6bfca92963cb258020d29db4d4811a117d3ba8ef617c35",
+      "to_fp": "9eea4c01703d089d1e6b007472b6ee695de4495a97c4bd26bee5dc47a41c555f",
+      "reason": "A load equal to the capacity and an impossible precision test each half of the condition. Same task: load against capacity.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 558,
+      "id": "S34-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "dd1eb73714b38c40f725b1cfa6a8b9d21dc94a0525a3f779635e31c848e0caf4",
+      "to_fp": "aef077149a846630d71092f62581918428a1a04ae62446eef26a313664095188",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 559,
+      "id": "S34-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "a2bb78f17699f5a826c2b9f06536ccaaa51757e0eaf61c5491f68154dd04eac1",
+      "to_fp": "917ad98f458fc80ac2dc59dd3b84b63e2f0f8f293dcd501ac89ae12cd45b4854",
+      "reason": "Three plans, one with a global resample and one with a fractional ratio, so a hardcoded True or // fails. Same task: train-only is the negation of global.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 560,
+      "id": "S34-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "8ee1b35cf36e2d71a3b383eb6ca6697f020db97e28616de664e2922d99a8e1b3",
+      "to_fp": "f1c3a54f8766e65b2cb51db19c330a129b5879391c84483c66d560bb9aa91557",
+      "reason": "n1=0 gets its own code; the feedback contradicted the old REJECT_LEAKY_RESAMPLE. Same task: assess the fold plan.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 561,
+      "id": "S34-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "8993c9bbb4c5b33755c517c11b7922b6df3e5bd9529263935b6ea82f1a8340a0",
+      "to_fp": "2254564a1305a6144d5c3ec9628b0c76247fdd0d223c04b3e99aafbe9fbddd27",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 562,
+      "id": "S34-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "28230bfc4a404ca7580d12d5a5e70e814c2549825136992e5f427c823fe45d03",
+      "to_fp": "f744aa172b142b286310efb71dd68ef9a21e669bc671c2e19d5babc562752b7c",
+      "reason": "accuracy_enough is computed from the prevalence with the rule T2-B teaches, on three queues; the old solution hardcoded False. Same task: accuracy is not enough at low prevalence.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 563,
+      "id": "S34-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "2d6f5ace0ecbbeec8d3dbeab37c3c82c96293136d82db2cc4016c8f8651be624",
+      "to_fp": "d4e440f5277f0a38cf597584451534c2851ad344c1619b06e9bc5a6df92ccc18",
+      "reason": "A prevalence written as 2.5 tests the range. Same task: assess the base rate.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 564,
+      "id": "S34-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "4f2ed735e78474b8a42c6b1a18be361d67b8c7852ed2f0c6d42d74ad77cd23dd",
+      "to_fp": "4bf5a7fadd4eea026957a70ce30676329b0b39c2436e68fd3f14e30ce43fc917",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 565,
+      "id": "S34-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "0d90aa6ae38e1070cc143c3cfed1ae619c1630df207f82822c522e0cbe029ae4",
+      "to_fp": "6268667545e1b1dd7d5a1cbac3fe991db5b1419ff8e51f9c0c092e87f7966926",
+      "reason": "Three sets, one with a low Brier and a misaligned bin. Same task: average the Brier over the set.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 566,
+      "id": "S34-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "9e4f610e01f350a0861cd0864d29a3a738d94eef1b3b1b8c58c0915d5500f166",
+      "to_fp": "e8cafeb9df2bbc7c3885286d4e312b79607b3d7d8df788a1c6dbe3c23a9a581c",
+      "reason": "One record fails only the Brier and one only the bin, so dropping either condition shows. Same task and thresholds.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 567,
+      "id": "S34-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "efbe6b307e48fa4ccd3c9bcf458eba70680e515e6c98c2c097dc74ebbb5c8f16",
+      "to_fp": "02e246adef590a798438bcc9c9ecb866d254c9d0caf0d00b94d168ca90a781de",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 568,
+      "id": "S34-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "18ce920a5b681b7f2fa83f7b7c2350977342c7e25620c52f23bef0f005446014",
+      "to_fp": "c33c32a5cb26d24bfbe580467c5bfefdbbea40d3fc21a6514f02f32560c42a90",
+      "reason": "Three stored calibrators instead of one expected list the starter printed. Same task: clip(a*x + b) with holdout coefficients.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 569,
+      "id": "S34-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "dafbff7bb46e06f69702939874163792aa1eb013a375fa85911e93867a581a02",
+      "to_fp": "d8b05838864cc131f3c52241ae2ab08a97257f00638670dcdb81c24be3214c43",
+      "reason": "A calibrator fitted on the final test and a truncated output join the records. Same task: the set must be a holdout.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 570,
+      "id": "S34-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "92904780d2b0ee6293500ca29913efcca183ae44f9fbd5a205f3ac2d150fa036",
+      "to_fp": "c10b77abbf6904907aaa91b643cb0443268a6ba70e4268129376657929c6811f",
+      "reason": "The record names where Brier was measured, and measuring on the fitting set is rejected, as the README policy of the exercise asks; None asks for the set.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 571,
+      "id": "S34-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "6dbe6732e5c01583c69b972ee43a5a7c7c14e0f8a0a1f154c37aa200614e8e95",
+      "to_fp": "615fcca2dff2dc6ab680a3a9df5e0b3ee6ed86420ffa216046387f6e59241372",
+      "reason": "P1: on the old scores a fixed 0.5 cost 0 and fitted. Now it overloads two shifts, and three shifts have three optima. Same task: search the threshold by cost under capacity.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 572,
+      "id": "S34-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "3bf0f350bd882b15cdb3601ed24963d5ce49cad033860c0e35561cd00199792b",
+      "to_fp": "939aa76fe2273c509d2145a50f3fcfd683fceddb27d255eb437e02f9871f1870",
+      "reason": "A cost of 0 is valid, a thr_id without thr-v is rejected and a queue over capacity gets the T1-B code. Same task: a versioned threshold with its cost.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 573,
+      "id": "S34-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "e837f7339afd2cbc83a149feee7dfdac310fe2d50e6e2628536baaff5b25d7fd",
+      "to_fp": "7d8a5d379eed9d157c7d822b8b967c0fde88b00834ab7357582cca493fc9d0f4",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 574,
+      "id": "S34-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "127ad20e4cbc3d8ca752e1c05b45ae51a67bd440c1a86816a8b5e36f82cd6d39",
+      "to_fp": "7f2691c698bbb4ebd49b4590be9d5dc0237d595482d5b72a324950c442fe3493",
+      "reason": "Five scores with both edges; the DEFECT comment no longer states abstain. Same task: the grey band returns abstain.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 575,
+      "id": "S34-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "35ac391e1049eb154fb53a2b60cc0a349eddd24c94ec63385c3bedb4935292ed",
+      "to_fp": "69714fba8171d167a463ea6414d419cddcd255601875d621e2113b1dbf349f91",
+      "reason": "The audit recomputes the decision from the band, edges included; the old strict comparison rejected decide(0.3). Same task: reject a forced label.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 576,
+      "id": "S34-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "3d5dae6481b92aec22c69eaf9bd18054933ea465d2e82b2e15fc0aadc9f151f0",
+      "to_fp": "c8a1da8007dd3dc77223393b8410be20ea7d9be7c0f0f3dd360c8308926afbfc",
+      "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
+      "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
