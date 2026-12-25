@@ -39,6 +39,7 @@ import { LegalDisclaimer } from './LegalDisclaimer'
 import { AdSlot } from '@/components/account/AdSlot'
 import { cn } from '@/lib/utils'
 import { riseIn } from '@/lib/entrance'
+import { foldForSearch } from '@/lib/search-fold'
 
 /** The part of a course section the catalogue needs to filter and label resources. */
 export interface ResourceSection {
@@ -1628,14 +1629,14 @@ export function filterResources(
   criteria: ResourceFilterCriteria,
   sections: readonly ResourceSection[],
 ): Resource[] {
-  const q = criteria.search.trim().toLowerCase()
+  const q = foldForSearch(criteria.search.trim())
   // An id no section carries resolves to undefined, which no tag matches: the list empties
   // rather than silently ignoring the filter.
   const sectionIndex = sections.find((s) => s.id === criteria.sectionId)?.index
   return resources.filter((r) => {
     // Search across title, provider, whyUseful, topics
     if (q) {
-      const haystack = `${r.title} ${r.provider} ${r.whyUseful} ${r.topics.join(' ')}`.toLowerCase()
+      const haystack = foldForSearch(`${r.title} ${r.provider} ${r.whyUseful} ${r.topics.join(' ')}`)
       if (!haystack.includes(q)) return false
     }
     if (criteria.types.size > 0 && !criteria.types.has(r.resourceType)) return false
