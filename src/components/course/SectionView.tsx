@@ -62,7 +62,7 @@ import {
 import { needsCompletionRepair, quizPassChanges, stepToggleChanges } from '@/lib/section-completion'
 import { CodeBlock } from './CodeBlock'
 import { Callout } from './Callout'
-import { InlineText, RichText } from './RichText'
+import { InlineField, InlineText, RichText } from './RichText'
 import { FigureFrame } from './Figure'
 import { withAtlasFigures } from '@/lib/course/atlas-figures'
 import { SectionScreenshot } from './SectionScreenshot'
@@ -1047,7 +1047,7 @@ function QuizTab({
                   )}
                 >
                   <strong>{isCorrect ? '✓ Correcto. ' : '✗ Incorrecto. '}</strong>
-                  {q.explanation}
+                  <InlineField text={q.explanation} />
                 </div>
               )}
             </div>

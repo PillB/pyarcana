@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Eye, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { t, useI18n, type Language } from '@/lib/i18n'
 import { DeviceFrame } from '../../DeviceFrame'
+import { InlineField } from '../../RichText'
 import { ATLAS_LOADERS } from './loaders'
 import type { AtlasDrawing, AtlasPlacement } from './types'
 
@@ -201,9 +202,9 @@ export function AtlasFigure({ placement }: { placement: AtlasPlacement }) {
       <DeviceFrame kind={placement.frame} title={placement.title}>
         <Drawing drawing={drawing} p={placement} label={label} lang={lang} />
       </DeviceFrame>
-      <figcaption className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{placement.caption}</figcaption>
+      <figcaption className="mt-3 text-[13px] leading-relaxed text-muted-foreground"><InlineField text={placement.caption} /></figcaption>
       <p id={desc} className="sr-only" data-testid="atlas-description">
-        {placement.alt}
+        <InlineField text={placement.alt} />
       </p>
     </figure>
   )

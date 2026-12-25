@@ -52,6 +52,15 @@ export function InlineText({ text }: { text: string }) {
   )
 }
 
+/**
+ * A course field that may hold inline markdown (a caption, an alt text, an explanation, a
+ * glossary definition). With markup it renders as InlineText; without it the plain string is
+ * returned, so the many fields that carry none keep their exact markup and test fixtures.
+ */
+export function InlineField({ text }: { text: string }) {
+  return /[`*[]/.test(text) ? <InlineText text={text} /> : <>{text}</>
+}
+
 export function RichText({ content, sectionId, after }: RichTextProps) {
   const blocks = parseBlocks(content)
   const available = useMemo(() => {
