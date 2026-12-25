@@ -131,12 +131,13 @@ def all_code() -> list[tuple[str, str]]:
 
 
 def run_py(source: str, env: dict | None = None) -> subprocess.CompletedProcess:
+    """`-P -s` rather than `-I`: `-I` implies `-E`, which would ignore the PYTHONHASHSEED a test passes."""
     if CONTENT_PY is None:
         raise unittest.SkipTest("needs the pinned content interpreter")
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "snippet.py"
         path.write_text(source, encoding="utf-8")
-        return subprocess.run([str(CONTENT_PY), "-I", str(path)], capture_output=True, env=env,
+        return subprocess.run([str(CONTENT_PY), "-P", "-s", str(path)], capture_output=True, env=env,
                               text=True, timeout=180, encoding="utf-8", cwd=tmp)
 
 
@@ -294,7 +295,13 @@ class TheCodeDoesWhatTheProseSays(unittest.TestCase):
     def test_the_deep_tree_memorises_and_the_stump_generalises(self) -> None:
         """THEORY-08 / IDO-05: a counterexample replaces `print("depth_unlimited", True)`."""
         out = block("S33-T3-A")["code"]["output"].splitlines()
-        self.assertIn("profundo train 1.0 valid 0.5", out)
+        self.assertIn("sin_limite train 1.0 valid 0.667 aisla_ruido True", out,
+                      "the unlimited tree must fit train exactly and lose accuracy in valid")
+        self.assertIn("stump      train 0.875 valid 1.0 depth 1", out,
+                      "the depth-1 tree must miss the noisy train point and generalise")
+        code = block("S33-T3-A")["code"]["code"]
+        self.assertEqual(code.count(".fit("), 1, "both trees must be fitted by the same call; only max_depth may differ")
+        self.assertNotIn("nearest", code, "a nearest-neighbour lookup must not stand in for a tree (review of PR 249)")
         self.assertIn("majority 1 empate 1", out)
         self.assertIn("stump_acc 1.0 dummy_acc 0.5", demo("S33-T3-A")["code"]["output"])
 

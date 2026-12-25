@@ -2809,7 +2809,7 @@ if __name__ == "__main__":
       },
       {
         question: "Un calibrador (Platt/afín/isotonic) debe ajustarse:",
-        options: ["En un set de calibración fuera de muestra (holdout versionado)", "En el test final", "En el mismo train del modelo base sin holdout", "Solo en producción sin logs"],
+        options: ["En un set de calibración fuera de muestra (holdout versionado)", "En el test final, que nadie más ha usado", "En el mismo train del modelo base, que tiene más casos y baja la varianza", "En producción, con los scores del primer mes"],
         correctIndex: 0,
         explanation:
           "Fit de calibración en holdout evita autoengaño de reliability; clip solo no es calibración.",
@@ -2830,14 +2830,14 @@ if __name__ == "__main__":
       },
       {
         question: "Brier score sobre un conjunto es:",
-        options: ["La accuracy del top-k", "El ratio n0/n1", "El número de FP en la confusión", "La media de (p − y)² sobre los casos"],
+        options: ["La accuracy del top-k", "El ratio n0/n1 entre las dos clases", "El número de falsos positivos dividido entre los casos", "La media de (p − y)² sobre los casos"],
         correctIndex: 3,
         explanation:
           "Brier promedia el error cuadrático entre probabilidad predicha y etiqueta; más bajo es mejor entre modelos comparables.",
       },
       {
         question: "Con clase positiva rara en cola de revisión, ¿por qué preferir familia PR (precision-recall / AP) sobre ROC-AUC sola?",
-        options: ["Porque ROC-AUC resume el orden entre clases, pero no muestra la precision ni el tamaño de la cola en un corte; PR enfoca los positivos recuperados", "Porque ROC no se puede calcular con clases desbalanceadas", "Porque PR-AUC siempre es mayor que ROC-AUC en estos casos", "Porque ROC exige que las clases estén balanceadas al 50 %"],
+        options: ["Porque ROC-AUC resume el orden entre clases, pero no muestra la precision ni el tamaño de la cola en un corte; PR enfoca los positivos recuperados", "Porque ROC no se puede calcular cuando una clase tiene muchos menos casos que la otra", "Porque PR-AUC siempre da un valor mayor que ROC-AUC cuando los positivos son raros", "Porque ROC exige balancear antes las clases al 50 %, y eso cambia la prevalencia de la cola"],
         correctIndex: 0,
         explanation:
           "ROC-AUC resume el orden a través de todos los cortes. PR y average precision muestran directamente cuántos positivos recupera la cola y cuánto ruido contiene, que es la decisión operativa del workbench.",

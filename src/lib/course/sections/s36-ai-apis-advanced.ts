@@ -2213,13 +2213,13 @@ if __name__ == "__main__":
  },
  {
  question: "contamination representa:",
- options: ["Tasa de fraude real del negocio", "Hipótesis de fracción rara a flaggear (capacidad de cola)", "Accuracy del clasificador supervisado", "Kafka lag del pipeline"],
+ options: ["Tasa de fraude real del negocio", "Hipótesis de fracción rara a marcar (capacidad de cola)", "Accuracy del clasificador supervisado", "Porcentaje de filas dañadas que hay que borrar antes del fit"],
  correctIndex: 1,
  explanation: "Es un control de cuántos puntos se marcan raros; se calibra a capacidad de revisión, no a prevalencia de ilícitos.",
  },
  {
  question: "PCA en este curso se usa para:",
- options: ["Etiquetar culpa en el eje PC2", "Reemplazar el workbench de revisión", "Exploración/visualización prudente", "Borrar features de privacidad automáticamente"],
+ options: ["Decidir la cola con el signo del eje PC2", "Reemplazar la mesa de trabajo de revisión", "Exploración/visualización prudente", "Borrar features de privacidad automáticamente"],
  correctIndex: 2,
  explanation: "Proyección exploratoria; no es el modelo de decisión ni un eje moral. El lab usa pesos fijos; sklearn aprende autovectores.",
  },
@@ -2237,19 +2237,19 @@ if __name__ == "__main__":
  },
  {
  question: "En el path length toy (idea de Isolation Forest), un punto con path más corto que el resto suele interpretarse como:",
- options: ["Prueba de fraude", "Más fácil de aislar geométricamente (candidato a revisión)", "Etiqueta moral automática", "Que contamination es tasa de ilícitos"],
+ options: ["Un caso típico, cercano al centro de los datos", "Más fácil de aislar geométricamente (candidato a revisión)", "Un error de captura que conviene borrar", "Que contamination es tasa de ilícitos"],
  correctIndex: 1,
  explanation: "Path corto sugiere rareza geométrica (se aísla con pocos cortes). Sigue siendo señal auxiliar; no prueba conducta indebida.",
  },
  {
  question: "En el micro-contrato density 1D (idea DBSCAN, convención sklearn), un punto es núcleo cuando:",
- options: ["Su id de cluster es impar", "contamination supera 0.5", "Tiene al menos min_samples vecinos en eps contando el propio punto", "El silhouette del mes de test es alto"],
+ options: ["Es el punto más cercano al centroide de su grupo", "Tiene un vecino en eps que ya es núcleo", "Tiene al menos min_samples vecinos en eps contando el propio punto", "El silhouette del mes de test es alto"],
  correctIndex: 2,
  explanation: "Núcleo = densidad local suficiente (vecinos en eps, incluido el punto). No eliges k; eliges densidad. El núcleo no es una etiqueta de culpa.",
  },
  {
  question: "Si dos seeds eligen el mismo k en el lab multi-seed, ¿qué puedes afirmar con rigor?",
- options: ["Hay acuerdo sobre el número de clusters k; la estabilidad de etiquetas exige otra métrica (p. ej. ARI)", "Las particiones son idénticas (ARI = 1)", "Se puede sancionar al segmento del cluster 0", "El silhouette del mes de test es válido"],
+ options: ["Hay acuerdo sobre el número de clusters k; la estabilidad de etiquetas exige otra métrica (p. ej. ARI)", "Las particiones son idénticas (ARI = 1), porque el número de grupos coincide", "Ese k es el número verdadero de grupos que hay en los datos", "El silhouette será igual de alto en el mes de test"],
  correctIndex: 0,
  explanation: "El lab mide acuerdo de k (argmax por seed). Estabilidad de partición requiere comparar etiquetas o centroides (ARI, jitter), no solo el entero k.",
  }

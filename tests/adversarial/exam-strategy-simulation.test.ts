@@ -91,14 +91,12 @@ const PASSABLE = 0.05
 // Paid 2026-12-25 by proposal 16: S28 (llm-agents), S29 (mlops), S30 (security-infra), S31
 // (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) rewrote their banks so the key sits
 // at every length rank (6/6/6/6), and all six leave the "longest" list. 31 -> 25.
-const BANKS_PASSABLE_BY_LONGEST_OWED = [
-  'advanced-models', 'ai-governance', 'architecture-ddd-decisions', 'career-strategy',
-  'collections', 'cv-ai-integration', 'data-contracts', 'dbt-bigquery',
-  'exceptions-logging', 'files-ingestion', 'gpu-computing', 'graph-rag',
-  'iac', 'integrator-final', 'integrator-phase2', 'iteration-summaries',
-  'llm-finetuning', 'llmops', 'multimodal', 'opensource',
-  'performance-extreme', 'setup', 'system-design', 'tech-leadership',
-  'text-unicode-regex',
+// 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 25 -> 18.
+const BANKS_PASSABLE_BY_LONGEST_OWED: string[] = [
+  'ai-governance', 'career-strategy', 'collections', 'data-contracts', 'exceptions-logging',
+  'files-ingestion', 'gpu-computing', 'graph-rag', 'iac', 'integrator-final',
+  'iteration-summaries', 'llm-finetuning', 'llmops', 'multimodal', 'opensource', 'setup',
+  'tech-leadership', 'text-unicode-regex',
 ]
 // Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
 // line: advanced-models, architecture-ddd-decisions, dbt-bigquery, fastapi and wxpython-gui, at
@@ -141,11 +139,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
-const BANKS_PASSABLE_BY_CLANG_OWED = [
-  'advanced-models', 'architecture-ddd-decisions',
-  'collections', 'dbt-bigquery',
-  'iteration-summaries', 'setup',
-  'text-unicode-regex',
+// 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 7 -> 4.
+const BANKS_PASSABLE_BY_CLANG_OWED: string[] = [
+  'collections', 'iteration-summaries', 'setup', 'text-unicode-regex',
 ]
 // Every key in these two banks contains its concept's slug.
 const BANKS_PASSABLE_BY_SLUG_OWED: string[] = []

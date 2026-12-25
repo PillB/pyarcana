@@ -2826,24 +2826,24 @@ if __name__ == "__main__":
     questions: [
       {
         question: "El label_space del triage N3 es preferentemente:",
-        options: ["fraud_certainty", "parentesco", "needs_review / prioridad de cola", "culpable"],
+        options: ["fraud_certainty / probabilidad de fraude", "same_family / parentesco probable", "needs_review / prioridad de cola", "confirmed / caso ya resuelto"],
         correctIndex: 2,
         explanation:
           "El score ordena trabajo humano en la cola; needs_review (o prioridad de cola) es el espacio de etiquetas correcto. No declares fraude, parentesco ni culpabilidad automática a partir de ese ordenamiento.",
       },
       {
         question: "Sobre regresión S27–S39 y CF-3 en tu entrega de S39:",
-        options: ["Documentas smoke y expediente; la promoción la confirma un revisor externo", "Tu script marca promoción automáticamente si el e2e imprime OK", "Borras el checklist al exportar el bundle", "Solo aplican a la sección 01"],
+        options: ["Documentas smoke y expediente; la promoción la confirma un revisor externo", "Tu script marca promoción automáticamente si el e2e imprime OK", "Entregas solo el expediente, porque el smoke ya corrió en cada sección", "Repites el smoke de S39; las secciones anteriores ya quedaron aprobadas"],
         correctIndex: 0,
         explanation:
           "Dejas smoke de regresión y el expediente CF-3 listos. La confirmación de promoción es una revisión externa sobre esa evidencia, no un auto-PASS del script.",
       },
       {
         question: "Evidence packet debe incluir:",
-        options: ["Solo el score del modelo", "Evidencia y path además del score", "Solo la persona responsable del repositorio de ML", "Claves de API de producción"],
+        options: ["Solo el score del modelo", "Evidencia y path además del score", "Solo la persona responsable del repositorio de ML", "Evidencia y path, sin el score, para no influir en el revisor"],
         correctIndex: 1,
         explanation:
-          "Sin evidence y graph_path el revisor no tiene workbench. El score solo es insuficiente y las claves de API no pertenecen al packet.",
+          "Sin evidence y graph_path el revisor no puede comprobar nada. El score solo es insuficiente, y ocultarlo tampoco sirve: el revisor lo contrasta con la evidencia.",
       },
       {
         question: "Ante incidente grave el modo seguro es:",
@@ -2854,7 +2854,7 @@ if __name__ == "__main__":
       },
       {
         question: "Un breaking change en graph_schema del triage exige:",
-        options: ["Bump patch, porque el schema nuevo sigue aceptando los mismos tipos de nodo", "Borrar el registry", "Bump major, responsable contactable y revalidación de paths", "Desactivar el audit log"],
+        options: ["Bump patch, porque el schema nuevo sigue aceptando los mismos tipos de nodo", "Bump minor, porque solo cambia un archivo", "Bump major, responsable contactable y revalidación de paths", "Reescribir los packets ya firmados con el schema nuevo"],
         correctIndex: 2,
         explanation:
           "Semver major + responsable + regresión de contratos (incluyendo paths del grafo) evitan packets incompatibles en cola humana.",

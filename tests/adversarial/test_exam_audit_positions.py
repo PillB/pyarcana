@@ -38,14 +38,14 @@ import exam_selfcheck_pedagogy_audit as audit  # noqa: E402
 #: 2026-10-13. A record of the stored banks, not a learner-facing defect (see key_position_issues).
 #: Lower this as banks are re-keyed; it may not grow without a new decision.
 #: 2026-12-25: microservices leaves (proposal 16 S32 rewrote its bank with keys spread over positions).
+#: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 34 -> 31.
 KEY_POSITION_IMBALANCED_BANKS_OWED = frozenset({
-    "advanced-models", "ai-apis-advanced", "ai-governance", "async-concurrency",
-    "career-strategy", "computer-vision", "cv-ai-integration", "data-engineering", "databases-orm",
-    "dbt-bigquery", "fastapi", "gpu-computing", "graph-rag", "iac",
-    "integrator-final", "integrator-phase1", "integrator-phase2", "llm-agents", "llm-finetuning",
-    "llmops", "mlops", "multimodal", "opensource", "packaging",
-    "performance-extreme", "rag", "rapidfuzz-entity", "rpa-advanced", "security", "security-infra",
-    "stdlib-deep", "streamlit-dashboards", "tech-leadership", "wxpython-gui",
+    "advanced-models", "ai-apis-advanced", "ai-governance", "async-concurrency", "career-strategy",
+    "computer-vision", "data-engineering", "databases-orm", "dbt-bigquery", "fastapi",
+    "gpu-computing", "graph-rag", "iac", "integrator-final", "integrator-phase1", "llm-agents",
+    "llm-finetuning", "llmops", "mlops", "multimodal", "opensource", "packaging", "rag",
+    "rapidfuzz-entity", "rpa-advanced", "security", "security-infra", "stdlib-deep",
+    "streamlit-dashboards", "tech-leadership", "wxpython-gui",
 })
 
 

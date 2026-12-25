@@ -115,11 +115,11 @@ const STOP_WORDS = new Set(`
  * (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) banks, explanations included, and
  * nine wrong-key questions in the S42-S50 banks. Measured on the merged tree.
  */
-const THIN_RATIONALES_OWED = 345
+const THIN_RATIONALES_OWED = 247 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 345 -> 247
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
  * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
  * 18 -> 15, proposal 16 (mlops, microservices and ai-apis-advanced rewritten). */
-const THIN_BANKS_OWED = 15
+const THIN_BANKS_OWED = 11 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 -> 11
 /**
  * The same debt by bank, so a failure can name the bank that grew and list its thin items. Every
  * bank is listed, the clean ones at 0, so a bank that stops being read is noticed: losing a bank
@@ -132,9 +132,9 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   'data-engineering': 0, 'databases-orm': 0, rag: 0, fastapi: 0, 'rapidfuzz-entity': 0,
   'computer-vision': 0, 'rpa-advanced': 0, 'streamlit-dashboards': 0, 'integrator-phase1': 0,
   'async-concurrency': 0, 'llm-agents': 0, mlops: 0, 'security-infra': 0, 'streaming-data': 0,
-  microservices: 0, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
-  'ai-apis-advanced': 0, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
-  'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 21, llmops: 21, multimodal: 22,
+  microservices: 0, 'advanced-models': 0, 'cv-ai-integration': 0, 'system-design': 0,
+  'ai-apis-advanced': 0, 'dbt-bigquery': 0, 'performance-extreme': 0, 'integrator-phase2': 0,
+  'architecture-ddd-decisions': 0, 'llm-finetuning': 18, 'graph-rag': 21, llmops: 21, multimodal: 22,
   iac: 23, 'gpu-computing': 23, opensource: 24, 'ai-governance': 22, 'data-contracts': 1,
   'tech-leadership': 22, 'integrator-final': 24, 'career-strategy': 24,
 }

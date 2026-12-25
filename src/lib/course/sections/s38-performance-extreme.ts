@@ -2519,37 +2519,37 @@ if __name__ == "__main__":
     questions: [
       {
         question: "Para CPU bound en CPython suele preferirse:",
-        options: ["Miles de threads CPU", "Procesos", "Quitar timeouts", "Logs con PII"],
+        options: ["Más threads, uno por cada núcleo", "Procesos, uno por cada núcleo", "Async, con una corrutina por tarea", "Una cola con maxsize más grande"],
         correctIndex: 1,
         explanation: "El GIL limita el paralelismo CPU multi-thread; processes (con costo de IPC) son la opción habitual para features densas.",
       },
       {
         question: "Backpressure evita:",
-        options: ["Que los tests de carga tarden demasiado en CI", "Checkpoints", "SLOs", "Colas infinitas y OOM"],
+        options: ["Que los tests de carga tarden demasiado en CI", "Que un proveedor lento supere su timeout", "Que un paso se repita después de un reinicio", "Colas infinitas y OOM"],
         correctIndex: 3,
         explanation: "Una cola con maxsize acota memoria y fuerza al productor a esperar o rechazar bajo pico.",
       },
       {
         question: "Idempotencia permite:",
-        options: ["Reejecutar sin side effects duplicados", "Reintentar sin límite, porque cada reintento deja el sistema en un estado nuevo", "Borrar DLQ siempre", "Ignorar corr ids"],
+        options: ["Reejecutar sin side effects duplicados", "Reintentar sin límite, porque cada reintento deja el sistema en un estado nuevo", "Prescindir de la DLQ, porque ningún mensaje vuelve a fallar", "Omitir el correlation_id, porque la clave ya identifica el caso"],
         correctIndex: 0,
         explanation: "Con idempotency keys, reintentar un paso done no duplica enqueues ni notificaciones.",
       },
       {
         question: "En logs de prod debes:",
-        options: ["PII completa", "Registrar el payload completo de cada caso para poder depurar después", "Redactar PII y correlacionar", "No usar case_id"],
+        options: ["Guardar la PII completa, con acceso solo para el equipo", "Registrar el payload completo de cada caso para poder depurar después", "Redactar PII y correlacionar", "Quitar también el case_id, aunque sea sintético"],
         correctIndex: 2,
         explanation: "Redacción + correlation_id permiten diagnosticar sin exponer identidad; case_id sintético es aceptable.",
       },
       {
         question: "Un proveedor sin timeout en el worker suele causar:",
-        options: ["Mejor p95 mágico", "Hang de workers y cola bloqueada", "Idempotencia automática", "Menos necesidad de DLQ"],
+        options: ["Errores 5xx inmediatos que el reintento resuelve", "Workers colgados y cola bloqueada", "Efectos duplicados, aunque haya una clave de idempotencia", "Más uso de CPU, porque el worker espera calculando"],
         correctIndex: 1,
         explanation: "Sin timeout un fetch lento satura el pool; es el incidente clásico de operación del batch.",
       },
       {
         question: "Cuando el error budget se agota, la política operativa suele:",
-        options: ["Ignorar el SLO hasta el próximo quarter", "Duplicar side effects para recuperar throughput", "Desactivar correlation_id", "Priorizar estabilidad (p. ej. pausar deploys no urgentes) y remediación"],
+        options: ["Relajar el SLO hasta el próximo trimestre, para recuperar margen", "Seguir publicando mejoras, porque el margen se renueva cada mes", "Subir el número de reintentos hasta que baje la tasa de error", "Priorizar estabilidad (p. ej. pausar deploys no urgentes) y remediación"],
         correctIndex: 3,
         explanation: "El error budget convierte el SLO en decisión: al agotarse, se prioriza estabilidad sobre features.",
       },
@@ -2567,7 +2567,7 @@ if __name__ == "__main__":
       },
       {
         question: "Tras un checkpoint con last_done='features', al reiniciar el worker resume_from debe ser:",
-        options: ["features (rehacer el paso por seguridad)", "score (siguiente paso pendiente según el mapa del workflow)", "intake (siempre desde el inicio del batch)", "None (borrar el checkpoint y confiar en la suerte)"],
+        options: ["features (rehacer el paso por seguridad)", "score (siguiente paso pendiente según el mapa del workflow)", "intake (siempre desde el inicio del batch)", "None (el checkpoint se borra al reiniciar y el caso queda cerrado)"],
         correctIndex: 1,
         explanation: "last_done nombra el paso terminado; resume_from avanza al siguiente pendiente. Reejecutar un paso done sin idempotency key arriesga side effects duplicados.",
       },

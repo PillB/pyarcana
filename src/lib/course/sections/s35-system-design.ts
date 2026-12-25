@@ -2587,7 +2587,7 @@ if __name__ == "__main__":
           "out_of_scope documenta usos prohibidos (p. ej. fraud_label) para contestabilidad y límites de producto.",
       },
       {
-        question: "Un slice AQP con n=8 y precision=0.9 frente a LIM n=100 precision=0.6 implica:",
+        question: "Un slice AQP con n=8 y precision=0.875 (7 de 8) frente a LIM n=100 precision=0.6 implica:",
         options: ["Que AQP tiene mejor precisión y el modelo favorece a esa región de forma demostrada", "Que district_code puede auto-etiquetarse como fraude", "low_n en AQP: no afirmar inequidad ni paridad sin más evidencia", "Que se puede omitir n en el reporte de equity"],
         correctIndex: 2,
         explanation:

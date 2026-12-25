@@ -9696,7 +9696,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
         'El conteo de positivos por entidad, que la sigmoide reparte entre los folds de la validación',
       ],
       correctIndex: 1,
-      explanation: 'σ(w·x + b) da una probabilidad entre 0 y 1, y el umbral thr la convierte en prioridad de cola. La sigmoide no emite veredictos de fraude, copiar la etiqueta del vecino es lo que hace un árbol sin límite de profundidad, y los folds no reciben conteos de la sigmoide.',
+      explanation: 'σ(w·x + b) da una probabilidad entre 0 y 1, y el umbral thr la convierte en prioridad de cola. La sigmoide no emite veredictos de fraude, copiar la etiqueta del caso más parecido es otro método (vecinos más cercanos), y los folds no reciben conteos de la sigmoide.',
     },
     {
       concept: 'reg-logreg-regularization',
@@ -9768,7 +9768,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
         'La distancia al punto de train más parecido, cuya etiqueta copia sin cambios',
       ],
       correctIndex: 1,
-      explanation: 'Cada nodo pregunta si una feature supera un umbral, y un stump es el árbol de una sola pregunta. La suma ponderada con sigmoide es la logística, el voto de varios débiles es un ensamble, y copiar la etiqueta del vecino de train es el comportamiento de un árbol que creció sin límite.',
+      explanation: 'Cada nodo pregunta si una feature supera un umbral, y un stump es el árbol de una sola pregunta. La suma ponderada con sigmoide es la logística, el voto de varios débiles es un ensamble, y copiar la etiqueta del punto más parecido es el método de vecinos más cercanos, que no hace preguntas.',
     },
     {
       concept: 'trees-rf-boosting',
@@ -9804,7 +9804,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
         'Rendir igual que un stump, porque la profundidad no cambia sus predicciones',
       ],
       correctIndex: 1,
-      explanation: 'El árbol profundo del lab acierta 1.0 en train y 0.5 en valid: guardó el punto ruidoso 0.2 en su propia hoja, y el stump acierta 1.0 en valid. Más profundidad no garantiza mejorar en datos nuevos, no reemplaza la validación y sí cambia las predicciones frente a un stump.',
+      explanation: 'El árbol sin límite del lab acierta 1.0 en train y 0.667 en valid: guardó el punto ruidoso 0.2 en su propia hoja, y el stump acierta 1.0 en valid. Más profundidad no garantiza mejorar en datos nuevos, no reemplaza la validación y sí cambia las predicciones frente a un stump.',
     },
     {
       concept: 'overfit-depth-repro',

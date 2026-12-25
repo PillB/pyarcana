@@ -350,12 +350,14 @@ sin_tanh       no hay frontera que separe las clases`,
         "Un **stump** es un árbol de profundidad 1: una sola pregunta del tipo `x >= thr`. Varios stumps con **voto mayoritario** ilustran la idea de ensamble sin API pesadas — es un **voto**, no un *Random Forest* completo. **Random Forest** (*bagging* de árboles con muestreo) y **boosting** (que reasigna pesos a los residuos o errores en rondas sucesivas) son *familias* distintas y más ricas; aquí solo practicamos stump + vote y el control de profundidad — suficiente para el workbench y para no inventar API no enseñadas. Un árbol de profundidad **ilimitada** sobreajusta el dataset sintético, y el código de abajo lo compara con el stump sobre los mismos datos.",
         "Recibes una lista `X`, el umbral del stump y una lista de votos de predictores débiles. Sales con las predicciones del stump y el majority vote. `depth_unlimited=True` sin validación es una falla de control. Antes de declarar victoria del ensamble, compara su accuracy **contra el dummy** de T1-B (y, si aplica, contra la regla).",
         "En `CASO-LIM-033`: thr=0.3 sobre `[0.1, 0.4]` produce `[0, 1]`; el voto de tres predictores débiles `[1,0,1]` da majority 1. Con un número par de votos, el empate cuenta como 1: `majority_vote([1, 1, 0, 0])` devuelve 1. Documenta `depth_unlimited=False` en el log del experimento. Si más adelante lees RF/GB en sklearn, verás la misma idea de “muchos débiles bien controlados” — con bagging o boosting, no con un solo árbol profundo.",
-        "El árbol profundo del código guarda cada punto de train en su propia hoja, así que copia la etiqueta del punto de train más cercano. Acierta 1.0 en train y 0.5 en valid porque memorizó el punto ruidoso 0.2; el stump acierta 0.833 en train y 1.0 en valid."
+        "El código ajusta dos árboles de scikit-learn con los mismos datos; solo cambia `max_depth`, el número máximo de preguntas seguidas. En train hay un punto ruidoso: 0.2 tiene etiqueta 1 y sus vecinos tienen 0. Con `max_depth=None`, el árbol sigue preguntando hasta dejar ese punto en su propia hoja, el grupo final que da la respuesta. Acierta 1.0 en train, pero 0.667 en valid, porque responde 1 a los casos 0.18 y 0.21. Con `max_depth=1` hace una sola pregunta: falla el punto ruidoso, acierta 0.875 en train y 1.0 en valid."
       ],
       code: {
         language: 'python',
         title: "stump.py",
-        code: `def stump_preds(X, thr):
+        code: `from sklearn.tree import DecisionTreeClassifier
+
+def stump_preds(X, thr):
     return [int(x >= thr) for x in X]
 
 def majority_vote(votes):
@@ -368,24 +370,29 @@ def acc(y, pred):
 print("stump", stump_preds([0.1, 0.4], 0.3))
 print("majority", majority_vote([1, 0, 1]), "empate", majority_vote([1, 1, 0, 0]))
 
-x_tr, y_tr = [0.05, 0.1, 0.2, 0.35, 0.4, 0.5], [0, 0, 1, 1, 1, 1]
-x_va, y_va = [0.12, 0.22, 0.25, 0.48], [0, 0, 0, 1]
+# 0.2 es ruido: su etiqueta es 1 y las de sus vecinos son 0
+x_tr = [0.05, 0.12, 0.2, 0.24, 0.28, 0.36, 0.44, 0.52]
+y_tr = [0, 0, 1, 0, 0, 1, 1, 1]
+x_va, y_va = [0.1, 0.18, 0.21, 0.26, 0.4, 0.5], [0, 0, 0, 0, 1, 1]
 
-# Error: árbol sin límite de profundidad. Cada hoja guarda un punto de
-# train, así que copia la etiqueta del punto de train más cercano
-def deep_tree(x):
-    nearest = min(range(len(x_tr)), key=lambda i: abs(x_tr[i] - x))
-    return y_tr[nearest]
+def ajusta_y_mide(max_depth):
+    # scikit-learn espera una fila por caso: [0.05], [0.12], ...
+    arbol = DecisionTreeClassifier(max_depth=max_depth, random_state=0)
+    arbol.fit([[v] for v in x_tr], y_tr)
+    pred_tr = arbol.predict([[v] for v in x_tr])
+    pred_va = arbol.predict([[v] for v in x_va])
+    return acc(y_tr, pred_tr), acc(y_va, pred_va), arbol.get_depth()
 
-print("profundo train", acc(y_tr, [deep_tree(v) for v in x_tr]),
-      "valid", acc(y_va, [deep_tree(v) for v in x_va]))
-# Corrección: stump de profundidad 1 con thr=0.3
-print("stump    train", acc(y_tr, stump_preds(x_tr, 0.3)),
-      "valid", acc(y_va, stump_preds(x_va, 0.3)))`,
+# Error: sin límite de profundidad, el árbol aísla el punto ruidoso
+train, valid, depth = ajusta_y_mide(None)
+print("sin_limite train", train, "valid", valid, "aisla_ruido", depth > 1)
+# Corrección: una sola pregunta (stump)
+train, valid, depth = ajusta_y_mide(1)
+print("stump      train", train, "valid", valid, "depth", depth)`,
         output: `stump [0, 1]
 majority 1 empate 1
-profundo train 1.0 valid 0.5
-stump    train 0.833 valid 1.0`,
+sin_limite train 1.0 valid 0.667 aisla_ruido True
+stump      train 0.875 valid 1.0 depth 1`,
       },
       callout: {
         type: "tip",
@@ -2686,56 +2693,56 @@ if __name__ == "__main__":
     questions: [
       {
         question: "El target del workbench debe:",
-        options: ["Ser needs_review con horizonte", "Llamarse is_fraud, para que el objetivo del modelo quede explícito", "Omitir unidad", "Ignorar prevalencia"],
+        options: ["Ser needs_review con horizonte", "Llamarse is_fraud, para que el objetivo del modelo quede explícito", "Definirse por entidad, y dejar el horizonte para cuando haya datos", "Elegirse para que la prevalencia quede cerca del 50 %"],
         correctIndex: 0,
         explanation:
-          "needs_review_* con horizonte y unidad cierra el problema de cola sin auto-etiqueta de fraude. is_fraud es breach de producto; sin prevalencia el dummy engaña.",
+          "needs_review_* con horizonte y unidad cierra el problema de cola sin auto-etiqueta de fraude. Llamarlo is_fraud es un error de diseño del producto: el modelo ordena una cola, no acusa. El horizonte forma parte del target, y la prevalencia se mide, no se elige.",
       },
       {
         question: "Antes del modelo ML conviene:",
-        options: ["Probar directamente un modelo de deep learning con todas las features", "Borrar features", "Dummy/regla y costos", "Cambiar el thr a 0"],
+        options: ["Probar directamente un modelo de deep learning con todas las features", "Quitar las features poco correlacionadas con el target", "Medir el dummy, la regla y los costos", "Buscar el thr que maximiza la accuracy en train"],
         correctIndex: 2,
         explanation:
           "Rules of ML: baseline (dummy o regla) y costos FP/FN demuestran si el ML agrega valor real a la cola antes de subir complejidad.",
       },
       {
         question: "Comparar coeficientes exige:",
-        options: ["Features en sus unidades originales, para leer cada coeficiente en su escala", "Orden alfabético obligatorio", "Depth ilimitada", "Features scaled y causal=False"],
+        options: ["Features en sus unidades originales, para leer cada coeficiente en su escala", "Un modelo sin penalización, para no encoger los pesos", "Quedarse con los positivos, que son los que elevan el riesgo", "Features escaladas y causal=False"],
         correctIndex: 3,
         explanation:
           "Sin scaling (p. ej. amount_z de S32) los |coef| no son comparables; el signo no prueba causa social ni fraude.",
       },
       {
         question: "Group CV por entidad evita:",
-        options: ["Tener que comparar métricas entre folds de distinto tamaño", "Leakage de la misma entidad entre folds", "Registrar runs", "Fijar seed"],
+        options: ["Tener que comparar métricas entre folds de distinto tamaño", "Leakage de la misma entidad entre folds", "Que cada fold tenga una prevalencia algo distinta", "Tener que apartar un test para la medición final"],
         correctIndex: 1,
         explanation:
-          "Si la misma entidad cae en train y valid, el modelo “recuerda” al par y las métricas se inflan. random_split=True con entidades repetidas es breach.",
+          "Si la misma entidad cae en train y valid, el modelo “recuerda” al par y las métricas se inflan. Con entidades repetidas, random_split=True produce justo esa fuga.",
       },
       {
         question: "Un run con beats_dummy=False y metrics completas es…",
-        options: ["Válido si está bien logueado: la comparación honesta incluye derrotas", "Inválido: un run que no supera al dummy no debería quedar en el registro", "Obligatorio rechazarlo con REJECT_UNLOGGED_RUN", "Señal de usar target fraud"],
+        options: ["Válido si está bien logueado: la comparación honesta incluye derrotas", "Inválido: un run que no supera al dummy no debería quedar en el registro", "Obligatorio rechazarlo con REJECT_UNLOGGED_RUN", "Señal de que el target está mal definido"],
         correctIndex: 0,
         explanation:
           "Tracking responsable registra también cuando el modelo no supera al dummy; no se exige beats_dummy=True para validar el log. REJECT_UNLOGGED_RUN es para metrics vacías o run_id vacío.",
       },
       {
         question: "¿Qué evidencia documenta que el modelo usó regularización L2?",
-        options: ["Que Σw² (l2_sq) sea mayor que cero", "Que accuracy supere al dummy", "La configuración de entrenamiento: penalty=\"l2\" y la fuerza (C o λ) en el log", "Que el umbral thr sea 0.5"],
+        options: ["Que Σw² (l2_sq) sea mayor que cero al final", "Que la accuracy en valid supere a la del dummy", "La configuración de entrenamiento: penalty=\"l2\" y la fuerza (C o λ) en el log", "Que el umbral thr quede en 0.5 tras el fit"],
         correctIndex: 2,
         explanation:
           "l2_sq=Σw² solo describe la magnitud de un vector de pesos; un modelo sin L2 también puede tener pesos no nulos. La evidencia de regularización es la config del fit (penalty y fuerza) registrada en params.",
       },
       {
         question: "Para promocionar un modelo en el workbench, ¿contra qué ancla conviene compararlo?",
-        options: ["Solo contra el dummy majority", "Solo contra deep learning", "Contra thr=0 sin baseline", "Contra el dummy y la regla determinista (el mejor baseline simple), idealmente también por costo"],
+        options: ["Solo contra el dummy majority, porque es la referencia mínima", "Contra un modelo de deep learning, que marca el techo", "Contra el mismo modelo con thr=0, para ver cuánto aporta el umbral", "Contra el dummy y la regla determinista (el mejor baseline simple), idealmente también por costo"],
         correctIndex: 3,
         explanation:
           "Ganar solo al dummy no basta si una regla simple ya es mejor. Documenta beats_dummy y beats_rule (y costo cuando FP/FN son asimétricos) antes de subir complejidad.",
       },
       {
         question: "Evalúas un modelo que predice la carga de revisión de la próxima semana y usas un split aleatorio. ¿Cuál es el problema de fondo?",
-        options: ["Un split aleatorio siempre deja folds desbalanceados", "Observaciones posteriores entran al train, así que el ensayo usa información que el sistema real no tendría en el momento de predecir", "Los modelos no pueden entrenarse con datos ordenados por fecha", "El MAE deja de ser comparable entre folds de distinto tamaño"],
+        options: ["Un split aleatorio deja folds con cantidades distintas de casos en cada semana", "Observaciones posteriores entran al train, así que el ensayo usa información que el sistema real no tendría en el momento de predecir", "Los modelos no pueden entrenarse con datos ordenados por fecha", "El MAE deja de ser comparable entre folds de distinto tamaño"],
         correctIndex: 1,
         explanation:
           "La validación debe reproducir la restricción de información del problema real: el lunes, los casos del viernes todavía no existen. Un split aleatorio deja que marzo enseñe a predecir febrero; Python no se queja y el score hasta mejora, pero mide un problema que producción nunca podrá resolver así. El desbalance de folds es otro tema, y sí se puede entrenar con datos ordenados — de hecho es lo que exige el origen móvil.",
