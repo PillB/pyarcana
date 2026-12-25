@@ -1316,3 +1316,21 @@ back. Read this list before a section round; every item cost at least one failed
   spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
   parents deleted only once their children are gone (a chunk boundary would otherwise break
   the foreign key and roll the batch back).
+
+## Proposal 16, wrong exam keys in the S40-S52 banks (25 Dec 2026)
+
+- **Nine questions graded a joke option as right.** Every key in the S40-S52 banks is stored at
+  index 1. In nine questions the author wrote the right answer first, so index 1 pointed at a
+  joke ("El logo no cargó", "Tener tests", "Reemplazar authz") while the English explanation
+  described option 0. Root cause: the same as proposal 12's first PR. The banks were generated
+  with a fixed key position, and nothing compared the key with the explanation. Fix: each
+  question keeps index 1 (options are shuffled per attempt) and gets three plausible
+  distractors and a Spanish explanation that answers each one;
+  `tests/adversarial/test_proposal16_keys.py` fails 27 checks on the old bank.
+- **A rewrite can add a length cue.** The first draft made the key the longest option in three
+  of the nine, which `test_exam_length_cue.py` would have caught only as a count. The new test
+  checks each rewritten question, and the key is shorter than the longest distractor in all nine.
+- **vitest picks up agent worktrees.** `npx vitest run <file>` from the repo root also ran the
+  copies under `.claude/worktrees/` and reported "No test suite found". These files are
+  `node:test` suites; run them with `bun test <file>`, and give the strategy simulation
+  `--timeout 120000`, because its 1000-learner loop takes about 25 s.

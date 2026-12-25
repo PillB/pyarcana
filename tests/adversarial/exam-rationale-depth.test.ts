@@ -111,8 +111,10 @@ const STOP_WORDS = new Set(`
  * explanations; its 15 thin ones are gone.
  * 2026-11-25: 419 - proposal 12 S27 rewrote all 24 async-concurrency (pytest strategy) explanations;
  * its 4 thin ones are gone.
+ * 2026-12-25: 411 - proposal 16 rewrote nine wrong-key questions in the S42-S50 banks, explanations
+ * included; 8 of them were thin.
  */
-const THIN_RATIONALES_OWED = 419
+const THIN_RATIONALES_OWED = 411
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
  * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24). */
 const THIN_BANKS_OWED = 18
@@ -130,9 +132,9 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 4, 'streaming-data': 7,
   microservices: 18, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
   'ai-apis-advanced': 19, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
-  'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 22, llmops: 23, multimodal: 23,
-  iac: 24, 'gpu-computing': 24, opensource: 24, 'ai-governance': 23, 'data-contracts': 1,
-  'tech-leadership': 23, 'integrator-final': 24, 'career-strategy': 24,
+  'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 21, llmops: 21, multimodal: 22,
+  iac: 23, 'gpu-computing': 23, opensource: 24, 'ai-governance': 22, 'data-contracts': 1,
+  'tech-leadership': 22, 'integrator-final': 24, 'career-strategy': 24,
 }
 
 type Item = Pick<BankQuestion, 'question' | 'options' | 'correctIndex' | 'explanation'>
