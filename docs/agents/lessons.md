@@ -1697,3 +1697,13 @@ back. Read this list before a section round; every item cost at least one failed
   with `None` and the empty containers, and a fixture carries the 0.0.
 - **A starter that deletes its output folder must own it.** `shutil.rmtree(out)` ran on any path given.
   Delete only a folder that holds the manifest the same script writes, and test the refusal.
+## Proposal 16, S40: an adverse fixture that breaks every rule at once (25 Dec 2026)
+
+- **One bad record cannot tell which rule you checked.** S40's E2 and E3 each had a single adverse
+  record with every field wrong (no owner, 410 ms, residual 4, currency USD, an empty id). A solution
+  that checked any one of them printed the pinned output, and the reference solution itself approved an
+  empty dependency graph, because `all(...)` over `[]` is `True`. Root cause: the record was written to
+  look bad, not to separate rules. Fix: start from the valid record and break one rule per case
+  (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
+  one, and one case that fails in two ways, which pins the order of the checks. The guard is the
+  `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.

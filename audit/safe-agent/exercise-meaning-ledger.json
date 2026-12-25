@@ -6240,6 +6240,246 @@
       "reason": "Proposal 16, S39: instructions and starter reworded; the four routes and their codes are unchanged. Same task and same subtopic.",
       "decided_by": "proposal 16, S39 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 625,
+      "id": "S40-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "621ab2db951d50ce026ea1265388959477a24ccf186ca88b7d6565ca39d36372",
+      "to_fp": "60fb03c3d0f8d58e1a3896e1ec1198e8b60d8dc5470d1bad6c21d594ed628bcc",
+      "reason": "four records instead of one: on the threshold, over it, and without an owner, so < for <= and a missing owner check fail. Same task: latency within budget and an owner.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 626,
+      "id": "S40-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "bd058f1f32550209dd72934123c4c6532fa9f8f387f3308bad68c93a1b893ca3",
+      "to_fp": "536b37d5fb24e48627f97672f5ca3d2cb172ccaca62aed7fdc4939795a053bf4",
+      "reason": "an empty owner is a hole like a missing one, and a record on the threshold is added. Same task: PASS, reject or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 627,
+      "id": "S40-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "8942f828b571136a0ff68c28488a794cade2c083dbf9b886ae3cb4dc5c7265f3",
+      "to_fp": "85e9117420912598018ebfca23b27cf260b8f69ccd1bd15098c57c43bfc9fddc",
+      "reason": "a record that is both slow and ownerless fixes the order: ask first. Same task: continue, reject or request the owner.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 628,
+      "id": "S40-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "10f9b17ccfd967b9d5856fd091eb1d82b40bd2d5b28daf8826b378c580535010",
+      "to_fp": "9686cdc79e6c7f775e7da6deb397fd7270152cb4ee58660bdc8367518688c406",
+      "reason": "a costly choice and a high residual are separate records, so changing only max to min fails. Same task: min cost and residual <= 2.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 629,
+      "id": "S40-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "4251467ffc5a497414e874d417aeb3bf77f87dfbffd529b248f6cd1cb5038e72",
+      "to_fp": "cb3d334d851d5d1445aef29afbe69ca826d424d7478748de40f6ebdb439dcefa",
+      "reason": "each rejected record breaks one rule, a residual of 0 is a value, and an empty risk_owner is a hole. Same task: classify trade-offs.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 630,
+      "id": "S40-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "c32cabe5213647e9028a2b55212c2041e7be0355a3c203741d9a36d56a72dabc",
+      "to_fp": "0dab8f7f3c950d2c271dbb50d0bd69818facdf7347df69f0914c69cb809b87aa",
+      "reason": "a costly choice without a residual is escalated first. Same task: continue, reopen or escalate.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 631,
+      "id": "S40-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "355a9018f0dc5e2fffd0a78886acb45a835b92000ff75fd32350428acd662f7b",
+      "to_fp": "b4824c68e9fd124b941d770cab208baf35e349d2f1a21e57d46daae222537d6f",
+      "reason": "each forbidden arrow is added alone to a clean graph, and `domain` is looked up by name instead of by position 2. Same task: a graph without forbidden jumps.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 632,
+      "id": "S40-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "e1b7d324407ae6c8eaee8bbeabf088cd6a0972f5b2f0bb6f56eeb95c1b058708",
+      "to_fp": "8a221cdce418d8e91e92669a04e4e109edd9b90549bf9e921d358185180a8cd2",
+      "reason": "the empty graph the old solution approved is now MISSING:dependencies. Same task: clean graph, redraw or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 633,
+      "id": "S40-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "72011a66fc1cee806b09db5c57006adda2e2452ae1009e3f92773e69afea4747",
+      "to_fp": "f1cedd8d3df4737f37f66ad4c025b72b19c5f1aef0fc7067f4ce5d1fa381c7d5",
+      "reason": "the empty graph goes to REVIEW_LAYER_OWNER instead of CONTINUE. Same task: continue, redraw or ask the layer owner.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 634,
+      "id": "S40-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "e2770e4a0db74e170d8147226fa453a83196ee75efda1758fa9b6e5f2ede2f1e",
+      "to_fp": "fca7fb934b269d3722f980b1c903b8b36087c0a06720ee944dbc0756c037f3f0",
+      "reason": "the three pieces of evidence fail one at a time. Same task: implements_port, clean imports and 3 contract tests.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 635,
+      "id": "S40-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "9e16aaa3fd0ea2392764f2595265cb35e3ada37522c666ca67f1fa826e726adc",
+      "to_fp": "d9b307b3a21d77d18a61115eca2eb6968f07390e8f813a499b253c32922089b6",
+      "reason": "too few tests returns DEFINE_PORT_CONTRACT, as the theory says, instead of INVERT_DEPENDENCY. Same task: assess the port record.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 636,
+      "id": "S40-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "1f620089b97ae368c1d6cc53f6d08ab68163f7f5550eb00a93538b27168159ed",
+      "to_fp": "d97b1f9ec311bd22cefcbad0289418282765c1f8c273bce94552aeadc202e02f",
+      "reason": "a coupled domain without tests asks for the tests first. Same task: continue, invert or define the contract.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 637,
+      "id": "S40-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "bdad3c5c28d27e8b6d383bf43aab1ea60f33ae48f28a631a27a3f4a3dc7f8699",
+      "to_fp": "8e0af2642e6696dcb9faab521a467fa23fc7122a2cdc6a8c91136e2ad2e6b834",
+      "reason": "a shared word passes when the map translates it, as the theory says; disjoint vocabularies are no longer required. Same task: context map with case -> record.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 638,
+      "id": "S40-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "c7ed3500aa458adf88bd456a29994dbca840ecb10b9b98df6b160dc5160ec60c",
+      "to_fp": "e287c0d384bd48cd254b477dceddc79676c3408697813b41171b70967763366a",
+      "reason": "same rule as E1, and an empty map is missing. Same task: pass, split or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 639,
+      "id": "S40-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "764ee285d6604edc80344dcfb7512d7b4ed00f4dfebba4174d15f064bc8bf407",
+      "to_fp": "f2a36366f4c96a9554414538a156fc219da7648f1e2ecaf3cbd9e93516bb94bc",
+      "reason": "same rule as E1, and an empty map calls the workshop. Same task: continue, split or workshop.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 640,
+      "id": "S40-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "e3c2d5841e1cbd96881658ab3189d551c7108fe86ad7585ee7ee9c6eba7256e6",
+      "to_fp": "04ab04e0812ba2a8105e3b7bddaa5e3707eeed8a05b370e24b2309026a9ea684",
+      "reason": "a frozen Money replaces the vo_frozen flag, five records separate identity from value, and the starter's service keeps state. Same task: entity, Money VO and stateless merge.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 641,
+      "id": "S40-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "56a62f312437028c6f7098122154cecc6bab8e505074b165254d555db2932567",
+      "to_fp": "02ee02e5de4bc152de7264c7de479214548f039ba056618ac8676b8c6cdf4855",
+      "reason": "each rejected record breaks one invariant; the negative amount no rule read is gone. Same task: assess the tactical model.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 642,
+      "id": "S40-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "2a5dda02a86ae8ddd0b18ca2e139096f6a74cad4ee78342737bfc5b795106263",
+      "to_fp": "c8ebae7d17c736c88a4fe0f9fd2dc94e8313ab246c14d0b6029ecab2ce2a4ea1",
+      "reason": "a None flag asks instead of rejecting. Same task: continue, reject or clarify.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 643,
+      "id": "S40-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "1a159b581b580dfa5e62f58034203e002f2097e5c1c34be0893753a387e6099b",
+      "to_fp": "6f69919e31e37471cd2da68a06900cf59677eb10e50ac1b8738afe609357359a",
+      "reason": "five incomplete documents, one hole each, so a check of field names fails. Same task: C4 plus an accepted ADR-001.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 644,
+      "id": "S40-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "5630bb25b59f13b6da07595368e6e01699c7faff86d6ed3a024bde577179a25e",
+      "to_fp": "41214f13cf886e5f983965cb1f38ccebdd584845065af8069e853aaa7d1791ab",
+      "reason": "an ADR with four filled fields and no rollback fails, so counting fields fails. Same task: assess the summary.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 645,
+      "id": "S40-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "352d66d8f94a2eb5b3fba27cbf9b8f182c188489b52de0fea420476bc9e545dd",
+      "to_fp": "6d85f348eee14c33e625792025b0110e6cbe02a8a97a4a765047770bae3560b0",
+      "reason": "a document with no status and no rollback goes to the committee first. Same task: continue, return or request review.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 646,
+      "id": "S40-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "6073c8cd05e1765b4626a2a8f428969bb75ea81ba0ed784fc3a19ba92005617e",
+      "to_fp": "750a3ef1b65e2d5750d4ce574064aba36e7d656b331d828e9c3e06e8286d24bb",
+      "reason": "a renamed field and a debt without owner or date are separate records. Same task: additive evolution and dated debt.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 647,
+      "id": "S40-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "b842761e692d18f1bf871b6f629e85947425cc0d80a80cf790317767be9eacc6",
+      "to_fp": "33742ea9e8b1045405a09399a37eb26eca6a3eceedbe29a3d9b404294d268b8c",
+      "reason": "the untaught `retire_on >= 2026-12-01` rule is gone, and an empty owner is missing instead of a breaking change. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 648,
+      "id": "S40-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "043052e59407d872e5c6f4b6ba8c338edac17f8972d2d27408360e1da5c045f0",
+      "to_fp": "371dccd1019de3f1422040e91dbec3b687dc2a534ab094265bd38ede633ebe6d",
+      "reason": "a proven breaking change is blocked before the debt date is negotiated. Same task: continue, block or negotiate.",
+      "decided_by": "proposal 16, S40 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
