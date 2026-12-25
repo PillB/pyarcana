@@ -49,7 +49,8 @@ import {
 } from '@/components/ui/popover'
 import { useSession } from 'next-auth/react'
 import { useProgressStore, SUB_STEPS, type SubStep } from '@/lib/progress-store'
-import type { CourseSection } from '@/lib/types'
+import type { CourseSection, TheoryBlock } from '@/lib/types'
+import { theoryPlayground } from '@/lib/course/theory-playground'
 import {
   SELF_CHECK_PASS_PCT,
   authoredOrders,
@@ -547,7 +548,7 @@ function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: 
           ))}
 
       {/* Interactive playground — appears in every section's theory tab */}
-      <InteractivePlaygroundDemo sectionId={section.id} sectionTitle={section.title} />
+      <InteractivePlaygroundDemo sectionId={section.id} sectionTitle={section.title} theory={section.theory} />
 
       <MarkDoneButton onDone={onDone} done={done} label="Marcar teoría como leída" />
     </div>
@@ -1135,7 +1136,7 @@ function MarkDoneButton({ onDone, done, label }: { onDone: () => void; done: boo
 
 // === Interactive Playground Demo ===
 // Per-section code examples that students can run in the browser
-function InteractivePlaygroundDemo({ sectionId, sectionTitle }: { sectionId: string; sectionTitle: string }) {
+function InteractivePlaygroundDemo({ sectionId, sectionTitle, theory }: { sectionId: string; sectionTitle: string; theory: TheoryBlock[] }) {
   const demos: Record<string, { code: string; expectedOutput?: string; hint?: string; title: string }> = {
     'setup': {
       title: 'Practica el intérprete y tu primer script',
@@ -4273,7 +4274,8 @@ print(f"  Overlap: {overlap}/{total} ({overlap/total:.0%})")`,
       hint: 'Anade mas keywords de la job desc a tu CV para aumentar el overlap',
     },
   }
-  const demo = demos[sectionId]
+  // A section whose old demo is off-topic opens on one of its own theory examples instead.
+  const demo = theoryPlayground(sectionId, theory) ?? demos[sectionId]
   if (!demo) return null
 
   return (

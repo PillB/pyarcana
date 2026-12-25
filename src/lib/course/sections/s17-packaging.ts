@@ -1697,14 +1697,14 @@ if __name__ == "__main__":
  questions: [
  {
  question: "validate='one_to_one' en merge sirve para:",
- options: ["Fallar si la cardinalidad no es 1:1", "Imputar nulls", "Ordenar el DF", "Crear MultiIndex"],
+ options: ["Fallar si la cardinalidad no es 1:1", "Rellenar con valores nulos las filas que no encuentran pareja en la otra tabla", "Ordenar el DF", "Crear MultiIndex"],
  correctIndex: 0,
  explanation:
  "validate es un gate de cardinalidad: lanza MergeError si el join no es 1:1, evitando fan-out silencioso que infla sumas de montos. No imputa ni reordena.",
  },
  {
  question: "Un anti-join left_only identifica:",
- options: ["Solo matches perfectos", "Duplicados exactos internos", "Filas del left sin match en right", "Schema drift de dtypes"],
+ options: ["Solo matches perfectos", "Filas que aparecen duplicadas dentro de la tabla left antes del merge", "Filas del left sin match en right", "Schema drift de dtypes"],
  correctIndex: 2,
  explanation:
  "Con indicator=True, left_only marca filas del left sin contraparte en right (p. ej. clientes del maestro sin transacciones). both = match; right_only = tx huérfanas.",
@@ -1725,7 +1725,7 @@ if __name__ == "__main__":
  },
  {
  question: "Leakage temporal ocurre cuando:",
- options: ["Incluyes datos posteriores al cutoff en features/métricas del pasado", "Usas CSV en vez de Excel", "Haces melt", "Documentas el denominador"],
+ options: ["Incluyes datos posteriores al cutoff en features/métricas del pasado", "Calculas las features de todos los clientes con la misma fecha de corte del informe", "Haces melt", "Documentas el denominador"],
  correctIndex: 0,
  explanation:
  "Cualquier agregado o feature con fecha > cutoff contamina el análisis before/after; filtra as-of (`fecha <= cutoff`) y reporta el delta de leakage en el memo.",

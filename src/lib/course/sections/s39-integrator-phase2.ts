@@ -2546,14 +2546,14 @@ def build_bundle(out: Path, *, force_failure: bool = False, run_id: str = "run-0
       },
       {
         question: "Ante incidente grave el modo seguro es:",
-        options: ["Ignorar y subir throughput", "Subir contamination del training set", "Etiquetar fraude masivo con el score", "human_only / rollback a artefacto previo"],
+        options: ["Ignorar y subir throughput", "Subir contamination del training set para que el modelo marque más casos", "Etiquetar fraude masivo con el score", "human_only / rollback a artefacto previo"],
         correctIndex: 3,
         explanation:
           "Fail-closed: human_only y rollback versionado. No conviertas el score en etiqueta masiva de fraude ni «arregles» el incidente contaminando datos.",
       },
       {
         question: "Un breaking change en graph_schema del triage exige:",
-        options: ["Bump patch silencioso", "Borrar el registry", "Bump major, responsable contactable y revalidación de paths", "Desactivar el audit log"],
+        options: ["Bump patch, porque el schema nuevo sigue aceptando los mismos tipos de nodo", "Borrar el registry", "Bump major, responsable contactable y revalidación de paths", "Desactivar el audit log"],
         correctIndex: 2,
         explanation:
           "Semver major + responsable + regresión de contratos (incluyendo paths del grafo) evitan packets incompatibles en cola humana.",
