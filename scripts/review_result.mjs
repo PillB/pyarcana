@@ -67,11 +67,11 @@ export function parseVerdict(text) {
 export function combineRuns(texts, card) {
   if (!card || CARD.some((k) => !card[k])) throw new Error(`card needs ${CARD.join(', ')}`)
   const runs = texts.map(parseVerdict)
-  const valid = runs.filter((r) => r.ok)
-  const reasons = runs.filter((r) => !r.ok).map((r) => r.reason)
+  // An off-card run is one broken run: it must not hide a valid veto from another (Codex on #254).
+  const onCard = (r) => CARD.every((k) => r[k] === card[k])
+  const valid = runs.filter((r) => r.ok && onCard(r))
+  const reasons = runs.filter((r) => !valid.includes(r)).map((r) => (r.ok ? 'a run does not match the run card' : r.reason))
   if (runs.length === 0) return { outcome: 'NOT REVIEWED', reasons: ['no runs'] }
-  const off = valid.find((r) => CARD.some((k) => r[k] !== card[k]))
-  if (off) return { outcome: 'NOT REVIEWED', reasons: ['a run does not match the run card'] }
   if (valid.some((r) => r.verdict === 'VETO')) return { outcome: 'VERIFY VETO', reasons }
   if (reasons.length) return { outcome: 'NOT REVIEWED', reasons }
   // An in-scope finding, or any critical or high finding, cannot sit under a plain APPROVE (QRE trial

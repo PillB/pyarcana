@@ -63,12 +63,19 @@ test('fixture: combining runs never turns a broken, missing or off-card run into
     const other = { ...CARD_OK, [key]: key === 'artifact' ? 'abcdef1' : 'X9' }
     assert.equal(combineRuns([block('APPROVE', '', [], other)], CARD_OK).outcome, 'NOT REVIEWED', key)
   }
+  const offCardVeto = block('VETO', 'x', [F], { ...CARD_OK, artifact: 'abcdef1' })
+  assert.equal(combineRuns([block('APPROVE'), offCardVeto], CARD_OK).outcome, 'NOT REVIEWED', 'a veto of another artifact counted here')
   assert.throws(() => combineRuns(ok3), /card needs/)
 })
 
 test('fixture: one vetoing run is sent to verification, not outvoted or hidden by a broken run', () => {
   assert.equal(combineRuns([block('APPROVE'), VETO, block('APPROVE')], CARD_OK).outcome, 'VERIFY VETO')
   assert.equal(combineRuns([VETO, ''], CARD_OK).outcome, 'VERIFY VETO')
+  const offCard = block('APPROVE', '', [], { ...CARD_OK, artifact: 'abcdef1' })
+  for (const runs of [[VETO, offCard], [offCard, VETO]]) {
+    assert.deepEqual(combineRuns(runs, CARD_OK), { outcome: 'VERIFY VETO', reasons: ['a run does not match the run card'] },
+      'an off-card run hid a valid veto')
+  }
 })
 
 test('fixture: disagreeing runs resolve to the most severe verdict', () => {
