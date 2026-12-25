@@ -2436,21 +2436,21 @@ if __name__ == "__main__":
       },
       {
         question: "Ante un caso OOD (z extremo o canal nuevo), la política correcta es:",
-        options: ["Forzar pred=1 para no perder recall de fraude", "Abstener, escalar a humano y registrar reason=ood", "Borrar el audit trail del score previo", "Publicar solo el score puntual sin banda ni flag"],
+        options: ["Forzar pred=1 para no perder recall de fraude", "Abstener, escalar a humano y registrar reason=ood", "Borrar el audit trail del score previo", "Publicar el score puntual sin banda ni flag, para no frenar la cola de revisión"],
         correctIndex: 1,
         explanation:
           "Fuera de distribución la política fail-closed es abstener y escalar a humano, sin auto-label.",
       },
       {
         question: "En la model card, out_of_scope debe incluir sobre todo:",
-        options: ["Nada: la card solo lista accuracy global", "El email personal del owner como único campo", "Métricas de slice sin n ni low_n", "Usos prohibidos (p. ej. fraud_label) y límites de producto"],
+        options: ["Solo la accuracy global, porque los límites de uso se documentan en otro lugar", "El email personal del owner como único campo", "Métricas de slice sin n ni low_n", "Usos prohibidos (p. ej. fraud_label) y límites de producto"],
         correctIndex: 3,
         explanation:
           "out_of_scope documenta usos prohibidos (p. ej. fraud_label) para contestabilidad y límites de producto.",
       },
       {
         question: "Un slice AQP con n=8 y precision=0.9 frente a LIM n=100 precision=0.6 implica:",
-        options: ["Paridad de fraude demostrada a favor de AQP", "Que district_code puede auto-etiquetarse como fraude", "low_n en AQP: no afirmar inequidad ni paridad sin más evidencia", "Que se puede omitir n en el reporte de equity"],
+        options: ["Que AQP tiene mejor precisión y el modelo favorece a esa región de forma demostrada", "Que district_code puede auto-etiquetarse como fraude", "low_n en AQP: no afirmar inequidad ni paridad sin más evidencia", "Que se puede omitir n en el reporte de equity"],
         correctIndex: 2,
         explanation:
           "low_n no prueba inequidad ni paridad; reportar n y evitar afirmaciones fuertes con muestra chica es el contrato de slices. min_n=30 es política del lab.",

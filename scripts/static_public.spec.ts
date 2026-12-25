@@ -192,6 +192,23 @@ test.describe('PyArcana public GitHub Pages edition', () => {
     await expect(page.locator('body')).not.toContainText('Application error')
   })
 
+  // Live test 2026-12-25: 37 sections opened «Pruébalo tú mismo» on code from the retired curriculum
+  // (S14 NumPy on password hashing that crashed in Pyodide). The editor now opens on one of the
+  // section's own theory examples (src/lib/course/theory-playground.ts); this checks the rendered page.
+  for (const [hash, file] of [['security', 'vectorizacion_shape_dtype.py'], ['llm-finetuning', 'resources_methods_status.py']]) {
+    test(`#${hash} opens its playground on its own theory example ${file}`, async ({ page }) => {
+      await page.goto(`/pyarcana/#${hash}/theory`)
+      const editor = page.getByTestId(`demo-playground-${hash}`).getByRole('textbox', { name: 'Editor de código Python' })
+      await expect(editor).toBeVisible({ timeout: 15000 })
+      const initial = (await editor.getAttribute('data-initial-code')) ?? ''
+      expect(initial, 'the old demo was password hashing').not.toContain('pbkdf2_hmac')
+      expect(initial.length).toBeGreaterThan(40)
+      await expect(page.getByTestId(`demo-playground-${hash}`)).toContainText(file)
+      const theoryCode = await page.locator('pre, code').allInnerTexts()
+      expect(theoryCode.some((t) => t.includes(initial.split('\n')[0])), 'the first line also appears in the theory above').toBe(true)
+    })
+  }
+
   test('Proyectos opens the projects of every level', async ({ page }) => {
     // A floor, not a ceiling (D6): it catches a catalog that lost a level.
     expect(UPPER_LEVEL_CAPSTONES.length).toBeGreaterThanOrEqual(9)

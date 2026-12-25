@@ -1999,14 +1999,14 @@ if __name__ == "__main__":
       },
       {
         question: "Candidate recall de blocking mide:",
-        options: ["Solo CPU", "Precisión del scorer final únicamente", "Tamaño del disco", "Fracción de verdaderos matches que sobreviven al blocking"],
+        options: ["Solo CPU", "La precisión del scorer final sobre los pares que el blocking dejó pasar", "Tamaño del disco", "Fracción de verdaderos matches que sobreviven al blocking"],
         correctIndex: 3,
         explanation:
           "De los pares gold que son match, ¿cuántos quedaron como candidatos tras el blocking? Si el recall de candidatos es bajo, el scorer nunca ve el match.",
       },
       {
         question: "Un campo vacío en la comparación de un par debe tratarse como:",
-        options: ["estado `missing` (ni agree ni disagree)", "disagree fuerte (empuja a non_match)", "agree exacto por defecto", "auto_match si el otro campo está lleno"],
+        options: ["estado `missing` (ni agree ni disagree)", "disagree fuerte, porque un dato ausente no puede confirmar que sea la misma entidad", "agree exacto por defecto", "auto_match si el otro campo está lleno"],
         correctIndex: 0,
         explanation:
           "Missing ≠ disagree. Si penalizas el vacío como desacuerdo, inflas non-matches espurios cuando una fuente simplemente no publica el campo. En el scorer, missing suele aportar 0 al peso de ese campo.",
@@ -2020,7 +2020,7 @@ if __name__ == "__main__":
       },
       {
         question: "Scores entre t_low y t_high van a:",
-        options: ["auto_match", "clerical review", "non_match", "borrado"],
+        options: ["auto_match, porque superan t_low", "clerical review", "non_match", "borrado"],
         correctIndex: 1,
         explanation:
           "La banda gris se envía a revisión humana con explicación por campo. auto_match exige score ≥ t_high; non_match exige score ≤ t_low. Nunca auto_fraud.",

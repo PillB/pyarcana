@@ -2085,7 +2085,7 @@ print(CASE_ID, "skeleton", STORE_ADR["artifact"], "budget_ok", gate_budget_ok())
     questions: [
       {
         question: "¿Qué evidencia permite aprobar la elección de stores en `CASO-IQU-045`?",
-        options: ["ADR de persistencia con fuente de verdad (object + relacional; cache no autoritativo)", "la salida del job con marca de tiempo y código de salida cero", "el diagrama de arquitectura aprobado por el equipo", "la política de IAM aplicada, sin la prueba de restauración"],
+        options: ["ADR de persistencia con fuente de verdad (object + relacional; cache no autoritativo)", "la salida del job con marca de tiempo y código de salida cero, guardada junto al plan de IaC", "el diagrama de arquitectura aprobado por el equipo", "la política de IAM aplicada, sin la prueba de restauración"],
         correctIndex: 0,
         explanation: "La teoría exige ADR de persistencia con fuente de verdad; evidencia decorativa o PII no satisface el contrato.",
       },
@@ -2097,19 +2097,19 @@ print(CASE_ID, "skeleton", STORE_ADR["artifact"], "budget_ok", gate_budget_ok())
       },
       {
         question: "¿Cuál resultado demuestra el gate `CP-N4-B · job asíncrono resiliente`?",
-        options: ["el job corre de punta a punta sin errores en un entorno limpio", "la infraestructura está descrita en código y versionada", "el coste mensual estimado está por debajo del presupuesto", "reintentos no duplican resultados y costo, IAM, backup y recuperación quedan medidos"],
+        options: ["el job corre de punta a punta sin errores en un entorno limpio y deja su resultado en el bucket", "la infraestructura está descrita en código y versionada", "el coste mensual estimado está por debajo del presupuesto", "reintentos no duplican resultados y costo, IAM, backup y recuperación quedan medidos"],
         correctIndex: 3,
         explanation: "El gate es conductual y medible: reintentos no duplican resultados y costo, IAM, backup y recuperación quedan medidos.",
       },
       {
         question: "En autoscaling del worker de colas, ¿cuándo la señal principal debe ser lag de cola y no CPU?",
-        options: ["siempre que queue_lag >= 0", "cuando queue_lag supera el umbral de backlog acordado", "solo si el cache es autoritativo", "cuando el plan de IaC tiene secretos"],
+        options: ["siempre que queue_lag >= 0", "cuando queue_lag supera el umbral de backlog acordado", "cuando la CPU del worker se mantiene sobre el 80 % durante varios minutos", "cuando el plan de IaC tiene secretos"],
         correctIndex: 1,
         explanation: "La señal de escala por cola se activa al cruzar el umbral de lag; valores bajos pueden observar CPU. El umbral no es código muerto.",
       },
       {
         question: "Tras N reintentos fallidos, un mensaje poison debe…",
-        options: ["ir a DLQ terminal con evidencia y sin segundo side-effect silencioso", "reintentarse en bucle infinito", "borrarse sin audit trail", "escribirse en el cache como fuente de verdad"],
+        options: ["ir a DLQ terminal con evidencia y sin segundo side-effect silencioso", "reintentarse en bucle infinito", "borrarse sin audit trail", "reintentarse con espera creciente, porque un error que persiste puede ser transitorio"],
         correctIndex: 0,
         explanation: "Delivery resiliente: poison → DLQ controlada; reintentos con idempotency no duplican resultados de negocio. Cache nunca es fuente de verdad.",
       },
