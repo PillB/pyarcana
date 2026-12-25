@@ -1707,3 +1707,17 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+## Proposal 16, S42: security code that looked right (25 Dec 2026)
+
+- **A path check that starts with the root accepts a traversal (S42-T3-A, P1).** The reference solution
+  compared `path.startswith(root + "/")` on a field called `resolved_path`, so
+  `/safe/reports/../../etc/passwd` passed; no fixture had `..`. Normalize first (`posixpath.normpath`, or
+  `Path.resolve()` on a real disk) and keep the final slash, or `/safe/reports-old` counts as a child.
+- **An unkeyed hash is not a pseudonym (S42-T4-B, P1).** `sha256("synth:user-1")` is reversed by hashing every
+  possible id ([ENISA 2019](https://www.enisa.europa.eu/sites/default/files/publications/Guidelines%20on%20shaping%20technology%20according%20to%20GDPR%20provisions.pdf),
+  5.1.3 and 5.1.4). Use HMAC and show the attack failing.
+- **Hand-written private ranges leave holes.** The prefix tuple had no `172.16.0.0/12` and no IPv6 local range.
+  `ipaddress.ip_address(ip).is_global` covers them. When a lesson shows a security control, probe it with the
+  attack list, not only with the case the author had in mind.
+- **The S40-S52 files answer to `test_master_curriculum_specificity.py`.** Each E1 solution assigns
+  `meets_contract = ...`, and the eight theory callouts start with one of its fixed openings.
