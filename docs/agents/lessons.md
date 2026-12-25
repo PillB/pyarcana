@@ -1327,3 +1327,52 @@ back. Read this list before a section round; every item cost at least one failed
   spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
   parents deleted only once their children are gone (a chunk boundary would otherwise break
   the foreign key and roll the batch back).
+
+
+## Proposal 16, S37: errors met and how they were closed (25 Dec 2026)
+
+- **A `>= 0` on a measured duration is a clock-dependent pin, not a safe one (S37 timing code).**
+  Every S37 timing snippet printed `wall_ms_ok True`, `median_ms_ok True` or `ok` built from
+  `wall_ms >= 0`. The pin held only because `perf_counter` is monotonic, and the predicate carried
+  no information: it could not be False on a real clock. Under the S14 shaky clock (random
+  `perf_counter` and `process_time` readings) 7 of the 8 S37 timing snippets printed something
+  else. Fix: each snippet still measures, and prints what does not depend on the clock: a count of
+  calls or cold builds, `same_result`, whether the tracemalloc peak covers the list, the cProfile
+  hot function, or a recorded reference run fed to a function that can return either answer.
+  Guard: `test_proposal16_s37.TimingIsHonest` runs every snippet that calls `perf_counter` or
+  `process_time` under three random clocks and expects its pin; its negative control shows a live
+  comparison moving. This closes the S37 item of the S14 entry's "Not yet done" list
+  ([`time.perf_counter` is monotonic](https://docs.python.org/3/library/time.html#time.perf_counter);
+  [timeit on run-to-run variation](https://docs.python.org/3/library/timeit.html)).
+- **NumPy reports its buffers to tracemalloc.** The theory said tracemalloc misses "NumPy y
+  pandas". On the pinned stack (NumPy 2.2.6) `np.ones(10_000_000)` raises the traced peak by 80 MB,
+  and pandas 3.0.5 does the same through NumPy; the extension calls `PyTraceMalloc_Track` (the
+  symbol is in `numpy/_core/_multiarray_umath`, and NumPy's 1.13.0 release notes announce the
+  support). Root cause: a plausible claim about C extensions was written without running it.
+  Guard: `test_tracemalloc_sees_numpy_arrays` runs the check under the content interpreter
+  ([tracemalloc C API, `PyTraceMalloc_Track`](https://docs.python.org/3/c-api/memory.html#tracemalloc-c-api)).
+- **A result that ignores the work cannot test equivalence (You Do, P1).** `before_path` and
+  `after_path` both returned `sum(v * v for v in values)`, so `same_result` was True whatever pairs
+  the blocking kept. Fix: both paths return the sorted list of matching pairs, and the match rule
+  only matches inside a block key, so blocking by that key keeps every match and blocking by
+  position loses them. Guard: the test reruns the starter with a positional block key and expects
+  the `same_result` assert to stop it.
+- **A backtick inside Python code ends the TypeScript template literal.** A docstring with
+  `` `x in lista` `` would have closed the `code:` literal in the middle of the snippet. The patch
+  helper refused it before writing (it asserts no backtick, `${` or backslash in code it inserts);
+  the docstring was rewritten without backticks. Same family as the S26 `"\n"` entry.
+- **`bun test` stops `exam-strategy-simulation.test.ts` at its 5 s hook timeout.** The `before`
+  hook simulates 1000 learners per bank (about 30 s), and bun reported "a beforeEach/afterEach hook
+  timed out" with no assertion run. Fix: `bun test --timeout 900000 <file>`; the default `node
+  --import tsx --test` run in CI has no such limit.
+- **A sentence splitter that ignores Markdown bold joins two sentences into one.** `re.split(r"(?<=[.!?])\s+")` did not split after `?**`, so two sentences were
+  measured as one of 36 words. The D1 check now also splits after `.**`, `?**` and `!**`.
+- **`python3.12` without the pinned packages fails the capstone tests, not the content.**
+  `scripts/run_adversarial_py.py` under the system 3.12 reported 18 failures in the CP-N2
+  capstone tests (`No module named 'pandas'`). The same modules pass under
+  `.venv-content/bin/python`. Root cause: the system interpreter is the right version but not the
+  pinned environment. Only `test_runtime_refuses_every_python_level_network_channel` (UDP6) stays
+  red, because this container has no IPv6.
+- **Two gates run together write into each other's tree check.** `test:adversarial:node` was
+  started while `test:python-strict` was still running. It reported the strict audit's output file
+  as "the run wrote into the tree". Run tree-checking gates one at a time.

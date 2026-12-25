@@ -4110,6 +4110,206 @@
       "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
       "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 412,
+      "id": "S37-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "456fcaea4e1e6411db3af049780ac38555b3795cbfa25fe43bc6ec2a286d6a1e",
+      "to_fp": "30cadfb3c36384a2cdf20f9b4e0ab777c908563d7bc0856e4339b2f16515c2c6",
+      "reason": "Same shape as THEORY-03.2: ok compared the measured wall with 0, which reads the clock; it now checks the sum work returns. Same task: wall with the fixture's n.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 413,
+      "id": "S37-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "c6bfca48963477f96052f81a82d42c26e5789313c61d79d4289d4da3056e496e",
+      "to_fp": "0b609c44a19efb818e5653402bf4107b917e555b3ce110aaf4e4a719494bfa51",
+      "reason": "WEDO-02.0, 02.1: work builds the list tracemalloc must see, and the output names the measured metrics and whether the peak covers the list. Same task: wall, CPU and peak of the same work.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 414,
+      "id": "S37-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "26e4405376d09621a75ab869c47c93315b38592f0d00996ca5d084167bd4b0b2",
+      "to_fp": "0375444684c408719c6b7be2373659f137cd302f02a5e54d5dd0a6c3ac91d2dc",
+      "reason": "WEDO-03.0: same_result compares three inputs, so v + 10 no longer matches v * 2 by chance. Same task: same_result is computed, not declared.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 415,
+      "id": "S37-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "3f0e19c9563b858afbaae1524d25fe8e751f21c5d8a27550cd53efe3b5508553",
+      "to_fp": "bf6da4ac67069524d0defb0c459551b886a94129569d0e37934474d36312a068",
+      "reason": "WEDO-04.0: the output counts the calls (warmup included) and takes the median of a reference run with a noise peak, where the mean differs. Same task: median of measured runs after a warmup.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 416,
+      "id": "S37-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "43115915fab966f75641211111079faa8024a42fae222d8f3ebead8df1ff67ba",
+      "to_fp": "1cdfe022710fe7d081d5c2ed184ed348780bb1381edd4d5c914519957f8ca2fd",
+      "reason": "WEDO-05.0: discard_first is computed from the call count (one warmup plus three runs). Same task: the warmup keeps the cold start out.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 417,
+      "id": "S37-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "606d54786df2015502714835d096ab9650d3ea8c50921ba80bda9048f9639087",
+      "to_fp": "b501c5b16fbf147e37251f0b22678f729ca59845a04d0c9e2664a73e168d8119",
+      "reason": "Same shape as WEDO-08: blocking is computed from the pair counts instead of a printed True. Same task: reduction as the fraction removed.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 418,
+      "id": "S37-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "540968f3715fa727f3781cc09414a81bb1618028a8cbf215fe15cf7db1887ee8",
+      "to_fp": "cb23edd5ba3a8a298a798f5defc4415622943df34fbf24fd47a21e69ce2c7c29",
+      "reason": "WEDO-09.0, 09.1: both options are compared in one unit (pairs times cost per pair), on two fixtures, one where micro-optimisation wins. Same task: prefer blocking when the numbers say so.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 419,
+      "id": "S37-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "ef09135fe82995b59c0cb453043c4226b5f928db3e852bd4b8cb6d900d1bcb16",
+      "to_fp": "e74a00807dbd91505e0a1f4b9501bfb47771f57560aa953d6cb9dd884997dd2c",
+      "reason": "WEDO-10.0: three lookups on a set built once; the structure printed is the real type of the index. Same task: set membership instead of a list scan.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 420,
+      "id": "S37-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "78e93ad23473cad06781dbcdc883dc627ca190fc6f346ed2104186661e4bfbc7",
+      "to_fp": "912a69f1cd3f085e9f226715ca46c0e5dde401bac87430f9dee71b1755061a1f",
+      "reason": "WEDO-13.0: a second fixture with no remainder (n=8), where n // size + 1 is wrong. Same task: the number of chunks with a ceiling.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 421,
+      "id": "S37-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "96b437e2d65eb0b062419ccaea2976a3f53f50edb559e8d10edcf253d3ec8b15",
+      "to_fp": "4bb79e6196246fd10489e1c0cd368062ab998ccd9688894be067cf10c3d31336",
+      "reason": "Same shape as WEDO-14: columnar True became the count of columns read out of the row. Same task: project the scorer's columns.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 422,
+      "id": "S37-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "dcb7be5d1deeb146bf65bfc6858a3e0a4d4a92c484f4f3a1c990ee8e22d3d830",
+      "to_fp": "77048a0e4fb56e2809c1a27a33517b7fa877965618edcc9f7e1b37f956ba7db1",
+      "reason": "WEDO-15.0: the dtype is chosen from the values (int32 when they fit, int64 for a 3_000_000_000 id), not from i32 < i64, which is always true. Same task: a narrow dtype when the domain fits.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 423,
+      "id": "S37-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "b7bd29f5858895c692144b26fa39ee92a0b8a3496a33517e1eea0ceecfb3bf9d",
+      "to_fp": "a2bfdc8f163da3853ae3864a6d359afdad379cf0932fca603c95bc60812a1d7f",
+      "reason": "WEDO-16.0: a version-only key returns January's scores for a February cutoff; the full key misses and recomputes. Same task: the cache key carries version and cutoff.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 424,
+      "id": "S37-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "d96dfddfaf798f6adae3e8eed014e9a7ed164169936057d47b643f7b1554d318",
+      "to_fp": "c9134b084ecc06ba8b77d493f26631f1ea521fa287274039c88c12c2056f3a20",
+      "reason": "WEDO-17.0: three keys; the reason of each miss is derived by comparing versions (version_change, cutoff_change). Same task: a miss when the feature set changes.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 425,
+      "id": "S37-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "90fecb5bba2c751bc6eb5048e00435a0a3971517c9ebf4d820a4b0168133391b",
+      "to_fp": "0cd076ca34d546ea3fe1a3ef0a904a37bc8bb954fdc8cd430bc88be51624479d",
+      "reason": "WEDO-18.0: chunks is the theory's generator, and the loop counts lots and the largest one. Same task: out-of-core by chunks.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 426,
+      "id": "S37-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "abb7d1bac67e11dbbc81d144b11424b44dd1ce2250f633b8be5218c9869f0a72",
+      "to_fp": "897c7dfa66f5e0e5230f0f9face326b348c88c3e18f90526603e7ca24c2cfbce",
+      "reason": "WEDO-19.0: the boundary case measured == budget is checked, so < fails. Same task: pass when measured <= budget.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 427,
+      "id": "S37-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "84b765fe0af6aaa114164f72534a23b6da7781cb1e31619a61f6a6ca0590403d",
+      "to_fp": "d2c351f25864130f0a966ff8301dbbe496ddc4c0b724ffed5a034908f70d8872",
+      "reason": "WEDO-20.0: one change over the budget and one under it, so a hardcoded True or False fails. Same task: a budget test that can turn red.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 428,
+      "id": "S37-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "16bbf600582f014c338aa6ac08ea2366a656f69fc785896cad6e93d352a693c1",
+      "to_fp": "9ada1ba417ab77da838800aeaffc1528029310ed862db85b052409f0f22a65f4",
+      "reason": "WEDO-21.0, 21.1: a second PR with memory over its budget must print all_pass False. Same task: a budget in three dimensions.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 429,
+      "id": "S37-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "b1e1618f1ca4c9147b79a8fb38a33eeaa47bb68b7aee88c12d64bd3e622cb4dc",
+      "to_fp": "fc14719023141532ac8409ef17cb4a2ccbebc5b7d85f9009ea2e3d9c6fb0f9dd",
+      "reason": "Same shape as WEDO-22: micro_only is computed from the pair counts instead of a printed False. Same task: speedup = before / after.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 430,
+      "id": "S37-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "a218fadefcf81a4ce7515d2c2bce7f3c88ed5ffb72b9bfb399fa6def0480fb5e",
+      "to_fp": "24a36f53e47011edd80607f365a3a2f4c2cca14d993a031ea6d1cc0d31f13dbd",
+      "reason": "WEDO-23.0: gain is defined, the 0.05 rule is taught in T4-B theory, and a second fixture makes the micro-optimisation win. Same task: clarity over a 2 % shave.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 431,
+      "id": "S37-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "6d94380bf1153d79a8434413d6ec7a70b67a31df49411b9c0bb313e88ded9cff",
+      "to_fp": "d34e57ad596aa112613b0868998afb5294acd38854068fb19853888603a5e418",
+      "reason": "WEDO-24.0: the keys printed are the report's own (sorted), so a report without dataset and hardware fails. Same task: the report carries dataset and hardware.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S37 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
     }
   ]
 }

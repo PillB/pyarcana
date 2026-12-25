@@ -92,7 +92,7 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'advanced-models', 'ai-apis-advanced', 'ai-governance',
   'architecture-ddd-decisions', 'career-strategy', 'collections',
   'cv-ai-integration', 'data-contracts',
-  'dbt-bigquery', 'exceptions-logging',
+  'exceptions-logging',
   'files-ingestion', 'gpu-computing', 'graph-rag', 'iac',
   'integrator-final', 'integrator-phase2', 'iteration-summaries',
   'llm-agents', 'llm-finetuning', 'llmops', 'microservices', 'mlops',
@@ -142,9 +142,13 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
+// 2026-12-25, proposal 16 S37: dbt-bigquery (profiling, algorithms and performance) leaves "longest"
+// and "clang" after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no
+// key shares more stem words with its question than every distractor does. This section's delta: one
+// bank off each list (31 -> 30 longest and 7 -> 6 clang when nothing else has moved).
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
-  'collections', 'dbt-bigquery',
+  'collections',
   'iteration-summaries', 'setup',
   'text-unicode-regex',
 ]

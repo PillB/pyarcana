@@ -475,6 +475,13 @@ jobs:
         env:
           PYARCANA_PINNED_CONTENT_ENV: '1'
 
+      # Proposal 16 section tests (S28 onward) that run lesson code. The glob picks up every section's
+      # file, so parallel section PRs add the same step and merge cleanly. skip_allowlist.json points here.
+      - name: Proposal 16 section tests that run lesson code
+        run: python3 -m unittest -v tests/adversarial/test_proposal16_s*.py
+        env:
+          PYARCANA_PINNED_CONTENT_ENV: '1'
+
       - name: Python content runtime audit (all 52 sections)
         run: npm run test:python-content
         env:
