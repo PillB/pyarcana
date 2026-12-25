@@ -15,39 +15,39 @@ export const section40: CourseSection = {
   index: 40,
   title: "Arquitectura, DDD y decisiones técnicas",
   shortTitle: "Arquitectura y DDD",
-  tagline: "mapa de arquitectura que separa intake, ER, relación, triage, reporting e IA, con contratos y responsables explícitos",
+  tagline: "mapa de arquitectura que separa recepción de casos (intake), resolución de entidades (ER), relación, triage, reportes e IA, con contratos y responsables explícitos",
   estimatedHours: 9,
   level: "Producción gobernada",
   phase: 3,
   icon: "Network",
   accentColor: "bg-gradient-to-br from-amber-500 to-red-600",
   jobRelevance:
-    "En equipos de plataforma y producto (banca, fintech y operaciones en LatAm), arquitectura, DDD (Domain-Driven Design: diseñar software a partir del lenguaje del negocio) y decisiones técnicas convierten requisitos en fronteras de código revisables. Aquí aprendes a armar un dossier con escenarios de quality attributes, context map, diagramas C4 y ADRs (Architecture Decision Records) con alternativas, consecuencias y plan de reversión. Es la documentación que un comité técnico acepta antes de aprobar un proyecto serio.",
+    "En equipos de plataforma y producto (banca, fintech y operaciones en LatAm), alguien tiene que convertir los requisitos en fronteras de código que otra persona pueda revisar. Aquí lo haces con DDD (*Domain-Driven Design*: diseñar software a partir del lenguaje del negocio). El resultado es un dossier, la carpeta de decisiones del proyecto, con escenarios de calidad, mapa de contextos y diagramas C4 (el sistema dibujado en niveles de zoom). Cada decisión queda en un ADR (*Architecture Decision Record*, registro de una decisión técnica) con sus alternativas, sus consecuencias y la forma de revertirla. Un comité técnico puede revisar ese material antes de aprobar un proyecto.",
   learningOutcomes: [
-    { text: "Redactar requisitos funcionales y quality-attribute scenarios con fuente, estímulo, entorno, respuesta, umbral y dueño contactable" },
-    { text: "Comparar alternativas de diseño con score de costo ponderado (menor es mejor), riesgo residual y dueño que acepta el residual" },
-    { text: "Diseñar capas con alta cohesión y bajo acoplamiento, sin saltos presentation→infrastructure ni domain→infrastructure" },
-    { text: "Aplicar ports/adapters de modo que el dominio dependa de puertos abstractos y los adapters implementen hacia la infraestructura" },
-    { text: "Delimitar bounded contexts con lenguaje ubicuo local y context map con traducciones (ACL) entre intake, ER, triage y reporting" },
+    { text: "Redactar requisitos funcionales y escenarios de calidad (quality-attribute scenarios) con fuente, estímulo, artefacto, entorno, respuesta, umbral y dueño contactable" },
+    { text: "Comparar alternativas de diseño con un costo ponderado que calculas (menor es mejor) y un riesgo residual con el dueño que lo acepta" },
+    { text: "Diseñar capas con alta cohesión (lo que cambia junto vive junto) y bajo acoplamiento, sin que la presentación ni el dominio importen infraestructura" },
+    { text: "Aplicar ports/adapters: el dominio declara el puerto que necesita y cada adaptador lo implementa desde la infraestructura" },
+    { text: "Delimitar bounded contexts (fronteras donde cada palabra tiene un solo significado) con un context map que traduce los términos entre intake, ER, triage y reporting" },
     { text: "Modelar entities (identidad), value objects (igualdad por valor) y servicios de dominio con invariantes comprobables" },
     { text: "Documentar C4 (context y container) y ADRs aceptados con alternativas, consecuencias y señal de rollback" },
-    { text: "Evolucionar APIs y eventos de forma aditiva, con consumer contract en verde y deuda técnica con dueño y fecha de retiro" },
+    { text: "Evolucionar APIs y eventos de forma aditiva, con el contrato del consumidor (consumer contract) en verde y la deuda técnica con dueño y fecha de retiro" },
   ],
   theory: [
     {
       heading: "Arquitectura: poner por escrito la forma que hoy vive en tu cabeza",
       paragraphs: [
         "En S39 cerraste el triage con controles y evidencia. El sistema funciona, pero su forma existe sobre todo en tu memoria: qué habla con qué, quién puede cambiar qué, y qué se rompe si mañana alguien reemplaza el motor de reglas. Esta sección trata de escribir esa forma antes de que el equipo crezca y cada persona recuerde una versión distinta.",
-        "Piensa en un plano de edificio y no en una fotografía. La foto muestra cómo se ve hoy; el plano señala cuáles son los muros de carga —lo que no se mueve sin consecuencias— y cuáles son tabiques que cualquiera puede correr un domingo. Un **bounded context** es justamente eso: la frontera dentro de la cual una palabra significa una sola cosa y alguien responde por el modelo. Fuera de ella, «cliente» puede significar algo distinto sin que nadie esté mintiendo.",
-        "La arquitectura deja de ser opinión cuando empiezas a medir. Un **quality attribute** es un escenario con número: no «el sistema debe ser rápido», sino «con 200 casos simultáneos el intake responde en menos de dos segundos, y el dueño es el equipo de datos». Cada decisión se archiva en un **ADR** (*Architecture Decision Record*): en qué contexto la tomaste, qué decidiste, qué consecuencias aceptas y cómo se revierte. De ahí sale la regla que gobierna la sección — ningún trade-off se promueve sin medida, dueño y consecuencia.",
-        "Falta la dirección de las dependencias. En un diseño de **ports y adapters**, el dominio no sabe si los datos llegan de SQLite, de una API o de un CSV: declara un puerto —lo que necesita recibir— y otra pieza escribe el adaptador que lo cumple. La pregunta que te acompaña durante toda la sección es corta: **si mañana cambio esta pieza, ¿qué más tengo que tocar?** Si la respuesta incluye el dominio, la flecha apunta al revés y el plano miente. Cuidado con la palabra, porque el curso la usará en los dos sentidos: más adelante conocerás el principio de **inversión de dependencias**, que nombra justo lo contrario —el diseño correcto, en el que las flechas apuntan hacia el dominio—. Aquí «al revés» significa que apuntan hacia afuera, hacia el framework.",
-        "Un límite honesto antes de empezar: aquí no orquestas agentes ni llamas servicios en la nube. Trabajas con la biblioteca estándar sobre el caso sintético `CASO-LIM-040`, porque lo que se practica es la forma de las decisiones y no la infraestructura que las ejecuta. Los puertos, contextos y ADRs que salgan de aquí son la materia prima que S41 convierte en APIs con contrato.",
+        "Piensa en un plano de edificio y no en una fotografía. La foto muestra cómo se ve hoy. El plano señala cuáles son los muros de carga, que no se mueven sin consecuencias, y cuáles son tabiques que cualquiera puede correr un domingo. Un **bounded context** es uno de esos muros: la frontera dentro de la cual una palabra significa una sola cosa y alguien responde por el modelo. Fuera de ella, «cliente» puede significar algo distinto sin que nadie esté mintiendo.",
+        "La arquitectura deja de ser opinión cuando empiezas a medir. Un **quality attribute** (atributo de calidad) es una propiedad del sistema, como la latencia o la disponibilidad, que se escribe como un escenario con número. En lugar de «el sistema debe ser rápido», dice «con 100 solicitudes por segundo, el 95 % de las respuestas llega en 300 ms o menos, y responde plataforma». Cada decisión se archiva en un **ADR**: en qué contexto la tomaste, qué decidiste, qué consecuencias aceptas y cómo se revierte. En esta sección, ningún **trade-off** (ganar algo a cambio de ceder algo) se aprueba sin medida, dueño y consecuencia.",
+        "Falta la dirección de las dependencias. En un diseño de **ports y adapters**, el dominio no sabe si los datos llegan de SQLite, de una API o de un CSV. Declara un puerto (*port*), es decir, lo que necesita recibir, y otra pieza escribe el adaptador (*adapter*) que lo cumple. La pregunta que te acompaña durante toda la sección es corta: **si mañana cambio esta pieza, ¿qué más tengo que tocar?** Si la respuesta incluye el dominio, el dominio depende de un detalle externo. El principio que lo corrige se llama **inversión de dependencias** y hace que las flechas apunten hacia el dominio. Por eso `INVERT_DEPENDENCY`, que verás en T2, es la orden de aplicarlo y no el nombre del error.",
+        "Aquí no orquestas agentes ni llamas servicios en la nube. Trabajas con la biblioteca estándar sobre el caso sintético `CASO-LIM-040`, porque se practica la forma de las decisiones y no la infraestructura que las ejecuta. Los puertos, contextos y ADRs que salgan de aquí son la base de la API con contrato que construyes en S41.",
       ],
       callout: {
         type: "info",
         title: "Contrato de la sección",
         content:
-          "CP-N4-A exige fronteras explícitas y, en cada trade-off, medida, dueño y consecuencia. El caso es sintético (Red Andina, Lima): sin PII real ni secretos en el repo.",
+          "El dossier de esta sección es la primera pieza de CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada» que cierras en S43. Exige fronteras explícitas y, en cada trade-off, medida, dueño y consecuencia. El caso es sintético (Red Andina, Lima): sin datos personales reales (PII) ni secretos en el repo.",
       },
     },
     {
@@ -55,222 +55,311 @@ export const section40: CourseSection = {
       optional: true,
       paragraphs: [
         "Bloque de referencia, no de lectura obligatoria: reúne el alcance, el orden de los subtemas y los criterios con que se evalúa la sección. Ábrelo si quieres saber exactamente qué se espera del entregable.",
-        "**Producto incremental.** Un dossier de arquitectura gobernada. Recibes requisitos funcionales, escenarios de quality attributes, el vocabulario ubicuo del dominio y las restricciones (latencia, dueños, secretos fuera del repo). Entregas capas y puertos, bounded contexts, un C4 en niveles context y container, y ADRs versionados con medida, dueño y consecuencia. La promoción falla si una frontera queda ambigua, si una dependencia apunta al revés o si un trade-off no trae umbral.",
+        "**Producto incremental.** Un dossier de arquitectura. Recibes requisitos funcionales, escenarios de calidad, el vocabulario del dominio y las restricciones (latencia, dueños, secretos fuera del repo). Entregas capas y puertos, bounded contexts, un C4 en niveles context y container, y ADRs versionados con medida, dueño y consecuencia. El dossier se devuelve si una frontera queda ambigua, si el dominio depende de la infraestructura o si a un trade-off le falta la medida, el dueño o la consecuencia.",
         "**Orden de los subtemas.** T1 parte de los requisitos y los trade-offs, porque sin criterio medible no hay con qué decidir. T2 traduce esa decisión a capas y puertos. T3 dibuja las fronteras de significado y el modelo que vive dentro de cada una. T4 documenta todo en C4 y ADR, y cierra con la evolución de APIs sin romper a quien ya consume.",
         "**Alcance.** Arquitectura y DDD aplicados al recorrido intake → ER → triage → reporting. La orquestación de agentes LLM queda fuera a propósito. El stack es la biblioteca estándar (dicts y listas), para que la atención esté en las fronteras y no en las dependencias.",
       ],
       code: {
         language: 'python',
         title: "s40_map_contract.py",
-        code: `def section_contract():
-    # Alcance de S40: arquitectura/DDD, no orquestación de agentes
+        code: `def revisar_dossier(dossier: dict) -> dict[str, bool]:
+    # Cada criterio se calcula leyendo el dossier; nadie marca casillas a mano
     return {
-        "case": "CASO-LIM-040",
-        "gates": ["explicit_boundaries", "measure_owner_consequence", "no_inverted_deps"],
-        "agent_orchestration_topic": False,
-        "pii_allowed": False,
+        "explicit_boundaries": len(dossier["contexts"]) >= 2 and bool(dossier["translations"]),
+        "measure_owner_consequence": all(
+            t.get("measure") and t.get("owner") and t.get("consequence")
+            for t in dossier["tradeoffs"]
+        ),
+        "domain_points_inward": all(origen != "domain" for origen, _ in dossier["dependencies"]),
     }
 
-c = section_contract()
-print("case", c["case"])
-print("agent_orchestration_topic", c["agent_orchestration_topic"])
-print("pii_allowed", c["pii_allowed"])
+borrador = {
+    "case": "CASO-LIM-040",
+    "contexts": ["intake", "er"],
+    "translations": {"case": "record"},
+    "tradeoffs": [
+        {"measure": "p95 280 ms", "owner": "", "consequence": "más mensajes que vigilar"},
+    ],
+    "dependencies": [("application", "domain"), ("infrastructure", "domain")],
+}
+print("case", borrador["case"])
+for criterio, cumple in revisar_dossier(borrador).items():
+    print(criterio, cumple)
 `,
         output: `case CASO-LIM-040
-agent_orchestration_topic False
-pii_allowed False`,
+explicit_boundaries True
+measure_owner_consequence False
+domain_points_inward True`,
       },
       callout: {
         type: "info",
         title: "Qué mide este contrato",
         content:
-          "Los nombres de los gates son los criterios internos con que se revisa la sección; verlos aquí te dice qué se comprueba, no qué tienes que memorizar.",
+          "Cada línea es un criterio de revisión del dossier. El borrador del ejemplo no cumple `measure_owner_consequence` porque su trade-off no tiene dueño. No hace falta memorizar los nombres.",
       },
     },
     {
       heading: "Requisitos funcionales y quality attributes",
-      figure: {
-        id: "S40-layer-imports",
-        caption:
-          "Si el dominio importa un framework web, cambiarlo obliga a reescribir las reglas de negocio.",
-        alt:
-          "Tres capas apiladas: dominio, aplicación e infraestructura.",
-      },
       subtopicId: "S40-T1-A",
       paragraphs: [
-        "Un **requisito funcional (FR)** describe una capacidad del negocio: «el triage de Red Andina acepta un lote sintético y devuelve scores de prioridad». Un **quality attribute (QA)** no se escribe con adjetivos («rápido», «escalable»): se escribe como **escenario medible** con fuente, estímulo, entorno, respuesta, medida y umbral. Sin esos campos, el requisito no es auditable ni negociable.",
-        "Contrato de S40-T1-A. Entrada: FR + escenarios QA con `source`, `stimulus`, `environment`, `response`, `observed_ms`/`target_ms` y `owner`. Salida: escenario completo o rechazo. Error local: `REJECT_QA_SCENARIO` si el umbral se viola; si falta el dueño: `REQUEST_QA_OWNER`. No inventes PII ni secretos para «hacerlo real».",
-        "En `CASO-LIM-040` (Red Andina, Lima sintético): un pico de 100 req/s en intake con `latency_p95_ms` observada 280 ≤ target 300 y dueño `platform` es evidencia válida. Una latencia 410 ms con el mismo target es breach. Una señal incierta se deriva a revisión humana; nunca prueba fraude, parentesco o intención.",
+        "Un **requisito funcional (FR)** describe una capacidad del negocio: «el triage de Red Andina acepta un lote sintético y devuelve scores de prioridad». Un **atributo de calidad** (*quality attribute*, abreviado QA en el código de esta sección) no se escribe con adjetivos como «rápido» o «escalable». Se escribe como **escenario medible** con seis partes: fuente, estímulo, artefacto (la parte del sistema que lo recibe), entorno, respuesta y medida con umbral. Aquí se añade el dueño, porque alguien tiene que responder por ese número cuando no se cumple.",
+        "El escenario se revisa en dos pasos. Primero se buscan los campos ausentes o vacíos: si falta el dueño, la salida es `REQUEST_QA_OWNER`, una petición dirigida a una persona. Con la ficha completa se compara lo observado con el umbral, y un `observed_ms` mayor que `target_ms` devuelve `REJECT_QA_SCENARIO`. No inventes datos personales ni un dueño para completar la ficha.",
+        "En `CASO-LIM-040` (Red Andina, Lima, sintético), un pico de 100 solicitudes por segundo llega al intake. El p95 observado, la latencia que el 95 % de las solicitudes no supera, es de 280 ms frente a un umbral de 300 ms, y el dueño es `platform`. Con 410 ms, el mismo escenario se incumple (*breach*). El resultado habla del sistema y no de las personas: no prueba fraude, parentesco ni intención.",
       ],
       code: {
         language: 'python',
         title: "functional_quality_attrs.py",
-        code: `def qa_complete(qa: dict) -> bool:
-    needed = {"source", "stimulus", "environment", "response", "target_ms", "owner"}
-    return needed <= qa.keys() and qa.get("observed_ms", 10**9) <= qa["target_ms"]
+        code: `CAMPOS = ("source", "stimulus", "artifact", "environment", "response", "observed_ms", "target_ms", "owner")
 
+def campos_vacios(qa: dict) -> list[str]:
+    # un campo ausente y uno en blanco dejan el mismo hueco
+    return [campo for campo in CAMPOS if not qa.get(campo)]
+
+def qa_complete(qa: dict) -> bool:
+    return not campos_vacios(qa) and qa["observed_ms"] <= qa["target_ms"]
+
+# Error: con adjetivos no hay nada que medir ni a quién llamar
+vago = {"stimulus": "mucha carga", "response": "rápido"}
+print("error: faltan", campos_vacios(vago))
+
+# Corrección: el mismo requisito como escenario medible
 qa = {
     "source": "ops",
     "stimulus": "100 req/s",
+    "artifact": "api de intake",
     "environment": "peak",
     "response": "serve",
-    "observed_ms": 280,
-    "target_ms": 300,
+    "observed_ms": 280,  # p95 medido
+    "target_ms": 300,    # umbral acordado
     "owner": "platform",
 }
-print("complete", qa_complete(qa))
-print("attr", "latency_p95_ms")
-print("owner", qa["owner"])`,
-        output: `complete True
-attr latency_p95_ms
-owner platform`,
+print("correccion: complete", qa_complete(qa))
+print("con 410 ms", qa_complete({**qa, "observed_ms": 410}))
+print("sin dueño", qa_complete({**qa, "owner": ""}))`,
+        output: `error: faltan ['source', 'artifact', 'environment', 'observed_ms', 'target_ms', 'owner']
+correccion: complete True
+con 410 ms False
+sin dueño False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Evidencia mínima de S40-T1-A: verifica un escenario QA con umbral medible y dueño contactable; sin umbral o sin dueño el escenario no es auditable.",
+        content: "Evidencia mínima de un escenario de calidad: sus seis partes con contenido, un umbral con número y un dueño contactable. Si falta el umbral o el dueño, nadie puede decir si el sistema cumple.",
       },
     },
     {
       heading: "Trade-offs, riesgos y criterios medibles",
-      figure: {
-        id: "S40-ports-adapters",
-        caption:
-          "Si cambiar un adapter obliga a tocar el dominio, la flecha va al revés y el plano miente.",
-        alt:
-          "Grafo con dos adapters que implementan un port, y el port definido por el dominio.",
-      },
       subtopicId: "S40-T1-B",
       paragraphs: [
-        "Un **trade-off** compara alternativas contra criterios ponderados y registra riesgo residual (probabilidad × impacto) con mitigación. No existe la opción «siempre mejor»: sync puede simplificar la operación y async puede bajar latencia percibida a costa de complejidad de mensajes.",
-        "Contrato de decisión S40-T1-B. Entrada: alternativas con **score de costo ponderado** (menor es mejor bajo `min_score`) y residual aceptable (umbral ≤ 2 en el lab). Salida: opción elegida, tabla de scores y dueño que firma el residual. Error: elegir por moda o sin umbral → `REOPEN_TRADEOFF`. Si falta el residual: `ESCALATE_RESIDUAL_RISK`. La tabla se versiona junto al ADR.",
-        "Aplicación a `CASO-LIM-040-T1B` (Red Andina, sintético): el score es un **costo ponderado** (menor es mejor). async=2.2 vence a sync=3.8 bajo `min_score`; el riesgo residual de complejidad de mensajes (umbral ≤ 2) lo acepta el dueño de plataforma (`arquitectura`), no el revisor de cola.",
+        "Un **trade-off** compara alternativas contra criterios ponderados y registra el riesgo que queda después de mitigar. No existe la opción «siempre mejor». Una llamada síncrona simplifica la operación; una cola asíncrona baja la latencia que percibe el cliente, a costa de vigilar mensajes.",
+        "El **costo ponderado** multiplica lo que cuesta una alternativa en cada criterio (1 barato, 5 caro) por el peso de ese criterio, y suma los resultados. Con pesos de 0.3 para operación y 0.7 para latencia, `sync` cuesta 0.3 × 1 + 0.7 × 5 = 3.8, y `async`, 0.3 × 5 + 0.7 × 1 = 2.2. Gana el menor, así que elegir con `max` firmaría la opción más cara. Si los pesos se intercambian gana la otra alternativa; por eso se acuerdan antes de calcular y quedan escritos junto a la tabla.",
+        "El **riesgo residual** es probabilidad × impacto después de mitigar, con cada factor de 1 a 3, y aquí se acepta hasta 2. En `CASO-LIM-040`, perder el orden de los mensajes tiene probabilidad 1 e impacto 2, y lo acepta el dueño `arquitectura`. Una opción que no es la de menor costo o un residual alto devuelven `REOPEN_TRADEOFF`. Cuando nadie estimó el residual, la salida es `ESCALATE_RESIDUAL_RISK`. La tabla se guarda junto al ADR.",
       ],
       code: {
         language: 'python',
         title: "tradeoffs_risks_measurable.py",
-        code: `def choose_option(opts, residual_ok: int, max_residual: int = 2):
-    # score = costo ponderado → menor es mejor
-    best = min(opts, key=lambda x: x["score"])
-    scores = {o["n"]: o["score"] for o in opts}
-    ok = residual_ok <= max_residual
-    return best["n"], scores, ok
+        code: `COSTOS = {  # 1 = barato, 5 = caro
+    "sync": {"operacion": 1, "latencia": 5},
+    "async": {"operacion": 5, "latencia": 1},
+}
 
-opts = [{"n": "sync", "score": 3.8}, {"n": "async", "score": 2.2}]
-best, scores, residual_ok = choose_option(opts, residual_ok=2)
-print("best", best)
+def tabla_de_costos(pesos: dict) -> dict:
+    return {
+        nombre: round(sum(pesos[c] * costos[c] for c in pesos), 1)
+        for nombre, costos in COSTOS.items()
+    }
+
+scores = tabla_de_costos({"operacion": 0.3, "latencia": 0.7})
 print("scores", scores)
-print("residual_ok", residual_ok)`,
-        output: `best async
-scores {'sync': 3.8, 'async': 2.2}
-residual_ok True`,
+
+# Error: max trata el costo como si fuera un puntaje
+print("error: elige", max(scores, key=scores.get))
+# Corrección: en un costo, menor es mejor
+print("correccion: elige", min(scores, key=scores.get))
+
+# Los pesos deciden: con la operación en 0.7 gana la otra alternativa
+otra = tabla_de_costos({"operacion": 0.7, "latencia": 0.3})
+print("con otros pesos", min(otra, key=otra.get))
+
+probabilidad, impacto = 1, 2  # después de mitigar, cada uno de 1 a 3
+residual = probabilidad * impacto
+print("residual", residual, "aceptable", residual <= 2)`,
+        output: `scores {'sync': 3.8, 'async': 2.2}
+error: elige sync
+correccion: elige async
+con otros pesos sync
+residual 2 aceptable True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Antes de promover S40-T1-B, elige por costo ponderado (menor es mejor) y deja el riesgo residual con umbral y dueño que lo firma; sin residual no hay decisión promocionable.",
+        content: "Antes de promover un trade-off al dossier, elige por costo ponderado (menor es mejor) y anota el riesgo residual con su umbral y el dueño que lo firma. Una decisión sin residual todavía no se puede aprobar.",
       },
     },
     {
       heading: "Cohesión, acoplamiento y capas",
+      figure: {
+        id: "S40-layer-imports",
+        caption:
+          "Si el dominio importa un framework web, cambiarlo obliga a reescribir las reglas de negocio. La cuarta capa del código, presentation, entra por aplicación.",
+        alt:
+          "Tres capas apiladas: dominio, aplicación e infraestructura.",
+      },
       subtopicId: "S40-T2-A",
       paragraphs: [
-        "Alta **cohesión** agrupa reglas que cambian por la misma razón (p. ej. scoring de triage junto a su política de abstención). Bajo **acoplamiento** evita que UI o SQL dicten el lenguaje del dominio: presentación habla con application; domain no importa drivers de base de datos ni frameworks web. Si mañana cambias Postgres por un almacén de documentos, el lenguaje de triage no debería reescribirse.",
-        "Contrato de capas S40-T2-A. Entrada: lista de capas y aristas de dependencia. Salida: grafo sin saltos prohibidos. **Prohibido:** `presentation→infrastructure` (saltar application) y `domain→infrastructure` (dominio acoplado a infra). **Permitido:** `infrastructure→domain` (el adapter mira hacia adentro). Error local: `REDRAW_BOUNDARY`. Si falta el grafo: `REVIEW_LAYER_OWNER`.",
-        "En `CASO-LIM-040`, la UI de intake de Red Andina (formularios sintéticos de Lima) no llama al almacén ER directamente: pasa por application. El worker de infraestructura implementa el port que el dominio declara. Si dibujas presentation→db, redibuja la frontera (`REDRAW_BOUNDARY`) antes de promover el dossier: un salto de capa es un bug de arquitectura, no un atajo de sprint.",
+        "La alta **cohesión** agrupa reglas que cambian por la misma razón (p. ej. el scoring de triage junto a su política de abstención). El bajo **acoplamiento** evita que la interfaz o el SQL dicten el lenguaje del dominio. La presentación habla con la aplicación, y el dominio no importa drivers de base de datos ni frameworks web. En el código, las cuatro capas se llaman `presentation`, `application`, `domain` e `infrastructure`. Si mañana cambias Postgres por un almacén de documentos, el lenguaje de triage no debería reescribirse.",
+        "La revisión recibe las capas y sus flechas de dependencia, y busca dos prohibidas. `presentation→infrastructure` se salta la aplicación, y `domain→infrastructure` ata el dominio a un detalle externo. En cambio, `infrastructure→domain` está permitida, porque el adaptador mira hacia adentro. Una flecha prohibida devuelve `REDRAW_BOUNDARY`. Un grafo ausente o vacío devuelve `REVIEW_LAYER_OWNER`: sin flechas no hay nada que revisar, y eso no equivale a tener capas limpias.",
+        "En `CASO-LIM-040`, la interfaz de intake de Red Andina (formularios sintéticos de Lima) no llama al almacén ER directamente: pasa por `application`. El worker de infraestructura implementa el puerto que el dominio declara. Si en tu diagrama la interfaz consulta la base de datos, redibuja la frontera antes de aprobar el dossier, aunque el atajo ahorre un día de trabajo.",
       ],
       code: {
         language: 'python',
         title: "cohesion_coupling_layers.py",
         code: `FORBIDDEN = {("domain", "infrastructure"), ("presentation", "infrastructure")}
 
-def deps_ok(deps: list[tuple[str, str]]) -> bool:
-    return all(edge not in FORBIDDEN for edge in deps)
+def saltos(deps: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    return [flecha for flecha in deps if flecha in FORBIDDEN]
 
-layers = ["presentation", "application", "domain", "infrastructure"]
+def deps_ok(deps: list[tuple[str, str]]) -> bool:
+    # sin flechas no hay evidencia: un grafo vacío no demuestra capas limpias
+    return bool(deps) and not saltos(deps)
+
+# Error: la interfaz consulta la base de datos sin pasar por application
+atajo = [("presentation", "infrastructure"), ("application", "domain")]
+print("error: deps_ok", deps_ok(atajo), saltos(atajo))
+
+# Corrección: cada capa habla con la siguiente y el adaptador mira hacia adentro
 deps = [
     ("presentation", "application"),
     ("application", "domain"),
-    ("infrastructure", "domain"),  # adapter hacia dominio: ok
+    ("infrastructure", "domain"),
 ]
-print("layers", layers)
-print("deps_ok", deps_ok(deps))
-print("domain_pure", ("domain", "infrastructure") not in deps)`,
-        output: `layers ['presentation', 'application', 'domain', 'infrastructure']
-deps_ok True
-domain_pure True`,
+print("correccion: deps_ok", deps_ok(deps), saltos(deps))
+print("grafo vacío: deps_ok", deps_ok([]))`,
+        output: `error: deps_ok False [('presentation', 'infrastructure')]
+correccion: deps_ok True []
+grafo vacío: deps_ok False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "La revisión de S40-T2-A conserva que la evidencia es el grafo de capas: prohíbe presentation→infrastructure y domain→infrastructure; infrastructure→domain (adapter hacia adentro) sí está permitido.",
+        content: "La revisión de capas lee el grafo: prohíbe presentation→infrastructure y domain→infrastructure, y acepta infrastructure→domain, porque el adaptador mira hacia adentro.",
       },
     },
     {
       heading: "Ports/adapters y dependencia hacia el dominio",
+      figure: {
+        id: "S40-ports-adapters",
+        caption:
+          "Si cambiar un adaptador obliga a tocar el dominio, el dominio depende de un detalle externo.",
+        alt:
+          "Grafo en el que dos adaptadores, HTTP y SQL, implementan un puerto definido por el dominio.",
+      },
       subtopicId: "S40-T2-B",
       paragraphs: [
-        "Un **port** es el contrato que el dominio necesita (p. ej. «dame el caso por id»). Un **adapter** traduce HTTP, SQL o colas a ese contrato. Las flechas de importación apuntan hacia políticas estables: el dominio no importa frameworks web ni bibliotecas de acceso a bases de datos; el adapter implementa el port y vive en infraestructura. Este principio se conoce como **DIP** (Dependency Inversion Principle, inversión de dependencias): las dependencias apuntan hacia el dominio, no hacia los frameworks.",
-        "Contrato hexagonal S40-T2-B. Entrada: nombre de port, adapter que lo implementa, lista de imports del dominio y conteo de contract tests. Salida: dominio testeable con adapter en memoria (`implements_port=True`, `domain_imports=[]`, `contract_tests ≥ 3`). Error: imports de infra en dominio → `INVERT_DEPENDENCY`. Sin tests de contrato → `DEFINE_PORT_CONTRACT`. El flag `implements_port` es un **checklist de lab**; en producción la evidencia real es sustituir el adapter (memoria ↔ SQL) sin reescribir la regla de negocio.",
-        "En `CASO-LIM-040`, `MemoryCaseRepository` implementa `CaseRepository` sin red ni SQL. Puedes sustituir el adapter por uno SQL en producción sin reescribir la regla de negocio de triage. Si el dominio importa una biblioteca de acceso a bases de datos o un framework web, invierte la dependencia (`INVERT_DEPENDENCY`) antes de promover.",
+        "Un **port** (puerto) es el contrato que el dominio necesita (p. ej. «dame el caso por id»). Un **adapter** (adaptador) traduce HTTP, SQL o colas a ese contrato. El adaptador implementa el puerto y vive en infraestructura, así que las importaciones apuntan hacia el dominio. Este principio se conoce como **DIP** (*Dependency Inversion Principle*, inversión de dependencias), y al diseño completo también se le llama arquitectura **hexagonal**.",
+        "En S11 escribiste un `Protocol` con `@runtime_checkable`, que permite preguntar con `isinstance` si un objeto tiene los métodos del puerto. Esa respuesta no dice si los métodos se comportan bien. Por eso cada adaptador pasa las mismas **pruebas de contrato** (*contract tests*), que dan los mismos casos a todos y esperan los mismos resultados. Los ejercicios resumen la evidencia en una ficha con `implements_port`, `domain_imports` y `contract_tests`, que aquí deben ser 3 o más. Si el dominio importa infraestructura, la salida es `INVERT_DEPENDENCY`; si faltan pruebas, `DEFINE_PORT_CONTRACT`.",
+        "En `CASO-LIM-040`, `MemoryCaseRepository` guarda los casos en un diccionario y `SqlCaseRepository` los guarda en SQLite. `open_case` da el mismo resultado con los dos, sin cambiar una línea. La versión acoplada escribe SQL dentro de la regla de negocio, y por eso falla en cuanto recibe el adaptador en memoria.",
       ],
       code: {
         language: 'python',
         title: "ports_adapters_domain_dep.py",
-        code: `from typing import Protocol
+        code: `import sqlite3
+from typing import Protocol, runtime_checkable
 
-class CaseRepo(Protocol):
-    def get(self, cid: str) -> dict: ...
+@runtime_checkable
+class CaseRepository(Protocol):
+    def get(self, cid: str) -> dict | None: ...
 
-class MemoryCaseRepo:
-    def get(self, cid: str) -> dict:
-        return {"status": "open", "case_id": cid}
+class MemoryCaseRepository:
+    def __init__(self, filas: dict) -> None:
+        self.filas = filas
 
-def open_case(repo: CaseRepo, cid: str) -> str:
-    # dominio depende del port, no de SQL/HTTP
+    def get(self, cid: str) -> dict | None:
+        return {"case_id": cid, "status": self.filas[cid]} if cid in self.filas else None
+
+class SqlCaseRepository:
+    def __init__(self, filas: dict) -> None:
+        self.db = sqlite3.connect(":memory:")
+        self.db.execute("CREATE TABLE cases (case_id TEXT PRIMARY KEY, status TEXT)")
+        self.db.executemany("INSERT INTO cases VALUES (?, ?)", filas.items())
+
+    def get(self, cid: str) -> dict | None:
+        fila = self.db.execute("SELECT status FROM cases WHERE case_id = ?", (cid,)).fetchone()
+        return {"case_id": cid, "status": fila[0]} if fila else None
+
+filas = {"CASE-1": "open", "CASE-2": "closed"}
+
+# Error: la regla de negocio escribe SQL y queda atada a la base de datos
+def open_case_acoplado(db, cid: str) -> str:
+    return db.execute("SELECT status FROM cases WHERE case_id = ?", (cid,)).fetchone()[0]
+
+try:
+    open_case_acoplado(MemoryCaseRepository(filas), "CASE-1")
+except AttributeError as e:
+    print("error:", e)
+
+# Corrección: la regla pide lo que necesita al puerto
+def open_case(repo: CaseRepository, cid: str) -> str:
     return repo.get(cid)["status"]
 
-print("status", open_case(MemoryCaseRepo(), "CASE-1"))
-print("dep", "domain<-adapters")
-print("port_ok", True)`,
-        output: `status open
-dep domain<-adapters
-port_ok True`,
+def pruebas_de_contrato(repo: CaseRepository) -> int:
+    return sum([
+        repo.get("CASE-1")["status"] == "open",
+        repo.get("CASE-2")["status"] == "closed",
+        repo.get("CASE-9") is None,  # un caso inexistente no es un error
+    ])
+
+for repo in (MemoryCaseRepository(filas), SqlCaseRepository(filas)):
+    print(type(repo).__name__, isinstance(repo, CaseRepository),
+          pruebas_de_contrato(repo), open_case(repo, "CASE-1"))`,
+        output: `error: 'MemoryCaseRepository' object has no attribute 'execute'
+MemoryCaseRepository True 3 open
+SqlCaseRepository True 3 open`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Contrato S40-T2-B: el dominio depende del port (Protocol), no de bibliotecas de acceso a bases de datos ni de frameworks web. Evidencia de lab: `implements_port`, imports de dominio vacíos y ≥3 contract tests; no uses el sufijo del nombre del adapter como regla.",
+        content: "Evidencia mínima de un puerto: el dominio no importa bibliotecas de bases de datos ni frameworks web, y cada adaptador pasa las mismas pruebas de contrato. Que una clase se llame `Repository` no demuestra ninguna de las dos cosas.",
       },
     },
     {
       heading: "Bounded contexts y lenguaje ubicuo",
       subtopicId: "S40-T3-A",
       paragraphs: [
-        "Un **bounded context** da significado local a cada término del lenguaje ubicuo. «Caso» en intake no es el mismo concepto que «record» en ER ni que «ticket» en triage. El **context map** declara relaciones (customer/supplier, ACL, shared kernel) y **traducciones** entre glosarios para no fusionar modelos por accidente.",
-        "Contrato de fronteras S40-T3-A. Entrada: conjuntos de términos por contexto y mapa de traducciones. Un mismo vocablo puede existir en dos BC con **significados locales distintos**: el mapa y el ACL declaran ownership y traducción. En el lab de stdlib pedimos **tokens disjuntos** en los sets de cada fila para hacer visible el solape y forzar la traducción `case→record`. Si hay intersección de tokens sin mapa: `SPLIT_CONTEXTS`. Si falta el mapa de traducciones: `WORKSHOP_UBIQUITOUS_LANGUAGE`.",
-        "En `CASO-LIM-040`, intake posee `{case}`; ER posee `{record, score}`; la traducción `case→record` es el Anti-Corruption Layer (ACL) que evita que el score de ER contamine el lenguaje de intake. No mezcles «score» en la UI de recepción sin traducir: el error de oficio no es «repetir una palabra», sino **mezclar modelos sin mapa**.",
+        "Un **bounded context** (BC, contexto delimitado) da un significado local a cada término de su **lenguaje ubicuo**, el vocabulario que comparten el código y las personas del negocio. El «caso» de intake es una solicitud recibida, el «record» de ER es una fila que se compara con otras y el «ticket» de triage es trabajo en una cola. El **context map** (mapa de contextos) dibuja cómo se relacionan esos modelos y traduce sus términos para no fusionarlos por accidente.",
+        "Las relaciones del mapa tienen nombre. En **customer/supplier** (cliente y proveedor), un contexto consume lo que otro produce y puede negociar cambios con él. En un **shared kernel** (núcleo compartido), dos contextos mantienen juntos una parte del modelo. Una **ACL** (*Anti-Corruption Layer*, capa anticorrupción) es el código que traduce en la frontera para que el modelo ajeno no entre en el propio.",
+        "Dos contextos pueden usar la misma palabra con significados distintos, siempre que el mapa lo declare. Una palabra compartida que nadie explicó devuelve `SPLIT_CONTEXTS`. Cuando falta el mapa de traducciones, la salida es `WORKSHOP_UBIQUITOUS_LANGUAGE`, un taller para acordar los términos. En `CASO-LIM-040`, intake dice `case`, ER dice `record` y `score`, y el mapa declara `case→record`. Con esa traducción, el score de ER no llega a la pantalla de recepción como si fuera un dato de la solicitud.",
       ],
       code: {
         language: 'python',
         title: "bounded_contexts_ubiquitous.py",
-        code: `def contexts_ok(intake: set, er: set, translations: dict) -> bool:
-    # Lab: tokens disjuntos + ACL explícito (simplificación didáctica)
-    return intake.isdisjoint(er) and translations.get("case") == "record"
+        code: `def sin_declarar(intake: set, er: set, translations: dict) -> list[str]:
+    # palabras que usan los dos contextos y el mapa no explica
+    return sorted((intake & er) - set(translations))
 
-intake, er = {"case"}, {"record", "score"}
-translations = {"case": "record"}
-print("contexts", sorted(["Intake", "ER"]))
-print("disjoint", intake.isdisjoint(er))
-print("acl", contexts_ok(intake, er, translations))`,
-        output: `contexts ['ER', 'Intake']
-disjoint True
-acl True`,
+def contexts_ok(intake: set, er: set, translations: dict) -> bool:
+    return not sin_declarar(intake, er, translations) and translations.get("case") == "record"
+
+translations = {"case": "record"}  # el case de intake es el record de ER
+
+# Error: source es el canal en intake y el archivo de origen en ER; el mapa no lo dice
+intake, er = {"case", "source"}, {"record", "score", "source"}
+print("error:", contexts_ok(intake, er, translations), sin_declarar(intake, er, translations))
+
+# Corrección: ER llama origin_file a lo suyo
+er = {"record", "score", "origin_file"}
+print("correccion:", contexts_ok(intake, er, translations), sin_declarar(intake, er, translations))
+
+# Una palabra repetida es válida cuando el mapa la traduce
+print("repetida y traducida:", contexts_ok({"case"}, {"case", "record"}, translations))`,
+        output: `error: False ['source']
+correccion: True []
+repetida y traducida: True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Para S40-T3-A, el artefacto es el context map: glosarios locales, relación entre BC y al menos una traducción ACL (p. ej. case→record). Mezclar modelos sin mapa es `SPLIT_CONTEXTS`.",
+        content: "El dueño de cada contexto responde por su glosario y por las traducciones hacia los demás. Una palabra compartida que el mapa no explica devuelve `SPLIT_CONTEXTS`.",
       },
     },
     {
@@ -278,145 +367,196 @@ acl True`,
       subtopicId: "S40-T3-B",
       paragraphs: [
         "Una **entity** se rastrea por **identidad** a lo largo del tiempo (`CASE-001` sigue siendo el mismo caso aunque cambie su estado). Un **value object (VO)** se compara por **valor** (150 PEN es igual a otro 150 PEN) y suele ser inmutable. Un **servicio de dominio** aloja una regla que no encaja naturalmente en una sola entidad (p. ej. fusionar scores sin guardar estado propio).",
-        "Contrato táctico S40-T3-B. Entrada: `entity_id`, VO (monto + moneda), flags de inmutabilidad y servicio sin estado. Salida: invariantes probadas — id estable (`CASE-…`), moneda de negocio `PEN` en el lab, `vo_frozen=True`, `service_stateless=True`. En el lab, `vo_frozen` es la **assert de invariante** sobre un dict sintético; en producción usarías un tipo que impida cambiar sus valores después de crearlo. El flag no congela el dict de Python por magia. Breach → `REJECT_DOMAIN_MODEL`. Si falta la bandera del servicio → `CLARIFY_INVARIANT`. Anti-patrón: usar el id de la entidad como moneda del VO.",
-        "En `CASO-LIM-040`, el caso sintético `CASE-001` porta un VO de 150 PEN con invariante de inmutabilidad; el servicio de fusión de scores no guarda sesión. ER no implica fraude ni parentesco: solo correspondencia de entidad con score, sujeto a revisión humana.",
+        "Cada pieza trae una **invariante**, una condición que no puede dejar de cumplirse. El id de la entidad es estable y empieza con `CASE-`, y el monto de este caso está en `PEN`. El value object no cambia después de crearse, y el servicio devuelve lo mismo para la misma entrada, porque no recuerda llamadas anteriores. Una invariante rota devuelve `REJECT_DOMAIN_MODEL`. Si la ficha no dice si el servicio guarda estado, la salida es `CLARIFY_INVARIANT`: se pregunta en vez de suponer.",
+        "Escribir `vo_frozen = True` junto a un diccionario no lo congela, porque el diccionario se sigue modificando. La inmutabilidad la da el tipo, como la dataclass con `frozen=True` de S11, que lanza un error cuando alguien intenta cambiar un campo. Otro error frecuente compara la moneda del monto con el id del caso, dos datos sin relación. En `CASO-LIM-040`, el servicio que fusiona scores propone una correspondencia sujeta a revisión humana; no prueba fraude ni parentesco.",
       ],
       code: {
         language: 'python',
         title: "entities_vo_services.py",
-        code: `def same_entity(a_id: str, b_id: str) -> bool:
-    return a_id == b_id  # identidad, no atributos
+        code: `from dataclasses import dataclass
 
-def same_money(a: dict, b: dict) -> bool:
-    return a["amount"] == b["amount"] and a["currency"] == b["currency"]
+@dataclass(frozen=True)
+class Money:
+    amount: int
+    currency: str
 
 def merge_scores(a: float, b: float, w: float = 0.5) -> float:
     # servicio de dominio: sin estado propio; no muta entidades
     return round(w * a + (1 - w) * b, 3)
 
-case_a, case_b = "CASE-001", "CASE-001"
-vo_a = {"amount": 150, "currency": "PEN"}
-vo_b = {"amount": 150, "currency": "PEN"}
-# Lab: assert de invariante (en prod: los valores no pueden cambiar)
+# Error: la bandera anuncia inmutabilidad, pero el diccionario cambia
 vo_frozen = True
-print("entity_same", same_entity(case_a, case_b))
-print("vo_equal", same_money(vo_a, vo_b))
-print("merged", merge_scores(0.8, 0.6))
-print("vo_frozen", vo_frozen)`,
-        output: `entity_same True
-vo_equal True
-merged 0.7
-vo_frozen True`,
+vo = {"amount": 150, "currency": "PEN"}
+vo["amount"] = 9999
+print("error: vo_frozen", vo_frozen, "y el monto es", vo["amount"])
+
+# Corrección: el tipo impide el cambio
+money = Money(150, "PEN")
+try:
+    money.amount = 9999
+except AttributeError as e:
+    print("correccion:", e)
+
+antes = {"entity_id": "CASE-001", "status": "open"}
+despues = {"entity_id": "CASE-001", "status": "closed"}
+print("entity_same", antes["entity_id"] == despues["entity_id"])  # identidad, no atributos
+print("vo_equal", Money(150, "PEN") == Money(150, "PEN"), Money(150, "PEN") == Money(150, "USD"))
+print("merged", merge_scores(0.8, 0.6))`,
+        output: `error: vo_frozen True y el monto es 9999
+correccion: cannot assign to field 'amount'
+entity_same True
+vo_equal True False
+merged 0.7`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Promoción de S40-T3-B: distingue identidad de entity, igualdad por valor del VO y servicio sin estado. `vo_frozen` es checklist de lab: en producción el VO es inmutable de verdad.",
+        content: "Promoción de un modelo al dossier: distingue la identidad de la entity, la igualdad por valor del value object y el servicio sin estado. La inmutabilidad la da el tipo; una bandera solo la anuncia.",
       },
     },
     {
       heading: "Diagramas C4, flujo y ADRs",
       subtopicId: "S40-T4-A",
       paragraphs: [
-        "**C4** comunica arquitectura en capas de zoom: **context** (personas y sistemas externos), **container** (api, worker, db, object store), component y code (opcional en el lab). Un **ADR** (Architecture Decision Record) no es el dibujo final: registra contexto, decisión, **alternatives**, **consequences**, **status** y señal de **rollback**. Un diagrama sin ADR es una foto; un ADR sin rollback es una promesa sin freno de mano.",
-        "Contrato documental S40-T4-A. Entrada: niveles C4 presentes y campos del ADR. Salida mínima: `{context, container}` en C4 y `{decision, alternatives, consequences, rollback}` con `status=accepted`. Si el ADR está incompleto o en draft sin campos: `RETURN_ADR_TO_DRAFT`. Si falta el status: `REQUEST_ARCH_REVIEW`.",
-        "En `CASO-LIM-040`, el C4 de Red Andina muestra al analista de triage y al banco partner en context; en container aparecen api, worker, db y object_store. El ADR-001 documenta por qué se eligió cola async (picos de intake en Lima), qué alternativa se descartó (sync HTTP) y cómo revertir (`feature_flag_off`).",
-        "**Rúbrica de calidad de un ADR** (úsala en el You Do, no solo «campos presentes»): (1) **contexto** con estímulo real del negocio; (2) **≥2 alternatives** evaluadas, no un monólogo; (3) **consequences** con ganancia y costo residual; (4) **rollback** operable en ≤1 release; (5) **status** `accepted` solo cuando un dueño contactable firma. Un archivo vacío con títulos no pasa CP-N4-A.",
+        "**C4** comunica la arquitectura en cuatro niveles de zoom: context, container, component y code. **Context** muestra las personas y los sistemas externos. **Container** muestra lo que se ejecuta por separado, como api, worker, db y object store (almacén de archivos). Este laboratorio usa los dos primeros. Un **ADR** acompaña al dibujo y registra el contexto, la decisión, su estado (**status**) y las **consecuencias**. Esta sección pide además las **alternativas** evaluadas y la señal de **rollback**, es decir, cómo se deshace la decisión si sale mal.",
+        "La revisión exige contenido. Un ADR con el título `rollback` y el valor vacío pasa una comprobación de nombres, y deja al equipo sin salida el día que falle la cola. Si un campo está vacío, hay menos de dos alternativas o el estado no es `accepted`, la salida es `RETURN_ADR_TO_DRAFT`. Si el documento no dice en qué estado está, se pide `REQUEST_ARCH_REVIEW`.",
+        "En `CASO-LIM-040`, el C4 de Red Andina muestra al analista de triage y al banco partner en context; en container aparecen api, worker, db y object_store. El ADR-001 documenta por qué se eligió una cola asíncrona (picos de intake en Lima) y qué alternativas se descartaron (HTTP síncrono y un lote nocturno). Para revertirla basta `feature_flag_off`: apagar un interruptor de configuración, sin desplegar código.",
+        "**Rúbrica de calidad de un ADR**, que usarás en el You Do. El **contexto** nombra un estímulo real del negocio, y hay al menos dos **alternativas** evaluadas. Las **consecuencias** incluyen la ganancia y el costo que queda. El **rollback** se puede ejecutar en una release (una entrega de versión) o menos. El estado pasa a `accepted` cuando un dueño contactable firma en `accepted_by`.",
       ],
       code: {
         language: 'python',
         title: "c4_flow_adr.py",
-        code: `def adr_ready(c4: set[str], fields: set[str], status: str) -> bool:
-    need_c4 = {"context", "container"}
-    need_adr = {"decision", "alternatives", "consequences", "rollback"}
-    return need_c4 <= c4 and need_adr <= fields and status == "accepted"
+        code: `CAMPOS = ("context", "decision", "alternatives", "consequences", "rollback", "accepted_by")
 
-c4 = {"context", "container"}
-fields = {"context", "decision", "alternatives", "consequences", "rollback"}
-print("c4_ok", {"context", "container"} <= c4)
-print("adr_ok", adr_ready(c4, fields, "accepted"))
-print("status", "accepted")`,
-        output: `c4_ok True
-adr_ok True
-status accepted`,
+def campos_vacios(adr: dict) -> list[str]:
+    return [campo for campo in CAMPOS if not adr.get(campo)]
+
+def adr_ready(adr: dict) -> bool:
+    return not campos_vacios(adr) and len(adr["alternatives"]) >= 2 and adr["status"] == "accepted"
+
+c4 = {
+    "context": ["analista_triage", "banco_partner"],
+    "container": ["api", "worker", "db", "object_store"],
+}
+adr = {
+    "id": "ADR-001",
+    "context": "picos de intake en Lima",
+    "decision": "cola asíncrona",
+    "alternatives": ["HTTP síncrono", "lote nocturno"],
+    "consequences": ["baja el p95", "hay mensajes que vigilar"],
+    "rollback": "feature_flag_off",
+    "accepted_by": "arquitectura",
+    "status": "accepted",
+}
+sin_salida = {**adr, "rollback": ""}
+
+# Error: comprobar que los títulos existen
+print("error: títulos completos", set(CAMPOS) <= sin_salida.keys())
+# Corrección: comprobar que tienen contenido
+print("correccion:", adr_ready(sin_salida), campos_vacios(sin_salida))
+
+print("c4_ok", all(c4[nivel] for nivel in ("context", "container")))
+print("adr_ok", adr_ready(adr))`,
+        output: `error: títulos completos True
+correccion: False ['rollback']
+c4_ok True
+adr_ok True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local + rúbrica ADR",
         content:
-          "Cierre de S40-T4-A: C4 con context y container, más ADR accepted con alternatives, consequences y rollback operable. Documenta también el riesgo residual y los límites del laboratorio con stdlib.",
+          "Cierre de la documentación: un C4 con context y container, más un ADR `accepted` con alternativas, consecuencias y un rollback que se pueda ejecutar. Anota también el riesgo residual y los límites de este laboratorio.",
       },
     },
     {
       heading: "APIs, eventos, deuda y evolución compatible",
       subtopicId: "S40-T4-B",
       paragraphs: [
-        "Los cambios **compatibles** son aditivos: añaden campos o eventos sin romper consumidores de la versión previa. Un **consumer contract** verifica que `v1_fields ⊆ v_next`. La **deuda técnica** no es una nota al margen: lleva dueño, fecha de retiro y criterio de aceptación.",
-        "Contrato de evolución S40-T4-B. Entrada: conjuntos de campos v1 y v1.1, `debt_owner` y `retire_on`. Salida: consumer contract en verde + deuda con dueño y fecha. Si se eliminan campos de v1: `BLOCK_BREAKING_CHANGE`. Si falta la fecha de retiro: `NEGOTIATE_VERSION`. Versiona eventos (`case.created`) al cambiar semántica.",
-        "En `CASO-LIM-040`, el payload v1 `{case_id, status}` sigue legible en v1.1 con `priority` añadido: un consumidor antiguo permanece en verde. La deuda del job async de cola de intake tiene dueño `platform` y retiro planificado `2026-12-01`; sin `retire_on` no se negocia versión a ciegas.",
+        "Un cambio **aditivo** agrega campos o eventos y conserva los que ya existían, con su tipo y su significado. Es **compatible** cuando el consumidor, el programa que lee los datos, ignora los campos que no conoce; un lector que rechaza lo desconocido se rompe también con un campo nuevo. El **contrato del consumidor** (*consumer contract*) es la prueba que ejecuta la lectura de la versión previa sobre la versión nueva. La **deuda técnica**, el trabajo que se pospone a sabiendas, lleva dueño, fecha de retiro y criterio de aceptación.",
+        "La revisión compara los campos de v1 con los de v1.1. Si falta alguno, la salida es `BLOCK_BREAKING_CHANGE`, porque quitar o renombrar un campo rompe a quien lo lee (*breaking change*). Una deuda sin dueño o sin fecha es otro problema y tiene otra salida, `NEGOTIATE_VERSION`. Cuando cambia el significado de un evento como `case.created`, publica una versión nueva (`case.created.v2`) y conserva la anterior mientras los consumidores migran.",
+        "En `CASO-LIM-040`, v1 es `{case_id, status}` y v1.1 agrega `priority`, así que el consumidor antiguo sigue leyendo `CASE-1:open`. Si alguien renombra `status` a `state`, el número de campos no baja, pero la lectura antigua falla con `KeyError`. La deuda del job asíncrono de la cola de intake tiene dueño `platform` y retiro planificado para `2026-12-01`.",
       ],
       code: {
         language: 'python',
         title: "apis_events_debt_compat.py",
         code: `def consumer_view(payload: dict) -> str:
+    # lo que lee un consumidor escrito para v1
     return f"{payload['case_id']}:{payload['status']}"
 
 def additive_ok(v1: dict, v_next: dict) -> bool:
-    return all(v_next.get(k) == v for k, v in v1.items()) and len(v_next) >= len(v1)
+    return all(k in v_next and type(v_next[k]) is type(v1[k]) for k in v1)
 
 v1 = {"case_id": "CASE-1", "status": "open"}
+
+# Error: renombrar un campo conserva la cantidad, no el contrato
+renombrado = {"case_id": "CASE-1", "state": "open"}
+print("error: campos", len(v1), len(renombrado), "additive", additive_ok(v1, renombrado))
+try:
+    consumer_view(renombrado)
+except KeyError as e:
+    print("el consumidor de v1 no encuentra", e)
+
+# Corrección: v1.1 conserva lo anterior y agrega un campo
 v11 = {**v1, "priority": "normal"}
-print("v1", consumer_view(v1))
-print("compat", consumer_view(v11))
-print("additive", additive_ok(v1, v11) and "priority" in v11)`,
-        output: `v1 CASE-1:open
-compat CASE-1:open
-additive True`,
+print("correccion: additive", additive_ok(v1, v11), consumer_view(v11))
+
+debt = {"item": "job de la cola de intake", "owner": "platform", "retire_on": "2026-12-01"}
+print("deuda con dueño y fecha", bool(debt["owner"] and debt["retire_on"]))`,
+        output: `error: campos 2 2 additive False
+el consumidor de v1 no encuentra 'status'
+correccion: additive True CASE-1:open
+deuda con dueño y fecha True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Cierre de S40-T4-B: conserva el consumer contract de la versión previa en verde, evidencia de `BLOCK_BREAKING_CHANGE` y ruta humana `NEGOTIATE_VERSION`. Toda deuda lleva dueño y `retire_on`.",
+          "Cierre de la evolución: la lectura de la versión previa sigue pasando sobre la nueva, y toda deuda lleva dueño y `retire_on`. Quitar o renombrar un campo de v1 devuelve `BLOCK_BREAKING_CHANGE`; una deuda sin fecha, `NEGOTIATE_VERSION`.",
       },
     },
   ],
   iDo: {
-    intro: "Te muestro 8 demos de S40 (Arquitectura, DDD y decisiones técnicas) alineadas a CP-N4-A. Cada demo calcula el contrato del subtema con stdlib — no llama servicios externos.",
+    intro: "Te muestro 8 demos, una por subtema, sobre el mismo caso de Red Andina. Cada demo calcula con la biblioteca estándar la evidencia que después pondrás en tu dossier, sin llamar servicios externos.",
     steps: [
       {
         demoId: "S40-T1-A-DEMO",
         subtopicId: "S40-T1-A",
         environment: "local-python",
-        description: "Demo: escenario QA completo (fuente, estímulo, umbral, dueño) para intake Red Andina",
+        description: "Demo: escenario de calidad con umbral y dueño para el intake de Red Andina",
         preamble:
-          "Antes de promover un trade-off en el dossier de Red Andina (CASO-LIM-040), el arquitecto necesita un **escenario de quality attribute** auditable, no un adjetivo. En esta demo un pico de 100 req/s en intake de Lima sintético trae latencia p95 observada 250 ms frente a un target de 300, con dueño `platform`. No escribas aún: predice si el escenario sale `complete True` y por qué sin `owner` o sin umbral el gate no deja pasar. Observa las tres líneas de salida.",
+          "Antes de firmar un trade-off en el dossier de Red Andina (`CASO-LIM-040`), el arquitecto necesita un **escenario de calidad** que se pueda revisar, no un adjetivo. En esta demo, un pico de 100 solicitudes por segundo llega al intake de Lima, con un p95 observado de 250 ms, un umbral de 300 y dueño `platform`. No escribas aún: predice qué imprime el escenario completo, qué cambia si se borra el dueño y qué cambia si la latencia sube a 410 ms.",
         code: {
           language: 'python',
           title: "demo_functional_quality_attrs.py",
-          code: `def qa_complete(qa: dict) -> bool:
-    needed = {"source", "stimulus", "environment", "response", "target_ms", "owner"}
-    return needed <= qa.keys() and qa.get("observed_ms", 10**9) <= qa["target_ms"]
+          code: `CAMPOS = ("source", "stimulus", "artifact", "environment", "response", "observed_ms", "target_ms", "owner")
+
+def campos_vacios(qa: dict) -> list[str]:
+    return [campo for campo in CAMPOS if not qa.get(campo)]
+
+def qa_complete(qa: dict) -> bool:
+    return not campos_vacios(qa) and qa["observed_ms"] <= qa["target_ms"]
 
 qa = {
     "source": "ops",
     "stimulus": "100 req/s",
+    "artifact": "api de intake",
     "environment": "peak_lima",
     "response": "serve",
     "observed_ms": 250,
     "target_ms": 300,
     "owner": "platform",
 }
-print("complete", qa_complete(qa))
-print("attr", "latency_p95_ms")
-print("owner", qa["owner"])`,
-          output: `complete True
-attr latency_p95_ms
-owner platform`,
+casos = {"completo": qa, "sin dueño": {**qa, "owner": ""}, "lento": {**qa, "observed_ms": 410}}
+for nombre, caso in casos.items():
+    print(nombre, qa_complete(caso), "vacíos:", campos_vacios(caso))`,
+          output: `completo True vacíos: []
+sin dueño False vacíos: ['owner']
+lento False vacíos: []`,
         },
-        why: "Un QA medible exige fuente, estímulo, entorno, respuesta, observed vs. target y dueño contactable. «Rápido» o «escalable» no son contratos: sin umbral numérico el escenario no es auditable. El gate de S40-T1-A rechaza escenarios incompletos; el caso es sintético (Red Andina, Lima) sin PII real. En We Do corregirás la comparación invertida observed ≥ target.",
+        why: "Los dos casos que fallan lo hacen por motivos distintos. Sin dueño hay un campo vacío, y eso se resuelve preguntando; con 410 ms la ficha está completa y el sistema incumple. «Rápido» o «escalable» no llegan ni a esa segunda comparación, porque no traen número. El caso es sintético, sin datos personales reales.",
         retrospective:
-          "Si puedes explicar por qué un escenario sin dueño no es auditable sin mirar el código, ya tienes el hábito de medida + dueño. El error clásico es prometer «bajo latencia» sin umbral numérico. En We Do practicarás el predicado observed ≤ target y el rechazo del adverso.",
+          "Si puedes explicar por qué un escenario sin dueño no se puede revisar, ya tienes el hábito de pedir medida y dueño. El error clásico es prometer «baja latencia» sin umbral. En We Do corregirás una comparación invertida y separarás el dato que falta del umbral que se incumple.",
       },
       {
         demoId: "S40-T1-B-DEMO",
@@ -424,29 +564,34 @@ owner platform`,
         environment: "local-python",
         description: "Demo: trade-off por costo ponderado (menor es mejor) + residual ≤ 2",
         preamble:
-          "En mesas de arquitectura de fintech en LatAm no se elige «lo moderno»: se elige por **costo ponderado** (menor es mejor) y residual firmado. En esta demo, sync=3.8 y async=2.2 compiten bajo `min_score`; el residual 2 no supera el umbral. No escribas: predice `best`, la tabla de scores y si residual_ok es True. Observa por qué maximizar el score promovería la peor opción.",
+          "En las mesas de arquitectura de fintech no se elige «lo moderno»: se elige por **costo ponderado** (menor es mejor) y con un residual firmado. En esta demo, `sync` y `async` cuestan distinto en operación y en latencia, y los pesos son 0.3 y 0.7. No escribas: calcula a mano las dos sumas, predice `best` y piensa qué opción saldría con `max`.",
         code: {
           language: 'python',
           title: "demo_tradeoffs_risks_measurable.py",
-          code: `def choose_option(opts, residual_ok: int, max_residual: int = 2):
-    # score = costo ponderado → menor es mejor (no maximices utilidad)
-    best = min(opts, key=lambda x: x["score"])
-    scores = {o["n"]: o["score"] for o in opts}
-    ok = residual_ok <= max_residual
-    return best["n"], scores, ok
+          code: `PESOS = {"operacion": 0.3, "latencia": 0.7}  # suman 1
+COSTOS = {  # 1 = barato, 5 = caro
+    "sync": {"operacion": 1, "latencia": 5},
+    "async": {"operacion": 5, "latencia": 1},
+}
+RESIDUAL_MAXIMO = 2
 
-opts = [{"n": "sync", "score": 3.8}, {"n": "async", "score": 2.2}]
-best, scores, residual_ok = choose_option(opts, residual_ok=2)
-print("best", best)
+def costo_ponderado(costos: dict) -> float:
+    return round(sum(PESOS[c] * costos[c] for c in PESOS), 1)
+
+scores = {nombre: costo_ponderado(costos) for nombre, costos in COSTOS.items()}
+residual = 1 * 2  # probabilidad × impacto, después de mitigar
+print("best", min(scores, key=scores.get))
 print("scores", scores)
-print("residual_ok", residual_ok)`,
+print("con max saldría", max(scores, key=scores.get))
+print("residual_ok", residual <= RESIDUAL_MAXIMO)`,
           output: `best async
 scores {'sync': 3.8, 'async': 2.2}
+con max saldría sync
 residual_ok True`,
         },
-        why: "El score es un **costo ponderado**, no una utilidad de ML: menor gana. async=2.2 vence a sync=3.8; residual 2 ≤ umbral y lo firma el dueño de arquitectura. Residual sin dueño no se promociona; la tabla se versiona con el ADR. Sin umbral el trade-off se reabre (`REOPEN_TRADEOFF`). En We Do cambiarás max por min y exigirás residual ≤ 2.",
+        why: "El score es un **costo**, así que gana el menor: 2.2 de `async` frente a 3.8 de `sync`. `async` cuesta más de operar y aun así gana, porque la latencia pesa más del doble. El residual es 1 × 2 = 2, justo en el límite, y lo firma `arquitectura`. Si falta el umbral o el residual, la decisión se reabre o se escala.",
         retrospective:
-          "Menor score de costo gana; residual ≤ umbral con dueño que firma. El error clásico es maximizar «por costumbre de ranking» de ML. Pregunta: si usas `max`, ¿qué opción «gana» entre sync=3.8 y async=2.2 y por qué es la peor? We Do: trade-off medible con min y residual_ok.",
+          "El error clásico es maximizar por costumbre, porque en los rankings de ML el score alto gana. Pregunta: ¿qué pesos harían ganar a `sync` y quién debería acordarlos? En We Do cambiarás `max` por `min` y exigirás un residual de 2 o menos.",
       },
       {
         demoId: "S40-T2-A-DEMO",
@@ -454,65 +599,87 @@ residual_ok True`,
         environment: "local-python",
         description: "Demo: grafo de capas sin saltos prohibidos ni domain→infrastructure",
         preamble:
-          "En Red Andina la UI de intake no debe llamar al almacén ER directo: eso es un **salto de capa**. Esta demo valida un grafo con presentation→application→domain e infrastructure→domain (adapter hacia adentro). No escribas: predice `deps_ok` y `domain_pure`. Observa qué aristas están en FORBIDDEN y por qué infrastructure→domain sí es válida.",
+          "En Red Andina, la interfaz de intake no debe llamar al almacén ER: eso es un **salto de capa**. Esta demo revisa dos grafos, el del diseño aprobado y el de un cambio que ahorra un paso. No escribas: predice `deps_ok` en cada uno y qué flecha aparece en la lista. Observa por qué `infrastructure→domain` no está en `FORBIDDEN`.",
         code: {
           language: 'python',
           title: "demo_cohesion_coupling_layers.py",
           code: `FORBIDDEN = {("domain", "infrastructure"), ("presentation", "infrastructure")}
 
-def deps_ok(deps: list[tuple[str, str]]) -> bool:
-    return all(edge not in FORBIDDEN for edge in deps)
+def saltos(deps: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    return [flecha for flecha in deps if flecha in FORBIDDEN]
 
-layers = ["presentation", "application", "domain", "infrastructure"]
-deps = [
+aprobado = [
     ("presentation", "application"),
     ("application", "domain"),
     ("infrastructure", "domain"),
 ]
-print("layers", layers)
-print("deps_ok", deps_ok(deps))
-print("domain_pure", ("domain", "infrastructure") not in deps)`,
-          output: `layers ['presentation', 'application', 'domain', 'infrastructure']
-deps_ok True
+con_atajo = aprobado + [("presentation", "infrastructure")]
+
+for nombre, deps in (("aprobado", aprobado), ("con_atajo", con_atajo)):
+    print(nombre, "deps_ok", bool(deps) and not saltos(deps), saltos(deps))
+print("domain_pure", all(origen != "domain" for origen, _ in con_atajo))`,
+          output: `aprobado deps_ok True []
+con_atajo deps_ok False [('presentation', 'infrastructure')]
 domain_pure True`,
         },
-        why: "La evidencia es el **diagrama de dependencias**, no el conteo de módulos. presentation→infra y domain→infra son `REDRAW_BOUNDARY`; infrastructure→domain (adapter hacia adentro) está permitido. El dominio permanece puro de drivers SQL/web: si mañana cambias Postgres, el lenguaje de triage no se reescribe. En We Do corregirás el predicado que exige todo hacia infrastructure.",
+        why: "La evidencia es el **grafo de dependencias**, no el número de módulos. El cambio agrega una sola flecha y basta para romper la frontera. `domain_pure` sigue en `True`, porque el dominio no importa nada: el salto lo dio la interfaz. Por eso se revisan las dos flechas prohibidas y no solo la del dominio.",
         retrospective:
-          "Flechas permitidas y prohibidas se demuestran en el grafo, no «en la cabeza». El error clásico es atar UI al SQL por velocidad de sprint. Pregunta: ¿por qué infrastructure→domain no es el mismo breach que domain→infrastructure? We Do: imprimir el grafo limpio y el PASS.",
+          "Las flechas permitidas y prohibidas se demuestran en el grafo. El error clásico es conectar la interfaz al SQL por velocidad. Pregunta: ¿por qué `infrastructure→domain` es válida y `domain→infrastructure` no? En We Do corregirás una regla que exige que todo apunte a `infrastructure`.",
       },
       {
         demoId: "S40-T2-B-DEMO",
         subtopicId: "S40-T2-B",
         environment: "local-python",
-        description: "Demo: dominio depende de Protocol CaseRepo; MemoryCaseRepo es el adapter",
+        description: "Demo: el dominio depende del Protocol CaseRepository; dos adaptadores lo cumplen",
         preamble:
-          "El dominio de triage de Red Andina no debe importar bibliotecas de acceso a bases de datos ni frameworks web: depende de un **port**. Esta demo tipa `open_case(repo: CaseRepo)` y pasa `MemoryCaseRepo` como adapter en memoria. No escribas: predice status, la flecha `domain<-adapters` y `implements_port`. Observa que puedes sustituir el adapter sin reescribir la regla.",
+          "El dominio de triage de Red Andina no debe importar bibliotecas de bases de datos ni frameworks web: depende de un **puerto**. Esta demo pasa a la misma función `open_case` un adaptador en memoria y otro con SQLite. No escribas: predice las dos líneas y piensa qué habría que cambiar en `open_case` para usar un tercero.",
         code: {
           language: 'python',
           title: "demo_ports_adapters_domain_dep.py",
-          code: `from typing import Protocol
+          code: `import sqlite3
+from typing import Protocol, runtime_checkable
 
-class CaseRepo(Protocol):
-    def get(self, cid: str) -> dict: ...
+@runtime_checkable
+class CaseRepository(Protocol):
+    def get(self, cid: str) -> dict | None: ...
 
-class MemoryCaseRepo:
-    def get(self, cid: str) -> dict:
-        return {"status": "open", "case_id": cid}
+class MemoryCaseRepository:
+    def __init__(self, filas: dict) -> None:
+        self.filas = filas
 
-def open_case(repo: CaseRepo, cid: str) -> str:
-    # dominio tipa el port; no importa bibliotecas de base de datos ni frameworks web
+    def get(self, cid: str) -> dict | None:
+        return {"case_id": cid, "status": self.filas[cid]} if cid in self.filas else None
+
+class SqlCaseRepository:
+    def __init__(self, filas: dict) -> None:
+        self.db = sqlite3.connect(":memory:")
+        self.db.execute("CREATE TABLE cases (case_id TEXT PRIMARY KEY, status TEXT)")
+        self.db.executemany("INSERT INTO cases VALUES (?, ?)", filas.items())
+
+    def get(self, cid: str) -> dict | None:
+        fila = self.db.execute("SELECT status FROM cases WHERE case_id = ?", (cid,)).fetchone()
+        return {"case_id": cid, "status": fila[0]} if fila else None
+
+class RepositorioRoto:
+    # el nombre suena bien, pero no tiene el método que pide el puerto
+    def buscar(self, cid: str) -> dict:
+        return {"status": "open"}
+
+def open_case(repo: CaseRepository, cid: str) -> str:
+    # el dominio usa el puerto; no sabe si detrás hay SQL
     return repo.get(cid)["status"]
 
-print("status", open_case(MemoryCaseRepo(), "CASE-9"))
-print("dep", "domain<-adapters")
-print("implements_port", True)`,
-          output: `status open
-dep domain<-adapters
-implements_port True`,
+filas = {"CASE-9": "open"}
+for repo in (MemoryCaseRepository(filas), SqlCaseRepository(filas)):
+    print(type(repo).__name__, "implements_port", isinstance(repo, CaseRepository), open_case(repo, "CASE-9"))
+print("RepositorioRoto implements_port", isinstance(RepositorioRoto(), CaseRepository))`,
+          output: `MemoryCaseRepository implements_port True open
+SqlCaseRepository implements_port True open
+RepositorioRoto implements_port False`,
         },
-        why: "DIP se demuestra con Protocol + adapter intercambiable + imports de dominio vacíos + contract tests. El sufijo *Repository* no es la regla; `implements_port` es checklist de lab. La flecha va hacia el dominio: puedes cambiar MemoryCaseRepo por SQL sin reescribir `open_case`. En We Do dejarás de exigir adapter==port.",
+        why: "`open_case` funciona igual con los dos adaptadores, y esa sustitución es la evidencia de DIP. `isinstance` descarta a `RepositorioRoto`, que no tiene `get`, aunque su nombre suene correcto. Tener el método no garantiza que responda bien; de eso se ocupan las pruebas de contrato que cuenta la ficha de We Do.",
         retrospective:
-          "Dependencia hacia el dominio, no hacia el framework. El error clásico es importar ORM en el núcleo «para ir más rápido». Pregunta: ¿qué cambia si sustituyes MemoryCaseRepo por SQL sin tocar open_case? We Do: checklist implements_port + imports vacíos + ≥3 tests.",
+          "Las dependencias apuntan al dominio y no al framework. El error clásico es importar el ORM (la biblioteca que traduce objetos a tablas) en el núcleo «para ir más rápido». Pregunta: ¿qué cambia en `open_case` si mañana los casos llegan de una API? En We Do revisarás fichas con `implements_port`, importaciones y pruebas.",
       },
       {
         demoId: "S40-T3-A-DEMO",
@@ -520,25 +687,30 @@ implements_port True`,
         environment: "local-python",
         description: "Demo: ACL de ER→intake que oculta score y expone solo case_id/source",
         preamble:
-          "Entre intake y ER de Red Andina el **score de ER no debe filtrarse a la UI de recepción** sin traducción. Esta demo aplica un ACL: del paquete ER solo salen case_id y source; score queda fuera. No escribas: predice el packet y por qué `acl True` y `no_leak True`. Observa la función translate_to_intake.",
+          "ER devuelve su resultado a intake, y el **score no debe aparecer en la pantalla de recepción** sin traducción. Esta demo compara el paquete crudo con el que pasa por la ACL, que solo deja `case_id` y `source`. No escribas: predice qué campos quedan en cada uno y qué imprime `fuga` en las dos líneas. Observa la función `translate_to_intake`.",
         code: {
           language: 'python',
           title: "demo_bounded_contexts_ubiquitous.py",
-          code: `def translate_to_intake(raw: dict) -> dict:
-    # ACL: ER no expone Score hacia intake; solo case_id + source
+          code: `TERMINOS_INTAKE = {"case_id", "source"}
+
+def translate_to_intake(raw: dict) -> dict:
+    # ACL: renombra lo que intake entiende y deja fuera lo demás
     return {"case_id": raw["id"], "source": raw["channel"]}
 
-packet = translate_to_intake({"id": "T-100", "channel": "email", "score": 0.9})
-print(packet)
-print("acl", "score" not in packet)
-print("no_leak", True)`,
-          output: `{'case_id': 'T-100', 'source': 'email'}
-acl True
-no_leak True`,
+def fuga(packet: dict) -> list[str]:
+    # campos que intake recibiría sin tenerlos en su lenguaje
+    return sorted(packet.keys() - TERMINOS_INTAKE)
+
+raw = {"id": "T-100", "channel": "email", "score": 0.9}
+packet = translate_to_intake(raw)
+print("sin ACL", raw, "fuga", fuga(raw))
+print("con ACL", packet, "fuga", fuga(packet))`,
+          output: `sin ACL {'id': 'T-100', 'channel': 'email', 'score': 0.9} fuga ['channel', 'id', 'score']
+con ACL {'case_id': 'T-100', 'source': 'email'} fuga []`,
         },
-        why: "El error de oficio es **mezclar modelos sin mapa**, no «prohibir palabras repetidas» en abstracto. El ACL declara la traducción ER→intake y oculta score. En DDD real un vocablo puede repetirse con significado local si el mapa lo declara; en We Do el lab pedirá tokens disjuntos + case→record como simplificación didáctica.",
+        why: "Sin la ACL llegan tres campos que intake no tiene en su vocabulario, entre ellos `score`. La función los traduce o los deja fuera, y `fuga` lo comprueba comparando contra los términos de intake. El problema es **mezclar modelos sin mapa**; que una palabra se repita en dos contextos es válido si el mapa la explica.",
         retrospective:
-          "ACL = frontera explícita de glosario. El error clásico es pintar score de ER en la pantalla de intake «porque ya está en el JSON». Pregunta: ¿qué campo del JSON ER no debe llegar a intake sin traducción? We Do: mapa disjunto + traducción case→record.",
+          "La ACL es una frontera de vocabulario escrita en código. El error clásico es mostrar el score de ER en la pantalla de intake «porque ya viene en el JSON». Pregunta: si ER agrega mañana un campo `match_reason`, ¿qué imprime `fuga` con ACL y sin ella? En We Do revisarás mapas con palabras repetidas.",
       },
       {
         demoId: "S40-T3-B-DEMO",
@@ -546,68 +718,80 @@ no_leak True`,
         environment: "local-python",
         description: "Demo: entity identity + VO Money (PEN) + servicio de fusión sin estado",
         preamble:
-          "En el modelo táctico de Red Andina, `CASE-001` se rastrea por **identidad** y 150 PEN se compara por **valor**. Esta demo muestra entity same, VO equal, merge_scores 0.7 y flags de lab vo_frozen / service_stateless. No escribas: predice cada print y por qué el servicio no guarda sesión. Observa que currency no es el id del caso.",
+          "En el modelo de Red Andina, `CASE-001` se rastrea por **identidad** y 150 PEN se compara por **valor**. Esta demo cambia el estado del caso, compara montos, intenta modificar un `Money` y llama dos veces al servicio que fusiona scores. No escribas: predice cada línea y piensa por qué el servicio da lo mismo en las dos llamadas.",
         code: {
           language: 'python',
           title: "demo_entities_vo_services.py",
-          code: `def same_entity(a: str, b: str) -> bool:
-    return a == b  # identidad estable
+          code: `from dataclasses import dataclass
 
-def same_vo(a: dict, b: dict) -> bool:
-    return a == b  # igualdad por valor (amount+currency)
+@dataclass(frozen=True)
+class Money:
+    amount: int
+    currency: str
 
 def merge_scores(a: float, b: float, w: float = 0.5) -> float:
     return round(w * a + (1 - w) * b, 3)  # servicio sin estado
 
-entity = "CASE-001"
-vo_a = {"amount": 150, "currency": "PEN"}
-vo_b = {"amount": 150, "currency": "PEN"}
-# Lab: assert de invariante (en prod: los valores no pueden cambiar)
-vo_frozen = True
-print("entity", entity, "same", same_entity(entity, "CASE-001"))
-print("vo_equal", same_vo(vo_a, vo_b))
-print("merged", merge_scores(0.8, 0.6))
-print("vo_frozen", vo_frozen)
-print("service_stateless", True)`,
-          output: `entity CASE-001 same True
-vo_equal True
-merged 0.7
-vo_frozen True
-service_stateless True`,
+antes = {"entity_id": "CASE-001", "status": "open"}
+despues = {"entity_id": "CASE-001", "status": "closed"}
+print("misma entity", antes["entity_id"] == despues["entity_id"], "mismos atributos", antes == despues)
+
+money = Money(150, "PEN")
+print("vo_equal", money == Money(150, "PEN"), "mismo objeto", money is Money(150, "PEN"))
+try:
+    money.amount = 9999
+except AttributeError as e:
+    print("vo inmutable:", e)
+print("merged", merge_scores(0.8, 0.6), merge_scores(0.8, 0.6))`,
+          output: `misma entity True mismos atributos False
+vo_equal True mismo objeto False
+vo inmutable: cannot assign to field 'amount'
+merged 0.7 0.7`,
         },
-        why: "Identidad de entity ≠ atributos mutables; VO se compara por amount+currency (150 PEN = 150 PEN). El servicio de fusión no guarda sesión. `vo_frozen` es assert de lab — en producción usarías un tipo que impida cambiar sus valores después de crearlo; el flag no congela el dict por magia. En We Do dejarás de mezclar currency con entity_id.",
+        why: "El caso cambió de estado y sigue siendo el mismo, porque su identidad es el id. Los dos montos son iguales aunque ocupen objetos distintos en memoria. `frozen=True` impide el cambio de verdad; una variable `vo_frozen = True` junto a un diccionario no impediría nada. En We Do dejarás de comparar la moneda con el id del caso.",
         retrospective:
-          "Tres herramientas tácticas, tres invariantes. El error clásico es usar el id de la entity como «moneda» del VO. Pregunta: ¿por qué 150 PEN = 150 PEN aunque sean dos dicts distintos en memoria? We Do: checklist de identidad + PEN + merge 0.7.",
+          "Son tres piezas con tres invariantes. El error clásico es usar el id de la entity como moneda del value object. Pregunta: si `merge_scores` guardara las llamadas anteriores en una lista, ¿por qué la segunda llamada podría dar otro número? En We Do repararás justo ese servicio.",
       },
       {
         demoId: "S40-T4-A-DEMO",
         subtopicId: "S40-T4-A",
         environment: "local-python",
-        description: "Demo: checklist C4 context/container + ADR accepted con rollback",
+        description: "Demo: C4 con context y container + ADR aceptado, con contenido y con rollback",
         preamble:
-          "Un diagrama C4 de Red Andina sin ADR es una foto; un ADR sin rollback es promesa sin freno. Esta demo comprueba niveles context+container y campos decision/alternatives/consequences/rollback con status accepted. No escribas: predice c4_ok, adr_ok y status. Observa qué falta en un draft incompleto.",
+          "Un diagrama C4 sin ADR muestra qué hay, pero no por qué se eligió. Esta demo revisa los niveles context y container y dos ADRs con los mismos títulos: uno completo y otro con el rollback vacío. No escribas: predice `adr_ok` en cada uno y qué campo aparece en la lista.",
         code: {
           language: 'python',
           title: "demo_c4_flow_adr.py",
-          code: `def adr_ready(c4: set[str], fields: set[str], status: str) -> bool:
-    return {"context", "container"} <= c4 and {
-        "decision", "alternatives", "consequences", "rollback"
-    } <= fields and status == "accepted"
+          code: `CAMPOS = ("context", "decision", "alternatives", "consequences", "rollback", "accepted_by")
 
-print("c4_ok", {"context", "container"} <= {"context", "container"})
-print("adr_ok", adr_ready(
-    {"context", "container"},
-    {"context", "decision", "alternatives", "consequences", "rollback"},
-    "accepted",
-))
-print("status", "accepted")`,
+def campos_vacios(adr: dict) -> list[str]:
+    return [campo for campo in CAMPOS if not adr.get(campo)]
+
+def adr_ready(adr: dict) -> bool:
+    return not campos_vacios(adr) and len(adr["alternatives"]) >= 2 and adr["status"] == "accepted"
+
+c4 = {"context": ["analista_triage", "banco_partner"], "container": ["api", "worker", "db", "object_store"]}
+completo = {
+    "context": "picos de intake en Lima",
+    "decision": "cola asíncrona",
+    "alternatives": ["HTTP síncrono", "lote nocturno"],
+    "consequences": ["baja el p95", "hay mensajes que vigilar"],
+    "rollback": "feature_flag_off",
+    "accepted_by": "arquitectura",
+    "status": "accepted",
+}
+sin_rollback = {**completo, "rollback": ""}
+
+print("c4_ok", all(c4[nivel] for nivel in ("context", "container")))
+for nombre, adr in (("completo", completo), ("sin_rollback", sin_rollback)):
+    print(nombre, adr["status"], "adr_ok", adr_ready(adr), campos_vacios(adr))`,
           output: `c4_ok True
-adr_ok True
-status accepted`,
+completo accepted adr_ok True []
+sin_rollback accepted adr_ok False ['rollback']`,
         },
-        why: "Rúbrica ADR: ≥2 alternatives, residual, rollback operable en ≤1 release y dueño que firma. Status `accepted` solo con campos presentes; draft incompleto → `RETURN_ADR_TO_DRAFT`. C4 mínimo es context+container. Un archivo con títulos vacíos no pasa CP-N4-A. En We Do dejarás de aceptar draft con <3 campos.",
+        why: "Los dos ADRs dicen `accepted` y tienen los mismos títulos, pero solo uno se puede revertir. La función lee el contenido, exige dos alternativas y una firma, y devuelve qué campo falta para que el autor sepa qué completar. Un ADR incompleto vuelve a borrador con `RETURN_ADR_TO_DRAFT`.",
         retrospective:
-          "C4 mínimo + ADR accepted con rollback operable en ≤1 release. El error clásico es un archivo con títulos vacíos que «parece» documentation. Pregunta: si status=accepted pero falta rollback, ¿c4_ok y adr_ok pueden mentir por separado? We Do: ensamblar ADR-001 accepted de oficio.",
+          "El mínimo es un C4 con context y container más un ADR aceptado que se pueda deshacer en una release o menos. El error clásico es un archivo con títulos vacíos que parece documentación. Pregunta: ¿qué cambia en la salida si `alternatives` trae una sola opción? En We Do revisarás el ADR-001.",
       },
       {
         demoId: "S40-T4-B-DEMO",
@@ -615,31 +799,35 @@ status accepted`,
         environment: "local-python",
         description: "Demo: evolución aditiva (v1 ⊆ v1.1) + deuda con dueño y retire_on",
         preamble:
-          "Evolucionar el payload de case en Red Andina sin romper consumidores: **aditivo**. Esta demo comprueba v1 ⊆ v11 (case_id, status + priority) y deuda del job async con owner platform y retire_on 2026-12-01. No escribas: predice additive, debt_owner y retire_on. Observa por qué borrar un campo de v1 sería breaking.",
+          "El payload (los datos que viajan) de un caso de Red Andina evoluciona sin romper a sus consumidores si el cambio es **aditivo**. Esta demo compara dos candidatos a v1.1: uno agrega `priority` y otro, además, renombra `status` a `state`. No escribas: predice `additive` en cada uno y qué campo pierde el consumidor. Al final revisa la deuda del job asíncrono.",
         code: {
           language: 'python',
           title: "demo_apis_events_debt_compat.py",
-          code: `def additive_ok(v1: set, v11: set) -> bool:
-    return v1 <= v11  # consumer contract: campos previos se conservan
+          code: `def perdidos(v1: set, v11: set) -> list[str]:
+    return sorted(v1 - v11)  # campos que un consumidor de v1 ya no encuentra
 
 v1 = {"case_id", "status"}
-v11 = {"case_id", "status", "priority"}
-debt = {"owner": "platform", "retire_on": "2026-12-01", "event": "case.created"}
-print("additive", additive_ok(v1, v11))
-print("debt_owner", debt["owner"])
-print("retire_on", debt["retire_on"])`,
-          output: `additive True
-debt_owner platform
-retire_on 2026-12-01`,
+candidatos = {
+    "agrega": {"case_id", "status", "priority"},
+    "renombra": {"case_id", "state", "priority"},
+}
+for nombre, v11 in candidatos.items():
+    print(nombre, "additive", v1 <= v11, "perdidos", perdidos(v1, v11))
+
+debt = {"owner": "platform", "retire_on": "2026-12-01", "item": "job de la cola de intake"}
+print("debt_ok", bool(debt["owner"] and debt["retire_on"]), debt["owner"], debt["retire_on"])`,
+          output: `agrega additive True perdidos []
+renombra additive False perdidos ['status']
+debt_ok True platform 2026-12-01`,
         },
-        why: "Consumer contract verde = campos previos conservados (v1 ⊆ v_next). `BLOCK_BREAKING_CHANGE` si se eliminan; deuda sin `retire_on` no se negocia a ciegas (`NEGOTIATE_VERSION`). Owner + fecha de retiro son obligatorios. En We Do invertirás el subconjunto del starter (que pide v11 ⊂ v1 por error).",
+        why: "Los dos candidatos tienen tres campos, así que contar no sirve: `v1 <= v11` pregunta si todo v1 sigue presente. El renombrado pierde `status` y se detiene con `BLOCK_BREAKING_CHANGE`. La deuda se revisa aparte, porque una fecha ausente no rompe a ningún consumidor; esa conversación es `NEGOTIATE_VERSION`.",
         retrospective:
-          "Aditivo + deuda fechada = evolución gobernada. El error clásico es «limpiar» v1 quitando status. Pregunta: si v11 = {case_id, priority}, ¿additive_ok es True o False y por qué el consumidor antiguo se rompe? We Do: v1 ⊆ v11 + vista del consumidor + debt.",
+          "Un cambio aditivo y una deuda con fecha se comprueban por separado. El error clásico es «limpiar» v1 quitando `status`. Pregunta: si v1.1 fuera `{case_id, priority}`, ¿qué imprimiría `perdidos`? En We Do corregirás un subconjunto invertido.",
       },
     ],
   },
   weDo: {
-    intro: "S40 · Laboratorio del dossier de arquitectura gobernada para Red Andina (organización ficticia, Lima sintético): 24 retos locales sobre CASO-LIM-040. E1 repara un defecto y, en subtemas clave, ensambla un artefacto de oficio (capas, ports/DIP, context map, entity/VO, mini C4+ADR, consumer contract). E2 separa valid/invalid/missing. E3 demuestra recuperación fail-closed (CONTINUE / breach / REQUEST_*). Fixtures sintéticos con vocabulario intake→ER→triage→reporting.",
+    intro: "Laboratorio del dossier de arquitectura de Red Andina (organización ficticia, Lima sintética): 24 ejercicios sobre `CASO-LIM-040`. En cada subtema, E1 repara una regla y la prueba con varios casos. E2 separa la ficha que cumple, la que incumple y la que llega incompleta. E3 decide qué hacer con cada una: seguir, detener o pedir a una persona el dato que falta, sin completar nada por su cuenta (fail-closed).",
     steps: [
       {
         id: "S40-T1-A-E1",
@@ -647,42 +835,63 @@ retire_on 2026-12-01`,
         kind: "guided",
         title: "Latencia en budget con dueño",
         preamble:
-          "- **Contexto:** en CASO-LIM-040-1A el dossier de Red Andina exige un escenario QA con latencia p95 bajo umbral y dueño de plataforma.\n- **Meta:** corregir el predicado de contrato (observed ≤ target y owner truthy).\n- **Éxito:** una línea `S40-T1-A PASS`.\n- **Límites:** no mutes el fixture; no inventes PII; el DEFECT está en la comparación, no en los datos.",
+          "- **Contexto:** el dossier de Red Andina exige que cada escenario de calidad tenga la latencia p95 bajo el umbral y un dueño. El revisor actual aprueba justo los casos lentos.\n- **Meta:** corregir la regla y probarla con cuatro casos.\n- **Éxito:** pasan `normal` y `en_el_umbral`; no pasan `lento` ni `sin_dueno`.\n- **Límites:** no cambies los datos de los casos ni inventes un dueño.",
         instruction:
-          "S40-T1-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `meets_contract` usa `observed_ms >= target_ms` (DEFECT).\n2. Cámbialo a `observed_ms <= target_ms` y exige `bool(owner)`.\n3. Conserva el print de status.\n4. Debe imprimir `S40-T1-A PASS`.",
-        hint: "El DEFECT está en la dirección de la comparación (`>=` vs. `<=`); no en los números del fixture.",
+          "S40-T1-A-E1 · 1. Ejecuta el starter y compara cada línea con lo que esperas del caso.\n2. Corrige el sentido de la comparación entre `observed_ms` y `target_ms`.\n3. Exige además que `owner` tenga contenido.\n4. Salida: una línea por caso, con `PASS` o `NO_PASS`.",
+        hint: "Una latencia de 410 ms con umbral de 300 no debería pasar: mira hacia dónde apunta la comparación.",
         hints: [
-          "El DEFECT está en la dirección de la comparación (`>=` vs. `<=`); no en los números del fixture.",
-          "El predicado correcto exige observed ≤ target y owner truthy; con 280 y 300 el happy path debe ser PASS.",
+          "Una latencia de 410 ms con umbral de 300 no debería pasar: mira hacia dónde apunta la comparación.",
+          "Igualar el umbral cumple el acuerdo, así que la comparación admite la igualdad. Une la segunda condición con `and`: un texto vacío cuenta como falso.",
         ],
-        edgeCases: ["falta owner", "fixture adverso: observed_ms > target_ms", "CASO-LIM-040-1A es sintético"],
-        tests: "El fixture `CASO-LIM-040-1A` satisface un predicado de dominio real; imprime `S40-T1-A PASS` y el assert booleano pasa.",
+        edgeCases: ["latencia igual al umbral", "dueño vacío", "el caso CASO-LIM-040-1A es sintético"],
+        tests: "Cuatro casos de `CASO-LIM-040-1A`: `normal` y `en_el_umbral` imprimen `PASS`; `lento` y `sin_dueno` imprimen `NO_PASS`.",
         feedback:
-          "Con observed 280 y target 300 el contrato es True solo si la comparación es ≤. Si invertiste a ≥, el happy path falla y el adverso de E2 «parece» válido: el gate de QA se vuelve inútil en el dossier de Lima.",
+          "El caso `en_el_umbral` distingue `<=` de `<`: 300 ms con umbral de 300 cumple lo acordado. El caso `sin_dueno` tiene buena latencia y aun así no pasa, porque nadie responde por ese número.",
         retrospective:
-          "Umbral medible + dueño contactable es el mínimo de un QA auditable. Invertir observed/target no «arregla» el adverso de E2: lo disfraza de válido. Pregunta: con 280 vs. 300, ¿qué imprime el gate si usas `>=` y por qué el happy path miente? Siguiente (E2): tres rutas schema / contenido / missing.",
+          "Una sola prueba con 280 ms no habría mostrado la diferencia entre `<=` y `<`. Pregunta: ¿qué línea cambia si olvidas exigir el dueño y cuáles dos cambian si inviertes la comparación? En E2 separarás «falta un dato» de «no cumple».",
         starterCode: {
           language: 'python',
           title: "s40-t1-a-e1.py",
-          code: `# CASO-LIM-040 · QA scenario ops peak
-# DEFECT: contrato QA latency invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-record = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":280,"target_ms":300,"owner":"platform"}}
-# DEFECT: p95 en budget usa observed <= target (aquí está invertido)
-meets_contract = record["observed_ms"] >= record["target_ms"]
-status = "PASS" if meets_contract else "REJECT_QA_SCENARIO"
-print("S40-T1-A", status)
+          code: `# CASO-LIM-040-1A · escenario de calidad del intake (sintético)
+base = {
+    "case_id": "CASO-LIM-040-1A", "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+    "environment": "peak", "response": "serve", "observed_ms": 280, "target_ms": 300, "owner": "platform",
+}
+casos = {
+    "normal": base,
+    "en_el_umbral": {**base, "observed_ms": 300},
+    "lento": {**base, "observed_ms": 410},
+    "sin_dueno": {**base, "owner": ""},
+}
+for nombre, record in casos.items():
+    # DEFECT: aprueba lo lento y no mira quién responde
+    meets_contract = record["observed_ms"] >= record["target_ms"]
+    status = "PASS" if meets_contract else "NO_PASS"
+    print("S40-T1-A", nombre, status)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t1-a-e1.py",
-          code: `record = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":280,"target_ms":300,"owner":"platform"}}
-meets_contract = record["observed_ms"] <= record["target_ms"] and bool(record["owner"])
-status = "PASS" if meets_contract else "REJECT_QA_SCENARIO"
-print("S40-T1-A", status)
-assert meets_contract is True` ,
-          output: `S40-T1-A PASS` ,
+          code: `base = {
+    "case_id": "CASO-LIM-040-1A", "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+    "environment": "peak", "response": "serve", "observed_ms": 280, "target_ms": 300, "owner": "platform",
+}
+casos = {
+    "normal": base,
+    "en_el_umbral": {**base, "observed_ms": 300},
+    "lento": {**base, "observed_ms": 410},
+    "sin_dueno": {**base, "owner": ""},
+}
+for nombre, record in casos.items():
+    meets_contract = record["observed_ms"] <= record["target_ms"] and bool(record["owner"])
+    status = "PASS" if meets_contract else "NO_PASS"
+    print("S40-T1-A", nombre, status)
+` ,
+          output: `S40-T1-A normal PASS
+S40-T1-A en_el_umbral PASS
+S40-T1-A lento NO_PASS
+S40-T1-A sin_dueno NO_PASS` ,
         },
       },
       {
@@ -691,59 +900,76 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de escenario QA",
         preamble:
-          "- **Contexto:** el gate del dossier no solo mira el dict: primero exige campos, luego mide latencia.\n- **Meta:** implementar `assess` que separe válido, adverso (410 ms) y sin owner.\n- **Éxito:** `PASS REJECT_QA_SCENARIO MISSING:owner`.\n- **Límites:** calcula `missing` antes de leer owner; no rellenes owner; datos sintéticos CASO-LIM-040-1A.",
+          "- **Contexto:** el dossier recibe fichas completas, fichas lentas y fichas con el dueño ausente o en blanco. Cada situación necesita una respuesta distinta.\n- **Meta:** que `assess` devuelva `PASS`, `REJECT_QA_SCENARIO` o `MISSING:owner` según el caso.\n- **Éxito:** `owner_vacio` recibe la misma respuesta que `sin_campo_owner`.\n- **Límites:** busca los huecos antes de comparar latencias; no rellenes el dueño.",
         instruction:
-          "S40-T1-A-E2 · 1. Revisa el starter: PASS si `observed_ms >= target_ms` (DEFECT).\n2. Corrige a observed ≤ target y owner truthy.\n3. Conserva la rama MISSING por campos ausentes.\n4. Imprime las tres salidas en orden.",
-        hint: "Primero se calcula `missing`; ningún acceso a owner debe ocurrir antes de esa rama.",
+          "S40-T1-A-E2 · 1. Ejecuta el starter: solo detecta el campo ausente y aprueba lo lento.\n2. Haz que `missing` incluya también los campos con texto vacío.\n3. Corrige la comparación de latencia.\n4. Salida: una línea por caso con su veredicto.",
+        hint: "`required - record.keys()` compara nombres de campos; nunca mira los valores.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a owner debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S40-T1-A: latencia observada contra umbral y dueño. El fixture adverso debe fallar por contenido, no por schema.",
+          "`required - record.keys()` compara nombres de campos; nunca mira los valores.",
+          "Recorre `required` y conserva cada campo cuyo `record.get(campo)` sea `None` o `\"\"`. Así 0 y `False` siguen siendo valores válidos.",
         ],
-        edgeCases: ["falta owner", "fixture adverso: observed_ms > target_ms", "CASO-LIM-040-1A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `owner` ausente y produce exactamente `PASS REJECT_QA_SCENARIO MISSING:owner`.",
+        edgeCases: ["dueño ausente", "dueño vacío", "latencia igual al umbral", "el caso CASO-LIM-040-1A es sintético"],
+        tests: "Cinco casos: dos `PASS`, un `REJECT_QA_SCENARIO` por latencia y dos `MISSING:owner`, uno por campo ausente y otro por campo vacío.",
         feedback:
-          "Tres salidas distintas: umbral OK + owner → PASS; latencia 410 ms → REJECT_QA_SCENARIO; sin owner → MISSING:owner. Schema se evalúa antes que el contenido del escenario.",
+          "Un campo ausente y uno en blanco dejan el mismo hueco, así que reciben la misma respuesta. `REJECT_QA_SCENARIO` queda para la ficha completa que supera el umbral: ahí ya hay una medida que discutir.",
         retrospective:
-          "Schema (MISSING) se evalúa antes que contenido (REJECT). Acceder a `owner` cuando falta tumba el flujo; rellenar `platform` en silencio es otro anti-patrón. Pregunta: ¿por qué 410 ms con owner no es `MISSING`? Luego (E3): CONTINUE / REJECT / REQUEST en fail-closed.",
+          "Primero se comprueba si hay datos y después si cumplen. Pregunta: ¿por qué 410 ms con dueño no es `MISSING`? En E3 el hueco dejará de ser un mensaje y se convertirá en una petición al dueño del escenario.",
         starterCode: {
           language: 'python',
           title: "s40-t1-a-e2.py",
-          code: `# CASO-LIM-040 · assess QA latency scenario
-# DEFECT: PASS si observed_ms >= target (falla al revés)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-1A · tres respuestas para una ficha de calidad (sintético)
+# DEFECT: un campo en blanco cuenta como dato y la comparación está al revés
 def assess(record: dict) -> str:
-    required = {"case_id", "source", "stimulus", "environment", "response", "observed_ms", "target_ms", "owner"}
+    required = {"case_id", "source", "stimulus", "artifact", "environment", "response", "observed_ms", "target_ms", "owner"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     return "PASS" if record["observed_ms"] >= record["target_ms"] else "REJECT_QA_SCENARIO"
 
-valid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":280,"target_ms":300,"owner":"platform"}}
-invalid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":410,"target_ms":300,"owner":"platform"}}
-incomplete = {**valid}
-incomplete.pop("owner")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-1A", "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+    "environment": "peak", "response": "serve", "observed_ms": 280, "target_ms": 300, "owner": "platform",
+}
+casos = {
+    "normal": base,
+    "en_el_umbral": {**base, "observed_ms": 300},
+    "lento": {**base, "observed_ms": 410},
+    "sin_campo_owner": {k: v for k, v in base.items() if k != "owner"},
+    "owner_vacio": {**base, "owner": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t1-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "source", "stimulus", "environment", "response", "observed_ms", "target_ms", "owner"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "source", "stimulus", "artifact", "environment", "response", "observed_ms", "target_ms", "owner"}
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["observed_ms"] <= record["target_ms"] and bool(record["owner"]) else "REJECT_QA_SCENARIO"
+    return "PASS" if record["observed_ms"] <= record["target_ms"] else "REJECT_QA_SCENARIO"
 
-valid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":280,"target_ms":300,"owner":"platform"}}
-invalid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":410,"target_ms":300,"owner":"platform"}}
-incomplete = {**valid}
-incomplete.pop("owner")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-1A", "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+    "environment": "peak", "response": "serve", "observed_ms": 280, "target_ms": 300, "owner": "platform",
+}
+casos = {
+    "normal": base,
+    "en_el_umbral": {**base, "observed_ms": 300},
+    "lento": {**base, "observed_ms": 410},
+    "sin_campo_owner": {k: v for k, v in base.items() if k != "owner"},
+    "owner_vacio": {**base, "owner": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS REJECT_QA_SCENARIO MISSING:owner` ,
+          output: `normal PASS
+en_el_umbral PASS
+lento REJECT_QA_SCENARIO
+sin_campo_owner MISSING:owner
+owner_vacio MISSING:owner` ,
         },
       },
       {
@@ -752,59 +978,75 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: CONTINUE o REQUEST_QA_OWNER",
         preamble:
-          "- **Contexto:** en plataforma de Red Andina no se inventa un dueño de QA cuando falta: se pide evidencia.\n- **Meta:** decidir CONTINUE / REJECT_QA_SCENARIO / REQUEST_QA_OWNER.\n- **Éxito:** `CONTINUE REJECT_QA_SCENARIO REQUEST_QA_OWNER`.\n- **Límites:** missing → REQUEST_QA_OWNER (no CONTINUE); no inventes owner; breach de latencia cierra con REJECT.",
+          "- **Contexto:** en Red Andina no se inventa un dueño cuando falta: se pide. Una ficha puede estar incompleta y ser lenta a la vez.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REJECT_QA_SCENARIO` o `REQUEST_QA_OWNER`.\n- **Éxito:** `lento_y_sin_owner` pide primero el dueño.\n- **Límites:** un hueco no equivale a cumplir ni a incumplir; no asignes `platform` por defecto.",
         instruction:
-          "S40-T1-A-E3 · Salida: debe devolver el PASS del contrato. 1. Lee el DEFECT: missing devuelve CONTINUE y pred usa ≥.\n2. En `decide`, missing → `REQUEST_QA_OWNER`.\n3. Completos: CONTINUE solo si observed ≤ target y owner; si no → REJECT_QA_SCENARIO.\n4. Imprime las tres decisiones en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `REQUEST_QA_OWNER` antes de evaluar el contenido.",
+          "S40-T1-A-E3 · 1. Ejecuta el starter: deja seguir las fichas sin dueño.\n2. Con cualquier hueco, `decide` debe devolver `REQUEST_QA_OWNER`.\n3. Con la ficha completa, sigue solo si la latencia cumple el umbral; si no, la rechaza.\n4. Salida: una decisión por caso.",
+        hint: "Si falta un dato, todavía no sabes si la ficha cumple; resuelve esa rama antes de comparar.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REQUEST_QA_OWNER` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró latencia observada contra umbral y dueño; solo ese caso devuelve `CONTINUE`.",
+          "Si falta un dato, todavía no sabes si la ficha cumple; resuelve esa rama antes de comparar.",
+          "La rama de `missing` va primero y termina la función. Debajo queda la misma regla de latencia de E2, con `CONTINUE` en lugar de `PASS`.",
         ],
-        edgeCases: ["falta owner", "fixture adverso: observed_ms > target_ms", "CASO-LIM-040-1A es sintético"],
-        tests: "Fixtures `CASO-LIM-040-1A`, adverso y sin `owner` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["dueño vacío", "ficha lenta y además sin dueño", "el caso CASO-LIM-040-1A es sintético"],
+        tests: "Cuatro casos: `CONTINUE`, `REJECT_QA_SCENARIO` y dos `REQUEST_QA_OWNER`, incluido el que también es lento.",
         feedback:
-          "Fail-closed: CONTINUE solo con escenario medible; breach es REJECT_QA_SCENARIO; sin owner es REQUEST_QA_OWNER — no CONTINUE silencioso ni rellenar `platform` por defecto.",
+          "La ficha `lento_y_sin_owner` pide el dueño antes de rechazar, porque alguien tiene que confirmar la medida y recibir el rechazo. Rellenar `platform` por defecto cerraría la rama con un responsable que nunca aceptó.",
         retrospective:
-          "REQUEST_* pide evidencia; REJECT_* cierra el breach; CONTINUE solo con escenario medible y dueño firmable. El error clásico es tratar «falta owner» como OK o inventar `platform` en silencio. Pregunta: ¿por qué no rellenar el dueño por defecto y seguir el pipeline?",
+          "`REQUEST_QA_OWNER` pide un dato y `REJECT_QA_SCENARIO` informa un incumplimiento. El error clásico es tratar la ausencia como permiso. Pregunta: ¿a quién enviarías la petición si el dueño anterior dejó el equipo?",
         starterCode: {
           language: 'python',
           title: "s40-t1-a-e3.py",
-          code: `# CASO-LIM-040 · decide REJECT_QA_SCENARIO
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-1A · decidir con una ficha incompleta (sintético)
+# DEFECT: la ficha con huecos sigue adelante y la comparación está al revés
 def decide(record: dict) -> str:
-    required = {"case_id", "source", "stimulus", "environment", "response", "observed_ms", "target_ms", "owner"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "source", "stimulus", "artifact", "environment", "response", "observed_ms", "target_ms", "owner"}
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["observed_ms"] >= record["target_ms"] else "REJECT_QA_SCENARIO"
 
-valid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":280,"target_ms":300,"owner":"platform"}}
-invalid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":410,"target_ms":300,"owner":"platform"}}
-uncertain = {**valid}
-uncertain.pop("owner")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-1A", "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+    "environment": "peak", "response": "serve", "observed_ms": 280, "target_ms": 300, "owner": "platform",
+}
+casos = {
+    "normal": base,
+    "lento": {**base, "observed_ms": 410},
+    "owner_vacio": {**base, "owner": ""},
+    "lento_y_sin_owner": {**base, "observed_ms": 410, "owner": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t1-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "source", "stimulus", "environment", "response", "observed_ms", "target_ms", "owner"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "source", "stimulus", "artifact", "environment", "response", "observed_ms", "target_ms", "owner"}
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "REQUEST_QA_OWNER"
-    return "CONTINUE" if record["observed_ms"] <= record["target_ms"] and bool(record["owner"]) else "REJECT_QA_SCENARIO"
+    return "CONTINUE" if record["observed_ms"] <= record["target_ms"] else "REJECT_QA_SCENARIO"
 
-valid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":280,"target_ms":300,"owner":"platform"}}
-invalid = {"case_id": "CASO-LIM-040-1A", **{"source":"ops","stimulus":"100 req/s","environment":"peak","response":"serve","observed_ms":410,"target_ms":300,"owner":"platform"}}
-uncertain = {**valid}
-uncertain.pop("owner")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_QA_SCENARIO", "REQUEST_QA_OWNER"]` ,
-          output: `CONTINUE REJECT_QA_SCENARIO REQUEST_QA_OWNER` ,
+base = {
+    "case_id": "CASO-LIM-040-1A", "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+    "environment": "peak", "response": "serve", "observed_ms": 280, "target_ms": 300, "owner": "platform",
+}
+casos = {
+    "normal": base,
+    "lento": {**base, "observed_ms": 410},
+    "owner_vacio": {**base, "owner": ""},
+    "lento_y_sin_owner": {**base, "observed_ms": 410, "owner": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `normal CONTINUE
+lento REJECT_QA_SCENARIO
+owner_vacio REQUEST_QA_OWNER
+lento_y_sin_owner REQUEST_QA_OWNER` ,
         },
       },
       {
@@ -813,42 +1055,60 @@ assert results == ["CONTINUE", "REJECT_QA_SCENARIO", "REQUEST_QA_OWNER"]` ,
         kind: "guided",
         title: "Elegir por min_score y residual",
         preamble:
-          "- **Contexto:** en CASO-LIM-040-1B el dueño `arquitectura` debe firmar un residual ≤ 2 al elegir async vs. sync.\n- **Meta:** corregir la selección (min de scores, no max) y exigir residual_risk ≤ 2.\n- **Éxito:** `S40-T1-B PASS`.\n- **Límites:** no mutes scores ni selected; no inventes residual; solo corrige el predicado.",
+          "- **Contexto:** la mesa de arquitectura firma la opción de menor costo ponderado con un residual de 2 o menos. El revisor actual aprueba la más cara.\n- **Meta:** corregir la selección y exigir el límite del residual.\n- **Éxito:** solo `menor_costo` imprime `PASS`.\n- **Límites:** no cambies los costos ni la opción elegida en cada caso.",
         instruction:
-          "S40-T1-B-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: compara `selected` con `max(...)` (DEFECT).\n2. Cámbialo a `min(record[\"scores\"], key=...)` y añade residual ≤ 2.\n3. Imprime `S40-T1-B` y el status.\n4. Debe ser PASS con selected async.",
-        hint: "score = costo → min(scores); residual_risk ≤ 2; risk_owner debe existir en el fixture.",
+          "S40-T1-B-E1 · 1. Ejecuta el starter y mira qué opción aprueba.\n2. Los `scores` son costos ponderados, como la tabla de la teoría: corrige la función que elige.\n3. Añade el límite del residual, que se acepta hasta 2.\n4. Salida: una línea por caso con `PASS` o `REOPEN_TRADEOFF`.",
+        hint: "Un número alto en `scores` es más caro, no mejor.",
         hints: [
-          "selected == min(scores, key=scores.get) and residual_risk <= 2.",
-          "No uses max: un score alto es peor costo, no mejor utilidad.",
+          "Un número alto en `scores` es más caro, no mejor.",
+          "`min(d, key=d.get)` devuelve la clave con el valor más bajo. El residual es una segunda condición, unida con `and`.",
         ],
-        edgeCases: ["falta residual_risk", "fixture adverso: selected ≠ min(scores) o residual_risk > 2", "CASO-LIM-040-1B es sintético"],
-        tests: "El fixture `CASO-LIM-040-1B` satisface un predicado de dominio real; imprime `S40-T1-B PASS` y el assert booleano pasa.",
+        edgeCases: ["opción más cara", "residual por encima de 2", "el caso CASO-LIM-040-1B es sintético"],
+        tests: "Tres casos de `CASO-LIM-040-1B`: `menor_costo` imprime `PASS`; `mas_caro` y `residual_alto` imprimen `REOPEN_TRADEOFF`.",
         feedback:
-          "Score alto es peor costo. Con max el starter «valida» la opción cara; con min + residual ≤ 2 el trade-off es promocionable en Red Andina. Sin residual no hay decisión firmable por arquitectura.",
+          "`residual_alto` elige bien y aun así se reabre: el costo y el riesgo se aprueban por separado. Si solo cambias `max` por `min`, esa línea sigue en `PASS` y muestra que falta la segunda condición.",
         retrospective:
-          "min_score + residual con umbral es el contrato de T1-B. El starter con `max` «valida» la opción cara y deja el residual fuera del predicado. Pregunta: ¿por qué residual=2 con async min es PASS y residual=4 no? Siguiente (E2): PASS / REOPEN / MISSING residual.",
+          "Con `max` se firma la opción cara. Pregunta: ¿por qué un residual de 2 pasa y uno de 4 reabre la decisión? En E2 aparecerán fichas sin residual o sin la persona que lo firma.",
         starterCode: {
           language: 'python',
           title: "s40-t1-b-e1.py",
-          code: `# CASO-LIM-040 · architecture tradeoff scores
-# DEFECT: selección tradeoff invertida
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-record = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":3.8,"async":2.2},"selected":"async","risk_owner":"arquitectura","residual_risk":2}}
-# DEFECT: usa max (utilidad) en vez de min (costo ponderado, menor es mejor)
-meets_contract = record["selected"] == max(record["scores"], key=record["scores"].get)
-status = "PASS" if meets_contract else "REOPEN_TRADEOFF"
-print("S40-T1-B", status)
+          code: `# CASO-LIM-040-1B · costo ponderado y riesgo residual (sintético)
+base = {
+    "case_id": "CASO-LIM-040-1B", "scores": {"sync": 3.8, "async": 2.2},
+    "selected": "async", "risk_owner": "arquitectura", "residual_risk": 2,
+}
+casos = {
+    "menor_costo": base,
+    "mas_caro": {**base, "selected": "sync"},
+    "residual_alto": {**base, "residual_risk": 4},
+}
+for nombre, record in casos.items():
+    # DEFECT: premia el costo más alto y no revisa el riesgo
+    meets_contract = record["selected"] == max(record["scores"], key=record["scores"].get)
+    status = "PASS" if meets_contract else "REOPEN_TRADEOFF"
+    print("S40-T1-B", nombre, status)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t1-b-e1.py",
-          code: `record = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":3.8,"async":2.2},"selected":"async","risk_owner":"arquitectura","residual_risk":2}}
-meets_contract = record["selected"] == min(record["scores"], key=record["scores"].get) and record["residual_risk"] <= 2
-status = "PASS" if meets_contract else "REOPEN_TRADEOFF"
-print("S40-T1-B", status)
-assert meets_contract is True` ,
-          output: `S40-T1-B PASS` ,
+          code: `base = {
+    "case_id": "CASO-LIM-040-1B", "scores": {"sync": 3.8, "async": 2.2},
+    "selected": "async", "risk_owner": "arquitectura", "residual_risk": 2,
+}
+casos = {
+    "menor_costo": base,
+    "mas_caro": {**base, "selected": "sync"},
+    "residual_alto": {**base, "residual_risk": 4},
+}
+for nombre, record in casos.items():
+    meets_contract = record["selected"] == min(record["scores"], key=record["scores"].get) and record["residual_risk"] <= 2
+    status = "PASS" if meets_contract else "REOPEN_TRADEOFF"
+    print("S40-T1-B", nombre, status)
+` ,
+          output: `S40-T1-B menor_costo PASS
+S40-T1-B mas_caro REOPEN_TRADEOFF
+S40-T1-B residual_alto REOPEN_TRADEOFF` ,
         },
       },
       {
@@ -857,39 +1117,47 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess de trade-off en tres rutas",
         preamble:
-          "- **Contexto:** el gate reabre trade-offs elegidos por moda o con residual alto; sin residual_risk no hay schema completo.\n- **Meta:** enrutar válido (async min), adverso (selected mal / residual 4) e incompleto.\n- **Éxito:** `PASS REOPEN_TRADEOFF MISSING:residual_risk`.\n- **Límites:** missing primero; no inventes residual; no uses max.",
+          "- **Contexto:** a la mesa llegan decisiones elegidas por moda, con residual alto, sin residual o sin la firma de quien lo acepta.\n- **Meta:** separar `PASS`, `REOPEN_TRADEOFF` y `MISSING:` con el nombre del campo que falta.\n- **Éxito:** `residual_cero` pasa y `sin_firma` devuelve `MISSING:risk_owner`.\n- **Límites:** un residual de 0 es un dato, no un hueco; no inventes valores.",
         instruction:
-          "S40-T1-B-E2 · 1. Starter da PASS si selected es max (DEFECT).\n2. Corrige a min + residual ≤ 2.\n3. Conserva MISSING de residual_risk.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a residual_risk debe ocurrir antes de esa rama.",
+          "S40-T1-B-E2 · 1. Ejecuta el starter y localiza los cuatro casos mal clasificados.\n2. Trata como hueco un campo ausente, `None` o un texto vacío, y conserva el 0 como valor.\n3. Aprueba solo la opción de menor costo con residual de 2 o menos.\n4. Salida: una línea por caso.",
+        hint: "Preguntar `if not record[campo]` confundiría el residual 0 con un dato ausente.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a residual_risk debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S40-T1-B: alternativa con menor score y riesgo residual aceptable. El fixture adverso debe fallar por contenido, no por schema.",
+          "Preguntar `if not record[campo]` confundiría el residual 0 con un dato ausente.",
+          "Usa la misma búsqueda de huecos de T1-A-E2, que compara con `None` y con el texto vacío. Después reutiliza la regla completa de E1.",
         ],
-        edgeCases: ["falta residual_risk", "fixture adverso: selected ≠ min(scores) o residual_risk > 2", "CASO-LIM-040-1B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `residual_risk` ausente y produce exactamente `PASS REOPEN_TRADEOFF MISSING:residual_risk`.",
+        edgeCases: ["residual 0", "residual ausente", "firma vacía", "el caso CASO-LIM-040-1B es sintético"],
+        tests: "Seis casos: `PASS` para `menor_costo` y `residual_cero`; `REOPEN_TRADEOFF` para `mas_caro` y `residual_alto`; `MISSING:` con su campo para los dos incompletos.",
         feedback:
-          "min_score + residual OK → PASS; moda o residual alto → REOPEN_TRADEOFF; sin residual_risk → MISSING. No inventes residual=0 para «cerrar el ticket».",
+          "`sin_firma` tiene un buen costo y un buen residual, pero nadie aceptó ese riesgo. `residual_cero` pasa porque alguien lo estimó en 0, que no es lo mismo que no haberlo estimado.",
         retrospective:
-          "REOPEN_TRADEOFF es breach de **contenido** (score o residual mal); MISSING es **schema** (falta residual_risk). No son el mismo ticket en la mesa. Pregunta: si selected es max y residual=4, ¿por qué no basta con «arreglar» solo el residual? Luego (E3): ESCALATE_RESIDUAL_RISK ante incertidumbre.",
+          "Una decisión mal elegida se reabre y una ficha incompleta se completa: son dos trabajos distintos para la mesa. Pregunta: ¿qué pasaría en tu función si el residual llegara como el texto `\"2\"`? En E3 la ausencia se escala a una persona.",
         starterCode: {
           language: 'python',
           title: "s40-t1-b-e2.py",
-          code: `# CASO-LIM-040 · assess tradeoff scores
-# DEFECT: PASS si selected es max score (pred invertido de riesgo)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-1B · clasificar decisiones de la mesa (sintético)
+# DEFECT: aprueba la opción más cara y no ve los campos en blanco
 def assess(record: dict) -> str:
     required = {"case_id", "scores", "selected", "risk_owner", "residual_risk"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["selected"] == max(record["scores"], key=record["scores"].get) else "REOPEN_TRADEOFF"
+    ok = record["selected"] == max(record["scores"], key=record["scores"].get)
+    return "PASS" if ok else "REOPEN_TRADEOFF"
 
-valid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":3.8,"async":2.2},"selected":"async","risk_owner":"arquitectura","residual_risk":2}}
-invalid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":2.0,"async":4.2},"selected":"async","risk_owner":"arquitectura","residual_risk":4}}
-incomplete = {**valid}
-incomplete.pop("residual_risk")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-1B", "scores": {"sync": 3.8, "async": 2.2},
+    "selected": "async", "risk_owner": "arquitectura", "residual_risk": 2,
+}
+casos = {
+    "menor_costo": base,
+    "mas_caro": {**base, "selected": "sync"},
+    "residual_alto": {**base, "residual_risk": 4},
+    "residual_cero": {**base, "residual_risk": 0},
+    "sin_residual": {k: v for k, v in base.items() if k != "residual_risk"},
+    "sin_firma": {**base, "risk_owner": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -897,19 +1165,33 @@ print(*results)
           title: "s40-t1-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "scores", "selected", "risk_owner", "residual_risk"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["selected"] == min(record["scores"], key=record["scores"].get) and record["residual_risk"] <= 2 else "REOPEN_TRADEOFF"
+    ok = record["selected"] == min(record["scores"], key=record["scores"].get) and record["residual_risk"] <= 2
+    return "PASS" if ok else "REOPEN_TRADEOFF"
 
-valid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":3.8,"async":2.2},"selected":"async","risk_owner":"arquitectura","residual_risk":2}}
-invalid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":2.0,"async":4.2},"selected":"async","risk_owner":"arquitectura","residual_risk":4}}
-incomplete = {**valid}
-incomplete.pop("residual_risk")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-1B", "scores": {"sync": 3.8, "async": 2.2},
+    "selected": "async", "risk_owner": "arquitectura", "residual_risk": 2,
+}
+casos = {
+    "menor_costo": base,
+    "mas_caro": {**base, "selected": "sync"},
+    "residual_alto": {**base, "residual_risk": 4},
+    "residual_cero": {**base, "residual_risk": 0},
+    "sin_residual": {k: v for k, v in base.items() if k != "residual_risk"},
+    "sin_firma": {**base, "risk_owner": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS REOPEN_TRADEOFF MISSING:residual_risk` ,
+          output: `menor_costo PASS
+mas_caro REOPEN_TRADEOFF
+residual_alto REOPEN_TRADEOFF
+residual_cero PASS
+sin_residual MISSING:residual_risk
+sin_firma MISSING:risk_owner` ,
         },
       },
       {
@@ -918,39 +1200,47 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: ESCALATE_RESIDUAL_RISK",
         preamble:
-          "- **Contexto:** si falta residual_risk, la mesa de arquitectura de Red Andina escala: no se firma un trade-off a ciegas.\n- **Meta:** CONTINUE / REOPEN_TRADEOFF / ESCALATE_RESIDUAL_RISK.\n- **Éxito:** `CONTINUE REOPEN_TRADEOFF ESCALATE_RESIDUAL_RISK`.\n- **Límites:** missing → ESCALATE (no CONTINUE); pred con min y residual ≤ 2.",
+          "- **Contexto:** sin riesgo residual, la mesa de Red Andina no firma: escala la pregunta a quien puede estimarlo.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REOPEN_TRADEOFF` o `ESCALATE_RESIDUAL_RISK`.\n- **Éxito:** `caro_y_sin_residual` se escala antes de reabrirse.\n- **Límites:** no supongas un residual de 0 para cerrar el caso.",
         instruction:
-          "S40-T1-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y max en pred.\n2. missing → ESCALATE_RESIDUAL_RISK.\n3. Completos: CONTINUE solo min_score + residual ≤ 2; si no → REOPEN_TRADEOFF.\n4. Imprime las tres decisiones.",
-        hint: "Una ausencia no equivale a breach: enrútala a `ESCALATE_RESIDUAL_RISK` antes de evaluar el contenido.",
+          "S40-T1-B-E3 · 1. Ejecuta el starter: las fichas sin residual siguen adelante.\n2. Con cualquier hueco, devuelve `ESCALATE_RESIDUAL_RISK`.\n3. Con la ficha completa, aplica la regla de costo y residual; si falla, reabre la decisión.\n4. Salida: una decisión por caso.",
+        hint: "Comparar `None <= 2` lanza un error: la rama del hueco tiene que ir antes.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `ESCALATE_RESIDUAL_RISK` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró alternativa con menor score y riesgo residual aceptable; solo ese caso devuelve `CONTINUE`.",
+          "Comparar `None <= 2` lanza un error: la rama del hueco tiene que ir antes.",
+          "Cambia lo que devuelve la rama de `missing` y repite debajo la condición completa de E2, con `CONTINUE` y `REOPEN_TRADEOFF`.",
         ],
-        edgeCases: ["falta residual_risk", "fixture adverso: selected ≠ min(scores) o residual_risk > 2", "CASO-LIM-040-1B es sintético"],
-        tests: "Fixtures `CASO-LIM-040-1B`, adverso y sin `residual_risk` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["residual `None`", "opción cara y además sin residual", "el caso CASO-LIM-040-1B es sintético"],
+        tests: "Cinco casos: un `CONTINUE`, dos `REOPEN_TRADEOFF` (por costo y por residual) y dos `ESCALATE_RESIDUAL_RISK`.",
         feedback:
-          "CONTINUE solo con trade-off medible; breach → REOPEN_TRADEOFF; sin residual → ESCALATE_RESIDUAL_RISK. El owner de arquitectura no firma residual a ciegas.",
+          "Escalar pide una estimación que nadie hizo; reabrir discute una elección que ya tiene números. Con el residual ausente no se puede saber cuál de las dos cosas pasa, así que se escala primero.",
         retrospective:
-          "ESCALAR residual ≠ reabrir trade-off por score malo: son tickets distintos en la mesa de Red Andina. Sin residual no hay firma de arquitectura, aunque el min_score sea correcto. El error clásico es CONTINUE silencioso sin residual. Pregunta: ¿quién firma el residual en tu dossier You Do y con qué umbral?",
+          "El error clásico es dejar seguir la ficha porque el costo se ve bien. Pregunta: ¿quién firma el residual en tu dossier del You Do y con qué umbral?",
         starterCode: {
           language: 'python',
           title: "s40-t1-b-e3.py",
-          code: `# CASO-LIM-040 · decide REOPEN_TRADEOFF
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-1B · decidir sin conocer el riesgo residual (sintético)
+# DEFECT: la ficha con huecos sigue adelante y se premia el costo más alto
 def decide(record: dict) -> str:
     required = {"case_id", "scores", "selected", "risk_owner", "residual_risk"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["selected"] == max(record["scores"], key=record["scores"].get) else "REOPEN_TRADEOFF"
+    ok = record["selected"] == max(record["scores"], key=record["scores"].get)
+    return "CONTINUE" if ok else "REOPEN_TRADEOFF"
 
-valid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":3.8,"async":2.2},"selected":"async","risk_owner":"arquitectura","residual_risk":2}}
-invalid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":2.0,"async":4.2},"selected":"async","risk_owner":"arquitectura","residual_risk":4}}
-uncertain = {**valid}
-uncertain.pop("residual_risk")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-1B", "scores": {"sync": 3.8, "async": 2.2},
+    "selected": "async", "risk_owner": "arquitectura", "residual_risk": 2,
+}
+casos = {
+    "menor_costo": base,
+    "mas_caro": {**base, "selected": "sync"},
+    "residual_alto": {**base, "residual_risk": 4},
+    "sin_residual": {**base, "residual_risk": None},
+    "caro_y_sin_residual": {**base, "selected": "sync", "residual_risk": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
@@ -958,19 +1248,32 @@ print(*results)
           title: "s40-t1-b-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "scores", "selected", "risk_owner", "residual_risk"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "ESCALATE_RESIDUAL_RISK"
-    return "CONTINUE" if record["selected"] == min(record["scores"], key=record["scores"].get) and record["residual_risk"] <= 2 else "REOPEN_TRADEOFF"
+    ok = record["selected"] == min(record["scores"], key=record["scores"].get) and record["residual_risk"] <= 2
+    return "CONTINUE" if ok else "REOPEN_TRADEOFF"
 
-valid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":3.8,"async":2.2},"selected":"async","risk_owner":"arquitectura","residual_risk":2}}
-invalid = {"case_id": "CASO-LIM-040-1B", **{"scores":{"sync":2.0,"async":4.2},"selected":"async","risk_owner":"arquitectura","residual_risk":4}}
-uncertain = {**valid}
-uncertain.pop("residual_risk")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REOPEN_TRADEOFF", "ESCALATE_RESIDUAL_RISK"]` ,
-          output: `CONTINUE REOPEN_TRADEOFF ESCALATE_RESIDUAL_RISK` ,
+base = {
+    "case_id": "CASO-LIM-040-1B", "scores": {"sync": 3.8, "async": 2.2},
+    "selected": "async", "risk_owner": "arquitectura", "residual_risk": 2,
+}
+casos = {
+    "menor_costo": base,
+    "mas_caro": {**base, "selected": "sync"},
+    "residual_alto": {**base, "residual_risk": 4},
+    "sin_residual": {**base, "residual_risk": None},
+    "caro_y_sin_residual": {**base, "selected": "sync", "residual_risk": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `menor_costo CONTINUE
+mas_caro REOPEN_TRADEOFF
+residual_alto REOPEN_TRADEOFF
+sin_residual ESCALATE_RESIDUAL_RISK
+caro_y_sin_residual ESCALATE_RESIDUAL_RISK` ,
         },
       },
       {
@@ -979,48 +1282,68 @@ assert results == ["CONTINUE", "REOPEN_TRADEOFF", "ESCALATE_RESIDUAL_RISK"]` ,
         kind: "guided",
         title: "Grafo de capas sin saltos",
         preamble:
-          "- **Contexto:** CASO-LIM-040-2A pide un grafo legible de Red Andina sin domain→infra ni presentation→infra.\n- **Meta:** validar aristas con conjunto forbidden e imprimir el grafo.\n- **Éxito:** `S40-T2-A PASS` más línea `graph [...]`.\n- **Límites:** no borres aristas del fixture; infrastructure→domain está permitido; layers[2] debe ser domain.",
+          "- **Contexto:** Red Andina revisa el grafo de capas de cada cambio. La regla actual pide que todas las flechas terminen en `infrastructure`, lo contrario del diseño.\n- **Meta:** rechazar los dos saltos prohibidos y los diseños que no declaran el dominio.\n- **Éxito:** solo `limpio` imprime `PASS`.\n- **Límites:** `infrastructure→domain` está permitida; no borres flechas de los casos.",
         instruction:
-          "S40-T2-A-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: `all(edge[1] == \"infrastructure\")`.\n2. Define forbidden y exige que ninguna arista esté en él.\n3. Añade check de layers[2] == \"domain\".\n4. Imprime status y graph.",
-        hint: "Convierte cada edge a tuple y compáralo con forbidden = {(domain, infrastructure), (presentation, infrastructure)}.",
+          "S40-T2-A-E1 · 1. Ejecuta el starter: también rechaza el grafo limpio.\n2. Define `forbidden`, un conjunto con las dos flechas prohibidas de la teoría.\n3. Acepta el diseño si ninguna de sus flechas está ahí y `domain` figura entre las capas.\n4. Salida: una línea por caso y el grafo del diseño limpio.",
+        hint: "Cada flecha ya es una tupla `(origen, destino)`, así que puedes buscarla con `in` dentro de un conjunto.",
         hints: [
-          "Convierte cada edge a tuple y compáralo con el conjunto forbidden {(domain, infrastructure), (presentation, infrastructure)}.",
-          "El fixture válido tiene presentation→application, application→domain e infrastructure→domain; layers[2] debe ser domain. Imprime también el grafo.",
+          "Cada flecha ya es una tupla `(origen, destino)`, así que puedes buscarla con `in` dentro de un conjunto.",
+          "Con `all(...)` compruebas que ninguna flecha pertenece a `forbidden`. La capa se busca en `record[\"layers\"]` y las dos condiciones se unen con `and`.",
         ],
-        edgeCases: ["falta dependencies", "fixture adverso: domain→infrastructure o presentation→infrastructure", "CASO-LIM-040-2A es sintético"],
-        tests: "El fixture `CASO-LIM-040-2A` satisface el grafo de capas; imprime `S40-T2-A PASS`, la línea `graph` y el assert booleano pasa.",
+        edgeCases: ["una sola flecha prohibida entre varias válidas", "capas sin dominio", "el caso CASO-LIM-040-2A es sintético"],
+        tests: "Cuatro casos de `CASO-LIM-040-2A`: `limpio` imprime `PASS` y los otros tres, `REDRAW_BOUNDARY`; la última línea muestra el grafo limpio.",
         feedback:
-          "El artefacto es el grafo impreso, no un booleano suelto. infrastructure→domain es el adapter hacia adentro; forzar todo hacia infrastructure es el anti-patrón del starter en Red Andina.",
+          "Los dos saltos agregan una sola flecha a un grafo correcto, y eso basta para redibujar la frontera. `infrastructure→domain` se acepta porque el adaptador mira hacia adentro.",
         retrospective:
-          "Forbidden explícito gana a «sentir» las capas. El starter que exige todo hacia infrastructure es el anti-patrón del lab, no un atajo de sprint. Pregunta: si borramos la arista infrastructure→domain del print, ¿sigue siendo un grafo de Red Andina defendible? Siguiente (E2): PASS / REDRAW / MISSING dependencies.",
+          "Una lista explícita de flechas prohibidas se puede discutir y probar; «sentir» las capas, no. Pregunta: ¿qué caso seguiría en `PASS` si `forbidden` tuviera solo la flecha del dominio? En E2 llegará un grafo vacío.",
         starterCode: {
           language: 'python',
           title: "s40-t2-a-e1.py",
-          code: `# CASO-LIM-040 · oficio grafo de capas
-# DEFECT: dependencias de capas invertidas
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-record = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["presentation","application"],["application","domain"],["infrastructure","domain"]]}}
-# DEFECT: dominio no debe depender de infrastructure en todas las aristas
-meets_contract = all(edge[1] == "infrastructure" for edge in record["dependencies"])
-status = "PASS" if meets_contract else "REDRAW_BOUNDARY"
-print("S40-T2-A", status)
-print("graph", [tuple(e) for e in record["dependencies"]])
+          code: `# CASO-LIM-040-2A · grafo de capas (sintético)
+base = {
+    "case_id": "CASO-LIM-040-2A",
+    "layers": ["presentation", "application", "domain", "infrastructure"],
+    "dependencies": [("presentation", "application"), ("application", "domain"), ("infrastructure", "domain")],
+}
+casos = {
+    "limpio": base,
+    "salto_interfaz": {**base, "dependencies": base["dependencies"] + [("presentation", "infrastructure")]},
+    "dominio_acoplado": {**base, "dependencies": base["dependencies"] + [("domain", "infrastructure")]},
+    "sin_dominio": {**base, "layers": ["presentation", "application", "infrastructure"], "dependencies": [("presentation", "application")]},
+}
+for nombre, record in casos.items():
+    # DEFECT: pide que todo apunte hacia afuera
+    meets_contract = all(destino == "infrastructure" for _, destino in record["dependencies"])
+    status = "PASS" if meets_contract else "REDRAW_BOUNDARY"
+    print("S40-T2-A", nombre, status)
+print("graph", base["dependencies"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t2-a-e1.py",
-          code: `record = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["presentation","application"],["application","domain"],["infrastructure","domain"]]}}
+          code: `base = {
+    "case_id": "CASO-LIM-040-2A",
+    "layers": ["presentation", "application", "domain", "infrastructure"],
+    "dependencies": [("presentation", "application"), ("application", "domain"), ("infrastructure", "domain")],
+}
+casos = {
+    "limpio": base,
+    "salto_interfaz": {**base, "dependencies": base["dependencies"] + [("presentation", "infrastructure")]},
+    "dominio_acoplado": {**base, "dependencies": base["dependencies"] + [("domain", "infrastructure")]},
+    "sin_dominio": {**base, "layers": ["presentation", "application", "infrastructure"], "dependencies": [("presentation", "application")]},
+}
 forbidden = {("domain", "infrastructure"), ("presentation", "infrastructure")}
-meets_contract = (
-    all(tuple(edge) not in forbidden for edge in record["dependencies"])
-    and record["layers"][2] == "domain"
-)
-status = "PASS" if meets_contract else "REDRAW_BOUNDARY"
-print("S40-T2-A", status)
-print("graph", [tuple(e) for e in record["dependencies"]])
-assert meets_contract is True` ,
-          output: `S40-T2-A PASS
+for nombre, record in casos.items():
+    meets_contract = all(flecha not in forbidden for flecha in record["dependencies"]) and "domain" in record["layers"]
+    status = "PASS" if meets_contract else "REDRAW_BOUNDARY"
+    print("S40-T2-A", nombre, status)
+print("graph", base["dependencies"])
+` ,
+          output: `S40-T2-A limpio PASS
+S40-T2-A salto_interfaz REDRAW_BOUNDARY
+S40-T2-A dominio_acoplado REDRAW_BOUNDARY
+S40-T2-A sin_dominio REDRAW_BOUNDARY
 graph [('presentation', 'application'), ('application', 'domain'), ('infrastructure', 'domain')]` ,
         },
       },
@@ -1030,39 +1353,48 @@ graph [('presentation', 'application'), ('application', 'domain'), ('infrastruct
         kind: "independent",
         title: "Assess: grafo limpio o REDRAW",
         preamble:
-          "- **Contexto:** un dossier con domain→infrastructure no se promociona: se redibuja la frontera.\n- **Meta:** assess válido / adverso con saltos / sin dependencies.\n- **Éxito:** `PASS REDRAW_BOUNDARY MISSING:dependencies`.\n- **Límites:** missing primero; no asumas grafo vacío como limpio.",
+          "- **Contexto:** algunos dossiers llegan sin grafo o con la lista de flechas vacía. `all(...)` sobre una lista vacía da `True`, así que el diseño sin evidencia parece limpio.\n- **Meta:** separar `PASS`, `REDRAW_BOUNDARY` y `MISSING:dependencies`.\n- **Éxito:** `grafo_vacio` y `sin_grafo` reciben la misma respuesta.\n- **Límites:** busca los huecos primero; no agregues flechas para completar el grafo.",
         instruction:
-          "S40-T2-A-E2 · 1. DEFECT: PASS si todo apunta a infrastructure.\n2. Corrige con forbidden + layers[2]==domain.\n3. Conserva MISSING de dependencies.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a dependencies debe ocurrir antes de esa rama.",
+          "S40-T2-A-E2 · 1. Ejecuta el starter y mira qué responde a `grafo_vacio`.\n2. Incluye la lista vacía entre los huecos que detecta `missing`.\n3. Aplica la regla de E1 a las fichas completas.\n4. Salida: una línea por caso.",
+        hint: "Una lista vacía no tiene ninguna flecha prohibida, y tampoco demuestra nada.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a dependencies debe ocurrir antes de esa rama.",
-          "Después aplica forbidden = domain→infrastructure y presentation→infrastructure; el adverso falla por contenido, no por schema.",
+          "Una lista vacía no tiene ninguna flecha prohibida, y tampoco demuestra nada.",
+          "Agrega `[]` a los valores con los que comparas: `record.get(campo) in (None, \"\", [])`. Después usa `forbidden` y la capa `domain`.",
         ],
-        edgeCases: ["falta dependencies", "fixture adverso: domain→infrastructure o presentation→infrastructure", "CASO-LIM-040-2A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `dependencies` ausente y produce exactamente `PASS REDRAW_BOUNDARY MISSING:dependencies`.",
+        edgeCases: ["lista de flechas vacía", "campo dependencies ausente", "el caso CASO-LIM-040-2A es sintético"],
+        tests: "Seis casos: un `PASS`, tres `REDRAW_BOUNDARY` y dos `MISSING:dependencies`, uno de ellos con la lista vacía.",
         feedback:
-          "Grafo limpio → PASS; cualquier arista prohibida → REDRAW_BOUNDARY; sin dependencies → MISSING. No asumas un grafo vacío como capas limpias.",
+          "`REDRAW_BOUNDARY` afirma que hay una flecha prohibida o que falta el dominio en un grafo que existe. Con la lista vacía no puedes afirmar ni eso ni lo contrario, así que la respuesta es `MISSING:dependencies`.",
         retrospective:
-          "REDRAW_BOUNDARY es breach de **contenido** (arista prohibida presente); MISSING es **ausencia de evidencia** (sin lista dependencies). Un grafo vacío no «demuestra» capas limpias en el dossier de Red Andina. Pregunta: ¿qué imprime assess si dependencies=[] y layers están bien? Luego (E3): REVIEW_LAYER_OWNER.",
+          "`all([])` es `True`: una regla que recorre una lista vacía aprueba sin haber mirado nada. Pregunta: ¿en qué otra revisión de este curso podría colarse una lista vacía? En E3 el grafo ausente se envía al dueño de la capa.",
         starterCode: {
           language: 'python',
           title: "s40-t2-a-e2.py",
-          code: `# CASO-LIM-040 · assess layer dependencies
-# DEFECT: PASS si todo depende de infrastructure (límites malos)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-2A · revisar grafos que pueden venir vacíos (sintético)
+# DEFECT: no distingue un grafo vacío y pide que todo apunte hacia afuera
 def assess(record: dict) -> str:
     required = {"case_id", "layers", "dependencies"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if all(edge[1] == "infrastructure" for edge in record["dependencies"]) else "REDRAW_BOUNDARY"
+    ok = all(destino == "infrastructure" for _, destino in record["dependencies"])
+    return "PASS" if ok else "REDRAW_BOUNDARY"
 
-valid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["presentation","application"],["application","domain"],["infrastructure","domain"]]}}
-invalid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["domain","infrastructure"],["presentation","infrastructure"]]}}
-incomplete = {**valid}
-incomplete.pop("dependencies")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-2A",
+    "layers": ["presentation", "application", "domain", "infrastructure"],
+    "dependencies": [("presentation", "application"), ("application", "domain"), ("infrastructure", "domain")],
+}
+casos = {
+    "limpio": base,
+    "salto_interfaz": {**base, "dependencies": base["dependencies"] + [("presentation", "infrastructure")]},
+    "dominio_acoplado": {**base, "dependencies": base["dependencies"] + [("domain", "infrastructure")]},
+    "sin_dominio": {**base, "layers": ["presentation", "application", "infrastructure"], "dependencies": [("presentation", "application")]},
+    "grafo_vacio": {**base, "dependencies": []},
+    "sin_grafo": {k: v for k, v in base.items() if k != "dependencies"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -1070,24 +1402,35 @@ print(*results)
           title: "s40-t2-a-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "layers", "dependencies"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", []))
     if missing:
         return "MISSING:" + ",".join(missing)
     forbidden = {("domain", "infrastructure"), ("presentation", "infrastructure")}
-    ok = (
-        all(tuple(edge) not in forbidden for edge in record["dependencies"])
-        and record["layers"][2] == "domain"
-    )
+    ok = all(flecha not in forbidden for flecha in record["dependencies"]) and "domain" in record["layers"]
     return "PASS" if ok else "REDRAW_BOUNDARY"
 
-valid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["presentation","application"],["application","domain"],["infrastructure","domain"]]}}
-invalid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["domain","infrastructure"],["presentation","infrastructure"]]}}
-incomplete = {**valid}
-incomplete.pop("dependencies")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-2A",
+    "layers": ["presentation", "application", "domain", "infrastructure"],
+    "dependencies": [("presentation", "application"), ("application", "domain"), ("infrastructure", "domain")],
+}
+casos = {
+    "limpio": base,
+    "salto_interfaz": {**base, "dependencies": base["dependencies"] + [("presentation", "infrastructure")]},
+    "dominio_acoplado": {**base, "dependencies": base["dependencies"] + [("domain", "infrastructure")]},
+    "sin_dominio": {**base, "layers": ["presentation", "application", "infrastructure"], "dependencies": [("presentation", "application")]},
+    "grafo_vacio": {**base, "dependencies": []},
+    "sin_grafo": {k: v for k, v in base.items() if k != "dependencies"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS REDRAW_BOUNDARY MISSING:dependencies` ,
+          output: `limpio PASS
+salto_interfaz REDRAW_BOUNDARY
+dominio_acoplado REDRAW_BOUNDARY
+sin_dominio REDRAW_BOUNDARY
+grafo_vacio MISSING:dependencies
+sin_grafo MISSING:dependencies` ,
         },
       },
       {
@@ -1096,39 +1439,48 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: REVIEW_LAYER_OWNER",
         preamble:
-          "- **Contexto:** sin grafo de dependencias no se asume capas limpias: se pide revisión del dueño de capa.\n- **Meta:** CONTINUE / REDRAW_BOUNDARY / REVIEW_LAYER_OWNER.\n- **Éxito:** `CONTINUE REDRAW_BOUNDARY REVIEW_LAYER_OWNER`.\n- **Límites:** missing → REVIEW_LAYER_OWNER; no CONTINUE silencioso.",
+          "- **Contexto:** cuando no hay grafo, Red Andina pregunta al dueño de la capa en lugar de suponer que está limpia.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REDRAW_BOUNDARY` o `REVIEW_LAYER_OWNER`.\n- **Éxito:** los dos casos sin flechas piden revisión, aunque uno también carezca de dominio.\n- **Límites:** no dibujes un grafo por defecto para desbloquear la revisión.",
         instruction:
-          "S40-T2-A-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y pred invertido.\n2. missing → REVIEW_LAYER_OWNER.\n3. Completos: CONTINUE solo grafo limpio; si no → REDRAW_BOUNDARY.\n4. Imprime las tres decisiones.",
-        hint: "Una ausencia no equivale a breach: enrútala a `REVIEW_LAYER_OWNER` antes de evaluar el contenido.",
+          "S40-T2-A-E3 · 1. Ejecuta el starter: los grafos vacíos siguen adelante.\n2. Con cualquier hueco, devuelve `REVIEW_LAYER_OWNER`.\n3. Con el grafo presente, continúa solo si está limpio; si no, manda redibujar.\n4. Salida: una decisión por caso.",
+        hint: "Sin flechas no sabes si hay un salto: resuelve esa rama antes de aplicar la regla.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REVIEW_LAYER_OWNER` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró grafo de dependencias sin dominio hacia infraestructura; solo ese caso devuelve `CONTINUE`.",
+          "Sin flechas no sabes si hay un salto: resuelve esa rama antes de aplicar la regla.",
+          "La rama de `missing` devuelve la petición de revisión. Debajo va la regla de E1 con `CONTINUE` y `REDRAW_BOUNDARY`.",
         ],
-        edgeCases: ["falta dependencies", "fixture adverso: domain→infrastructure o presentation→infrastructure", "CASO-LIM-040-2A es sintético"],
-        tests: "Fixtures `CASO-LIM-040-2A`, adverso y sin `dependencies` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["lista de flechas vacía", "capas incompletas y además sin grafo", "el caso CASO-LIM-040-2A es sintético"],
+        tests: "Cinco casos: un `CONTINUE`, dos `REDRAW_BOUNDARY` y dos `REVIEW_LAYER_OWNER`.",
         feedback:
-          "CONTINUE solo con capas limpias; saltos → REDRAW_BOUNDARY; grafo ausente → REVIEW_LAYER_OWNER. Incertidumbre no es breach demostrado: no inventes un grafo «por defecto» en el dossier de Red Andina.",
+          "El dueño de la capa puede aportar el grafo que falta; un algoritmo no. `REDRAW_BOUNDARY` queda para cuando hay una flecha que señalar, y así quien recibe el rechazo sabe qué corregir.",
         retrospective:
-          "Ausencia de grafo no es «OK por defecto» ni breach demostrado: es incertidumbre del dueño de capa. No inventes aristas «limpias» para desbloquear el gate. El error clásico es CONTINUE sin dependencies. Pregunta: ¿qué arista prohibida dibujarías primero en un audit de Red Andina?",
+          "El error clásico es leer la ausencia de flechas como ausencia de problemas. Pregunta: si revisaras un sistema real, ¿qué flecha prohibida buscarías primero y en qué archivo?",
         starterCode: {
           language: 'python',
           title: "s40-t2-a-e3.py",
-          code: `# CASO-LIM-040 · decide REDRAW_BOUNDARY
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-2A · decidir sin el grafo de capas (sintético)
+# DEFECT: el dossier sin grafo sigue adelante y la regla mira hacia afuera
 def decide(record: dict) -> str:
     required = {"case_id", "layers", "dependencies"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", []))
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if all(edge[1] == "infrastructure" for edge in record["dependencies"]) else "REDRAW_BOUNDARY"
+    ok = all(destino == "infrastructure" for _, destino in record["dependencies"])
+    return "CONTINUE" if ok else "REDRAW_BOUNDARY"
 
-valid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["presentation","application"],["application","domain"],["infrastructure","domain"]]}}
-invalid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["domain","infrastructure"],["presentation","infrastructure"]]}}
-uncertain = {**valid}
-uncertain.pop("dependencies")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-2A",
+    "layers": ["presentation", "application", "domain", "infrastructure"],
+    "dependencies": [("presentation", "application"), ("application", "domain"), ("infrastructure", "domain")],
+}
+casos = {
+    "limpio": base,
+    "salto_interfaz": {**base, "dependencies": base["dependencies"] + [("presentation", "infrastructure")]},
+    "dominio_acoplado": {**base, "dependencies": base["dependencies"] + [("domain", "infrastructure")]},
+    "grafo_vacio": {**base, "dependencies": []},
+    "sin_dominio_ni_grafo": {**base, "layers": ["presentation"], "dependencies": []},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
@@ -1136,24 +1488,34 @@ print(*results)
           title: "s40-t2-a-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "layers", "dependencies"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", []))
     if missing:
         return "REVIEW_LAYER_OWNER"
     forbidden = {("domain", "infrastructure"), ("presentation", "infrastructure")}
-    ok = (
-        all(tuple(edge) not in forbidden for edge in record["dependencies"])
-        and record["layers"][2] == "domain"
-    )
+    ok = all(flecha not in forbidden for flecha in record["dependencies"]) and "domain" in record["layers"]
     return "CONTINUE" if ok else "REDRAW_BOUNDARY"
 
-valid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["presentation","application"],["application","domain"],["infrastructure","domain"]]}}
-invalid = {"case_id": "CASO-LIM-040-2A", **{"layers":["presentation","application","domain","infrastructure"],"dependencies":[["domain","infrastructure"],["presentation","infrastructure"]]}}
-uncertain = {**valid}
-uncertain.pop("dependencies")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REDRAW_BOUNDARY", "REVIEW_LAYER_OWNER"]` ,
-          output: `CONTINUE REDRAW_BOUNDARY REVIEW_LAYER_OWNER` ,
+base = {
+    "case_id": "CASO-LIM-040-2A",
+    "layers": ["presentation", "application", "domain", "infrastructure"],
+    "dependencies": [("presentation", "application"), ("application", "domain"), ("infrastructure", "domain")],
+}
+casos = {
+    "limpio": base,
+    "salto_interfaz": {**base, "dependencies": base["dependencies"] + [("presentation", "infrastructure")]},
+    "dominio_acoplado": {**base, "dependencies": base["dependencies"] + [("domain", "infrastructure")]},
+    "grafo_vacio": {**base, "dependencies": []},
+    "sin_dominio_ni_grafo": {**base, "layers": ["presentation"], "dependencies": []},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `limpio CONTINUE
+salto_interfaz REDRAW_BOUNDARY
+dominio_acoplado REDRAW_BOUNDARY
+grafo_vacio REVIEW_LAYER_OWNER
+sin_dominio_ni_grafo REVIEW_LAYER_OWNER` ,
         },
       },
       {
@@ -1162,73 +1524,65 @@ assert results == ["CONTINUE", "REDRAW_BOUNDARY", "REVIEW_LAYER_OWNER"]` ,
         kind: "guided",
         title: "DIP con implements_port y tests",
         preamble:
-          "- **Contexto:** CASO-LIM-040-2B modela CaseRepository + MemoryCaseRepository; el dominio no debe importar infra.\n- **Meta:** validar implements_port, domain_imports vacío y contract_tests ≥ 3.\n- **Éxito:** `S40-T2-B PASS` y línea `dep domain<-adapters`.\n- **Límites:** no uses igualdad de nombres como regla; no inventes imports.",
+          "- **Contexto:** la ficha de `CaseRepository` resume si el adaptador cumple el puerto, qué importa el dominio y cuántas pruebas de contrato pasan. `sqlalchemy` es una biblioteca para hablar con bases de datos SQL.\n- **Meta:** que la regla lea esa evidencia en vez de comparar nombres.\n- **Éxito:** solo `hexagonal` imprime `PASS`; `acoplado` muestra `domain->infra`.\n- **Límites:** no uses el nombre del adaptador como prueba de nada.",
         instruction:
-          "S40-T2-B-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: adapter==port y bool(domain_imports).\n2. Predicado: implements_port is True and not domain_imports and contract_tests >= 3.\n3. Imprime status y dep.\n4. Debe ser PASS.",
-        hint: "Usa el flag explícito `implements_port` — no inventes reglas por sufijo del nombre del adapter.",
+          "S40-T2-B-E1 · 1. Ejecuta el starter: rechaza hasta el diseño correcto, porque compara nombres.\n2. Exige las tres evidencias de la teoría: cumple el puerto, el dominio no importa infraestructura y hay al menos 3 pruebas.\n3. Conserva la columna `dep`.\n4. Salida: una línea por caso.",
+        hint: "`MemoryCaseRepository` no tiene por qué llamarse igual que el puerto que implementa.",
         hints: [
-          "Predicado: implements_port is True and not domain_imports and contract_tests >= 3.",
-          "El DEFECT del starter exige adapter==port e imports no vacíos: invierte esa lógica y lee el flag.",
+          "`MemoryCaseRepository` no tiene por qué llamarse igual que el puerto que implementa.",
+          "Una lista vacía cuenta como falso, así que `not record[\"domain_imports\"]` es verdadero cuando el dominio está limpio. Une las tres condiciones con `and`.",
         ],
-        edgeCases: ["falta contract_tests", "fixture adverso: implements_port False o domain_imports con sqlalchemy", "CASO-LIM-040-2B es sintético"],
-        tests: "El fixture hexagonal de `CASO-LIM-040-2B` demuestra DIP con adapter en memoria; imprime `S40-T2-B PASS`.",
+        edgeCases: ["dominio con una importación de infraestructura", "adaptador que no cumple el puerto", "2 pruebas de contrato", "el caso CASO-LIM-040-2B es sintético"],
+        tests: "Cuatro casos de `CASO-LIM-040-2B`: `hexagonal` imprime `PASS`; `acoplado`, `sin_implementar` y `pocas_pruebas` imprimen `NO_PASS`.",
         feedback:
-          "El nombre del adapter no prueba DIP. Evidencia de lab: flag + imports vacíos + ≥3 contract tests. sqlalchemy en dominio es breach real en E2 del dossier hexagonal.",
+          "Cada caso rechazado incumple una sola condición, de modo que olvidar cualquiera deja una línea en `PASS`. `acoplado` tiene un adaptador con buen nombre y tres pruebas, pero el dominio importa una biblioteca de bases de datos.",
         retrospective:
-          "implements_port + imports limpios + ≥3 tests es el trío DIP del lab. El error clásico es confiar en el sufijo *Repository*. Pregunta: ¿por qué adapter==port falla siempre en este fixture aunque el diseño sea hexagonal? Siguiente (E2): PASS / INVERT / MISSING contract_tests.",
+          "El error clásico es confiar en que algo llamado `Repository` cumple el puerto. Pregunta: ¿qué caso pasaría si olvidas contar las pruebas? En E2 cada incumplimiento tendrá su propia respuesta.",
         starterCode: {
           language: 'python',
           title: "s40-t2-b-e1.py",
-          code: `# CASO-LIM-040 · oficio ports/adapters (DIP)
-# DEFECT: exige adapter==port e imports de infra (rompe DIP)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-port = "CaseRepository"
-adapter = "MemoryCaseRepository"
-implements_port = True  # MemoryCaseRepo cumple el Protocol
-domain_imports: list[str] = []  # dominio no importa bibliotecas de base de datos ni frameworks web
-contract_tests = 3
-record = {
-    "case_id": "CASO-LIM-040-2B",
-    "port": port,
-    "adapter": adapter,
-    "implements_port": implements_port,
-    "domain_imports": domain_imports,
-    "contract_tests": contract_tests,
+          code: `# CASO-LIM-040-2B · ficha de puertos y adaptadores (sintético)
+base = {
+    "case_id": "CASO-LIM-040-2B", "port": "CaseRepository", "adapter": "MemoryCaseRepository",
+    "implements_port": True, "domain_imports": [], "contract_tests": 3,
 }
-# DEFECT: confunde igualdad de nombres con DIP
-meets_contract = record["adapter"] == record["port"] and bool(record["domain_imports"])
-status = "PASS" if meets_contract else "INVERT_DEPENDENCY"
-print("S40-T2-B", status)
-print("dep", "domain<-adapters" if record["implements_port"] and not record["domain_imports"] else "domain->infra")
+casos = {
+    "hexagonal": base,
+    "acoplado": {**base, "adapter": "SqlCaseRepository", "domain_imports": ["sqlalchemy"]},
+    "sin_implementar": {**base, "implements_port": False},
+    "pocas_pruebas": {**base, "contract_tests": 2},
+}
+for nombre, record in casos.items():
+    # DEFECT: compara nombres y premia que el dominio importe infraestructura
+    meets_contract = record["adapter"] == record["port"] and bool(record["domain_imports"])
+    status = "PASS" if meets_contract else "NO_PASS"
+    dep = "domain->infra" if record["domain_imports"] else "domain<-adapters"
+    print("S40-T2-B", nombre, status, dep)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t2-b-e1.py",
-          code: `port = "CaseRepository"
-adapter = "MemoryCaseRepository"
-implements_port = True
-domain_imports: list[str] = []
-contract_tests = 3
-record = {
-    "case_id": "CASO-LIM-040-2B",
-    "port": port,
-    "adapter": adapter,
-    "implements_port": implements_port,
-    "domain_imports": domain_imports,
-    "contract_tests": contract_tests,
+          code: `base = {
+    "case_id": "CASO-LIM-040-2B", "port": "CaseRepository", "adapter": "MemoryCaseRepository",
+    "implements_port": True, "domain_imports": [], "contract_tests": 3,
 }
-meets_contract = (
-    record.get("implements_port") is True
-    and not record["domain_imports"]
-    and record["contract_tests"] >= 3
-)
-status = "PASS" if meets_contract else "INVERT_DEPENDENCY"
-print("S40-T2-B", status)
-print("dep", "domain<-adapters" if meets_contract else "domain->infra")
-assert meets_contract is True` ,
-          output: `S40-T2-B PASS
-dep domain<-adapters` ,
+casos = {
+    "hexagonal": base,
+    "acoplado": {**base, "adapter": "SqlCaseRepository", "domain_imports": ["sqlalchemy"]},
+    "sin_implementar": {**base, "implements_port": False},
+    "pocas_pruebas": {**base, "contract_tests": 2},
+}
+for nombre, record in casos.items():
+    meets_contract = record["implements_port"] and not record["domain_imports"] and record["contract_tests"] >= 3
+    status = "PASS" if meets_contract else "NO_PASS"
+    dep = "domain->infra" if record["domain_imports"] else "domain<-adapters"
+    print("S40-T2-B", nombre, status, dep)
+` ,
+          output: `S40-T2-B hexagonal PASS domain<-adapters
+S40-T2-B acoplado NO_PASS domain->infra
+S40-T2-B sin_implementar NO_PASS domain<-adapters
+S40-T2-B pocas_pruebas NO_PASS domain<-adapters` ,
         },
       },
       {
@@ -1237,39 +1591,46 @@ dep domain<-adapters` ,
         kind: "independent",
         title: "Assess hexagonal en tres rutas",
         preamble:
-          "- **Contexto:** un dominio con imports de sqlalchemy invierte la dependencia y no se promociona.\n- **Meta:** assess válido / adverso (implements_port False + sqlalchemy) / sin contract_tests.\n- **Éxito:** `PASS INVERT_DEPENDENCY MISSING:contract_tests`.\n- **Límites:** missing primero; no uses endswith del nombre del adapter.",
+          "- **Contexto:** «no pasa» no dice qué arreglar. Un dominio que importa `sqlalchemy` se corrige aplicando la inversión de dependencias; un puerto con dos pruebas se corrige escribiendo más pruebas.\n- **Meta:** dar a cada caso su respuesta: `PASS`, `INVERT_DEPENDENCY`, `DEFINE_PORT_CONTRACT` o `MISSING:contract_tests`.\n- **Éxito:** `pocas_pruebas` no recibe la misma respuesta que `acoplado`.\n- **Límites:** busca los huecos primero; no uses el nombre del adaptador.",
         instruction:
-          "S40-T2-B-E2 · 1. DEFECT: PASS si adapter==port y domain_imports.\n2. Corrige al trío DIP.\n3. Conserva MISSING de contract_tests.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a contract_tests debe ocurrir antes de esa rama.",
+          "S40-T2-B-E2 · 1. Ejecuta el starter: manda invertir la dependencia hasta en el diseño correcto.\n2. Con menos de 3 pruebas, devuelve `DEFINE_PORT_CONTRACT`.\n3. Si el adaptador no cumple el puerto o el dominio importa infraestructura, devuelve `INVERT_DEPENDENCY`.\n4. Salida: una línea por caso.",
+        hint: "Son dos preguntas distintas: ¿hay pruebas suficientes? y ¿hacia dónde apuntan las importaciones?",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a contract_tests debe ocurrir antes de esa rama.",
-          "Después: implements_port is True and not domain_imports and contract_tests >= 3. El adverso falla por contenido (sqlalchemy / implements_port False).",
+          "Son dos preguntas distintas: ¿hay pruebas suficientes? y ¿hacia dónde apuntan las importaciones?",
+          "Después de la rama de `missing`, escribe un `if` para el número de pruebas. Debajo, combina `implements_port` con `not record[\"domain_imports\"]`.",
         ],
-        edgeCases: ["falta contract_tests", "fixture adverso: implements_port False o domain_imports con sqlalchemy", "CASO-LIM-040-2B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `contract_tests` ausente y produce exactamente `PASS INVERT_DEPENDENCY MISSING:contract_tests`.",
+        edgeCases: ["2 pruebas de contrato", "campo contract_tests ausente", "importación de sqlalchemy en el dominio", "el caso CASO-LIM-040-2B es sintético"],
+        tests: "Cinco casos: un `PASS`, dos `INVERT_DEPENDENCY`, un `DEFINE_PORT_CONTRACT` y un `MISSING:contract_tests`.",
         feedback:
-          "No uses endswith del nombre del adapter: el contrato es implements_port + imports de infra vacíos + ≥3 tests. PASS por nombre bonito es falso verde.",
+          "`INVERT_DEPENDENCY` ordena aplicar DIP: el dominio declara el puerto y deja de importar infraestructura. `DEFINE_PORT_CONTRACT` no acusa al diseño; dice que todavía falta evidencia.",
         retrospective:
-          "INVERT_DEPENDENCY es breach de **contenido** (imports de infra o implements_port False); MISSING es schema de **evidencia de contrato**. No son el mismo ticket en el dossier hexagonal. Pregunta: con implements_port=True y domain_imports=[sqlalchemy], ¿qué debe devolver assess y por qué? Luego (E3): DEFINE_PORT_CONTRACT.",
+          "Una respuesta que nombra el arreglo ahorra una reunión. Pregunta: con `implements_port` en `True` y `domain_imports` con `sqlalchemy`, ¿qué debe devolver `assess` y por qué? En E3 decidirás qué hacer cuando fallan dos cosas a la vez.",
         starterCode: {
           language: 'python',
           title: "s40-t2-b-e2.py",
-          code: `# CASO-LIM-040 · assess ports/adapters
-# DEFECT: PASS si adapter==port y domain_imports (inversión rota)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-2B · una respuesta para cada problema del puerto (sintético)
+# DEFECT: compara nombres y da la misma respuesta a problemas distintos
 def assess(record: dict) -> str:
     required = {"case_id", "port", "adapter", "implements_port", "domain_imports", "contract_tests"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["adapter"] == record["port"] and bool(record["domain_imports"]) else "INVERT_DEPENDENCY"
+    ok = record["adapter"] == record["port"] and bool(record["domain_imports"])
+    return "PASS" if ok else "INVERT_DEPENDENCY"
 
-valid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"MemoryCaseRepository","implements_port":True,"domain_imports":[],"contract_tests":3}}
-invalid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"SqlRepo","implements_port":False,"domain_imports":["sqlalchemy"],"contract_tests":0}}
-incomplete = {**valid}
-incomplete.pop("contract_tests")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-2B", "port": "CaseRepository", "adapter": "MemoryCaseRepository",
+    "implements_port": True, "domain_imports": [], "contract_tests": 3,
+}
+casos = {
+    "hexagonal": base,
+    "acoplado": {**base, "adapter": "SqlCaseRepository", "domain_imports": ["sqlalchemy"]},
+    "sin_implementar": {**base, "implements_port": False},
+    "pocas_pruebas": {**base, "contract_tests": 2},
+    "sin_pruebas": {k: v for k, v in base.items() if k != "contract_tests"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -1277,24 +1638,33 @@ print(*results)
           title: "s40-t2-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "port", "adapter", "implements_port", "domain_imports", "contract_tests"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = (
-        record.get("implements_port") is True
-        and not record["domain_imports"]
-        and record["contract_tests"] >= 3
-    )
+    if record["contract_tests"] < 3:
+        return "DEFINE_PORT_CONTRACT"
+    ok = record["implements_port"] and not record["domain_imports"]
     return "PASS" if ok else "INVERT_DEPENDENCY"
 
-valid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"MemoryCaseRepository","implements_port":True,"domain_imports":[],"contract_tests":3}}
-invalid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"SqlRepo","implements_port":False,"domain_imports":["sqlalchemy"],"contract_tests":0}}
-incomplete = {**valid}
-incomplete.pop("contract_tests")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-2B", "port": "CaseRepository", "adapter": "MemoryCaseRepository",
+    "implements_port": True, "domain_imports": [], "contract_tests": 3,
+}
+casos = {
+    "hexagonal": base,
+    "acoplado": {**base, "adapter": "SqlCaseRepository", "domain_imports": ["sqlalchemy"]},
+    "sin_implementar": {**base, "implements_port": False},
+    "pocas_pruebas": {**base, "contract_tests": 2},
+    "sin_pruebas": {k: v for k, v in base.items() if k != "contract_tests"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS INVERT_DEPENDENCY MISSING:contract_tests` ,
+          output: `hexagonal PASS
+acoplado INVERT_DEPENDENCY
+sin_implementar INVERT_DEPENDENCY
+pocas_pruebas DEFINE_PORT_CONTRACT
+sin_pruebas MISSING:contract_tests` ,
         },
       },
       {
@@ -1303,39 +1673,48 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: DEFINE_PORT_CONTRACT",
         preamble:
-          "- **Contexto:** sin contract_tests no se asume que el port está definido: se pide DEFINIR el contrato.\n- **Meta:** CONTINUE / INVERT_DEPENDENCY / DEFINE_PORT_CONTRACT.\n- **Éxito:** `CONTINUE INVERT_DEPENDENCY DEFINE_PORT_CONTRACT`.\n- **Límites:** missing → DEFINE_PORT_CONTRACT; uncertainty ≠ breach.",
+          "- **Contexto:** antes de mover una importación conviene tener las pruebas que avisan si algo se rompe. Por eso Red Andina pide el contrato del puerto antes que el cambio de dependencia.\n- **Meta:** que `decide` devuelva `CONTINUE`, `INVERT_DEPENDENCY` o `DEFINE_PORT_CONTRACT`.\n- **Éxito:** `acoplado_sin_pruebas` pide primero las pruebas.\n- **Límites:** no des por hecho que un puerto sin pruebas funciona.",
         instruction:
-          "S40-T2-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y pred anti-DIP.\n2. missing → DEFINE_PORT_CONTRACT.\n3. Completos: CONTINUE solo trío DIP; si no → INVERT_DEPENDENCY.\n4. Imprime las tres decisiones (no un booleano suelto).",
-        hint: "Una ausencia no equivale a breach: enrútala a `DEFINE_PORT_CONTRACT` antes de evaluar el contenido.",
+          "S40-T2-B-E3 · 1. Ejecuta el starter: la ficha sin dato de pruebas sigue adelante.\n2. Con un hueco o con menos de 3 pruebas, devuelve `DEFINE_PORT_CONTRACT`.\n3. Con pruebas suficientes, revisa el puerto y las importaciones.\n4. Salida: una decisión por caso.",
+        hint: "0 pruebas no es un hueco, pero tampoco llega al mínimo: necesita la segunda comprobación.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `DEFINE_PORT_CONTRACT` antes de evaluar el contenido.",
-          "Para datos completos: implements_port is True and not domain_imports and contract_tests >= 3 → CONTINUE.",
+          "0 pruebas no es un hueco, pero tampoco llega al mínimo: necesita la segunda comprobación.",
+          "La rama de `missing` y la de menos de 3 pruebas devuelven lo mismo. Solo después se decide entre `CONTINUE` e `INVERT_DEPENDENCY`.",
         ],
-        edgeCases: ["falta contract_tests", "fixture adverso: implements_port False o domain_imports con sqlalchemy", "CASO-LIM-040-2B es sintético"],
-        tests: "Fixtures `CASO-LIM-040-2B`, adverso y sin `contract_tests` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["contract_tests en 0", "contract_tests sin dato", "dominio acoplado y además sin pruebas", "el caso CASO-LIM-040-2B es sintético"],
+        tests: "Seis casos: un `CONTINUE`, dos `INVERT_DEPENDENCY` y tres `DEFINE_PORT_CONTRACT`, incluido el que además está acoplado.",
         feedback:
-          "Uncertainty (DEFINE_PORT_CONTRACT) ≠ breach (INVERT_DEPENDENCY). El flag implements_port es la evidencia de DIP, no el sufijo del nombre del adapter.",
+          "El caso `acoplado_sin_pruebas` tiene dos problemas y la decisión fija el orden: primero las pruebas, que después protegen el cambio de dependencia. Al revés, moverías código sin red.",
         retrospective:
-          "Falta de tests de contrato no es «dominio acoplado»: es incertidumbre de evidencia del port. DEFINE_PORT_CONTRACT pide contrato, no invierte la flecha. El error clásico es CONTINUE sin contract_tests. Pregunta: ¿qué probarías al sustituir Memory por SQL sin reescribir open_case?",
+          "La falta de pruebas no demuestra un dominio acoplado; solo impide afirmar que no lo está. Pregunta: ¿qué tres pruebas darías al adaptador SQL antes de reemplazar al de memoria?",
         starterCode: {
           language: 'python',
           title: "s40-t2-b-e3.py",
-          code: `# CASO-LIM-040 · decide INVERT_DEPENDENCY
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-2B · decidir el siguiente paso del puerto (sintético)
+# DEFECT: la ficha sin dato de pruebas sigue adelante y la regla compara nombres
 def decide(record: dict) -> str:
     required = {"case_id", "port", "adapter", "implements_port", "domain_imports", "contract_tests"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["adapter"] == record["port"] and bool(record["domain_imports"]) else "INVERT_DEPENDENCY"
+    ok = record["adapter"] == record["port"] and bool(record["domain_imports"])
+    return "CONTINUE" if ok else "INVERT_DEPENDENCY"
 
-valid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"MemoryCaseRepository","implements_port":True,"domain_imports":[],"contract_tests":3}}
-invalid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"SqlRepo","implements_port":False,"domain_imports":["sqlalchemy"],"contract_tests":0}}
-uncertain = {**valid}
-uncertain.pop("contract_tests")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-2B", "port": "CaseRepository", "adapter": "MemoryCaseRepository",
+    "implements_port": True, "domain_imports": [], "contract_tests": 3,
+}
+casos = {
+    "hexagonal": base,
+    "acoplado": {**base, "adapter": "SqlCaseRepository", "domain_imports": ["sqlalchemy"]},
+    "sin_implementar": {**base, "implements_port": False},
+    "pocas_pruebas": {**base, "contract_tests": 2},
+    "sin_dato_de_pruebas": {**base, "contract_tests": None},
+    "acoplado_sin_pruebas": {**base, "domain_imports": ["sqlalchemy"], "contract_tests": 0},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
@@ -1343,24 +1722,36 @@ print(*results)
           title: "s40-t2-b-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "port", "adapter", "implements_port", "domain_imports", "contract_tests"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "DEFINE_PORT_CONTRACT"
-    ok = (
-        record.get("implements_port") is True
-        and not record["domain_imports"]
-        and record["contract_tests"] >= 3
-    )
+    if record["contract_tests"] < 3:
+        return "DEFINE_PORT_CONTRACT"
+    ok = record["implements_port"] and not record["domain_imports"]
     return "CONTINUE" if ok else "INVERT_DEPENDENCY"
 
-valid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"MemoryCaseRepository","implements_port":True,"domain_imports":[],"contract_tests":3}}
-invalid = {"case_id": "CASO-LIM-040-2B", **{"port":"CaseRepository","adapter":"SqlRepo","implements_port":False,"domain_imports":["sqlalchemy"],"contract_tests":0}}
-uncertain = {**valid}
-uncertain.pop("contract_tests")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "INVERT_DEPENDENCY", "DEFINE_PORT_CONTRACT"]` ,
-          output: `CONTINUE INVERT_DEPENDENCY DEFINE_PORT_CONTRACT` ,
+base = {
+    "case_id": "CASO-LIM-040-2B", "port": "CaseRepository", "adapter": "MemoryCaseRepository",
+    "implements_port": True, "domain_imports": [], "contract_tests": 3,
+}
+casos = {
+    "hexagonal": base,
+    "acoplado": {**base, "adapter": "SqlCaseRepository", "domain_imports": ["sqlalchemy"]},
+    "sin_implementar": {**base, "implements_port": False},
+    "pocas_pruebas": {**base, "contract_tests": 2},
+    "sin_dato_de_pruebas": {**base, "contract_tests": None},
+    "acoplado_sin_pruebas": {**base, "domain_imports": ["sqlalchemy"], "contract_tests": 0},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `hexagonal CONTINUE
+acoplado INVERT_DEPENDENCY
+sin_implementar INVERT_DEPENDENCY
+pocas_pruebas DEFINE_PORT_CONTRACT
+sin_dato_de_pruebas DEFINE_PORT_CONTRACT
+acoplado_sin_pruebas DEFINE_PORT_CONTRACT` ,
         },
       },
       {
@@ -1369,57 +1760,80 @@ assert results == ["CONTINUE", "INVERT_DEPENDENCY", "DEFINE_PORT_CONTRACT"]` ,
         kind: "guided",
         title: "Context map con ACL case→record",
         preamble:
-          "- **Contexto:** CASO-LIM-040-3A exige un mini context map intake/er con términos disjuntos y ACL case→record.\n- **Meta:** corregir el predicado (isdisjoint + traducción) e imprimir el mapa.\n- **Éxito:** `S40-T3-A PASS` y línea `map [...]`.\n- **Límites:** en el lab, solape de tokens sin mapa es breach; no improvises el ACL; datos sintéticos.",
+          "- **Contexto:** intake provee casos y ER los consume como registros. El revisor actual aprueba los mapas en los que los dos contextos repiten palabras sin explicarlas.\n- **Meta:** aceptar el mapa si toda palabra compartida está traducida y `case` equivale a `record`.\n- **Éxito:** pasan `declarado` y `repetida_y_traducida`.\n- **Límites:** repetir una palabra es válido cuando el mapa la explica; no agregues traducciones a los casos.",
         instruction:
-          "S40-T3-A-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: PASS si hay intersección de terms.\n2. Exige isdisjoint y translations[\"case\"]==\"record\".\n3. Imprime status y map legible.\n4. Debe ser PASS.",
-        hint: "Construye conjuntos de términos por BC y exige `isdisjoint` + `translations['case'] == 'record'`.",
+          "S40-T3-A-E1 · 1. Ejecuta el starter: aprueba la palabra repetida sin explicar y rechaza el mapa correcto.\n2. Calcula qué palabras usan los dos contextos y no aparecen en `translations`.\n3. Acepta el mapa si no queda ninguna y la traducción de `case` es `record`.\n4. Salida: una línea por caso y el mapa declarado.",
+        hint: "`source` está en los dos conjuntos y no en `translations`: esa es la palabra que nadie explicó.",
         hints: [
-          "Lee `rows[0]['terms']` e `rows[1]['terms']`; no uses intersección de tokens como éxito en este lab.",
-          "El ACL mínimo del lab es `translations.get('case') == 'record'`. Imprime también el mapa legible. En DDD real, un vocablo puede repetirse con significado local distinto si el mapa lo declara.",
+          "`source` está en los dos conjuntos y no en `translations`: esa es la palabra que nadie explicó.",
+          "La intersección `intake & er` da las palabras compartidas; réstale `set(record[\"translations\"])`. Después compara `record[\"translations\"].get(\"case\")`.",
         ],
-        edgeCases: ["falta translations", "fixture adverso: token compartido entre intake y er sin ACL (p. ej. case en ambos)", "CASO-LIM-040-3A es sintético"],
-        tests: "El context map de `CASO-LIM-040-3A` es disjunto en tokens con ACL; imprime `S40-T3-A PASS` y el assert booleano pasa.",
+        edgeCases: ["palabra repetida con traducción", "palabra repetida sin traducción", "traducción a un término equivocado", "el caso CASO-LIM-040-3A es sintético"],
+        tests: "Cuatro casos de `CASO-LIM-040-3A`: `declarado` y `repetida_y_traducida` imprimen `PASS`; los otros dos, `SPLIT_CONTEXTS`; la última línea muestra el mapa.",
         feedback:
-          "El artefacto es el mapa (BC + términos + ACL), no un booleano. En DDD real un vocablo puede repetirse con significado local si el mapa lo declara; este lab simplifica con tokens disjuntos.",
+          "Exigir vocabularios sin ninguna palabra en común rechazaría `repetida_y_traducida`, que es un mapa correcto: ER también dice `case`, y la traducción aclara que el de intake es su `record`. Lo que se separa es la palabra que cada lado entiende a su manera sin decirlo.",
         retrospective:
-          "Fronteras de lenguaje se demuestran con mapa + traducción. El starter trata intersección como éxito: eso fusiona glosarios. Pregunta: si case y record «parecen lo mismo» en negocio, ¿por qué el lab exige isdisjoint + ACL en lugar de un solo set? Siguiente (E2): PASS / SPLIT / MISSING translations.",
+          "Una frontera de lenguaje se demuestra con el mapa y sus traducciones. Pregunta: si `source` significa «canal» en intake y «archivo» en ER, ¿qué harías, traducirla o renombrarla en uno de los dos? En E2 llegarán mapas sin traducciones.",
         starterCode: {
           language: 'python',
           title: "s40-t3-a-e1.py",
-          code: `# CASO-LIM-040 · mini context map (oficio)
-# DEFECT: trata el solape de glosarios como éxito
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-case_id = "CASO-LIM-040-3A"
-rows = [
-    {"bc": "intake", "terms": {"case"}, "relation": "customer"},
-    {"bc": "er", "terms": {"record", "score"}, "relation": "supplier"},
-]
-translations = {"case": "record"}  # ACL: intake.case → er.record
-# DEFECT: PASS si hay intersección (rompe el lenguaje ubicuo local)
-meets_contract = bool(rows[0]["terms"] & rows[1]["terms"])
-status = "PASS" if meets_contract else "SPLIT_CONTEXTS"
-print("S40-T3-A", status)
-print("map", [(r["bc"], sorted(r["terms"])) for r in rows])
+          code: `# CASO-LIM-040-3A · mapa de contextos entre intake y ER (sintético)
+def mapa(intake: set, er: set, translations: dict) -> dict:
+    return {
+        "case_id": "CASO-LIM-040-3A",
+        "rows": [
+            {"bc": "intake", "terms": intake, "relation": "supplier"},
+            {"bc": "er", "terms": er, "relation": "customer"},
+        ],
+        "translations": translations,  # término de intake -> término de ER
+    }
+
+casos = {
+    "declarado": mapa({"case"}, {"record", "score"}, {"case": "record"}),
+    "repetida_sin_explicar": mapa({"case", "source"}, {"record", "score", "source"}, {"case": "record"}),
+    "repetida_y_traducida": mapa({"case"}, {"case", "record", "score"}, {"case": "record"}),
+    "traduccion_equivocada": mapa({"case"}, {"record", "score"}, {"case": "score"}),
+}
+for nombre, record in casos.items():
+    intake, er = (row["terms"] for row in record["rows"])
+    # DEFECT: aprueba las palabras repetidas aunque nadie las explique
+    meets_contract = bool(intake & er)
+    status = "PASS" if meets_contract else "SPLIT_CONTEXTS"
+    print("S40-T3-A", nombre, status)
+print("map", [(row["bc"], sorted(row["terms"])) for row in casos["declarado"]["rows"]])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t3-a-e1.py",
-          code: `case_id = "CASO-LIM-040-3A"
-rows = [
-    {"bc": "intake", "terms": {"case"}, "relation": "customer"},
-    {"bc": "er", "terms": {"record", "score"}, "relation": "supplier"},
-]
-translations = {"case": "record"}
-meets_contract = (
-    rows[0]["terms"].isdisjoint(rows[1]["terms"])
-    and translations.get("case") == "record"
-)
-status = "PASS" if meets_contract else "SPLIT_CONTEXTS"
-print("S40-T3-A", status)
-print("map", [(r["bc"], sorted(r["terms"])) for r in rows])
-assert meets_contract is True` ,
-          output: `S40-T3-A PASS
+          code: `def mapa(intake: set, er: set, translations: dict) -> dict:
+    return {
+        "case_id": "CASO-LIM-040-3A",
+        "rows": [
+            {"bc": "intake", "terms": intake, "relation": "supplier"},
+            {"bc": "er", "terms": er, "relation": "customer"},
+        ],
+        "translations": translations,  # término de intake -> término de ER
+    }
+
+casos = {
+    "declarado": mapa({"case"}, {"record", "score"}, {"case": "record"}),
+    "repetida_sin_explicar": mapa({"case", "source"}, {"record", "score", "source"}, {"case": "record"}),
+    "repetida_y_traducida": mapa({"case"}, {"case", "record", "score"}, {"case": "record"}),
+    "traduccion_equivocada": mapa({"case"}, {"record", "score"}, {"case": "score"}),
+}
+for nombre, record in casos.items():
+    intake, er = (row["terms"] for row in record["rows"])
+    sin_explicar = (intake & er) - set(record["translations"])
+    meets_contract = not sin_explicar and record["translations"].get("case") == "record"
+    status = "PASS" if meets_contract else "SPLIT_CONTEXTS"
+    print("S40-T3-A", nombre, status)
+print("map", [(row["bc"], sorted(row["terms"])) for row in casos["declarado"]["rows"]])
+` ,
+          output: `S40-T3-A declarado PASS
+S40-T3-A repetida_sin_explicar SPLIT_CONTEXTS
+S40-T3-A repetida_y_traducida PASS
+S40-T3-A traduccion_equivocada SPLIT_CONTEXTS
 map [('intake', ['case']), ('er', ['record', 'score'])]` ,
         },
       },
@@ -1429,39 +1843,48 @@ map [('intake', ['case']), ('er', ['record', 'score'])]` ,
         kind: "independent",
         title: "Assess: SPLIT_CONTEXTS o MISSING",
         preamble:
-          "- **Contexto:** token `case` en intake y en ER sin ACL es solape de modelos; sin translations no hay schema de mapa.\n- **Meta:** assess válido / adverso solapado / sin translations.\n- **Éxito:** `PASS SPLIT_CONTEXTS MISSING:translations`.\n- **Límites:** missing primero; no inventes el ACL en silencio.",
+          "- **Contexto:** un mapa con traducciones equivocadas y un proyecto sin mapa son problemas distintos. Para el primero hay algo que corregir; para el segundo, algo que escribir.\n- **Meta:** separar `PASS`, `SPLIT_CONTEXTS` y `MISSING:translations`.\n- **Éxito:** `mapa_vacio` recibe la misma respuesta que `sin_mapa`.\n- **Límites:** no inventes traducciones para que un caso pase.",
         instruction:
-          "S40-T3-A-E2 · 1. DEFECT: PASS si intake ∩ er no vacío.\n2. Corrige a isdisjoint + case→record.\n3. Conserva MISSING de translations.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a translations debe ocurrir antes de esa rama.",
+          "S40-T3-A-E2 · 1. Ejecuta el starter y anota los tres casos mal clasificados.\n2. Trata un diccionario de traducciones vacío como un hueco.\n3. Aplica a las fichas completas la regla de E1.\n4. Salida: una línea por caso.",
+        hint: "`{}` existe como campo, pero no traduce nada.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a translations debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S40-T3-A: términos locales disjuntos y traducción declarada. El fixture adverso debe fallar por contenido, no por schema.",
+          "`{}` existe como campo, pero no traduce nada.",
+          "Compara cada campo con `(None, \"\", {})`. Para la regla, resta las palabras traducidas a la intersección de los dos vocabularios.",
         ],
-        edgeCases: ["falta translations", "fixture adverso: término compartido entre intake y er (p. ej. case en ambos)", "CASO-LIM-040-3A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `translations` ausente y produce exactamente `PASS SPLIT_CONTEXTS MISSING:translations`.",
+        edgeCases: ["traducciones vacías", "campo translations ausente", "palabra repetida con traducción", "el caso CASO-LIM-040-3A es sintético"],
+        tests: "Seis casos: `PASS` para `declarado` y `repetida_y_traducida`; `SPLIT_CONTEXTS` para los dos mapas con error; `MISSING:translations` para el vacío y el ausente.",
         feedback:
-          "Glosarios disjuntos + ACL → PASS; solape de términos → SPLIT_CONTEXTS; sin translations → MISSING. No improvises el ACL en la UI de recepción.",
+          "`SPLIT_CONTEXTS` señala una palabra o una traducción concreta que hay que separar. Con el mapa vacío no hay traducción que evaluar, y por eso la respuesta pide el dato en vez de condenar los contextos.",
         retrospective:
-          "SPLIT_CONTEXTS es breach de **modelo**; MISSING es falta de **mapa**. Improvisar traducciones en la UI de recepción no es un ACL documentado en Red Andina. Pregunta: ¿por qué un translations={} con glosarios disjuntos no es PASS en el lab? Luego (E3): WORKSHOP_UBIQUITOUS_LANGUAGE.",
+          "Traducir en la pantalla de recepción «sobre la marcha» no deja un mapa que otro equipo pueda leer. Pregunta: ¿por qué `mapa_vacio` no pasa aunque sus vocabularios no compartan ninguna palabra? En E3 la falta de mapa convoca un taller.",
         starterCode: {
           language: 'python',
           title: "s40-t3-a-e2.py",
-          code: `# CASO-LIM-040 · assess bounded contexts
-# DEFECT: PASS si intake∩er no vacío (acoplamiento)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-3A · mapas con errores y mapas ausentes (sintético)
+# DEFECT: aprueba palabras repetidas y no reconoce un mapa vacío
 def assess(record: dict) -> str:
     required = {"case_id", "contexts", "translations"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if bool(record["contexts"]["intake"] & record["contexts"]["er"]) else "SPLIT_CONTEXTS"
+    intake, er = record["contexts"]["intake"], record["contexts"]["er"]
+    return "PASS" if intake & er else "SPLIT_CONTEXTS"
 
-valid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"record","score"}},"translations":{"case":"record"}}}
-invalid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"case","score"}},"translations":{}}}
-incomplete = {**valid}
-incomplete.pop("translations")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-3A",
+    "contexts": {"intake": {"case"}, "er": {"record", "score"}},
+    "translations": {"case": "record"},
+}
+casos = {
+    "declarado": base,
+    "repetida_sin_explicar": {**base, "contexts": {"intake": {"case", "source"}, "er": {"record", "source"}}},
+    "repetida_y_traducida": {**base, "contexts": {"intake": {"case"}, "er": {"case", "record"}}},
+    "traduccion_equivocada": {**base, "translations": {"case": "score"}},
+    "mapa_vacio": {**base, "translations": {}},
+    "sin_mapa": {k: v for k, v in base.items() if k != "translations"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -1469,19 +1892,36 @@ print(*results)
           title: "s40-t3-a-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "contexts", "translations"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", {}))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["contexts"]["intake"].isdisjoint(record["contexts"]["er"]) and record["translations"].get("case") == "record" else "SPLIT_CONTEXTS"
+    intake, er = record["contexts"]["intake"], record["contexts"]["er"]
+    sin_explicar = (intake & er) - set(record["translations"])
+    ok = not sin_explicar and record["translations"].get("case") == "record"
+    return "PASS" if ok else "SPLIT_CONTEXTS"
 
-valid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"record","score"}},"translations":{"case":"record"}}}
-invalid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"case","score"}},"translations":{}}}
-incomplete = {**valid}
-incomplete.pop("translations")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-3A",
+    "contexts": {"intake": {"case"}, "er": {"record", "score"}},
+    "translations": {"case": "record"},
+}
+casos = {
+    "declarado": base,
+    "repetida_sin_explicar": {**base, "contexts": {"intake": {"case", "source"}, "er": {"record", "source"}}},
+    "repetida_y_traducida": {**base, "contexts": {"intake": {"case"}, "er": {"case", "record"}}},
+    "traduccion_equivocada": {**base, "translations": {"case": "score"}},
+    "mapa_vacio": {**base, "translations": {}},
+    "sin_mapa": {k: v for k, v in base.items() if k != "translations"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS SPLIT_CONTEXTS MISSING:translations` ,
+          output: `declarado PASS
+repetida_sin_explicar SPLIT_CONTEXTS
+repetida_y_traducida PASS
+traduccion_equivocada SPLIT_CONTEXTS
+mapa_vacio MISSING:translations
+sin_mapa MISSING:translations` ,
         },
       },
       {
@@ -1490,39 +1930,48 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: taller de lenguaje ubicuo",
         preamble:
-          "- **Contexto:** sin mapa de traducciones no se asume frontera sana: se convoca taller de lenguaje ubicuo.\n- **Meta:** CONTINUE / SPLIT_CONTEXTS / WORKSHOP_UBIQUITOUS_LANGUAGE.\n- **Éxito:** `CONTINUE SPLIT_CONTEXTS WORKSHOP_UBIQUITOUS_LANGUAGE`.\n- **Límites:** missing → WORKSHOP (no CONTINUE); no rellenes translations.",
+          "- **Contexto:** sin traducciones, dos equipos creen hablar de lo mismo. Red Andina convoca un taller para acordar los términos antes de tocar el código.\n- **Meta:** que `decide` devuelva `CONTINUE`, `SPLIT_CONTEXTS` o `WORKSHOP_UBIQUITOUS_LANGUAGE`.\n- **Éxito:** `repetida_y_sin_mapa` convoca el taller.\n- **Límites:** no rellenes `translations` por tu cuenta.",
         instruction:
-          "S40-T3-A-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y pred de solape como éxito.\n2. missing → WORKSHOP_UBIQUITOUS_LANGUAGE.\n3. Completos: CONTINUE solo disjuntos + ACL; si no → SPLIT_CONTEXTS.\n4. Imprime las tres decisiones.",
-        hint: "Una ausencia no equivale a breach: enrútala a `WORKSHOP_UBIQUITOUS_LANGUAGE` antes de evaluar el contenido.",
+          "S40-T3-A-E3 · 1. Ejecuta el starter: el proyecto sin mapa sigue adelante.\n2. Con cualquier hueco, devuelve `WORKSHOP_UBIQUITOUS_LANGUAGE`.\n3. Con el mapa presente, continúa si explica las palabras compartidas; si no, manda separar los contextos.\n4. Salida: una decisión por caso.",
+        hint: "Si el mapa está vacío, la palabra repetida puede ser la misma idea o dos: eso lo aclaran las personas.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `WORKSHOP_UBIQUITOUS_LANGUAGE` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró términos locales disjuntos y traducción declarada; solo ese caso devuelve `CONTINUE`.",
+          "Si el mapa está vacío, la palabra repetida puede ser la misma idea o dos: eso lo aclaran las personas.",
+          "La rama de `missing` devuelve el taller y termina la función. Debajo va la regla de E2 con `CONTINUE` en lugar de `PASS`.",
         ],
-        edgeCases: ["falta translations", "fixture adverso: término compartido entre intake y er (p. ej. case en ambos)", "CASO-LIM-040-3A es sintético"],
-        tests: "Fixtures `CASO-LIM-040-3A`, adverso y sin `translations` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["traducciones vacías", "palabra repetida y además sin mapa", "el caso CASO-LIM-040-3A es sintético"],
+        tests: "Cinco casos: dos `CONTINUE`, un `SPLIT_CONTEXTS` y dos `WORKSHOP_UBIQUITOUS_LANGUAGE`.",
         feedback:
-          "CONTINUE con fronteras claras; solape → SPLIT_CONTEXTS; sin mapa de traducciones → WORKSHOP_UBIQUITOUS_LANGUAGE. Ausencia de mapa no es solape demostrado.",
+          "Separar contextos es trabajo de código; acordar palabras es una conversación. En `repetida_y_sin_mapa` todavía no sabes si los dos `case` son la misma idea, así que la conversación va primero.",
         retrospective:
-          "Ausencia de translations no es solape demostrado: es incertidumbre de glosario y convoca taller de lenguaje ubicuo. El error clásico es CONTINUE sin mapa de traducciones. Pregunta: ¿qué término de triage no debe colarse en la UI de intake sin ACL?",
+          "El error clásico es dejar seguir el proyecto porque «todos saben qué es un caso». Pregunta: ¿qué término de triage no debería aparecer en la pantalla de intake sin pasar por la ACL?",
         starterCode: {
           language: 'python',
           title: "s40-t3-a-e3.py",
-          code: `# CASO-LIM-040 · decide SPLIT_CONTEXTS
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-3A · decidir sin mapa de contextos (sintético)
+# DEFECT: el proyecto sin mapa sigue adelante y se premian las palabras repetidas
 def decide(record: dict) -> str:
     required = {"case_id", "contexts", "translations"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", {}))
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if bool(record["contexts"]["intake"] & record["contexts"]["er"]) else "SPLIT_CONTEXTS"
+    intake, er = record["contexts"]["intake"], record["contexts"]["er"]
+    return "CONTINUE" if intake & er else "SPLIT_CONTEXTS"
 
-valid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"record","score"}},"translations":{"case":"record"}}}
-invalid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"case","score"}},"translations":{}}}
-uncertain = {**valid}
-uncertain.pop("translations")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-3A",
+    "contexts": {"intake": {"case"}, "er": {"record", "score"}},
+    "translations": {"case": "record"},
+}
+casos = {
+    "declarado": base,
+    "repetida_sin_explicar": {**base, "contexts": {"intake": {"case", "source"}, "er": {"record", "source"}}},
+    "repetida_y_traducida": {**base, "contexts": {"intake": {"case"}, "er": {"case", "record"}}},
+    "mapa_vacio": {**base, "translations": {}},
+    "repetida_y_sin_mapa": {**base, "contexts": {"intake": {"case"}, "er": {"case"}}, "translations": {}},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
@@ -1530,19 +1979,35 @@ print(*results)
           title: "s40-t3-a-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "contexts", "translations"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", {}))
     if missing:
         return "WORKSHOP_UBIQUITOUS_LANGUAGE"
-    return "CONTINUE" if record["contexts"]["intake"].isdisjoint(record["contexts"]["er"]) and record["translations"].get("case") == "record" else "SPLIT_CONTEXTS"
+    intake, er = record["contexts"]["intake"], record["contexts"]["er"]
+    sin_explicar = (intake & er) - set(record["translations"])
+    ok = not sin_explicar and record["translations"].get("case") == "record"
+    return "CONTINUE" if ok else "SPLIT_CONTEXTS"
 
-valid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"record","score"}},"translations":{"case":"record"}}}
-invalid = {"case_id": "CASO-LIM-040-3A", **{"contexts":{"intake":{"case"},"er":{"case","score"}},"translations":{}}}
-uncertain = {**valid}
-uncertain.pop("translations")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "SPLIT_CONTEXTS", "WORKSHOP_UBIQUITOUS_LANGUAGE"]` ,
-          output: `CONTINUE SPLIT_CONTEXTS WORKSHOP_UBIQUITOUS_LANGUAGE` ,
+base = {
+    "case_id": "CASO-LIM-040-3A",
+    "contexts": {"intake": {"case"}, "er": {"record", "score"}},
+    "translations": {"case": "record"},
+}
+casos = {
+    "declarado": base,
+    "repetida_sin_explicar": {**base, "contexts": {"intake": {"case", "source"}, "er": {"record", "source"}}},
+    "repetida_y_traducida": {**base, "contexts": {"intake": {"case"}, "er": {"case", "record"}}},
+    "mapa_vacio": {**base, "translations": {}},
+    "repetida_y_sin_mapa": {**base, "contexts": {"intake": {"case"}, "er": {"case"}}, "translations": {}},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `declarado CONTINUE
+repetida_sin_explicar SPLIT_CONTEXTS
+repetida_y_traducida CONTINUE
+mapa_vacio WORKSHOP_UBIQUITOUS_LANGUAGE
+repetida_y_sin_mapa WORKSHOP_UBIQUITOUS_LANGUAGE` ,
         },
       },
       {
@@ -1551,85 +2016,87 @@ assert results == ["CONTINUE", "SPLIT_CONTEXTS", "WORKSHOP_UBIQUITOUS_LANGUAGE"]
         kind: "guided",
         title: "Entity, Money VO y merge sin estado",
         preamble:
-          "- **Contexto:** CASO-LIM-040-3B trae CASE-001, dos VO 150 PEN y merge_scores(0.8, 0.6).\n- **Meta:** validar identidad, igualdad de VO, currency PEN, vo_frozen, service_stateless y merged==0.7.\n- **Éxito:** `S40-T3-B PASS` y línea entity_same/vo_equal/merged.\n- **Límites:** no compares currency con entity_id; no mutes entidades en el servicio.",
+          "- **Contexto:** el modelo de Red Andina compara casos por id y montos por valor. La regla actual compara la moneda con el id, y el servicio que fusiona scores recuerda llamadas anteriores.\n- **Meta:** corregir la regla del modelo y quitar el estado del servicio.\n- **Éxito:** solo `mismo_caso` pasa, y la primera y la tercera fusión dan `0.7`.\n- **Límites:** `Money` ya es inmutable; no cambies los casos.",
         instruction:
-          "S40-T3-B-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: meets_contract = currency == entity_a.\n2. Arma el predicado completo (startswith CASE-, same_entity, same_money, PEN, flags, merged==0.7).\n3. Imprime status y el resumen.\n4. Debe ser PASS.",
-        hint: "No compares `currency` con `entity_id`. Identidad = ids iguales; VO = amount+currency; servicio = media ponderada sin estado.",
+          "S40-T3-B-E1 · 1. Ejecuta el starter: rechaza todo y la tercera fusión no repite la primera.\n2. Exige id con prefijo `CASE-`, el mismo id en los dos lados, montos iguales y moneda `PEN`.\n3. Haz que `merge_scores` devuelva la media ponderada de sus dos argumentos, sin guardar nada.\n4. Salida: una línea por caso y las tres fusiones.",
+        hint: "La identidad está en los ids; el valor, en `Money`. No se comparan entre sí.",
         hints: [
-          "same_entity(entity_a, entity_b) y same_money(vo_a, vo_b); currency debe ser PEN.",
-          "merge_scores(0.8, 0.6) → 0.7; service_stateless y vo_frozen deben ser True.",
+          "La identidad está en los ids; el valor, en `Money`. No se comparan entre sí.",
+          "`vo_a == vo_b` compara monto y moneda a la vez, porque `Money` es una dataclass. Para el servicio basta la fórmula con `x`, `y` y `w`; la lista `historial` sobra.",
         ],
-        edgeCases: ["falta service_stateless", "fixture adverso: currency ≠ PEN, vo_frozen False o entity_id sin prefijo CASE-", "CASO-LIM-040-3B es sintético"],
-        tests: "El modelo táctico de `CASO-LIM-040-3B` prueba identidad, VO PEN y servicio sin estado; imprime `S40-T3-B PASS`.",
+        edgeCases: ["mismos montos en casos distintos", "misma moneda con otro monto", "id sin prefijo CASE-", "el caso CASO-LIM-040-3B es sintético"],
+        tests: "Cinco casos de `CASO-LIM-040-3B`: solo `mismo_caso` imprime `PASS`; la línea `merged` muestra `0.7 0.3 0.7`.",
         feedback:
-          "Mezclar moneda con id rompe el modelo táctico de Red Andina. El artefacto es el contraste identidad vs. valor + servicio stateless, no un flag suelto.",
+          "`otro_caso` y `otro_monto` separan identidad de valor: el primero falla por el id y el segundo por el monto. El servicio sin estado repite `0.7` cuando recibe los mismos argumentos, haya ocurrido lo que haya ocurrido entre medio.",
         retrospective:
-          "Entity por id, VO por valor, servicio sin sesión. El starter «pasa» si currency==entity_id — un PASS imposible en el happy path real. Pregunta: ¿qué partes del predicado completo fallarían si solo arreglas el booleano y dejas merge sin calcular? Siguiente (E2): PASS / REJECT / MISSING service_stateless.",
+          "Un servicio que recuerda llamadas da scores distintos según el orden en que llegan los casos. Pregunta: ¿qué línea delata el estado y por qué una sola llamada no lo habría mostrado? En E2 revisarás fichas de modelos escritas por otros equipos.",
         starterCode: {
           language: 'python',
           title: "s40-t3-b-e1.py",
-          code: `# CASO-LIM-040 · oficio entity / VO / servicio de dominio
-# DEFECT: confunde moneda del VO con id de la entity
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-entity_a = "CASE-001"
-entity_b = "CASE-001"
-vo_a = {"amount": 150, "currency": "PEN"}
-vo_b = {"amount": 150, "currency": "PEN"}
-vo_frozen = True
-service_stateless = True
+          code: `# CASO-LIM-040-3B · entity, value object y servicio (sintético)
+from dataclasses import dataclass
 
-def same_entity(a: str, b: str) -> bool:
-    return a == b
+@dataclass(frozen=True)
+class Money:
+    amount: int
+    currency: str
 
-def same_money(a: dict, b: dict) -> bool:
-    return a["amount"] == b["amount"] and a["currency"] == b["currency"]
+historial = []
 
 def merge_scores(x: float, y: float, w: float = 0.5) -> float:
-    return round(w * x + (1 - w) * y, 3)
+    # DEFECT: el resultado depende de las llamadas anteriores
+    historial.append(w * x + (1 - w) * y)
+    return round(sum(historial) / len(historial), 3)
 
-merged = merge_scores(0.8, 0.6)
-# DEFECT: trata currency como si fuera entity_id
-meets_contract = vo_a["currency"] == entity_a
-status = "PASS" if meets_contract else "REJECT_DOMAIN_MODEL"
-print("S40-T3-B", status)
-print("entity_same", same_entity(entity_a, entity_b), "vo_equal", same_money(vo_a, vo_b), "merged", merged)
+# caso de CASO-LIM-040-3B: (entity_a, entity_b, vo_a, vo_b)
+casos = {
+    "mismo_caso": ("CASE-001", "CASE-001", Money(150, "PEN"), Money(150, "PEN")),
+    "otro_caso": ("CASE-001", "CASE-002", Money(150, "PEN"), Money(150, "PEN")),
+    "otro_monto": ("CASE-001", "CASE-001", Money(150, "PEN"), Money(90, "PEN")),
+    "en_dolares": ("CASE-001", "CASE-001", Money(150, "USD"), Money(150, "USD")),
+    "id_ajeno": ("TKT-9", "TKT-9", Money(150, "PEN"), Money(150, "PEN")),
+}
+for nombre, (entity_a, entity_b, vo_a, vo_b) in casos.items():
+    # DEFECT: compara dos datos que no tienen relación
+    meets_contract = vo_a.currency == entity_a
+    status = "PASS" if meets_contract else "REJECT_DOMAIN_MODEL"
+    print("S40-T3-B", nombre, status)
+print("merged", merge_scores(0.8, 0.6), merge_scores(0.2, 0.4), merge_scores(0.8, 0.6))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t3-b-e1.py",
-          code: `entity_a = "CASE-001"
-entity_b = "CASE-001"
-vo_a = {"amount": 150, "currency": "PEN"}
-vo_b = {"amount": 150, "currency": "PEN"}
-vo_frozen = True
-service_stateless = True
+          code: `from dataclasses import dataclass
 
-def same_entity(a: str, b: str) -> bool:
-    return a == b
-
-def same_money(a: dict, b: dict) -> bool:
-    return a["amount"] == b["amount"] and a["currency"] == b["currency"]
+@dataclass(frozen=True)
+class Money:
+    amount: int
+    currency: str
 
 def merge_scores(x: float, y: float, w: float = 0.5) -> float:
     return round(w * x + (1 - w) * y, 3)
 
-merged = merge_scores(0.8, 0.6)
-meets_contract = (
-    entity_a.startswith("CASE-")
-    and same_entity(entity_a, entity_b)
-    and same_money(vo_a, vo_b)
-    and vo_a["currency"] == "PEN"
-    and vo_frozen
-    and service_stateless
-    and merged == 0.7
-)
-status = "PASS" if meets_contract else "REJECT_DOMAIN_MODEL"
-print("S40-T3-B", status)
-print("entity_same", same_entity(entity_a, entity_b), "vo_equal", same_money(vo_a, vo_b), "merged", merged)
-assert meets_contract is True` ,
-          output: `S40-T3-B PASS
-entity_same True vo_equal True merged 0.7` ,
+# caso de CASO-LIM-040-3B: (entity_a, entity_b, vo_a, vo_b)
+casos = {
+    "mismo_caso": ("CASE-001", "CASE-001", Money(150, "PEN"), Money(150, "PEN")),
+    "otro_caso": ("CASE-001", "CASE-002", Money(150, "PEN"), Money(150, "PEN")),
+    "otro_monto": ("CASE-001", "CASE-001", Money(150, "PEN"), Money(90, "PEN")),
+    "en_dolares": ("CASE-001", "CASE-001", Money(150, "USD"), Money(150, "USD")),
+    "id_ajeno": ("TKT-9", "TKT-9", Money(150, "PEN"), Money(150, "PEN")),
+}
+for nombre, (entity_a, entity_b, vo_a, vo_b) in casos.items():
+    meets_contract = entity_a.startswith("CASE-") and entity_a == entity_b and vo_a == vo_b and vo_a.currency == "PEN"
+    status = "PASS" if meets_contract else "REJECT_DOMAIN_MODEL"
+    print("S40-T3-B", nombre, status)
+print("merged", merge_scores(0.8, 0.6), merge_scores(0.2, 0.4), merge_scores(0.8, 0.6))
+` ,
+          output: `S40-T3-B mismo_caso PASS
+S40-T3-B otro_caso REJECT_DOMAIN_MODEL
+S40-T3-B otro_monto REJECT_DOMAIN_MODEL
+S40-T3-B en_dolares REJECT_DOMAIN_MODEL
+S40-T3-B id_ajeno REJECT_DOMAIN_MODEL
+merged 0.7 0.3 0.7` ,
         },
       },
       {
@@ -1638,39 +2105,46 @@ entity_same True vo_equal True merged 0.7` ,
         kind: "independent",
         title: "Assess del modelo táctico",
         preamble:
-          "- **Contexto:** id vacío, USD o vo_frozen False no pasan el gate de dominio de Red Andina.\n- **Meta:** assess válido / adverso / sin service_stateless.\n- **Éxito:** `PASS REJECT_DOMAIN_MODEL MISSING:service_stateless`.\n- **Límites:** missing primero; currency debe ser PEN en el lab.",
+          "- **Contexto:** otro equipo describe su modelo en una ficha: id, monto, si el monto es inmutable (`vo_frozen`) y si el servicio trabaja sin estado (`service_stateless`).\n- **Meta:** separar `PASS`, `REJECT_DOMAIN_MODEL` y `MISSING:service_stateless`.\n- **Éxito:** cada ficha con una invariante rota se rechaza, y `False` no se confunde con un dato ausente.\n- **Límites:** en este caso la moneda es `PEN`; no supongas lo que la ficha no dice.",
         instruction:
-          "S40-T3-B-E2 · 1. DEFECT: PASS si currency==entity_id.\n2. Corrige a startswith CASE- + PEN + vo_frozen + service_stateless.\n3. Conserva MISSING de service_stateless.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a service_stateless debe ocurrir antes de esa rama.",
+          "S40-T3-B-E2 · 1. Ejecuta el starter: rechaza incluso el modelo sano.\n2. Reemplaza la condición por las cuatro invariantes de la teoría.\n3. Conserva la rama de los datos que faltan.\n4. Salida: una línea por caso.",
+        hint: "Hay cuatro invariantes y cada caso rechazado rompe exactamente una.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a service_stateless debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S40-T3-B: identidad estable, VO en PEN e invariantes inmutables. El fixture adverso debe fallar por contenido, no por schema.",
+          "Hay cuatro invariantes y cada caso rechazado rompe exactamente una.",
+          "Comprueba el prefijo del id, la moneda dentro de `vo` y las dos banderas, unidas con `and`. Las banderas ya son `True` o `False`: no hace falta compararlas.",
         ],
-        edgeCases: ["falta service_stateless", "fixture adverso: currency ≠ PEN, vo_frozen False o entity_id sin prefijo CASE-", "CASO-LIM-040-3B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `service_stateless` ausente y produce exactamente `PASS REJECT_DOMAIN_MODEL MISSING:service_stateless`.",
+        edgeCases: ["id sin prefijo CASE-", "moneda distinta de PEN", "banderas en False", "campo service_stateless ausente", "el caso CASO-LIM-040-3B es sintético"],
+        tests: "Seis casos: un `PASS`, cuatro `REJECT_DOMAIN_MODEL`, cada uno por una invariante distinta, y un `MISSING:service_stateless`.",
         feedback:
-          "Invariantes OK → PASS; identidad/VO rotos → REJECT_DOMAIN_MODEL; sin service_stateless → MISSING. No asumas que el servicio es stateless sin bandera.",
+          "Si olvidas una invariante, exactamente una línea pasa de `REJECT_DOMAIN_MODEL` a `PASS` y te dice cuál. `service_stateless` en `False` es una respuesta clara del equipo; el campo ausente es una pregunta pendiente.",
         retrospective:
-          "REJECT_DOMAIN_MODEL es breach de **invariantes** (id CASE-, moneda PEN, flags); MISSING es ausencia de bandera de servicio. No asumas service_stateless sin evidencia en el lab. Pregunta: con currency=USD y vo_frozen=False, ¿por qué no es MISSING sino REJECT? Luego (E3): CLARIFY_INVARIANT.",
+          "Una ficha declara lo que el código debería demostrar, como hizo `Money` en E1. Pregunta: ¿qué dos líneas de código pedirías para comprobar que `vo_frozen` es cierto? En E3 decidirás cuándo preguntar.",
         starterCode: {
           language: 'python',
           title: "s40-t3-b-e2.py",
-          code: `# CASO-LIM-040 · assess entity vs value object
-# DEFECT: PASS si currency==entity_id (mezcla VO/Entity)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-3B · revisar la ficha de un modelo (sintético)
+# DEFECT: compara la moneda con el id y no mira las demás invariantes
 def assess(record: dict) -> str:
     required = {"case_id", "entity_id", "vo", "vo_frozen", "service_stateless"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
     return "PASS" if record["vo"]["currency"] == record["entity_id"] else "REJECT_DOMAIN_MODEL"
 
-valid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"CASE-001","vo":{"amount":150,"currency":"PEN"},"vo_frozen":True,"service_stateless":True}}
-invalid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"","vo":{"amount":-1,"currency":"USD"},"vo_frozen":False,"service_stateless":False}}
-incomplete = {**valid}
-incomplete.pop("service_stateless")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-3B", "entity_id": "CASE-001",
+    "vo": {"amount": 150, "currency": "PEN"}, "vo_frozen": True, "service_stateless": True,
+}
+casos = {
+    "sano": base,
+    "id_ajeno": {**base, "entity_id": "TKT-9"},
+    "en_dolares": {**base, "vo": {"amount": 150, "currency": "USD"}},
+    "monto_mutable": {**base, "vo_frozen": False},
+    "servicio_con_estado": {**base, "service_stateless": False},
+    "sin_dato_del_servicio": {k: v for k, v in base.items() if k != "service_stateless"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -1678,19 +2152,38 @@ print(*results)
           title: "s40-t3-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "entity_id", "vo", "vo_frozen", "service_stateless"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["entity_id"].startswith("CASE-") and record["vo"]["currency"] == "PEN" and record["vo_frozen"] and record["service_stateless"] else "REJECT_DOMAIN_MODEL"
+    ok = (
+        record["entity_id"].startswith("CASE-")
+        and record["vo"]["currency"] == "PEN"
+        and record["vo_frozen"]
+        and record["service_stateless"]
+    )
+    return "PASS" if ok else "REJECT_DOMAIN_MODEL"
 
-valid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"CASE-001","vo":{"amount":150,"currency":"PEN"},"vo_frozen":True,"service_stateless":True}}
-invalid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"","vo":{"amount":-1,"currency":"USD"},"vo_frozen":False,"service_stateless":False}}
-incomplete = {**valid}
-incomplete.pop("service_stateless")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-3B", "entity_id": "CASE-001",
+    "vo": {"amount": 150, "currency": "PEN"}, "vo_frozen": True, "service_stateless": True,
+}
+casos = {
+    "sano": base,
+    "id_ajeno": {**base, "entity_id": "TKT-9"},
+    "en_dolares": {**base, "vo": {"amount": 150, "currency": "USD"}},
+    "monto_mutable": {**base, "vo_frozen": False},
+    "servicio_con_estado": {**base, "service_stateless": False},
+    "sin_dato_del_servicio": {k: v for k, v in base.items() if k != "service_stateless"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS REJECT_DOMAIN_MODEL MISSING:service_stateless` ,
+          output: `sano PASS
+id_ajeno REJECT_DOMAIN_MODEL
+en_dolares REJECT_DOMAIN_MODEL
+monto_mutable REJECT_DOMAIN_MODEL
+servicio_con_estado REJECT_DOMAIN_MODEL
+sin_dato_del_servicio MISSING:service_stateless` ,
         },
       },
       {
@@ -1699,39 +2192,46 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: CLARIFY_INVARIANT",
         preamble:
-          "- **Contexto:** sin bandera de servicio no se inventa que es stateless: se aclara la invariante.\n- **Meta:** CONTINUE / REJECT_DOMAIN_MODEL / CLARIFY_INVARIANT.\n- **Éxito:** `CONTINUE REJECT_DOMAIN_MODEL CLARIFY_INVARIANT`.\n- **Límites:** missing → CLARIFY_INVARIANT; no CONTINUE silencioso.",
+          "- **Contexto:** si la ficha no dice si el servicio guarda estado, Red Andina pregunta. Suponer que no lo guarda escondería el defecto que reparaste en E1.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REJECT_DOMAIN_MODEL` o `CLARIFY_INVARIANT`.\n- **Éxito:** `en_dolares_y_sin_dato` pide la aclaración primero.\n- **Límites:** no conviertas `None` en `True` ni en `False`.",
         instruction:
-          "S40-T3-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y pred currency==entity_id.\n2. missing → CLARIFY_INVARIANT.\n3. Completos: CONTINUE solo modelo sano; si no → REJECT_DOMAIN_MODEL.\n4. Imprime las tres decisiones.",
-        hint: "Una ausencia no equivale a breach: enrútala a `CLARIFY_INVARIANT` antes de evaluar el contenido.",
+          "S40-T3-B-E3 · 1. Ejecuta el starter: las fichas sin dato siguen adelante.\n2. Con cualquier hueco, devuelve `CLARIFY_INVARIANT`.\n3. Con la ficha completa, continúa si se cumplen las cuatro invariantes; si no, rechaza el modelo.\n4. Salida: una decisión por caso.",
+        hint: "`None` cuenta como falso en un `and`: sin una rama previa, una ficha sin dato saldría rechazada.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `CLARIFY_INVARIANT` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró identidad estable, VO en PEN e invariantes inmutables; solo ese caso devuelve `CONTINUE`.",
+          "`None` cuenta como falso en un `and`: sin una rama previa, una ficha sin dato saldría rechazada.",
+          "Cambia lo que devuelve la rama de `missing` y escribe debajo las cuatro invariantes de E2, con `CONTINUE` y `REJECT_DOMAIN_MODEL`.",
         ],
-        edgeCases: ["falta service_stateless", "fixture adverso: currency ≠ PEN, vo_frozen False o entity_id sin prefijo CASE-", "CASO-LIM-040-3B es sintético"],
-        tests: "Fixtures `CASO-LIM-040-3B`, adverso y sin `service_stateless` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["service_stateless en None", "moneda incorrecta y además sin dato", "el caso CASO-LIM-040-3B es sintético"],
+        tests: "Cinco casos: un `CONTINUE`, dos `REJECT_DOMAIN_MODEL` y dos `CLARIFY_INVARIANT`.",
         feedback:
-          "CONTINUE con modelo táctico sano; breach → REJECT_DOMAIN_MODEL; bandera de servicio ausente → CLARIFY_INVARIANT. Incertidumbre de invariante no es modelo roto demostrado.",
+          "Rechazar exige señalar la invariante rota. En `sin_dato_del_servicio` no hay ninguna que señalar, solo una pregunta para el equipo que escribió la ficha.",
         retrospective:
-          "Incertidumbre de invariante ≠ modelo roto demostrado: no inventes service_stateless=True para desbloquear el gate del dossier táctico. El error clásico es CONTINUE sin la bandera. Pregunta: ¿qué datos impedirías cambiar de verdad en producción, en vez de confiar en un flag de lab?",
+          "El error clásico es escribir `service_stateless = True` para cerrar la revisión. Pregunta: ¿qué datos de tu dossier harías inmutables con un tipo, en vez de confiar en una bandera?",
         starterCode: {
           language: 'python',
           title: "s40-t3-b-e3.py",
-          code: `# CASO-LIM-040 · decide REJECT_DOMAIN_MODEL
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-3B · decidir con una invariante sin aclarar (sintético)
+# DEFECT: la ficha sin dato sigue adelante y la regla compara moneda con id
 def decide(record: dict) -> str:
     required = {"case_id", "entity_id", "vo", "vo_frozen", "service_stateless"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["vo"]["currency"] == record["entity_id"] else "REJECT_DOMAIN_MODEL"
 
-valid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"CASE-001","vo":{"amount":150,"currency":"PEN"},"vo_frozen":True,"service_stateless":True}}
-invalid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"","vo":{"amount":-1,"currency":"USD"},"vo_frozen":False,"service_stateless":False}}
-uncertain = {**valid}
-uncertain.pop("service_stateless")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-3B", "entity_id": "CASE-001",
+    "vo": {"amount": 150, "currency": "PEN"}, "vo_frozen": True, "service_stateless": True,
+}
+casos = {
+    "sano": base,
+    "monto_mutable": {**base, "vo_frozen": False},
+    "servicio_con_estado": {**base, "service_stateless": False},
+    "sin_dato_del_servicio": {**base, "service_stateless": None},
+    "en_dolares_y_sin_dato": {**base, "vo": {"amount": 150, "currency": "USD"}, "service_stateless": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
@@ -1739,19 +2239,37 @@ print(*results)
           title: "s40-t3-b-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "entity_id", "vo", "vo_frozen", "service_stateless"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "CLARIFY_INVARIANT"
-    return "CONTINUE" if record["entity_id"].startswith("CASE-") and record["vo"]["currency"] == "PEN" and record["vo_frozen"] and record["service_stateless"] else "REJECT_DOMAIN_MODEL"
+    ok = (
+        record["entity_id"].startswith("CASE-")
+        and record["vo"]["currency"] == "PEN"
+        and record["vo_frozen"]
+        and record["service_stateless"]
+    )
+    return "CONTINUE" if ok else "REJECT_DOMAIN_MODEL"
 
-valid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"CASE-001","vo":{"amount":150,"currency":"PEN"},"vo_frozen":True,"service_stateless":True}}
-invalid = {"case_id": "CASO-LIM-040-3B", **{"entity_id":"","vo":{"amount":-1,"currency":"USD"},"vo_frozen":False,"service_stateless":False}}
-uncertain = {**valid}
-uncertain.pop("service_stateless")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_DOMAIN_MODEL", "CLARIFY_INVARIANT"]` ,
-          output: `CONTINUE REJECT_DOMAIN_MODEL CLARIFY_INVARIANT` ,
+base = {
+    "case_id": "CASO-LIM-040-3B", "entity_id": "CASE-001",
+    "vo": {"amount": 150, "currency": "PEN"}, "vo_frozen": True, "service_stateless": True,
+}
+casos = {
+    "sano": base,
+    "monto_mutable": {**base, "vo_frozen": False},
+    "servicio_con_estado": {**base, "service_stateless": False},
+    "sin_dato_del_servicio": {**base, "service_stateless": None},
+    "en_dolares_y_sin_dato": {**base, "vo": {"amount": 150, "currency": "USD"}, "service_stateless": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `sano CONTINUE
+monto_mutable REJECT_DOMAIN_MODEL
+servicio_con_estado REJECT_DOMAIN_MODEL
+sin_dato_del_servicio CLARIFY_INVARIANT
+en_dolares_y_sin_dato CLARIFY_INVARIANT` ,
         },
       },
       {
@@ -1760,70 +2278,95 @@ assert results == ["CONTINUE", "REJECT_DOMAIN_MODEL", "CLARIFY_INVARIANT"]` ,
         kind: "guided",
         title: "Mini C4 y ADR-001 accepted",
         preamble:
-          "- **Contexto:** CASO-LIM-040-4A trae personas/cajas C4 y ADR-001 async con alternatives, consequences y feature_flag_off.\n- **Meta:** validar need_c4 + need_adr + status accepted.\n- **Éxito:** `S40-T4-A PASS` y `adr ADR-001 accepted`.\n- **Límites:** no aceptes draft; no inventes campos vacíos; You Do reutilizará la plantilla.",
+          "- **Contexto:** Red Andina guarda un C4 y el ADR-001 de la cola asíncrona. El revisor actual aprueba los borradores y rechaza el documento completo.\n- **Meta:** aceptar solo un C4 con sus dos niveles y un ADR completo, firmado y en estado `accepted`.\n- **Éxito:** solo `completo` imprime `PASS`.\n- **Límites:** no completes los campos vacíos de los casos; usarás esta plantilla en el You Do.",
         instruction:
-          "S40-T4-A-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: PASS si status draft y len(adr)<3.\n2. need_c4 = context y container no vacíos; need_adr = decision/alternatives/consequences/rollback truthy; status==accepted.\n3. Imprime status y adr id/status.\n4. Debe ser PASS.",
-        hint: "Valida claves del dict `adr` y que `c4` contenga listas no vacías en context y container; status debe ser accepted.",
+          "S40-T4-A-E1 · 1. Ejecuta el starter y mira qué documento aprueba.\n2. Exige que `diagrama` tenga contenido en context y en container.\n3. Exige contenido en todos los `CAMPOS` del ADR, dos alternativas o más y estado `accepted`.\n4. Salida: una línea por caso y el estado del ADR-001.",
+        hint: "El caso `sin_rollback` conserva el título del campo: hay que mirar su valor.",
         hints: [
-          "need_adr = decision, alternatives, consequences, rollback presentes y truthy; status == 'accepted'.",
-          "El DEFECT del starter acepta draft con menos de 3 campos: invierte esa lógica.",
+          "El caso `sin_rollback` conserva el título del campo: hay que mirar su valor.",
+          "`all(decision[campo] for campo in CAMPOS)` es falso si algún campo está vacío. Las alternativas se cuentan aparte con `len(...)`, porque una lista con una sola opción no está vacía.",
         ],
-        edgeCases: ["falta adr_status", "fixture adverso: ADR draft o sin alternatives/consequences/rollback", "CASO-LIM-040-4A es sintético"],
-        tests: "El mini ADR+C4 de `CASO-LIM-040-4A` está completo y accepted; imprime `S40-T4-A PASS`.",
+        edgeCases: ["rollback vacío", "una sola alternativa", "ADR sin firma", "nivel container vacío", "el caso CASO-LIM-040-4A es sintético"],
+        tests: "Seis casos de `CASO-LIM-040-4A`: `completo` imprime `PASS` y los otros cinco, `RETURN_ADR_TO_DRAFT`; la última línea muestra `adr ADR-001 accepted`.",
         feedback:
-          "El artefacto es el ADR relleno, no un set abstracto de nombres de campo. Un draft incompleto se devuelve a draft; no se promociona en el dossier de Red Andina.",
+          "Los cinco documentos rechazados se parecen mucho al completo y difieren en un solo dato. Un revisor que solo compruebe que existe un archivo llamado ADR-001 los aprobaría todos.",
         retrospective:
-          "Accepted = campos presentes + status firmable. El error clásico es PASS por tener un id ADR-001. Pregunta: ¿por qué el starter con status draft y len(adr)<3 nunca pasa con el fixture real del lab? Siguiente (E2): PASS / RETURN / MISSING adr_status.",
+          "El estado `accepted` es una firma sobre contenido. Pregunta: ¿por qué una sola alternativa indica que la decisión no se evaluó? En E2 el ADR llegará resumido, a veces sin estado.",
         starterCode: {
           language: 'python',
           title: "s40-t4-a-e1.py",
-          code: `# CASO-LIM-040 · mini C4 + ADR (oficio documental)
-# DEFECT: acepta ADR draft incompleto
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-case_id = "CASO-LIM-040-4A"
-c4 = {
+          code: `# CASO-LIM-040-4A · C4 y ADR-001 (sintético)
+c4 = {  # CASO-LIM-040-4A
     "context": ["analista_triage", "banco_partner"],
     "container": ["api", "worker", "db", "object_store"],
 }
 adr = {
     "id": "ADR-001",
+    "context": "picos de intake en Lima",
     "decision": "async_queue_for_intake_peaks",
     "alternatives": ["sync_http", "batch_nightly"],
     "consequences": ["lower_p95", "message_complexity"],
     "rollback": "feature_flag_off",
+    "accepted_by": "arquitectura",
     "status": "accepted",
 }
-# DEFECT: promueve draft incompleto
-meets_contract = adr["status"] == "draft" and len(adr) < 3
-status = "PASS" if meets_contract else "RETURN_ADR_TO_DRAFT"
-print("S40-T4-A", status)
+casos = {  # (diagrama, decisión)
+    "completo": (c4, adr),
+    "borrador": (c4, {**adr, "status": "draft"}),
+    "sin_rollback": (c4, {**adr, "rollback": ""}),
+    "una_alternativa": (c4, {**adr, "alternatives": ["sync_http"]}),
+    "sin_firma": (c4, {**adr, "accepted_by": ""}),
+    "sin_contenedores": ({**c4, "container": []}, adr),
+}
+CAMPOS = ("context", "decision", "alternatives", "consequences", "rollback", "accepted_by")
+for nombre, (diagrama, decision) in casos.items():
+    # DEFECT: aprueba el documento que todavía es un borrador
+    meets_contract = decision["status"] == "draft"
+    status = "PASS" if meets_contract else "RETURN_ADR_TO_DRAFT"
+    print("S40-T4-A", nombre, status)
 print("adr", adr["id"], adr["status"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t4-a-e1.py",
-          code: `case_id = "CASO-LIM-040-4A"
-c4 = {
+          code: `c4 = {  # CASO-LIM-040-4A
     "context": ["analista_triage", "banco_partner"],
     "container": ["api", "worker", "db", "object_store"],
 }
 adr = {
     "id": "ADR-001",
+    "context": "picos de intake en Lima",
     "decision": "async_queue_for_intake_peaks",
     "alternatives": ["sync_http", "batch_nightly"],
     "consequences": ["lower_p95", "message_complexity"],
     "rollback": "feature_flag_off",
+    "accepted_by": "arquitectura",
     "status": "accepted",
 }
-need_c4 = bool(c4.get("context")) and bool(c4.get("container"))
-need_adr = all(adr.get(k) for k in ("decision", "alternatives", "consequences", "rollback"))
-meets_contract = need_c4 and need_adr and adr["status"] == "accepted"
-status = "PASS" if meets_contract else "RETURN_ADR_TO_DRAFT"
-print("S40-T4-A", status)
+casos = {  # (diagrama, decisión)
+    "completo": (c4, adr),
+    "borrador": (c4, {**adr, "status": "draft"}),
+    "sin_rollback": (c4, {**adr, "rollback": ""}),
+    "una_alternativa": (c4, {**adr, "alternatives": ["sync_http"]}),
+    "sin_firma": (c4, {**adr, "accepted_by": ""}),
+    "sin_contenedores": ({**c4, "container": []}, adr),
+}
+CAMPOS = ("context", "decision", "alternatives", "consequences", "rollback", "accepted_by")
+for nombre, (diagrama, decision) in casos.items():
+    c4_ok = bool(diagrama["context"]) and bool(diagrama["container"])
+    adr_ok = all(decision[campo] for campo in CAMPOS) and len(decision["alternatives"]) >= 2
+    meets_contract = c4_ok and adr_ok and decision["status"] == "accepted"
+    status = "PASS" if meets_contract else "RETURN_ADR_TO_DRAFT"
+    print("S40-T4-A", nombre, status)
 print("adr", adr["id"], adr["status"])
-assert meets_contract is True` ,
-          output: `S40-T4-A PASS
+` ,
+          output: `S40-T4-A completo PASS
+S40-T4-A borrador RETURN_ADR_TO_DRAFT
+S40-T4-A sin_rollback RETURN_ADR_TO_DRAFT
+S40-T4-A una_alternativa RETURN_ADR_TO_DRAFT
+S40-T4-A sin_firma RETURN_ADR_TO_DRAFT
+S40-T4-A sin_contenedores RETURN_ADR_TO_DRAFT
 adr ADR-001 accepted` ,
         },
       },
@@ -1833,39 +2376,46 @@ adr ADR-001 accepted` ,
         kind: "independent",
         title: "Assess documental C4 y ADR",
         preamble:
-          "- **Contexto:** un ADR «accepted» sin alternatives o sin container no pasa el gate documental.\n- **Meta:** assess válido / adverso incompleto / sin adr_status.\n- **Éxito:** `PASS RETURN_ADR_TO_DRAFT MISSING:adr_status`.\n- **Límites:** missing primero; no asumas accepted.",
+          "- **Contexto:** el comité recibe un resumen con los niveles de C4 presentes, los campos del ADR que tienen contenido y su estado.\n- **Meta:** separar `PASS`, `RETURN_ADR_TO_DRAFT` y `MISSING:adr_status`.\n- **Éxito:** `solo_context` y `sin_rollback` vuelven a borrador aunque digan `accepted`.\n- **Límites:** no supongas el estado cuando el resumen no lo trae.",
         instruction:
-          "S40-T4-A-E2 · 1. DEFECT: PASS si draft y fields < 3.\n2. Corrige a c4 context+container, adr fields mínimos y status accepted.\n3. Conserva MISSING de adr_status.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a adr_status debe ocurrir antes de esa rama.",
+          "S40-T4-A-E2 · 1. Ejecuta el starter y compara el resultado de `borrador` y `completo`.\n2. Aprueba solo si están los dos niveles de C4, los cuatro campos del ADR y el estado `accepted`.\n3. Conserva la rama de los datos que faltan.\n4. Salida: una línea por caso.",
+        hint: "Entre conjuntos, `<=` pregunta si todo lo de la izquierda está en la derecha.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a adr_status debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S40-T4-A: C4 mínimo y ADR con alternativas, consecuencias y rollback. El fixture adverso debe fallar por contenido, no por schema.",
+          "Entre conjuntos, `<=` pregunta si todo lo de la izquierda está en la derecha.",
+          "Escribe lo exigido a la izquierda y lo que trae la ficha a la derecha, una vez para `c4_levels` y otra para `adr_fields`. Un campo extra no molesta.",
         ],
-        edgeCases: ["falta adr_status", "fixture adverso: ADR draft o sin alternatives/consequences/rollback", "CASO-LIM-040-4A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `adr_status` ausente y produce exactamente `PASS RETURN_ADR_TO_DRAFT MISSING:adr_status`.",
+        edgeCases: ["C4 con un solo nivel", "ADR aceptado sin rollback", "campo adr_status ausente", "el caso CASO-LIM-040-4A es sintético"],
+        tests: "Cinco casos: un `PASS`, tres `RETURN_ADR_TO_DRAFT`, cada uno por un motivo, y un `MISSING:adr_status`.",
         feedback:
-          "C4+ADR accepted completo → PASS; draft o campos incompletos → RETURN_ADR_TO_DRAFT; sin adr_status → MISSING. No asumas accepted por tener un id en el dossier de Red Andina.",
+          "`sin_rollback` dice `accepted` y aun así vuelve a borrador: el estado no reemplaza al contenido. `sin_estado` tiene todos los campos, y lo que falta es saber si alguien lo aceptó.",
         retrospective:
-          "RETURN_ADR_TO_DRAFT es breach de **contenido documental**; MISSING es schema de status. El error clásico es asumir accepted por tener un id ADR-001 en el dossier. Pregunta: ¿por qué un ADR con solo decision no es PASS aunque diga accepted? Luego (E3): REQUEST_ARCH_REVIEW.",
+          "El error clásico es dar por aceptado un documento porque tiene número. Pregunta: ¿por qué contar campos (`len(...) >= 4`) no sirve para saber si está el rollback? En E3 el estado ausente se pregunta al comité.",
         starterCode: {
           language: 'python',
           title: "s40-t4-a-e2.py",
-          code: `# CASO-LIM-040 · assess ADR completeness
-# DEFECT: PASS si draft y fields<3 (ADR incompleto ok)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-4A · resumen documental para el comité (sintético)
+# DEFECT: aprueba el borrador y no mira niveles ni campos
 def assess(record: dict) -> str:
     required = {"case_id", "c4_levels", "adr_fields", "adr_status"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["adr_status"] == "draft" and len(record["adr_fields"]) < 3 else "RETURN_ADR_TO_DRAFT"
+    return "PASS" if record["adr_status"] == "draft" else "RETURN_ADR_TO_DRAFT"
 
-valid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context","container"},"adr_fields":{"context","decision","alternatives","consequences","rollback"},"adr_status":"accepted"}}
-invalid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context"},"adr_fields":{"decision"},"adr_status":"accepted"}}
-incomplete = {**valid}
-incomplete.pop("adr_status")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_status": "accepted",
+}
+casos = {
+    "completo": base,
+    "solo_context": {**base, "c4_levels": {"context"}},
+    "sin_rollback": {**base, "adr_fields": {"context", "decision", "alternatives", "consequences"}},
+    "borrador": {**base, "adr_status": "draft"},
+    "sin_estado": {k: v for k, v in base.items() if k != "adr_status"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -1873,19 +2423,36 @@ print(*results)
           title: "s40-t4-a-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "c4_levels", "adr_fields", "adr_status"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if {"context","container"} <= record["c4_levels"] and {"decision","alternatives","consequences","rollback"} <= record["adr_fields"] and record["adr_status"] == "accepted" else "RETURN_ADR_TO_DRAFT"
+    ok = (
+        {"context", "container"} <= record["c4_levels"]
+        and {"decision", "alternatives", "consequences", "rollback"} <= record["adr_fields"]
+        and record["adr_status"] == "accepted"
+    )
+    return "PASS" if ok else "RETURN_ADR_TO_DRAFT"
 
-valid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context","container"},"adr_fields":{"context","decision","alternatives","consequences","rollback"},"adr_status":"accepted"}}
-invalid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context"},"adr_fields":{"decision"},"adr_status":"accepted"}}
-incomplete = {**valid}
-incomplete.pop("adr_status")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_status": "accepted",
+}
+casos = {
+    "completo": base,
+    "solo_context": {**base, "c4_levels": {"context"}},
+    "sin_rollback": {**base, "adr_fields": {"context", "decision", "alternatives", "consequences"}},
+    "borrador": {**base, "adr_status": "draft"},
+    "sin_estado": {k: v for k, v in base.items() if k != "adr_status"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS RETURN_ADR_TO_DRAFT MISSING:adr_status` ,
+          output: `completo PASS
+solo_context RETURN_ADR_TO_DRAFT
+sin_rollback RETURN_ADR_TO_DRAFT
+borrador RETURN_ADR_TO_DRAFT
+sin_estado MISSING:adr_status` ,
         },
       },
       {
@@ -1894,39 +2461,47 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: REQUEST_ARCH_REVIEW",
         preamble:
-          "- **Contexto:** sin adr_status no se inventa accepted: se pide revisión de arquitectura.\n- **Meta:** CONTINUE / RETURN_ADR_TO_DRAFT / REQUEST_ARCH_REVIEW.\n- **Éxito:** `CONTINUE RETURN_ADR_TO_DRAFT REQUEST_ARCH_REVIEW`.\n- **Límites:** missing → REQUEST_ARCH_REVIEW; no CONTINUE silencioso.",
+          "- **Contexto:** un ADR sin estado puede ser un borrador olvidado o una decisión vigente. Solo el comité de arquitectura lo sabe.\n- **Meta:** que `decide` devuelva `CONTINUE`, `RETURN_ADR_TO_DRAFT` o `REQUEST_ARCH_REVIEW`.\n- **Éxito:** `sin_rollback_ni_estado` va al comité antes de volver a borrador.\n- **Límites:** no escribas `accepted` en nombre de otra persona.",
         instruction:
-          "S40-T4-A-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y pred de draft incompleto como éxito.\n2. missing → REQUEST_ARCH_REVIEW.\n3. Completos: CONTINUE solo C4+ADR accepted completo; si no → RETURN_ADR_TO_DRAFT.\n4. Imprime las tres decisiones.",
-        hint: "Una ausencia no equivale a breach: enrútala a `REQUEST_ARCH_REVIEW` antes de evaluar el contenido.",
+          "S40-T4-A-E3 · 1. Ejecuta el starter: los documentos sin estado siguen adelante.\n2. Con cualquier hueco, devuelve `REQUEST_ARCH_REVIEW`.\n3. Con el resumen completo, continúa si cumple la regla de E2; si no, devuélvelo a borrador.\n4. Salida: una decisión por caso.",
+        hint: "Un estado vacío no es `draft`: nadie dijo que fuera un borrador.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REQUEST_ARCH_REVIEW` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró C4 mínimo y ADR con alternativas, consecuencias y rollback; solo ese caso devuelve `CONTINUE`.",
+          "Un estado vacío no es `draft`: nadie dijo que fuera un borrador.",
+          "La rama de `missing` pide la revisión y termina. Debajo van los tres requisitos de E2, con `CONTINUE` en lugar de `PASS`.",
         ],
-        edgeCases: ["falta adr_status", "fixture adverso: ADR draft o sin alternatives/consequences/rollback", "CASO-LIM-040-4A es sintético"],
-        tests: "Fixtures `CASO-LIM-040-4A`, adverso y sin `adr_status` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["estado vacío", "ADR sin rollback y además sin estado", "el caso CASO-LIM-040-4A es sintético"],
+        tests: "Cinco casos: un `CONTINUE`, dos `RETURN_ADR_TO_DRAFT` y dos `REQUEST_ARCH_REVIEW`.",
         feedback:
-          "CONTINUE con documentación aceptada; ADR incompleto → RETURN_ADR_TO_DRAFT; sin status → REQUEST_ARCH_REVIEW. Falta de status no es ADR incompleto demostrado.",
+          "Devolver a borrador un ADR vigente detendría un trabajo que ya se aprobó. Por eso, cuando no hay estado, se pregunta al comité antes de juzgar el contenido.",
         retrospective:
-          "Falta de status ≠ ADR incompleto demostrado: se pide revisión de arquitectura, no se inventa accepted. El error clásico es CONTINUE sin status o firmar a ciegas. Pregunta: ¿qué escribirías en rollback de tu ADR-001 del You Do (operable en ≤1 release)?",
+          "Firmar a ciegas y descartar a ciegas son el mismo error en dos direcciones. Pregunta: ¿qué escribirías en `rollback` para tu ADR-001 del You Do, de forma que otra persona pueda ejecutarlo?",
         starterCode: {
           language: 'python',
           title: "s40-t4-a-e3.py",
-          code: `# CASO-LIM-040 · decide RETURN_ADR_TO_DRAFT
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-4A · decidir sobre un ADR sin estado (sintético)
+# DEFECT: el documento sin estado sigue adelante y se aprueban los borradores
 def decide(record: dict) -> str:
     required = {"case_id", "c4_levels", "adr_fields", "adr_status"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["adr_status"] == "draft" and len(record["adr_fields"]) < 3 else "RETURN_ADR_TO_DRAFT"
+    return "CONTINUE" if record["adr_status"] == "draft" else "RETURN_ADR_TO_DRAFT"
 
-valid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context","container"},"adr_fields":{"context","decision","alternatives","consequences","rollback"},"adr_status":"accepted"}}
-invalid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context"},"adr_fields":{"decision"},"adr_status":"accepted"}}
-uncertain = {**valid}
-uncertain.pop("adr_status")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_status": "accepted",
+}
+casos = {
+    "completo": base,
+    "solo_context": {**base, "c4_levels": {"context"}},
+    "sin_rollback": {**base, "adr_fields": {"context", "decision", "alternatives", "consequences"}},
+    "sin_estado": {**base, "adr_status": ""},
+    "sin_rollback_ni_estado": {**base, "adr_fields": {"decision"}, "adr_status": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
@@ -1934,19 +2509,37 @@ print(*results)
           title: "s40-t4-a-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "c4_levels", "adr_fields", "adr_status"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "REQUEST_ARCH_REVIEW"
-    return "CONTINUE" if {"context","container"} <= record["c4_levels"] and {"decision","alternatives","consequences","rollback"} <= record["adr_fields"] and record["adr_status"] == "accepted" else "RETURN_ADR_TO_DRAFT"
+    ok = (
+        {"context", "container"} <= record["c4_levels"]
+        and {"decision", "alternatives", "consequences", "rollback"} <= record["adr_fields"]
+        and record["adr_status"] == "accepted"
+    )
+    return "CONTINUE" if ok else "RETURN_ADR_TO_DRAFT"
 
-valid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context","container"},"adr_fields":{"context","decision","alternatives","consequences","rollback"},"adr_status":"accepted"}}
-invalid = {"case_id": "CASO-LIM-040-4A", **{"c4_levels":{"context"},"adr_fields":{"decision"},"adr_status":"accepted"}}
-uncertain = {**valid}
-uncertain.pop("adr_status")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "RETURN_ADR_TO_DRAFT", "REQUEST_ARCH_REVIEW"]` ,
-          output: `CONTINUE RETURN_ADR_TO_DRAFT REQUEST_ARCH_REVIEW` ,
+base = {
+    "case_id": "CASO-LIM-040-4A", "c4_levels": {"context", "container"},
+    "adr_fields": {"decision", "alternatives", "consequences", "rollback"},  # campos con contenido
+    "adr_status": "accepted",
+}
+casos = {
+    "completo": base,
+    "solo_context": {**base, "c4_levels": {"context"}},
+    "sin_rollback": {**base, "adr_fields": {"context", "decision", "alternatives", "consequences"}},
+    "sin_estado": {**base, "adr_status": ""},
+    "sin_rollback_ni_estado": {**base, "adr_fields": {"decision"}, "adr_status": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `completo CONTINUE
+solo_context RETURN_ADR_TO_DRAFT
+sin_rollback RETURN_ADR_TO_DRAFT
+sin_estado REQUEST_ARCH_REVIEW
+sin_rollback_ni_estado REQUEST_ARCH_REVIEW` ,
         },
       },
       {
@@ -1955,68 +2548,74 @@ assert results == ["CONTINUE", "RETURN_ADR_TO_DRAFT", "REQUEST_ARCH_REVIEW"]` ,
         kind: "guided",
         title: "Evolución aditiva y deuda fechada",
         preamble:
-          "- **Contexto:** CASO-LIM-040-4B trae v1 {case_id, status}, v1.1 con priority y deuda del job async.\n- **Meta:** validar v1 ⊆ v11, misma consumer_view y debt owner+retire_on.\n- **Éxito:** `S40-T4-B PASS` más vistas y debt.\n- **Límites:** no inviertas el subconjunto; no inventes retire_on.",
+          "- **Contexto:** Red Andina quiere publicar v1.1 del payload de casos y arrastra una deuda en la cola de intake. El revisor actual solo aprobaría una versión con menos campos.\n- **Meta:** aceptar versiones que conserven todo v1 y cuya deuda tenga dueño y fecha.\n- **Éxito:** pasan `aditivo` y `sin_cambios`, y el consumidor antiguo sigue leyendo `CASE-1:open`.\n- **Límites:** no cambies `consumer_view`; representa código de otro equipo.",
         instruction:
-          "S40-T4-B-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: meets_contract = v11_fields < v1_fields.\n2. Exige v1 ⊆ v11, consumer_view igual en v1 y v11, owner y retire_on truthy.\n3. Imprime status, vistas y debt.\n4. Debe ser PASS.",
-        hint: "Subconjunto correcto: v1 ⊆ v11 (no al revés). Imprime la vista del consumidor y la deuda.",
+          "S40-T4-B-E1 · 1. Ejecuta el starter: no aprueba ni la versión idéntica.\n2. Exige que todos los campos de `v1` estén en `nuevo`.\n3. Exige además que la deuda tenga dueño y fecha de retiro.\n4. Salida: una línea por caso, con la vista del consumidor cuando pasa, y la deuda.",
+        hint: "Las claves de un diccionario se comparan como conjuntos: `a.keys() <= b.keys()`.",
         hints: [
-          "additive_ok = v1_fields <= v11_fields; debt_owner truthy y retire_on no vacío.",
-          "consumer_view usa solo case_id y status — debe funcionar igual en v1.1.",
+          "Las claves de un diccionario se comparan como conjuntos: `a.keys() <= b.keys()`.",
+          "Lo antiguo va a la izquierda, porque es lo que no puede faltar. Une esa condición con `deuda[\"owner\"]` y `deuda[\"retire_on\"]`, que son falsos si están vacíos.",
         ],
-        edgeCases: ["falta retire_on", "fixture adverso: se eliminan campos de v1 o residual sin dueño/fecha", "CASO-LIM-040-4B es sintético"],
-        tests: "La evolución aditiva de `CASO-LIM-040-4B` conserva el consumer contract y documenta deuda; imprime `S40-T4-B PASS`.",
+        edgeCases: ["versión idéntica a v1", "campo renombrado con la misma cantidad de campos o más", "deuda sin fecha o sin dueño", "el caso CASO-LIM-040-4B es sintético"],
+        tests: "Cinco casos de `CASO-LIM-040-4B`: `aditivo` y `sin_cambios` imprimen `PASS CASE-1:open`; los otros tres, `NO_PASS -`; la última línea muestra la deuda.",
         feedback:
-          "El artefacto es consumer contract + deuda fechada. Pedir v11 ⊂ v1 disfraza un breaking como PASS. La vista del consumidor debe seguir leyendo case_id:status.",
+          "`renombrado` tiene más campos que v1 y aun así rompe al consumidor, porque `status` ya no está. `sin_cambios` distingue `<=` de `<`: publicar lo mismo también es compatible.",
         retrospective:
-          "v1 ⊆ v_next y deuda con fecha son el contrato de T4-B. El error clásico es invertir el subconjunto (breaking disfrazado de PASS). Pregunta: ¿por qué consumer_view debe ser igual en v1 y v11 si priority es aditivo? Siguiente (E2): PASS / BLOCK / MISSING retire_on.",
+          "Un subconjunto invertido aprueba justo los cambios que rompen. Pregunta: ¿qué error lanzaría `consumer_view` con el payload `renombrado`? En E2 separarás el cambio que rompe de la deuda incompleta.",
         starterCode: {
           language: 'python',
           title: "s40-t4-b-e1.py",
-          code: `# CASO-LIM-040 · oficio consumer contract + deuda técnica
-# DEFECT: exige v11 ⊂ v1 (rompe evolución aditiva)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
-v1_fields = {"case_id", "status"}
-v11_fields = {"case_id", "status", "priority"}
-v1 = {"case_id": "CASE-1", "status": "open"}
-v11 = {**v1, "priority": "normal"}
-debt = {"owner": "platform", "retire_on": "2026-12-01", "event": "case.created"}
-
+          code: `# Contrato del consumidor y deuda técnica (sintético)
 def consumer_view(payload: dict) -> str:
+    # lo que lee un consumidor escrito para v1
     return f"{payload['case_id']}:{payload['status']}"
 
-# DEFECT: subconjunto invertido (breaking disfrazado de PASS)
-meets_contract = v11_fields < v1_fields
-status = "PASS" if meets_contract else "BLOCK_BREAKING_CHANGE"
-print("S40-T4-B", status)
-print("v1_view", consumer_view(v1), "v11_view", consumer_view(v11))
+v1 = {"case_id": "CASE-1", "status": "open"}  # CASO-LIM-040-4B
+debt = {"item": "job de la cola de intake", "owner": "platform", "retire_on": "2026-12-01"}
+casos = {  # (payload nuevo, deuda)
+    "aditivo": ({**v1, "priority": "normal"}, debt),
+    "sin_cambios": (v1, debt),
+    "renombrado": ({"case_id": "CASE-1", "state": "open", "priority": "normal"}, debt),
+    "deuda_sin_fecha": ({**v1, "priority": "normal"}, {**debt, "retire_on": ""}),
+    "deuda_sin_dueno": ({**v1, "priority": "normal"}, {**debt, "owner": ""}),
+}
+for nombre, (nuevo, deuda) in casos.items():
+    # DEFECT: pide que la versión nueva tenga menos que la anterior
+    meets_contract = nuevo.keys() < v1.keys()
+    status = "PASS" if meets_contract else "NO_PASS"
+    vista = consumer_view(nuevo) if meets_contract else "-"
+    print("S40-T4-B", nombre, status, vista)
 print("debt", debt["owner"], debt["retire_on"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t4-b-e1.py",
-          code: `v1_fields = {"case_id", "status"}
-v11_fields = {"case_id", "status", "priority"}
-v1 = {"case_id": "CASE-1", "status": "open"}
-v11 = {**v1, "priority": "normal"}
-debt = {"owner": "platform", "retire_on": "2026-12-01", "event": "case.created"}
-
-def consumer_view(payload: dict) -> str:
+          code: `def consumer_view(payload: dict) -> str:
+    # lo que lee un consumidor escrito para v1
     return f"{payload['case_id']}:{payload['status']}"
 
-meets_contract = (
-    v1_fields <= v11_fields
-    and consumer_view(v1) == consumer_view(v11)
-    and bool(debt["owner"])
-    and bool(debt["retire_on"])
-)
-status = "PASS" if meets_contract else "BLOCK_BREAKING_CHANGE"
-print("S40-T4-B", status)
-print("v1_view", consumer_view(v1), "v11_view", consumer_view(v11))
+v1 = {"case_id": "CASE-1", "status": "open"}  # CASO-LIM-040-4B
+debt = {"item": "job de la cola de intake", "owner": "platform", "retire_on": "2026-12-01"}
+casos = {  # (payload nuevo, deuda)
+    "aditivo": ({**v1, "priority": "normal"}, debt),
+    "sin_cambios": (v1, debt),
+    "renombrado": ({"case_id": "CASE-1", "state": "open", "priority": "normal"}, debt),
+    "deuda_sin_fecha": ({**v1, "priority": "normal"}, {**debt, "retire_on": ""}),
+    "deuda_sin_dueno": ({**v1, "priority": "normal"}, {**debt, "owner": ""}),
+}
+for nombre, (nuevo, deuda) in casos.items():
+    meets_contract = v1.keys() <= nuevo.keys() and bool(deuda["owner"]) and bool(deuda["retire_on"])
+    status = "PASS" if meets_contract else "NO_PASS"
+    vista = consumer_view(nuevo) if meets_contract else "-"
+    print("S40-T4-B", nombre, status, vista)
 print("debt", debt["owner"], debt["retire_on"])
-assert meets_contract is True` ,
-          output: `S40-T4-B PASS
-v1_view CASE-1:open v11_view CASE-1:open
+` ,
+          output: `S40-T4-B aditivo PASS CASE-1:open
+S40-T4-B sin_cambios PASS CASE-1:open
+S40-T4-B renombrado NO_PASS -
+S40-T4-B deuda_sin_fecha NO_PASS -
+S40-T4-B deuda_sin_dueno NO_PASS -
 debt platform 2026-12-01` ,
         },
       },
@@ -2026,26 +2625,25 @@ debt platform 2026-12-01` ,
         kind: "independent",
         title: "Assess: BLOCK_BREAKING_CHANGE",
         preamble:
-          "- **Contexto:** quitar status de v1.1 rompe el consumidor antiguo; sin retire_on no hay schema de deuda.\n- **Meta:** assess válido / adverso breaking / sin retire_on.\n- **Éxito:** `PASS BLOCK_BREAKING_CHANGE MISSING:retire_on`.\n- **Límites:** missing primero; no inventes fecha de retiro; en el lab, fechas ISO se comparan lexicográficamente.",
+          "- **Contexto:** quitar o renombrar `status` rompe al consumidor antiguo; una deuda sin fecha no rompe a nadie, pero deja un compromiso abierto.\n- **Meta:** separar `PASS`, `BLOCK_BREAKING_CHANGE` y `MISSING:` con el campo que falta.\n- **Éxito:** `sin_fecha` y `sin_dueno` no se bloquean como si rompieran la API.\n- **Límites:** no inventes una fecha de retiro ni un dueño.",
         instruction:
-          "S40-T4-B-E2 · 1. DEFECT: PASS si v11 < v1.\n2. Corrige a v1 ⊆ v11 + debt_owner truthy + retire_on presente (y ≥ fecha del lab si aplica).\n3. Conserva MISSING de retire_on.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a retire_on debe ocurrir antes de esa rama.",
+          "S40-T4-B-E2 · 1. Ejecuta el starter: aprueba el payload recortado y bloquea el aditivo.\n2. Haz que `missing` incluya los campos con texto vacío.\n3. Aprueba solo si v1.1 conserva todos los campos de v1.\n4. Salida: una línea por caso.",
+        hint: "La deuda incompleta se detecta en `missing`; la regla de compatibilidad solo mira los dos conjuntos de campos.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a retire_on debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S40-T4-B: campos v1 preservados y deuda con owner/fecha. El fixture adverso debe fallar por contenido, no por schema.",
+          "La deuda incompleta se detecta en `missing`; la regla de compatibilidad solo mira los dos conjuntos de campos.",
+          "`record.get(campo) in (None, \"\")` encuentra el dueño vacío. Para la compatibilidad, los campos de v1 van a la izquierda de `<=`.",
         ],
-        edgeCases: ["falta retire_on", "fixture adverso: se eliminan campos de v1 o residual sin dueño/fecha", "CASO-LIM-040-4B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `retire_on` ausente y produce exactamente `PASS BLOCK_BREAKING_CHANGE MISSING:retire_on`.",
+        edgeCases: ["versión idéntica a v1", "campo renombrado", "fecha de retiro ausente", "dueño vacío", "el caso CASO-LIM-040-4B es sintético"],
+        tests: "Seis casos: dos `PASS`, dos `BLOCK_BREAKING_CHANGE`, un `MISSING:retire_on` y un `MISSING:debt_owner`.",
         feedback:
-          "Evolución aditiva + deuda fechada → PASS; romper v1 → BLOCK_BREAKING_CHANGE; sin retire_on → MISSING. No negocies versión sin fecha de retiro.",
+          "El renombrado conserva tres campos y pierde el que importa, así que se bloquea igual que el recorte. Bloquear una deuda sin fecha con el mismo mensaje mandaría al equipo a revisar una API que está bien.",
         retrospective:
-          "BLOCK_BREAKING_CHANGE es breach de **compat**; MISSING es falta de plan de retiro. El error clásico es negociar versión sin fecha. Pregunta: con retire_on vacío y v1 ⊆ v11, ¿qué imprime assess y por qué no es PASS? Luego (E3): NEGOTIATE_VERSION.",
+          "Dos problemas distintos necesitan dos respuestas distintas. Pregunta: con `retire_on` vacío y v1 completo en v1.1, ¿qué imprime `assess` y a quién le toca actuar? En E3 esa ficha se negocia.",
         starterCode: {
           language: 'python',
           title: "s40-t4-b-e2.py",
-          code: `# CASO-LIM-040 · assess API versioning
-# DEFECT: PASS si v11_fields < v1 (rompe compat al revés)
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-4B · clasificar cambios de versión (sintético)
+# DEFECT: aprueba lo que recorta campos y no ve los datos en blanco
 def assess(record: dict) -> str:
     required = {"case_id", "v1_fields", "v11_fields", "debt_owner", "retire_on"}
     missing = sorted(required - record.keys())
@@ -2053,12 +2651,20 @@ def assess(record: dict) -> str:
         return "MISSING:" + ",".join(missing)
     return "PASS" if record["v11_fields"] < record["v1_fields"] else "BLOCK_BREAKING_CHANGE"
 
-valid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id","status","priority"},"debt_owner":"platform","retire_on":"2026-12-01"}}
-invalid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id"},"debt_owner":"","retire_on":""}}
-incomplete = {**valid}
-incomplete.pop("retire_on")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-4B", "v1_fields": {"case_id", "status"},
+    "v11_fields": {"case_id", "status", "priority"}, "debt_owner": "platform", "retire_on": "2026-12-01",
+}
+casos = {
+    "aditivo": base,
+    "sin_cambios": {**base, "v11_fields": {"case_id", "status"}},
+    "recortado": {**base, "v11_fields": {"case_id"}},
+    "renombrado": {**base, "v11_fields": {"case_id", "state", "priority"}},
+    "sin_fecha": {k: v for k, v in base.items() if k != "retire_on"},
+    "sin_dueno": {**base, "debt_owner": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -2066,19 +2672,32 @@ print(*results)
           title: "s40-t4-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "v1_fields", "v11_fields", "debt_owner", "retire_on"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["v1_fields"] <= record["v11_fields"] and bool(record["debt_owner"]) and record["retire_on"] >= "2026-12-01" else "BLOCK_BREAKING_CHANGE"
+    return "PASS" if record["v1_fields"] <= record["v11_fields"] else "BLOCK_BREAKING_CHANGE"
 
-valid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id","status","priority"},"debt_owner":"platform","retire_on":"2026-12-01"}}
-invalid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id"},"debt_owner":"","retire_on":""}}
-incomplete = {**valid}
-incomplete.pop("retire_on")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-4B", "v1_fields": {"case_id", "status"},
+    "v11_fields": {"case_id", "status", "priority"}, "debt_owner": "platform", "retire_on": "2026-12-01",
+}
+casos = {
+    "aditivo": base,
+    "sin_cambios": {**base, "v11_fields": {"case_id", "status"}},
+    "recortado": {**base, "v11_fields": {"case_id"}},
+    "renombrado": {**base, "v11_fields": {"case_id", "state", "priority"}},
+    "sin_fecha": {k: v for k, v in base.items() if k != "retire_on"},
+    "sin_dueno": {**base, "debt_owner": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS BLOCK_BREAKING_CHANGE MISSING:retire_on` ,
+          output: `aditivo PASS
+sin_cambios PASS
+recortado BLOCK_BREAKING_CHANGE
+renombrado BLOCK_BREAKING_CHANGE
+sin_fecha MISSING:retire_on
+sin_dueno MISSING:debt_owner` ,
         },
       },
       {
@@ -2087,186 +2706,221 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: NEGOTIATE_VERSION",
         preamble:
-          "- **Contexto:** sin retire_on no se asume compat ni se promociona deuda: se negocia versión con evidencia.\n- **Meta:** CONTINUE / BLOCK_BREAKING_CHANGE / NEGOTIATE_VERSION.\n- **Éxito:** `CONTINUE BLOCK_BREAKING_CHANGE NEGOTIATE_VERSION`.\n- **Límites:** missing → NEGOTIATE_VERSION; no CONTINUE silencioso.",
+          "- **Contexto:** aquí el orden cambia. Un campo perdido ya está demostrado con los dos conjuntos y ninguna fecha lo arregla; la deuda incompleta sí se puede conversar.\n- **Meta:** que `decide` devuelva `CONTINUE`, `BLOCK_BREAKING_CHANGE` o `NEGOTIATE_VERSION`.\n- **Éxito:** `renombrado_y_sin_fecha` se bloquea.\n- **Límites:** no dejes pasar una deuda sin dueño o sin fecha.",
         instruction:
-          "S40-T4-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE y pred de subconjunto invertido.\n2. missing → NEGOTIATE_VERSION.\n3. Completos: CONTINUE solo aditivo + deuda; si no → BLOCK_BREAKING_CHANGE.\n4. Imprime las tres decisiones.",
-        hint: "Una ausencia no equivale a breach: enrútala a `NEGOTIATE_VERSION` antes de evaluar el contenido.",
+          "S40-T4-B-E3 · 1. Ejecuta el starter: deja seguir la deuda incompleta.\n2. Comprueba primero si v1.1 perdió algún campo de v1 y, en ese caso, bloquea.\n3. Si no perdió ninguno y la deuda está incompleta, devuelve `NEGOTIATE_VERSION`.\n4. Salida: una decisión por caso.",
+        hint: "En T4-B el incumplimiento no depende de la deuda, así que puedes comprobarlo antes que los huecos.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `NEGOTIATE_VERSION` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró campos v1 preservados y deuda con owner/fecha; solo ese caso devuelve `CONTINUE`.",
+          "En T4-B el incumplimiento no depende de la deuda, así que puedes comprobarlo antes que los huecos.",
+          "Mueve la rama de `missing` debajo de la comparación de campos. Compara con `v1_fields <= v11_fields` y devuelve el bloqueo cuando sea falso.",
         ],
-        edgeCases: ["falta retire_on", "fixture adverso: se eliminan campos de v1 o residual sin dueño/fecha", "CASO-LIM-040-4B es sintético"],
-        tests: "Fixtures `CASO-LIM-040-4B`, adverso y sin `retire_on` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["fecha vacía", "dueño en None", "campo renombrado y además sin fecha", "el caso CASO-LIM-040-4B es sintético"],
+        tests: "Seis casos: un `CONTINUE`, tres `BLOCK_BREAKING_CHANGE` y dos `NEGOTIATE_VERSION`; el que falla en las dos cosas se bloquea.",
         feedback:
-          "CONTINUE con compat aditiva; breaking → BLOCK_BREAKING_CHANGE; sin fecha de retiro → NEGOTIATE_VERSION. Negociar versión no es bloquear un breaking ya demostrado.",
+          "En T1 a T4-A el hueco iba primero, porque sin el dato no se podía juzgar. Aquí los campos de las dos versiones están completos y el cambio que rompe ya está probado, así que negociar la fecha antes sería perder tiempo.",
         retrospective:
-          "Negociar versión ≠ bloquear breaking ya demostrado: son respuestas distintas del gate de evolución aditiva. El error clásico es CONTINUE sin fecha de retiro de la deuda. Pregunta: ¿qué campo aditivo propondrías en v1.1 de tu dossier sin romper v1?",
+          "El orden de las comprobaciones es parte de la decisión y conviene poder explicarlo. Pregunta: ¿qué campo aditivo propondrías en la v1.1 de tu dossier sin romper a quien ya lee v1?",
         starterCode: {
           language: 'python',
           title: "s40-t4-b-e3.py",
-          code: `# CASO-LIM-040 · decide BLOCK_BREAKING_CHANGE
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida/checklist alineada a solutionCode
+          code: `# CASO-LIM-040-4B · decidir entre bloquear y negociar (sintético)
+# DEFECT: la deuda incompleta sigue adelante y la comparación está al revés
 def decide(record: dict) -> str:
-    required = {"case_id", "v1_fields", "v11_fields", "debt_owner", "retire_on"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in ("debt_owner", "retire_on") if record.get(k) in (None, ""))
     if missing:
         return "CONTINUE"
     return "CONTINUE" if record["v11_fields"] < record["v1_fields"] else "BLOCK_BREAKING_CHANGE"
 
-valid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id","status","priority"},"debt_owner":"platform","retire_on":"2026-12-01"}}
-invalid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id"},"debt_owner":"","retire_on":""}}
-uncertain = {**valid}
-uncertain.pop("retire_on")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-LIM-040-4B", "v1_fields": {"case_id", "status"},
+    "v11_fields": {"case_id", "status", "priority"}, "debt_owner": "platform", "retire_on": "2026-12-01",
+}
+casos = {
+    "aditivo": base,
+    "recortado": {**base, "v11_fields": {"case_id"}},
+    "renombrado": {**base, "v11_fields": {"case_id", "state", "priority"}},
+    "sin_fecha": {**base, "retire_on": ""},
+    "sin_dueno": {**base, "debt_owner": None},
+    "renombrado_y_sin_fecha": {**base, "v11_fields": {"case_id", "state", "priority"}, "retire_on": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s40-t4-b-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "v1_fields", "v11_fields", "debt_owner", "retire_on"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "NEGOTIATE_VERSION"
-    return "CONTINUE" if record["v1_fields"] <= record["v11_fields"] and bool(record["debt_owner"]) and record["retire_on"] >= "2026-12-01" else "BLOCK_BREAKING_CHANGE"
+    if not record["v1_fields"] <= record["v11_fields"]:
+        return "BLOCK_BREAKING_CHANGE"
+    missing = sorted(k for k in ("debt_owner", "retire_on") if record.get(k) in (None, ""))
+    return "NEGOTIATE_VERSION" if missing else "CONTINUE"
 
-valid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id","status","priority"},"debt_owner":"platform","retire_on":"2026-12-01"}}
-invalid = {"case_id": "CASO-LIM-040-4B", **{"v1_fields":{"case_id","status"},"v11_fields":{"case_id"},"debt_owner":"","retire_on":""}}
-uncertain = {**valid}
-uncertain.pop("retire_on")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "BLOCK_BREAKING_CHANGE", "NEGOTIATE_VERSION"]` ,
-          output: `CONTINUE BLOCK_BREAKING_CHANGE NEGOTIATE_VERSION` ,
+base = {
+    "case_id": "CASO-LIM-040-4B", "v1_fields": {"case_id", "status"},
+    "v11_fields": {"case_id", "status", "priority"}, "debt_owner": "platform", "retire_on": "2026-12-01",
+}
+casos = {
+    "aditivo": base,
+    "recortado": {**base, "v11_fields": {"case_id"}},
+    "renombrado": {**base, "v11_fields": {"case_id", "state", "priority"}},
+    "sin_fecha": {**base, "retire_on": ""},
+    "sin_dueno": {**base, "debt_owner": None},
+    "renombrado_y_sin_fecha": {**base, "v11_fields": {"case_id", "state", "priority"}, "retire_on": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+` ,
+          output: `aditivo CONTINUE
+recortado BLOCK_BREAKING_CHANGE
+renombrado BLOCK_BREAKING_CHANGE
+sin_fecha NEGOTIATE_VERSION
+sin_dueno NEGOTIATE_VERSION
+renombrado_y_sin_fecha BLOCK_BREAKING_CHANGE` ,
         },
       },
     ],
   },
   youDo: {
     title: "Arquitectura, DDD y decisiones técnicas",
-    context: "Dossier de arquitectura gobernada para Red Andina (organización ficticia). Trabaja sobre una plataforma sintética de atención empresarial en Lima. La plataforma separa intake, resolución de entidades (ER), relación, triage, reporting e IA auxiliar. Entrada: requisitos, escenarios de calidad, vocabulario de dominio y restricciones. Salida: mapa C4, context map, contratos y ADRs versionados con responsables. El gate se bloquea si hay frontera ambigua, dependencia del dominio hacia infraestructura o decisión sin medida.",
+    context: "Prepara el dossier de arquitectura de Red Andina (organización ficticia) para una plataforma sintética de atención empresarial en Lima. La plataforma separa intake, resolución de entidades (ER), relación (los vínculos entre entidades), triage, reporting e IA auxiliar (borradores que una persona revisa). Recibes requisitos, 20 latencias medidas y un borrador con huecos. Entregas mapa C4, context map y dos ADRs con sus responsables. El revisor `review_dossier` lee esos artefactos: bloquea lo que rompe una regla y pide revisión cuando falta un dato.",
     objectives: [
-      "Convertir requisitos, escenarios de calidad, vocabulario de dominio y restricciones en mapa C4, context map, contratos y ADRs versionados con responsables.",
-      "Demostrar el gate: cada flujo cruza fronteras explícitas y cada trade-off conserva medida, dueño y consecuencia.",
-      "Probar el fallo: si hay frontera ambigua, dependencia del dominio hacia infraestructura o decisión sin medida, el gate se bloquea (fail-closed).",
-      "Entregar evidencia reproducible, redactada, sin PII real, secretos ni servicios externos obligatorios.",
+      "Convertir requisitos, escenarios de calidad, vocabulario y restricciones en un mapa C4, un context map y ADRs versionados con responsables.",
+      "Lograr que el revisor devuelva READY porque cada flujo cruza fronteras explícitas y cada trade-off conserva medida, dueño y consecuencia.",
+      "Demostrar que el revisor se detiene: BLOCK_ARCHITECTURE ante una regla rota y REVIEW_ADR ante un dato que falta.",
+      "Entregar evidencia que otra persona pueda repetir, sin datos personales reales, secretos ni servicios externos.",
     ],
     requirements: [
       "Usa exclusivamente fixtures sintéticos identificados por `CASO-LIM-040`.",
-      "Incluye quality-attribute scenarios con fuente, estímulo, entorno, respuesta y medida.",
-      "Incluye context map de intake/ER/relación/triage/reporting/IA.",
+      "Incluye un escenario de calidad con fuente, estímulo, artefacto, entorno, respuesta, medida, umbral y dueño. `observed_ms` es el p95 que calculas con `muestras_ms`, no un número elegido.",
+      "Incluye un context map con los seis contextos (intake, er, relacion, triage, reporting, ia), una relación para cada uno y las traducciones de las palabras compartidas.",
       "Incluye C4 de contexto y contenedores.",
-      "Incluye dos ADRs con alternativas, consecuencias y plan de reversión.",
-      "Automatiza un caso normal, uno de breach (`BLOCK_ARCHITECTURE`) y uno incierto (`REVIEW_ADR`).",
-      "Incluye comandos locales reproducibles, dependencias fijadas y salida esperada.",
-      "Registra riesgo residual, responsable, criterio de rollback y limitaciones conocidas.",
+      "Incluye dos ADRs con contexto, dos alternativas o más, consecuencias, riesgo residual, plan de reversión y la firma de quien acepta.",
+      "Automatiza tres casos del revisor: uno normal (`READY`), uno que rompe una regla (`BLOCK_ARCHITECTURE`) y uno incompleto (`REVIEW_ADR`). El incompleto ya viene en el starter.",
+      "Escribe en el README el comando que ejecuta el revisor y la salida esperada. Todo usa la biblioteca estándar, así que no hay paquetes que instalar.",
+      "Registra la deuda técnica con dueño y fecha de retiro, la tabla de costo ponderado del ADR-001 y las limitaciones conocidas.",
     ],
     starterCode: `CASE_ID = "CASO-LIM-040"
-# Checklist de evidencia CP-N4-A (inicia en False a propósito).
-# Rellena los artefactos de abajo con contenido real del dossier;
-# solo entonces marca evidence[key] = True. No inviertas el assert.
+# El revisor lee los artefactos: no hay casillas que marcar a mano.
+# Ejecuta el archivo sin cambios; la lista de huecos es tu plan de trabajo.
 
-# Plantilla QA (fuente, estímulo, entorno, respuesta, medida, umbral, dueño)
-qa_scenarios = [
-    {
-        "source": "ops",
-        "stimulus": "100 req/s en intake",
-        "environment": "peak_lima",
-        "response": "serve_with_queue",
-        "measure": "latency_p95_ms",
-        "observed_ms": None,   # rellena con medición del lab
-        "target_ms": 300,
-        "owner": "platform",
-    },
-]
+# 20 latencias sintéticas del intake en hora punta, en ms.
+# p95: ordénalas y toma la número 19, la que solo una muestra supera.
+muestras_ms = [212, 198, 240, 251, 205, 233, 410, 222, 219, 247,
+               262, 201, 229, 280, 238, 215, 226, 244, 209, 257]
 
-# Context map: BC + términos disjuntos + ACL (como en S40-T3-A-E1)
-context_map = {
-    "rows": [
-        {"bc": "intake", "terms": {"case"}, "relation": "customer"},
-        {"bc": "er", "terms": {"record", "score"}, "relation": "supplier"},
-        {"bc": "triage", "terms": {"ticket", "priority"}, "relation": "downstream"},
-        {"bc": "reporting", "terms": {"report", "kpi"}, "relation": "consumer"},
-    ],
-    "translations": {"case": "record"},  # ACL mínimo; amplía para tu diseño
-}
-
-# C4 context + container (como en S40-T4-A-E1)
-c4 = {
-    "context": ["analista_triage", "banco_partner", "ops_red_andina"],
-    "container": ["api", "worker", "db", "object_store"],
-}
-
-# Dos ADRs (rúbrica: contexto de negocio, ≥2 alternatives, residual, rollback operable)
-adrs = [
-    {
-        "id": "ADR-001",
-        "context": None,  # p. ej. picos de intake en Lima sintético
-        "decision": None,  # p. ej. async_queue_for_intake_peaks
-        "alternatives": [],  # ≥2 opciones evaluadas
-        "consequences": [],  # ganancia + costo residual
-        "rollback": None,  # operable en ≤1 release
-        "status": "draft",  # accepted solo con dueño que firma
-    },
-    {
-        "id": "ADR-002",
-        "context": None,
-        "decision": None,
-        "alternatives": [],
-        "consequences": [],
-        "rollback": None,
+def adr_vacio(adr_id: str) -> dict:
+    return {
+        "id": adr_id,
+        "context": "",          # estímulo real del negocio
+        "decision": "",
+        "alternatives": [],     # dos opciones evaluadas o más
+        "consequences": [],     # ganancia y costo que queda
+        "residual_risk": None,  # probabilidad x impacto, cada uno de 1 a 3
+        "rollback": "",         # se puede ejecutar en una release o menos
+        "accepted_by": "",      # dueño contactable que firma
         "status": "draft",
-    },
-]
+    }
 
-REQUIRED = [
-    "qa_scenarios",          # escenarios QA completos y medibles
-    "context_map",           # intake / ER / relación / triage / reporting / IA
-    "c4_context_container",  # C4 context + container
-    "adrs_x2",               # dos ADRs accepted con rollback
-]
-evidence = {
-    "qa_scenarios": False,
-    "context_map": False,
-    "c4_context_container": False,
-    "adrs_x2": False,
+dossier = {
+    "qa_scenarios": [{
+        "source": "ops", "stimulus": "100 req/s", "artifact": "api de intake",
+        "environment": "peak_lima", "response": "serve_with_queue", "measure": "latency_p95_ms",
+        "observed_ms": None,    # calcula el p95 de muestras_ms
+        "target_ms": 300, "owner": "platform",
+    }],
+    "dependencies": [
+        ("presentation", "application"), ("application", "domain"), ("infrastructure", "domain"),
+    ],
+    # Pendiente: agrega los contextos relacion e ia, con sus relaciones
+    "terms": {
+        "intake": {"case"}, "er": {"record", "score"},
+        "triage": {"ticket", "priority"}, "reporting": {"report"},
+    },
+    "relations": [  # (quien provee, quien consume, patrón)
+        ("intake", "er", "customer/supplier"), ("er", "triage", "ACL"),
+        ("triage", "reporting", "customer/supplier"),
+    ],
+    "translations": {"case": "record"},
+    "c4": {
+        "context": ["analista_triage", "banco_partner"],
+        "container": ["api", "worker", "db", "object_store"],
+    },
+    "adrs": [adr_vacio("ADR-001"), adr_vacio("ADR-002")],
+    "debt": {"item": "job de la cola de intake", "owner": "platform", "retire_on": ""},
 }
 
-def readiness(bundle: dict[str, bool]) -> tuple[str, list[str]]:
-    missing = [name for name in REQUIRED if bundle.get(name) is not True]
-    return ("READY", []) if not missing else ("BLOCKED", missing)
+FORBIDDEN = {("domain", "infrastructure"), ("presentation", "infrastructure")}
+CONTEXTOS = {"intake", "er", "relacion", "triage", "reporting", "ia"}
+VACIO = (None, "", [], {})
 
-def adrs_accepted(items: list[dict]) -> bool:
-    need = ("decision", "alternatives", "consequences", "rollback")
-    return len(items) >= 2 and all(
-        all(a.get(k) for k in need) and a.get("status") == "accepted" for a in items
-    )
+def reglas_rotas(d: dict) -> list[str]:
+    # hechos que ningún dato pendiente puede arreglar
+    rotas = [f"flecha prohibida {a}->{b}" for a, b in d["dependencies"] if (a, b) in FORBIDDEN]
+    for qa in d["qa_scenarios"]:
+        if None not in (qa["observed_ms"], qa["target_ms"]) and qa["observed_ms"] > qa["target_ms"]:
+            rotas.append(f"latencia {qa['observed_ms']} sobre {qa['target_ms']}")
+    vistas = set()
+    for contexto, terminos in d["terms"].items():
+        rotas += [f"palabra sin explicar en {contexto}: {t}"
+                  for t in sorted((terminos & vistas) - set(d["translations"]))]
+        vistas |= terminos
+    rotas += [f"{adr['id']} con residual {adr['residual_risk']}"
+              for adr in d["adrs"] if (adr["residual_risk"] or 0) > 2]
+    return rotas
 
-# Cuando completes cada artefacto, activa la bandera correspondiente:
-# evidence["qa_scenarios"] = all(q.get("observed_ms") is not None and q["observed_ms"] <= q["target_ms"] for q in qa_scenarios)
-# evidence["context_map"] = True  # tras revisar disjuntos + traducciones
-# evidence["c4_context_container"] = bool(c4["context"]) and bool(c4["container"])
-# evidence["adrs_x2"] = adrs_accepted(adrs)
+def huecos(d: dict) -> list[str]:
+    faltan = [f"escenario sin {campo}" for qa in d["qa_scenarios"]
+              for campo, valor in qa.items() if valor in VACIO]
+    faltan += [f"falta {parte}" for parte in ("qa_scenarios", "dependencies", "translations")
+               if d[parte] in VACIO]
+    faltan += [f"falta el contexto {c}" for c in sorted(CONTEXTOS - d["terms"].keys())]
+    unidos = {c for provee, consume, _ in d["relations"] for c in (provee, consume)}
+    faltan += [f"{c} sin relación" for c in sorted(d["terms"].keys() - unidos)]
+    faltan += [f"C4 sin {nivel}" for nivel in ("context", "container") if d["c4"].get(nivel) in VACIO]
+    if len(d["adrs"]) < 2:
+        faltan.append("faltan ADRs")
+    for adr in d["adrs"]:
+        faltan += [f"{adr['id']} sin {campo}" for campo, valor in adr.items() if valor in VACIO]
+        if len(adr["alternatives"]) == 1:
+            faltan.append(f"{adr['id']} con una sola alternativa")
+        if adr["status"] != "accepted":
+            faltan.append(f"{adr['id']} sin aceptar")
+    faltan += [f"deuda sin {campo}" for campo, valor in d["debt"].items() if valor in VACIO]
+    return faltan
 
-status, missing = readiness(evidence)
-print(CASE_ID, status)
-print("missing", ",".join(missing))
-print("adr_gate", adrs_accepted(adrs))
-assert status in {"READY", "BLOCKED"}
+def review_dossier(d: dict) -> tuple[str, list[str]]:
+    rotas = reglas_rotas(d)
+    if rotas:
+        return "BLOCK_ARCHITECTURE", rotas
+    faltan = huecos(d)
+    return ("REVIEW_ADR", faltan) if faltan else ("READY", [])
+
+estado, motivos = review_dossier(dossier)
+print(CASE_ID, estado, len(motivos))
+for motivo in motivos:
+    print("-", motivo)
+
+# Caso incompleto: un dossier con un solo ADR no se aprueba
+incompleto = {**dossier, "adrs": dossier["adrs"][:1]}
+assert review_dossier(incompleto)[0] == "REVIEW_ADR", "un solo ADR no debería aprobarse"
+# Pendiente, caso que rompe una regla: copia el dossier, agrega una flecha prohibida
+#   y comprueba con assert que el estado es BLOCK_ARCHITECTURE.
+# Pendiente, caso normal: con tu dossier completo, comprueba que el estado es READY.
 `,
     portfolioNote:
-      "Evidencia de CP-N4-A · mapa de arquitectura gobernado: completa las plantillas QA, context map, C4 y dos ADRs del starter. Rúbrica ADR: contexto de negocio, ≥2 alternatives, consequences con residual, rollback operable, status accepted firmado por dueño — no archivos vacíos con títulos. Marca evidence en True solo con artefactos reales y con el trío medida + dueño + consecuencia visible en cada trade-off. El checklist inicia en BLOCKED por diseño — no cambies asserts para forzar READY.",
+      "Este dossier es la primera evidencia de CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada» que cierras en S43. Completa el escenario, los dos contextos que faltan y los dos ADRs con la rúbrica de T4-A: un archivo con títulos vacíos no cuenta. El revisor empieza en REVIEW_ADR y te dice qué falta. Llega a READY completando los artefactos, sin quitar comprobaciones.",
     retrospective:
-      "Antes de marcar listo: (1) ¿qué frontera del mapa demuestras con un caso normal, uno BLOCK_ARCHITECTURE y uno REVIEW_ADR — y tienes filas de relación e IA en el context map, no solo intake/ER/triage/reporting? (2) ¿qué harías distinto con datos reales vs. sintéticos CASO-LIM-040 (PII, secretos fuera del repo)? (3) Escribe en el README una frase de impacto medible (antes/después: p. ej. trade-off sin residual → residual firmado) defendible en 30 segundos en una mesa de arquitectura.",
+      "Antes de dar por terminado el dossier, responde tres preguntas. (1) ¿Qué imprime el revisor si agregas la flecha `domain→infrastructure`, y qué imprime si borras el rollback de un ADR? (2) ¿Qué cambiarías si los datos fueran reales y no los sintéticos de `CASO-LIM-040`, sobre todo con la PII y los secretos? (3) ¿Qué frase del README explica en 30 segundos una mejora medible, como un trade-off que pasó de no tener residual a tenerlo firmado?",
     rubric: [
-      { criterion: "Correctitud del contrato y gate", weight: "25%" },
-      { criterion: "Pruebas normal/breach/uncertain y recuperación", weight: "20%" },
-      { criterion: "Comunicación de trade-offs y límites", weight: "15%" },
-      { criterion: "Reproducibilidad, lineage y evidencia", weight: "15%" },
-      { criterion: "Operación: SLO, observabilidad y rollback", weight: "15%" },
-      { criterion: "Seguridad, privacidad y least privilege", weight: "10%" },
+      { criterion: "Fronteras: seis contextos con su relación, capas sin flechas prohibidas y un escenario cuya medida se puede recalcular", weight: "25%" },
+      { criterion: "Pruebas: los casos READY, BLOCK_ARCHITECTURE y REVIEW_ADR se ejecutan y cada uno muestra su motivo", weight: "20%" },
+      { criterion: "Trade-offs: costo ponderado calculado, riesgo residual con quien lo firma y límites escritos", weight: "15%" },
+      { criterion: "Reproducibilidad: el README trae el comando, la salida esperada y el origen de cada medida", weight: "15%" },
+      { criterion: "Reversión: cada ADR se puede deshacer en una release y la deuda tiene dueño y fecha de retiro", weight: "15%" },
+      { criterion: "Privacidad: solo datos sintéticos, sin PII ni secretos en el repo", weight: "10%" },
     ],
   },
   selfCheck: {
