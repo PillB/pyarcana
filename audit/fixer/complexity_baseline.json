@@ -1,6 +1,6 @@
 {
- "ceiling": 15,
- "over_ceiling": 32,
+ "ceiling": 10,
+ "over_ceiling": 92,
  "worst": 78,
  "worst_offenders": [
   {
@@ -9,9 +9,14 @@
    "line": 78
   },
   {
+   "score": 46,
+   "file": "src/app/page.tsx",
+   "line": 90
+  },
+  {
    "score": 43,
    "file": "src/lib/eligibility/engine.ts",
-   "line": 112
+   "line": 173
   },
   {
    "score": 42,
@@ -19,14 +24,9 @@
    "line": 169
   },
   {
-   "score": 40,
-   "file": "src/app/page.tsx",
-   "line": 69
-  },
-  {
    "score": 33,
    "file": "src/components/course/RichText.tsx",
-   "line": 167
+   "line": 175
   },
   {
    "score": 29,
@@ -36,7 +36,7 @@
   {
    "score": 26,
    "file": "src/components/course/ExamView.tsx",
-   "line": 82
+   "line": 81
   },
   {
    "score": 26,
@@ -53,5 +53,61 @@
    "file": "src/app/api/feedback/route.ts",
    "line": 29
   }
- ]
+ ],
+ "python": {
+  "over_ceiling": 121,
+  "worst": 177,
+  "worst_offenders": [
+   {
+    "score": 177,
+    "file": "scripts/quarantine_theater/tool_results_bulk/_g1_dual_solve_s15_s21.py",
+    "line": 65
+   },
+   {
+    "score": 151,
+    "file": "scripts/newbie_agentic_validator.py",
+    "line": 418
+   },
+   {
+    "score": 39,
+    "file": "course-state/capstones/CP-N4-C/harness/otel_export.py",
+    "line": 443
+   },
+   {
+    "score": 36,
+    "file": "scripts/newbie_agentic_validator.py",
+    "line": 1174
+   },
+   {
+    "score": 36,
+    "file": "scripts/quarantine_theater/tool_results_bulk/h2_dual/solve_s27_s52.py",
+    "line": 176
+   },
+   {
+    "score": 35,
+    "file": "scripts/newbie_packet_builder.py",
+    "line": 379
+   },
+   {
+    "score": 33,
+    "file": "tests/adversarial/test_section_capstone_mapping.py",
+    "line": 73
+   },
+   {
+    "score": 32,
+    "file": "tools/audit/consolidate.py",
+    "line": 196
+   },
+   {
+    "score": 31,
+    "file": "scripts/goal_verification_gate.py",
+    "line": 39
+   },
+   {
+    "score": 30,
+    "file": "industry_alignment/_phase3_build/build_curriculum_graph.py",
+    "line": 791
+   }
+  ]
+ }
 }

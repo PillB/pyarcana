@@ -70,10 +70,20 @@ jobs:
       - name: Run ESLint
         run: bun run lint
 
+      # The complexity gate measures Python with Ruff's C901 under pyproject.toml. Pinned to the
+      # version the S01 checks use, so a ruff release cannot move the count silently.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ruff for the complexity gate
+        run: python -m pip install ruff==0.16.9
+
       # The ratchet tightens by rewriting its baseline, and a CI checkout discards the write:
       # a PR that cut debt would pass and leave the old ceiling for the next PR to grow back
       # into. The diff makes the tightened baseline part of the PR that earned it.
-      - name: Complexity ratchet (cyclomatic ceiling 15)
+      - name: Complexity ratchet (cyclomatic ceiling 10, TypeScript and Python)
         run: |
           node scripts/complexity_gate.mjs
           git diff --exit-code audit/fixer/complexity_baseline.json || {
