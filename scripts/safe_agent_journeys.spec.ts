@@ -475,4 +475,21 @@ test.describe('Lesson navigation journeys', () => {
     }).toBe('Abrir menú')
     await context.close()
   })
+
+  // UX round 3 (25 Dec 2026): a saved-progress entry from the first schema version that lacks a
+  // field made every page throw and show «Algo salió mal»; reloading read the same entry again, so
+  // the learner was locked out. Correct: the section renders with the saved completion kept.
+  // Defect: the global error page.
+  test('a stored progress entry missing fields still opens the course', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.addInitScript(() => {
+      localStorage.setItem('python-ds-progress', JSON.stringify({ state: { completedSections: ['S01'] }, version: 0 }))
+    })
+    await page.goto(`${HOME}#S01`)
+    await expect(page.getByTestId('section-root'), 'the course did not render; the global error page is likely showing').toBeVisible({ timeout: 20000 })
+    await expect(page.getByText('Algo salió mal')).toHaveCount(0)
+    await context.close()
+  })
 })

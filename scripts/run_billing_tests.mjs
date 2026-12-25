@@ -171,6 +171,7 @@ const CLIENT_SUITES = [
   ["primitives", 10],
   ["privacy-notice", 9],
   ["progress-merge", 17],
+  ["progress-partial-blob", 14],
   ["progress-sync", 27],
   ["progress-sync-efficiency", 7],
   ["qa-report", 21],
