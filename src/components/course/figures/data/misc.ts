@@ -437,7 +437,7 @@ export const MISC_FIGURES: Record<string, FigureData> = {
     input: 'operación',
     branches: [
       { test: 'el productor relee su propio estado', result: 'read-after-write', tint: 2 },
-      { test: 'otro cliente debe verlo ya', result: 'garantía más fuerte', tint: 4 },
+      { test: 'otro cliente debe verlo ya', result: 'linealizable', tint: 4 },
       { test: 'índice de búsqueda', result: 'eventual basta', tint: 3 },
     ],
     note: 'Read-after-write no promete que el dashboard lo vea: eso hay que pedirlo aparte.',
@@ -714,12 +714,12 @@ export const MISC_FIGURES: Record<string, FigureData> = {
     kind: 'timeline',
     headline: 'El RTO cuenta hasta que el servicio vuelve, no hasta el rollback',
     from: 0, to: 70, axisLabel: 'minutos desde el incidente',
-    boundaryAt: 15, boundaryLabel: 'RTO 15 min',
+    boundaryAt: 30, boundaryLabel: 'RTO 30 min',
     events: [
       { at: 8, label: 'rollback listo', sub: 'pero no basta', tint: 4 },
       { at: 60, label: 'servicio restablecido', sub: 'RTO incumplido', tint: 5 },
     ],
-    note: 'Un rollback de 8 minutos seguido de 52 de restauración incumple un RTO de 15.',
+    note: 'Un rollback de 8 minutos seguido de 52 de restauración incumple un RTO de 30.',
   },
   'S47-registry-promotion': {
     kind: 'decision',

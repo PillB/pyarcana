@@ -7440,6 +7440,246 @@
       "reason": "a critical failure that kept going is stopped before an owner is assigned. Same task: continue, stop or assign an owner.",
       "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 745,
+      "id": "S45-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "fc0f559f6d1b5e77aed0a2c9e3b919f9e4cde3f5b985e12daded6d2fd1ede354",
+      "to_fp": "2ae28eeda2bedcff2fe53941a54c438e7e8a5a1ebf0b46eb64fe30e8a296d5b4",
+      "reason": "one passing record became five cases, each adverse one breaking a single rule, and a TTL of 0 counts as a copy that never expires. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 746,
+      "id": "S45-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "09e5bb90c4b22ba4d9ee0a5edb3d47230823f9ad4824d55511b35a12a91e4ef7",
+      "to_fp": "28a8f7079ef25c8c55dad95fce54dbef1f859b3e6f6de4fdc9bacfaafba4ecc8",
+      "reason": "every rule has its own case, and None counts as missing for cache_ttl_s, while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 747,
+      "id": "S45-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "53e26e40febdc233fdf32cb9c3a0bb5f804dd9b6d30110e797296ad629fe9692",
+      "to_fp": "2b58aa3458b3dfce50ffe05abe49009074b3f71d62d8587382abdbf1cb762def",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 748,
+      "id": "S45-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "7b3ddf58a4f3f4df8d36527d81e824717469799ccdadb25ed04509104f26c0e0",
+      "to_fp": "7501b20b7073159c134cc00d9f8d7ee910228fa956e05b69a4e2a1b5546f086e",
+      "reason": "one passing record became five cases, each adverse one breaking a single rule, with both limits hit exactly; the token is DECLARE_RECOVERY_RISK because a slow restore loses time, not data. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 749,
+      "id": "S45-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "2d359c518a051e3dd5e79811ad49a75c3bb53965e73a3c8a31b083806ed84730",
+      "to_fp": "754e248d5569e83b7ddd71704790b56269b5f9b35ff51178d9bbf66b2f66dddd",
+      "reason": "every rule has its own case, and None counts as missing for restore_minutes (was rto_minutes: the measured value is what a drill provides), while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 750,
+      "id": "S45-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "98932ab0bedbeb2cd573cdbbd4f70bc7f205f8c7988d099710b2d8e7f12158c5",
+      "to_fp": "80bb2bb7a1037be4c698830dda45490549da5993e51f0dde68e367cdb46fbb5f",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 751,
+      "id": "S45-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "f57dfd775f908a18f34dfb24c2ce14e4136d8ebb60e20914ca333aacfd77f5d2",
+      "to_fp": "be3752fe2c9195f61d1dfeba706d1b119d505fec49386e1d780f06e927bbd0c3",
+      "reason": "one passing record became six cases, each adverse one breaking a single rule; the ack order is read from a list of steps instead of two flags. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 752,
+      "id": "S45-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "ce25418f06183853e1a57d561066d056a58f21a189fd38b4903839446bef2740",
+      "to_fp": "792cde7775f78bc3adf069131861efed173aea387ba14ea2e2dc3fa31ef68cde",
+      "reason": "every rule has its own case, and None counts as missing for backoff, while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 753,
+      "id": "S45-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "f0add35775578f153f4e3ead4fe39cb2152417ab24398aa8b45b5f18f5e190cc",
+      "to_fp": "cb1acf7783bb09d03792b585e5cae7275658b030849fe9ae73509a0b16372903",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 754,
+      "id": "S45-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "0d358709e8770c86cbc2996243f5727655891bb8fed4c1b14e0f2ef1142a25a7",
+      "to_fp": "475e2405b2f3d48c6fb53ad88d166bad0bb0b18384603e7172de1e4c40cf6d1d",
+      "reason": "one passing record became four cases, each adverse one breaking a single rule; duplicates, losses and order are computed from the effects and the DLQ instead of the constant 2 and two flags. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 755,
+      "id": "S45-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "03e0a77fbb21b896b6d1d6c729d41c721e3903e36ae753a1b54b8ea14a4551ed",
+      "to_fp": "0609af357a1d277146ed2b83f688e5135ffc85d7236c31766f9524316d803467",
+      "reason": "every rule has its own case, and None counts as missing for dlq_ids (was the flag terminal_in_dlq), while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 756,
+      "id": "S45-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "961abba72ea8782df0336d25b67f0b736437485d7db22d7a20d1a930264b284d",
+      "to_fp": "98b59cc26382df273178925f080ffcb73a405407c8b324380496566c4f24fe7c",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 757,
+      "id": "S45-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "cbe8a29b0a1a1f2eeacf3baece6156c8b018195eacf4fcd4c61feb7a1a798737",
+      "to_fp": "2f00ed8d353494232dc462d5c9846e0b27399e15c6964a63bd2cfeebad8e67bb",
+      "reason": "one passing record became six cases, each adverse one breaking a single rule, with zero workers no longer dividing by zero; the private network moved to T3-B, since backpressure cannot fix it. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 758,
+      "id": "S45-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "d9c074c0e8de6df587c71d3f1a8fca9bf4705069368f8f78dc4301144eab960c",
+      "to_fp": "95b09c8ed1b957290658716d0d97a1dfc85a2b6c6735cf1ad5cfe9218aeee862",
+      "reason": "every rule has its own case, and None counts as missing for quota_workers (was backpressure: the quota is what someone else must confirm), while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 759,
+      "id": "S45-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "3e45abbfb480b756ccc1df2a8ac0d90bff14b6157bc84bdcd8e155fa8a2f3283",
+      "to_fp": "9478a8ecb4722c671f7585430015c6ea1dfa9af9278257ec344e6c9a257ffa3a",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 760,
+      "id": "S45-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "bf20b77d07062de3f56ac55e1c87c3f5c6be36f80368a2c6f1276956bf47266c",
+      "to_fp": "f668d884d3249389f419aa07610a59b9e55c55f37810e206b50528f1e476e314",
+      "reason": "one passing record became five cases, each adverse one breaking a single rule; a permission is an action on a resource, so another bucket is denied. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 761,
+      "id": "S45-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "dc808646fa77843bfdf122f3dd46a280d9989ae95ff922e4b8c776d36aa83edc",
+      "to_fp": "86eb054dc8475c08c5321434f902134a406d937d653dc8b662701aa4733c8ae4",
+      "reason": "every rule has its own case, and None counts as missing for egress_allow, while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 762,
+      "id": "S45-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "1922c1849b4557edc1f23098256ed23df2bf366c585bf475bc4e7e32b1c9f8ec",
+      "to_fp": "c13cd77d9e76bed8decb17e604c75d62cacf88f5b9b9d9ead1a0dec4fd8a94c9",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 763,
+      "id": "S45-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "8c86f0cec44c22a04f2e3009f8e24aa1873eb20c9d20bc2f5615f918290b1c63",
+      "to_fp": "b2c8b48cbc1c75a4b02efca6769ac1d627632e8f3ec485a1adadc192e63339a2",
+      "reason": "one passing record became five cases, each adverse one breaking a single rule; a replacement keeps the resource names and still destroys the queue. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 764,
+      "id": "S45-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "612870802109daf7e58b8ee361493a989782fab3e66ddec49419069e5c41c1b9",
+      "to_fp": "a5d476b2205d36cef9f890cc2f8a449dee6d92b238d094d6c2b29c62409d6532",
+      "reason": "every rule has its own case, and None counts as missing for destructive_changes, while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 765,
+      "id": "S45-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "d386508a7aaebf531f8911dc4c1df99ee829856582b345746c046e4881a0938f",
+      "to_fp": "5214276a00d2f884a57daed442bfb59c5a331f9bae830de749b5ddf62bbf8181",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 766,
+      "id": "S45-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "1b70d7c6925f4512033771135c24681d64b52c44ebed3ffa5bd55c718eb0a489",
+      "to_fp": "e67787c9ced5f0187df00bd08b1968e80d73ae4e8534304ca4b636231a10e8ae",
+      "reason": "one passing record became six cases, each adverse one breaking a single rule, with budget and quota hit exactly. Same task: correct the inverted predicate.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 767,
+      "id": "S45-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "9014672c5ced64a4d64f5f166c12d029cdb631db0dfa1c627cc1d1855fbc0b59",
+      "to_fp": "5d8ef55d6f4778f8723589a3f0fccee0acf3b438c973f71f23cd95bc5a490991",
+      "reason": "every rule has its own case, and None counts as missing for portable_export, while 0, False and an empty value stay data. Same task: pass, breach or missing.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 768,
+      "id": "S45-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "aaeaedd1103c82c927004570442027c0e863aab507fecad4ba6f81c9d2d4ebeb",
+      "to_fp": "aa25fe74c0c63f902e8ce04a495200cdef4dd7a28c4034b150dee4cc9a78f12e",
+      "reason": "a record that already breaks a rule is stopped even when another field is missing, and the starter lacks one rule. Same task: continue, stop or ask a person.",
+      "decided_by": "proposal 16, S45 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
