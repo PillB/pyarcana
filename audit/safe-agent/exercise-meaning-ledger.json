@@ -6720,6 +6720,246 @@
       "reason": "what nobody checked counts as doubt, with one route per doubt. Same task: throttle or inspect.",
       "decided_by": "proposal 16, S41 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 673,
+      "id": "S42-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "aaef8e36918e41a6f9af1077c3299abec4b49893d648f247b544a771f1b89af7",
+      "to_fp": "7dcf8c86ae4683cef677500a368590cb3b238129802a91a352e2641f5cbc2b42",
+      "reason": "the starter printed the reference output, and a solution without the vocabulary clause passed. Seven records, each breaking one rule; types are checked and an optional key is declared. Same task: a strict schema.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 674,
+      "id": "S42-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "f1de715cbf71163e2a9fe06f1e80aea9fb20815d590ca949620342e4532dde7c",
+      "to_fp": "88702ca6b438ded50123ec1d73791ca3927fe8f4d709b9a8c7820d3ab395b859",
+      "reason": "one adverse record became three, and the missing keys are all named, in order. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 675,
+      "id": "S42-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "eaddddf9c6f5e6cc92af67c267f4580df7920e6007294136cf19b2dbde19eb70",
+      "to_fp": "391ee5ec3d8fde83fe6f24b1aae84f5e6f020aa5aabe5981a60398fcbbc45ccf",
+      "reason": "six records, each breaking one rule, and a line with those that enter. Same task: continue, reject or review.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 676,
+      "id": "S42-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "03516479c2918e6b84dc61a015b424b2709c843cd988bbac97e63648dbd25c59",
+      "to_fp": "905ffeebe16e3b6846fe597b03025c3a0e9da74ce42f3f03cdca6f49c06d50dc",
+      "reason": "a leftover branch no longer fails (inclusion, not equality), as the theory says; each failure is its own record. Same task: additive and exhaustive evolution.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 677,
+      "id": "S42-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "98ca5c5ff628dfb805001270561188a20d44f6eb07859b42499cfeff4ea22d8d",
+      "to_fp": "1cff7bc8b19365b59cb1da5e3a02e441657dc5a74bef18f72db74fc5ad6d4d9d",
+      "reason": "an empty set of branches is an answer and None is missing; one failure per record. Same task: pass, version or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 678,
+      "id": "S42-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "3e7a8009870b8ff28d402f5b040c02fa6ed338c7a0ea0edcc025e928a7b677ad",
+      "to_fp": "da71e121e189b41a343fd51cbf99902c7c36913b771a860bddb55017928682bb",
+      "reason": "one failure per record and None counts as missing. Same task: continue, version or migrate.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 679,
+      "id": "S42-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "f0e5f76bf84cb87c67c7c27c3b861e780faa2fe4641beaf2bc20e37a973d4ccf",
+      "to_fp": "599441487ded1de9ca4771b4a35962ee6ed11391c2faae5fe6c453e86671e831",
+      "reason": "adds a reader without the permission and an anonymous one on a case without owner. Same task: identity, owner and permission.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 680,
+      "id": "S42-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "bff5f8c8fbb3f5aba2dd061da2cf7aed6cfbe27982eae2cb80da92ee52268f22",
+      "to_fp": "4276f13e9115834ea16712fd743e107011bc301b4caad026580137a004bc8e60",
+      "reason": "roles now hold roles and a table gives their permissions; unknown and empty roles are denied. Same task: pass, deny or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 681,
+      "id": "S42-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "6204edc0da7f237ddc970e37bee9c858ca6af7de4323111ec3115c8b10650bd9",
+      "to_fp": "bcbb4575a8160e27e933c39176a20e40de72982212c388c73fcabb320fc9522f",
+      "reason": "roles hold roles, and a case without owner goes to review. Same task: continue, deny or verify.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 682,
+      "id": "S42-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "3a1f52f22a18fa202b3a58999d707607b2111a76883207bd627b37f1e914009d",
+      "to_fp": "135971d55c2cf3dc1d054f0207cfe3a36520fdece2735c79079b8e51c5253b32",
+      "reason": "a wildcard, a shared account, a foreign scope and an undeclared route are separate records. Same task: three conditions at once.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 683,
+      "id": "S42-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "25be6af28909dab3448bcedea9c8bc5e4cba4a66502f708cb364ddf9a96056c7",
+      "to_fp": "c1f916b417257f5418cdacaa00f04210edf4f71e42528ff74078871e548b0b23",
+      "reason": "route_declared False is denied and None is missing; one failure per record. Same task: pass, deny or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 684,
+      "id": "S42-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "76a6298b6e03fbe0fe1afcba9549f64ccac2a237ae002f1b05cfdcd61eecbc5f",
+      "to_fp": "9e4389ea801dc6fbb959f1ae86d00ff0d5b98fc1b38fda385a5e7ca4f3b8d65c",
+      "reason": "missing scopes also ask for a narrow grant; one failure per record. Same task: continue, deny or request.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 685,
+      "id": "S42-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "645b48f618a6da146a316ed64a4d54952f21d1b1e7726879d89ebbb8bd0e77d5",
+      "to_fp": "0d062c0b580d6361d7fe0eaecf0f7adb6f15ef5d48b95cad0144735b4f9b5fcc",
+      "reason": "the reference accepted /safe/reports/../../etc/passwd; the path is now normalized, with a sibling folder and the exact size limit. Same task: size, host and path.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 686,
+      "id": "S42-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "81d317f1b0b21c28938a66dea1e124259890998aaca027d70c259f5d2dd56678",
+      "to_fp": "ef10001bd994b838cb80d3e7e4b941ba4cb0d3d27d165834bbd719825b2a5081",
+      "reason": "the path is normalized, a 0 byte file is valid and a None root is missing. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 687,
+      "id": "S42-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "b0c797d6dfec72c67138b90cfeca7a8cb480e0dac488ad65ea3d84e09350fb0a",
+      "to_fp": "ca730f91a28e4f9f421fe39c52a7b5fa11d84db4369036d73687887784455001",
+      "reason": "the path is normalized and a missing size limit also goes to review. Same task: continue, reject or review.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 688,
+      "id": "S42-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "1c52737193337d54aa2ee9ee3d1ec88efea23c841711d1e02125155562790773",
+      "to_fp": "f17dac43cf35c45a3a8396117b5a11d9a7ad0892c31112863c6c04a209459e22",
+      "reason": "each of the five conditions fails in its own record. Same task: a clean release.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 689,
+      "id": "S42-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "a39b841ff583b9cea7ca640607ea148d5018d39861bc593577a03cff8fd1b24a",
+      "to_fp": "6a54dbdb58eba5a2895b026c8f2227bb9df990b5720d32afb6e2c43ff52df4fb",
+      "reason": "a failed scan (None) is missing and not a zero; one failure per record. Same task: pass, rotate or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 690,
+      "id": "S42-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "a4a2573ddc044d1a3a07970942bea40532e015dc5dc6289a186d5249d1fff5d7",
+      "to_fp": "901d830bc8d5ef3013deafa074b47a1a6c30735c17187dee07bf6d5c4ca25fc9",
+      "reason": "a leaked secret is blocked before asking for the missing scan. Same task: continue, rotate or assess.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 691,
+      "id": "S42-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "0ba8971c6ca424179a224c106ab93222974884f1db11a280cc32a82536e390be",
+      "to_fp": "d14ff4d397476af210f56ce584bc64a18843d00a096fb979d53efe8b79c18ed0",
+      "reason": "a period of -1 is refused and collecting less is allowed; one failure per record. Same task: fields, purpose and period.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 692,
+      "id": "S42-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "8f01e4d9c2883783db9e2b3065077c0f616d150e8e9536c2e6ff3f82e1783384",
+      "to_fp": "4f906922d1e0ff561dca79f70a0794c544ce0750e28e6a7ef3608d1ac229ae9a",
+      "reason": "collecting nothing passes and a None ceiling is missing; one failure per record. Same task: pass, minimize or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 693,
+      "id": "S42-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "c94b702755b1d9d3b73f8247d99db13bee74dab8014f713401bb3aaeee7a7093",
+      "to_fp": "abb16f5189769546cc03d63af7f8abc0a28939ae2d1356439d01e2d2d95f910f",
+      "reason": "a missing purpose also goes to the privacy owner; one failure per record. Same task: continue, minimize or review.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 694,
+      "id": "S42-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "3c34d846e71f8cfa9a96461c402a9e7ea3c89f574db463cde82fb0bcf49775d2",
+      "to_fp": "5f274adb59adf5030ca7e10eca4d75eab6a22e528f2d930583e1203759bca7ea",
+      "reason": "a live row, a live export, an email in the audit log and a key beside the data are separate records. Same task: a complete deletion.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 695,
+      "id": "S42-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "98bbc8e57f8989018befeacf594f242c99c8756cac2c01b24682d9ed39046b2d",
+      "to_fp": "a2032fee5072c4ae6bfceb92e2ddf63af55316b6f7b4ac103a8c9adda4ff144e",
+      "reason": "key_separate False fails and None is missing; one failure per record. Same task: pass, purge or missing.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 696,
+      "id": "S42-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "59ff44a0772b233f631e8b3e1c10550f9c49f31af173f6fe1b0b7663897979ef",
+      "to_fp": "2fe0ae0ee79ca08774043317ea8a2ec10805b03593ca9e70ee905dea9fc2d37e",
+      "reason": "derivatives nobody checked also go to verification; one failure per record. Same task: continue, purge or verify.",
+      "decided_by": "proposal 16, S42 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
