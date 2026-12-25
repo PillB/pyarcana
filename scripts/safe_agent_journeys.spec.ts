@@ -408,4 +408,47 @@ test.describe('Lesson navigation journeys', () => {
     await expect(page.getByTestId('section-next-inline')).toHaveText(/Siguiente: Hacemos juntos/)
     await context.close()
   })
+
+  // UX report, 21 Dec 2026 (M8): at 390px the Sesión 0 banner squeezed its text into a column of
+  // one or two words a line beside the button. Correct: the button wraps below and the title fits
+  // on one line. Defect: the text box keeps a zero flex basis and the title takes 4 lines.
+  test('on a phone the Sesión 0 banner keeps its text readable and moves the button below', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S01`)
+    const banner = page.getByTestId('setup-intro-link')
+    await expect(banner).toBeVisible({ timeout: 20000 })
+    const title = banner.locator('p.font-semibold')
+    const box = await title.boundingBox()
+    const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+    const lines = Math.round((box?.height ?? 0) / lineHeight)
+    expect(lines, `the banner title wraps to ${lines} lines at 390px (width ${box?.width}px); expected 1`).toBe(1)
+    const link = banner.getByRole('link')
+    const linkBox = await link.boundingBox()
+    expect(linkBox!.y, 'the button should sit below the text, not beside it').toBeGreaterThan(box!.y + box!.height)
+    await context.close()
+  })
+
+  // UX report (polish): the open section's step list in the menu was centred while every other
+  // menu entry is left-aligned. Correct: every step label starts at the same x. Defect: centred
+  // labels start at different x because «Teoría» and «Hacemos juntos» differ in length.
+  test('the open section\'s step labels in the menu are left-aligned', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S01`)
+    await expect(page.getByTestId('sidebar-substep-theory')).toBeVisible({ timeout: 20000 })
+    const starts: number[] = []
+    for (const step of ['theory', 'ido', 'wedo', 'youdo', 'quiz']) {
+      const label = page.getByTestId(`sidebar-substep-${step}`).locator('span').first()
+      starts.push(await label.evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return Math.round(range.getBoundingClientRect().left)
+      }))
+    }
+    expect(Math.max(...starts) - Math.min(...starts), `label text starts at x = ${starts.join(', ')}`).toBeLessThanOrEqual(1)
+    await context.close()
+  })
 })
