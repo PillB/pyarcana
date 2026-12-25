@@ -62,7 +62,7 @@ test('every check the six short jobs ran is still in quick-checks', () => {
   for (const check of CHECKS) {
     assert.ok(body.includes(check), `quick-checks no longer runs «${check.trim()}». Restore the step, or move it to another job and update CHECKS`)
   }
-  for (const capstone of ['CP-N1-A', 'CP-N1-B', 'CP-N1-C', 'CP-N2-A', 'CP-N4-C', 'CP-FINAL']) {
+  for (const capstone of ['CP-N1-A', 'CP-N1-B', 'CP-N1-C', 'CP-N2-A', 'CP-N2-B', 'CP-N4-C', 'CP-FINAL']) {
     assert.ok(body.includes(`course-state/capstones/${capstone}`), `quick-checks no longer runs the ${capstone} suite`)
   }
 })

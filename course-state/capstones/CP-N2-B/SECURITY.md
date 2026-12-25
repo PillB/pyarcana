@@ -1,9 +1,12 @@
 # Requisitos de seguridad
 
-No ejecuta JS de usuario. Los PDFs se generan sin scripts embebidos.
+El paquete lee un archivo local, escribe cuatro archivos en `out_dir` y no usa la red. Las
+dependencias están fijadas en `requirements-content.txt`.
 
 ## Controles obligatorios
-- No secretos embebidos.
-- Entradas validadas.
-- Salidas sanitizadas.
-- Datos sintéticos o legalmente reutilizables.
+- No hay claves ni contraseñas en el código ni en los datos.
+- `cargar` valida columnas, montos y campos de cada fila, y lanza `ValueError` si no cumplen.
+- El PDF solo lleva texto y no tiene scripts embebidos.
+- `run` escribe solo dentro de `out_dir`, y el manifiesto guarda nombres de archivo, no rutas de tu
+  disco.
+- Los datos son sintéticos.
