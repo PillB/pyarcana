@@ -1796,3 +1796,18 @@ back. Read this list before a section round; every item cost at least one failed
   Restart it inside the example (clear the memory, or a `json.dumps`/`json.loads` round trip) and pin both totals.
 - **A flag the record carries is not evidence.** `second_run_changes: 0`, `overlap: False` and `checkpoint == 2`
   were typed into the fixture. Run the merge twice, compare the intervals, count the deliveries.
+## Proposal 16, S47: a verdict that orders the impossible (25 Dec 2026)
+
+- **One predicate, one verb, and the verb is wrong for half of the failures (P1).** T4-B joined "the previous version
+  can serve" and "the retirement is explained" in one condition and answered `ROLLBACK_TO_LAST_GOOD` when any clause
+  failed, so it ordered a rollback exactly when the target was incompatible or untested. T3-B activated a fallback
+  that nobody had tested. Root cause: the breach token was named after the topic and not after what the reader must do.
+  Ask two questions apart: is action needed, and is the action possible? The guard crosses both
+  (`TheRollbackNeedsSomewhereToGo` in `tests/adversarial/test_proposal16_s47.py`).
+- **"The same data and code" is not a fair comparison, it is no comparison.** Baseline and candidate must share the
+  holdout and the metric; their training data and code are the change under test and must only be recorded. The old
+  baseline was a bare number, so nothing could check how it was measured.
+- **A stopped canary is not a rollback.** During a canary the old version still serves the rest of the traffic. The
+  alias moves back only when the new version already serves everyone.
+- **Every "all of them" exercise needs a mixed collection.** `any` for `all` survived a list where every rerun was far;
+  one far rerun between two near ones catches it.

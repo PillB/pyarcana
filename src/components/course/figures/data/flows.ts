@@ -134,20 +134,6 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
     outcome: 'Lo barato va primero, y el permiso de escritura aparece en el job que publica, cuando los tests ya pasaron.',
   },
 
-  'S47-model-lineage': {
-    kind: 'flow',
-    headline: 'De un experimento a algo que responde en producción',
-    stages: [
-      { label: 'experimento', sub: 'una corrida', tint: 3 },
-      { label: 'registry', sub: 'versión con cards', tint: 1 },
-      { label: 'shadow', sub: 'sin tráfico real', tint: 2 },
-      { label: 'canary', sub: '≤10%', tint: 4 },
-    ],
-    boundaryAfter: 1,
-    boundaryLabel: 'aquí deja de ser tuyo y pasa a tener dueño',
-    outcome: 'Sin el registry en medio no hay a qué volver: el rollback necesita una versión anterior nombrada.',
-  },
-
   'S22-approval-gate': {
     kind: 'flow',
     headline: 'Un humano aprueba antes de que el correo salga',

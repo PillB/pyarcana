@@ -7920,6 +7920,246 @@
       "reason": "the adverse records have a real owner; SLI and recovery are computed from the log. Same task: continue, incident or activate the runbook.",
       "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 793,
+      "id": "S47-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "27da4e6b49a22c8bf8fdd7b8e73ec214c7fa37e540b9bcb70984bc0971c44e52",
+      "to_fp": "017cca89dfecd99b47f6039aafdf8c417fac23f3a5ff64e87b9d6c0746820e69",
+      "reason": "seed 0 counts as recorded and the distance is absolute; six cases, one rule each. Same task: accept a run whose rerun is within tolerance.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 794,
+      "id": "S47-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "96623de0822a05860a6eb3b6edee8cc367ed5fe57d1fa36c2619c87b5f8f82bd",
+      "to_fp": "1e47f81710445ddd7315060b446af3aecae5fa11ee5a570291790a0616ebe934",
+      "reason": "a tolerance of 0 and a rerun of 0 hits are values, and a run that cannot be repeated is marked before asking for data. Same task: pass, mark or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 795,
+      "id": "S47-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "1f4e06be2c2ef943d74563369edc57845a7b83dcde176b770c9be12977447347",
+      "to_fp": "e190b778f72f88033afc1d259316304b77eb6bb522ec4212943e7ba8170f4eea",
+      "reason": "the reruns come as a list, so an average or an empty list no longer passes. Same task: continue, mark or investigate.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 796,
+      "id": "S47-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "f651a16116cd8d2d896a247b8f9baa59f0502fb368fe8c3c7daedf51959a84a6",
+      "to_fp": "723e88761cffa5227d576fd557605002f05204ce9908a3003fd8bc718a3147d8",
+      "reason": "candidate and baseline are two runs measured on the same holdout and metric; a lost or tied comparison keeps the baseline. Same task: complete lineage and candidate above baseline.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 797,
+      "id": "S47-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "633c3f4c71da1fdf817966700faeb54755f9b087afc7b16bf2a30442ea901597",
+      "to_fp": "eb5083e95ea57455285ed79eec7b7abe546403b03d14f9c0f2ad50d903f325dc",
+      "reason": "a baseline with 0 hits was measured and one without hits was not. Same task: pass, invalidate or missing baseline.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 798,
+      "id": "S47-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "8f1deadf18ccbb1ba09a6aa8e001223f535dbfe7eda2c7cad02b92718d24f744",
+      "to_fp": "906b45ccb24268154312abd09ef1d65bce06f24a218045fb5b1ff11c10ca47ff",
+      "reason": "both runs are looked up by id in a table. Same task: continue, invalidate or restore the lineage.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 799,
+      "id": "S47-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "415ae8cc6f3da482130e1a2d837e623c7aa85604bee8a03673e7bf42bd1719a3",
+      "to_fp": "5f3166d35c9ae854ab11c20cc7d358f650a86ceac1dd846139c4c054cd77f0bf",
+      "reason": "the whole signature is compared with the service, and the approval belongs to one digest. Same task: signature, staging and approval.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 800,
+      "id": "S47-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "d3ba095915a6898d58f91e135fde4ed6b87ba45a11d548915e0a5d863910a7ee",
+      "to_fp": "833986a7c4b34a6baa4a2cc1e802f1d1f7317ec357a7dac811e753ae72bc45f0",
+      "reason": "an explicit rejection is separated from an absent approval. Same task: pass, deny or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 801,
+      "id": "S47-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "fb607bf52d193b56092376e17bbcab1fd6c11c65bc2d5bfd64aa1fc3d291d1de",
+      "to_fp": "0d4a7606b827b9e8718fde6b58fbf4a3c12cdc3ab5b2748da803916f042e4723",
+      "reason": "the decision is read from a review history filtered by digest. Same task: continue, deny or request the approval.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 802,
+      "id": "S47-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "35313896b5eeeaa305f6f442d3b488d31b5fbff4fda2a8b92153501075a8e830",
+      "to_fp": "d7e03dd2ed78220f1200fc5d658ac4099acea942d475bec89e2ad084ee0906e3",
+      "reason": "the digest is computed from the bytes and each card section needs text. Same task: digest, features and card.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 803,
+      "id": "S47-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "6a76695bc99f495656db805b9e4617cb6846ccd74188330ffa014cd645eb4844",
+      "to_fp": "7c635d9d49eb1462e7b0b963fe417d2507e28c0d09b5ad24bada0d2afacbfaef",
+      "reason": "every pending card section is named, and a changed file is rejected first. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 804,
+      "id": "S47-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "56cca4c0616b2bec6091786875667adff9e35c29c211710070612b722d879f85",
+      "to_fp": "149678ef9994dd7b92775cb9192e0905a100b05a590fc0b61fa35fdc25f135d7",
+      "reason": "the artifact comes as a folder with a sha256 file and a Markdown card. Same task: continue, reject or complete the card.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 805,
+      "id": "S47-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "7567e92da0ec15e571baa583c0beec3cff51d13296bcd8b2d48183fe16234525",
+      "to_fp": "b541ce23c3938134a843a4fb51382e52d7a7fd20761bebe7e98e194693308958",
+      "reason": "rounding is not skew, a missing feature is, and a value recorded at the decision instant is leakage. Same task: batch and online parity without leakage.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 806,
+      "id": "S47-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "ce58ac4c6528727a74ceb98073b352564b4003084d45dfa33a23cd9d2273d623",
+      "to_fp": "840347fae5077342a7f5f9e00d70d24f9911054774cb7074ec0d7540fe37a6d9",
+      "reason": "tests nobody ran are missing evidence, not a pass. Same task: pass, disable or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 807,
+      "id": "S47-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "79c226b3978e40994acfc866b88b50f43f0820f2bca858f93bcb447bf8315f7f",
+      "to_fp": "57e9d3105b3194f1fc84c2a95fa3119fb493a5d7a0c6b79358fdc995408ab9fc",
+      "reason": "two logs are joined by case. Same task: continue, disable or trace.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 808,
+      "id": "S47-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "bfabdeee84623c39e7292e3fa9e60ea46da5c36ea051d571c20198197de403c3",
+      "to_fp": "3bd225bc80f2c8176e4c1851d07646536c40aa0b081c10e05bd37e699b120d26",
+      "reason": "the p95 is computed from the times, and the fallback is activated only if it was rehearsed. Same task: p95 within the SLO and a tested fallback.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 809,
+      "id": "S47-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "e4a6230dd32ffd033dc7ac89fe53ebaaf8a9120346b0f9f38734ae33c2a62fd6",
+      "to_fp": "4a787817061267ae3e26818579b6af1ed5a503e05c36c6bc6521e17cdf8a2043",
+      "reason": "a slow service without a rehearsed fallback is tuned, and 0 ms is a measurement. Same task: pass, activate or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 810,
+      "id": "S47-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "49e0c39ed37ee2e93a351e544dc9554caefb7e4fd08c4638c9dd62c4b431102a",
+      "to_fp": "c2f0d627565cbbb638e6497cfe4f83b47690d6091b5016566d70e9d232760878",
+      "reason": "the batch size is chosen from a load test. Same task: continue, activate or tune.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 811,
+      "id": "S47-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "eded17fb5c4e1e3300c45e9d925c110d39784122dfa5f97fb4ece9b1746b6d3a",
+      "to_fp": "773de78614f7dd1eff263303ad6290a90b23554dc33fda4f5035f550a2f29e44",
+      "reason": "error and quality are measured on the new model alone, and shadow shows no answers. Same task: canary at 10 % or less with active hooks.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 812,
+      "id": "S47-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "3f50c8753885b81a66dd5b3dbccc8be8fc7c29a3d93b7090174ce38e93ab9def",
+      "to_fp": "880a663a2ee4e80540b1a03c329a7c95971ff495cb6e0a314c752ad750a4fcbe",
+      "reason": "visible damage stops a small canary; the sample is needed to approve. Same task: pass, stop or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 813,
+      "id": "S47-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "3dde25e02af349aabaa19e642b63e1040050f653562029f088fbb0eb55688c95",
+      "to_fp": "b258f28efd6e32f35fbe04cbafb50687d731bff3502acceabf4e781a4811bf53",
+      "reason": "rates are counted from an event log with unreviewed requests. Same task: continue, stop or collect.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 814,
+      "id": "S47-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "3f12e8d3c17eaf73630aeedc6e449e5293abad3309cc3da98459b7247969ef56",
+      "to_fp": "fcad6745780f0bfd74dc28a34675a77b674ddda66a8c1ff936e128a3010e880d",
+      "reason": "ROLLBACK_TO_LAST_GOOD is given only when the previous version can serve; an empty retired set is not a failure. Same task: roll back to last-good with an audit entry.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 815,
+      "id": "S47-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "14cdc0b918ecfe4a3677a5effbc0184a1da0300ea9555ab69a8aecf2b2eb09f3",
+      "to_fp": "0b5cc8b28973ed83ffbd663b9b4ea9cb0e5b7404b8cd26f8c587285c09c2e565",
+      "reason": "a failing version acts first; a missing drill or audit entry is named. Same task: pass, roll back or missing.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 816,
+      "id": "S47-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "15c06aa3e1b78a5df3acc9dedd087a77cacf5beae8db1ff35199bc69e53708eb",
+      "to_fp": "11f3c6c29752bb73cf91b33169b6c82de178df032be0f8c1405a718d7305a799",
+      "reason": "the alias is followed to its version and only a retire line explains a retirement. Same task: continue, roll back or review.",
+      "decided_by": "proposal 16, S47 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }
