@@ -105,5 +105,19 @@ class A7To11Wording(unittest.TestCase):
             again.close()
 
 
+class S52AutocheckMeasuresRecovery(unittest.TestCase):
+    """Not proposal 13: the S28-S52 review found SELFCHECK-04 comparing rollback_min with the RTO,
+    the comparison S52's own theory warns against (the RTO runs until service is restored)."""
+
+    def test_the_rto_question_uses_recovery_min_like_the_theory(self) -> None:
+        sec = section("s52-career-strategy.ts", "section52")
+        q = [q for q in sec["selfCheck"]["questions"] if "CASO-PER-052-3B" in q["question"]]
+        self.assertEqual(len(q), 1)
+        self.assertIn("recovery_min=11", q[0]["question"])
+        self.assertNotIn("rollback_min", q[0]["question"] + q[0]["explanation"])
+        theory_code = "\n".join(b["code"]["code"] for b in sec["theory"] if b.get("code"))
+        self.assertIn("recovery_min <= rto_min", theory_code, "the theory's predicate this question follows")
+
+
 if __name__ == "__main__":
     unittest.main()
