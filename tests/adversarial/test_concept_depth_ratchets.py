@@ -98,7 +98,9 @@ UNEXEMPLIFIED_CONCEPTS_OWED = 32
 # Not paid here: five context-manager figures are a figure round of their own, named in the PR.
 # 2026-11-21, proposal 12 S14: 275 -> 274. Two S14 captions now name what they show (a slice in
 # S14-view-vs-copy, a view in S14-view-scope), which pays one owed figure.
-FIGURES_OWED = 274
+# 2026-12-25, proposal 16 S41-S46: 274 -> 273. A rewritten S41-S46 caption names a commit where the
+# figure shows one, which pays one owed figure.
+FIGURES_OWED = 273
 #: The total the deficit is measured AGAINST, as a floor rather than a ratchet. It may rise
 #: freely; a fall means a concept stopped being load-bearing, which is a content loss
 #: wearing the shape of a repair. 51 concepts are load-bearing today (target 5 each) and 57

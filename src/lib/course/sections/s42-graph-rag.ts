@@ -96,7 +96,7 @@ extra y ajeno REJECT_SCHEMA`,
       },
       subtopicId: "S42-T1-A",
       paragraphs: [
-        "El **borde HTTP** es el punto donde tu servicio recibe un mensaje ajeno. Ahí el **schema** fija tres cosas: qué claves son obligatorias, cuáles están permitidas y qué tipo tiene cada valor. **Pydantic**, que en S41 validó el cuerpo de FastAPI, lo escribe como una clase. **JSON Schema** lo escribe como un documento JSON que otros lenguajes también leen, y Pydantic puede generarlo a partir de la clase.",
+        "El **borde HTTP** es el punto donde tu servicio recibe un mensaje ajeno. Ahí el **schema** fija tres cosas: qué claves son obligatorias, cuáles están permitidas y qué tipo tiene cada valor. **Pydantic**, que en S41 validó el cuerpo de cada petición, lo escribe como una clase. **JSON Schema** lo escribe como un documento JSON que otros lenguajes también leen, y Pydantic puede generarlo a partir de la clase.",
         "Ninguno de los dos es estricto por defecto. Pydantic ignora las claves que no conoce, y se vuelve estricto con `extra=\"forbid\"`. JSON Schema las admite, salvo que el documento diga `additionalProperties: false`. Un schema estricto deja pasar el mensaje cuando `required ⊆ claves ⊆ properties`: no falta ninguna obligatoria y no sobra ninguna. Por eso una clave opcional, como `region`, está en `properties` y no en `required`.",
         "Los valores también se revisan. `case_id` y `status` son textos, y `status` usa un vocabulario que define el negocio: `open` o `closed`, declarado con `enum`. El rechazo ocurre antes de evaluar permisos y de escribir en los logs, y el código de esta sección es `REJECT_SCHEMA`.",
         "En `CASO-CUS-042-1A`, un ticket sintético de soporte, el borde HTTP contesta 422 a cualquier forma incorrecta, como en S41. Al revisar esos rechazos, el equipo separa dos situaciones. Una clave de más o un `status` inventado son un incumplimiento demostrado. Si falta `status`, nadie sabe cuál era, así que se pide el dato con `REVIEW_BUSINESS_INVARIANT`. En ninguno de los dos casos el ticket entra.",
@@ -428,8 +428,8 @@ print("error: clave recuperada", xor(cifrado[:4], b"case"))
 def fijadas(requisitos: str) -> bool:
     return all("==" in linea for linea in requisitos.splitlines() if linea)
 
-print("fijadas", fijadas("fastapi==0.115.0\\npydantic==2.9.2"))
-print("fijadas", fijadas("fastapi==0.115.0\\npydantic>=2"))`,
+print("fijadas", fijadas("requests==2.32.3\\npydantic==2.9.2"))
+print("fijadas", fijadas("requests==2.32.3\\npydantic>=2"))`,
         output: `error: secreto en el código True
 correccion: secreto en el código False
 no arranca: falta API_TOKEN

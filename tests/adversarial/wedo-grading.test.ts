@@ -41,10 +41,15 @@ test('non-Python steps are left alone', () => {
 
 const all = COURSE_SECTIONS.flatMap((s) => s.weDo?.steps ?? [])
 
-test('across the course: 1,202 graded, 5 machine-dependent, 20 need a package the browser lacks', () => {
-  const by = { graded: 0, ungraded: 0, unavailable: 0, none: 0 }
-  for (const st of all) by[weDoGrading(st)?.mode ?? 'none']++
-  assert.deepEqual(by, { graded: 1202, ungraded: 5, unavailable: 20, none: 21 })
+// Floors, not a census: a new exercise must not break this test (AGENTS.md, "Counts are floors that catch
+// loss"). The exact part is the steps that are not graded, by id, so one that stops being graded is named.
+test('across the course no graded step is lost, and only the listed steps go ungraded', () => {
+  const ids = (mode: string) => all.filter((st) => (weDoGrading(st)?.mode ?? 'none') === mode).map((st) => st.id).sort()
+  assert.deepEqual(ids('ungraded'), Object.keys(MACHINE_DEPENDENT).sort(), 'steps that run without a grade but are not listed as machine-dependent')
+  const outside = ids('unavailable').filter((id) => !/^S2[01]-/.test(id ?? ''))
+  assert.deepEqual(outside, [], 'only the Excel and document sections (S20, S21) may lack an editor')
+  const graded = ids('graded').length
+  assert.ok(graded >= 1202, `graded steps fell to ${graded} from 1202: a solution lost its pinned output or gained an unavailable package`)
 })
 
 test('every machine-dependent id names a live We Do step', () => {
