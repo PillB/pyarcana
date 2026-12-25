@@ -3269,7 +3269,7 @@ se cierran ['ciclo_completo']` ,
   },
   youDo: {
     title: "Schemas, seguridad y privacidad de servicios",
-    context: "Recibes el control de acceso de una mesa de soporte sintética (`CASO-CUS-042`), escrito con prisa: deja pasar todo, muestra el correo del cliente y borra a medias. Lo cierras con lo que practicaste en la sección. El revisor `review` ataca tus funciones con 11 peticiones, busca el correo en lo que escribes y comprueba qué queda después de un borrado. Entregas el código, un modelo de amenazas y la matriz de permisos.",
+    context: "Recibes el control de acceso de una mesa de soporte sintética (`CASO-CUS-042`), escrito con prisa: deja pasar todo, muestra el correo del cliente y borra a medias. Lo cierras con lo que practicaste en la sección. El revisor `review` ataca tus funciones con 12 peticiones, busca el correo en lo que escribes y comprueba qué queda después de un borrado. Entregas el código, un modelo de amenazas y la matriz de permisos.",
     objectives: [
       "Escribir `policy_engine` con los filtros en el orden de la sección: forma, permiso sobre el recurso y contenido.",
       "Demostrar con pruebas que una analista no lee el caso de otra persona y que un correo redactado no reaparece en la vista, la auditoría ni los almacenes.",
@@ -3278,7 +3278,7 @@ se cierran ['ciclo_completo']` ,
     ],
     requirements: [
       "Usa solo datos sintéticos identificados por `CASO-CUS-042`.",
-      "Completa los seis pendientes del starter. El revisor y sus 11 pruebas se quedan como están.",
+      "Completa los seis pendientes del starter. El revisor y sus 12 pruebas se quedan como están.",
       "Agrega al menos tres pruebas tuyas a `PRUEBAS`: una por cada filtro, con un caso que el starter no cubra.",
       "Completa el modelo de amenazas: tres filas o más, cada una con mitigación, riesgo residual, responsable y el nombre de una prueba que la demuestre.",
       "Escribe la matriz de permisos en el README: roles y servicios en las filas, acciones en las columnas, y al menos tres celdas denegadas.",
@@ -3299,7 +3299,11 @@ CORREO = "ana@example.com"  # dato sintético que no debe reaparecer
 # ---- Tu trabajo: seis pendientes en cuatro funciones, y una tabla con huecos ----
 
 def policy_engine(req: dict) -> str:
-    """Orden de la sección: forma, permiso sobre el recurso, contenido."""
+    """Orden de la sección: forma, permiso sobre el recurso, contenido.
+
+    Aquí la respuesta es para quien llama: una clave ausente también es REJECT_SCHEMA,
+    y una petición sin identidad, DENY_CROSS_TENANT.
+    """
     # Pendiente 1 (T1-A): claves, tipos y vocabulario de req["payload"] -> REJECT_SCHEMA
     # Pendiente 2 (T2-A): identidad, dueño y permiso del rol -> DENY_CROSS_TENANT
     # Pendiente 3 (T3-A): host y ruta normalizada -> REJECT_UNTRUSTED_INPUT
@@ -3312,7 +3316,7 @@ def purge(stores: dict, case_id: str) -> None:
     stores["principal"].pop(case_id, None)  # Pendiente 5 (T4-B): faltan los derivados
 
 def audit_entry(actor: str, action: str, record: dict) -> dict:
-    # Pendiente 6 (T4-B): registra quién, qué y un seudónimo del caso, sin PII
+    # Pendiente 6 (T4-B): registra actor_id, action y case_token (el seudónimo del caso), sin PII
     return {"actor_id": actor, "action": action, "detail": str(record)}
 
 THREAT_MODEL = [  # una fila por amenaza; la primera sirve de modelo
@@ -3344,6 +3348,7 @@ PRUEBAS = {  # nombre: (qué cambia sobre BASE, decisión esperada)
     "limpia": ({}, "CONTINUE"),
     "campo_extra": ({"payload": {**BASE["payload"], "note": "x"}}, "REJECT_SCHEMA"),
     "sin_status": ({"payload": {"case_id": CASE_ID}}, "REJECT_SCHEMA"),
+    "id_numerico": ({"payload": {**BASE["payload"], "case_id": 42}}, "REJECT_SCHEMA"),
     "status_raro": ({"payload": {**BASE["payload"], "status": "maybe"}}, "REJECT_SCHEMA"),
     "caso_ajeno": ({"owner": "user-b"}, "DENY_CROSS_TENANT"),
     "otro_rol": ({"roles": {"reception"}}, "DENY_CROSS_TENANT"),
@@ -3363,19 +3368,22 @@ def reglas_rotas() -> list[str]:
             rotas.append(f"{nombre}: {obtenido} en lugar de {esperado}")
     record = {"case_id": CASE_ID, "region": "sur", "email": CORREO}
     vista = redact_view(record)
-    if CORREO in str(vista) or vista.get("region") != "sur":
+    otra = redact_view({**record, "region": "norte"})
+    if CORREO in str(vista) or (vista.get("region"), otra.get("region")) != ("sur", "norte"):
         rotas.append("vista: el correo reaparece o se perdió la región")
     entrada = audit_entry("user-a", "read", record)
-    if CORREO in str(entrada) or CASE_ID in str(entrada) or not {"actor_id", "action"} <= set(entrada):
-        rotas.append("auditoría: copia el correo o el id del caso, o no dice quién hizo qué")
+    if CORREO in str(entrada) or CASE_ID in str(entrada) or not {"actor_id", "action", "case_token"} <= set(entrada):
+        rotas.append("auditoría: copia el correo o el id del caso, o no dice quién hizo qué y en qué caso")
     stores = {n: {"C1": CORREO, "C2": "otro"} for n in ("principal", "indice", "export", "respaldo_activo")}
     purge(stores, "C1")
     rotas += [f"purga: C1 sigue en {n}" for n, datos in stores.items() if "C1" in datos]
-    if any("C2" not in datos for datos in stores.values()):
-        rotas.append("purga: se borró C2, que nadie pidió borrar")
+    if len(stores) != 4 or any("C2" not in datos for datos in stores.values()):
+        rotas.append("purga: se borró C2 o un almacén completo, que nadie pidió borrar")
     return rotas
 
 def huecos() -> list[str]:
+    if len(THREAT_MODEL) < 3:
+        return ["faltan amenazas: el mínimo son tres filas"]
     return [f"amenaza {i} sin {campo}" for i, fila in enumerate(THREAT_MODEL, 1)
             for campo, valor in fila.items() if not valor]
 
@@ -3391,9 +3399,9 @@ print(CASE_ID, estado, len(motivos))
 for motivo in motivos:
     print("-", motivo)
 `,
-    portfolioNote: "Esta entrega forma parte de CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada» que cierras en S43. El starter empieza en `BLOCKED` con 15 motivos, y esa lista es tu plan de trabajo. Guarda la salida del comienzo y la del final: la diferencia se entiende sin leer el código.",
+    portfolioNote: "Esta entrega forma parte de CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada» que cierras en S43. El starter empieza en `BLOCKED` con 16 motivos, y esa lista es tu plan de trabajo. Guarda la salida del comienzo y la del final: la diferencia se entiende sin leer el código.",
     rubric: [
-      { criterion: "Permisos: los 11 ataques del revisor y tus tres pruebas dan la decisión esperada, en el orden de los filtros", weight: "25%" },
+      { criterion: "Permisos: los 12 ataques del revisor y tus tres pruebas dan la decisión esperada, en el orden de los filtros", weight: "25%" },
       { criterion: "Pruebas: los casos READY, BLOCKED y REVIEW_THREAT_MODEL se ejecutan y cada uno muestra su motivo", weight: "20%" },
       { criterion: "Privacidad: el correo no aparece en la vista ni en la auditoría, y el borrado alcanza los cuatro almacenes", weight: "15%" },
       { criterion: "Reproducibilidad: el README trae el comando, la salida esperada y los datos sintéticos que usa", weight: "15%" },

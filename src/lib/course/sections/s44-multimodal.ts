@@ -105,25 +105,25 @@ rollback_demo True`,
       subtopicId: "S44-T1-A",
       paragraphs: [
         "**CI** (integración continua) significa que cada cambio se prueba solo, en una máquina limpia, antes de unirse al código de todos. En GitHub lo ejecuta **GitHub Actions**, el servicio de automatización, a partir de un **workflow**: un archivo YAML guardado en `.github/workflows/`. Ese archivo dice cuándo arrancar (`on`), con qué permisos (`permissions`) y qué trabajos hacer (`jobs`). Cada **job** corre en su propia máquina una lista de pasos (`steps`).",
-        "Los pasos van de lo barato a lo caro. El **lint** revisa el estilo y los errores evidentes, como el que configuraste en S01. El paso `types` compara las anotaciones de tipo con el uso real, y los `tests` ejecutan el código. Los tres se unen con `and`: con `or` bastaría un lint en verde para aprobar un commit cuyos tests fallan. La **matriz** repite todo en cada versión de Python que el equipo soporta. Si el servicio promete 3.11 y 3.12 y solo se probó 3.12, falta la mitad de la prueba.",
+        "Los pasos van de lo barato a lo caro. El **lint** revisa el estilo y los errores evidentes, como el que configuraste en S01. El paso `types` compara las anotaciones de tipo con el uso real, y los `tests` ejecutan el código. Los tres se unen con `and`: con `or` bastaría un lint en verde para aprobar un commit cuyos tests fallan. La **matriz** repite todo en cada versión de Python que el equipo soporta. Si el servicio promete 3.11 y 3.12 y solo se probó 3.12, falta la mitad de la prueba. En el archivo YAML, la matriz se escribe dentro de `strategy`, un campo del job.",
         "En `CASO-PIU-044-1A`, el repositorio soporta `{3.11, 3.12}`, así que la matriz ejecutada tiene que ser exactamente ese conjunto. Una versión de más gasta minutos en algo que nadie mantiene, y una de menos deja un hueco. Un paso en rojo o una matriz distinta devuelven `FAIL_CI_GATE`. Si nadie declaró las versiones soportadas, no hay con qué comparar y la salida es `REVIEW_MATRIX`, una pregunta para el equipo.",
       ],
       code: {
         language: 'python',
         title: "lint_types_tests_matrix.py",
-        code: `# El archivo .github/workflows/ci.yml escrito como dict de Python
+        code: `# Versión resumida de .github/workflows/ci.yml, escrita como dict de Python
 WORKFLOW = {
     "on": ["pull_request", "push"],
     "permissions": {"contents": "read"},
     "jobs": {"check": {
-        "matrix": {"python": ["3.11", "3.12"]},
+        "strategy": {"matrix": {"python": ["3.11", "3.12"]}},
         "steps": ["lint", "types", "tests"],
     }},
 }
 SOPORTADAS = {"3.11", "3.12"}
 
 job = WORKFLOW["jobs"]["check"]
-corridas = [(py, paso) for py in job["matrix"]["python"] for paso in job["steps"]]
+corridas = [(py, paso) for py in job["strategy"]["matrix"]["python"] for paso in job["steps"]]
 print("corridas", len(corridas), "primera", corridas[0])
 
 resultados = {"lint": True, "types": True, "tests": False}
@@ -3085,6 +3085,9 @@ release = {
     },
 }
 
+# Huella de los segundos correctos, para comprobar tu cálculo sin mostrarlo
+ROLLBACK_MEDIDO = "sha256:f369cb89fc627e668987007d121ed1eacdc01db9e28f8bb26f358b7d8c4f08ac"
+
 def actions_sin_pin(texto: str) -> list[str]:
     refs = [linea.split("uses:")[1].split("#")[0].strip()
             for linea in texto.splitlines() if "uses:" in linea]
@@ -3114,10 +3117,14 @@ def reglas_rotas(r: dict) -> list[str]:
         rotas.append("ROLLBACK_RELEASE: canary sobre el umbral")
     if r["rollback_seconds"] is not None and r["rollback_seconds"] > r["rto_seconds"]:
         rotas.append("ROLLBACK_RELEASE: el rollback no cabe en el RTO")
+    if r["rollback_seconds"] is not None and huella(str(r["rollback_seconds"]).encode()) != ROLLBACK_MEDIDO:
+        rotas.append("ROLLBACK_RELEASE: los segundos no salen de ENSAYO")
     return rotas
 
 def huecos(r: dict) -> list[str]:
     faltan = []
+    if "permissions:" not in r["workflow"].split("jobs:")[0]:
+        faltan.append("SECURITY_APPROVAL: permisos sin declarar")
     if r["attestation_valid"] is None:
         faltan.append("REBUILD_PROVENANCE: firma sin comprobar")
     if not r["sbom"]["components"]:

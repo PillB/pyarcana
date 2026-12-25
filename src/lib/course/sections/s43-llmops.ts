@@ -514,7 +514,7 @@ db en front False`,
       subtopicId: "S43-T3-B",
       paragraphs: [
         "Una **migración** es un cambio versionado del esquema de la base. Durante un despliegue conviven la versión vieja del código y la nueva, y las dos usan la misma base. Si la migración borra o renombra una columna que la versión vieja todavía lee, esa versión empieza a fallar antes de que termine el cambio.",
-        "El patrón **expand/contract** (expandir y contraer) lo evita en dos despliegues. En *expand* agregas la columna nueva, copias los datos y el código nuevo escribe en las dos. Cuando ya nadie lee la vieja, *contract* la retira. Un `contract` es correcto en ese momento y peligroso antes; lo que decide es qué columnas sigue usando el código en producción.",
+        "El patrón **expand/contract** (expandir y contraer) lo evita en dos despliegues. En *expand* agregas la columna nueva, copias los datos y el código nuevo escribe en las dos. Repite la copia cuando la versión vieja se apague, porque las filas que ella escribió mientras tanto no tienen la columna nueva. Cuando ya nadie lee la vieja, *contract* la retira. Un `contract` es correcto en ese momento y peligroso antes; lo que decide es qué columnas sigue usando el código en producción.",
         "Los datos **efímeros** se recrean desde la base. Los **durables** necesitan un respaldo y un **ensayo de restauración** (*restore drill*): recuperar la copia en una base vacía y comparar las filas. Un respaldo que nadie ha restaurado puede estar incompleto sin que se note.",
         "En `CASO-TRU-043-T3B`, un servicio `migrate` corre antes que la API nueva. Una migración incompatible, una base marcada como efímera o una restauración con filas de menos devuelven `ROLL_BACK_MIGRATION`. Si el ensayo no se hizo, `RUN_RESTORE_DRILL`.",
       ],
@@ -578,7 +578,7 @@ contract sin la versión vieja True`,
       },
       subtopicId: "S43-T4-A",
       paragraphs: [
-        "Un **archivo lock** lista cada paquete con su versión exacta (`==`) y el hash del archivo que se descarga, incluidas las dependencias de tus dependencias. Con `--require-hashes`, `pip` se niega a instalar algo que no coincida. Es un paso más que el `pip freeze` de S01, que anota versiones sin hashes.",
+        "Un **archivo lock** lista cada paquete con su versión exacta (`==`) y el hash del archivo que se descarga, incluidas las dependencias de tus dependencias. Lo genera `pip-compile --generate-hashes`, del paquete `pip-tools`, a partir de la lista corta de paquetes que tú pides. Un mismo paquete puede llevar varios hashes, uno por cada archivo publicado. Con `--require-hashes`, `pip` se niega a instalar algo que no coincida. Es un paso más que el `pip freeze` de S01, que anota versiones sin hashes.",
         "Lock y digest fijan cosas distintas y hacen falta los dos. El digest de `FROM` fija la imagen base y no dice nada de tus paquetes. El lock fija los paquetes. Además se anota la huella SHA-256 del propio lock (`lock_hash` en las fichas), para comprobar que dos builds partieron del mismo archivo. Un digest tiene 64 dígitos hexadecimales: `sha256:` a secas o `sha256:abc` no identifican nada.",
         "Un build **multi-stage** (de varias etapas) usa más de un `FROM`. La etapa `builder` tiene los compiladores y prepara los paquetes como archivos **wheel**, ya listos para instalar. La etapa `runtime` empieza limpia y trae solo el resultado con `COPY --from=builder`. La imagen que publicas es la última etapa, así que `gcc` se queda atrás. En `builder`, `apt-get update` e `install` van en el mismo `RUN`; separados, Docker podría reutilizar una lista de paquetes vieja.",
         "En `CASO-TRU-043-T4A`, un lock flotante, una base sin digest, una sola etapa o un compilador en la imagen final devuelven `BLOCK_UNPINNED_BUILD`. Si nadie generó el lock, `REGENERATE_LOCK`.",
@@ -3505,7 +3505,7 @@ ausente TRIAGE_SCAN_FINDING`,
     requirements: [
       "Usa solo datos sintéticos identificados con `CASO-TRU-043`.",
       "Escribe un `Dockerfile` de dos etapas con la base fijada por digest, el lock copiado antes de instalar, el código al final y `USER` con UID de 1000 o más.",
-      "Genera `requirements.lock` con versión exacta y hash en cada línea.",
+      "Genera `requirements.lock` con versión exacta y hash para cada paquete.",
       "Escribe `compose.yaml` con API, worker, base y caché; redes `front` y `back`; `healthcheck` en API y base; volumen para la base y límites de memoria y CPU en los cuatro servicios.",
       "Entrega los secretos con archivos montados y variables `_FILE`. Ningún valor secreto aparece en la imagen ni en el repositorio.",
       "Completa `runbook.md` con la compatibilidad de la migración, la lista de efímeros, el resultado del ensayo de restauración y los pasos para volver a la versión anterior.",
@@ -3590,10 +3590,13 @@ def revisar_dockerfile(texto: str) -> list[str]:  # T1-A, T1-B, T2-A y T4-A
     ])
 
 def revisar_lock(texto: str) -> list[str]:  # T4-A
-    lineas = [linea for linea in texto.splitlines() if linea.strip()]
+    # pip-compile parte cada paquete en varias líneas que terminan en barra invertida
+    unido = texto.replace(chr(92) + "\\n", " ").splitlines()
+    lineas = [linea for linea in unido if linea.strip() and not linea.strip().startswith("#")]
     if not lineas:
         return ["REGENERATE_LOCK: lock vacío"]
-    completo = all("==" in x and es_digest(x.partition("--hash=")[2].strip()) for x in lineas)
+    completo = all("==" in x and "--hash=" in x and all(es_digest(h.strip()) for h in x.split("--hash=")[1:])
+                   for x in lineas)
     return incumplidas([(completo, "BLOCK_UNPINNED_BUILD: línea sin versión o sin hash")])
 
 def bloques(compose: str) -> dict[str, dict[str, str]]:

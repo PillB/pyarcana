@@ -1039,6 +1039,8 @@ RUTAS = {"/v1/jobs": {"GET", "POST"}, "/v1/health": {"GET"}}
 
 def status_for(method: str, resource: str, *, item_exists: bool = True) -> int:
     if resource.startswith("/v1/jobs/"):
+        if method != "GET":
+            return 405
         return 200 if item_exists else 404
     if resource not in RUTAS or method not in RUTAS[resource]:
         return 405
@@ -1065,6 +1067,8 @@ print("crear se distingue de leer", meets_contract)
 
 def status_for(method: str, resource: str, *, item_exists: bool = True) -> int:
     if resource.startswith("/v1/jobs/"):
+        if method != "GET":
+            return 405
         return 200 if item_exists else 404
     if resource not in RUTAS:
         return 404
@@ -1353,7 +1357,7 @@ un job por cliente True 2`,
         kind: "independent",
         title: "Auditar hash, effects y versión",
         preamble:
-          "- **Contexto:** cada ficha resume un reintento: la huella recibida, la guardada, la respuesta dada (`label`) y cuántos jobs creó (`effects`). También guarda el cursor del último listado y la versión.\n- **Meta:** que `assess` nombre el problema de cada ficha.\n- **Éxito:** un conflicto bien respondido recibe `PASS`.\n- **Límites:** un cursor `offset:20` no es keyset; no des por hecha la versión que falta.",
+          "- **Contexto:** cada ficha resume un reintento: la huella recibida, la guardada, la respuesta dada (`label`) y cuántos jobs hay en total para esa clave (`effects`). También guarda el cursor del último listado y la versión.\n- **Meta:** que `assess` nombre el problema de cada ficha.\n- **Éxito:** un conflicto bien respondido recibe `PASS`.\n- **Límites:** un cursor `offset:20` no es keyset; no des por hecha la versión que falta.",
         instruction:
           "S41-T1-B-E2 · 1. Ejecuta el starter: solo mira si las huellas coinciden.\n2. Calcula la etiqueta correcta: huellas iguales, `replay`; distintas, `conflict`.\n3. Con otra etiqueta, devuelve `RETURN_IDEMPOTENCY_CONFLICT` o `REPLAY_STORED_RESPONSE`, la que debió darse.\n4. Más de un efecto también exige `REPLAY_STORED_RESPONSE`, y un cursor que no empieza por `job-` exige `USE_KEYSET_CURSOR`.\n5. Salida: una línea por caso.",
         hint: "Huellas distintas no son un error del servicio: lo que importa es qué respondió.",

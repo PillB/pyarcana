@@ -449,8 +449,8 @@ class TheYouDoCanFail(unittest.TestCase):
     @needs_content_py
     def test_the_starter_is_blocked_and_says_why(self) -> None:
         out = stdout_of(s42()["youDo"]["starterCode"])
-        self.assertTrue(out.startswith("CASO-CUS-042 BLOCKED 15"), f"the starter used to print READY: {out[:60]!r}")
-        self.assertIn("con 15 motivos", s42()["youDo"]["portfolioNote"], "the note quotes the starter's count")
+        self.assertTrue(out.startswith("CASO-CUS-042 BLOCKED 16"), f"the starter used to print READY: {out[:60]!r}")
+        self.assertIn("con 16 motivos", s42()["youDo"]["portfolioNote"], "the note quotes the starter's count")
         for reason in ("caso_ajeno: CONTINUE en lugar de DENY_CROSS_TENANT", "purga: C1 sigue en respaldo_activo"):
             self.assertIn(reason, out, "the reviewer names each open door")
 
@@ -461,6 +461,20 @@ class TheYouDoCanFail(unittest.TestCase):
             with self.subTest(undone=name):
                 self.assertTrue(self.state(name).startswith("VERDICT BLOCKED"), "undoing one item must block")
         self.assertTrue(self.state(fill=False).startswith("VERDICT REVIEW_THREAT_MODEL"), "an unfinished table asks for review")
+        # Destructive or empty answers that the first reviewer approved.
+        stubs = {
+            "schema": SOLVED["schema"][1].replace(" or not all(isinstance(v, str) for v in p.values())", ""),
+            "purga": "    stores.clear()",
+            "vista": '    return {"region": "sur"}',
+            "auditoria": '    return {"actor_id": actor, "action": action}',
+        }
+        for name, stub in stubs.items():
+            with self.subTest(stub=name):
+                edits = [(old, stub if key == name else new) for key, (old, new) in SOLVED.items()]
+                code = mutated(s42()["youDo"]["starterCode"], *edits) + FILL + "\nprint('VERDICT', *review())\n"
+                self.assertTrue(stdout_of(code).splitlines()[-1].startswith("VERDICT BLOCKED"), f"{name}: a stub was approved")
+        code = mutated(s42()["youDo"]["starterCode"], *SOLVED.values()) + "\nTHREAT_MODEL.clear()\nprint('VERDICT', *review())\n"
+        self.assertIn("VERDICT REVIEW_THREAT_MODEL", stdout_of(code).splitlines()[-1], "an empty threat model was approved")
 
     @needs_content_py
     def test_the_order_of_the_filters_is_graded(self) -> None:

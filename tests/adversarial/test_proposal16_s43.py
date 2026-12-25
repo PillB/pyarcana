@@ -477,6 +477,14 @@ class TheYouDoCanFail(unittest.TestCase):
     def test_the_files_the_theory_shows_are_approved(self) -> None:
         """The Dockerfile and the compose.yaml of the lesson must pass the lesson's own reviewer."""
         self.assertEqual(self.verdict(good_files()), "VERDICT READY []", "a complete set of files is approved")
+        # What pip-compile --generate-hashes writes: one package over several lines, more than one hash, a comment.
+        files = good_files()
+        digest = "sha256:" + "9c" * 32
+        files["requirements.lock"] = f"fastapi==0.115.6 \\\n    --hash={digest} \\\n    --hash={digest}\n    # via -r requirements.in\n"
+        self.assertEqual(self.verdict(files), "VERDICT READY []", "the reviewer must accept the tool's own output")
+        for broken in (f"    --hash={digest[:20]}\n", "    --hash=\n"):
+            files["requirements.lock"] = f"fastapi==0.115.6 \\\n    --hash={digest} \\\n{broken}"
+            self.assertTrue(self.verdict(files).startswith("VERDICT BLOCKED"), f"a bad second hash passed: {broken!r}")
 
     @needs_content_py
     def test_each_fault_is_read_from_its_file(self) -> None:

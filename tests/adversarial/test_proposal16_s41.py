@@ -322,7 +322,7 @@ MUTATIONS = [
     ("S41-T1-A-E1", 'return 201 if method == "POST" else 200', "return 200"),
     ("S41-T1-A-E1", "    if resource not in RUTAS:\n        return 404\n    if method not in RUTAS[resource]:",
      "    if resource not in RUTAS or method not in RUTAS[resource]:"),
-    ("S41-T1-A-E1", "        return 405\n", "        return 404\n"),
+    ("S41-T1-A-E1", "[resource]:\n        return 405\n", "[resource]:\n        return 404\n"),
     ("S41-T1-A-E2", HOLES, KEYS),
     ("S41-T1-A-E2", HOLES, FALSY),
     ("S41-T1-A-E2", EXPECTED, 'record["status"] == 201'),
