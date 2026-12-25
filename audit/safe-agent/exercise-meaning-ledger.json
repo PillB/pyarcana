@@ -4137,6 +4137,12 @@
       "to_fp": "1190adc699d7e39c97e0f8831f63b0229392361ab473a2da78160fcee68ecdc6",
       "reason": "WEDO-01.1: each edge carries its weight unit (count, score), as the theory requires. Same task: the minimal typed model.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "6b697e1b655522dc93b95646aaf22177bad8fef62a22d840ae6aad9cb73dc86e",
+      "to_fp": "42c97a6c39762d04754aa8db2010bf2ef2f712a874c3ed42e305eed97f02ee83",
+      "reason": "WEDO-01.1: a second row with unknown_feat and a valid row missing note, so a flipped boolean or the reverse difference fails. Same task: keys of the row inside the catalog.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4165,6 +4171,12 @@
       "to_fp": "f673bbd336bf9785f54724429bb5f8ebe6040adea58e7306ef6f95a4595cf454",
       "reason": "WEDO-04.1: the fixture adds E2→E1, so collapsing to undirected pairs changes the output (pairs 3). Same task: count multi-edges per ordered pair.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "265c4a7e8f3cd4aae40935600e3b11d5282ba7fed2f13f558eaeb9154193af05",
+      "to_fp": "30901992e839775425183a2a8004fb25977493bdbcbdbe274983bbc67d5e762a",
+      "reason": "WEDO-04.1: two batches and the train stats mu=2, sigma=2, so a copied z fails the second. Same task: z-score on the filled series.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4193,6 +4205,12 @@
       "to_fp": "e0bb586f47ef3a6533fae090a126cfc59add4d50604c27b343004caaf935037f",
       "reason": "WEDO-05.1: the fixture adds an edge on the inclusive bound and one without record_id, so > for >= and a printed True both fail. Same task: filter by time window and check provenance.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "605c70ada1d3876278ee2c968070da295c52dd354103d02d5fed72d9c7a59298",
+      "to_fp": "52f907507a432b28e56a5436b47deb0629681b4a5c7665b2d954f0e0f215de3c",
+      "reason": "WEDO-07.1: a present path (E1-E2) and an absent one (E1-E9), so fixing only the flag fails. Same task: graph features without the label.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4221,6 +4239,12 @@
       "to_fp": "46f55ad85ab6ef924817a5abc91c8145b74751da3b39328c56e7dd69c4c7cb7d",
       "reason": "WEDO-08.1: the fixture repeats (e3, 902), so a list instead of a set changes the output. Same task: detect shared contact values.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "2da5a0e4018ff7fdc8a08728d96a7463236bcad95e810682adab7904dd5e8c14",
+      "to_fp": "ec8532150ddb621bbbc10bdf7fde2fde18111bb39e41f1c541e959647300fef4",
+      "reason": "WEDO-08.1: the uses_label flag becomes the inputs list the calculation reads, scanned by substring. Same task: reject label-as-feature, MISSING without neighbors.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4249,6 +4273,12 @@
       "to_fp": "fec34a04b8bc0f96fb9f2e047f4cd97cf52daa0d254cd79ab4c6faf1eaf7d868",
       "reason": "WEDO-09.1: the fixture repeats the value 900, so concatenating lists gives 6, not 5. Same task: union of node sets.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "ba22d97fa39e0d15b40bab3cf4117d0c88cfae8d0e43c4af6ca84adc309e44c9",
+      "to_fp": "82a0e807cbcb829560fa6d43ae97958482558d46b79d524b22f857069eb54e24",
+      "reason": "WEDO-09.1: the same inputs scan as E2, with REQUEST_GRAPH_FEAT. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4277,6 +4307,12 @@
       "to_fp": "32fb5c93a123f086715a99bccbd504966cbefc02905bf3faf9a69720a3fbd82f",
       "reason": "WEDO-10.1, 10.2: the rewrite keeps how many raw edges fall in each canonical pair (Counter) and computes collapsed. Same task: rewrite raw ids to canonical ids after ER.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "ad16f77e56c50b5392bec680104a8ab6269b39c693c8f92672a498c59bc2f8fc",
+      "to_fp": "69d32fc3f2c6145a9831c4e345eff07fa4fb1239ef63090d3b548c1559c3e127",
+      "reason": "WEDO-10.1: includes_t now runs the counting function on one event at t, instead of a filter that could not be true. Same task: half-open window.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4305,6 +4341,12 @@
       "to_fp": "cf743996e9f67e74b3068ee2324e4aa003d1d72086084d163d469035e926a01f",
       "reason": "WEDO-11.1: detail_kept is computed from the records; the fixture adds a pair A→C so a src-only key fails. Same task: aggregate amounts and keep record_id.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "653e2d8e8d14637e9fce979440466851d236e5cbb309ec352de9e7471682bd2f",
+      "to_fp": "3f82eb0503ab9d4d9bd944d6cca43b6854a84b8031e6f10409edc6cc6ff6d892",
+      "reason": "WEDO-11.1: the includes_t flag becomes the pipeline's count, recounted half-open from events; the adverse counted t. Same task: REJECT_FUTURE_TS, MISSING:w.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4327,6 +4369,12 @@
       "to_fp": "5f6c760060f39e5eeb10cee1ed1a9f3f7b3fdb6e3e0d597ab03600285fed3531",
       "reason": "WEDO-13.1: degree counts edges; the fixture repeats a–b, so counting distinct neighbours fails. Same task: undirected degree per node.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "f9c1dd06eaccdee5825d0d633b89b8b1ca2333424b5abb24f2bdd2a9d089776a",
+      "to_fp": "4717c1b84ce975c2d92af4f81527e8fde75ce0ef97d2dc8a59088f35ee12bdcc",
+      "reason": "WEDO-12.1: the same recount as E2, with REQUEST_WINDOW. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4349,6 +4397,12 @@
       "to_fp": "a3a10362e19a2d1f6cfaba243ebd83c982e86b5353cea78e97c9b5d75693afe6",
       "reason": "WEDO-14.1: ok is computed (every node in exactly one component). Same task: connected components.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "caa0c150c0f046dd3632c333e37a764c82afb84c97dd6ef9373c66a60462b5cb",
+      "to_fp": "5ac1b24f1881ece22952ba52e822356004e8f87090002a039517b4cbe87e9eae",
+      "reason": "WEDO-13.1: statistics.mode over non-missing values, two trains with different modes and a transform before fit, so a typed app or a missing raise fails. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4371,6 +4425,12 @@
       "to_fp": "23b72830bf8cd41f26d61011df765db18aff536283236b5c50b213dcb3a37e76",
       "reason": "WEDO-15.1: the fixture adds two tied two-hop shortcuts, so DFS and unsorted neighbours change the path. Same task: reproducible BFS from A to D.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "1f3744a0d146fd36e824d1869b5ddfd9241c5915a9f932515e9d8c365884dc5d",
+      "to_fp": "267aeee45afabe4e9a91b9405961f103c346d8a2fd9d805deb80b83961f48517",
+      "reason": "WEDO-14.1: the try_before_fit flag becomes what was served, compared with the mode learned from train_xs. Same task: REJECT_TRANSFORM_BEFORE_FIT, MISSING:train_xs.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4387,6 +4447,12 @@
       "to_fp": "161141fdad7e5d305b867bc7b7be7ef64d36fc70a83c241e84e2fc49539648ab",
       "reason": "WEDO-16.1: the fixture adds an island D–E, so n-1 differs from the largest degree; the disclaimer replaces a printed guilt False. Same task: degree centrality deg/(n-1).",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "3ab0bb89b9432c3ee84f5a203d5231122ef2d60fd1390facbb48683645b7d310",
+      "to_fp": "bcce6abc4c8e0e8fa1669876df8d8e1e91d8580a020b48cd5ddcf3383f6a725b",
+      "reason": "WEDO-15.1: the same comparison as E2, with REQUEST_FIT_STATE. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4403,6 +4469,12 @@
       "to_fp": "a5a7ec19dcd2835c59fb91b5cee995ea7ecf5ff8b8c7bce23b86e676636a3ef9",
       "reason": "Same shape as the WEDO literal-flag findings: interpret_with_types True becomes the etypes of H it stood for. Same task: high degree read with edge types.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "a07cd6319ff8ca78cf0aaafa54bc859ff2cff597cb736b1cfdfc4a627a7f4faa",
+      "to_fp": "f793ec7e19d6cbba62525d9e9cd1e6d1057a44d8f57ad550d5df4d0aa41b9e03",
+      "reason": "WEDO-16.1: two states (median 2 and 7) loaded from JSON, so a typed batch fails; a missing apply is REJECT_STATE_NOT_APPLIED. Same task: persist and apply the state.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4419,6 +4491,12 @@
       "to_fp": "949effcca2f73e8f2fedf372b45501b464abd9a4d3d8ffd87763622f8dd06698",
       "reason": "WEDO-20.1: the fixture adds a weight 0 and an empty rid, so w > 0 and a printed prov True fail. Same task: graph invariants.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "7556c1cb0913efc59dcb09317d8fc135330ded5de8cc01b3787c54ebb0a1c20c",
+      "to_fp": "4ad95ca3ae87f85234c7374e7545052af4dfb3829d0c163c95a54cc56fb081a1",
+      "reason": "WEDO-17.1: the adverse cites fs-v2 and loads an fs-v1 state; the version fallback and the hardcoded [2, 4] are gone. Same task: REJECT_UNVERSIONED.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4435,6 +4513,12 @@
       "to_fp": "202df3a59fcebab6791f068442fef6a124b6cd0051333900dce8bef9c9d91788",
       "reason": "WEDO-21.1, 21.2: the fixture adds c→b, so sorted(e) per edge fails; idempotent now means build twice equals build once. Same task: idempotent builder that keeps direction.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "091c8c437f151644e3de7046cf1891188e052a689384bae6351258910ab95759",
+      "to_fp": "d4bf93216641953a3cb77264824fd9ac5849f51ececcc24773470df75841b4ce",
+      "reason": "WEDO-18.1: the same version check as E2, so a decide that never loads the state fails. Same task: REQUEST_STATE_JSON.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4451,6 +4535,12 @@
       "to_fp": "d10ef337a1fbbb836f1b1011b8ce295683324c254e826e2bd1097300106c2162",
       "reason": "WEDO-22.1: a two-letter local shows nothing, and full_pii is computed. Same task: redact emails in view labels.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "cdfe746447a121be673afaa342d9b3137f63ca333f47c221713e78a2a4c049f2",
+      "to_fp": "5eff6ed37972eb6a307367288bf19a14508004ec213e23a5b08301cc96f46ff5",
+      "reason": "WEDO-19.1 (P1): the starter printed PASS. Rows now put e2 on both sides of the cut and one row on the cut; the report prints n_train, n_test, overlap and REJECT_ENTITY_OVERLAP.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4479,6 +4569,12 @@
       "to_fp": "e00980aa42ef76ac057194dae401a92eb6727032fc8b3b65de51284f694830d7",
       "reason": "WEDO-23.1: a hop without evidence gives an empty list and explainable False, computed. Same task: records per hop of a path.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "70f0b2467378c58c0d1d5d51d9c0b752375fab295f6232762bdf69511ef2e738",
+      "to_fp": "06b03687bfb4e1409b86cf167659bbe2f17cd8c7b0e589a85765fd2eed4d3bbb",
+      "reason": "WEDO-22.1: two candidates, fs-v2 and v2-final, so ignoring feature_set fails; skew gets REJECT_SKEW. Same task: the promote gate.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     },
     {
@@ -4489,6 +4585,22 @@
       "to_fp": "3a94e543a7003a5e736088497f8bb8cad4055e2b1da1e4ac5d0bc9ce7ee782a0",
       "reason": "WEDO-24.1: the bound 500 is printed, so >= for > fails. Same task: render or summarize by threshold.",
       "decided_by": "owner 2026-12-25 (proposal 16, S31 P2/P3 fixes)",
+      "id": "S32-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "82bbf2145a9cf257676fcefc851643ac70e3edd17120540156b44d9213751abd",
+      "to_fp": "77fb8c754639b42694d05ee625a44c32491248bbb389d58b40f0213ad1129e47",
+      "reason": "WEDO-23.1: one adverse per rule (leakage, skew), and skew has its own code REJECT_SKEW. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 429,
+      "id": "S32-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "702823d10ec53c7466512c5523be4aacea9f82dd60e4ef009b855b9f966d54b6",
+      "to_fp": "275941172d331e0e56cac3ce130ca866bc6de3952f6551aa07e92c73ad7dd867",
+      "reason": "WEDO-24.1: the same two adverses as E2, with REQUEST_FEATURE_SET_ID. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S32 P1/P2/P3 fixes)",
       "date": "2026-12-25"
     }
   ]

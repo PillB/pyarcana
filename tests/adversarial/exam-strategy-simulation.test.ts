@@ -97,6 +97,7 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
   'integrator-final', 'integrator-phase2', 'iteration-summaries',
   'llm-finetuning', 'llmops', 'microservices', 'mlops',
   'llm-agents', 'llm-finetuning', 'llmops', 'microservices',
+  'llm-agents', 'llm-finetuning', 'llmops', 'mlops',
   'multimodal', 'opensource', 'performance-extreme',
   'setup',
   'streaming-data', 'system-design', 'tech-leadership',
@@ -155,6 +156,9 @@ const BANKS_PASSABLE_BY_LONGEST_OWED = [
 // 2026-12-25, proposal 16 S31: streaming-data (graphs and relational evidence) leaves "longest"
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24. This section's
 // delta: one bank off the list (31 -> 30 when nothing else has moved).
+// 2026-12-25, proposal 16 S32: microservices (feature engineering without leakage) leaves "longest"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and no key shares
+// the most stem words. 31 -> 30.
 const BANKS_PASSABLE_BY_CLANG_OWED = [
   'advanced-models', 'architecture-ddd-decisions',
   'collections', 'dbt-bigquery',

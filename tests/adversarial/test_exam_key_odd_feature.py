@@ -44,6 +44,7 @@ FEATURES = {"code": CODE, "an absolute": ABSOLUTE}
 #: 2026-12-25, proposal 16 keys: llmops 2 -> 1 (a wrong-key question rewritten with plausible
 #: distractors, so the key no longer stands apart).
 #: 2026-12-25, proposal 16 S30: security-infra leaves the same way (2 -> 0).
+#: 2026-12-25, proposal 16 S32: microservices leaves the same way.
 KEY_ODD_FEATURE_OWED = {
     "advanced-models": 1, "ai-apis-advanced": 1, "collections": 1,
     "exceptions-logging": 2,
@@ -51,6 +52,9 @@ KEY_ODD_FEATURE_OWED = {
     "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 1,
     "microservices": 1, "modules-packaging-cli": 3, "performance-extreme": 1,
     "setup": 6,
+    "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 2,
+    "modules-packaging-cli": 3, "performance-extreme": 1,
+    "security-infra": 2, "setup": 6,
     "system-design": 1, "tech-leadership": 1, "text-unicode-regex": 3,
 }
 

@@ -134,6 +134,13 @@ const THIN_RATIONALES_OWED = 412
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
  * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24). 18 -> 17, proposal 16 S29 (mlops was
  * at 13 of 24). */
+ * 2026-12-25: 401 - proposal 16 S32 rewrote all 24 microservices (feature engineering without
+ * leakage) explanations to say why each distractor is wrong; its 18 thin ones are gone.
+ */
+const THIN_RATIONALES_OWED = 401
+/** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
+ * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
+ * 18 -> 17, proposal 16 S32 (microservices was at 18 of 24). */
 const THIN_BANKS_OWED = 17
 /**
  * The same debt by bank, so a failure can name the bank that grew and list its thin items. Every
@@ -151,6 +158,8 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 0, 'streaming-data': 7,
   'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 4, 'streaming-data': 0,
   microservices: 18, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
+  'async-concurrency': 0, 'llm-agents': 5, mlops: 13, 'security-infra': 4, 'streaming-data': 7,
+  microservices: 0, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
   'ai-apis-advanced': 19, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
   'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 21, llmops: 21, multimodal: 22,
   iac: 23, 'gpu-computing': 23, opensource: 24, 'ai-governance': 22, 'data-contracts': 1,
