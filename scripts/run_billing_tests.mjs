@@ -160,6 +160,8 @@ const CLIENT_SUITES = [
   // Inline markdown fields (caption, alt, explanation, definition) are rendered, never printed raw (2026-12-25).
   ["inline-fields", 6],
   ["legal-content", 9],
+  // Landing button, tour welcome and the line under a passed Autocheck (growth plan, 2026-12-14).
+  ["learner-moments", 6],
   ["licence", 15],
   ["me-extras", 1],
   ["ms-callback", 10],
