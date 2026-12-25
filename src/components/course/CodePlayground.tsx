@@ -6,7 +6,7 @@ import { Play, Loader2, RotateCcw, Square, Terminal, CheckCircle2, XCircle, Zap 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PYODIDE_CDN } from '@/lib/pyodide'
-import { PythonRunner, RUN_TIME_LIMIT_MS, type RunResult, type WorkerLike } from '@/lib/python-runner'
+import { PythonRunner, RUN_TIME_LIMIT_MS, type RunHandle, type RunResult, type WorkerLike } from '@/lib/python-runner'
 import { siteAsset } from '@/lib/runtime-mode'
 import { resolveEditorKey } from '@/components/course/code-playground-keys'
 
@@ -96,6 +96,7 @@ export function CodePlayground({
   const [loading, setLoading] = useState(false)
   const [pyodideReady, setPyodideReady] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const runHandleRef = useRef<RunHandle | null>(null)
   const [showHint, setShowHint] = useState(false)
   const [passed, setPassed] = useState<boolean | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -105,7 +106,12 @@ export function CodePlayground({
 
   useEffect(() => {
     const runner = getPythonRunner()
-    const unsubscribe = runner.onReadyChange(setPyodideReady)
+    // One subscription carries every load state, so a replacement worker that fails after Stop
+    // reaches this editor too, not only the first load.
+    const unsubscribe = runner.onStateChange((state) => {
+      setPyodideReady(state.ready)
+      setLoadError(state.error ?? null)
+    })
     runner
       .ready()
       .then(() => setPyodideReady(true))
@@ -154,7 +160,8 @@ export function CodePlayground({
   }
 
   const runCode = useCallback(async () => {
-    if (!pyodideReady) return
+    // After a failed load, Run tries again: ready() starts a fresh worker.
+    if (!pyodideReady && !loadError) return
     setLoading(true)
     setOutput([])
     setPassed(null)
@@ -163,18 +170,22 @@ export function CodePlayground({
     // This keeps the educational code clean (no `import micropip` boilerplate
     // at the top of every demo) while still making numpy/pandas/sklearn work.
     const packages = detectRequiredPackages(code)
-    const result = await getPythonRunner().run(code, packages, (stage) => {
+    const handle = getPythonRunner().start(code, packages, (stage) => {
       // The loading notice shows while packages load and is dropped before the run, so the
       // expected-output check still passes.
       setOutput(stage === 'packages' ? [{ type: 'system', content: `Cargando paquetes: ${packages.join(', ')} (primera vez ~5-15s)...` }] : [])
     })
+    runHandleRef.current = handle
+    const result = await handle.result
+    runHandleRef.current = null
     const lines = toOutputLines(result)
     setOutput(lines)
     setPassed(verdict(result, lines, expectedOutput))
     setLoading(false)
-  }, [code, pyodideReady, expectedOutput])
+  }, [code, pyodideReady, loadError, expectedOutput])
 
-  const stopRun = () => getPythonRunner().stop()
+  // Stops this editor's own run, queued or active, never another editor's.
+  const stopRun = () => runHandleRef.current?.cancel()
 
   const reset = () => {
     setCode(initialCode)
@@ -259,7 +270,7 @@ export function CodePlayground({
               variant="default"
               size="sm"
               onClick={runCode}
-              disabled={!pyodideReady}
+              disabled={!pyodideReady && !loadError}
               className="h-7 gap-1 px-3 text-xs"
               data-testid={testId ? `${testId}-run` : 'playground-run'}
             >

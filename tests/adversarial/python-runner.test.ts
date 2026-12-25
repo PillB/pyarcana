@@ -94,11 +94,11 @@ test('a Python error comes back as an error, with the message', async () => {
 
 test('Stop ends a run that never finishes, keeps what it printed, and loads a fresh worker', async () => {
   const { runner, workers } = harness()
-  const pending = runner.run('loop', [])
+  const handle = runner.start('loop', [])
   await tick()
   assert.equal(runner.running, true)
-  runner.stop()
-  const result = await pending
+  handle.cancel()
+  const result = await handle.result
   assert.equal(result.outcome, 'stopped')
   assert.deepEqual(result.lines, [{ stream: 'stdout', text: 'before the loop' }])
   assert.equal(workers[0].terminated, true, 'the busy worker is terminated: nothing else can stop it')
@@ -132,24 +132,25 @@ test('the time limit starts after packages load, so a slow numpy download is not
 
 test('a stopped worker that answers late cannot write into the next run', async () => {
   const { runner, workers } = harness()
-  const pending = runner.run('loop', [])
+  const first = runner.start('loop', [])
   await tick()
-  runner.stop()
-  await pending
+  first.cancel()
+  await first.result
   workers[0].terminated = false // as if a message was already in flight
-  const next = runner.run('loop', [])
+  const next = runner.start('loop', [])
   await tick()
   assert.equal(runner.running, true)
   workers[0].emit({ type: 'line', id: 2, stream: 'stdout', text: 'stale' })
-  runner.stop()
-  const result = await next
+  next.cancel()
+  const result = await next.result
   assert.deepEqual(result.lines, [{ stream: 'stdout', text: 'before the loop' }])
 })
 
-test('Stop with nothing running does not restart Python', async () => {
+test('Stop on a finished run does not restart Python', async () => {
   const { runner, workers } = harness()
-  await runner.ready()
-  runner.stop()
+  const done = runner.start('print(1)', [])
+  await done.result
+  done.cancel()
   assert.equal(workers.length, 1)
   assert.equal(workers[0].terminated, false)
 })
@@ -171,13 +172,55 @@ test('a runtime that cannot load says so instead of hanging', async () => {
   assert.match(result.error ?? '', /integrity/)
 })
 
+// Codex review on PR 237, finding 1: Stop pressed in a queued editor ended another editor's run.
+test("Stop in a queued editor cancels only its own run, never the one that is running", async () => {
+  const { runner, workers } = harness()
+  const a = runner.start('loop', [])
+  const b = runner.start('print(2)', [])
+  await tick()
+  b.cancel()
+  assert.equal(runner.running, true, "A is still running")
+  assert.equal(workers[0].terminated, false, "A's worker was not terminated")
+  a.cancel()
+  assert.equal((await a.result).outcome, 'stopped')
+  const bResult = await b.result
+  assert.equal(bResult.outcome, 'stopped')
+  assert.deepEqual(bResult.lines, [], "B's cancelled code never ran")
+})
+
+// Codex review on PR 237, finding 2: a replacement worker that failed to load left every editor
+// waiting forever, because only the first load's failure was reported.
+test('a replacement worker that fails to load is reported to every editor, and Run retries', async () => {
+  let spawns = 0
+  const flaky: Script = (worker, message) => {
+    if (message.type === 'init') {
+      spawns += 1
+      return worker.emit(spawns === 2 ? { type: 'load-error', message: 'network lost' } : { type: 'ready' })
+    }
+    python(worker, message)
+  }
+  const { runner } = harness(flaky)
+  const states: Array<{ ready: boolean; error?: string }> = []
+  runner.onStateChange((state) => states.push(state))
+  const first = runner.start('loop', [])
+  await tick()
+  first.cancel()
+  await first.result
+  await tick()
+  assert.deepEqual(states.at(-1), { ready: false, error: 'network lost' }, 'editors hear the failure')
+  const retry = await runner.run('print(3)', [])
+  assert.equal(retry.outcome, 'ok', 'the next Run starts a third worker instead of giving up')
+  assert.equal(spawns, 3)
+})
+
 const PLAYGROUND = readFileSync(join(process.cwd(), 'src/components/course/CodePlayground.tsx'), 'utf8')
 const WORKER = readFileSync(join(process.cwd(), 'public/python-worker.js'), 'utf8')
 
 test('CodePlayground no longer runs Pyodide on the page thread', () => {
   assert.doesNotMatch(PLAYGROUND, /runPythonAsync|loadPyodide\(/, 'the defect: Python on the main thread freezes the tab')
   assert.match(PLAYGROUND, /getPythonRunner\(\)/)
-  assert.match(PLAYGROUND, /\.stop\(\)/, 'the editor offers Stop while a run is going')
+  assert.match(PLAYGROUND, /runHandleRef\.current\?\.cancel\(\)/, "Stop cancels the editor's own run")
+  assert.match(PLAYGROUND, /onStateChange\(/, 'every load state reaches the editor')
 })
 
 test('the worker checks pyodide.js integrity before importing it', () => {

@@ -1,6 +1,6 @@
 /**
  * Runs learner Python in a Web Worker (public/python-worker.js), so a run that never ends cannot
- * freeze the page. A run ends one of four ways: it finishes, it raises, the learner presses Stop,
+ * freeze the page. A run ends one of four ways: it finishes, it raises, the learner cancels it,
  * or it passes RUN_TIME_LIMIT_MS. The last two terminate the worker and start a fresh one, the only
  * way to stop Python that is busy in a loop: a worker gets no message while it computes, and
  * Pyodide's interrupt buffer needs SharedArrayBuffer, which needs cross-origin isolation (COOP and
@@ -42,6 +42,23 @@ export interface RunnerOptions {
   clearTimer?: (handle: unknown) => void
 }
 
+/** What every mounted editor is told: ready, loading, or failed to load (with why). */
+export interface RunnerState {
+  ready: boolean
+  error?: string
+}
+
+/** One submitted run. cancel() stops this run only: a queued one never starts, an active one ends. */
+export interface RunHandle {
+  result: Promise<RunResult>
+  cancel(): void
+}
+
+interface Request {
+  cancelled: boolean
+  id: number | null
+}
+
 interface ActiveRun {
   id: number
   lines: RunLine[]
@@ -64,7 +81,8 @@ export class PythonRunner {
   private active: ActiveRun | null = null
   private nextId = 1
   private queue: Promise<unknown> = Promise.resolve()
-  private readonly listeners = new Set<(ready: boolean) => void>()
+  private failed = false
+  private readonly listeners = new Set<(state: RunnerState) => void>()
   private readonly timeLimitMs: number
   private readonly setTimer: (fn: () => void, ms: number) => unknown
   private readonly clearTimer: (handle: unknown) => void
@@ -75,14 +93,15 @@ export class PythonRunner {
     this.clearTimer = options.clearTimer ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>))
   }
 
-  /** Resolves when a worker has Python loaded; rejects when it could not load. */
+  /** Resolves when a worker has Python loaded; rejects when it could not load. A later call after a
+   * failure tries again with a fresh worker, so a dropped connection is not permanent. */
   ready(): Promise<void> {
-    if (!this.readyPromise) this.spawn()
+    if (!this.readyPromise || this.failed) this.spawn()
     return this.readyPromise as Promise<void>
   }
 
-  /** Called with true when Python is ready and with false while a fresh worker loads. */
-  onReadyChange(listener: (ready: boolean) => void): () => void {
+  /** Every load state, including a replacement worker's failure after Stop or a timeout. */
+  onStateChange(listener: (state: RunnerState) => void): () => void {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
@@ -92,25 +111,34 @@ export class PythonRunner {
   }
 
   /** Runs are queued: two editors on one page never share a run's output. */
+  start(code: string, packages: string[], onStage?: ActiveRun['onStage']): RunHandle {
+    const request: Request = { cancelled: false, id: null }
+    const result = this.queue.then(() => this.runNow(request, code, packages, onStage))
+    this.queue = result.catch(() => undefined)
+    return { result, cancel: () => this.cancel(request) }
+  }
+
   run(code: string, packages: string[], onStage?: ActiveRun['onStage']): Promise<RunResult> {
-    const next = this.queue.then(() => this.runNow(code, packages, onStage))
-    this.queue = next.catch(() => undefined)
-    return next
+    return this.start(code, packages, onStage).result
   }
 
-  /** Ends the current run and starts loading a fresh worker. Does nothing when no run is active. */
-  stop(): void {
-    this.endActive('stopped')
+  private cancel(request: Request): void {
+    request.cancelled = true
+    // Only the request's own run is ended; another editor's run is left alone.
+    if (request.id !== null && this.active?.id === request.id) this.endActive('stopped')
   }
 
-  private async runNow(code: string, packages: string[], onStage?: ActiveRun['onStage']): Promise<RunResult> {
+  private async runNow(request: Request, code: string, packages: string[], onStage?: ActiveRun['onStage']): Promise<RunResult> {
+    if (request.cancelled) return { outcome: 'stopped', lines: [] }
     try {
       await this.ready()
     } catch (err) {
       return { outcome: 'unavailable', lines: [], error: (err as Error).message }
     }
+    if (request.cancelled) return { outcome: 'stopped', lines: [] }
     return new Promise<RunResult>((resolve) => {
       const id = this.nextId++
+      request.id = id
       this.active = { id, lines: [], timer: null, onStage, resolve }
       this.worker?.postMessage({ type: 'run', id, code, packages })
     })
@@ -122,7 +150,8 @@ export class PythonRunner {
     })
     // A ready() nobody awaits must not surface as an unhandled rejection.
     this.readyPromise.catch(() => undefined)
-    this.notify(false)
+    this.failed = false
+    this.notify({ ready: false })
     const worker = this.options.createWorker()
     worker.onmessage = (event) => this.handle(worker, event.data as WorkerMessage)
     worker.onerror = () => this.handle(worker, { type: 'load-error', message: 'The Python worker failed to start' })
@@ -134,9 +163,11 @@ export class PythonRunner {
     if (from !== this.worker) return // a terminated worker's late message
     if (message.type === 'ready') {
       this.settleReady?.resolve()
-      this.notify(true)
+      this.notify({ ready: true })
     } else if (message.type === 'load-error') {
+      this.failed = true
       this.settleReady?.reject(new Error(message.message))
+      this.notify({ ready: false, error: message.message })
       this.endActive('unavailable', message.message, false)
     } else {
       this.handleRunMessage(message)
@@ -172,7 +203,7 @@ export class PythonRunner {
     this.spawn()
   }
 
-  private notify(ready: boolean): void {
-    for (const listener of this.listeners) listener(ready)
+  private notify(state: RunnerState): void {
+    for (const listener of this.listeners) listener(state)
   }
 }
