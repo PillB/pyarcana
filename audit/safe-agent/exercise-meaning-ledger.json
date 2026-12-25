@@ -7200,6 +7200,246 @@
       "reason": "an unreadable or absent count is triaged, and a proven fault is quarantined first. Same task: audit the scan report.",
       "decided_by": "proposal 16, S43 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 721,
+      "id": "S44-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "6c73462aed6d5f2ddca43c6cd0c16412555dd303b0749bc82403aa16e2914ce8",
+      "to_fp": "582e40b7449eafd34c76d6bb636cf6ae4b661775ca3b72cd8aae4a88a5d374bc",
+      "reason": "P1: the untouched starter printed the solution's output. Six commits, each breaking one rule. Same task: three checks in AND and the exact matrix.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 722,
+      "id": "S44-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "6d67a374855da0a2e1fc61c6647d3b697bd7e2e1a1f7762b75591833f19f90f9",
+      "to_fp": "12afdeb72fe880f4390cd5bb2b8dac7ee2a7a842da24e9890d4f79ac89576dc5",
+      "reason": "two empty version lists were equal and passed; they are now missing data. Same task: pass, fail or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 723,
+      "id": "S44-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "1d631211a383acbe3aa9743a731263afd5b46ec682649b1f9a65ca593d39ec3a",
+      "to_fp": "8dc4ba097fb3cb0f551af630f55501d79f096f2215dabcbfe8a6118a52f84669",
+      "reason": "a commit with red tests and no version list is failed before the list is requested. Same task: continue, fail or review the matrix.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 724,
+      "id": "S44-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "f042c5a2234e39a87f3d8d39818029f16ffcb448b23b18bc28fe83686a45f4db",
+      "to_fp": "2dc09a8dedc241b28d183af22b666f5c32681966e48ffab8cd51e6a17a4e984f",
+      "reason": "a digest needs 64 hex as in S43, and each of the five rules has its own case, with the 7-day boundary. Same task: verifiable artifact.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 725,
+      "id": "S44-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "cb644d73a9fc58fca62498b4b6e280be58b8d6db3321074fcd8065d70c99b24f",
+      "to_fp": "15fbcd101c33a40dafe5dea8c7207e21e76cd93de8ad5cc06e04bc90eead4972",
+      "reason": "zero days and False are data, a blank digest is missing. Same task: pass, discard or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 726,
+      "id": "S44-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "3d82916c5c73a6f1f80cb878fe28614cefc720bc6106b29760e71e27514892a0",
+      "to_fp": "40ae8a5013401a2719b41f5f1cd73abe2b62df3502535dae7dc02e9c8cbcc971",
+      "reason": "a build that needs the cache is discarded before the workflow condition is inspected. Same task: continue, discard or inspect.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 727,
+      "id": "S44-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "b3e3db6e236b7544e7477b8d31b96c1d5f0f72f00d6335e81dbf0fdea0fad1d8",
+      "to_fp": "c460da28e8763cc9b33ded15f0422991a5593d9fdaab2def541c5404b6441002",
+      "reason": "write permission, movable tag, short SHA, 40-character tag, secret and unsafe dependency are separate cases. Same task: full SHA and least privilege.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 728,
+      "id": "S44-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "3e8053971e49c45814b038888c4bb78d2535e56707c67eb85ffffa30795e51c6",
+      "to_fp": "71897b03fb1a1e4b7eb41fd17da3cedf592d0595bc074daf09d79f916d80d79a",
+      "reason": "an empty permissions map is not an undeclared one. Same task: pass, revoke or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 729,
+      "id": "S44-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "269fd54b7a60fa3fcdbc99d34e503e79fa235bea33e69e40cb6f9f1f250474d9",
+      "to_fp": "b84f8a0086a8a0352e888f3a4702eb7ddab11dbed5b86cf5256954a69fae2352",
+      "reason": "an exposed secret is rotated before the pending review is requested. Same task: continue, revoke or ask security.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 730,
+      "id": "S44-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "6184d94b1ae556545330b7fb34ca4fd5c8d2089ee8cd140ece506319d15195e0",
+      "to_fp": "ba4c0ab992462a18e8eafb1b7afd250617db61a682d4de153e1a2bd09e2d149e",
+      "reason": "`sbom_digest` is now `sbom_subject`, because the SBOM file has its own hash, and three times `latest` fails. Same task: one digest along the chain.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 731,
+      "id": "S44-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "7a895e772b68c1c5afe5e2907bcbeb2733b4b983489efec9a97fd4484f432729",
+      "to_fp": "787c43667e7ba6ff693d00bdfdffd2995e40e0cce55920699bd0bc15662e6e31",
+      "reason": "an invalid signature is rejected and an unchecked one is missing; blank digests no longer match. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 732,
+      "id": "S44-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "2922e67391c1a062ede87d08c55ad9c341c10e2d3a9777e17ebd84b3c307efb5",
+      "to_fp": "5fbaa63fac2993f0fe30d752b642cbb2c2e440d29332ccf9c112ec27ef71aa3e",
+      "reason": "an invalid signature is rejected before the evidence is rebuilt. Same task: continue, reject or rebuild provenance.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 733,
+      "id": "S44-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "f6469356405ecc27ffa1bc189b2cb2b2f4d52e4c29da483e051e9b1c053e294a",
+      "to_fp": "f62b60e210d5453cdeb7097c5fcee499af287a8d5bf4477db528ed2923ef91ed",
+      "reason": "the record names the author, so a self-approval fails, and each rule has its own case. Same task: same digest and independent approval.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 734,
+      "id": "S44-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "83bd219645bb1ada1be5e1f782e4b4039e1c63f810a3a501d050dbc40117b3de",
+      "to_fp": "7945a9d8b836b5bbf4a16ad92e9432b061e9a1c548518a13b679c65d21ec4b3b",
+      "reason": "a pending signature is missing data and a self-approval is a breach. Same task: pass, deny or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 735,
+      "id": "S44-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "c83a6ddc94425d4d3b2dab4b63b5267c226100ee60767d5d3fc35b8d0528cbc5",
+      "to_fp": "7c7dd566290c37a7abaf3748e3dedb0a760a87c295fe890195073674f4ba051a",
+      "reason": "two different digests are denied before a signature is requested. Same task: continue, deny or request approval.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 736,
+      "id": "S44-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "a0133e71bad2ccceea309374f1f67f9f784b8eb8bba8c86e903f33d99cfd02f7",
+      "to_fp": "6ecdb985029e836c72ae90be7a5140d57c30167c2003cc8684c260e355dc58f1",
+      "reason": "both boundaries, an incompatible migration and an unrehearsed rollback are separate cases. Same task: canary under the threshold and rollback in the RTO.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 737,
+      "id": "S44-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "bbb99d78c7dbbc5e69d4975d15142849ad90b5aff7432b24bb872484fb532856",
+      "to_fp": "603e499eca8896669a407c7430572a9eaacf941b2528d8ef072d1df2bfca33ff",
+      "reason": "a rate of 0.0 is a measurement and None is not. Same task: pass, roll back or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 738,
+      "id": "S44-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "3aae44b8bb17fcc80c6d39b4afd000d8582ca1e9b2398d81fefd7fbdae113099",
+      "to_fp": "7273f0851c367a1d8bd7ed92bcf83be2ab3e82432e94bad06eb4f203ff5d13cd",
+      "reason": "a canary over the threshold rolls back even without an RTO; pausing would keep the errors. Same task: continue, roll back or pause.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 739,
+      "id": "S44-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "04b25ffe21cf2256ef9d31f101861c7952015291be7c1003b3d7f06c982e32c6",
+      "to_fp": "2f45f4f984ad05eaa1311b34a1b91ae668ce510b893b53d91a5d9cfaeafe94e0",
+      "reason": "required checks are a list and notes are read by content, one hole per case. Same task: protected branch and operable notes.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 740,
+      "id": "S44-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "b0caff871cff5b87859b7da3a4ac52a9259e54e5f8304cb71ac00bd1e9a8af82",
+      "to_fp": "7f353004f7cd5cfebd1b7107a1b401570dc1bc9b2a8016d4a47f1d2ad462559c",
+      "reason": "zero reviews is a decision and None is not defined. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 741,
+      "id": "S44-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "295044193a1cddfabfa711aa747b3fdb799ecdd78b4dd1efb975cfd7ad1dde1a",
+      "to_fp": "c058192a6cc3c8877fafb6d74d5f7e747d82db5c6defb19757d9c132d574cfd6",
+      "reason": "an open branch is blocked before the notes are requested. Same task: continue, block or complete the notes.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 742,
+      "id": "S44-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "249446ff5a46ad9c970b84cb7c154de6cfb75d4a5b9269448de86a461ebfc238",
+      "to_fp": "9d6328406f00518e13487f2864c132f3aec4ae1257be9ca5c6f2b3c6e5faa120",
+      "reason": "a handled non-critical failure passes; it was reported as a silent one. Same task: a critical failure blocks and leaves evidence.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 743,
+      "id": "S44-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "3e17e41929a456a74ac55b8a83a9e96f5274e8ee5deba0a9e73aa3b16ef1393e",
+      "to_fp": "a851c68ddb63ed67cdbfcbb40eb28a1e61c732f5ba2d6fa102acc99b09db7a74",
+      "reason": "a blank owner is missing data and erased evidence is a breach. Same task: pass, stop or missing.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 744,
+      "id": "S44-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "ea6ee6b3bfec6a0216b7ad9a8785e69748fdea3cf04ba85328b72c913148ccf5",
+      "to_fp": "0bf223ad9cf221d911f8dffe88a302c3f81c772f5a3082c6d5765e611e217494",
+      "reason": "a critical failure that kept going is stopped before an owner is assigned. Same task: continue, stop or assign an owner.",
+      "decided_by": "proposal 16, S44 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

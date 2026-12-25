@@ -706,9 +706,9 @@ export const MISC_FIGURES: Record<string, FigureData> = {
     branches: [
       { test: 'nivel de workflow', result: 'contents: read', tint: 2 },
       { test: 'job de release', result: 'contents: write, solo ahí', tint: 4 },
-      { test: 'action sin SHA de 40 hex', result: 'no es un pin', tint: 5 },
+      { test: 'action sin SHA completo', result: 'versión no fijada', tint: 5 },
     ],
-    note: 'Un tag como @v4 se puede mover; el SHA no. Esa es toda la diferencia entre un pin y una esperanza.',
+    note: 'El dueño de una action puede mover el tag v5 a otro commit. Un SHA completo nombra un solo contenido.',
   },
   'S45-rto-vs-rollback': {
     kind: 'timeline',
