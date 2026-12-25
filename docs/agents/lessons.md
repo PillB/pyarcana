@@ -1644,3 +1644,17 @@ back. Read this list before a section round; every item cost at least one failed
 - **Two gates run together write into each other's tree check.** `test:adversarial:node` was
   started while `test:python-strict` was still running. It reported the strict audit's output file
   as "the run wrote into the tree". Run tree-checking gates one at a time.
+
+## Proposal 16, S39: errors met and how they were closed (25 Dec 2026)
+
+- **A closing project whose starter is already finished checks nothing (You Do, P1).** The starter ran
+  end to end, typed made-up metrics into the model card and declared a regression that never ran. Cause:
+  the starter was written as a finished example. Now six TODOs each leave a named criterion of
+  `aceptacion` red, and the test solves them, undoes them one at a time, and plants wrong answers.
+- **One fixture, one `PASS` line: the shape behind eight weak E1 exercises.** With a single happy record,
+  any predicate that returns True passes, and one starter printed the solution's output (S39-T2-A-E1).
+  Give every predicate exercise one fixture per condition and print one line per fixture.
+- **`all(packet[k] for k in keys)` rejects a score of 0.0.** Presence checks on numeric fields compare
+  with `None` and the empty containers, and a fixture carries the 0.0.
+- **A starter that deletes its output folder must own it.** `shutil.rmtree(out)` ran on any path given.
+  Delete only a folder that holds the manifest the same script writes, and test the refusal.
