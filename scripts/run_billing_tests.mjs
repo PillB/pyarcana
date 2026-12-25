@@ -151,7 +151,7 @@ const CLIENT_SUITES = [
   // Glossary search folds accents: «interprete» finds «Intérprete» (2026-12-25).
   ["glossary-search", 5],
   // Recursos search folds accents the same way (src/lib/search-fold.ts, 2026-12-25).
-  ["search-fold", 3],
+  ["search-fold", 5],
   ["handoff", 8],
   ["handoff-import", 6],
   ["headers", 23],

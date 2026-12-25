@@ -32,3 +32,31 @@ test('an accented word in a resource is found when typed without the accent', ()
   assert.notEqual(plain, accented.toLowerCase())
   assert.ok(search(plain).length > 0, `«${plain}» (for «${accented}») found nothing`)
 })
+
+/**
+ * Learner-facing code that compares search text with toLowerCase() alone, the root cause above.
+ * A literal needle (`.includes('runnable')`) is a code-path check, not a search, so it is skipped.
+ */
+const UNFOLDED = /\.toLowerCase\(\)(\.trim\(\))?\.includes\((?!['"`])/
+/** Not learner-facing: the admin dashboard searches e-mail addresses, which carry no accents. */
+const NOT_LEARNER_FACING = new Set(['src/components/course/AdminDashboard.tsx'])
+
+test('the scanner flags an unfolded comparison and passes a folded one (it can fail)', () => {
+  assert.ok(UNFOLDED.test("entry.term.toLowerCase().includes(q)"))
+  assert.ok(!UNFOLDED.test('foldForSearch(entry.term).includes(q)'))
+  assert.ok(!UNFOLDED.test("block.title?.toLowerCase().includes('runnable')"))
+})
+
+test('no learner-facing component compares search text without folding accents', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((n) => {
+      const p = join(dir, n)
+      return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(p) && !p.includes('__tests__') ? [p] : []
+    })
+  const offenders = walk('src/components')
+    .filter((f) => !NOT_LEARNER_FACING.has(f))
+    .flatMap((f) => readFileSync(f, 'utf8').split('\n').filter((l) => UNFOLDED.test(l)).map((l) => `${f}: ${l.trim()}`))
+  assert.deepEqual(offenders, [], `Use foldForSearch from @/lib/search-fold on both sides:\n${offenders.join('\n')}`)
+})
