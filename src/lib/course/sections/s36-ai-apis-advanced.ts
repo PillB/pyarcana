@@ -2093,7 +2093,7 @@ if __name__ == "__main__":
  questions: [
  {
  question: "Una anomalía en el triage significa:",
- options: ["Fraude probado", "Parentesco automático", "Despido justificado", "Señal de rareza a revisar por un humano"],
+ options: ["Fraude probado, porque el modelo la aisló del resto de casos", "Parentesco automático", "Despido justificado", "Señal de rareza a revisar por un humano"],
  correctIndex: 3,
  explanation: "Es una señal auxiliar de rareza que puede encolar revisión humana; no prueba fraude ni parentesco.",
  },
@@ -2111,7 +2111,7 @@ if __name__ == "__main__":
  },
  {
  question: "Con etiquetas escasas prioriza:",
- options: ["precision@k y feedback humano", "Solo accuracy global", "Aumentar contamination a 0.9", "Eliminar reglas legibles"],
+ options: ["precision@k y feedback humano", "La accuracy global, porque resume el desempeño con todas las etiquetas disponibles", "Aumentar contamination a 0.9", "Eliminar reglas legibles"],
  correctIndex: 0,
  explanation: "P@k alinea con la cola; el humano valida la utilidad. La accuracy global con etiquetas ralas engaña.",
  },

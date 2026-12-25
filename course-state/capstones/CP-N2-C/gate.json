@@ -1,14 +1,14 @@
 {
   "id": "CP-N2-C",
   "gate_section": "S26",
-  "name": "VP RPA + AI Analyst",
+  "name": "Human-Approved RPA Flow",
   "level": 2,
   "acceptance_criteria": [
-    "Flujo: entrada tabular → validación → análisis → informe → aprobación → borrador correo.",
-    "Estados del flujo auditables; rollback simulado a estado anterior.",
-    "Sin envío real de correo ni PII real a proveedores.",
-    "Evidencia de cada estado en métricas/log estructurado.",
-    "Demo exit 0 con pipeline_status=completed."
+    "rpa.cargar() lee ventas.csv (mes,region,monto) y directorio.csv (contacto_id,email,activo) y falla con ValueError ante otras columnas; validar() deja cada fila mala en rechazadas con su número de fila y su motivo.",
+    "run(job) recorre ingest, validate, analyze, ai_assist, report, approve y draft_email; sin una aprobación vigente con actor, approve queda pending o expired y draft_email blocked, sin borrador.",
+    "draft_email solo usa un destinatario verified (dominio exacto de la allowlist y activo), guarda el borrador por clave de idempotencia con sent False y, si la clave ya está en el store, dice retry_hit.",
+    "Una falla transitoria se reintenta hasta MAX_INTENTOS; un paso failed deja los siguientes skipped y, si ya hay informe, retira los borradores de esta corrida y marca el informe superseded.",
+    "logs y audit_trail no llevan correos; las 15 pruebas pasan contra la referencia y fallan contra el starter sin completar."
   ],
   "rubric_0_3": {
     "correctness": {
@@ -20,7 +20,7 @@
         "2": "Cumple casos normales; bordes incompletos.",
         "3": "Correcto en normal, borde y error documentado."
       },
-      "focus": "Transiciones de estado válidas y ordenadas."
+      "focus": "Estados del flujo, totales por región y borrador solo con aprobación vigente y destinatario verificado."
     },
     "robustness": {
       "weight_hint": 0.2,
@@ -31,7 +31,7 @@
         "2": "Bordes y errores no críticos manejados.",
         "3": "Resiliente y con mensajes accionables."
       },
-      "focus": "Falla simulada recupera vía rollback."
+      "focus": "Filas malas en rechazadas, reintento solo de lo transitorio y rollback que retira solo lo de esta corrida."
     },
     "maintainability": {
       "weight_hint": 0.25,
@@ -42,7 +42,7 @@
         "2": "Módulos/funciones claros y legibles.",
         "3": "Diseño limpio, testeable y documentado."
       },
-      "focus": "Estados enumerados y funciones por etapa."
+      "focus": "Una función por regla (verificar, clave, aprobación) y pasos pequeños y probados."
     },
     "responsible_use": {
       "weight_hint": 0.2,
@@ -53,9 +53,9 @@
         "2": "Controles y límites presentes.",
         "3": "Controles, límites y comunicación impecables."
       },
-      "focus": "Humano en el loop; sin automatizar envío real."
+      "focus": "Nunca envía; la aprobación la decide una persona con actor y vencimiento; logs sin correos."
     },
-    "gate_rule": "Promedio ponderado conceptual ≥ 2.4/3 y ningún criterio crítico < 2; cero P0 de seguridad/privacidad/fraude-inference."
+    "gate_rule": "Promedio ponderado >= 2.4/3 y ningún criterio crítico < 2; cero P0."
   },
   "dependencies": [
     "CP-N2-A",
@@ -66,22 +66,14 @@
     "S25",
     "S26"
   ],
-  "wow_factor_definition": "Orquestación RPA/IA sintética de extremo a extremo con aprobación humana, borrador de correo y rollback — lista para demo de portafolio.",
-  "scoring_weights_reference": {
-    "correctness": 0.35,
-    "edge_cases_data": 0.2,
-    "tests": 0.15,
-    "design": 0.1,
-    "reproducibility": 0.1,
-    "communication_limits": 0.1,
-    "pass_threshold": 0.8
-  },
+  "wow_factor_definition": "Flujo RPA que lee ventas, escribe el informe y deja un borrador de correo solo con aprobación humana vigente, sin duplicarlo al repetir y retirándolo si un paso tardío falla; datos 100% sintéticos.",
   "prohibitions": [
     "No real PII",
     "No fraud inference as automatic decision",
     "No hardcoded production secrets",
     "Synthetic or legally reusable data only"
   ],
-  "package_version": "2.0.0",
-  "generated_at": "2026-07-20T14:53:43Z"
+  "package_version": "3.0.0",
+  "generated_at": "2026-07-20T14:53:43Z",
+  "rubric_source": "RUBRIC.json: los pesos y la regla de aprobación son los de ese archivo; tests/adversarial/test_cp_n2_c_contract.py comprueba que coinciden."
 }
