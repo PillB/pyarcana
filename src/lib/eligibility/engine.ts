@@ -695,8 +695,11 @@ export class EligibilityEngine implements EligibilityEngineInterface {
     spec: BadgeSpec,
     progress: LearnerProgress,
   ): number | null {
-    // Aggregate the rubric scores of all required_projects EXCEPT defense
-    // and supplementary exercises (which have their own gates).
+    // The rubric scores of all required_projects EXCEPT defense and supplementary
+    // exercises (which have their own gates). The component is the LOWEST of them, not
+    // the mean: each capstone is its own gate, so a project at 40 cannot be offset by
+    // three at 100 (proposal 12, BADGE integrated_python_ai_capstone_independent.1). With
+    // one project, as in every competency badge, the lowest is that project's score.
     const excludedPrefixes = [
       `BADGE:${spec.badge_id}:defense`,
       `BADGE:${spec.badge_id}:supplementary:`,
@@ -708,7 +711,7 @@ export class EligibilityEngine implements EligibilityEngineInterface {
       if (score !== undefined) scores.push(Number(score))
     }
     if (scores.length === 0) return null
-    return roundDown(scores.reduce((a, b) => a + b, 0) / scores.length)
+    return roundDown(Math.min(...scores))
   }
 
   private aggregateDefense(
