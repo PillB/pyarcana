@@ -7,6 +7,7 @@ import { FIGURES, FIGURE_DATA } from './figures'
 import { ArchetypeFigure } from './figures/archetypes'
 import { AtlasFigure } from './figures/atlas/AtlasFigure'
 import { FileFrame } from './DeviceFrame'
+import { InlineField } from './RichText'
 import { atlasPlacement } from '@/lib/course/atlas-figures'
 
 /**
@@ -135,9 +136,9 @@ export function FigureShell({ figure, children }: { figure: FigureData; children
         <div className="overflow-x-auto">{children}</div>
       </FileFrame>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-        {figure.caption}
+        <InlineField text={figure.caption} />
       </figcaption>
-      <p className="sr-only">{figure.alt}</p>
+      <p className="sr-only"><InlineField text={figure.alt} /></p>
     </figure>
   )
 }

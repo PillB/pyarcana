@@ -5,6 +5,7 @@ import { Check, Copy, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { highlightCode } from '@/lib/code-highlighting'
 import { useScrollRegion } from '@/hooks/use-scroll-region'
+import { InlineField } from './RichText'
 
 interface CodeBlockProps {
   code: string
@@ -94,7 +95,7 @@ export function CodeBlock({
           ) : (
             <span className="h-2 w-2 shrink-0 rounded-full bg-primary/60" />
           )}
-          <span className="truncate uppercase tracking-wide">{title || language}</span>
+          <span className="truncate uppercase tracking-wide">{title ? <InlineField text={title} /> : language}</span>
         </div>
         <button
           onClick={copy}

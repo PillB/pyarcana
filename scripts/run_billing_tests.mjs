@@ -153,6 +153,8 @@ const CLIENT_SUITES = [
   ["headers", 23],
   ["hotkeys", 2],
   ["import-boundary", 2],
+  // Inline markdown fields (caption, alt, explanation, definition) are rendered, never printed raw (2026-12-25).
+  ["inline-fields", 6],
   ["legal-content", 9],
   ["licence", 15],
   ["me-extras", 1],

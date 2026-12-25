@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { InlineField } from './RichText'
 import { GLOSSARY_TERMS, type GlossaryCategory } from '@/lib/glossary'
 
 interface GlossaryEntry {
@@ -182,7 +183,7 @@ export function Glossary({ open, onClose }: GlossaryProps) {
                             </span>
                           </div>
                           <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                            {entry.definition}
+                            <InlineField text={entry.definition} />
                           </p>
                         </div>
                         <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -235,7 +236,7 @@ export function Glossary({ open, onClose }: GlossaryProps) {
                 </div>
 
                 <p className="mt-4 text-sm leading-relaxed text-foreground/90">
-                  {selectedTerm.definition}
+                  <InlineField text={selectedTerm.definition} />
                 </p>
 
                 {selectedTerm.example && (

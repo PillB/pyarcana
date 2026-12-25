@@ -3,7 +3,7 @@
 import { CheckCircle2, LifeBuoy } from 'lucide-react'
 import { useI18n, t } from '@/lib/i18n'
 import type { TrackStep, TrackTable } from '@/lib/tracks/types'
-import { InlineText } from '@/components/course/RichText'
+import { InlineField, InlineText } from '@/components/course/RichText'
 import { CodeBlock } from '@/components/course/CodeBlock'
 import { OfficialGuide } from '@/components/setup/OfficialGuide'
 import { TrackPreviewFrame } from './TrackPreviewFrame'
@@ -12,7 +12,7 @@ function FactTable({ table }: { table: TrackTable }) {
   return (
     <div className="mt-3 overflow-x-auto" data-testid="track-table">
       <table className="w-full border-collapse text-left text-sm">
-        <caption className="pb-2 text-left font-semibold">{table.caption}</caption>
+        <caption className="pb-2 text-left font-semibold"><InlineField text={table.caption} /></caption>
         <thead>
           <tr>
             {table.columns.map((c) => (
