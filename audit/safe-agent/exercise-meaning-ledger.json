@@ -4110,6 +4110,166 @@
       "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
       "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 412,
+      "id": "S28-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "82fc2fb37fa9838271690800fbdfafb43c9fc1161cb4a413cdfc67e4ae5a3e63",
+      "to_fp": "d4c25a576b526b794c98c41c4d7ec2d7acb40860d6e542ac154d3414fd2179dd",
+      "reason": "WEDO-02: a second batch of boundary scores [0, 0.5, 1]; strict bounds now print False there. Same task: measure the [0, 1] invariant with all().",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 413,
+      "id": "S28-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "c32cb02aa923385b1abf28ac0fb9c26e5027f96e07e96484ee93e91ff9dae90f",
+      "to_fp": "db3fddcb3553dd17c7d811460736d02ab7d22e76059ab3e4c3eb05b4cc31bc4f",
+      "reason": "WEDO-03: the test returns the generated cases and prints their count and the first three, so return n_cases without a loop no longer passes. Same task: idempotence over a seeded batch.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 414,
+      "id": "S28-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "a5125476f83e9d2b4f2dd1b565a8a1ef98f1190623cc36dfeb1fb8326fa416ab",
+      "to_fp": "42528c3159d2cd43716c33f6e08484637de499a0a43a205cc8121239ab5a4d67",
+      "reason": "WEDO-04: b gets two unshared tokens and the value 0.4 is printed, so a max or sum denominator fails. Same task: fix the directed score into symmetric Jaccard.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 415,
+      "id": "S28-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "20626ccb4a387d8980491a5418648ac638ffc2dbf843f3194335221edb6bb274",
+      "to_fp": "f8a4f0a97a1f57fd9b9904dc7c7246d4f01d97187f13f23e2f3be6c4200f22ea",
+      "reason": "WEDO-05: eq(x, y) is printed before the relation, so raw == fails. Same task: the upper metamorphic relation under casefold equality.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 416,
+      "id": "S28-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "f17c2d19dc6ff12d20e5993c32b057ba219c414f787b99f6e5bcbfae11a17a99",
+      "to_fp": "f8803515cf03479b31b1ed1a25b1cb94858702cc4c45bfd05515502b5ba05057",
+      "reason": "WEDO-06: an asymmetric eq_bad is checked too, with the symmetric pair first, so checking pairs[0] only fails. Same task: all-pairs symmetry.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 417,
+      "id": "S28-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "45ca43eeb9464d1972dc92e71364e09b16d7a7ad60000f71890dbb284c773c6f",
+      "to_fp": "3cd994faaab610ea20ad98948bbbef78c9f0131ddec520e364d4530d5453ad72",
+      "reason": "WEDO-07: three records ({}, empty id, CLI-0001), so 'id' not in r fails; authoring residue removed. Same task: id required at the ingest edge.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 418,
+      "id": "S28-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "d109df00ae1a3fdea46cb5af7d1329682db811196f8bd09be4b0b7ab545c7022",
+      "to_fp": "e53245208824868567499878b689f59ea135a563e9d5ff9bf47d0559a2f4c73c",
+      "reason": "WEDO-08: scores 1.2, 1 and 0 in a loop, so strict bounds fail. Same task: label a score outside [0, 1].",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 419,
+      "id": "S28-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "cb9b40cf78f1a77cff84214a4fe9d05c4712cf8ed6dd3b1a554868fabaca08ea",
+      "to_fp": "c1b06786fcd8f0c50d9cbd39cc63e6506fc1a701b896bd3de6fe0db7117d63be",
+      "reason": "WEDO-09: a third row breaks only the score, so an id-only validator prints 1, not 2. Same task: count rows with at least one error.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 420,
+      "id": "S28-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "e0d9c94af63e2d9b2345a2df9b2f0fda22d3ca9e6d8be393b4c976bb933f4854",
+      "to_fp": "90f9f09415c51ae2021f3e5d9873b69c2ca2efb234e96dc10d5e175a3ba7a16b",
+      "reason": "WEDO-11: three (diff, approved) cases, so ignoring approved fails. Same task: block reconcile without approval.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 421,
+      "id": "S28-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "c7a86fac483f2fa3b040f6cf626b1c270ccfedb822cb3c22f6c9c131b4168b72",
+      "to_fp": "e4f88d18805220514c9f09731c254bc4dab2e96c3c2134091fcc5c2b3b5db38c",
+      "reason": "WEDO-12: the action is printed for approved False and True. Same task: golden version and reconcile action.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 422,
+      "id": "S28-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "f346aff855bcc0cd1ff52eec30ba24fed291af99bd5966174bb9c83400f8f007",
+      "to_fp": "e6ff00bb76f1550b487b17c31286e9847f5200f1cc4d0700c31912d8215c448b",
+      "reason": "WEDO-13: the solution keeps the starter's .get helper that the instruction says to keep. Same task: read e1 from the fake DB.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 423,
+      "id": "S28-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "b8cdeb1c45eb571b13398dcaa18eb2a9a34c47bdf9d2f0d79e854a0d37eb83d4",
+      "to_fp": "5bddb410f962aa19138de9c9a2cf0495c6ef1e35f938b030a788caa43b7b1542",
+      "reason": "WEDO-15: three responses (503, slow 200, fast 200), so ignoring the timeout fails. Same task: retry on 5xx or timeout.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 424,
+      "id": "S28-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "e0bd5e11bd2e8511bb2b9fe03118310a447f52ef512db6802c9e17537ac1b9a5",
+      "to_fp": "424e57b8b66c764c66adb50a835dd4cc75a840ede863a263ee0151cf11b654ed",
+      "reason": "WEDO-16: a second comparison Straße/STRASSE, so lower on both sides fails. Same task: casefold on both sides.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 425,
+      "id": "S28-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "09d8a8b2cf326b55dc9bf9e2552bff024bc32e13bebc5e912702274565dec08b",
+      "to_fp": "60198119cf8017b841b2b24fa82622faf9b9e8fb8080bd8ed24d9bebe8b4b455",
+      "reason": "WEDO-22: ids arrive in worker order and sorted(ids) is required; the 'any expression' step is gone. Same task: sort before comparing with a golden.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 426,
+      "id": "S28-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "f9238e22c5b3381c517569b86947995625b2247fcc3bd9194556ba0bc0671264",
+      "to_fp": "8514c9684d426e40e9fb9ee5a7c1669c27379ff3fa882b6a6ab9ba2399527411",
+      "reason": "WEDO-23: rates 0.01 and 0 in a loop, so >= 0 fails. Same task: fail the job when flake_rate > 0.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 427,
+      "id": "S28-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "f8a3665fdfa4609ad246695794de8338d93a8626516288f5ade6f406827776a6",
+      "to_fp": "10f27eb8080be806dc9fea4f04b524057e0b0703cb3d6694baf16a5cd7eee1f3",
+      "reason": "Starter and solution wrap the count in n_pairs(n), so the starter keeps a function to complete after the authoring comment was removed. Same task: C(n,2) instead of n*n.",
+      "decided_by": "owner 2026-12-25 (proposal 16, S28 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
     }
   ]
 }

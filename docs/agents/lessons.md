@@ -1345,3 +1345,30 @@ back. Read this list before a section round; every item cost at least one failed
   copies under `.claude/worktrees/` and reported "No test suite found". These files are
   `node:test` suites; run them with `bun test <file>`, and give the strategy simulation
   `--timeout 120000`, because its 1000-learner loop takes about 25 s.
+## Proposal 16, S28: errors met and how they were closed (25 Dec 2026)
+
+- **`\u0301` inside a TS template literal is already the combining accent (S28, 25 Dec 2026).**
+  The first-pass review read `"Mari\u0301a"` in `s28-llm-agents.ts` and reported the integration
+  block as a tautology, because "the literal is NFC". The dumped section showed U+0301: a template
+  literal processes `\u` escapes, so the Python code the learner runs already holds the NFD string
+  ([MDN, template literals: raw strings](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#raw_strings)).
+  The finding was half right: both rows held the same string, so NFC could not change the pair. Root
+  cause: a claim about a string's code points was checked on the escaped source, not on the value.
+  Fix: read the section through tsx and print `hex(ord(c))`; the block now inserts one NFC and one NFD
+  row, and the source writes `\\u0301` so the learner sees the escape in the Python code.
+- **A sentence splitter that misses `?**` hides a run-on (S28).** The D1 check split on
+  `(?<=[.!?])\s+`, so `**¿…?** Y …` stayed one 47-word "sentence". Fix: allow closing marks
+  between the stop and the space, `(?<=[.!?])[*»”)]*\s+`.
+- **A mutation that removes a seed is a flaky negative control (S28).** Planting "no
+  `random.seed`" in an exercise whose pin is a short sorted list matches the pin by chance about
+  0.2% of the time. Fix: plant the classic mistake deterministically (the seed moved to module level,
+  so the second call continues the sequence), or change the loop bound instead of the seed.
+- **The exam clang cue survives a rank rebalance (S28).** After the 24 S28 items reached ranks
+  6/6/6/6, one key still shared "motor" with its stem and was the only option that did, which the
+  strategy simulation's clang learner picks. Fix: measure clang with the same content-word rule as
+  `exam-strategy-simulation.test.ts` while drafting, not after.
+- **A test that reads the real clock pins a value that only holds after a date (S28).** The flake
+  counterexample now calls `flaky_bad()`, which compares a July 2026 fixture with
+  `datetime.now()` and prints `False` on any date after 21 July 2026. It is deterministic from then
+  on, which is the point the block makes (a test that passed when written fails later with no code
+  change); a machine whose clock is set before that date would print `True`.
