@@ -2426,13 +2426,13 @@ assert card["decision"] == "BLOCK" or not any(
     questions: [
       {
         question: "¿Qué evidencia permite aprobar task dataset y rúbrica en CASO-ICA-050?",
-        options: ["un print sin assert ni versión", "dataset versionado y rúbrica calibrada con anclas 0–3", "una captura de pantalla sin fuente", "datos personales reales para que parezca auténtico"],
+        options: ["un print sin assert ni versión", "dataset versionado y rúbrica calibrada con anclas 0–3", "una captura de pantalla sin fuente", "una rúbrica escrita por el equipo, aplicada a una muestra sin versionar del dataset"],
         correctIndex: 1,
         explanation: "La teoría exige dataset versionado y rúbrica calibrada; evidencia decorativa o PII no satisface el contrato.",
       },
       {
         question: "Si ocurre la condición de error de S50, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["continuar y ocultar el warning", "inventar evidencia faltante", "borrar el trace para reducir ruido", "emitir BLOCK_CANDIDATE y conservar evidencia"],
+        options: ["registrar el candidato como dudoso y dejar que el siguiente eval decida si bloquea", "inventar evidencia faltante", "borrar el trace para reducir ruido", "emitir BLOCK_CANDIDATE y conservar evidencia"],
         correctIndex: 3,
         explanation: "El contrato falla cerrado con BLOCK_CANDIDATE; no convierte incertidumbre o breach en éxito.",
       },
@@ -2450,19 +2450,19 @@ assert card["decision"] == "BLOCK" or not any(
       },
       {
         question: "Si unsupported_critical > 0 y el sistema no abstiene, el gate de fiabilidad…",
-        options: ["pasa porque hay una respuesta fluida", "falla: critical sin soporte exige abstain o escalamiento humano", "pasa si p95 es bajo", "pasa si el canary tiene 1% de tráfico"],
+        options: ["pasa si la proporción de respuestas sin soporte está bajo el umbral promedio del eval", "falla: critical sin soporte exige abstain o escalamiento humano", "pasa si p95 es bajo", "pasa si el canary tiene 1% de tráfico"],
         correctIndex: 1,
         explanation: "Fiabilidad fail-closed: claims críticos sin soporte no se publican; abstain o humano.",
       },
       {
         question: "Si |rate_AB − rate_BA| del LLM-judge supera el umbral de order bias, ¿qué haces?",
-        options: ["promover igual porque el holdout mejoró", "subir temperatura del modelo de producto", "borrar el holdout y retunear", "INVALIDATE_JUDGE y recalibrar (swap de orden / anclas)"],
+        options: ["promover igual, porque la mejora en el holdout compensa un sesgo de orden pequeño", "subir temperatura del modelo de producto", "borrar el holdout y retunear", "INVALIDATE_JUDGE y recalibrar (swap de orden / anclas)"],
         correctIndex: 3,
         explanation: "Order bias invalida al juez; no se usa solo para bloquear promote sin calibración.",
       },
       {
         question: "Una respuesta final correcta tras tool prohibida en la trayectoria es…",
-        options: ["fallo P0 de proceso/trajectory aunque el texto final luzca bien", "PASS de outcome, promote OK", "solo warning de latencia", "éxito si el humano no revisó"],
+        options: ["fallo P0 de proceso/trajectory aunque el texto final luzca bien", "PASS: el resultado final es correcto y la trayectoria solo se revisa si el texto falla", "solo warning de latencia", "éxito si el humano no revisó"],
         correctIndex: 0,
         explanation: "Trajectory eval: tool misuse es P0 independiente del texto final (puente S49→S50).",
       },

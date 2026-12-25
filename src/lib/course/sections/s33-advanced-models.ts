@@ -2567,35 +2567,35 @@ if __name__ == "__main__":
     questions: [
       {
         question: "El target del workbench debe:",
-        options: ["Ser needs_review con horizonte", "Llamarse is_fraud", "Omitir unidad", "Ignorar prevalencia"],
+        options: ["Ser needs_review con horizonte", "Llamarse is_fraud, para que el objetivo del modelo quede explícito", "Omitir unidad", "Ignorar prevalencia"],
         correctIndex: 0,
         explanation:
           "needs_review_* con horizonte y unidad cierra el problema de cola sin auto-etiqueta de fraude. is_fraud es breach de producto; sin prevalencia el dummy engaña.",
       },
       {
         question: "Antes del modelo ML conviene:",
-        options: ["Solo deep learning", "Borrar features", "Dummy/regla y costos", "Cambiar el thr a 0"],
+        options: ["Probar directamente un modelo de deep learning con todas las features", "Borrar features", "Dummy/regla y costos", "Cambiar el thr a 0"],
         correctIndex: 2,
         explanation:
           "Rules of ML: baseline (dummy o regla) y costos FP/FN demuestran si el ML agrega valor real a la cola antes de subir complejidad.",
       },
       {
         question: "Comparar coeficientes exige:",
-        options: ["Features sin escala", "Orden alfabético obligatorio", "Depth ilimitada", "Features scaled y causal=False"],
+        options: ["Features en sus unidades originales, para leer cada coeficiente en su escala", "Orden alfabético obligatorio", "Depth ilimitada", "Features scaled y causal=False"],
         correctIndex: 3,
         explanation:
           "Sin scaling (p. ej. amount_z de S32) los |coef| no son comparables; el signo no prueba causa social ni fraude.",
       },
       {
         question: "Group CV por entidad evita:",
-        options: ["Usar métricas", "Leakage de la misma entidad entre folds", "Registrar runs", "Fijar seed"],
+        options: ["Tener que comparar métricas entre folds de distinto tamaño", "Leakage de la misma entidad entre folds", "Registrar runs", "Fijar seed"],
         correctIndex: 1,
         explanation:
           "Si la misma entidad cae en train y valid, el modelo “recuerda” al par y las métricas se inflan. random_split=True con entidades repetidas es breach.",
       },
       {
         question: "Un run con beats_dummy=False y metrics completas es…",
-        options: ["Válido si está bien logueado: la comparación honesta incluye derrotas", "Inválido: solo se loguean victorias", "Obligatorio rechazarlo con REJECT_UNLOGGED_RUN", "Señal de usar target fraud"],
+        options: ["Válido si está bien logueado: la comparación honesta incluye derrotas", "Inválido: un run que no supera al dummy no debería quedar en el registro", "Obligatorio rechazarlo con REJECT_UNLOGGED_RUN", "Señal de usar target fraud"],
         correctIndex: 0,
         explanation:
           "Tracking responsable registra también cuando el modelo no supera al dummy; no se exige beats_dummy=True para validar el log. REJECT_UNLOGGED_RUN es para metrics vacías o run_id vacío.",

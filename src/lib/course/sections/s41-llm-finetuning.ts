@@ -2383,7 +2383,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Si reenvías la misma Idempotency-Key con un body distinto al original, el servicio debe…",
-        options: ["crear un segundo job en silencio", "ignorar el body y siempre hacer replay", "devolver conflicto / error de idempotencia sin segundo side effect", "responder 200 vacío"],
+        options: ["crear un segundo job en silencio", "ignorar el body nuevo y devolver la respuesta guardada del primer request", "devolver conflicto / error de idempotencia sin segundo side effect", "responder 200 vacío"],
         correctIndex: 2,
         explanation: "La clave liga un hash canónico de la solicitud; un cuerpo distinto es conflicto, no `replay` ni una segunda creación.",
       },
@@ -2395,7 +2395,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "FastAPI/Pydantic, ante un body que no cumple el modelo de entrada, suele responder…",
-        options: ["200 con defaults inventados", "422 Unprocessable Entity con detalle de campos", "204 sin cuerpo", "301 a /docs"],
+        options: ["200 con los campos inválidos reemplazados por los valores por defecto del modelo", "422 Unprocessable Entity con detalle de campos", "204 sin cuerpo", "301 a /docs"],
         correctIndex: 1,
         explanation: "La validación de la solicitud en FastAPI devuelve 422; un cuerpo inválido no debe llegar al dominio ni disfrazarse de 200. Eso no es lo mismo que 405 (método no permitido).",
       },
@@ -2419,7 +2419,7 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "Si `used > limit` en el rate limiter del control plane, la respuesta HTTP esperada es…",
-        options: ["500 con el stack del bucket", "429 con señal recuperable (p. ej. `retry_after_s`), sin PII en el body", "200 con `remaining` negativo", "204 sin cuerpo para ahorrar ancho de banda"],
+        options: ["500 con el stack del bucket", "429 con señal recuperable (p. ej. `retry_after_s`), sin PII en el body", "200 con `remaining` negativo", "503, para que el cliente entienda que el servicio está saturado y reintente"],
         correctIndex: 1,
         explanation: "429 comunica límite excedido de forma recuperable; no se disfraza de 500 ni se loguea email/DNI en la traza del rechazo.",
       },

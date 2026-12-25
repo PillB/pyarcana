@@ -2575,7 +2575,7 @@ print("ops_uncertain", ops_status(True, 8, 15, ""))
       },
       {
         question: "Si el schema observado de una partición de CASO-HYO-046 no coincide con el contrato, ¿qué respuesta fail-closed es correcta en esta sección?",
-        options: ["continuar y ocultar el warning", "inventar la columna faltante con nulls", "borrar el trace para reducir ruido", "emitir QUARANTINE_DATASET y conservar evidencia"],
+        options: ["continuar y ocultar el warning", "agregar la columna faltante con nulls y publicar la partición con una advertencia", "borrar el trace para reducir ruido", "emitir QUARANTINE_DATASET y conservar evidencia"],
         correctIndex: 3,
         explanation: "El vocabulario operativo de S46 usa QUARANTINE_DATASET ante breach de contrato/freshness. No se publica basura ni se inventa evidencia.",
       },
@@ -2587,7 +2587,7 @@ print("ops_uncertain", ops_status(True, 8, 15, ""))
       },
       {
         question: "Watermark t = 110 y allowed_lateness = 5. Un evento con event_time = 100 se evalúa como…",
-        options: ["siempre ON_TIME porque 100 < window_end típico", "OUT_OF_WINDOW porque es menor que el watermark", "LATE (o side-output) si 110 − 100 > 5; ALLOWED_LATE si la gracia alcanza", "processing-time error: hay que ignorar event_time"],
+        options: ["siempre ON_TIME porque 100 < window_end típico", "OUT_OF_WINDOW: todo evento con event_time menor que el watermark se descarta sin más", "LATE (o side-output) si 110 − 100 > 5; ALLOWED_LATE si la gracia alcanza", "processing-time error: hay que ignorar event_time"],
         correctIndex: 2,
         explanation: "Late significa que el watermark ya superó la marca de tiempo del evento. Allowed lateness, en este lab, es gracia post-watermark (*completeness* vs. *latencia*), no un bound inferior arbitrario.",
       },

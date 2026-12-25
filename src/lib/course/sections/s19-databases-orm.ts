@@ -1892,14 +1892,14 @@ plt.close(fig)
  questions: [
  {
  question: "Para comparar magnitudes entre categorías, ¿qué chart es usualmente preferible?",
- options: ["Pie 3D", "Dual axis sin escala", "Barras con baseline 0", "Word cloud"],
+ options: ["Pie 3D", "Un gráfico de doble eje, con una escala distinta para cada categoría", "Barras con baseline 0", "Word cloud"],
  correctIndex: 2,
  explanation:
  "Las barras con baseline 0 comunican magnitudes absolutas de forma honesta. Pie 3D distorsiona áreas; dual-axis sin escala confunde; word cloud no compara cantidades.",
  },
  {
  question: "Una alternativa accesible debe:",
- options: ["Repetir los mismos números clave del chart", "Ser opcional siempre", "Solo ser una imagen más grande", "Eliminar las unidades"],
+ options: ["Repetir los mismos números clave del chart", "Ser opcional siempre", "Ser una versión ampliada del mismo gráfico, con más contraste", "Eliminar las unidades"],
  correctIndex: 0,
  explanation:
  "Paridad numérica: tabla o texto con los mismos valores y unidades que el chart. Agrandar la imagen no sustituye un equivalente no visual.",
