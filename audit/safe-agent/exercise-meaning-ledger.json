@@ -4110,6 +4110,86 @@
       "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
       "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 412,
+      "id": "S29-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "e1ec78d921e77bfdee75ced8c7de5665c801ae10f0b7b3943979373a0a8e0b69",
+      "to_fp": "d3041cb8804f2ae7b3da4073cb13aa3e258b97a076a8c787f377fcd62fe0a5d4",
+      "reason": "WEDO-01.1: the duplicate insert stays inside try/except and the pin is dup_rejected then 1, so deleting the insert no longer passes. Same task: declare the PRIMARY KEY on entities(id).",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 413,
+      "id": "S29-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "34109fc15d75c0a525cbba2da7040989dedd6ebdf7c6bad1f69b2274b8cca922",
+      "to_fp": "289c6f5097f809b1277da98390ac4e2165f4186f575e851597176a1fb6c65d9c",
+      "reason": "WEDO-06.1: a second open row (e3) makes the pin 2, so is not null (1) fails. Same task: count open windows with IS NULL.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 414,
+      "id": "S29-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "7da4cfa47a0c66e49130a3d94768fea195030de43764b4a050eeff42d5660d12",
+      "to_fp": "8ee1fca46c48b6600ce260168bf79ee1e3a7a53d7f3bc6bd5db9a05d97840153",
+      "reason": "WEDO-07.1: dec keeps a NULL pair_id, as the warning describes, so NOT IN prints []. Same task: the review queue as an anti-join.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 415,
+      "id": "S29-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "0ac02501927bae549bb77154f0d2c2f71244ff7c2d3c85df46f8d31126e82333",
+      "to_fp": "defca6329e4437805841705a58004704eff8cad0f99542e25f4678b119604cdc",
+      "reason": "WEDO-14.1: a real IntegrityError (evidence pair_id NOT NULL) replaces the raise with dead code after it. Same task: decision and evidence roll back together.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 416,
+      "id": "S29-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "5695589889f56e2b2b30c1b7566d022e669b7325552fd3cba228a683f1423553",
+      "to_fp": "285e4481a16e29589e370ea59676f1990fe674a882c55e8a5ea61141ac0f33ac",
+      "reason": "WEDO-15.1: the policy runs both branches (False abort 0, True commit 1), so a flipped flag or swapped calls fail. Same task: abort without evidence.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 417,
+      "id": "S29-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "48dbf9acc9013322ccaeea22a19cc1899047474685ec58093bde444e7bbd0319",
+      "to_fp": "cb0317ed257dd13bf8eac73d7c958de234b2c7aac2def3afdea75da8b5a0e3d5",
+      "reason": "WEDO-16.1: a created_at column is printed with the name, so INSERT OR REPLACE (B None) fails. Same task: upsert the name with ON CONFLICT DO UPDATE.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 418,
+      "id": "S29-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "4d4f33ef3b3b31fc31eb2a0b62a634c8e8a4dc59259541bf175f8bdee417d9e5",
+      "to_fp": "16879dcb23225e8100b368f7f8d2a96ebc219485fc4bdcd0ef6433e2f73687ef",
+      "reason": "IDO-07.1: the title says migración instead of migration (one name per concept). Same task: read the last migration with MAX(v).",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 419,
+      "id": "S29-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "0ecdaf4520d6b636b3491526b9df3de90a38069f35d60f9bcd2734384cfe6de8",
+      "to_fp": "9d01fcddaf8f9869905385d867b13ed662a04734fa7ad712db8a79e210e3abe5",
+      "reason": "WEDO-23.1: the pin counts PRAGMA read back and connections that reject queries after close (3 3 3), not the loop counter alone. Same task: open, configure and close three connections.",
+      "decided_by": "owner request in the proposal 16 brief (fix S28 to S52; S29 P2/P3 fixes)",
+      "date": "2026-12-25"
     }
   ]
 }
