@@ -15,565 +15,905 @@ export const section47: CourseSection = {
   index: 47,
   title: "MLOps: experimentos, registro y serving",
   shortTitle: "MLOps serving",
-  tagline: "Production Data/ML Platform: del experimento al servicio con gates, lineage y rollback (CF-4)",
+  tagline: "El camino de un modelo desde el experimento hasta el servicio: corridas que se repiten, versiones aprobadas y una vuelta atrás ensayada",
   estimatedHours: 9,
   level: "Producción gobernada",
   phase: 3,
   icon: "Server",
   accentColor: "bg-gradient-to-br from-amber-500 to-red-600",
   jobRelevance:
-    "En un equipo de producto en Lima o Arequipa que prioriza atención con un ranker (un modelo que ordena casos por prioridad), MLOps (la ingeniería de llevar modelos a producción) es el día a día. Aquí aprendes el ciclo completo: registrar cada run, comparar el candidato con el baseline en el mismo holdout (datos no vistos en entrenamiento), promover solo con firma y aprobación, y abrir canary al 5% con rollback listo. Si el canary rompe el SLO (objetivo medible de calidad de servicio), se revierte sin borrar evidencia.",
+    "En un equipo de atención, un ranker (un modelo que ordena los casos por prioridad) decide qué se revisa primero. MLOps es la ingeniería que lleva ese modelo a producción y lo mantiene allí. Aquí aprendes a demostrar que un modelo nuevo mejora al que está en uso, a registrar cada versión y a responder dentro del tiempo prometido. Después lo pruebas con una parte pequeña del tráfico y, si algo empeora, vuelves a la versión anterior sin borrar lo que pasó.",
   learningOutcomes: [
-    { text: "Registrar un experiment run con params, métricas, seed, artefactos y versión de dataset, y re-ejecutarlo dentro de tolerancia." },
-    { text: "Comparar baseline vs. candidato solo cuando data, code, env, split y la definición de métrica coinciden." },
-    { text: "Promover un modelo solo con firma compatible, entorno/alias gobernado y aprobación explícita (no solo un digest válido)." },
-    { text: "Publicar artefactos con digest, model card completa y compatibilidad de features train/serve." },
-    { text: "Garantizar paridad batch/online de features y bloquear serving ante leakage o skew." },
-    { text: "Mantener p95 bajo SLO, batch acotado y fallback probado antes de servir tráfico real." },
-    { text: "Desplegar shadow/canary con presupuesto de tráfico, hooks de monitoreo y criterio promote/stop." },
-    { text: "Ejecutar rollback al last-known-good, retirar versiones y dejar audit_entry sin perder evidencia." },
+    { text: "Registrar una corrida de experimento (*run*) con parámetros, semilla y métrica, y repetirla para comprobar que el resultado cabe en una tolerancia acordada" },
+    { text: "Comparar un candidato con el modelo vigente solo si los dos se midieron con el mismo holdout (casos apartados para medir) y la misma métrica" },
+    { text: "Promover una versión en el registro de modelos si su firma (qué recibe y qué devuelve) es la del servicio y alguien aprobó ese mismo archivo" },
+    { text: "Comprobar la huella del archivo, la versión de las features y que la model card, la ficha del modelo, esté completa" },
+    { text: "Comparar las features calculadas por lotes y en línea, y detener el servicio si difieren o si usan datos posteriores a la decisión" },
+    { text: "Medir el p95 (el tiempo que no superan 95 de cada 100 solicitudes) y decidir cuándo activar el fallback, la respuesta de respaldo" },
+    { text: "Observar un modelo en shadow (responde y nadie ve su salida), abrir un canary y decidir con errores, calidad y muestra" },
+    { text: "Volver a la última versión buena, retirar versiones y dejar escrito quién lo decidió y por qué" },
   ],
   theory: [
     {
-            heading: "Un modelo que nadie puede reproducir tampoco se puede defender",
+      heading: "Un modelo que nadie puede reproducir tampoco se puede defender",
       paragraphs: [
-        "Entrenaste algo que funciona. Seis semanas después la métrica cae y alguien pregunta qué cambió: ¿los datos, el código, una versión de librería, la semilla? Si la respuesta honesta es «no sé», el modelo no es un activo — es una anécdota que por ahora funciona.",
-        "Un **run** de experimento es el equivalente de un cuaderno de laboratorio: qué parámetros usaste, sobre qué versión del dataset, con qué semilla, y qué métricas salieron. Anotarlo no es burocracia; es lo único que permite comparar dos intentos y decir cuál ganó por mérito y cuál por azar de la partición.",
-        "Cuando un candidato gana, hace falta un lugar donde viva con nombre y estado. Un **registry** de modelos es ese archivo: cada versión con su firma —qué entradas espera y qué devuelve—, su ficha de uso y sus límites, y un estado que dice si está en pruebas o sirviendo tráfico. Sin firma, el día que alguien cambie el orden de dos columnas nadie se entera hasta que las predicciones se tuercen.",
-        "El error más caro de esta etapa es silencioso: el modelo se entrena con features calculadas de una forma y sirve con features calculadas de otra. Se llama **train/serve skew** y no lanza ninguna excepción — solo produce predicciones peores de lo que prometió el holdout. Por eso se exige paridad explícita entre el cálculo por lotes y el cálculo en línea.",
-        "La pregunta que atraviesa la sección es de reversibilidad: **si esto sale mal a las tres de la tarde, ¿puedo volver a la versión anterior sin perder la evidencia de lo que pasó?** De ahí salen el despliegue gradual y el rollback a la última versión buena. Los demos usan la biblioteca estándar sobre `CASO-TAC-047`, una priorización sintética de atenciones en Tacna: sin cluster de GPU ni servicios externos.",
+        "Entrenaste un modelo que funciona. Seis semanas después la métrica cae y alguien pregunta qué cambió: ¿los datos, el código, la versión de una librería, la semilla? Si nadie lo anotó, solo queda adivinar, y el equipo no puede reparar lo que no sabe reconstruir.",
+        "Una **corrida** (*run*) es un intento de entrenamiento guardado con lo que hace falta para repetirlo: los parámetros, los datos, la semilla y la métrica que salió. Funciona como un cuaderno de laboratorio. Con ese registro comparas dos intentos y separas una mejora real de la suerte con que arrancó el entrenamiento.",
+        "Cuando un candidato gana, entra al **registro de modelos** (*model registry*): el catálogo donde cada versión tiene un número, un estado y un enlace a la corrida que la produjo. También guarda la **firma**, es decir, qué columnas recibe el modelo y qué devuelve. Sin la firma, un cambio en el tipo de una columna llega a producción sin aviso.",
+        "Uno de los fallos más difíciles de ver no lanza ninguna excepción. El modelo se entrena con features calculadas de una forma y el servicio las calcula de otra. S32 lo llamó **skew train–serve**, y se nota porque el modelo acierta menos que en el **holdout**, los casos apartados para medir. Por eso la sección compara las dos rutas de cálculo antes de abrir tráfico.",
+        "Queda una pregunta para cuando algo falle a las tres de la tarde, con personas esperando: ¿puedes volver a la versión anterior sin perder la evidencia de lo que pasó? De ahí salen el despliegue gradual y el **rollback**, la vuelta a la versión previa que viste en S44.",
+        "Todo el código usa la biblioteca estándar y un caso sintético, `CASO-TAC-047`: una mesa de atención ficticia de Tacna. Su modelo ordena las solicitudes y el equipo revisa las 50 primeras de cada día. Que una solicitud salga arriba indica prioridad de atención y no dice nada más sobre la persona.",
       ],
       callout: {
         type: "info",
-        title: "Gate de promoción",
-        content: "CP-N4-B + CF-4 · modelo promovible y reversible: solo gates aprobados promueven y una versión previa puede restaurarse sin perder evidencia. Si falta evidencia, no se promociona.",
+        title: "La regla que se repite en los ocho temas",
+        content:
+          "Un fallo que ya se ve manda sobre un dato que falta: primero se detiene el daño y después se completa el registro. Fíjate también de dónde sale cada valor. Un campo `ok: True` escrito a mano cuenta lo que alguien esperaba; una medición cuenta lo que pasó.",
       },
     },
     {
       heading: "Contrato de la sección (referencia)",
       optional: true,
       paragraphs: [
-        "Bloque de referencia. Reúne el entregable, el orden de los subtemas y los criterios de promoción.",
-        "**Producto incremental.** Una versión del ranker sintético recorre la sección entera: T1 deja un run comparable y un candidato que gana en holdout; T2 lo registra con firma, ficha y aprobación en Staging; T3 exige paridad entre lotes y línea, con latencia medida y plan de respaldo; T4 abre un despliegue gradual al 5% y, si algo rompe, vuelve a la última versión buena conservando la evidencia.",
-        "**Orden de los subtemas.** T1 runs y métricas. T2 registry y fichas. T3 features en línea y por lotes. T4 tráfico y rollback.",
-        "**Gate.** CP-N4-B y CF-4: solo promueven los controles aprobados, y una versión previa debe poder restaurarse sin perder evidencia.",
+        "Bloque de consulta: reúne lo que vas a construir, el orden de los temas y el lugar de la sección en el curso.",
+        "**Qué construyes.** Llevas una versión del modelo de Tacna por todo el camino. Primero demuestras que su métrica se repite y que gana al modelo vigente. Después la registras con su firma y su aprobación, compruebas sus features y su latencia, y la expones al 5 % del tráfico con la vuelta atrás ensayada.",
+        "**Orden de los temas.** T1 trata las corridas y la comparación. T2 registra la versión y su archivo. T3 la prepara para servir: features y latencia. T4 le da tráfico y sabe retirarla.",
+        "**Dónde encaja.** El proyecto final cierra CP-N4-B, el proyecto integrador «Plataforma de Datos y ML en Producción» que empezó en S44. También alimenta CF-4, el control que revisa si ese despliegue se puede repetir y revertir. CF-3 hizo lo mismo al cerrar el nivel 3 en S39.",
       ],
       code: {
         language: 'python',
         title: "s47_map_contract.py",
-        code: `def section_contract():
-    return {
-        "case": "CASO-TAC-047",
-        "gates": ["repro_metrics", "approve_before_prod", "feature_parity", "rollback_possible"],
-        "prod_without_approve_ok": False,
-    }
+        code: `REVISIONES = {
+    "corrida_repetible": True,
+    "aprobacion_de_este_digest": True,
+    "features_iguales": True,
+    "rollback_ensayado": False,
+}
 
-c = section_contract()
-print("case", c["case"])
-print("gates", ",".join(c["gates"]))
-print("prod_without_approve_ok", c["prod_without_approve_ok"])
-`,
-        output: `case CASO-TAC-047
-gates repro_metrics,approve_before_prod,feature_parity,rollback_possible
-prod_without_approve_ok False`,
+def puede_abrir_canary(revisiones: dict) -> tuple[bool, list[str]]:
+    """El modelo recibe tráfico solo si no queda ninguna revisión pendiente."""
+    pendientes = [nombre for nombre, cumple in revisiones.items() if not cumple]
+    return not pendientes, pendientes
+
+print("CASO-TAC-047", *puede_abrir_canary(REVISIONES))
+print("con ensayo", *puede_abrir_canary({**REVISIONES, "rollback_ensayado": True}))`,
+        output: `CASO-TAC-047 False ['rollback_ensayado']
+con ensayo True []`,
       },
     },
     {
-      heading: "S47-T1-A · Tracking y reproducibilidad de experiment runs",
-      figure: {
-        id: "S47-registry-promotion",
-        caption:
-          "Sin una versión anterior nombrada no hay rollback: solo hay un modelo en producción y ninguna salida.",
-        alt:
-          "Cuatro guardas que deciden si un candidato puede promoverse.",
-      },
+      heading: "Tracking y reproducibilidad de experiment runs",
       subtopicId: "S47-T1-A",
       paragraphs: [
-        "Tracking registra **parámetros, métricas, seed, artefactos y versión de dataset**. Reproducibilidad no es «el dashboard se ve bien»: es poder **re-ejecutar el run** con el mismo seed y params y obtener la métrica dentro de una tolerancia declarada. Sin seed presente y sin params no vacíos, el número es anécdota, no evidencia de promote.",
-        "Contrato de reproducibilidad. Entrada: `seed`, `params`, `metric`, `rerun_metric`, `tolerance`. Salida: `PASS` solo si el seed está presente, hay params y `|metric − rerun| ≤ tolerance`. Error local: delta fuera de tolerancia o params vacíos → `MARK_RUN_NONREPRODUCIBLE`. Si falta `tolerance` → `INVESTIGATE_RANDOMNESS` (incertidumbre, no breach silencioso).",
-        "En `CASO-TAC-047-1A` (priorización sintética en Tacna) el run con seed fijo, `depth=4` y f1 0.81 vs. rerun 0.805 (tol 0.01) es reproducible. Un run con params vacíos o delta 0.16 se marca no reproducible aunque el score «parezca» alto. Sin PII; el score no prueba fraude ni parentesco.",
+        "El **tracking** (seguimiento de experimentos) guarda cada corrida con sus parámetros, su semilla, su métrica y los archivos que produjo. La **semilla** (*seed*) es el número que fija la secuencia pseudoaleatoria. Si no la anotas, el mismo código con los mismos parámetros puede dar otro modelo, y no tendrás cómo recuperar el primero.",
+        "La métrica del caso es la **precision@50** de S34: cuántas de las 50 primeras solicitudes eran urgentes de verdad. Guardamos los **aciertos**, un número entero, porque así 41 y 40 se comparan sin los redondeos de `0.82 - 0.80`. Un modelo con 41 aciertos tiene una precision@50 de 0.82.",
+        "Reproducir es volver a ejecutar con lo anotado y comparar. En la misma máquina y con las mismas librerías, este código da el mismo número. Con otra versión de una librería o con una GPU pueden aparecer diferencias pequeñas. Para eso el equipo acuerda una **tolerancia**: la diferencia máxima que acepta entre la corrida y su repetición.",
+        "Una corrida sin semilla o sin parámetros no se puede repetir, así que recibe `MARK_RUN_NONREPRODUCIBLE`. La misma marca recibe la que se repitió y se alejó más de la tolerancia. En cambio, si falta la repetición o nadie acordó la tolerancia, todavía no sabes nada: la acción es `INVESTIGATE_RANDOMNESS`, es decir, probar varias semillas y medir cuánto varía la métrica.",
+        "El código entrena de verdad. Prueba tres pesos al azar para combinar espera y gravedad, y se queda con el que más acierta en los casos de entrenamiento. Con la misma configuración, la semilla 2 da 40 aciertos y la 7 da 46.",
       ],
       code: {
         language: 'python',
         title: "tracking_reproducibility.py",
-        code: `def reproducible(metric: float, rerun: float, tolerance: float, seed, params: dict) -> bool:
-    if seed is None or not params:
-        return False
-    return abs(metric - rerun) <= tolerance
+        code: `import random
 
-print("repro", reproducible(0.81, 0.805, 0.01, 42, {"depth": 4}))
-print("nonrepro", reproducible(0.81, 0.65, 0.01, 42, {"depth": 4}))
-print("missing_seed", reproducible(0.81, 0.805, 0.01, None, {"depth": 4}))`,
-        output: `repro True
-nonrepro False
-missing_seed False`,
+def solicitudes(seed, n):
+    """Casos sintéticos: espera y gravedad entre 0 y 1, y si eran urgentes."""
+    azar, casos = random.Random(seed), []
+    for _ in range(n):
+        espera, gravedad = azar.random(), azar.random()
+        ruido = azar.gauss(0, 0.15)  # sin ruido, el problema sería trivial
+        casos.append((espera, gravedad, 0.3 * espera + 0.7 * gravedad + ruido > 0.6))
+    return casos
+TRAIN, HOLDOUT = solicitudes(1, 60), solicitudes(2, 200)
+
+def aciertos(peso, casos, k):
+    orden = sorted(casos, key=lambda c: peso * c[0] + (1 - peso) * c[1], reverse=True)
+    return sum(urgente for _, _, urgente in orden[:k])
+
+def entrenar(seed, params):
+    azar = random.Random(seed)
+    pesos = [azar.random() for _ in range(params["intentos"])]
+    mejor = max(pesos, key=lambda peso: aciertos(peso, TRAIN, 15))
+    return aciertos(mejor, HOLDOUT, 50)
+
+# Error: anotar los parámetros y la métrica, pero no la semilla
+print("error: misma configuración", [entrenar(s, {"intentos": 3}) for s in (2, 7)])
+
+# Corrección: la corrida guarda la semilla y se comprueba repitiéndola
+def revisar(run, repeticion, tolerancia):
+    if run["seed"] is None or not run["params"]:
+        return "MARK_RUN_NONREPRODUCIBLE"
+    if repeticion is None or tolerancia is None:
+        return "INVESTIGATE_RANDOMNESS"
+    igual = abs(run["metric"] - repeticion) <= tolerancia
+    return "PASS" if igual else "MARK_RUN_NONREPRODUCIBLE"
+
+run = {"seed": 2, "params": {"intentos": 3}, "metric": entrenar(2, {"intentos": 3})}
+print("correccion: repetida", revisar(run, entrenar(run["seed"], run["params"]), 1))
+print("correccion: con otra semilla", revisar(run, entrenar(7, run["params"]), 1))
+print("correccion: sin tolerancia", revisar(run, 40, None))`,
+        output: `error: misma configuración [40, 46]
+correccion: repetida PASS
+correccion: con otra semilla MARK_RUN_NONREPRODUCIBLE
+correccion: sin tolerancia INVESTIGATE_RANDOMNESS`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "La semilla 0 existe",
         content:
-          "Evidencia mínima de S47-T1-A: seed presente + params no vacíos + rerun dentro de tolerancia. Breach → `MARK_RUN_NONREPRODUCIBLE`; missing → `INVESTIGATE_RANDOMNESS`.",
+          "Evidencia mínima de S47-T1-A: semilla, parámetros, métrica y una repetición dentro de la tolerancia. Comprueba la semilla con `is None`, porque `if not seed` rechaza la semilla 0, que es válida y muy común.",
       },
     },
     {
-      heading: "S47-T1-B · Lineage data/code/env y comparación honesta",
+      heading: "Lineage data/code/env y comparación honesta",
       figure: {
         id: "S47-model-lineage",
         caption:
-          "Sin datos, código y entorno anotados, un experimento no se puede volver a correr.",
+          "Los datos y el código cambian de una corrida a la otra, y cada una anota los suyos. El holdout y la métrica son los mismos, y por eso 41 y 39 se pueden comparar.",
         alt:
-          "Flujo de un experimento al registro y al serving, con datos, codigo y entorno acompanando cada paso.",
+          "Dos tablas con las mismas filas. El modelo vigente usa los datos ds-v2 y el código 3b8e0d1, y tiene 39 aciertos. El candidato usa ds-v3 y 9f2c1ab, y tiene 41. Las filas de holdout y de métrica son iguales en las dos.",
       },
       subtopicId: "S47-T1-B",
       paragraphs: [
-        "Habiendo fijado el rerun, el siguiente riesgo es **comparar manzanas con naranjas**. Un run solo es comparable si fija tres anclas de lineage: versión de datos, commit de código y entorno bloqueado (lockfile/imagen). Además, la **definición de métrica** y el **split** (holdout, no el train) deben ser idénticos entre baseline y candidato; si no, un F1=0.90 en train no es evidencia de promote.",
-        "Contrato de comparación. Entrada: `data`, `code`, `env`, `split`, `metric_definition`, `candidate`, `baseline`. Salida: `PASS` solo si el lineage está completo y `candidate > baseline` bajo la misma métrica/split. Error local: lineage incompleto o candidato que no supera baseline → `INVALIDATE_COMPARISON`. Si falta `baseline` → `RESTORE_LINEAGE`.",
-        "En `CASO-TAC-047-1B` (priorización sintética en Tacna) el holdout `holdout-v1` y la métrica `f1-v2` están fijados: el candidato 0.82 supera al baseline 0.78 con lineage `ds-v3` / `git:abc` / `lock:def`. Un run con `code=latest` y `split=train` se invalida aunque el score sea 0.90: no entra a la tabla de comparación honesta ni al registry.",
+        "El **linaje** (*lineage*) de S46 decía de dónde salió una tabla. El de un modelo dice con qué **datos**, qué **código** y qué **entorno** (las versiones de sus librerías) se entrenó. Los tres se anotan con un identificador que no cambia: `latest` o `main` señalan hoy un código y mañana otro, mientras que un commit como `9f2c1ab` señala siempre el mismo.",
+        "Ahora puedes comparar el candidato con el **modelo vigente**, el que atiende hoy y que sirve de *baseline*, el punto de comparación. Los datos de entrenamiento y el código pueden ser distintos, porque esa es la mejora que quieres probar. Lo que tiene que coincidir es la forma de medir: el mismo holdout y la misma métrica.",
+        "¿Por qué importa tanto? Un modelo medido en sus propios casos de entrenamiento parece mejor de lo que es, porque ya los vio. Y 45 aciertos en `holdout-v2` no superan a 39 en `holdout-v1` si los casos del segundo eran más difíciles. La resta de esos dos números no mide al modelo.",
+        "Hay cuatro respuestas. Si el candidato no tiene linaje fijo, se midió en train o usó otra medición, la comparación no vale: `INVALIDATE_COMPARISON`. Si falta la corrida del vigente, toca reconstruirla con `RESTORE_LINEAGE`. Con una comparación válida, el candidato gana (`PASS`) o el vigente se queda, `KEEP_BASELINE`. Un empate también deja al vigente, porque cambiar de modelo tiene costo y riesgo.",
       ],
       code: {
         language: 'python',
         title: "data_code_env_lineage_compare.py",
-        code: `def comparable(run: dict, baseline: float) -> bool:
-    lineage = all(run[k] for k in ("data", "code", "env", "split", "metric"))
-    versioned = run["code"] != "latest" and run["split"] != "train" and run["metric"] != "unknown"
-    return lineage and versioned and run["score"] > baseline
+        code: `import re
 
-baseline = 0.78
-runs = [
-    {"id": "r-ok", "data": "ds-v3", "code": "git:abc", "env": "lock", "split": "holdout-v1", "metric": "f1-v2", "score": 0.82},
-    {"id": "r-train", "data": "ds-v3", "code": "git:abc", "env": "lock", "split": "train", "metric": "f1-v2", "score": 0.90},
-    {"id": "r-latest", "data": "ds-v3", "code": "latest", "env": "lock", "split": "holdout-v1", "metric": "f1-v2", "score": 0.85},
-]
-for r in runs:
-    ok = comparable(r, baseline)
-    delta = round(r["score"] - baseline, 2) if ok else None
-    print(r["id"], "ok", ok, "delta", delta)`,
-        output: `r-ok ok True delta 0.04
-r-train ok False delta None
-r-latest ok False delta None`,
+vigente = {"id": "r-07", "data": "ds-v2", "code": "3b8e0d1", "env": "lock-52",
+           "split": "holdout-v1", "metric": "precision@50", "aciertos": 39}
+candidato = {**vigente, "id": "r-12", "data": "ds-v3", "code": "9f2c1ab", "aciertos": 41}
+en_train = {**candidato, "id": "r-13", "split": "train", "aciertos": 45}
+otro_holdout = {**candidato, "id": "r-14", "split": "holdout-v2", "aciertos": 45}
+codigo_movil = {**candidato, "id": "r-15", "code": "main"}
+
+# Error: quedarse con el número más alto
+corridas = [vigente, candidato, en_train, otro_holdout, codigo_movil]
+print("error: gana", max(corridas, key=lambda run: run["aciertos"])["id"])
+
+# Corrección: primero comprobar que los dos números miden lo mismo
+def linaje_fijo(run):
+    es_commit = re.fullmatch(r"[0-9a-f]{7,40}", run["code"]) is not None
+    return es_commit and bool(run["data"]) and bool(run["env"])
+
+def comparar(run, base):
+    if not linaje_fijo(run) or run["split"] == "train":
+        return "INVALIDATE_COMPARISON"
+    if base is None:
+        return "RESTORE_LINEAGE"
+    if (run["split"], run["metric"]) != (base["split"], base["metric"]):
+        return "INVALIDATE_COMPARISON"
+    return "PASS" if run["aciertos"] > base["aciertos"] else "KEEP_BASELINE"
+
+for run in corridas[1:]:
+    print("correccion:", run["id"], run["aciertos"], comparar(run, vigente))
+print("correccion: empate", comparar({**candidato, "aciertos": 39}, vigente))
+print("correccion: sin vigente", comparar(candidato, None))`,
+        output: `error: gana r-13
+correccion: r-12 41 PASS
+correccion: r-13 45 INVALIDATE_COMPARISON
+correccion: r-14 45 INVALIDATE_COMPARISON
+correccion: r-15 41 INVALIDATE_COMPARISON
+correccion: empate KEEP_BASELINE
+correccion: sin vigente RESTORE_LINEAGE`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "Qué puede cambiar y qué no",
         content:
-          "Antes de promover S47-T1-B, audita lineage completo y comparación homogénea. Un breach activa `INVALIDATE_COMPARISON` y una ausencia activa `RESTORE_LINEAGE`.",
+          "Antes de promover un candidato, mira qué cambió entre las dos corridas. Si cambiaron los datos de entrenamiento o el código, comparas dos modelos. Si cambió el holdout o la métrica, comparas dos exámenes.",
       },
     },
     {
-      heading: "S47-T2-A · Firmas de I/O, stages del registry y approvals",
+      heading: "Firmas de I/O, stages del registry y approvals",
       figure: {
-        id: "S47-shadow-vs-canary",
+        id: "S47-registry-promotion",
         caption:
-          "Shadow responde a «¿se cae?»; canary a «¿empeora la calidad para alguien real?». No se saltan.",
+          "Las guardas se leen de arriba abajo. Una firma distinta se rechaza aunque esté aprobada, y una aprobación de otra versión cuenta como si faltara.",
         alt:
-          "Tres barras con el porcentaje de tráfico que ve la salida en shadow, canary y despliegue completo.",
+          "Una versión pasa por tres guardas en orden. Con otra firma o fuera de staging, recibe DENY_MODEL_PROMOTION. Sin aprobación para su digest, REQUEST_MODEL_APPROVAL. Si la jefatura respondió no, DENY_MODEL_PROMOTION. En otro caso, recibe el alias challenger.",
       },
       subtopicId: "S47-T2-A",
       paragraphs: [
-        "Con un candidato que ya ganó en holdout, el **registry** exige otra capa de gobernanza. Una firma fija nombres y tipos de entrada/salida (el **contrato del servicio**, no un dict inventado por el run). En la práctica moderna de MLflow se prefieren **alias** (`champion`/`challenger`) y tags de validación por versión; en este lab modelamos el mismo gate con un entorno gobernado (`staging` antes de `production`). La aprobación es **independiente del digest**: un hash correcto sin `approved=True` no autoriza el entorno de producción.",
-        "Contrato de promoción. Entrada: `input_signature`, `output_signature`, `stage`, `approved` y el contrato de servicio `SERVICE_SIG`. Salida: `PASS` solo si la firma del modelo **coincide** con `SERVICE_SIG`, el stage es `staging` y hay aprobación explícita. Error local: firma rota, stage ilegal o promote a production sin approve → `DENY_MODEL_PROMOTION`. Si falta `approved` → `REQUEST_MODEL_APPROVAL`.",
-        "En `CASO-TAC-047-2A` el ranker de priorización en Tacna declara firma `age:int`, `region:str` → `priority:float`, stage `staging` y `approved=True` (equivalente didáctico a un alias de pre-producción con tag de aprobación). Un fixture con firma rota y `stage=production` sin approve se deniega (`DENY_MODEL_PROMOTION`) aunque el digest del artefacto exista: la igualdad es contra el contrato del servicio, no contra «lo que el run diga».",
+        "La **firma** de un modelo fija el nombre y el tipo de cada entrada y de la salida (I/O, *input/output*). El servicio de Tacna envía `espera_h: float` y `area: str`, y espera `prioridad: float`. La firma del candidato se compara con la del **servicio**. Si nadie las compara, un modelo que pide otra columna pasa la revisión y falla con la primera solicitud.",
+        "El **stage** (etapa) dice en qué entorno está la versión. Aquí hay dos: `staging`, el entorno de prueba, y `production`. MLflow, uno de los registros más usados, marcó sus stages como obsoletos y recomienda etiquetas y **alias**. Un alias es un nombre que apunta a una versión y se puede mover: `champion` señala la que atiende hoy y `challenger`, la que aspira a reemplazarla.",
+        "La **aprobación** es la decisión de una persona sobre una versión concreta, y por eso guarda el **digest** (la huella del archivo, de S44) que esa persona revisó. Si mañana alguien reemplaza el archivo, el digest cambia y la aprobación deja de servir. Un `approved=True` suelto no dice quién aprobó ni qué, así que serviría para cualquier archivo.",
+        "Una firma distinta, un stage que no es `staging` o un rechazo explícito dan `DENY_MODEL_PROMOTION`. Si no hay aprobación, o es de otro digest, la acción es `REQUEST_MODEL_APPROVAL`: pedirla. Al aprobar, la versión recibe el alias `challenger`. El alias `champion` se mueve al final, después del canary de T4.",
       ],
       code: {
         language: 'python',
         title: "signatures_stages_approvals.py",
-        code: `SERVICE_SIG = {
-    "input": {"age": "int", "region": "str"},
-    "output": {"priority": "float"},
+        code: `SERVICIO = {"input": {"espera_h": "float", "area": "str"}, "output": {"prioridad": "float"}}
+HUELLA_120, HUELLA_121 = "sha256:" + "a1" * 32, "sha256:" + "b2" * 32
+
+version = {
+    "version": "1.2.0", "digest": HUELLA_120, "stage": "staging", "firma": SERVICIO,
+    "aprobacion": {"approved": True, "por": "jefatura-atencion", "digest": HUELLA_120},
 }
+reemplazada = {**version, "version": "1.2.1", "digest": HUELLA_121}  # otro archivo, misma aprobación
 
-def can_promote(stage: str, approved: bool, inp: dict, out: dict) -> bool:
-    sig_ok = inp == SERVICE_SIG["input"] and out == SERVICE_SIG["output"]
-    return stage == "staging" and approved and sig_ok
+# Error: mirar solo la marca de aprobado
+print("error: 1.2.1 aprobada", reemplazada["aprobacion"]["approved"])
 
-print("ok", can_promote("staging", True, {"age": "int", "region": "str"}, {"priority": "float"}))
-print("prod_no_approve", can_promote("production", False, {"age": "int", "region": "str"}, {"priority": "float"}))
-print("bad_sig", can_promote("staging", True, {"age": "str"}, {}))`,
-        output: `ok True
-prod_no_approve False
-bad_sig False`,
+# Corrección: comparar la firma con la del servicio y la aprobación con el digest
+def revisar(v):
+    aprobacion = v["aprobacion"]
+    if v["firma"] != SERVICIO or v["stage"] != "staging":
+        return "DENY_MODEL_PROMOTION"
+    if aprobacion is None or aprobacion["digest"] != v["digest"]:
+        return "REQUEST_MODEL_APPROVAL"
+    return "PASS" if aprobacion["approved"] else "DENY_MODEL_PROMOTION"
+
+alias = {"champion": "1.1.0"}
+for v in (reemplazada, version):
+    decision = revisar(v)
+    if decision == "PASS":
+        alias["challenger"] = v["version"]
+    print("correccion:", v["version"], decision, alias)
+
+otra_firma = {"input": {"espera_h": "str", "area": "str"}, "output": {"prioridad": "float"}}
+print("otra firma", revisar({**version, "firma": otra_firma}))
+print("ya en production", revisar({**version, "stage": "production"}))`,
+        output: `error: 1.2.1 aprobada True
+correccion: 1.2.1 REQUEST_MODEL_APPROVAL {'champion': '1.1.0'}
+correccion: 1.2.0 PASS {'champion': '1.1.0', 'challenger': '1.2.0'}
+otra firma DENY_MODEL_PROMOTION
+ya en production DENY_MODEL_PROMOTION`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "Un rechazo no es una ausencia",
         content:
-          "La revisión de S47-T2-A conserva firma compatible y aprobación trazada; no conviertas `DENY_MODEL_PROMOTION` ni `REQUEST_MODEL_APPROVAL` en éxito silencioso.",
+          "La revisión de S47-T2-A distingue dos cosas: `approved: False` es una respuesta y no se vuelve a pedir la firma sin cambiar algo. Una aprobación ausente, o de otro archivo, es una pregunta que nadie ha contestado.",
       },
     },
     {
-      heading: "S47-T2-B · Artefactos, model card y compatibilidad de features",
+      heading: "Artefactos, model card y compatibilidad de features",
       subtopicId: "S47-T2-B",
       paragraphs: [
-        "El registry no solo guarda un pickle: el artefacto necesita **digest** (p. ej. `sha256:…`), la **misma versión de features** en train y serving, y una **model card** con uso, límites, métricas y riesgos. Sin card, el equipo de producto no sabe cuándo el score no aplica; con skew de features, el modelo «funciona» sobre otra realidad.",
-        "Contrato de artefacto. Entrada: `artifact_digest`, `feature_version`, `serving_feature_version`, `card_sections`. Salida: `PASS` solo si el digest es versionado, las features coinciden y la card cubre use/limits/metrics/risks. Error local: digest `latest`, skew o card incompleta → `REJECT_MODEL_ARTIFACT`. Si falta `card_sections` → `COMPLETE_MODEL_CARD`.",
-        "En `CASO-TAC-047-2B` (ranker sintético de atención en Tacna) el artefacto `sha256:model` sirve `features-v3` en train y serving con card de cuatro secciones (uso, límites, métricas, riesgos). Un digest `latest` con `features-v2` en serving y card solo de `use` se rechaza: no hay promote ni canary sin artefacto gobernado.",
+        "El **artefacto** es el archivo del modelo entrenado. Antes de servirlo hay que comprobar que es el archivo aprobado y que las features se calculan igual que en el entrenamiento. También hace falta que alguien haya escrito para qué sirve y para qué no.",
+        "Lo primero se comprueba con el digest, calculado de nuevo sobre los bytes del archivo. Mirar que el texto empiece por `sha256:` no comprueba nada: `sha256:modelo` también empieza así. Lo segundo compara la **versión de las features**, como `features-v3`, que registró el entrenamiento con la que usa el servicio.",
+        "Lo tercero está en la **model card** de S35, la ficha del modelo. Aquí exige cuatro secciones con texto: uso previsto, límites, métricas y riesgos. Una sección vacía cuenta como ausente, porque quien la lee queda igual de desinformado. El código revisa que haya texto; si ese texto es cierto lo juzga una persona.",
+        "Un digest que no coincide o una versión distinta de features dan `REJECT_MODEL_ARTIFACT`: ese archivo no se sirve. Una ficha ausente o incompleta da `COMPLETE_MODEL_CARD`, porque el archivo puede estar bien y lo que falta es escribir. Mientras tanto tampoco se sirve.",
       ],
       code: {
         language: 'python',
         title: "artifacts_card_compat.py",
-        code: `REQUIRED = {"use", "limits", "metrics", "risks"}
+        code: `import hashlib
 
-def artifact_ok(digest: str, train_fv: str, serve_fv: str, card: set) -> bool:
-    return digest.startswith("sha256:") and train_fv == serve_fv and REQUIRED <= card
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
+aprobado, recibido = b"pesos del modelo 1.2.0", b"pesos del modelo 1.2.0-prueba"
 
-print("ok", artifact_ok("sha256:model", "features-v3", "features-v3", REQUIRED))
-print("skew", artifact_ok("sha256:model", "features-v3", "features-v2", REQUIRED))
-print("thin_card", artifact_ok("latest", "features-v3", "features-v3", {"use"}))`,
-        output: `ok True
-skew False
-thin_card False`,
+def huella(contenido):
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+ficha = {
+    "uso": "ordenar solicitudes para revisión humana",
+    "limites": "no usar fuera de la mesa de atención",
+    "metricas": "precision@50 0.82 en holdout-v1",
+    "riesgos": "deja abajo los casos de áreas con pocos datos",
+}
+
+# Error: mirar solo cómo empieza el digest
+print("error: parece digest", "sha256:modelo".startswith("sha256:"))
+
+# Corrección: calcular la huella del archivo que se va a servir
+def revisar(contenido, digest, fv_train, fv_serve, card):
+    if huella(contenido) != digest or fv_train != fv_serve:
+        return "REJECT_MODEL_ARTIFACT"
+    faltan = [s for s in SECCIONES if not (card or {}).get(s, "").strip()]
+    return f"COMPLETE_MODEL_CARD {faltan}" if faltan else "PASS"
+
+digest = huella(aprobado)
+print("correccion: aprobado", revisar(aprobado, digest, "features-v3", "features-v3", ficha))
+print("correccion: otro archivo", revisar(recibido, digest, "features-v3", "features-v3", ficha))
+print("otras features", revisar(aprobado, digest, "features-v3", "features-v2", ficha))
+print("ficha a medias", revisar(aprobado, digest, "features-v3", "features-v3", {**ficha, "riesgos": " "}))`,
+        output: `error: parece digest True
+correccion: aprobado PASS
+correccion: otro archivo REJECT_MODEL_ARTIFACT
+otras features REJECT_MODEL_ARTIFACT
+ficha a medias COMPLETE_MODEL_CARD ['riesgos']`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "La misma etiqueta no garantiza el mismo cálculo",
         content:
-          "Contrato S47-T2-B: demuestra digest, card y compatibilidad verificadas. Falla cerrada con `REJECT_MODEL_ARTIFACT` y deriva incertidumbre mediante `COMPLETE_MODEL_CARD`.",
+          "Contrato S47-T2-B: la versión de features detecta un cambio que alguien anotó. Si el servicio cambia el cálculo y conserva la etiqueta `features-v3`, esta revisión pasa. Por eso T3 compara los valores.",
       },
     },
     {
-      heading: "S47-T3-A · Paridad batch/online y feature consistency",
+      heading: "Paridad batch/online y feature consistency",
       subtopicId: "S47-T3-A",
       paragraphs: [
-        "Habiendo registrado el modelo, el riesgo clásico de production es el **training-serving skew**: el batch de entrenamiento calcula features de un modo y el path online de otro. Batch y online deben compartir transformación o contract tests; el leakage (usar información del futuro o del label) invalida el servicio aunque el F1 de laboratorio sea alto.",
-        "Contrato de paridad. Entrada: `batch_features`, `online_features`, `leakage`, `contract_tests`. Salida: `PASS` solo si las firmas/vectores coinciden, no hay leakage y hay al menos tres contract tests. Error local: skew o leakage → `DISABLE_INCONSISTENT_SERVING`. Si falta `contract_tests` → `TRACE_FEATURE_PIPELINE`.",
-        "En `CASO-TAC-047-3A` el path batch y el path online de priorización en Tacna emiten el mismo vector `[0.1, 0.4, 0.8]` con `leakage=False` y al menos 3 contract tests. Si online diverge o hay leakage, se deshabilita el serving **antes** del canary. Sin PII; el score de prioridad no es veredicto de conducta ni de parentesco.",
+        "Las mismas features se calculan en dos lugares. La ruta **por lotes** (*batch*) procesa muchos casos juntos para entrenar. La ruta **en línea** (*online*) calcula las de una sola solicitud mientras alguien espera. Suelen escribirlas personas distintas, y ahí nace el skew: una divide la espera entre 24 y la otra entre 12.",
+        "Hay **paridad** cuando las dos rutas dan el mismo vector para el mismo caso. Se comprueba calculando unos casos por ambos caminos. La comparación usa `math.isclose`, que viste en S27, porque `0.1 + 0.2` y `0.3` difieren en el último decimal sin que haya error. La solución de fondo es que las dos rutas llamen a la misma función.",
+        "La paridad no protege de la otra trampa. Si las dos rutas usan un dato posterior a la decisión, coinciden y las dos hacen **leakage** (información que no existía al decidir). Por eso cada feature guarda la hora de su dato, que debe ser anterior a la decisión. Vale la regla de S32: el instante de decidir queda fuera.",
+        "Queda lo que hay que probar en cada cambio, las **pruebas de contrato**: valores vacíos, unidades y fechas. Una diferencia entre rutas, un dato posterior o una prueba fallida dan `DISABLE_INCONSISTENT_SERVING`: el modelo no atiende. Si nadie ejecutó las pruebas, la acción es `TRACE_FEATURE_PIPELINE`, seguir cada feature hasta su origen y probarla.",
       ],
       code: {
         language: 'python',
         title: "batch_online_feature_consistency.py",
-        code: `def feature_parity(batch, online, leakage: bool, tests: int) -> bool:
-    return batch == online and not leakage and tests >= 3
+        code: `import math
 
-print("ok", feature_parity([0.1, 0.4, 0.8], [0.1, 0.4, 0.8], False, 3))
-print("skew", feature_parity([0.1, 0.4, 0.8], [0.1, 0.5, 0.8], False, 3))
-print("leak", feature_parity([0.1, 0.4, 0.8], [0.1, 0.4, 0.8], True, 0))`,
-        output: `ok True
-skew False
-leak False`,
+caso = {"espera_h": 6, "visitas": 3}
+version = {"entrenamiento": "features-v3", "servicio": "features-v3"}
+
+def por_lotes(c):
+    return [c["espera_h"] / 24, c["visitas"] / 10]
+
+def en_linea(c):  # otra persona la escribió y dividió entre 12
+    return [c["espera_h"] / 12, c["visitas"] / 10]
+
+# Error: comparar la versión anotada y confiar
+print("error: misma versión", version["entrenamiento"] == version["servicio"], por_lotes(caso), en_linea(caso))
+
+# Corrección: comparar los valores, las horas y las pruebas
+def mismo_vector(a, b):
+    return len(a) == len(b) and all(math.isclose(x, y, abs_tol=1e-9) for x, y in zip(a, b))
+
+def revisar(lotes, linea, horas, decision, pruebas):
+    if not mismo_vector(lotes, linea) or any(hora >= decision for hora in horas):
+        return "DISABLE_INCONSISTENT_SERVING"
+    if not pruebas:
+        return "TRACE_FEATURE_PIPELINE"
+    return "PASS" if all(pruebas.values()) else "DISABLE_INCONSISTENT_SERVING"
+
+pruebas = {"vacios": True, "unidades": True, "fechas": True}
+x = por_lotes(caso)
+print("correccion: entre 12", revisar(x, en_linea(caso), [80, 95], 100, pruebas))
+print("correccion: misma función", revisar(x, por_lotes(caso), [80, 95], 100, pruebas))
+print("leakage", revisar(x, x, [80, 130], 100, pruebas))
+print("sin pruebas", revisar(x, x, [80, 95], 100, {}))
+print("redondeo", 0.1 + 0.2 == 0.3, mismo_vector([0.1 + 0.2], [0.3]))`,
+        output: `error: misma versión True [0.25, 0.3] [0.5, 0.3]
+correccion: entre 12 DISABLE_INCONSISTENT_SERVING
+correccion: misma función PASS
+leakage DISABLE_INCONSISTENT_SERVING
+sin pruebas TRACE_FEATURE_PIPELINE
+redondeo False True`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "Prueba con casos raros",
         content:
-          "Para S47-T3-A, el artefacto comprobable es paridad de features en fixtures. Sin él corresponde `DISABLE_INCONSISTENT_SERVING` o, si faltan datos, `TRACE_FEATURE_PIPELINE`.",
+          "Para S47-T3-A, elige casos con valores vacíos, ceros y fechas en el límite. Dos fórmulas distintas pueden coincidir en un caso cómodo: con cero horas de espera, dividir entre 12 o entre 24 da lo mismo.",
       },
     },
     {
-      heading: "S47-T3-B · Latencia, batching y fallback seguro",
+      heading: "Latencia, batching y fallback seguro",
       subtopicId: "S47-T3-B",
       paragraphs: [
-        "Con features alineadas, el serving aún puede fallar por **latencia y capacidad**. Se presupuesta p95/p99, se acota el batch size y se exige un fallback **probado** (reglas o modelo previo menos capaz). Un fallback «none» o no ensayado convierte el timeout en caída silenciosa del producto.",
-        "Contrato de SLO. Entrada: `p95_ms`, `slo_ms`, `batch_size`, `fallback`, `fallback_tested`. Salida: `PASS` solo si p95 ≤ SLO, batch en rango seguro (1–64) y fallback tipado/probado. Error local: p95 fuera de presupuesto, batch excesivo o fallback ausente → `ACTIVATE_SAFE_FALLBACK`. Si falta `fallback_tested` → `TUNE_BATCH_OR_CAPACITY`.",
-        "En `CASO-TAC-047-3B` el ranker de priorización en Tacna reporta p95 120 ms con SLO 180 ms, batch 16 y fallback `rules-v2` ensayado en staging. Un p95 900 ms con batch 512 y fallback `none` activa `ACTIVATE_SAFE_FALLBACK` y bloquea la promoción a tráfico real.",
+        "Con las features correctas, el servicio aún puede tardar demasiado. El **p95** es el tiempo que no superan 95 de cada 100 solicitudes, y muestra a quienes más esperan. El promedio los esconde: 90 solicitudes de 100 ms y 10 de 900 ms promedian 180 ms y cumplen un límite de 200, aunque una de cada diez espere casi un segundo.",
+        "El **batching** (agrupar en lotes) calcula varias solicitudes a la vez y aprovecha mejor la máquina. A cambio, cada una espera a que se llene el lote. Por eso el tamaño máximo sale de una prueba de carga. En este laboratorio es 64, el mayor que se probó, y un número más alto no tiene ninguna medición que lo respalde.",
+        "El **fallback** es la respuesta de respaldo para cuando el modelo no llega a tiempo: unas reglas fijas o la versión anterior. Ordena peor, pero responde. Hay que ensayarlo antes, midiendo cuánto tarda, porque un respaldo que nadie probó puede fallar en el mismo momento que el modelo.",
+        "El servicio está listo con el p95 dentro del **SLO** (el límite prometido) y un respaldo que, en el ensayo, también cupo en él. Si el p95 se pasa y hay respaldo, la acción es `ACTIVATE_SAFE_FALLBACK`. Si se pasa y no hay respaldo, o el lote supera el máximo, queda ajustar: `TUNE_BATCH_OR_CAPACITY`, con lotes menores o más máquinas. Si solo falta el ensayo, `REHEARSE_FALLBACK`.",
       ],
       code: {
         language: 'python',
         title: "latency_batching_fallback.py",
-        code: `def slo_ok(p95_ms: int, slo_ms: int, batch: int, fallback: str, tested: bool) -> bool:
-    return p95_ms <= slo_ms and 1 <= batch <= 64 and fallback.startswith("rules-") and tested
+        code: `import math
 
-print("ok", slo_ok(120, 180, 16, "rules-v2", True))
-print("slow", slo_ok(900, 180, 16, "rules-v2", True))
-print("no_fallback", slo_ok(120, 180, 512, "none", False))`,
-        output: `ok True
-slow False
-no_fallback False`,
+SLO_MS, MAX_LOTE = 200, 64
+tiempos = [100] * 90 + [900] * 10
+
+# Error: usar el promedio como medida de espera
+promedio = sum(tiempos) / len(tiempos)
+print("error: promedio", promedio, "cumple", promedio <= SLO_MS)
+
+# Corrección: el p95 deja ver a los más lentos
+def p95(valores):
+    ordenados = sorted(valores)
+    return ordenados[math.ceil(0.95 * len(ordenados)) - 1]
+print("correccion: p95", p95(tiempos), "cumple", p95(tiempos) <= SLO_MS)
+
+def decidir(tiempos, lote, ensayo_ms):
+    respaldo = ensayo_ms is not None and ensayo_ms <= SLO_MS
+    if not 1 <= lote <= MAX_LOTE:
+        return "TUNE_BATCH_OR_CAPACITY"
+    if p95(tiempos) > SLO_MS:
+        return "ACTIVATE_SAFE_FALLBACK" if respaldo else "TUNE_BATCH_OR_CAPACITY"
+    return "PASS" if respaldo else "REHEARSE_FALLBACK"
+
+rapidos = [100] * 95 + [900] * 5
+print("lento con respaldo", decidir(tiempos, 16, 40))
+print("lento sin respaldo", decidir(tiempos, 16, None))
+print("listo", decidir(rapidos, 16, 40))
+print("sin ensayo", decidir(rapidos, 16, None))
+print("lote sin probar", decidir(rapidos, 512, 40))`,
+        output: `error: promedio 180.0 cumple True
+correccion: p95 900 cumple False
+lento con respaldo ACTIVATE_SAFE_FALLBACK
+lento sin respaldo TUNE_BATCH_OR_CAPACITY
+listo PASS
+sin ensayo REHEARSE_FALLBACK
+lote sin probar TUNE_BATCH_OR_CAPACITY`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "Cómo se lee un p95",
         content:
-          "Promoción de S47-T3-B: prueba SLO de latencia y fallback probado y registra por separado `ACTIVATE_SAFE_FALLBACK` (breach) y `TUNE_BATCH_OR_CAPACITY` (missing).",
+          "Promoción de S47-T3-B: con 100 tiempos ordenados, el p95 es el que ocupa el puesto 95. `math.ceil` redondea hacia arriba para no elegir un puesto anterior, y el `- 1` aparece porque las listas empiezan en 0.",
       },
     },
     {
-      heading: "S47-T4-A · Shadow, canary y monitoring hooks",
+      heading: "Shadow: medir sin que nadie vea la respuesta",
+      figure: {
+        id: "S47-shadow-vs-canary",
+        caption:
+          "En shadow el modelo nuevo recibe copias y ninguna persona ve su respuesta. En el canary la ve un 5 %. El despliegue completo llega después de las dos etapas.",
+        alt:
+          "Tres barras con el porcentaje de personas que ve la respuesta del modelo nuevo: 0 % en shadow, 5 % en el canary y 100 % en el despliegue completo.",
+      },
+      paragraphs: [
+        "El modelo ya cumple en las pruebas, pero nunca ha visto el tráfico de hoy. En **shadow** (en sombra) recibe una copia de cada solicitud real y responde, y su respuesta se guarda sin mostrarse. La persona siempre recibe la del modelo vigente, así que un error del candidato no la afecta.",
+        "Shadow descubre fallos técnicos: solicitudes que rompen el modelo, tiempos altos y respuestas muy distintas a las del vigente. Lo que no puede medir es el efecto de usarlas, porque nadie trabajó con ese orden. Para eso hace falta el canary, que sí muestra la respuesta a unas pocas personas.",
+        "Dos cuidados. La copia gasta máquina, así que el servicio vigente necesita capacidad de sobra. Y el candidato no debe escribir ni enviar nada: si guardara la prioridad en la tabla real, dejaría de ser una prueba.",
+      ],
+    },
+    {
+      heading: "Shadow, canary y monitoring hooks",
       figure: {
         id: "S47-canary-budget",
         caption:
-          "Un canary se detiene si falla cualquiera de sus cuatro presupuestos, no solo el de error.",
+          "El orden importa: primero se busca un daño visible y solo después se pregunta si la muestra alcanza. Tres errores en cinco solicitudes ya son motivo para parar.",
         alt:
-          "Barras comparadas de los cuatro presupuestos que vigila un canary: error, latencia, costo y saturacion.",
+          "Un canary al 5 % pasa por tres guardas en orden. Con errores sobre 1 % o una caída de calidad de más de 5 puntos recibe STOP_CANARY. Con menos de 200 solicitudes o un monitor apagado recibe COLLECT_MORE_SHADOW_EVIDENCE. En otro caso, PASS.",
       },
       subtopicId: "S47-T4-A",
       paragraphs: [
-        "El modelo ya sirve con SLO; ahora el tráfico se abre con cuidado. **Shadow** observa sin decidir; **canary** recibe un presupuesto de tráfico (p. ej. ≤ 10%) y los monitoring hooks comparan calidad, drift y errores antes de promover. Un mode `full` al 100% sin hooks no es canary: es un deploy a ciegas.",
-        "Contrato de canary. Entrada: `mode`, `traffic_pct`, `quality_delta`, `max_quality_drop`, `error_rate`, `max_error_rate`, `hooks`. Salida: `PASS` solo si mode es shadow/canary, tráfico ≤ 10%, calidad dentro de presupuesto (`quality_delta ≥ −max_quality_drop`), **errores bajo el techo** (`error_rate ≤ max_error_rate`) y hooks activos. Error local: over-traffic, calidad caída o hooks off → `STOP_CANARY`. Si falta `hooks` → `COLLECT_MORE_SHADOW_EVIDENCE`.",
-        "En `CASO-TAC-047-4A` el equipo abre canary al 5% del tráfico de priorización en Tacna: error 0.4% bajo el techo, `quality_delta` dentro del presupuesto y hooks de calidad/drift activos → puede continuar. Un mode `full` al 100% con caída de calidad −0.2 y hooks apagados se detiene de inmediato (`STOP_CANARY`).",
+        "El **canary** de S44 daba a la versión nueva una parte pequeña del tráfico y medía sus errores. Con un modelo eso no alcanza, porque puede responder sin errores y ordenar mal. Por eso se mide también la **calidad**: qué proporción de las prioridades que dio cada modelo confirmó el equipo al revisar el caso.",
+        "La calidad se compara con la del vigente **durante las mismas horas**. Si comparas el canary de un lunes con el promedio de la semana pasada, mides sobre todo la diferencia entre los días. Aquí el límite es una caída de 5 puntos y un 1 % de errores, y el tráfico del canary no pasa del 10 %.",
+        "Los **hooks de monitoreo** son funciones que el servicio llama después de cada respuesta para registrar datos. Este canary necesita tres: errores, calidad y **drift** (el cambio en los datos que entran, de S46). Si uno está apagado, falta una de las señales con las que decides.",
+        "Un límite superado detiene el canary con `STOP_CANARY`, aunque la muestra sea pequeña. Si no hay daño visible, pero hay menos de 200 solicitudes o falta un monitor, la acción es `COLLECT_MORE_SHADOW_EVIDENCE`: volver a shadow, donde nadie queda expuesto, y reunir lo que falta.",
       ],
       code: {
         language: 'python',
         title: "shadow_canary_monitoring.py",
-        code: `def canary_ok(mode: str, traffic_pct: float, quality_delta: float, max_drop: float, error_rate: float, max_err: float, hooks: bool) -> bool:
-    quality_ok = quality_delta >= -max_drop
-    return (
-        mode in {"shadow", "canary"}
-        and traffic_pct <= 10
-        and quality_ok
-        and error_rate <= max_err
-        and hooks
-    )
+        code: `MONITORES = {"errores", "calidad", "drift"}
+MAX_ERROR, MAX_CAIDA, MIN_MUESTRA = 0.01, 0.05, 200
 
-print("ok", canary_ok("canary", 5, -0.01, 0.05, 0.004, 0.01, True))
-print("over", canary_ok("full", 100, -0.2, 0.05, 0.1, 0.01, False))
-print("quality_drop", canary_ok("canary", 5, -0.2, 0.05, 0.004, 0.01, True))`,
-        output: `ok True
-over False
-quality_drop False`,
+vigente = {"n": 3800, "errores": 8, "aciertos": 3040}
+canary = {"n": 200, "errores": 1, "aciertos": 140}
+
+# Error: mirar todo el servicio junto
+total = {k: vigente[k] + canary[k] for k in vigente}
+print("error: calidad total", round(total["aciertos"] / total["n"], 3))
+
+# Corrección: medir el canary aparte y compararlo con el vigente
+def tasa(grupo, campo):
+    return round(grupo[campo] / grupo["n"], 4)
+print("correccion: canary", tasa(canary, "aciertos"), "vigente", tasa(vigente, "aciertos"))
+
+def decidir(porcentaje, nuevo, base, monitores):
+    if porcentaje > 10:
+        return "STOP_CANARY"
+    if tasa(nuevo, "errores") > MAX_ERROR:
+        return "STOP_CANARY"
+    if round(tasa(base, "aciertos") - tasa(nuevo, "aciertos"), 4) > MAX_CAIDA:
+        return "STOP_CANARY"
+    if nuevo["n"] < MIN_MUESTRA or not MONITORES <= monitores:
+        return "COLLECT_MORE_SHADOW_EVIDENCE"
+    return "PASS"
+
+print("correccion:", decidir(5, canary, vigente, MONITORES))
+print("sano", decidir(5, {**canary, "aciertos": 162}, vigente, MONITORES))
+print("sin drift", decidir(5, {**canary, "aciertos": 162}, vigente, {"errores", "calidad"}))
+print("cinco solicitudes, tres errores", decidir(5, {"n": 5, "errores": 3, "aciertos": 4}, vigente, MONITORES))`,
+        output: `error: calidad total 0.795
+correccion: canary 0.7 vigente 0.8
+correccion: STOP_CANARY
+sano PASS
+sin drift COLLECT_MORE_SHADOW_EVIDENCE
+cinco solicitudes, tres errores STOP_CANARY`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "La calidad llega con retraso",
         content:
-          "El dueño de S47-T4-A acepta solo canary con criterio promote/stop; una violación produce `STOP_CANARY` y un registro incompleto produce `COLLECT_MORE_SHADOW_EVIDENCE`.",
+          "El dueño de S47-T4-A decide también cuánto esperar. Un error se ve al instante, pero saber si una solicitud era urgente toma lo que tarde el equipo en revisarla. Un canary que termina antes solo ha medido errores.",
       },
     },
     {
-      heading: "S47-T4-B · Rollback, retirement y audit trail",
+      heading: "Rollback, retirement y audit trail",
       subtopicId: "S47-T4-B",
       paragraphs: [
-        "Si el canary falla — o si una versión envejeció — el camino CF-4 exige **rollback al last-known-good** con features compatibles y **retirement** auditado: se bloquea uso nuevo, se conserva evidencia y se registra quién retiró qué. Borrar el trace para «reducir ruido» destruye el gate de auditoría.",
-        "Contrato de restauración. Entrada: `current`, `last_good`, `compatible_features`, `rollback_tested`, `retired`, `audit_entry`. Salida: `PASS` solo si hay last-good distinto del current, features compatibles, rollback ensayado, retiro registrado y audit entry. Error local: incompatibilidad o rollback no probado → `ROLLBACK_TO_LAST_GOOD`. Si falta `audit_entry` → `REVIEW_RETIREMENT`.",
-        "En `CASO-TAC-047-4B` el equipo de priorización en Tacna restaura de `1.2.0` a `1.1.0` (last-known-good) con features compatibles, rollback ensayado en staging, `1.0.0` retirado y `audit_entry` firmado. Un path con `compatible_features=False` o rollback no probado fuerza `ROLLBACK_TO_LAST_GOOD`. Un `retired` vacío o un `audit_entry` ausente no son eso: no hay nada roto en el artefacto al que vuelves, falta la constancia de quién retiró qué, así que la ruta es `REVIEW_RETIREMENT` — nunca se borra el trace para «limpiar» el tablero.",
+        "Detener un canary es sencillo, porque el modelo vigente sigue ahí y recupera ese 5 %. El rollback hace falta después: la versión nueva ya es `champion`, atiende a todos y el monitoreo descubre que ordena peor. Volver atrás es mover el alias `champion` a la última versión buena, la *last-known-good*.",
+        "Para que funcione ese día, la versión previa cumple cuatro condiciones. Es distinta de la actual, no está retirada y usa las mismas features que el servicio calcula hoy. Además, su ensayo de vuelta cupo en el **RTO** (el tiempo máximo de recuperación, de S46).",
+        "Tener listo el camino de vuelta no significa usarlo. Si la versión en uso falla y el camino está listo, la acción es `ROLLBACK_TO_LAST_GOOD`. Si falla y no hay adónde volver, una versión incompatible empeoraría las cosas: atiendes con el respaldo de T3, `ACTIVATE_SAFE_FALLBACK`. Con todo sano y sin camino, prepáralo antes de que haga falta: `REHEARSE_ROLLBACK`.",
+        "El **retiro** (*retirement*) saca una versión de uso sin borrarla: deja de recibir tráfico y sus archivos y métricas se conservan. Cada versión retirada necesita una entrada de **auditoría** que diga quién la retiró y por qué. Si falta, la acción es `REVIEW_RETIREMENT`. Que no haya versiones retiradas no es un problema, porque no hay nada que explicar.",
+        "El orden vuelve a contar. Si la versión en uso falla, primero vuelves atrás y luego completas la auditoría, porque las personas afectadas no pueden esperar un registro. Borrar las métricas de la versión que falló sería el error contrario: sin ellas, nadie sabrá qué evitar la próxima vez.",
       ],
       code: {
         language: 'python',
         title: "rollback_retire_audit.py",
-        code: `def rollback_safe(current: str, last_good: str, compatible: bool, tested: bool, retired: set, audit: bool) -> bool:
-    return current != last_good and compatible and tested and bool(retired) and audit
+        code: `RTO_S, FEATURES_HOY = 120, "features-v3"
 
-print("ok", rollback_safe("1.2.0", "1.1.0", True, True, {"1.0.0"}, True))
-print("incompat", rollback_safe("1.2.0", "1.1.0", False, True, {"1.0.0"}, True))
-print("no_audit", rollback_safe("1.2.0", "1.1.0", True, True, set(), False))`,
-        output: `ok True
-incompat False
-no_audit False`,
+estado = {
+    "monitoreo": "falla",
+    "actual": "1.2.0",
+    "last_good": {"version": "1.1.0", "features": "features-v2", "ensayo_s": 40},
+    "retiradas": {"1.0.0"},
+    "auditoria": {"1.0.0": {"por": "jefatura-atencion", "motivo": "features-v1 sin soporte"}},
+}
+
+# Error: volver a la versión anterior sin comprobar que puede servir
+print("error: champion", estado["last_good"]["version"], "espera", estado["last_good"]["features"])
+
+# Corrección: comprobar el camino de vuelta y después elegir la acción
+def vuelta_lista(e):
+    previa = e["last_good"]
+    return (
+        previa is not None
+        and previa["version"] != e["actual"]
+        and previa["version"] not in e["retiradas"]
+        and previa["features"] == FEATURES_HOY
+        and previa["ensayo_s"] is not None
+        and previa["ensayo_s"] <= RTO_S
+    )
+
+def decidir(e):
+    if e["monitoreo"] == "falla":
+        return "ROLLBACK_TO_LAST_GOOD" if vuelta_lista(e) else "ACTIVATE_SAFE_FALLBACK"
+    if not vuelta_lista(e):
+        return "REHEARSE_ROLLBACK"
+    explicadas = all(
+        e["auditoria"].get(v, {}).get("por") and e["auditoria"][v].get("motivo") for v in e["retiradas"]
+    )
+    return "PASS" if explicadas else "REVIEW_RETIREMENT"
+
+print("correccion:", decidir(estado))
+lista = {**estado, "last_good": {"version": "1.1.0", "features": "features-v3", "ensayo_s": 40}}
+print("con vuelta lista", decidir(lista))
+print("falla sin auditoría", decidir({**lista, "auditoria": {}}))
+print("sano", decidir({**lista, "monitoreo": "sano"}))
+print("sano sin auditoría", decidir({**lista, "monitoreo": "sano", "auditoria": {}}))
+print("sano sin ensayo", decidir({**estado, "monitoreo": "sano"}))`,
+        output: `error: champion 1.1.0 espera features-v2
+correccion: ACTIVATE_SAFE_FALLBACK
+con vuelta lista ROLLBACK_TO_LAST_GOOD
+falla sin auditoría ROLLBACK_TO_LAST_GOOD
+sano PASS
+sano sin auditoría REVIEW_RETIREMENT
+sano sin ensayo REHEARSE_ROLLBACK`,
       },
       callout: {
         type: "tip",
-        title: "Contrato local",
+        title: "No retires la versión a la que volverías",
         content:
-          "Cierre de S47-T4-B: conserva restauración y retirement auditados, la evidencia de `ROLLBACK_TO_LAST_GOOD` y la ruta humana `REVIEW_RETIREMENT`.",
+          "Cierre de S47-T4-B: antes de retirar una versión, comprueba que no sea tu `last_good`. Si la retiras, el día que falle la versión en uso encontrarás cerrado el camino de vuelta.",
       },
     },
   ],
   iDo: {
-    intro: "Te muestro 8 demos de S47 (MLOps: experimentos, registro y serving) alineadas a CP-N4-B + CF-4. Cada demo calcula el predicado del subtema con un caso local pequeño — no imprime literales precomputados.",
+    intro: "Ocho demos, una por subtema, sobre la mesa de atención ficticia de Tacna (`CASO-TAC-047`). Lee el código, escribe en papel lo que va a imprimir y después ejecútalo. Todas incluyen al menos un caso que falla.",
     steps: [
       {
         demoId: "S47-T1-A-DEMO",
         subtopicId: "S47-T1-A",
         environment: "local-python",
-        description: "Demo: tracking y reproducibilidad — delta dentro de tolerancia",
+        description: "Repite una corrida y mide cuánto varía la métrica entre semillas",
         preamble:
-          "Antes de comparar un candidato con el baseline en el ranker de Tacna, el run debe ser **re-ejecutable**. En esta demo un experiment sintético (`depth=4`, metric 0.81, rerun 0.805, tol 0.01) exige seed presente, params no vacíos y delta dentro de tolerancia. No escribas aún: predice `run_ok`, el `seed` y el `delta` antes de mirar la salida. Si crees que «semilla fija» basta sin params ni rerun, el dashboard miente y el promote se basa en anécdota.",
+          "El equipo no ha acordado la **tolerancia** de su modelo. Esta demo entrena un modelo muy simple: busca el punto medio entre la espera de las solicitudes urgentes y la de las demás, usando una muestra al azar. Predice dos cosas: si repetir la semilla 4 cambia el resultado y con cuál de los dos tamaños de muestra varían menos los aciertos.",
         code: {
           language: 'python',
           title: "demo_tracking_reproducibility.py",
-          code: `def within_tol(metric: float, rerun: float, tol: float) -> bool:
-    return abs(metric - rerun) <= tol
+          code: `import random
 
-run = {"params": {"depth": 4}, "metric": 0.81, "rerun": 0.805, "seed": 42, "tol": 0.01}
-ok = bool(run["params"]) and run["seed"] is not None and within_tol(run["metric"], run["rerun"], run["tol"])
-print("run_ok", ok)
-print("seed", run["seed"])
-print("delta", round(abs(run["metric"] - run["rerun"]), 3))`,
-          output: `run_ok True
-seed 42
-delta 0.005`,
+azar = random.Random(47)
+def horas(media, n):
+    return [azar.gauss(media, 12) for _ in range(n)]
+URGENTES, NORMALES = horas(30, 80), horas(18, 80)      # entrenamiento
+HOLDOUT = [(h, True) for h in horas(30, 100)] + [(h, False) for h in horas(18, 100)]
+
+def promedio(valores):
+    return sum(valores) / len(valores)
+
+def entrenar(seed, params):
+    sorteo = random.Random(seed)
+    altas = promedio(sorteo.sample(URGENTES, params["muestra"]))
+    bajas = promedio(sorteo.sample(NORMALES, params["muestra"]))
+    corte = (altas + bajas) / 2
+    return sum((h > corte) == urgente for h, urgente in HOLDOUT)
+
+for params in ({"muestra": 4}, {"muestra": 60}):
+    metricas = [entrenar(seed, params) for seed in range(5)]
+    print(params, metricas, "variación", max(metricas) - min(metricas))
+print("semilla 4 dos veces", [entrenar(4, {"muestra": 4}) for _ in range(2)])`,
+          output: `{'muestra': 4} [139, 140, 134, 141, 134] variación 7
+{'muestra': 60} [134, 133, 134, 135, 137] variación 4
+semilla 4 dos veces [134, 134]`,
         },
-        why: "`within_tol` modela el contrato de re-ejecución: el delta 0.005 ≤ 0.01 es evidencia, no magia del dashboard. `bool(params)` y `seed is not None` cierran el caso de run vacío o sin ancla aleatoria. Orden: tracking reproducible antes de lineage comparable. En We Do repararás el comparador invertido (`>` vs. `≤`), la tabla PASS/MARK/MISSING y decide CONTINUE/MARK/INVESTIGATE.",
+        why: "La semilla fija el sorteo, así que repetir la 4 da siempre 134. Entre semillas el resultado sí cambia: con 4 casos por clase la diferencia llega a 7 aciertos y con 60 baja a 4. El 141 de la semilla 3 parece un modelo mejor, pero su configuración es la misma. Con esa variación, una mejora de 3 aciertos podría ser suerte.",
         retrospective:
-          "Si puedes explicar por qué un F1 alto sin seed o con params vacíos no es promote, ya tienes el hábito de evidencia de run. El error clásico es confiar en un score de una sola corrida. En We Do practicarás el predicado, las tres rutas y la rama de incertidumbre cuando falta `tolerance`.",
+          "Esta medición es lo que pide `INVESTIGATE_RANDOMNESS`: varias semillas y la distancia entre la mejor y la peor. Con ese número el equipo acuerda una tolerancia. Un error común es probar semillas hasta que una dé el número deseado. En la práctica separarás la corrida que no se puede repetir de la que nadie ha repetido.",
       },
       {
         demoId: "S47-T1-B-DEMO",
         subtopicId: "S47-T1-B",
         environment: "local-python",
-        description: "Demo: lineage completo y comparación candidato > baseline",
+        description: "Muestra qué cambió entre dos corridas antes de restar sus métricas",
         preamble:
-          "Habiendo fijado el rerun, el riesgo es **comparar manzanas con naranjas**. En esta demo un candidato 0.82 en holdout-v1 con lineage `ds-v3` / `git:abc` / `locked` supera al baseline 0.78; un run con split=train o code=latest se invalida aunque el score sea 0.90. No escribas: predice `ok`, `invalid` y el `delta` 0.04. Si promueves por score sin anclas de data/code/env/split/métrica, el registry recibe basura comparable solo en el papel.",
+          "Antes de comparar dos números conviene ver en qué se diferencian sus corridas. Esta función lista los campos que cambiaron y separa los de la **medición** (holdout y métrica) de los del modelo. Predice cuál de las tres corridas se puede comparar con el modelo vigente, que tiene 39 aciertos.",
         code: {
           language: 'python',
           title: "demo_data_code_env_lineage_compare.py",
-          code: `def comparable(data: str, code: str, env: str, split: str, metric_def: str, candidate: float, baseline: float) -> bool:
-    lineage = all([data, code, env, split, metric_def])
-    versioned = code != "latest" and split != "train" and metric_def != "unknown"
-    return lineage and versioned and candidate > baseline
+          code: `MEDICION = ("split", "metric")
 
-ok = comparable("ds-v3", "git:abc", "locked", "holdout-v1", "f1-v2", 0.82, 0.78)
-bad = comparable("", "latest", "", "train", "unknown", 0.90, 0.78)
-print("ok", ok)
-print("invalid", bad)
-print("delta", round(0.82 - 0.78, 2))`,
-          output: `ok True
-invalid False
-delta 0.04`,
+vigente = {"data": "ds-v2", "code": "3b8e0d1", "env": "lock-52",
+           "split": "holdout-v1", "metric": "precision@50", "aciertos": 39}
+corridas = {
+    "r-12": {**vigente, "data": "ds-v3", "code": "9f2c1ab", "aciertos": 41},
+    "r-14": {**vigente, "split": "holdout-v2", "aciertos": 45},
+    "r-16": {**vigente, "code": "c07d55e", "metric": "precision@20", "aciertos": 19},
+}
+
+def cambios(run, base):
+    return [campo for campo in base if campo != "aciertos" and run[campo] != base[campo]]
+
+for run_id, run in corridas.items():
+    distintos = cambios(run, vigente)
+    examen = [campo for campo in distintos if campo in MEDICION]
+    if examen:
+        print(run_id, "INVALIDATE_COMPARISON", examen)
+    else:
+        print(run_id, "se compara", distintos, "diferencia", run["aciertos"] - vigente["aciertos"])`,
+          output: `r-12 se compara ['data', 'code'] diferencia 2
+r-14 INVALIDATE_COMPARISON ['split']
+r-16 INVALIDATE_COMPARISON ['metric']`,
         },
-        why: "`lineage` exige campos no vacíos; `versioned` bloquea `latest`, `train` y `unknown`; solo entonces `candidate > baseline` cuenta. Un score alto en train no es evidencia de promote: la comparación se invalida aunque el número «gane» en el papel. En We Do corregirás el predicado invertido, assess INVALIDATE/MISSING y decide RESTORE_LINEAGE.",
+        why: "En `r-12` cambiaron los datos de entrenamiento y el código, que es lo que el equipo quería probar, y la diferencia de 2 aciertos tiene sentido. `r-14` se midió con otros casos, así que sus 45 no dicen nada frente a 39. En `r-16`, 19 de 20 es una proporción alta, pero responde a otra pregunta: qué tan buenas son las 20 primeras.",
         retrospective:
-          "Comparación honesta = mismas anclas + holdout + métrica definida. Un F1 0.90 en train no gana al baseline: la comparación se invalida. Pregunta: si `code=latest` y el score es 0.85, ¿qué falta para que el delta cuente en el registry? We Do: predicado, tres rutas y rama RESTORE_LINEAGE.",
+          "Una resta necesita que los dos números midan lo mismo. Un error común es ordenar la tabla de corridas por la métrica y quedarse con la primera fila. Para rescatar `r-14` bastaría medir al vigente en `holdout-v2` y comparar ahí. En la práctica también revisarás que el código sea un commit.",
       },
       {
         demoId: "S47-T2-A-DEMO",
         subtopicId: "S47-T2-A",
         environment: "local-python",
-        description: "Demo: firma vs. SERVICE_SIG + staging + approved",
+        description: "Registra tres versiones y mueve el alias solo cuando corresponde",
         preamble:
-          "Con un candidato que ya ganó en holdout, el **registry** exige otra capa. En esta demo la firma `age:int`, `region:str` → `priority:float` solo promueve en `staging` con `approved=True`. Un fixture en production sin approve o con firma rota se deniega. No escribas: predice `staging_ok`, `prod_no_approve` y `bad_sig`. Si confundes digest válido con permiso de promote, el entorno de producción se abre sin gobernanza.",
+          "Un registro de modelos guarda versiones, y los **alias** señalan cuál se usa para qué. Aquí la jefatura aprobó el archivo de la 1.2.0. Después alguien subió la 1.2.1 copiando esa aprobación, y la 1.3.0 pide la espera como texto. Predice qué respuesta recibe cada una y a qué versión apunta `challenger` al final.",
         code: {
           language: 'python',
           title: "demo_signatures_stages_approvals.py",
-          code: `SERVICE_SIG = {"input": {"age": "int", "region": "str"}, "output": {"priority": "float"}}
+          code: `SERVICIO = {"espera_h": "float", "area": "str"}
 
-def can_promote(stage: str, approved: bool, inp: dict, out: dict) -> bool:
-    sig_ok = inp == SERVICE_SIG["input"] and out == SERVICE_SIG["output"]
-    return stage == "staging" and approved and sig_ok
+registro = {
+    "1.2.0": {"digest": "a1", "entrada": SERVICIO, "aprobado_digest": "a1"},
+    "1.2.1": {"digest": "b2", "entrada": SERVICIO, "aprobado_digest": "a1"},
+    "1.3.0": {"digest": "c3", "entrada": {"espera_h": "str", "area": "str"}, "aprobado_digest": "c3"},
+}
+alias = {"champion": "1.1.0", "challenger": None}
 
-print("staging_ok", can_promote("staging", True, {"age": "int", "region": "str"}, {"priority": "float"}))
-print("prod_no_approve", can_promote("production", False, {"age": "int", "region": "str"}, {"priority": "float"}))
-print("bad_sig", can_promote("staging", True, {"age": "str"}, {}))`,
-          output: `staging_ok True
-prod_no_approve False
-bad_sig False`,
+def revisar(v):
+    if v["entrada"] != SERVICIO:
+        distintos = [c for c in SERVICIO if v["entrada"].get(c) != SERVICIO[c]]
+        return "DENY_MODEL_PROMOTION", distintos
+    if v["aprobado_digest"] != v["digest"]:
+        return "REQUEST_MODEL_APPROVAL", [v["digest"]]
+    return "PASS", []
+
+for numero, v in registro.items():
+    decision, motivo = revisar(v)
+    if decision == "PASS":
+        alias["challenger"] = numero
+    print(numero, decision, motivo)
+print(alias)`,
+          output: `1.2.0 PASS []
+1.2.1 REQUEST_MODEL_APPROVAL ['b2']
+1.3.0 DENY_MODEL_PROMOTION ['espera_h']
+{'champion': '1.1.0', 'challenger': '1.2.0'}`,
         },
-        why: "La igualdad es contra `SERVICE_SIG` (contrato del servicio), no contra «lo que el run diga». `approved` es independiente del hash: un digest correcto sin aprobación no autoriza production. En lab `staging` modela el gate pre-producción (alias/tag en MLflow moderno). En We Do repararás el predicado, assess DENY/MISSING y REQUEST_MODEL_APPROVAL.",
+        why: "La 1.2.1 lleva una aprobación verdadera, pero de otro archivo, así que hay que pedir la suya. La 1.3.0 está aprobada y aun así se rechaza, porque el servicio envía números y ella espera texto. El alias `champion` sigue en 1.1.0: entrar al registro como candidata no cambia lo que recibe la gente.",
         retrospective:
-          "Promote = firma exacta al servicio + stage gobernado + aprobación explícita. Un digest válido no es permiso. Pregunta: si el JSON ya dice `stage=production` sin `approved`, ¿qué imprime `prod_no_approve` y por qué? We Do: predicado, tres rutas y REQUEST_MODEL_APPROVAL.",
+          "Los digests de la demo tienen dos letras para que se lean de un vistazo; los reales tienen 64 caracteres. Un error común es guardar «aprobado» como un sí o no sin decir de qué archivo. En la práctica separarás el rechazo, la aprobación ausente y la que pertenece a otra versión.",
       },
       {
         demoId: "S47-T2-B-DEMO",
         subtopicId: "S47-T2-B",
         environment: "local-python",
-        description: "Demo: digest sha256, features alineadas y card mínima",
+        description: "Cambia un byte del artefacto y vuelve a calcular su huella",
         preamble:
-          "El registry no solo guarda un pickle: el artefacto del ranker de Tacna necesita **digest versionado**, **misma feature version** en train y serving, y **model card** con uso, límites, métricas y riesgos. Observa `ok`, `skew` y `thin`: latest, skew o card solo con `use` son rechazo. No escribas aún. Si publicas sin card, producto no sabe cuándo el score no aplica.",
+          "El digest se calcula con todos los bytes del **artefacto**, el archivo del modelo. Aquí se compara el archivo aprobado con otro al que le cambió un solo dígito. Después se revisan dos fichas. Predice cuántos de los 64 caracteres de la huella seguirán iguales y qué secciones le faltan a la segunda ficha.",
         code: {
           language: 'python',
           title: "demo_artifacts_card_compat.py",
-          code: `REQUIRED = {"use", "limits", "metrics", "risks"}
+          code: `import hashlib
 
-def card_ok(digest: str, train: str, serve: str, sections: set) -> bool:
-    return digest.startswith("sha256:") and train == serve and REQUIRED <= sections
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
 
-print("ok", card_ok("sha256:model", "features-v3", "features-v3", REQUIRED))
-print("skew", card_ok("sha256:model", "features-v3", "features-v2", REQUIRED))
-print("thin", card_ok("latest", "features-v3", "features-v3", {"use"}))`,
-          output: `ok True
-skew False
-thin False`,
+def huella(contenido):
+    return hashlib.sha256(contenido).hexdigest()
+
+aprobado = b"peso_espera=0.31;peso_gravedad=0.69"
+recibido = b"peso_espera=0.32;peso_gravedad=0.69"
+a, b = huella(aprobado), huella(recibido)
+print("largo", len(a), "iguales por posición", sum(x == y for x, y in zip(a, b)))
+print("mismo archivo", huella(recibido) == a)
+
+def faltan(card):
+    return [s for s in SECCIONES if not card.get(s, "").strip()]
+
+completa = {s: "texto revisado" for s in SECCIONES}
+a_medias = {"uso": "ordenar solicitudes", "limites": "", "metricas": "0.82 en holdout-v1"}
+for nombre, card in (("completa", completa), ("a_medias", a_medias)):
+    print(nombre, "COMPLETE_MODEL_CARD" if faltan(card) else "PASS", faltan(card))`,
+          output: `largo 64 iguales por posición 2
+mismo archivo False
+completa PASS []
+a_medias COMPLETE_MODEL_CARD ['limites', 'riesgos']`,
         },
-        why: "`startswith(\"sha256:\")` modela digest real; la igualdad train/serve evita skew silencioso; `REQUIRED <= sections` exige card mínima (use/limits/metrics/risks). Thin card y `latest` no son cosméticos: bloquean el artefacto antes del canary. El revisor de registry no promociona un pickle sin card. En We Do practicarás predicado, REJECT/MISSING y COMPLETE_MODEL_CARD.",
+        why: "Un dígito distinto cambia la huella completa: solo 2 de los 64 caracteres coinciden por posición, y por azar. A la segunda ficha le faltan dos secciones, una vacía y otra que nadie escribió. Las dos se tratan igual, porque quien decide si usar el modelo necesita ese texto y no lo tiene.",
         retrospective:
-          "Artefacto gobernado = digest + paridad de features + card completa. Promote con `latest` es el error clásico del registry. Pregunta: si la card solo tiene `use`, ¿qué sección falta para que producto sepa cuándo el score no aplica? We Do: tres capas hasta COMPLETE_MODEL_CARD.",
+          "Comprobar el prefijo o el largo del digest no detecta un archivo cambiado: los dos tienen 64 caracteres. Un error común es copiar el digest de la aprobación en el servicio sin calcularlo de nuevo sobre el archivo que se va a cargar. En la práctica harás ese cálculo y leerás una ficha escrita en Markdown.",
       },
       {
         demoId: "S47-T3-A-DEMO",
         subtopicId: "S47-T3-A",
         environment: "local-python",
-        description: "Demo: paridad batch/online y anti-leakage",
+        description: "Calcula la misma feature por lotes y en línea, con el historial a la fecha",
         preamble:
-          "Habiendo registrado el modelo, el riesgo clásico de production es el **training-serving skew**. En esta demo batch y online emiten `[0.1, 0.4, 0.8]` con leakage=False y 3 contract tests; si online diverge o hay leakage, el predicado falla. No escribas: predice `ok`, `skew` y `leak`. Si sirves con features distintas, el F1 de laboratorio no describe el tráfico de Tacna.",
+          "La feature es «cuántas visitas tuvo el caso antes de decidir». La tabla de visitas tiene una fila posterior a la decisión, porque el lote se calcula días después. Predice qué vector obtiene la ruta por lotes si cuenta toda la tabla y cuál si respeta la hora de la decisión.",
         code: {
           language: 'python',
           title: "demo_batch_online_feature_consistency.py",
-          code: `def parity(batch, online, leakage: bool, tests: int) -> bool:
-    return batch == online and not leakage and tests >= 3
+          code: `DECISION = 100
+visitas = [("C-1", 40), ("C-1", 90), ("C-1", 130), ("C-2", 60), ("C-2", 100)]  # (caso, hora)
 
-print("ok", parity([0.1, 0.4, 0.8], [0.1, 0.4, 0.8], False, 3))
-print("skew", parity([0.1, 0.4, 0.8], [0.1, 0.5, 0.8], False, 3))
-print("leak", parity([0.1, 0.4, 0.8], [0.1, 0.4, 0.8], True, 0))`,
-          output: `ok True
-skew False
-leak False`,
+def en_linea(caso, hasta=DECISION):
+    # contar una visita posterior a la decisión sería leakage
+    return sum(1 for c, hora in visitas if c == caso and hora < hasta)
+
+def lotes_sin_fecha(caso):
+    return sum(1 for c, _ in visitas if c == caso)
+
+def lotes_a_la_fecha(caso):
+    return en_linea(caso, hasta=DECISION)  # la misma función en las dos rutas
+
+for nombre, lotes in (("sin fecha", lotes_sin_fecha), ("a la fecha", lotes_a_la_fecha)):
+    vector = [lotes(c) for c in ("C-1", "C-2")]
+    esperado = [en_linea(c) for c in ("C-1", "C-2")]
+    print(nombre, vector, "en línea", esperado, "PASS" if vector == esperado else "DISABLE_INCONSISTENT_SERVING")`,
+          output: `sin fecha [3, 2] en línea [2, 1] DISABLE_INCONSISTENT_SERVING
+a la fecha [2, 1] en línea [2, 1] PASS`,
         },
-        why: "La igualdad de vectores modela paridad batch/online; `not leakage` bloquea información del futuro o del label; `tests >= 3` exige contract tests mínimos antes del canary. Un F1 alto en lab no salva features inconsistentes. En We Do repararás predicado, DISABLE/MISSING y TRACE_FEATURE_PIPELINE.",
+        why: "La ruta sin fecha cuenta la visita de las 130, que ocurrió después de decidir, y la de las 100, que coincide con ese instante. El modelo entrenado con esos números aprendió de un futuro que el servicio no puede darle. Con la misma función en las dos rutas, el corte `hora < hasta` se escribe una vez y no se puede desalinear.",
         retrospective:
-          "Paridad + anti-leakage + contract tests = permiso de servir. «Online es casi igual» no es paridad: un float distinto en el vector es skew real. Pregunta: con vectores idénticos pero `leakage=True`, ¿por qué el predicado sigue en False? We Do: DISABLE / TRACE_FEATURE_PIPELINE.",
+          "Este fallo reúne los dos problemas del tema: hay leakage en el entrenamiento y, por eso mismo, skew al servir. Un error común es corregirlo en línea, donde el dato futuro ni siquiera existe. En la práctica compararás vectores con tolerancia y revisarás la hora de cada dato.",
       },
       {
         demoId: "S47-T3-B-DEMO",
         subtopicId: "S47-T3-B",
         environment: "local-python",
-        description: "Demo: p95 bajo SLO, batch acotado y fallback probado",
+        description: "Simula lotes de distinto tamaño y mira el p95",
         preamble:
-          "Con features alineadas, el serving aún puede fallar por **latencia y capacidad**. En esta demo p95 120 ms con SLO 180, batch 16 y `rules-v2` ensayado pasa; p95 900 o batch 512 con fallback `none` falla. No escribas: predice `ok`, `slow` y `no_fb`. Si no hay fallback probado, el timeout del ranker de Tacna se convierte en caída silenciosa del producto.",
+          "Llega una solicitud cada 2 ms. El modelo tarda 10 ms fijos por lote y 1 ms más por cada caso. Con **batching**, cada solicitud espera a que se llene su lote y a que la máquina quede libre. Predice qué tamaños cumplen el SLO de 200 ms y por qué el lote de 1 podría ser el peor.",
         code: {
           language: 'python',
           title: "demo_latency_batching_fallback.py",
-          code: `def serving_ready(p95: float, slo: float, batch: int, fallback: str, tested: bool) -> bool:
-    return p95 <= slo and 1 <= batch <= 64 and fallback.startswith("rules-") and tested
+          code: `import math
 
-print("ok", serving_ready(120, 180, 16, "rules-v2", True))
-print("slow", serving_ready(900, 180, 16, "rules-v2", True))
-print("no_fb", serving_ready(120, 180, 512, "none", False))`,
-          output: `ok True
-slow False
-no_fb False`,
+SLO_MS, CADA_MS, SOLICITUDES = 200, 2, 640
+
+def p95(valores):
+    ordenados = sorted(valores)
+    return ordenados[math.ceil(0.95 * len(ordenados)) - 1]
+
+def esperas(lote):
+    llegadas = [n * CADA_MS for n in range(SOLICITUDES)]
+    libre, tiempos = 0, []
+    for i in range(0, SOLICITUDES, lote):
+        grupo = llegadas[i:i + lote]
+        inicio = max(libre, grupo[-1])  # espera a que el lote se llene y la máquina se libere
+        libre = inicio + 10 + lote
+        tiempos += [libre - llegada for llegada in grupo]
+    return tiempos
+
+for lote in (1, 16, 64, 128):
+    cola = p95(esperas(lote))
+    print("lote", lote, "p95", cola, "dentro" if cola <= SLO_MS else "fuera")`,
+          output: `lote 1 p95 5474 fuera
+lote 16 p95 56 dentro
+lote 64 p95 194 dentro
+lote 128 p95 380 fuera`,
         },
-        why: "p95≤slo es presupuesto de experiencia del ranker; batch acotado (1–64) evita sobrecarga; `fallback.startswith(\"rules-\")` y `tested` exigen salida tipada y ensayada. Sin fallback el timeout no tiene salida segura y el producto de Tacna cae en silencio. En We Do practicarás predicado, ACTIVATE/MISSING y TUNE_BATCH_OR_CAPACITY.",
+        why: "Con lotes de 1, la máquina necesita 11 ms por solicitud y llega una cada 2 ms, así que la fila crece sin parar. Con 16 alcanza a tiempo y la espera es corta. Con 64 el p95 es 194 ms, justo dentro del límite, y con 128 la primera del lote espera demasiado. De una medición como esta sale el máximo de 64 que usa la sección.",
         retrospective:
-          "SLO + batch + fallback ensayado = permiso de tráfico real. «Luego medimos p95» es el error clásico del serving. Pregunta: con p95 120 y fallback `none`, ¿por qué `no_fb` es False aunque la latencia esté bien? We Do: tres capas hasta TUNE.",
+          "Agrupar tiene un punto medio: el lote pequeño no da abasto y el grande hace esperar. Un error común es subir el tamaño porque el gráfico de uso de la máquina mejora, sin mirar el p95. En la práctica calcularás el p95 desde los tiempos y decidirás según el respaldo que tengas.",
       },
       {
         demoId: "S47-T4-A-DEMO",
         subtopicId: "S47-T4-A",
         environment: "local-python",
-        description: "Demo: canary ≤10% con quality_delta, error budget y hooks",
+        description: "Sube el canary por pasos y se detiene en el primero que falla",
         preamble:
-          "El modelo ya sirve con SLO; ahora el tráfico se abre con cuidado. En esta demo canary al 5% con error 0.4%, quality dentro de presupuesto y hooks activos devuelve `gates_green`; mode `full` al 100% o quality drop fuerte devuelve `stop`. No escribas: predice las tres salidas. Si abres al 100% sin hooks, no es canary: es deploy a ciegas del ranker de Tacna.",
+          "El equipo abre el modelo nuevo en tres pasos: 1 %, 5 % y 10 % del tráfico. En cada uno compara errores y calidad con el modelo **vigente durante las mismas horas**. Predice en qué paso se detiene y qué hace con el primero, que solo reunió 60 solicitudes.",
         code: {
           language: 'python',
           title: "demo_shadow_canary_monitoring.py",
-          code: `def canary_ok(mode: str, traffic: float, q_delta: float, max_drop: float, err: float, max_err: float, hooks: bool) -> str:
-    ok = (
-        mode in {"shadow", "canary"}
-        and traffic <= 10
-        and q_delta >= -max_drop
-        and err <= max_err
-        and hooks
-    )
-    return "gates_green" if ok else "stop"
+          code: `MIN_MUESTRA, MAX_ERROR, MAX_CAIDA = 200, 0.01, 0.05
 
-print("ok", canary_ok("canary", 5, -0.01, 0.05, 0.004, 0.01, True))
-print("over", canary_ok("full", 100, -0.2, 0.05, 0.1, 0.01, False))
-print("quality_drop", canary_ok("canary", 5, -0.2, 0.05, 0.004, 0.01, True))`,
-          output: `ok gates_green
-over stop
-quality_drop stop`,
+pasos = [  # porcentaje, canary (n, errores, aciertos), vigente (n, aciertos)
+    (1, (60, 0, 48), (5900, 4720)),
+    (5, (300, 2, 237), (5700, 4560)),
+    (10, (600, 3, 432), (5400, 4320)),
+]
+
+def evaluar(canary, vigente):
+    n, errores, aciertos = canary
+    caida = round(vigente[1] / vigente[0] - aciertos / n, 3)
+    if errores / n > MAX_ERROR or caida > MAX_CAIDA:
+        return "STOP_CANARY", caida
+    if n < MIN_MUESTRA:
+        return "COLLECT_MORE_SHADOW_EVIDENCE", caida
+    return "PASS", caida
+
+for porcentaje, canary, vigente in pasos:
+    decision, caida = evaluar(canary, vigente)
+    print(f"{porcentaje} %", decision, "caída", caida)
+    if decision == "STOP_CANARY":
+        break`,
+          output: `1 % COLLECT_MORE_SHADOW_EVIDENCE caída 0.0
+5 % PASS caída 0.01
+10 % STOP_CANARY caída 0.08`,
         },
-        why: "mode ∈ {shadow, canary}, traffic≤10, quality_delta ≥ −max_drop, error≤max y hooks unen presupuesto y observabilidad. `full` no es modo válido de canary: es deploy a ciegas del ranker. Sin hooks no hay criterio promote/stop. En We Do repararás predicado, STOP/MISSING y COLLECT_MORE_SHADOW_EVIDENCE.",
+        why: "Con 60 solicitudes no hay daño a la vista ni muestra para decidir, así que se junta más evidencia. El 5 % pasa con una caída de 1 punto. Al 10 % la calidad del canary es 0.72 y la del vigente 0.80: son 8 puntos y el límite es 5. El daño alcanzó a una parte pequeña de las personas porque el despliegue avanzaba por pasos.",
         retrospective:
-          "Canary = presupuesto de tráfico + calidad + errores + hooks. Full rollout «porque el digest es bueno» no es canary. Pregunta: con canary 5% y quality_delta −0.2 bajo max_drop 0.05, ¿por qué `quality_drop` es stop? We Do: tres capas hasta COLLECT.",
+          "El vigente mantiene 0.80 en los tres pasos, y por eso sabes que la caída viene del modelo nuevo y no de un día difícil. Un error común es subir el porcentaje porque «no hubo errores», sin mirar la calidad. En la práctica calcularás las tasas y decidirás qué hacer cuando un monitor está apagado.",
       },
       {
         demoId: "S47-T4-B-DEMO",
         subtopicId: "S47-T4-B",
         environment: "local-python",
-        description: "Demo: rollback a last-good con retirement auditado",
+        description: "Vuelve a la versión anterior y deja escrito lo que pasó",
         preamble:
-          "Si el canary falla — o una versión envejeció — CF-4 exige **rollback al last-known-good** con features compatibles y **retirement** auditado. En esta demo `1.2.0` → `1.1.0` con retired `1.0.0` y audit pasa; incompat o sin audit falla. No escribas: predice `ok`, `incompat` y `no_audit`. Borrar el trace para «limpiar el tablero» destruye el gate de auditoría del ranker de Tacna.",
+          "La 1.2.0 pasó su canary, quedó en uso y hoy el monitoreo muestra que ordena peor. La función mueve el alias `champion`, que señala la versión en uso, solo si el ensayo de vuelta cupo en el **RTO**. También agrega una línea a la **auditoría**. Predice a qué versión apunta `champion` después de cada llamada y cuántas líneas tiene la auditoría al final.",
         code: {
           language: 'python',
           title: "demo_rollback_retire_audit.py",
-          code: `def restore_ok(current: str, last_good: str, compatible: bool, tested: bool, retired: set, audit: bool) -> bool:
-    return current != last_good and compatible and tested and bool(retired) and audit
+          code: `RTO_S = 120
+registro = {
+    "1.0.0": {"estado": "retirada", "ensayo_s": 35},
+    "1.1.0": {"estado": "lista", "ensayo_s": 40},
+    "1.2.0": {"estado": "en uso", "ensayo_s": None},
+}
+alias = {"champion": "1.2.0"}
+auditoria = []
 
-print("ok", restore_ok("1.2.0", "1.1.0", True, True, {"1.0.0"}, True))
-print("incompat", restore_ok("1.2.0", "1.1.0", False, False, set(), False))
-print("no_audit", restore_ok("1.2.0", "1.1.0", True, True, {"1.0.0"}, False))`,
-          output: `ok True
-incompat False
-no_audit False`,
+def volver_a(version, por, motivo):
+    destino = registro[version]
+    listo = destino["estado"] == "lista" and destino["ensayo_s"] is not None and destino["ensayo_s"] <= RTO_S
+    accion = "ROLLBACK_TO_LAST_GOOD" if listo else "ACTIVATE_SAFE_FALLBACK"
+    auditoria.append({"accion": accion, "destino": version, "por": por, "motivo": motivo})
+    if listo:
+        registro[alias["champion"]]["estado"] = "detenida"
+        alias["champion"] = version
+    return accion
+
+print(volver_a("1.0.0", "guardia", "calidad en producción"), alias)
+print(volver_a("1.1.0", "guardia", "calidad en producción"), alias)
+print({version: datos["estado"] for version, datos in registro.items()})
+for linea in auditoria:
+    print(linea["accion"], linea["destino"], linea["por"])`,
+          output: `ACTIVATE_SAFE_FALLBACK {'champion': '1.2.0'}
+ROLLBACK_TO_LAST_GOOD {'champion': '1.1.0'}
+{'1.0.0': 'retirada', '1.1.0': 'lista', '1.2.0': 'detenida'}
+ACTIVATE_SAFE_FALLBACK 1.0.0 guardia
+ROLLBACK_TO_LAST_GOOD 1.1.0 guardia`,
         },
-        why: "current≠last_good, compatible, tested, retired no vacío y audit son predicados de seguridad del cierre CF-4; no son checklist cosmético. Sin features compatibles ni audit entry no hay restauración defendible ante el revisor. En We Do practicarás predicado, ROLLBACK/MISSING y REVIEW_RETIREMENT.",
+        why: "La 1.0.0 está retirada, así que no recibe tráfico y el servicio pasa al respaldo mientras alguien elige otra versión. La 1.1.0 está lista y su ensayo tomó 40 segundos, por lo que el alias se mueve. La 1.2.0 queda «detenida» con todos sus datos. La auditoría tiene dos líneas, porque el intento que no pudo volver también cuenta.",
         retrospective:
-          "Rollback sin audit no cierra CF-4: «ya volvimos a la versión anterior» sin evidencia es anécdota. Borrar el trace para limpiar el tablero destruye el gate. Pregunta: con features incompatibles, ¿por qué `incompat` es False aunque exista last_good? We Do: ROLLBACK / REVIEW_RETIREMENT.",
+          "Volver atrás cambia un alias y no borra nada. Un error común es eliminar la versión que falló «para que nadie la use», y con ella los números que explican el fallo. En la práctica comprobarás las condiciones de la vuelta y las entradas de auditoría de cada versión retirada.",
       },
     ],
   },
   weDo: {
-    intro: "S47 · Laboratorio Production Data/ML Platform con CF-4: 24 retos locales. E1 repara una operación de dominio, E2 separa valid/invalid/missing y E3 demuestra recuperación fail-closed con ocho fixtures peruanos sintéticos distintos.",
+    intro: "Veinticuatro ejercicios sobre la mesa de atención ficticia de `CASO-TAC-047`, tres por subtema. El primero (E1) repara una función guiada. El segundo (E2) distingue el dato que cumple, el que incumple y el que falta. El tercero (E3) toma la misma decisión con el dato en otra forma: una tabla de corridas, una carpeta o un registro de eventos. Cada caso prueba una sola regla, así que la línea que no coincide te dice cuál revisar.",
     steps: [
       {
         id: "S47-T1-A-E1",
@@ -581,42 +921,91 @@ no_audit False`,
         kind: "guided",
         title: "Rerun dentro de tolerancia con seed",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-1A`, el equipo de priorización en Tacna solo acepta un run si el rerun cae dentro de tolerancia con seed y params.\n- **Meta:** corregir `meets_contract` (seed presente + params no vacíos + `|metric−rerun| ≤ tol`).\n- **Éxito:** imprimes exactamente `S47-T1-A PASS` con el fixture válido.\n- **Límites:** no inventes métricas; no borres el assert; no toques los datos del fixture.",
+          "- **Contexto:** en `CASO-TAC-047-1A`, cada corrida llega con su repetición. La métrica es el número de aciertos entre las 50 primeras solicitudes.\n- **Meta:** reparar `estado` para que apruebe solo las corridas anotadas cuya repetición cabe en la tolerancia.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies los casos; no redondees la diferencia.",
         instruction:
-          "S47-T1-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `meets_contract` usa `>` (bug: aprueba lo no reproducible).\n2. Exige `record.get(\"seed\") is not None` y `bool(record[\"params\"])`.\n3. Cambia a `abs(metric - rerun_metric) <= tolerance`.\n4. Conserva el print `S47-T1-A` y el status PASS/MARK_RUN_NONREPRODUCIBLE.",
-        hint: "El starter usa `>` en lugar de `≤`: invierte la dirección del comparador de tolerancia y exige seed presente + params no vacíos.",
+          "S47-T1-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Ejecuta el starter y compara cada línea con lo que esperas.\n2. Una semilla o unos parámetros sin anotar impiden repetir la corrida: devuelve `MARK_RUN_NONREPRODUCIBLE`.\n3. Mide la distancia entre las dos métricas sin importar cuál es mayor.\n4. Acepta la distancia que es igual a la tolerancia.",
+        hint: "La semilla 0 está anotada. Pregunta si el valor existe, no si es verdadero.",
         hints: [
-          "Relaciona los campos `seed`, `params`, `metric`, `rerun_metric`, `tolerance` con la regla explicada en S47-T1-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva rerun dentro de tolerancia declarada; revisa dirección de comparación, conjuntos y negaciones.",
+          "`bool(0)` es `False`, así que `bool(record[\"seed\"])` confunde una semilla válida con una ausente.",
+          "`abs(a - b)` da la distancia en los dos sentidos: 41 y 45 están tan lejos como 45 y 41.",
         ],
-        edgeCases: ["Falta `tolerance` → MISSING / INVESTIGATE_RANDOMNESS", "Adverso: params vacíos y/o |metric−rerun| > tolerance (seed nulo también falla) → MARK_RUN_NONREPRODUCIBLE", "CASO-TAC-047-1A es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-1A` satisface un predicado de dominio real; imprime `S47-T1-A PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Una semilla con valor 0.",
+          "Una repetición que sale mejor que la corrida original.",
+          "Una distancia igual a la tolerancia y otra mayor por 1.",
+        ],
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `MARK_RUN_NONREPRODUCIBLE`.",
         feedback:
-          "PASS exige las tres anclas a la vez: seed, params y delta ≤ tol. Un delta 0.005 con tol 0.01 es reproducible; invertir el comparador marca PASS justo cuando el run es basura. El revisor de experiments lo exige antes del registry.",
+          "El starter perdía la corrida con semilla 0 y aceptaba una repetición con 4 aciertos más, porque la resta salía negativa. Una repetición mejor de lo esperado tampoco reproduce la corrida: indica que algo cambió entre las dos.",
         retrospective:
-          "Reproducibilidad = re-ejecución controlada, no un score bonito. El starter marca PASS justo cuando el delta **supera** la tol. El error clásico es solo mirar el número grande. Pregunta: con delta 0.005 y tol 0.01, ¿por qué `>` es exactamente el anti-predicado del promote? Siguiente (E2): tres rutas válido / adverso / missing `tolerance`.",
+          "Una corrida se aprueba por lo que se puede repetir, no por su métrica. Pregunta: con tolerancia 0, ¿qué repetición se acepta? Solo la que da el mismo número de aciertos. En E2 faltarán datos y tendrás que decir cuáles.",
         starterCode: {
           language: 'python',
           title: "s47-t1-a-e1.py",
-          code: `# CASO-TAC-047 · tracking seed/metric reproducibility
-# DEFECT: PASS si |metric-rerun|>tolerance (no-reproducible)
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-1A", **{"seed":42,"params":{"depth":4},"metric":0.81,"rerun_metric":0.805,"tolerance":0.01}}
-# DEFECT: métrica no reproducible fuera de tolerancia
-meets_contract = abs(record["metric"] - record["rerun_metric"]) > record["tolerance"]
-status = "PASS" if meets_contract else "MARK_RUN_NONREPRODUCIBLE"
-print("S47-T1-A", status)
-` ,
+          code: `# CASO-TAC-047 · Rerun dentro de tolerancia con seed
+# DEFECT: confunde la semilla 0 con una ausente y mira la diferencia en un solo sentido
+def estado(record: dict) -> str:
+    anotada = bool(record["seed"]) and bool(record["params"])
+    repetida = record["metric"] - record["rerun_metric"] <= record["tolerance"]
+    meets_contract = anotada and repetida
+    return "PASS" if meets_contract else "MARK_RUN_NONREPRODUCIBLE"
+
+BASE = {
+    "case_id": "CASO-TAC-047-1A",
+    "seed": 42,
+    "params": {"depth": 4},
+    "metric": 41,
+    "rerun_metric": 40,
+    "tolerance": 1,
+}
+CASOS = {
+    "en_el_limite": BASE,
+    "semilla_cero": {**BASE, "seed": 0},
+    "sin_semilla": {**BASE, "seed": None},
+    "sin_parametros": {**BASE, "params": {}},
+    "lejos_por_uno": {**BASE, "rerun_metric": 39},
+    "repeticion_mejor": {**BASE, "rerun_metric": 45},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T1-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t1-a-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-1A", **{"seed":42,"params":{"depth":4},"metric":0.81,"rerun_metric":0.805,"tolerance":0.01}}
-meets_contract = record.get("seed") is not None and bool(record["params"]) and abs(record["metric"] - record["rerun_metric"]) <= record["tolerance"]
-status = "PASS" if meets_contract else "MARK_RUN_NONREPRODUCIBLE"
-print("S47-T1-A", status)
-assert meets_contract is True` ,
-          output: `S47-T1-A PASS` ,
+          code: `def estado(record: dict) -> str:
+    anotada = record["seed"] is not None and bool(record["params"])
+    repetida = abs(record["metric"] - record["rerun_metric"]) <= record["tolerance"]
+    meets_contract = anotada and repetida
+    return "PASS" if meets_contract else "MARK_RUN_NONREPRODUCIBLE"
+
+BASE = {
+    "case_id": "CASO-TAC-047-1A",
+    "seed": 42,
+    "params": {"depth": 4},
+    "metric": 41,
+    "rerun_metric": 40,
+    "tolerance": 1,
+}
+CASOS = {
+    "en_el_limite": BASE,
+    "semilla_cero": {**BASE, "seed": 0},
+    "sin_semilla": {**BASE, "seed": None},
+    "sin_parametros": {**BASE, "params": {}},
+    "lejos_por_uno": {**BASE, "rerun_metric": 39},
+    "repeticion_mejor": {**BASE, "rerun_metric": 45},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T1-A", nombre, estado(record))
+`,
+          output: `S47-T1-A en_el_limite PASS
+S47-T1-A semilla_cero PASS
+S47-T1-A sin_semilla MARK_RUN_NONREPRODUCIBLE
+S47-T1-A sin_parametros MARK_RUN_NONREPRODUCIBLE
+S47-T1-A lejos_por_uno MARK_RUN_NONREPRODUCIBLE
+S47-T1-A repeticion_mejor MARK_RUN_NONREPRODUCIBLE`,
         },
       },
       {
@@ -625,59 +1014,104 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de tracking (PASS / MARK / MISSING)",
         preamble:
-          "- **Contexto:** el revisor de experiments en Tacna no trata igual un run limpio, uno divergente y uno sin tolerancia declarada.\n- **Meta:** implementar `assess` que distinga PASS, MARK_RUN_NONREPRODUCIBLE y MISSING:tolerance.\n- **Éxito:** imprime `PASS MARK_RUN_NONREPRODUCIBLE MISSING:tolerance` en ese orden.\n- **Límites:** si falta `tolerance`, no evalúes el delta; no inventes el campo; missing ≠ «marcar no reproducible».",
+          "- **Contexto:** algunas corridas llegan sin repetición y otras sin tolerancia acordada. Quien las recibe necesita saber qué pedir.\n- **Meta:** implementar `assess` para que apruebe, marque la corrida o nombre el dato que falta.\n- **Éxito:** las 8 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no inventes una tolerancia; un 0 es un valor y no una ausencia.",
         instruction:
-          "S47-T1-A-E2 · Salida: debe devolver el PASS del contrato. 1. Revisa el starter: con campos presentes devuelve PASS si el delta es *mayor* que tol (bug: invertido).\n2. Primero: calcula `missing` de required; si hay → `MISSING:…`.\n3. Luego: seed + params + delta ≤ tol → PASS; si no → MARK_RUN_NONREPRODUCIBLE.\n4. Imprime los tres resultados con `print(*results)`.",
-        hint: "Primero se calcula `missing`; ningún acceso a tolerance debe ocurrir antes de esa rama.",
+          "S47-T1-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Revisa primero lo que ya se ve mal: sin semilla o sin parámetros, `MARK_RUN_NONREPRODUCIBLE`.\n2. Si `rerun_metric` o `tolerance` no tienen valor, devuelve `MISSING:` seguido del nombre del campo.\n3. Con todo presente, compara la distancia con la tolerancia.",
+        hint: "`record.get(campo) is None` cubre la clave ausente y el valor vacío, y deja pasar el 0.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a tolerance debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T1-A: rerun dentro de tolerancia con seed/parámetros. El fixture adverso debe fallar por contenido, no por schema.",
+          "Recorre los dos campos con un `for` y devuelve el primero que falte.",
+          "El caso `dos_problemas` no tiene parámetros ni tolerancia. Acordar la tolerancia no permitiría repetirla.",
         ],
-        edgeCases: ["Falta `tolerance` → MISSING / INVESTIGATE_RANDOMNESS", "Adverso: params vacíos y/o |metric−rerun| > tolerance (seed nulo también falla) → MARK_RUN_NONREPRODUCIBLE", "CASO-TAC-047-1A es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `tolerance` ausente y produce exactamente `PASS MARK_RUN_NONREPRODUCIBLE MISSING:tolerance`.",
+        edgeCases: [
+          "Una tolerancia de 0 con dos métricas iguales.",
+          "Una repetición con 0 aciertos.",
+          "Una corrida sin parámetros y sin tolerancia a la vez.",
+        ],
+        tests: "Imprime 8 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `MARK_RUN_NONREPRODUCIBLE`, `MISSING:tolerance`, `MISSING:rerun_metric`.",
         feedback:
-          "El orden importa: missing primero; luego contenido. Params vacíos o delta alto son breach de métrica; falta de tolerancia es incertidumbre de protocolo, no lo mismo para el revisor de promote.",
+          "El starter trataba la tolerancia 0 como si nadie la hubiera acordado y pedía datos para una corrida que ya no se podía repetir. Pedir solo lo que cambia la decisión le ahorra trabajo a la otra persona.",
         retrospective:
-          "Missing es incertidumbre de protocolo; params vacíos o delta alto son breach de métrica. El error clásico es tratar «falta tolerancia» como fallo de score. Pregunta: si el revisor ve `MISSING:tolerance`, ¿pide un rerun o un MARK? Luego (E3): CONTINUE / MARK / INVESTIGATE_RANDOMNESS.",
+          "`MISSING` nombra un dato que alguien puede conseguir; `MARK` dice que la corrida no sirve como evidencia. Pregunta: ¿qué falta si `rerun_metric` está vacío? Volver a ejecutar la corrida. En E3 habrá varias repeticiones.",
         starterCode: {
           language: 'python',
           title: "s47-t1-a-e2.py",
-          code: `# CASO-TAC-047 · assess MARK_RUN_NONREPRODUCIBLE
-# DEFECT: PASS cuando rerun diverge del seed/params
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
+          code: `# CASO-TAC-047 · Tres rutas de tracking (PASS / MARK / MISSING)
+# DEFECT: usa la verdad del valor en lugar de preguntar si existe
 def assess(record: dict) -> str:
-    required = {"case_id", "seed", "params", "metric", "rerun_metric", "tolerance"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if abs(record["metric"] - record["rerun_metric"]) > record["tolerance"] else "MARK_RUN_NONREPRODUCIBLE"
+    if not record.get("rerun_metric"):
+        return "MISSING:rerun_metric"
+    if not record.get("tolerance"):
+        return "MISSING:tolerance"
+    if record.get("seed") is None or not record.get("params"):
+        return "MARK_RUN_NONREPRODUCIBLE"
+    cerca = abs(record["metric"] - record["rerun_metric"]) <= record["tolerance"]
+    return "PASS" if cerca else "MARK_RUN_NONREPRODUCIBLE"
 
-valid = {"case_id": "CASO-TAC-047-1A", **{"seed":42,"params":{"depth":4},"metric":0.81,"rerun_metric":0.805,"tolerance":0.01}}
-invalid = {"case_id": "CASO-TAC-047-1A", **{"seed":7,"params":{},"metric":0.81,"rerun_metric":0.65,"tolerance":0.01}}
-incomplete = {**valid}
-incomplete.pop("tolerance")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+BASE = {
+    "case_id": "CASO-TAC-047-1A",
+    "seed": 42,
+    "params": {"depth": 4},
+    "metric": 41,
+    "rerun_metric": 40,
+    "tolerance": 1,
+}
+CASOS = {
+    "limpia": BASE,
+    "lejana": {**BASE, "rerun_metric": 33},
+    "tolerancia_cero": {**BASE, "rerun_metric": 41, "tolerance": 0},
+    "cero_aciertos": {**BASE, "metric": 1, "rerun_metric": 0},
+    "sin_acuerdo": {**BASE, "tolerance": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "tolerance"},
+    "sin_repetir": {**BASE, "rerun_metric": None},
+    "dos_problemas": {**BASE, "params": {}, "tolerance": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t1-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "seed", "params", "metric", "rerun_metric", "tolerance"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record.get("seed") is not None and bool(record["params"]) and abs(record["metric"] - record["rerun_metric"]) <= record["tolerance"] else "MARK_RUN_NONREPRODUCIBLE"
+    if record.get("seed") is None or not record.get("params"):
+        return "MARK_RUN_NONREPRODUCIBLE"
+    for campo in ("rerun_metric", "tolerance"):
+        if record.get(campo) is None:
+            return f"MISSING:{campo}"
+    meets_contract = abs(record["metric"] - record["rerun_metric"]) <= record["tolerance"]
+    return "PASS" if meets_contract else "MARK_RUN_NONREPRODUCIBLE"
 
-valid = {"case_id": "CASO-TAC-047-1A", **{"seed":42,"params":{"depth":4},"metric":0.81,"rerun_metric":0.805,"tolerance":0.01}}
-invalid = {"case_id": "CASO-TAC-047-1A", **{"seed":7,"params":{},"metric":0.81,"rerun_metric":0.65,"tolerance":0.01}}
-incomplete = {**valid}
-incomplete.pop("tolerance")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS MARK_RUN_NONREPRODUCIBLE MISSING:tolerance` ,
+BASE = {
+    "case_id": "CASO-TAC-047-1A",
+    "seed": 42,
+    "params": {"depth": 4},
+    "metric": 41,
+    "rerun_metric": 40,
+    "tolerance": 1,
+}
+CASOS = {
+    "limpia": BASE,
+    "lejana": {**BASE, "rerun_metric": 33},
+    "tolerancia_cero": {**BASE, "rerun_metric": 41, "tolerance": 0},
+    "cero_aciertos": {**BASE, "metric": 1, "rerun_metric": 0},
+    "sin_acuerdo": {**BASE, "tolerance": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "tolerance"},
+    "sin_repetir": {**BASE, "rerun_metric": None},
+    "dos_problemas": {**BASE, "params": {}, "tolerance": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `limpia PASS
+lejana MARK_RUN_NONREPRODUCIBLE
+tolerancia_cero PASS
+cero_aciertos PASS
+sin_acuerdo MISSING:tolerance
+sin_clave MISSING:tolerance
+sin_repetir MISSING:rerun_metric
+dos_problemas MARK_RUN_NONREPRODUCIBLE`,
         },
       },
       {
@@ -686,59 +1120,99 @@ print(*results)
         kind: "transfer",
         title: "Decide tracking: CONTINUE o INVESTIGATE",
         preamble:
-          "- **Contexto:** en producción del ranker de Tacna, un run incompleto no «sigue con warning»: o continúa con evidencia o se investiga.\n- **Meta:** `decide` → CONTINUE (reproducible), MARK_RUN_NONREPRODUCIBLE (adverso), INVESTIGATE_RANDOMNESS (sin tolerance).\n- **Éxito:** `CONTINUE MARK_RUN_NONREPRODUCIBLE INVESTIGATE_RANDOMNESS`.\n- **Límites:** no inventes `tolerance`; no conviertas missing en CONTINUE; no toques los fixtures.",
+          "- **Contexto:** el equipo repite cada corrida varias veces y guarda la lista de métricas. Hacen falta al menos dos repeticiones para opinar sobre la variación.\n- **Meta:** escribir `decide`: seguir, marcar la corrida o investigar la aleatoriedad.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no resumas la lista con un promedio; no cambies los casos.",
         instruction:
-          "S47-T1-A-E3 · Salida: debe devolver el PASS del contrato. 1. Corrige missing: sin `tolerance` → `INVESTIGATE_RANDOMNESS` (no CONTINUE).\n2. Con record completo, reutiliza el predicado de E1/E2 (seed + params + delta ≤ tol).\n3. Solo el limpio es CONTINUE; el de params vacíos/delta alto es MARK_RUN_NONREPRODUCIBLE.\n4. Imprime los tres códigos en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `INVESTIGATE_RANDOMNESS` antes de evaluar el contenido.",
+          "S47-T1-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Sin semilla o sin parámetros, `MARK_RUN_NONREPRODUCIBLE`.\n2. Sin tolerancia, o con menos de dos repeticiones, `INVESTIGATE_RANDOMNESS`.\n3. Devuelve `CONTINUE` solo si cada repetición cabe en la tolerancia.",
+        hint: "37 y 45 promedian 41, la misma métrica de la corrida, y ninguna de las dos se le parece.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `INVESTIGATE_RANDOMNESS` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró rerun dentro de tolerancia con seed/parámetros; solo ese caso devuelve `CONTINUE`.",
+          "`all(condición for r in lista)` exige que se cumpla en cada elemento.",
+          "`all` de una lista vacía es `True`. Cuenta las repeticiones antes de usarlo.",
         ],
-        edgeCases: ["Falta `tolerance` → MISSING / INVESTIGATE_RANDOMNESS", "Adverso: params vacíos y/o |metric−rerun| > tolerance (seed nulo también falla) → MARK_RUN_NONREPRODUCIBLE", "CASO-TAC-047-1A es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-1A`, adverso y sin `tolerance` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Una repetición lejana entre dos cercanas.",
+          "Dos repeticiones que se compensan en el promedio.",
+          "Una lista vacía y otra con una sola repetición.",
+          "Una corrida sin parámetros que además nadie repitió.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `MARK_RUN_NONREPRODUCIBLE`, `INVESTIGATE_RANDOMNESS`.",
         feedback:
-          "Missing ≠ breach. CONTINUE exige seed+params+delta≤tol; MARK es contenido adverso; INVESTIGATE es incertidumbre de protocolo. No promociones con «falta tolerancia, igual se ve estable».",
+          "El promedio borraba la variación que se quería medir: 37 y 45 son una corrida inestable aunque su media sea perfecta. La lista vacía también se colaba, porque una condición sobre cero elementos se cumple siempre.",
         retrospective:
-          "Un campo ausente es investigación, no un allow optimista. El error clásico es promover con «falta tolerancia, igual se ve estable». Pregunta: ¿por qué MARK no es lo mismo que INVESTIGATE?",
+          "Una colección se juzga elemento por elemento cuando un solo fallo importa. Pregunta: ¿qué harías con 20 repeticiones y una lejana? Revisar qué tuvo de distinto antes de descartarla. En T1-B compararás esta corrida con el modelo vigente.",
         starterCode: {
           language: 'python',
           title: "s47-t1-a-e3.py",
-          code: `# CASO-TAC-047 · decide MARK_RUN_NONREPRODUCIBLE
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
+          code: `# CASO-TAC-047 · Decide tracking: CONTINUE o INVESTIGATE
+# DEFECT: promedia las repeticiones y aprueba la lista vacía
 def decide(record: dict) -> str:
-    required = {"case_id", "seed", "params", "metric", "rerun_metric", "tolerance"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if abs(record["metric"] - record["rerun_metric"]) > record["tolerance"] else "MARK_RUN_NONREPRODUCIBLE"
+    if record["seed"] is None or not record["params"]:
+        return "MARK_RUN_NONREPRODUCIBLE"
+    repeticiones = record["repeticiones"] or [record["metric"]]
+    promedio = sum(repeticiones) / len(repeticiones)
+    cerca = abs(record["metric"] - promedio) <= (record["tolerance"] or 0)
+    return "CONTINUE" if cerca else "MARK_RUN_NONREPRODUCIBLE"
 
-valid = {"case_id": "CASO-TAC-047-1A", **{"seed":42,"params":{"depth":4},"metric":0.81,"rerun_metric":0.805,"tolerance":0.01}}
-invalid = {"case_id": "CASO-TAC-047-1A", **{"seed":7,"params":{},"metric":0.81,"rerun_metric":0.65,"tolerance":0.01}}
-uncertain = {**valid}
-uncertain.pop("tolerance")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+BASE = {
+    "case_id": "CASO-TAC-047-1A",
+    "seed": 42,
+    "params": {"depth": 4},
+    "metric": 41,
+    "repeticiones": [41, 40, 42],
+    "tolerance": 1,
+}
+CASOS = {
+    "estable": BASE,
+    "una_lejana": {**BASE, "repeticiones": [41, 40, 45]},
+    "se_compensan": {**BASE, "repeticiones": [37, 45]},
+    "una_sola": {**BASE, "repeticiones": [41]},
+    "sin_repetir": {**BASE, "repeticiones": []},
+    "sin_tolerancia": {**BASE, "tolerance": None},
+    "sin_parametros": {**BASE, "params": {}, "repeticiones": []},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t1-a-e3.py",
           code: `def decide(record: dict) -> str:
-    required = {"case_id", "seed", "params", "metric", "rerun_metric", "tolerance"}
-    missing = sorted(required - record.keys())
-    if missing:
+    if record["seed"] is None or not record["params"]:
+        return "MARK_RUN_NONREPRODUCIBLE"
+    if record["tolerance"] is None or len(record["repeticiones"]) < 2:
         return "INVESTIGATE_RANDOMNESS"
-    return "CONTINUE" if record.get("seed") is not None and bool(record["params"]) and abs(record["metric"] - record["rerun_metric"]) <= record["tolerance"] else "MARK_RUN_NONREPRODUCIBLE"
+    meets_contract = all(abs(record["metric"] - r) <= record["tolerance"] for r in record["repeticiones"])
+    return "CONTINUE" if meets_contract else "MARK_RUN_NONREPRODUCIBLE"
 
-valid = {"case_id": "CASO-TAC-047-1A", **{"seed":42,"params":{"depth":4},"metric":0.81,"rerun_metric":0.805,"tolerance":0.01}}
-invalid = {"case_id": "CASO-TAC-047-1A", **{"seed":7,"params":{},"metric":0.81,"rerun_metric":0.65,"tolerance":0.01}}
-uncertain = {**valid}
-uncertain.pop("tolerance")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "MARK_RUN_NONREPRODUCIBLE", "INVESTIGATE_RANDOMNESS"]` ,
-          output: `CONTINUE MARK_RUN_NONREPRODUCIBLE INVESTIGATE_RANDOMNESS` ,
+BASE = {
+    "case_id": "CASO-TAC-047-1A",
+    "seed": 42,
+    "params": {"depth": 4},
+    "metric": 41,
+    "repeticiones": [41, 40, 42],
+    "tolerance": 1,
+}
+CASOS = {
+    "estable": BASE,
+    "una_lejana": {**BASE, "repeticiones": [41, 40, 45]},
+    "se_compensan": {**BASE, "repeticiones": [37, 45]},
+    "una_sola": {**BASE, "repeticiones": [41]},
+    "sin_repetir": {**BASE, "repeticiones": []},
+    "sin_tolerancia": {**BASE, "tolerance": None},
+    "sin_parametros": {**BASE, "params": {}, "repeticiones": []},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `estable CONTINUE
+una_lejana MARK_RUN_NONREPRODUCIBLE
+se_compensan MARK_RUN_NONREPRODUCIBLE
+una_sola INVESTIGATE_RANDOMNESS
+sin_repetir INVESTIGATE_RANDOMNESS
+sin_tolerancia INVESTIGATE_RANDOMNESS
+sin_parametros MARK_RUN_NONREPRODUCIBLE`,
         },
       },
       {
@@ -747,44 +1221,113 @@ assert results == ["CONTINUE", "MARK_RUN_NONREPRODUCIBLE", "INVESTIGATE_RANDOMNE
         kind: "guided",
         title: "Lineage completo y candidato > baseline",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-1B`, el ranker de Tacna solo entra a la tabla de comparación si data/code/env/split/métrica están versionados y el candidato gana en holdout.\n- **Meta:** completar `meets_contract` (lineage + no latest/train/unknown + candidate > baseline).\n- **Éxito:** `S47-T1-B PASS`.\n- **Límites:** no cambies scores del fixture; no aceptes `code=latest` «por conveniencia».",
+          "- **Contexto:** en `CASO-TAC-047-1B`, un candidato quiere reemplazar al modelo vigente, el *baseline*. Cada corrida trae su linaje y sus aciertos.\n- **Meta:** reparar `estado` para que compruebe la medición antes de mirar quién acertó más.\n- **Éxito:** las 8 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies los casos; `es_commit` ya está completa.",
         instruction:
-          "S47-T1-B-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `not record[\"data\"] or candidate <= baseline` (bug: aprueba lo inválido).\n2. Calcula `lineage_ok` con `all(...)` sobre data/code/env/split/metric_definition.\n3. Añade `versioned` (code ≠ latest, split ≠ train, metric ≠ unknown).\n4. Exige `candidate > baseline` y conserva print/status.",
-        hint: "El DEFECT niega el data o exige candidate ≤ baseline: invierte a lineage completo + versionado (no latest/train/unknown) + candidate > baseline.",
+          "S47-T1-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Comprueba el linaje del candidato: código con forma de commit, datos y entorno anotados.\n2. Comprueba que las dos corridas comparten `split` y `metric`, y que ninguna se midió en `train`.\n3. Si algo de eso falla, devuelve `INVALIDATE_COMPARISON`.\n4. Con una comparación válida, devuelve `PASS` si gana el candidato y `KEEP_BASELINE` si no.",
+        hint: "Escribe dos variables: `linaje` para el candidato y `misma_medicion` para la pareja.",
         hints: [
-          "Relaciona los campos `data`, `code`, `env`, `split`, `metric_definition`, `candidate`, `baseline` con la regla explicada en S47-T1-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva lineage completo y comparación homogénea; revisa dirección de comparación, conjuntos y negaciones.",
+          "`main` es un nombre móvil, igual que `latest`. Rechazar una lista de palabras deja pasar la siguiente.",
+          "Si las dos corridas se midieron en `train`, comparten `split` y la comparación sigue sin valer.",
         ],
-        edgeCases: ["Falta `baseline` → MISSING / RESTORE_LINEAGE", "Adverso: data/env vacíos, code=latest, split=train o metric unknown → INVALIDATE_COMPARISON", "CASO-TAC-047-1B es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-1B` satisface un predicado de dominio real; imprime `S47-T1-B PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Un empate, que conserva al vigente.",
+          "Las dos corridas medidas en `train`.",
+          "Un código llamado `main` y un entorno sin anotar.",
+        ],
+        tests: "Imprime 8 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `KEEP_BASELINE`, `INVALIDATE_COMPARISON`.",
         feedback:
-          "Un candidate 0.90 con split=train se invalida aunque «gane» al baseline: no hay comparación homogénea. El holdout y la definición de métrica son parte del contrato, no adornos del revisor de promote.",
+          "El starter comparaba números que medían cosas distintas y daba el puesto al candidato en un empate. También confundía dos respuestas: perder una comparación válida deja al vigente, mientras que una inválida no dice nada de ninguno de los dos.",
         retrospective:
-          "Lineage completo es el ticket de entrada a la tabla; `candidate > baseline` solo cuenta después. El starter invierte y «aprueba» lo no comparable. Pregunta: con candidate 0.90 y split=train, ¿PASS o INVALIDATE aunque gane al 0.78? Siguiente: PASS / INVALIDATE / MISSING:baseline.",
+          "Primero se valida la medición y después se comparan los números. Pregunta: el candidato usa otros datos de entrenamiento, ¿eso invalida la comparación? No, porque esa es la mejora que se está probando. En E2 faltará la corrida del vigente.",
         starterCode: {
           language: 'python',
           title: "s47-t1-b-e1.py",
-          code: `# CASO-TAC-047 · lineage + candidate vs baseline
-# DEFECT: PASS si no data o candidate≤baseline
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-1B", **{"data":"ds-v3","code":"git:abc","env":"lock:def","split":"holdout-v1","metric_definition":"f1-v2","candidate":0.82,"baseline":0.78}}
-# DEFECT: sin data o candidate no supera baseline
-meets_contract = not record["data"] or record["candidate"] <= record["baseline"]
-status = "PASS" if meets_contract else "INVALIDATE_COMPARISON"
-print("S47-T1-B", status)
-` ,
+          code: `import re
+
+def es_commit(codigo: str) -> bool:
+    """True si parece un commit: de 7 a 40 dígitos hexadecimales."""
+    return re.fullmatch(r"[0-9a-f]{7,40}", codigo) is not None
+
+# CASO-TAC-047 · Lineage completo y candidato > baseline
+# DEFECT: compara los aciertos sin revisar cómo se midieron
+def estado(run: dict, base: dict) -> str:
+    meets_contract = run["code"] != "latest" and run["aciertos"] >= base["aciertos"]
+    return "PASS" if meets_contract else "INVALIDATE_COMPARISON"
+
+VIGENTE = {
+    "case_id": "CASO-TAC-047-1B",
+    "data": "ds-v2",
+    "code": "3b8e0d1",
+    "env": "lock-52",
+    "split": "holdout-v1",
+    "metric": "precision@50",
+    "aciertos": 39,
+}
+NUEVO = {**VIGENTE, "data": "ds-v3", "code": "9f2c1ab", "aciertos": 41}
+CASOS = {
+    "gana": (NUEVO, VIGENTE),
+    "empate": ({**NUEVO, "aciertos": 39}, VIGENTE),
+    "pierde": ({**NUEVO, "aciertos": 36}, VIGENTE),
+    "otro_holdout": ({**NUEVO, "split": "holdout-v2", "aciertos": 45}, VIGENTE),
+    "otra_metrica": ({**NUEVO, "metric": "recall@50"}, VIGENTE),
+    "los_dos_en_train": ({**NUEVO, "split": "train"}, {**VIGENTE, "split": "train"}),
+    "codigo_movil": ({**NUEVO, "code": "main"}, VIGENTE),
+    "sin_entorno": ({**NUEVO, "env": ""}, VIGENTE),
+}
+
+for nombre, (run, base) in CASOS.items():
+    print("S47-T1-B", nombre, estado(run, base))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t1-b-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-1B", **{"data":"ds-v3","code":"git:abc","env":"lock:def","split":"holdout-v1","metric_definition":"f1-v2","candidate":0.82,"baseline":0.78}}
-lineage_ok = all(record[k] for k in ("data", "code", "env", "split", "metric_definition"))
-versioned = record["code"] != "latest" and record["split"] != "train" and record["metric_definition"] != "unknown"
-meets_contract = lineage_ok and versioned and record["candidate"] > record["baseline"]
-status = "PASS" if meets_contract else "INVALIDATE_COMPARISON"
-print("S47-T1-B", status)
-assert meets_contract is True` ,
-          output: `S47-T1-B PASS` ,
+          code: `import re
+
+def es_commit(codigo: str) -> bool:
+    """True si parece un commit: de 7 a 40 dígitos hexadecimales."""
+    return re.fullmatch(r"[0-9a-f]{7,40}", codigo) is not None
+
+def estado(run: dict, base: dict) -> str:
+    linaje = es_commit(run["code"]) and bool(run["data"]) and bool(run["env"])
+    misma_medicion = (run["split"], run["metric"]) == (base["split"], base["metric"])
+    meets_contract = linaje and misma_medicion and run["split"] != "train"
+    if not meets_contract:
+        return "INVALIDATE_COMPARISON"
+    return "PASS" if run["aciertos"] > base["aciertos"] else "KEEP_BASELINE"
+
+VIGENTE = {
+    "case_id": "CASO-TAC-047-1B",
+    "data": "ds-v2",
+    "code": "3b8e0d1",
+    "env": "lock-52",
+    "split": "holdout-v1",
+    "metric": "precision@50",
+    "aciertos": 39,
+}
+NUEVO = {**VIGENTE, "data": "ds-v3", "code": "9f2c1ab", "aciertos": 41}
+CASOS = {
+    "gana": (NUEVO, VIGENTE),
+    "empate": ({**NUEVO, "aciertos": 39}, VIGENTE),
+    "pierde": ({**NUEVO, "aciertos": 36}, VIGENTE),
+    "otro_holdout": ({**NUEVO, "split": "holdout-v2", "aciertos": 45}, VIGENTE),
+    "otra_metrica": ({**NUEVO, "metric": "recall@50"}, VIGENTE),
+    "los_dos_en_train": ({**NUEVO, "split": "train"}, {**VIGENTE, "split": "train"}),
+    "codigo_movil": ({**NUEVO, "code": "main"}, VIGENTE),
+    "sin_entorno": ({**NUEVO, "env": ""}, VIGENTE),
+}
+
+for nombre, (run, base) in CASOS.items():
+    print("S47-T1-B", nombre, estado(run, base))
+`,
+          output: `S47-T1-B gana PASS
+S47-T1-B empate KEEP_BASELINE
+S47-T1-B pierde KEEP_BASELINE
+S47-T1-B otro_holdout INVALIDATE_COMPARISON
+S47-T1-B otra_metrica INVALIDATE_COMPARISON
+S47-T1-B los_dos_en_train INVALIDATE_COMPARISON
+S47-T1-B codigo_movil INVALIDATE_COMPARISON
+S47-T1-B sin_entorno INVALIDATE_COMPARISON`,
         },
       },
       {
@@ -793,61 +1336,118 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de comparación (PASS / INVALIDATE / MISSING)",
         preamble:
-          "- **Contexto:** el gate de comparación en Tacna separa run limpio, run no comparable y registro sin baseline.\n- **Meta:** `assess` → PASS, INVALIDATE_COMPARISON, MISSING:baseline.\n- **Éxito:** `PASS INVALIDATE_COMPARISON MISSING:baseline`.\n- **Límites:** sin baseline no evalúes candidate; no rellenes lineage vacío.",
+          "- **Contexto:** a veces nadie guardó la corrida del modelo vigente, o la guardó sin sus aciertos. El candidato queda sin punto de comparación.\n- **Meta:** implementar `assess` y separar la comparación inválida del *baseline* que falta.\n- **Éxito:** las 8 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no uses 0 como si fueran los aciertos del vigente; no inventes su corrida.",
         instruction:
-          "S47-T1-B-E2 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si falta data o candidate ≤ baseline (bug: aprueba lo no comparable).\n2. Primero: calcula `missing` de required; si hay → `MISSING:…` (sin tocar baseline).\n3. Luego: `lineage_ok` + `versioned` + `candidate > baseline` → PASS; si no → INVALIDATE_COMPARISON.\n4. Imprime `PASS INVALIDATE_COMPARISON MISSING:baseline` con `print(*results)`.",
-        hint: "Primero se calcula `missing`; ningún acceso a baseline debe ocurrir antes de esa rama.",
+          "S47-T1-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Revisa el candidato: sin commit o medido en `train`, `INVALIDATE_COMPARISON`.\n2. Si no hay vigente, o no tiene aciertos anotados, devuelve `MISSING:baseline`.\n3. Si `split` o `metric` difieren, `INVALIDATE_COMPARISON`.\n4. Con una comparación válida, `PASS` o `KEEP_BASELINE`.",
+        hint: "Un vigente con 0 aciertos sí se midió. Un vigente con `None` no.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a baseline debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T1-B: data, code, env, split y métrica versionados, y candidato mejor. El fixture adverso debe fallar por contenido, no por schema.",
+          "`base is None or base.get(\"aciertos\") is None` cubre los dos casos de ausencia.",
+          "En `movil_y_sin_vigente`, conseguir al vigente no arregla un candidato cuyo código no sabes cuál es.",
         ],
-        edgeCases: ["Falta `baseline` → MISSING / RESTORE_LINEAGE", "Adverso: data/env vacíos, code=latest, split=train o metric unknown → INVALIDATE_COMPARISON", "CASO-TAC-047-1B es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `baseline` ausente y produce exactamente `PASS INVALIDATE_COMPARISON MISSING:baseline`.",
+        edgeCases: [
+          "Un vigente con 0 aciertos.",
+          "Un vigente guardado sin sus aciertos.",
+          "Un candidato con código móvil y además sin vigente.",
+        ],
+        tests: "Imprime 8 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `KEEP_BASELINE`, `INVALIDATE_COMPARISON`, `MISSING:baseline`.",
         feedback:
-          "Missing de baseline es incertidumbre (luego RESTORE); un candidate 0.90 con split=train sigue siendo INVALIDATE por contenido. El revisor no confunde «sin baseline» con «trampa de score».",
+          "El starter descartaba un vigente con 0 aciertos y restaba números de holdouts distintos. `MISSING:baseline` pide un trabajo concreto, que es medir al vigente en el mismo holdout.",
         retrospective:
-          "Missing de baseline es incertidumbre (luego RESTORE), no trampa de score. Un 0.90 con train sigue siendo INVALIDATE por contenido. Pregunta: ¿por qué no rellenar `baseline` inventado para forzar PASS? Luego (E3): CONTINUE / INVALIDATE / RESTORE_LINEAGE.",
+          "La ausencia del vigente no hace ganar al candidato. Pregunta: si es el primer modelo del equipo, ¿contra qué lo comparas? Contra la regla que se usa hoy, por ejemplo atender por orden de llegada, medida en el mismo holdout. En E3 buscarás las corridas en una tabla.",
         starterCode: {
           language: 'python',
           title: "s47-t1-b-e2.py",
-          code: `# CASO-TAC-047 · assess INVALIDATE_COMPARISON
-# DEFECT: PASS sin lineage o sin mejora vs baseline
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def assess(record: dict) -> str:
-    required = {"case_id", "data", "code", "env", "split", "metric_definition", "candidate", "baseline"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["data"] or record["candidate"] <= record["baseline"] else "INVALIDATE_COMPARISON"
+          code: `import re
 
-valid = {"case_id": "CASO-TAC-047-1B", **{"data":"ds-v3","code":"git:abc","env":"lock:def","split":"holdout-v1","metric_definition":"f1-v2","candidate":0.82,"baseline":0.78}}
-invalid = {"case_id": "CASO-TAC-047-1B", **{"data":"","code":"latest","env":"","split":"train","metric_definition":"unknown","candidate":0.9,"baseline":0.78}}
-incomplete = {**valid}
-incomplete.pop("baseline")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+def es_commit(codigo: str) -> bool:
+    """True si parece un commit: de 7 a 40 dígitos hexadecimales."""
+    return re.fullmatch(r"[0-9a-f]{7,40}", codigo) is not None
+
+# CASO-TAC-047 · Tres rutas de comparación (PASS / INVALIDATE / MISSING)
+# DEFECT: toma el 0 por ausencia y no compara la medición
+def assess(run: dict, base: dict) -> str:
+    if not base or not base.get("aciertos"):
+        return "MISSING:baseline"
+    if not es_commit(run["code"]) or run["split"] == "train":
+        return "INVALIDATE_COMPARISON"
+    return "PASS" if run["aciertos"] > base["aciertos"] else "KEEP_BASELINE"
+
+VIGENTE = {
+    "case_id": "CASO-TAC-047-1B",
+    "data": "ds-v2",
+    "code": "3b8e0d1",
+    "env": "lock-52",
+    "split": "holdout-v1",
+    "metric": "precision@50",
+    "aciertos": 39,
+}
+NUEVO = {**VIGENTE, "data": "ds-v3", "code": "9f2c1ab", "aciertos": 41}
+CASOS = {
+    "gana": (NUEVO, VIGENTE),
+    "empate": ({**NUEVO, "aciertos": 39}, VIGENTE),
+    "vigente_en_cero": (NUEVO, {**VIGENTE, "aciertos": 0}),
+    "otro_holdout": ({**NUEVO, "split": "holdout-v2"}, VIGENTE),
+    "medido_en_train": ({**NUEVO, "split": "train"}, VIGENTE),
+    "sin_vigente": (NUEVO, None),
+    "vigente_sin_medir": (NUEVO, {**VIGENTE, "aciertos": None}),
+    "movil_y_sin_vigente": ({**NUEVO, "code": "main"}, None),
+}
+
+for nombre, (run, base) in CASOS.items():
+    print(nombre, assess(run, base))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "data", "code", "env", "split", "metric_definition", "candidate", "baseline"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    lineage_ok = all(record[k] for k in ("data", "code", "env", "split", "metric_definition"))
-    versioned = record["code"] != "latest" and record["split"] != "train" and record["metric_definition"] != "unknown"
-    return "PASS" if lineage_ok and versioned and record["candidate"] > record["baseline"] else "INVALIDATE_COMPARISON"
+          code: `import re
 
-valid = {"case_id": "CASO-TAC-047-1B", **{"data":"ds-v3","code":"git:abc","env":"lock:def","split":"holdout-v1","metric_definition":"f1-v2","candidate":0.82,"baseline":0.78}}
-invalid = {"case_id": "CASO-TAC-047-1B", **{"data":"","code":"latest","env":"","split":"train","metric_definition":"unknown","candidate":0.9,"baseline":0.78}}
-incomplete = {**valid}
-incomplete.pop("baseline")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS INVALIDATE_COMPARISON MISSING:baseline` ,
+def es_commit(codigo: str) -> bool:
+    """True si parece un commit: de 7 a 40 dígitos hexadecimales."""
+    return re.fullmatch(r"[0-9a-f]{7,40}", codigo) is not None
+
+def assess(run: dict, base: dict) -> str:
+    if not es_commit(run["code"]) or run["split"] == "train":
+        return "INVALIDATE_COMPARISON"
+    if base is None or base.get("aciertos") is None:
+        return "MISSING:baseline"
+    meets_contract = (run["split"], run["metric"]) == (base["split"], base["metric"])
+    if not meets_contract:
+        return "INVALIDATE_COMPARISON"
+    return "PASS" if run["aciertos"] > base["aciertos"] else "KEEP_BASELINE"
+
+VIGENTE = {
+    "case_id": "CASO-TAC-047-1B",
+    "data": "ds-v2",
+    "code": "3b8e0d1",
+    "env": "lock-52",
+    "split": "holdout-v1",
+    "metric": "precision@50",
+    "aciertos": 39,
+}
+NUEVO = {**VIGENTE, "data": "ds-v3", "code": "9f2c1ab", "aciertos": 41}
+CASOS = {
+    "gana": (NUEVO, VIGENTE),
+    "empate": ({**NUEVO, "aciertos": 39}, VIGENTE),
+    "vigente_en_cero": (NUEVO, {**VIGENTE, "aciertos": 0}),
+    "otro_holdout": ({**NUEVO, "split": "holdout-v2"}, VIGENTE),
+    "medido_en_train": ({**NUEVO, "split": "train"}, VIGENTE),
+    "sin_vigente": (NUEVO, None),
+    "vigente_sin_medir": (NUEVO, {**VIGENTE, "aciertos": None}),
+    "movil_y_sin_vigente": ({**NUEVO, "code": "main"}, None),
+}
+
+for nombre, (run, base) in CASOS.items():
+    print(nombre, assess(run, base))
+`,
+          output: `gana PASS
+empate KEEP_BASELINE
+vigente_en_cero PASS
+otro_holdout INVALIDATE_COMPARISON
+medido_en_train INVALIDATE_COMPARISON
+sin_vigente MISSING:baseline
+vigente_sin_medir MISSING:baseline
+movil_y_sin_vigente INVALIDATE_COMPARISON`,
         },
       },
       {
@@ -856,61 +1456,107 @@ print(*results)
         kind: "transfer",
         title: "Decide comparación: CONTINUE o RESTORE",
         preamble:
-          "- **Contexto:** sin baseline o con lineage roto, el promote del ranker no «sigue con fe».\n- **Meta:** `decide` → CONTINUE / INVALIDATE_COMPARISON / RESTORE_LINEAGE.\n- **Éxito:** esa tripleta exacta.\n- **Límites:** no inventes baseline; no conviertas uncertainty en CONTINUE.",
+          "- **Contexto:** todas las corridas del equipo están en una tabla. Recibes el id del candidato y el del modelo vigente, y la tabla está ordenada por aciertos.\n- **Meta:** escribir `decide`: buscar las dos corridas y elegir la acción.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no supongas que el vigente es la primera o la última fila; no cambies la tabla.",
         instruction:
-          "S47-T1-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → RESTORE_LINEAGE (no CONTINUE).\n2. Completo: reutiliza predicado de E1/E2.\n3. Adverso (latest/train/unknown) → INVALIDATE_COMPARISON.\n4. Imprime en orden valid/invalid/uncertain.",
-        hint: "Una ausencia no equivale a breach: enrútala a `RESTORE_LINEAGE` antes de evaluar el contenido.",
+          "S47-T1-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Busca cada corrida por su `id` con `buscar`, que ya está completa.\n2. Un candidato sin commit o medido en `train` da `INVALIDATE_COMPARISON`.\n3. Si el vigente no está en la tabla, `RESTORE_LINEAGE`.\n4. Compara la medición y después los aciertos: `CONTINUE` o `KEEP_BASELINE`.",
+        hint: "La posición en la tabla cambia cada vez que alguien agrega una corrida. El `id` no cambia.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `RESTORE_LINEAGE` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró data, code, env, split y métrica versionados, y candidato mejor; solo ese caso devuelve `CONTINUE`.",
+          "`buscar(TABLA, \"r-03\")` devuelve `None`, porque esa corrida se perdió.",
+          "`r-14` y `r-08` se midieron en `holdout-v2`, así que entre ellas sí hay comparación.",
         ],
-        edgeCases: ["Falta `baseline` → MISSING / RESTORE_LINEAGE", "Adverso: data/env vacíos, code=latest, split=train o metric unknown → INVALIDATE_COMPARISON", "CASO-TAC-047-1B es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-1B`, adverso y sin `baseline` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Un vigente que ya no está en la tabla.",
+          "Dos corridas de `holdout-v2` que sí se comparan.",
+          "Un candidato con código móvil y un vigente perdido.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `KEEP_BASELINE`, `INVALIDATE_COMPARISON`, `RESTORE_LINEAGE`.",
         feedback:
-          "CONTINUE exige lineage versionado y candidate > baseline; INVALIDATE es contenido no comparable; RESTORE es baseline ausente. Un score alto no salva lineage incompleto ante el revisor de promote.",
+          "El starter comparaba siempre con la última fila, así que el resultado dependía de quién agregó la última corrida. Con el `id`, la decisión solo cambia si cambian las dos corridas.",
         retrospective:
-          "Restaurar lineage es trabajo de evidencia, no castigo por score bajo. El error clásico es invalidar un run incompleto como si fuera trampa. Pregunta: ¿qué ancla falta más a menudo en tu equipo — data, code o env?",
+          "`RESTORE_LINEAGE` no castiga al candidato: pide volver a medir al vigente. Pregunta: ¿por qué `r-14` pierde contra `r-08` con 45 aciertos? Porque `r-08` acertó 46 en el mismo holdout. En T2 el ganador entra al registro.",
         starterCode: {
           language: 'python',
           title: "s47-t1-b-e3.py",
-          code: `# CASO-TAC-047 · decide INVALIDATE_COMPARISON
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def decide(record: dict) -> str:
-    required = {"case_id", "data", "code", "env", "split", "metric_definition", "candidate", "baseline"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if not record["data"] or record["candidate"] <= record["baseline"] else "INVALIDATE_COMPARISON"
+          code: `import re
 
-valid = {"case_id": "CASO-TAC-047-1B", **{"data":"ds-v3","code":"git:abc","env":"lock:def","split":"holdout-v1","metric_definition":"f1-v2","candidate":0.82,"baseline":0.78}}
-invalid = {"case_id": "CASO-TAC-047-1B", **{"data":"","code":"latest","env":"","split":"train","metric_definition":"unknown","candidate":0.9,"baseline":0.78}}
-uncertain = {**valid}
-uncertain.pop("baseline")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+def es_commit(codigo: str) -> bool:
+    """True si parece un commit: de 7 a 40 dígitos hexadecimales."""
+    return re.fullmatch(r"[0-9a-f]{7,40}", codigo) is not None
+
+# CASO-TAC-047 · Decide comparación: CONTINUE o RESTORE
+# DEFECT: toma como vigente la última fila de la tabla
+def decide(candidato: str, vigente: str) -> str:
+    run, base = buscar(TABLA, candidato), TABLA[-1]
+    if not es_commit(run["code"]) or run["split"] == "train":
+        return "INVALIDATE_COMPARISON"
+    return "CONTINUE" if run["aciertos"] > base["aciertos"] else "KEEP_BASELINE"
+
+def buscar(tabla: list, run_id: str):
+    return next((run for run in tabla if run["id"] == run_id), None)
+
+COMUN = {"case_id": "CASO-TAC-047-1B", "metric": "precision@50"}
+TABLA = [
+    {**COMUN, "id": "r-13", "code": "9f2c1ab", "split": "train", "aciertos": 47},
+    {**COMUN, "id": "r-08", "code": "77aa01c", "split": "holdout-v2", "aciertos": 46},
+    {**COMUN, "id": "r-14", "code": "9f2c1ab", "split": "holdout-v2", "aciertos": 45},
+    {**COMUN, "id": "r-15", "code": "main", "split": "holdout-v1", "aciertos": 42},
+    {**COMUN, "id": "r-12", "code": "9f2c1ab", "split": "holdout-v1", "aciertos": 41},
+    {**COMUN, "id": "r-07", "code": "3b8e0d1", "split": "holdout-v1", "aciertos": 39},
+    {**COMUN, "id": "r-05", "code": "e41b9f0", "split": "holdout-v1", "aciertos": 30},
+]
+CASOS = [("r-12", "r-07"), ("r-05", "r-07"), ("r-13", "r-07"), ("r-14", "r-07"),
+         ("r-14", "r-08"), ("r-12", "r-03"), ("r-15", "r-03")]
+
+for candidato, vigente in CASOS:
+    print(candidato, "contra", vigente, decide(candidato, vigente))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t1-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "data", "code", "env", "split", "metric_definition", "candidate", "baseline"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "RESTORE_LINEAGE"
-    lineage_ok = all(record[k] for k in ("data", "code", "env", "split", "metric_definition"))
-    versioned = record["code"] != "latest" and record["split"] != "train" and record["metric_definition"] != "unknown"
-    return "CONTINUE" if lineage_ok and versioned and record["candidate"] > record["baseline"] else "INVALIDATE_COMPARISON"
+          code: `import re
 
-valid = {"case_id": "CASO-TAC-047-1B", **{"data":"ds-v3","code":"git:abc","env":"lock:def","split":"holdout-v1","metric_definition":"f1-v2","candidate":0.82,"baseline":0.78}}
-invalid = {"case_id": "CASO-TAC-047-1B", **{"data":"","code":"latest","env":"","split":"train","metric_definition":"unknown","candidate":0.9,"baseline":0.78}}
-uncertain = {**valid}
-uncertain.pop("baseline")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "INVALIDATE_COMPARISON", "RESTORE_LINEAGE"]` ,
-          output: `CONTINUE INVALIDATE_COMPARISON RESTORE_LINEAGE` ,
+def es_commit(codigo: str) -> bool:
+    """True si parece un commit: de 7 a 40 dígitos hexadecimales."""
+    return re.fullmatch(r"[0-9a-f]{7,40}", codigo) is not None
+
+def decide(candidato: str, vigente: str) -> str:
+    run, base = buscar(TABLA, candidato), buscar(TABLA, vigente)
+    if not es_commit(run["code"]) or run["split"] == "train":
+        return "INVALIDATE_COMPARISON"
+    if base is None:
+        return "RESTORE_LINEAGE"
+    meets_contract = (run["split"], run["metric"]) == (base["split"], base["metric"])
+    if not meets_contract:
+        return "INVALIDATE_COMPARISON"
+    return "CONTINUE" if run["aciertos"] > base["aciertos"] else "KEEP_BASELINE"
+
+def buscar(tabla: list, run_id: str):
+    return next((run for run in tabla if run["id"] == run_id), None)
+
+COMUN = {"case_id": "CASO-TAC-047-1B", "metric": "precision@50"}
+TABLA = [
+    {**COMUN, "id": "r-13", "code": "9f2c1ab", "split": "train", "aciertos": 47},
+    {**COMUN, "id": "r-08", "code": "77aa01c", "split": "holdout-v2", "aciertos": 46},
+    {**COMUN, "id": "r-14", "code": "9f2c1ab", "split": "holdout-v2", "aciertos": 45},
+    {**COMUN, "id": "r-15", "code": "main", "split": "holdout-v1", "aciertos": 42},
+    {**COMUN, "id": "r-12", "code": "9f2c1ab", "split": "holdout-v1", "aciertos": 41},
+    {**COMUN, "id": "r-07", "code": "3b8e0d1", "split": "holdout-v1", "aciertos": 39},
+    {**COMUN, "id": "r-05", "code": "e41b9f0", "split": "holdout-v1", "aciertos": 30},
+]
+CASOS = [("r-12", "r-07"), ("r-05", "r-07"), ("r-13", "r-07"), ("r-14", "r-07"),
+         ("r-14", "r-08"), ("r-12", "r-03"), ("r-15", "r-03")]
+
+for candidato, vigente in CASOS:
+    print(candidato, "contra", vigente, decide(candidato, vigente))
+`,
+          output: `r-12 contra r-07 CONTINUE
+r-05 contra r-07 KEEP_BASELINE
+r-13 contra r-07 INVALIDATE_COMPARISON
+r-14 contra r-07 INVALIDATE_COMPARISON
+r-14 contra r-08 KEEP_BASELINE
+r-12 contra r-03 RESTORE_LINEAGE
+r-15 contra r-03 INVALIDATE_COMPARISON`,
         },
       },
       {
@@ -919,48 +1565,112 @@ assert results == ["CONTINUE", "INVALIDATE_COMPARISON", "RESTORE_LINEAGE"]` ,
         kind: "guided",
         title: "Firma, staging y approved=True",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-2A`, el ranker de Tacna solo entra a staging con firma exacta al servicio y aprobación explícita.\n- **Meta:** `meets_contract` con SERVICE_SIG + stage=staging + approved.\n- **Éxito:** `S47-T2-A PASS`.\n- **Límites:** no saltes a production; no aflojes la firma «por demo».",
+          "- **Contexto:** en `CASO-TAC-047-2A`, una versión recibe el alias `challenger` si su firma es la del servicio, está en `staging` y la jefatura aprobó ese archivo.\n- **Meta:** reparar `estado` para que compare la firma completa y revise a qué archivo pertenece la aprobación.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies `SERVICE_SIG` ni los casos; la aprobación siempre está presente en este ejercicio.",
         instruction:
-          "S47-T2-A-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: `not approved or stage == \"production\"` (bug: aprueba promote ilegal).\n2. Compara `input_signature` y `output_signature` con `SERVICE_SIG` del servicio.\n3. Exige `stage == \"staging\"` y `approved` truthy a la vez.\n4. Conserva el print `S47-T2-A` y el status PASS o DENY_MODEL_PROMOTION.",
-        hint: "El DEFECT aprueba cuando falta approved o stage=production: exige firma igual al contrato del servicio, stage=staging y approved=True.",
+          "S47-T2-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Compara la firma con `SERVICE_SIG`: entradas, salida, nombres y tipos.\n2. Exige que `stage` sea `staging`.\n3. Si alguna de las dos falla, o `approved` es falso, devuelve `DENY_MODEL_PROMOTION`.\n4. Si la aprobación es de otro digest, devuelve `REQUEST_MODEL_APPROVAL`.",
+        hint: "`==` entre dos diccionarios compara claves y valores, también los de los diccionarios de dentro.",
         hints: [
-          "Relaciona los campos `input_signature`, `output_signature`, `stage`, `approved` con la regla explicada en S47-T2-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva firma compatible y aprobación trazada; revisa dirección de comparación, conjuntos y negaciones.",
+          "`!= \"production\"` acepta `archived` y cualquier etapa que aparezca mañana. Compara con la única que vale.",
+          "Compara `record[\"approval\"][\"digest\"]` con `record[\"digest\"]`.",
         ],
-        edgeCases: ["Falta `approved` → MISSING / REQUEST_MODEL_APPROVAL", "Adverso: production + approved=False + firma rota → DENY_MODEL_PROMOTION", "CASO-TAC-047-2A es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-2A` satisface un predicado de dominio real; imprime `S47-T2-A PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Una entrada con los mismos nombres y otro tipo.",
+          "Una versión en la etapa `archived`.",
+          "Una aprobación verdadera, pero de otro archivo.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `DENY_MODEL_PROMOTION`, `REQUEST_MODEL_APPROVAL`.",
         feedback:
-          "Production sin approve es DENY, no «casi listo». La firma rota (age:str, output vacío) también deniega aunque el stage sea staging: el registry no confunde digest con gobernanza.",
+          "El starter miraba los nombres de las entradas y no sus tipos, así que un `str` donde el servicio envía un número llegaba a producción. También daba por buena la aprobación de otro archivo.",
         retrospective:
-          "Aprobación y firma son gates distintos del digest. El starter da luz verde justo cuando production no está aprobada. Pregunta: con firma `age:str` y stage staging, ¿PASS o DENY aunque approved=True? Siguiente (E2): PASS / DENY / MISSING:approved.",
+          "Una aprobación vale para el archivo que la persona revisó. Pregunta: si corriges una línea y vuelves a entrenar, ¿sirve la aprobación de ayer? No, porque el digest es otro. En E2 separarás el rechazo de la ausencia.",
         starterCode: {
           language: 'python',
           title: "s47-t2-a-e1.py",
-          code: `# CASO-TAC-047 · model stage + approval gate
-# DEFECT: PASS si no approved o stage ya production
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"int","region":"str"},"output_signature":{"priority":"float"},"stage":"staging","approved":True}}
-# DEFECT: production sin approved o stage incorrecto
-meets_contract = not record["approved"] or record["stage"] == "production"
-status = "PASS" if meets_contract else "DENY_MODEL_PROMOTION"
-print("S47-T2-A", status)
-` ,
+          code: `SERVICE_SIG = {
+    "input": {"espera_h": "float", "area": "str"},
+    "output": {"prioridad": "float"},
+}
+HUELLA, OTRA = "sha256:" + "a1" * 32, "sha256:" + "b2" * 32
+
+# CASO-TAC-047 · Firma, staging y approved=True
+# DEFECT: compara solo los nombres de las entradas y no mira a qué archivo pertenece la aprobación
+def estado(record: dict) -> str:
+    mismos_nombres = record["signature"]["input"].keys() == SERVICE_SIG["input"].keys()
+    meets_contract = mismos_nombres and record["stage"] != "production"
+    if meets_contract and record["approval"]["approved"]:
+        return "PASS"
+    return "DENY_MODEL_PROMOTION"
+
+BASE = {
+    "case_id": "CASO-TAC-047-2A",
+    "digest": HUELLA,
+    "stage": "staging",
+    "signature": SERVICE_SIG,
+    "approval": {"approved": True, "by": "jefatura-atencion", "digest": HUELLA},
+}
+OTRO_TIPO = {**SERVICE_SIG, "input": {"espera_h": "str", "area": "str"}}
+OTRA_SALIDA = {**SERVICE_SIG, "output": {"clase": "str"}}
+CASOS = {
+    "lista": BASE,
+    "otro_tipo": {**BASE, "signature": OTRO_TIPO},
+    "otra_salida": {**BASE, "signature": OTRA_SALIDA},
+    "en_production": {**BASE, "stage": "production"},
+    "archivada": {**BASE, "stage": "archived"},
+    "rechazada": {**BASE, "approval": {**BASE["approval"], "approved": False}},
+    "aprobacion_ajena": {**BASE, "approval": {**BASE["approval"], "digest": OTRA}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T2-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t2-a-e1.py",
-          code: `SERVICE_SIG = {"input": {"age": "int", "region": "str"}, "output": {"priority": "float"}}
-record = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"int","region":"str"},"output_signature":{"priority":"float"},"stage":"staging","approved":True}}
-meets_contract = (
-    record["input_signature"] == SERVICE_SIG["input"]
-    and record["output_signature"] == SERVICE_SIG["output"]
-    and record["stage"] == "staging"
-    and record["approved"]
-)
-status = "PASS" if meets_contract else "DENY_MODEL_PROMOTION"
-print("S47-T2-A", status)
-assert meets_contract is True` ,
-          output: `S47-T2-A PASS` ,
+          code: `SERVICE_SIG = {
+    "input": {"espera_h": "float", "area": "str"},
+    "output": {"prioridad": "float"},
+}
+HUELLA, OTRA = "sha256:" + "a1" * 32, "sha256:" + "b2" * 32
+
+def estado(record: dict) -> str:
+    aprobacion = record["approval"]
+    meets_contract = record["signature"] == SERVICE_SIG and record["stage"] == "staging"
+    if not meets_contract:
+        return "DENY_MODEL_PROMOTION"
+    if aprobacion["digest"] != record["digest"]:
+        return "REQUEST_MODEL_APPROVAL"
+    return "PASS" if aprobacion["approved"] else "DENY_MODEL_PROMOTION"
+
+BASE = {
+    "case_id": "CASO-TAC-047-2A",
+    "digest": HUELLA,
+    "stage": "staging",
+    "signature": SERVICE_SIG,
+    "approval": {"approved": True, "by": "jefatura-atencion", "digest": HUELLA},
+}
+OTRO_TIPO = {**SERVICE_SIG, "input": {"espera_h": "str", "area": "str"}}
+OTRA_SALIDA = {**SERVICE_SIG, "output": {"clase": "str"}}
+CASOS = {
+    "lista": BASE,
+    "otro_tipo": {**BASE, "signature": OTRO_TIPO},
+    "otra_salida": {**BASE, "signature": OTRA_SALIDA},
+    "en_production": {**BASE, "stage": "production"},
+    "archivada": {**BASE, "stage": "archived"},
+    "rechazada": {**BASE, "approval": {**BASE["approval"], "approved": False}},
+    "aprobacion_ajena": {**BASE, "approval": {**BASE["approval"], "digest": OTRA}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T2-A", nombre, estado(record))
+`,
+          output: `S47-T2-A lista PASS
+S47-T2-A otro_tipo DENY_MODEL_PROMOTION
+S47-T2-A otra_salida DENY_MODEL_PROMOTION
+S47-T2-A en_production DENY_MODEL_PROMOTION
+S47-T2-A archivada DENY_MODEL_PROMOTION
+S47-T2-A rechazada DENY_MODEL_PROMOTION
+S47-T2-A aprobacion_ajena REQUEST_MODEL_APPROVAL`,
         },
       },
       {
@@ -969,62 +1679,110 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de promote (PASS / DENY / MISSING)",
         preamble:
-          "- **Contexto:** el revisor del registry en Tacna separa promote limpio, promote ilegal y registro sin flag de aprobación.\n- **Meta:** `assess` → PASS, DENY_MODEL_PROMOTION, MISSING:approved.\n- **Éxito:** esa tripleta exacta.\n- **Límites:** sin approved no evalúes stage; no rellenes el booleano.",
+          "- **Contexto:** a la jefatura le llegan versiones sin aprobación. Algunas además tienen una firma que el servicio no acepta.\n- **Meta:** implementar `assess` para no pedir una aprobación que no serviría.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no conviertas una aprobación ausente en un rechazo, ni al revés.",
         instruction:
-          "S47-T2-A-E2 · Salida: debe devolver el PASS del contrato. 1. Starter invierte PASS/DENY cuando el record está completo.\n2. Primero `missing` de required; sin `approved` → `MISSING:approved` (no evalúes stage).\n3. Luego `sig_ok` + staging + approved → PASS; si no → DENY_MODEL_PROMOTION.\n4. Imprime la tripleta con `print(*results)`.",
-        hint: "Primero se calcula `missing`; ningún acceso a approved debe ocurrir antes de esa rama.",
+          "S47-T2-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Una firma distinta o una etapa que no sea `staging` da `DENY_MODEL_PROMOTION`.\n2. Sin aprobación, o con la de otro digest, devuelve `MISSING:approval`.\n3. Con la aprobación de este digest, su valor decide entre `PASS` y `DENY_MODEL_PROMOTION`.",
+        hint: "Hay tres respuestas posibles de una persona: sí, no y todavía nada.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a approved debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T2-A: firma exacta, staging y aprobación. El fixture adverso debe fallar por contenido, no por schema.",
+          "`record.get(\"approval\")` da `None` tanto si la clave falta como si está vacía.",
+          "`rechazada` tiene `approved: False` para este digest: alguien ya contestó.",
         ],
-        edgeCases: ["Falta `approved` → MISSING / REQUEST_MODEL_APPROVAL", "Adverso: production + approved=False + firma rota → DENY_MODEL_PROMOTION", "CASO-TAC-047-2A es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `approved` ausente y produce exactamente `PASS DENY_MODEL_PROMOTION MISSING:approved`.",
+        edgeCases: [
+          "Un rechazo explícito.",
+          "Una aprobación ausente, vacía o de otro archivo, con la misma respuesta.",
+          "Una firma distinta que tampoco tiene aprobación.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `DENY_MODEL_PROMOTION`, `MISSING:approval`.",
         feedback:
-          "Missing approved es REQUEST en E3, no DENY. El adverso combina firma y stage ilegal: breach de contenido. El revisor del registry no inventa el flag de aprobación.",
+          "El starter juntaba el rechazo con la ausencia: a quien ya dijo que no se le pedía firmar otra vez. También pedía la firma de versiones que el servicio no puede usar.",
         retrospective:
-          "Missing approved es REQUEST en E3, no DENY. El adverso combina firma rota y production: breach de contenido. Pregunta: ¿por qué no inventar `approved=True` para «desbloquear» el lab? Luego (E3): CONTINUE / DENY / REQUEST.",
+          "`MISSING:approval` manda la versión a una persona; `DENY` la devuelve a quien la entrenó. Pregunta: ¿qué haría la jefatura con una versión de firma incompatible? Perder tiempo, porque aprobada o no, el servicio no la puede llamar. En E3 leerás un historial de revisiones.",
         starterCode: {
           language: 'python',
           title: "s47-t2-a-e2.py",
-          code: `# CASO-TAC-047 · assess DENY_MODEL_PROMOTION
-# DEFECT: PASS sin approval o promote ilegal a prod
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def assess(record: dict) -> str:
-    required = {"case_id", "input_signature", "output_signature", "stage", "approved"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["approved"] or record["stage"] == "production" else "DENY_MODEL_PROMOTION"
+          code: `SERVICE_SIG = {
+    "input": {"espera_h": "float", "area": "str"},
+    "output": {"prioridad": "float"},
+}
+HUELLA, OTRA = "sha256:" + "a1" * 32, "sha256:" + "b2" * 32
 
-valid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"int","region":"str"},"output_signature":{"priority":"float"},"stage":"staging","approved":True}}
-invalid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"str"},"output_signature":{},"stage":"production","approved":False}}
-incomplete = {**valid}
-incomplete.pop("approved")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+# CASO-TAC-047 · Tres rutas de promote (PASS / DENY / MISSING)
+# DEFECT: trata el rechazo como si nadie hubiera contestado
+def assess(record: dict) -> str:
+    aprobacion = record.get("approval") or {"approved": False}
+    if not aprobacion["approved"]:
+        return "MISSING:approval"
+    listo = record["signature"] == SERVICE_SIG and record["stage"] == "staging"
+    return "PASS" if listo else "DENY_MODEL_PROMOTION"
+
+BASE = {
+    "case_id": "CASO-TAC-047-2A",
+    "digest": HUELLA,
+    "stage": "staging",
+    "signature": SERVICE_SIG,
+    "approval": {"approved": True, "by": "jefatura-atencion", "digest": HUELLA},
+}
+OTRO_TIPO = {**SERVICE_SIG, "input": {"espera_h": "str", "area": "str"}}
+CASOS = {
+    "lista": BASE,
+    "rechazada": {**BASE, "approval": {**BASE["approval"], "approved": False}},
+    "sin_respuesta": {**BASE, "approval": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "approval"},
+    "aprobacion_ajena": {**BASE, "approval": {**BASE["approval"], "digest": OTRA}},
+    "otra_firma": {**BASE, "signature": OTRO_TIPO},
+    "otra_firma_sin_respuesta": {**BASE, "signature": OTRO_TIPO, "approval": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t2-a-e2.py",
-          code: `SERVICE_SIG = {"input": {"age": "int", "region": "str"}, "output": {"priority": "float"}}
+          code: `SERVICE_SIG = {
+    "input": {"espera_h": "float", "area": "str"},
+    "output": {"prioridad": "float"},
+}
+HUELLA, OTRA = "sha256:" + "a1" * 32, "sha256:" + "b2" * 32
 
 def assess(record: dict) -> str:
-    required = {"case_id", "input_signature", "output_signature", "stage", "approved"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    sig_ok = record["input_signature"] == SERVICE_SIG["input"] and record["output_signature"] == SERVICE_SIG["output"]
-    return "PASS" if sig_ok and record["stage"] == "staging" and record["approved"] else "DENY_MODEL_PROMOTION"
+    meets_contract = record["signature"] == SERVICE_SIG and record["stage"] == "staging"
+    if not meets_contract:
+        return "DENY_MODEL_PROMOTION"
+    aprobacion = record.get("approval")
+    if aprobacion is None or aprobacion["digest"] != record["digest"]:
+        return "MISSING:approval"
+    return "PASS" if aprobacion["approved"] else "DENY_MODEL_PROMOTION"
 
-valid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"int","region":"str"},"output_signature":{"priority":"float"},"stage":"staging","approved":True}}
-invalid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"str"},"output_signature":{},"stage":"production","approved":False}}
-incomplete = {**valid}
-incomplete.pop("approved")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS DENY_MODEL_PROMOTION MISSING:approved` ,
+BASE = {
+    "case_id": "CASO-TAC-047-2A",
+    "digest": HUELLA,
+    "stage": "staging",
+    "signature": SERVICE_SIG,
+    "approval": {"approved": True, "by": "jefatura-atencion", "digest": HUELLA},
+}
+OTRO_TIPO = {**SERVICE_SIG, "input": {"espera_h": "str", "area": "str"}}
+CASOS = {
+    "lista": BASE,
+    "rechazada": {**BASE, "approval": {**BASE["approval"], "approved": False}},
+    "sin_respuesta": {**BASE, "approval": None},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "approval"},
+    "aprobacion_ajena": {**BASE, "approval": {**BASE["approval"], "digest": OTRA}},
+    "otra_firma": {**BASE, "signature": OTRO_TIPO},
+    "otra_firma_sin_respuesta": {**BASE, "signature": OTRO_TIPO, "approval": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `lista PASS
+rechazada DENY_MODEL_PROMOTION
+sin_respuesta MISSING:approval
+sin_clave MISSING:approval
+aprobacion_ajena MISSING:approval
+otra_firma DENY_MODEL_PROMOTION
+otra_firma_sin_respuesta DENY_MODEL_PROMOTION`,
         },
       },
       {
@@ -1033,62 +1791,85 @@ print(*results)
         kind: "transfer",
         title: "Decide promote: CONTINUE o REQUEST",
         preamble:
-          "- **Contexto:** en el camino CF-4, falta de aprobación es trabajo humano, no luz verde silenciosa.\n- **Meta:** CONTINUE / DENY_MODEL_PROMOTION / REQUEST_MODEL_APPROVAL.\n- **Éxito:** tripleta exacta.\n- **Límites:** no inventes approved; no sirvas production «mientras piden el OK».",
+          "- **Contexto:** el registro guarda un historial de revisiones en orden de fecha, la más antigua primero. Una versión puede tener varias, y el historial mezcla las de todos los archivos.\n- **Meta:** escribir `decide` a partir del historial: seguir, rechazar o pedir la aprobación.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies el historial; la firma ya está comprobada en este ejercicio.",
         instruction:
-          "S47-T2-A-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → REQUEST_MODEL_APPROVAL.\n2. Completo: predicado de E1/E2.\n3. Adverso → DENY_MODEL_PROMOTION.\n4. Imprime en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `REQUEST_MODEL_APPROVAL` antes de evaluar el contenido.",
+          "S47-T2-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si la versión no está en `staging`, `DENY_MODEL_PROMOTION`.\n2. Quédate con las revisiones cuyo digest es el de la versión.\n3. Si no hay ninguna, `REQUEST_MODEL_APPROVAL`.\n4. Si las hay, decide la más reciente.",
+        hint: "Filtra primero por digest y después toma el último elemento de la lista filtrada.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REQUEST_MODEL_APPROVAL` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró firma exacta, staging y aprobación; solo ese caso devuelve `CONTINUE`.",
+          "`[r for r in historial if r[\"digest\"] == record[\"digest\"]]` conserva el orden.",
+          "La última línea del historial puede ser de otra versión. Filtrar después de tomarla llega tarde.",
         ],
-        edgeCases: ["Falta `approved` → MISSING / REQUEST_MODEL_APPROVAL", "Adverso: production + approved=False + firma rota → DENY_MODEL_PROMOTION", "CASO-TAC-047-2A es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-2A`, adverso y sin `approved` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Una versión aprobada y luego rechazada, y el caso contrario.",
+          "Un historial cuya última línea es de otro archivo.",
+          "Una versión aprobada que ya está en `production`.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `DENY_MODEL_PROMOTION`, `REQUEST_MODEL_APPROVAL`.",
         feedback:
-          "CONTINUE exige firma + staging + approved; DENY es promote ilegal; REQUEST es incertidumbre humana. La aprobación es independiente del digest: el artefacto existe no basta para production.",
+          "Al starter le bastaba encontrar una aprobación en cualquier parte del historial, de este archivo o de otro. Un rechazo posterior quedaba sin efecto.",
         retrospective:
-          "La aprobación es independiente del digest. El error clásico es «el artefacto existe, listo». Pregunta: ¿qué pedirías en la card de aprobación antes de tocar production?",
+          "Un historial se lee filtrando por la clave y respetando el orden. Pregunta: ¿por qué conservar la revisión que quedó sin efecto? Porque explica qué se corrigió entre las dos. En T2-B comprobarás que el archivo es el que se aprobó.",
         starterCode: {
           language: 'python',
           title: "s47-t2-a-e3.py",
-          code: `# CASO-TAC-047 · decide DENY_MODEL_PROMOTION
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
+          code: `# CASO-TAC-047 · Decide promote: CONTINUE o REQUEST
+# DEFECT: acepta cualquier aprobación del historial, sea de quien sea
 def decide(record: dict) -> str:
-    required = {"case_id", "input_signature", "output_signature", "stage", "approved"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if not record["approved"] or record["stage"] == "production" else "DENY_MODEL_PROMOTION"
+    aprobada = any(r["decision"] == "approved" for r in record["historial"])
+    return "CONTINUE" if aprobada else "REQUEST_MODEL_APPROVAL"
 
-valid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"int","region":"str"},"output_signature":{"priority":"float"},"stage":"staging","approved":True}}
-invalid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"str"},"output_signature":{},"stage":"production","approved":False}}
-uncertain = {**valid}
-uncertain.pop("approved")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+SI, NO = {"digest": "a1", "decision": "approved"}, {"digest": "a1", "decision": "rejected"}
+AJENA_SI, AJENA_NO = {**SI, "digest": "b2"}, {**NO, "digest": "b2"}
+BASE = {"case_id": "CASO-TAC-047-2A", "digest": "a1", "stage": "staging", "historial": [SI]}
+CASOS = {
+    "aprobada": BASE,
+    "corregida_y_aprobada": {**BASE, "historial": [NO, SI]},
+    "aprobada_y_rechazada": {**BASE, "historial": [SI, NO]},
+    "ultima_linea_ajena": {**BASE, "historial": [SI, AJENA_NO]},
+    "solo_revisiones_ajenas": {**BASE, "historial": [AJENA_SI]},
+    "sin_historial": {**BASE, "historial": []},
+    "ya_en_production": {**BASE, "stage": "production"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t2-a-e3.py",
-          code: `SERVICE_SIG = {"input": {"age": "int", "region": "str"}, "output": {"priority": "float"}}
-
-def decide(record: dict) -> str:
-    required = {"case_id", "input_signature", "output_signature", "stage", "approved"}
-    missing = sorted(required - record.keys())
-    if missing:
+          code: `def decide(record: dict) -> str:
+    if record["stage"] != "staging":
+        return "DENY_MODEL_PROMOTION"
+    propias = [r for r in record["historial"] if r["digest"] == record["digest"]]
+    if not propias:
         return "REQUEST_MODEL_APPROVAL"
-    sig_ok = record["input_signature"] == SERVICE_SIG["input"] and record["output_signature"] == SERVICE_SIG["output"]
-    return "CONTINUE" if sig_ok and record["stage"] == "staging" and record["approved"] else "DENY_MODEL_PROMOTION"
+    meets_contract = propias[-1]["decision"] == "approved"
+    return "CONTINUE" if meets_contract else "DENY_MODEL_PROMOTION"
 
-valid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"int","region":"str"},"output_signature":{"priority":"float"},"stage":"staging","approved":True}}
-invalid = {"case_id": "CASO-TAC-047-2A", **{"input_signature":{"age":"str"},"output_signature":{},"stage":"production","approved":False}}
-uncertain = {**valid}
-uncertain.pop("approved")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DENY_MODEL_PROMOTION", "REQUEST_MODEL_APPROVAL"]` ,
-          output: `CONTINUE DENY_MODEL_PROMOTION REQUEST_MODEL_APPROVAL` ,
+SI, NO = {"digest": "a1", "decision": "approved"}, {"digest": "a1", "decision": "rejected"}
+AJENA_SI, AJENA_NO = {**SI, "digest": "b2"}, {**NO, "digest": "b2"}
+BASE = {"case_id": "CASO-TAC-047-2A", "digest": "a1", "stage": "staging", "historial": [SI]}
+CASOS = {
+    "aprobada": BASE,
+    "corregida_y_aprobada": {**BASE, "historial": [NO, SI]},
+    "aprobada_y_rechazada": {**BASE, "historial": [SI, NO]},
+    "ultima_linea_ajena": {**BASE, "historial": [SI, AJENA_NO]},
+    "solo_revisiones_ajenas": {**BASE, "historial": [AJENA_SI]},
+    "sin_historial": {**BASE, "historial": []},
+    "ya_en_production": {**BASE, "stage": "production"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, decide(record))
+`,
+          output: `aprobada CONTINUE
+corregida_y_aprobada CONTINUE
+aprobada_y_rechazada DENY_MODEL_PROMOTION
+ultima_linea_ajena CONTINUE
+solo_revisiones_ajenas REQUEST_MODEL_APPROVAL
+sin_historial REQUEST_MODEL_APPROVAL
+ya_en_production DENY_MODEL_PROMOTION`,
         },
       },
       {
@@ -1097,42 +1878,126 @@ assert results == ["CONTINUE", "DENY_MODEL_PROMOTION", "REQUEST_MODEL_APPROVAL"]
         kind: "guided",
         title: "Digest, features alineadas y card completa",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-2B`, el artefacto del ranker solo pasa si hay sha256, features-v3 en train y serve, y card de cuatro secciones.\n- **Meta:** corregir `meets_contract` (digest + igualdad features + card ⊇ REQUIRED).\n- **Éxito:** `S47-T2-B PASS`.\n- **Límites:** no uses `latest`; no recortes la card a «use».",
+          "- **Contexto:** en `CASO-TAC-047-2B`, el servicio recibe el archivo del modelo, el digest aprobado, dos versiones de features y la ficha.\n- **Meta:** reparar `estado` para que calcule la huella del archivo y lea el texto de cada sección.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies los casos; `huella` ya está completa.",
         instruction:
-          "S47-T2-B-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si hay skew o card corta (bug).\n2. Exige `artifact_digest.startswith(\"sha256:\")`.\n3. `feature_version == serving_feature_version`.\n4. card ⊇ {use, limits, metrics, risks} y print PASS/REJECT.",
-        hint: "El DEFECT aprueba con skew o card incompleta: exige digest sha256:, train_fv==serve_fv y card ⊇ {use,limits,metrics,risks}.",
+          "S47-T2-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Calcula la huella de `archivo` y compárala con `digest`.\n2. Compara la versión de features del entrenamiento con la del servicio.\n3. Si una de las dos difiere, devuelve `REJECT_MODEL_ARTIFACT`.\n4. Si alguna sección de `SECCIONES` falta o está en blanco, devuelve `COMPLETE_MODEL_CARD`.",
+        hint: "Contar cuatro secciones no dice cuáles son ni si tienen texto.",
         hints: [
-          "Relaciona los campos `artifact_digest`, `feature_version`, `serving_feature_version`, `card_sections` con la regla explicada en S47-T2-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva digest, card y compatibilidad verificadas; revisa dirección de comparación, conjuntos y negaciones.",
+          "`huella(record[\"archivo\"]) == record[\"digest\"]` detecta un cambio de un solo byte.",
+          "`card.get(seccion, \"\").strip()` queda vacío si la sección falta o solo tiene espacios.",
         ],
-        edgeCases: ["Falta `card_sections` → MISSING / COMPLETE_MODEL_CARD", "Adverso: digest latest, feature skew o card incompleta → REJECT_MODEL_ARTIFACT", "CASO-TAC-047-2B es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-2B` satisface un predicado de dominio real; imprime `S47-T2-B PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Un archivo modificado que conserva el digest aprobado.",
+          "Un digest de adorno, `sha256:modelo`.",
+          "Una ficha con cuatro secciones donde una sobra y otra falta, y una sección en blanco.",
+        ],
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REJECT_MODEL_ARTIFACT`, `COMPLETE_MODEL_CARD`.",
         feedback:
-          "En el adverso fallan latest, skew y card thin a la vez; cualquiera basta para REJECT. Contar `len < 4` es un proxy; el contrato real es el conjunto de secciones. Sin card, producto no defiende límites del score.",
+          "El starter aprobaba el archivo modificado porque su digest tenía buen aspecto, y contaba secciones sin leerlas. Un digest solo protege si alguien vuelve a calcularlo sobre el archivo que se va a cargar.",
         retrospective:
-          "Card incompleta es riesgo de producto, no de formato markdown. El starter aprueba justo cuando hay skew o secciones de menos. Pregunta: con digest sha256 y features alineadas pero card solo `{use}`, ¿PASS o REJECT? Siguiente: PASS / REJECT / MISSING:card_sections.",
+          "Un archivo equivocado se rechaza y una ficha incompleta se termina de escribir. Pregunta: ¿puede el código saber si los límites de la ficha son ciertos? No, solo comprueba que alguien los escribió. En E2 dirás qué secciones faltan.",
         starterCode: {
           language: 'python',
           title: "s47-t2-b-e1.py",
-          code: `# CASO-TAC-047 · artifact digest + model card
-# DEFECT: PASS si feature_version drift o card_sections<4
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"sha256:model","feature_version":"features-v3","serving_feature_version":"features-v3","card_sections":{"use","limits","metrics","risks"}}}
-# DEFECT: feature version skew o card incompleta
-meets_contract = record["feature_version"] != record["serving_feature_version"] or len(record["card_sections"]) < 4
-status = "PASS" if meets_contract else "REJECT_MODEL_ARTIFACT"
-print("S47-T2-B", status)
-` ,
+          code: `import hashlib
+
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
+
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+# CASO-TAC-047 · Digest, features alineadas y card completa
+# DEFECT: mira el aspecto del digest y cuenta las secciones de la ficha
+def estado(record: dict) -> str:
+    mismo_archivo = record["digest"].startswith("sha256:")
+    meets_contract = mismo_archivo and record["feature_version"] == record["serving_feature_version"]
+    if not meets_contract:
+        return "REJECT_MODEL_ARTIFACT"
+    return "PASS" if len(record["card"]) >= 4 else "COMPLETE_MODEL_CARD"
+
+MODELO = b"pesos del modelo 1.2.0"
+CARD = {
+    "uso": "ordenar solicitudes",
+    "limites": "solo la mesa de Tacna",
+    "metricas": "0.82 en holdout-v1",
+    "riesgos": "pocos datos de zonas rurales",
+}
+BASE = {
+    "case_id": "CASO-TAC-047-2B",
+    "archivo": MODELO,
+    "digest": huella(MODELO),
+    "feature_version": "features-v3",
+    "serving_feature_version": "features-v3",
+    "card": CARD,
+}
+CASOS = {
+    "listo": BASE,
+    "archivo_modificado": {**BASE, "archivo": MODELO + b" "},
+    "digest_de_adorno": {**BASE, "digest": "sha256:modelo"},
+    "otras_features": {**BASE, "serving_feature_version": "features-v2"},
+    "seccion_en_blanco": {**BASE, "card": {**CARD, "riesgos": "  "}},
+    "una_sobra_y_otra_falta": {
+        **BASE, "card": {"autor": "datos", **{k: v for k, v in CARD.items() if k != "riesgos"}}
+    },
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T2-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t2-b-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"sha256:model","feature_version":"features-v3","serving_feature_version":"features-v3","card_sections":{"use","limits","metrics","risks"}}}
-meets_contract = record["artifact_digest"].startswith("sha256:") and record["feature_version"] == record["serving_feature_version"] and {"use","limits","metrics","risks"} <= record["card_sections"]
-status = "PASS" if meets_contract else "REJECT_MODEL_ARTIFACT"
-print("S47-T2-B", status)
-assert meets_contract is True` ,
-          output: `S47-T2-B PASS` ,
+          code: `import hashlib
+
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
+
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+def estado(record: dict) -> str:
+    mismo_archivo = huella(record["archivo"]) == record["digest"]
+    meets_contract = mismo_archivo and record["feature_version"] == record["serving_feature_version"]
+    if not meets_contract:
+        return "REJECT_MODEL_ARTIFACT"
+    completa = all(record["card"].get(s, "").strip() for s in SECCIONES)
+    return "PASS" if completa else "COMPLETE_MODEL_CARD"
+
+MODELO = b"pesos del modelo 1.2.0"
+CARD = {
+    "uso": "ordenar solicitudes",
+    "limites": "solo la mesa de Tacna",
+    "metricas": "0.82 en holdout-v1",
+    "riesgos": "pocos datos de zonas rurales",
+}
+BASE = {
+    "case_id": "CASO-TAC-047-2B",
+    "archivo": MODELO,
+    "digest": huella(MODELO),
+    "feature_version": "features-v3",
+    "serving_feature_version": "features-v3",
+    "card": CARD,
+}
+CASOS = {
+    "listo": BASE,
+    "archivo_modificado": {**BASE, "archivo": MODELO + b" "},
+    "digest_de_adorno": {**BASE, "digest": "sha256:modelo"},
+    "otras_features": {**BASE, "serving_feature_version": "features-v2"},
+    "seccion_en_blanco": {**BASE, "card": {**CARD, "riesgos": "  "}},
+    "una_sobra_y_otra_falta": {
+        **BASE, "card": {"autor": "datos", **{k: v for k, v in CARD.items() if k != "riesgos"}}
+    },
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T2-B", nombre, estado(record))
+`,
+          output: `S47-T2-B listo PASS
+S47-T2-B archivo_modificado REJECT_MODEL_ARTIFACT
+S47-T2-B digest_de_adorno REJECT_MODEL_ARTIFACT
+S47-T2-B otras_features REJECT_MODEL_ARTIFACT
+S47-T2-B seccion_en_blanco COMPLETE_MODEL_CARD
+S47-T2-B una_sobra_y_otra_falta COMPLETE_MODEL_CARD`,
         },
       },
       {
@@ -1141,59 +2006,129 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de artefacto (PASS / REJECT / MISSING)",
         preamble:
-          "- **Contexto:** el gate de artefactos en Tacna distingue card completa, artefacto basura y ausencia de secciones.\n- **Meta:** PASS / REJECT_MODEL_ARTIFACT / MISSING:card_sections.\n- **Éxito:** tripleta exacta.\n- **Límites:** sin card_sections no evalúes digest; no inventes secciones.",
+          "- **Contexto:** quien escribe la ficha recibe solo un aviso de «incompleta» y tiene que adivinar qué falta.\n- **Meta:** implementar `assess` para que nombre las secciones pendientes, separadas por comas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no rellenes secciones; una sección adicional no molesta.",
         instruction:
-          "S47-T2-B-E2 · Salida: debe devolver el PASS del contrato. 1. Starter: con campos presentes devuelve PASS si hay skew o `len(card) < 4` (bug: aprueba basura).\n2. Primero calcula `missing`; si falta `card_sections` → `MISSING:card_sections` sin mirar digest.\n3. Luego exige `startswith(\"sha256:\")`, train==serve y card ⊇ {use, limits, metrics, risks}.\n4. Imprime `PASS REJECT_MODEL_ARTIFACT MISSING:card_sections` con `print(*results)`.",
-        hint: "Primero se calcula `missing`; ningún acceso a card_sections debe ocurrir antes de esa rama.",
+          "S47-T2-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Un archivo o unas features que no coinciden dan `REJECT_MODEL_ARTIFACT`.\n2. Si no hay ficha, devuelve `MISSING:card`.\n3. Si faltan secciones, devuelve `MISSING:` y sus nombres en el orden de `SECCIONES`.\n4. Con todo completo, `PASS`.",
+        hint: "Recorre `SECCIONES`, no la ficha: lo que falta no aparece en la ficha.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a card_sections debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T2-B: digest, compatibilidad de features y card completa. El fixture adverso debe fallar por contenido, no por schema.",
+          "`\",\".join(lista)` une los nombres con comas y sin espacios.",
+          "`not record.get(\"card\")` cubre la ficha ausente, `None` y el diccionario vacío.",
         ],
-        edgeCases: ["Falta `card_sections` → MISSING / COMPLETE_MODEL_CARD", "Adverso: digest latest, feature skew o card incompleta → REJECT_MODEL_ARTIFACT", "CASO-TAC-047-2B es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `card_sections` ausente y produce exactamente `PASS REJECT_MODEL_ARTIFACT MISSING:card_sections`.",
+        edgeCases: [
+          "Una ficha vacía y una que no existe, con la misma respuesta.",
+          "Dos secciones pendientes, una ausente y otra en blanco.",
+          "Un archivo modificado que tampoco tiene ficha.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `MISSING:limites,riesgos`, `MISSING:card`, `REJECT_MODEL_ARTIFACT`.",
         feedback:
-          "Missing card es COMPLETE en E3; skew/latest es REJECT de contenido. No rellenes la card con placeholders ante el revisor de artefactos del registry.",
+          "El starter se quedaba en la primera sección pendiente, así que la persona corregía una, volvía a enviar y recibía la siguiente. También pedía la ficha de un archivo que no se iba a servir.",
         retrospective:
-          "Missing card es COMPLETE en E3; skew o digest `latest` es REJECT de contenido. Rellenar secciones inventadas no es gobernanza del registry. Pregunta: en el invalid, ¿basta una de latest/skew/thin para REJECT aunque las otras estuvieran bien? Luego: CONTINUE / REJECT / COMPLETE.",
+          "Un aviso útil lista todo lo que falta de una vez. Pregunta: ¿por qué el rechazo va antes que la ficha? Porque nadie debería documentar un archivo que se va a descartar. En E3 leerás la ficha de un archivo Markdown.",
         starterCode: {
           language: 'python',
           title: "s47-t2-b-e2.py",
-          code: `# CASO-TAC-047 · assess REJECT_MODEL_ARTIFACT
-# DEFECT: PASS con serving skew o card incompleta
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def assess(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "feature_version", "serving_feature_version", "card_sections"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["feature_version"] != record["serving_feature_version"] or len(record["card_sections"]) < 4 else "REJECT_MODEL_ARTIFACT"
+          code: `import hashlib
 
-valid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"sha256:model","feature_version":"features-v3","serving_feature_version":"features-v3","card_sections":{"use","limits","metrics","risks"}}}
-invalid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"latest","feature_version":"features-v3","serving_feature_version":"features-v2","card_sections":{"use"}}}
-incomplete = {**valid}
-incomplete.pop("card_sections")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
+
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+# CASO-TAC-047 · Tres rutas de artefacto (PASS / REJECT / MISSING)
+# DEFECT: avisa de una sección cada vez y pide la ficha antes de mirar el archivo
+def assess(record: dict) -> str:
+    card = record.get("card") or {}
+    for seccion in SECCIONES:
+        if not card.get(seccion):
+            return f"MISSING:{seccion}"
+    mismo = huella(record["archivo"]) == record["digest"]
+    listo = mismo and record["feature_version"] == record["serving_feature_version"]
+    return "PASS" if listo else "REJECT_MODEL_ARTIFACT"
+
+MODELO = b"pesos del modelo 1.2.0"
+CARD = {
+    "uso": "ordenar solicitudes",
+    "limites": "solo la mesa de Tacna",
+    "metricas": "0.82 en holdout-v1",
+    "riesgos": "pocos datos de zonas rurales",
+}
+BASE = {
+    "case_id": "CASO-TAC-047-2B",
+    "archivo": MODELO,
+    "digest": huella(MODELO),
+    "feature_version": "features-v3",
+    "serving_feature_version": "features-v3",
+    "card": CARD,
+}
+CASOS = {
+    "listo": BASE,
+    "seccion_adicional": {**BASE, "card": {**CARD, "autor": "datos"}},
+    "a_medias": {**BASE, "card": {"uso": CARD["uso"], "limites": " ", "metricas": CARD["metricas"]}},
+    "ficha_vacia": {**BASE, "card": {}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "card"},
+    "otras_features": {**BASE, "serving_feature_version": "features-v2"},
+    "modificado_y_sin_ficha": {**BASE, "archivo": MODELO + b" ", "card": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t2-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "feature_version", "serving_feature_version", "card_sections"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["artifact_digest"].startswith("sha256:") and record["feature_version"] == record["serving_feature_version"] and {"use","limits","metrics","risks"} <= record["card_sections"] else "REJECT_MODEL_ARTIFACT"
+          code: `import hashlib
 
-valid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"sha256:model","feature_version":"features-v3","serving_feature_version":"features-v3","card_sections":{"use","limits","metrics","risks"}}}
-invalid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"latest","feature_version":"features-v3","serving_feature_version":"features-v2","card_sections":{"use"}}}
-incomplete = {**valid}
-incomplete.pop("card_sections")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS REJECT_MODEL_ARTIFACT MISSING:card_sections` ,
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
+
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+def assess(record: dict) -> str:
+    mismo = huella(record["archivo"]) == record["digest"]
+    if not mismo or record["feature_version"] != record["serving_feature_version"]:
+        return "REJECT_MODEL_ARTIFACT"
+    if not record.get("card"):
+        return "MISSING:card"
+    faltan = [s for s in SECCIONES if not record["card"].get(s, "").strip()]
+    meets_contract = not faltan
+    return "PASS" if meets_contract else "MISSING:" + ",".join(faltan)
+
+MODELO = b"pesos del modelo 1.2.0"
+CARD = {
+    "uso": "ordenar solicitudes",
+    "limites": "solo la mesa de Tacna",
+    "metricas": "0.82 en holdout-v1",
+    "riesgos": "pocos datos de zonas rurales",
+}
+BASE = {
+    "case_id": "CASO-TAC-047-2B",
+    "archivo": MODELO,
+    "digest": huella(MODELO),
+    "feature_version": "features-v3",
+    "serving_feature_version": "features-v3",
+    "card": CARD,
+}
+CASOS = {
+    "listo": BASE,
+    "seccion_adicional": {**BASE, "card": {**CARD, "autor": "datos"}},
+    "a_medias": {**BASE, "card": {"uso": CARD["uso"], "limites": " ", "metricas": CARD["metricas"]}},
+    "ficha_vacia": {**BASE, "card": {}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "card"},
+    "otras_features": {**BASE, "serving_feature_version": "features-v2"},
+    "modificado_y_sin_ficha": {**BASE, "archivo": MODELO + b" ", "card": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `listo PASS
+seccion_adicional PASS
+a_medias MISSING:limites,riesgos
+ficha_vacia MISSING:card
+sin_clave MISSING:card
+otras_features REJECT_MODEL_ARTIFACT
+modificado_y_sin_ficha REJECT_MODEL_ARTIFACT`,
         },
       },
       {
@@ -1202,59 +2137,136 @@ print(*results)
         kind: "transfer",
         title: "Decide artefacto: CONTINUE o COMPLETE",
         preamble:
-          "- **Contexto:** sin card no se inventan límites: se deriva a completar evidencia.\n- **Meta:** CONTINUE / REJECT_MODEL_ARTIFACT / COMPLETE_MODEL_CARD.\n- **Éxito:** tripleta exacta.\n- **Límites:** no inventes secciones; no promote con latest.",
+          "- **Contexto:** el modelo llega como una carpeta con tres archivos: los pesos, un `modelo.sha256` con el formato que escribe `sha256sum` y la ficha en Markdown.\n- **Meta:** escribir `decide`: comprobar la huella y leer las secciones de la ficha.\n- **Éxito:** las 5 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies los archivos; `secciones` ya está completa.",
         instruction:
-          "S47-T2-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → COMPLETE_MODEL_CARD.\n2. Completo: predicado de E1/E2.\n3. Adverso → REJECT_MODEL_ARTIFACT.\n4. Imprime en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `COMPLETE_MODEL_CARD` antes de evaluar el contenido.",
+          "S47-T2-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. `modelo.sha256` contiene la huella, dos espacios y el nombre del archivo. Quédate con la huella.\n2. Si no coincide con los pesos, `REJECT_MODEL_ARTIFACT`.\n3. Si no hay `card.md`, o una sección exigida no tiene texto, `COMPLETE_MODEL_CARD`.\n4. Si todo está bien, `CONTINUE`.",
+        hint: "`texto.split()[0]` da la primera palabra de una línea.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `COMPLETE_MODEL_CARD` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró digest, compatibilidad de features y card completa; solo ese caso devuelve `CONTINUE`.",
+          "Que la palabra «riesgos» aparezca en un párrafo no significa que exista la sección.",
+          "`secciones(texto)` devuelve un diccionario con el texto de cada título `## `.",
         ],
-        edgeCases: ["Falta `card_sections` → MISSING / COMPLETE_MODEL_CARD", "Adverso: digest latest, feature skew o card incompleta → REJECT_MODEL_ARTIFACT", "CASO-TAC-047-2B es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-2B`, adverso y sin `card_sections` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Una ficha que menciona los riesgos dentro de otra sección.",
+          "Un título sin texto debajo.",
+          "Una carpeta sin ficha y otra con los pesos cambiados.",
+        ],
+        tests: "Imprime 5 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `REJECT_MODEL_ARTIFACT`, `COMPLETE_MODEL_CARD`.",
         feedback:
-          "CONTINUE exige digest sha256, features alineadas y card de 4 secciones; REJECT es basura de artefacto; COMPLETE es trabajo de gobernanza. Sin card no inventes secciones.",
+          "El starter buscaba palabras sueltas en la ficha, y la frase «no evaluamos riesgos» contaba como una sección de riesgos. Leer la estructura del documento evita ese error.",
         retrospective:
-          "Completar card es trabajo de gobernanza, no un «warning de markdown». El error clásico es copiar un README de una línea. Pregunta: ¿qué sección de la card fallaría primero en tu ranker sintético?",
+          "El formato cambió y las reglas son las mismas de E1. Pregunta: ¿por qué la huella viaja en un archivo aparte? Porque así se puede comparar con la que quedó en la aprobación. En T3 compararás los valores de las features.",
         starterCode: {
           language: 'python',
           title: "s47-t2-b-e3.py",
-          code: `# CASO-TAC-047 · decide REJECT_MODEL_ARTIFACT
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def decide(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "feature_version", "serving_feature_version", "card_sections"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if record["feature_version"] != record["serving_feature_version"] or len(record["card_sections"]) < 4 else "REJECT_MODEL_ARTIFACT"
+          code: `import hashlib
 
-valid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"sha256:model","feature_version":"features-v3","serving_feature_version":"features-v3","card_sections":{"use","limits","metrics","risks"}}}
-invalid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"latest","feature_version":"features-v3","serving_feature_version":"features-v2","card_sections":{"use"}}}
-uncertain = {**valid}
-uncertain.pop("card_sections")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+EXIGIDAS = ("uso", "limites", "metricas", "riesgos")
+
+def secciones(texto: str) -> dict:
+    """Texto que hay debajo de cada título «## » de un Markdown."""
+    leidas, titulo = {}, None
+    for linea in texto.splitlines():
+        if linea.startswith("## "):
+            titulo = linea[3:].strip()
+            leidas[titulo] = ""
+        elif titulo:
+            leidas[titulo] += linea.strip()
+    return leidas
+
+# CASO-TAC-047 · Decide artefacto: CONTINUE o COMPLETE
+# DEFECT: busca palabras en la ficha en lugar de leer sus secciones
+def decide(carpeta: dict) -> str:
+    texto = carpeta.get("card.md", "").lower()
+    if all(palabra in texto for palabra in EXIGIDAS):
+        return "CONTINUE"
+    return "COMPLETE_MODEL_CARD"
+
+PESOS = b"pesos del modelo 1.2.0"
+CARD = """# Ficha del modelo (CASO-TAC-047-2B)
+## uso
+Ordenar solicitudes para revisión humana.
+## limites
+Solo la mesa de atención de Tacna.
+## metricas
+precision@50 de 0.82 en holdout-v1.
+## riesgos
+Pocos datos de zonas rurales.
+"""
+BASE = {
+    "modelo.bin": PESOS,
+    "modelo.sha256": hashlib.sha256(PESOS).hexdigest() + "  modelo.bin\\n",
+    "card.md": CARD,
+}
+CASOS = {
+    "lista": BASE,
+    "pesos_cambiados": {**BASE, "modelo.bin": b"otros pesos"},
+    "riesgos_en_un_parrafo": {**BASE, "card.md": CARD.split("## riesgos")[0] + "No evaluamos riesgos.\\n"},
+    "titulo_sin_texto": {**BASE, "card.md": CARD.split("Pocos datos")[0]},
+    "sin_ficha": {k: v for k, v in BASE.items() if k != "card.md"},
+}
+
+for nombre, carpeta in CASOS.items():
+    print(nombre, decide(carpeta))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t2-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "feature_version", "serving_feature_version", "card_sections"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "COMPLETE_MODEL_CARD"
-    return "CONTINUE" if record["artifact_digest"].startswith("sha256:") and record["feature_version"] == record["serving_feature_version"] and {"use","limits","metrics","risks"} <= record["card_sections"] else "REJECT_MODEL_ARTIFACT"
+          code: `import hashlib
 
-valid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"sha256:model","feature_version":"features-v3","serving_feature_version":"features-v3","card_sections":{"use","limits","metrics","risks"}}}
-invalid = {"case_id": "CASO-TAC-047-2B", **{"artifact_digest":"latest","feature_version":"features-v3","serving_feature_version":"features-v2","card_sections":{"use"}}}
-uncertain = {**valid}
-uncertain.pop("card_sections")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_MODEL_ARTIFACT", "COMPLETE_MODEL_CARD"]` ,
-          output: `CONTINUE REJECT_MODEL_ARTIFACT COMPLETE_MODEL_CARD` ,
+EXIGIDAS = ("uso", "limites", "metricas", "riesgos")
+
+def secciones(texto: str) -> dict:
+    """Texto que hay debajo de cada título «## » de un Markdown."""
+    leidas, titulo = {}, None
+    for linea in texto.splitlines():
+        if linea.startswith("## "):
+            titulo = linea[3:].strip()
+            leidas[titulo] = ""
+        elif titulo:
+            leidas[titulo] += linea.strip()
+    return leidas
+
+def decide(carpeta: dict) -> str:
+    anotada = carpeta["modelo.sha256"].split()[0]
+    if hashlib.sha256(carpeta["modelo.bin"]).hexdigest() != anotada:
+        return "REJECT_MODEL_ARTIFACT"
+    leidas = secciones(carpeta.get("card.md", ""))
+    meets_contract = all(leidas.get(titulo) for titulo in EXIGIDAS)
+    return "CONTINUE" if meets_contract else "COMPLETE_MODEL_CARD"
+
+PESOS = b"pesos del modelo 1.2.0"
+CARD = """# Ficha del modelo (CASO-TAC-047-2B)
+## uso
+Ordenar solicitudes para revisión humana.
+## limites
+Solo la mesa de atención de Tacna.
+## metricas
+precision@50 de 0.82 en holdout-v1.
+## riesgos
+Pocos datos de zonas rurales.
+"""
+BASE = {
+    "modelo.bin": PESOS,
+    "modelo.sha256": hashlib.sha256(PESOS).hexdigest() + "  modelo.bin\\n",
+    "card.md": CARD,
+}
+CASOS = {
+    "lista": BASE,
+    "pesos_cambiados": {**BASE, "modelo.bin": b"otros pesos"},
+    "riesgos_en_un_parrafo": {**BASE, "card.md": CARD.split("## riesgos")[0] + "No evaluamos riesgos.\\n"},
+    "titulo_sin_texto": {**BASE, "card.md": CARD.split("Pocos datos")[0]},
+    "sin_ficha": {k: v for k, v in BASE.items() if k != "card.md"},
+}
+
+for nombre, carpeta in CASOS.items():
+    print(nombre, decide(carpeta))
+`,
+          output: `lista CONTINUE
+pesos_cambiados REJECT_MODEL_ARTIFACT
+riesgos_en_un_parrafo COMPLETE_MODEL_CARD
+titulo_sin_texto COMPLETE_MODEL_CARD
+sin_ficha COMPLETE_MODEL_CARD`,
         },
       },
       {
@@ -1263,42 +2275,102 @@ assert results == ["CONTINUE", "REJECT_MODEL_ARTIFACT", "COMPLETE_MODEL_CARD"]` 
         kind: "guided",
         title: "Paridad batch/online sin leakage",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-3A`, el path batch y online del ranker de Tacna deben emitir el mismo vector sin leakage y con ≥3 contract tests.\n- **Meta:** `meets_contract` = batch==online y not leakage y tests≥3.\n- **Éxito:** `S47-T3-A PASS`.\n- **Límites:** no «promuevas con fe»; no bajes el umbral de tests.",
+          "- **Contexto:** en `CASO-TAC-047-3A`, el mismo caso pasa por la ruta por lotes y por la ruta en línea. Cada feature trae la hora de su dato.\n- **Meta:** reparar `estado` para que compare los dos vectores completos y revise horas y pruebas.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no redondees los valores a mano; no cambies los casos.",
         instruction:
-          "S47-T3-A-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si batch≠online o leakage (bug: aprueba skew).\n2. Invierte a igualdad de features batch/online.\n3. Añade `not leakage` y `contract_tests >= 3`.\n4. Conserva print PASS/DISABLE_INCONSISTENT_SERVING.",
-        hint: "El DEFECT aprueba skew o leakage: exige batch==online, leakage=False y contract_tests ≥ 3.",
+          "S47-T3-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Los dos vectores deben tener el mismo largo.\n2. Compara cada par con `math.isclose(x, y, abs_tol=1e-9)`.\n3. La hora de cada dato debe ser anterior a `decision_time`; el mismo instante ya es leakage.\n4. Todas las pruebas deben haber pasado. Si algo falla, `DISABLE_INCONSISTENT_SERVING`.",
+        hint: "`zip` se detiene en la lista más corta y no avisa de lo que sobra.",
         hints: [
-          "Relaciona los campos `batch_features`, `online_features`, `leakage`, `contract_tests` con la regla explicada en S47-T3-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva paridad de features en fixtures; revisa dirección de comparación, conjuntos y negaciones.",
+          "`0.1 + 0.2 == 0.3` es `False`, y la diferencia está en el último decimal.",
+          "`all(...)` aplicado a `contract_tests.values()` detecta una sola prueba fallida.",
         ],
-        edgeCases: ["Falta `contract_tests` → MISSING / TRACE_FEATURE_PIPELINE", "Adverso: online features ≠ batch, leakage=True o contract_tests=0 → DISABLE_INCONSISTENT_SERVING", "CASO-TAC-047-3A es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-3A` satisface un predicado de dominio real; imprime `S47-T3-A PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Dos valores que difieren solo por redondeo.",
+          "Un vector al que le falta una feature.",
+          "Un dato registrado en el instante de la decisión.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `DISABLE_INCONSISTENT_SERVING`.",
         feedback:
-          "El adverso combina skew y leakage: el serving se deshabilita aunque el laboratorio luzca bien. Online distinto del batch es skew real, no «ruido de float» ante el revisor de features.",
+          "El starter apagaba el servicio por un redondeo y lo dejaba encendido cuando una ruta olvidaba una feature. Comparar el largo primero evita que `zip` esconda la diferencia.",
         retrospective:
-          "Training-serving skew se corta **antes** del canary. El starter da PASS cuando batch≠online o hay leakage. Pregunta: con vectores iguales, leakage=False y `contract_tests=2`, ¿PASS o DISABLE aunque el F1 de lab sea alto? Siguiente (E2): PASS / DISABLE / MISSING:contract_tests.",
+          "La paridad compara valores y el control de horas protege del futuro; hacen falta los dos. Pregunta: ¿qué pasa si ambas rutas usan el mismo dato posterior? Coinciden, y solo la hora lo descubre. En E2 faltarán las pruebas.",
         starterCode: {
           language: 'python',
           title: "s47-t3-a-e1.py",
-          code: `# CASO-TAC-047 · batch/online feature consistency
-# DEFECT: PASS si batch≠online o leakage True
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.4,0.8],"leakage":False,"contract_tests":3}}
-# DEFECT: train/serve skew o leakage
-meets_contract = record["batch_features"] != record["online_features"] or record["leakage"]
-status = "PASS" if meets_contract else "DISABLE_INCONSISTENT_SERVING"
-print("S47-T3-A", status)
-` ,
+          code: `import math
+
+# CASO-TAC-047 · Paridad batch/online sin leakage
+# DEFECT: compara con ==, corta en la lista más corta y acepta el instante de la decisión
+def estado(record: dict) -> str:
+    lotes, linea = record["batch_features"], record["online_features"]
+    mismos_valores = all(x == y for x, y in zip(lotes, linea))
+    sin_leakage = max(record["feature_times"]) <= record["decision_time"]
+    meets_contract = mismos_valores and sin_leakage and any(record["contract_tests"].values())
+    return "PASS" if meets_contract else "DISABLE_INCONSISTENT_SERVING"
+
+BASE = {
+    "case_id": "CASO-TAC-047-3A",
+    "batch_features": [0.25, 0.3],
+    "online_features": [0.25, 0.3],
+    "feature_times": [80, 95],
+    "decision_time": 100,
+    "contract_tests": {"vacios": True, "unidades": True, "fechas": True},
+}
+CASOS = {
+    "iguales": BASE,
+    "solo_redondeo": {**BASE, "batch_features": [0.25, 0.1 + 0.2]},
+    "otra_unidad": {**BASE, "online_features": [0.5, 0.3]},
+    "falta_una_feature": {**BASE, "online_features": [0.25]},
+    "dato_en_el_instante": {**BASE, "feature_times": [80, 100]},
+    "dato_posterior": {**BASE, "feature_times": [80, 130]},
+    "prueba_fallida": {**BASE, "contract_tests": {"vacios": True, "unidades": False, "fechas": True}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T3-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t3-a-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.4,0.8],"leakage":False,"contract_tests":3}}
-meets_contract = record["batch_features"] == record["online_features"] and not record["leakage"] and record["contract_tests"] >= 3
-status = "PASS" if meets_contract else "DISABLE_INCONSISTENT_SERVING"
-print("S47-T3-A", status)
-assert meets_contract is True` ,
-          output: `S47-T3-A PASS` ,
+          code: `import math
+
+def estado(record: dict) -> str:
+    lotes, linea = record["batch_features"], record["online_features"]
+    mismos_valores = len(lotes) == len(linea) and all(
+        math.isclose(x, y, abs_tol=1e-9) for x, y in zip(lotes, linea)
+    )
+    sin_leakage = max(record["feature_times"]) < record["decision_time"]
+    meets_contract = mismos_valores and sin_leakage and all(record["contract_tests"].values())
+    return "PASS" if meets_contract else "DISABLE_INCONSISTENT_SERVING"
+
+BASE = {
+    "case_id": "CASO-TAC-047-3A",
+    "batch_features": [0.25, 0.3],
+    "online_features": [0.25, 0.3],
+    "feature_times": [80, 95],
+    "decision_time": 100,
+    "contract_tests": {"vacios": True, "unidades": True, "fechas": True},
+}
+CASOS = {
+    "iguales": BASE,
+    "solo_redondeo": {**BASE, "batch_features": [0.25, 0.1 + 0.2]},
+    "otra_unidad": {**BASE, "online_features": [0.5, 0.3]},
+    "falta_una_feature": {**BASE, "online_features": [0.25]},
+    "dato_en_el_instante": {**BASE, "feature_times": [80, 100]},
+    "dato_posterior": {**BASE, "feature_times": [80, 130]},
+    "prueba_fallida": {**BASE, "contract_tests": {"vacios": True, "unidades": False, "fechas": True}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T3-A", nombre, estado(record))
+`,
+          output: `S47-T3-A iguales PASS
+S47-T3-A solo_redondeo PASS
+S47-T3-A otra_unidad DISABLE_INCONSISTENT_SERVING
+S47-T3-A falta_una_feature DISABLE_INCONSISTENT_SERVING
+S47-T3-A dato_en_el_instante DISABLE_INCONSISTENT_SERVING
+S47-T3-A dato_posterior DISABLE_INCONSISTENT_SERVING
+S47-T3-A prueba_fallida DISABLE_INCONSISTENT_SERVING`,
         },
       },
       {
@@ -1307,59 +2379,112 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de features (PASS / DISABLE / MISSING)",
         preamble:
-          "- **Contexto:** el gate de features en Tacna separa paridad limpia, skew/leakage y ausencia de contract tests.\n- **Meta:** PASS / DISABLE_INCONSISTENT_SERVING / MISSING:contract_tests.\n- **Éxito:** tripleta exacta.\n- **Límites:** sin contract_tests no evalúes paridad; no inventes tests.",
+          "- **Contexto:** algunas entregas llegan sin resultados de las pruebas de contrato, o con una prueba que nadie ejecutó.\n- **Meta:** implementar `assess` para distinguir una diferencia real de una prueba pendiente.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no supongas que una prueba ausente pasó; no cambies `PRUEBAS`.",
         instruction:
-          "S47-T3-A-E2 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si batch≠online o leakage (bug: aprueba skew).\n2. Primero `missing` de required; sin `contract_tests` → `MISSING:contract_tests` sin mirar paridad.\n3. Luego batch==online y not leakage y tests≥3 → PASS; si no → DISABLE_INCONSISTENT_SERVING.\n4. Imprime `PASS DISABLE_INCONSISTENT_SERVING MISSING:contract_tests`.",
-        hint: "Primero se calcula `missing`; ningún acceso a contract_tests debe ocurrir antes de esa rama.",
+          "S47-T3-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Vectores distintos, o leakage por un dato que no es anterior a la decisión, dan `DISABLE_INCONSISTENT_SERVING`.\n2. Una prueba fallida también.\n3. Si falta alguna de `PRUEBAS`, devuelve `MISSING:contract_tests`.\n4. Con todo ejecutado y aprobado, `PASS`.",
+        hint: "`all([])` es `True`: cero pruebas ejecutadas parecen cero problemas.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a contract_tests debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T3-A: paridad batch/online sin leakage y contract tests. El fixture adverso debe fallar por contenido, no por schema.",
+          "`PRUEBAS <= pruebas.keys()` comprueba que estén todas.",
+          "Mira primero si alguna falló. Que además falte otra no cambia esa respuesta.",
         ],
-        edgeCases: ["Falta `contract_tests` → MISSING / TRACE_FEATURE_PIPELINE", "Adverso: online features ≠ batch, leakage=True o contract_tests=0 → DISABLE_INCONSISTENT_SERVING", "CASO-TAC-047-3A es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `contract_tests` ausente y produce exactamente `PASS DISABLE_INCONSISTENT_SERVING MISSING:contract_tests`.",
+        edgeCases: [
+          "Un diccionario de pruebas vacío y uno ausente.",
+          "Una prueba de las tres sin ejecutar.",
+          "Vectores distintos sin pruebas ejecutadas.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `DISABLE_INCONSISTENT_SERVING`, `MISSING:contract_tests`.",
         feedback:
-          "Missing tests es TRACE en E3; skew es DISABLE de contenido. Un F1 alto no salva online divergente: el gate de features falla cerrado antes del canary.",
+          "Con cero pruebas, el starter respondía `PASS`. Es el mismo error que aprobar un examen porque nadie marcó respuestas malas.",
         retrospective:
-          "Missing tests es TRACE en E3; skew o leakage es DISABLE de contenido. Un F1 de lab no salva online divergente. Pregunta: ¿por qué no inventar `contract_tests=3` para forzar PASS? Luego (E3): CONTINUE / DISABLE / TRACE.",
+          "Un control ausente no es un control superado. Pregunta: ¿por qué no pedir las pruebas cuando los vectores ya difieren? Porque el servicio debe detenerse ahora; las pruebas ayudarán después a encontrar la causa. En E3 compararás dos registros.",
         starterCode: {
           language: 'python',
           title: "s47-t3-a-e2.py",
-          code: `# CASO-TAC-047 · assess DISABLE_INCONSISTENT_SERVING
-# DEFECT: PASS con skew o leakage
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def assess(record: dict) -> str:
-    required = {"case_id", "batch_features", "online_features", "leakage", "contract_tests"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["batch_features"] != record["online_features"] or record["leakage"] else "DISABLE_INCONSISTENT_SERVING"
+          code: `import math
 
-valid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.4,0.8],"leakage":False,"contract_tests":3}}
-invalid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.5,0.8],"leakage":True,"contract_tests":0}}
-incomplete = {**valid}
-incomplete.pop("contract_tests")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+PRUEBAS = {"vacios", "unidades", "fechas"}
+
+def mismo_vector(record: dict) -> bool:
+    a, b = record["batch_features"], record["online_features"]
+    return len(a) == len(b) and all(math.isclose(x, y, abs_tol=1e-9) for x, y in zip(a, b))
+
+# CASO-TAC-047 · Tres rutas de features (PASS / DISABLE / MISSING)
+# DEFECT: aprueba cuando nadie ejecutó las pruebas
+def assess(record: dict) -> str:
+    pruebas = record.get("contract_tests") or {}
+    if not all(pruebas.values()):
+        return "DISABLE_INCONSISTENT_SERVING"
+    return "PASS" if mismo_vector(record) else "DISABLE_INCONSISTENT_SERVING"
+
+BASE = {
+    "case_id": "CASO-TAC-047-3A",
+    "batch_features": [0.25, 0.3],
+    "online_features": [0.25, 0.3],
+    "feature_times": [80, 95],
+    "decision_time": 100,
+    "contract_tests": {"vacios": True, "unidades": True, "fechas": True},
+}
+CASOS = {
+    "todo_probado": BASE,
+    "prueba_fallida": {**BASE, "contract_tests": {"vacios": True, "unidades": False, "fechas": True}},
+    "falta_una_prueba": {**BASE, "contract_tests": {"vacios": True, "fechas": True}},
+    "sin_pruebas": {**BASE, "contract_tests": {}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "contract_tests"},
+    "dato_en_el_instante": {**BASE, "feature_times": [80, 100]},
+    "distintos_y_sin_pruebas": {**BASE, "online_features": [0.5, 0.3], "contract_tests": {}},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t3-a-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "batch_features", "online_features", "leakage", "contract_tests"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["batch_features"] == record["online_features"] and not record["leakage"] and record["contract_tests"] >= 3 else "DISABLE_INCONSISTENT_SERVING"
+          code: `import math
 
-valid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.4,0.8],"leakage":False,"contract_tests":3}}
-invalid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.5,0.8],"leakage":True,"contract_tests":0}}
-incomplete = {**valid}
-incomplete.pop("contract_tests")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS DISABLE_INCONSISTENT_SERVING MISSING:contract_tests` ,
+PRUEBAS = {"vacios", "unidades", "fechas"}
+
+def mismo_vector(record: dict) -> bool:
+    a, b = record["batch_features"], record["online_features"]
+    return len(a) == len(b) and all(math.isclose(x, y, abs_tol=1e-9) for x, y in zip(a, b))
+
+def assess(record: dict) -> str:
+    pruebas = record.get("contract_tests") or {}
+    sin_leakage = max(record["feature_times"]) < record["decision_time"]
+    if not mismo_vector(record) or not sin_leakage or not all(pruebas.values()):
+        return "DISABLE_INCONSISTENT_SERVING"
+    meets_contract = PRUEBAS <= pruebas.keys()
+    return "PASS" if meets_contract else "MISSING:contract_tests"
+
+BASE = {
+    "case_id": "CASO-TAC-047-3A",
+    "batch_features": [0.25, 0.3],
+    "online_features": [0.25, 0.3],
+    "feature_times": [80, 95],
+    "decision_time": 100,
+    "contract_tests": {"vacios": True, "unidades": True, "fechas": True},
+}
+CASOS = {
+    "todo_probado": BASE,
+    "prueba_fallida": {**BASE, "contract_tests": {"vacios": True, "unidades": False, "fechas": True}},
+    "falta_una_prueba": {**BASE, "contract_tests": {"vacios": True, "fechas": True}},
+    "sin_pruebas": {**BASE, "contract_tests": {}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "contract_tests"},
+    "dato_en_el_instante": {**BASE, "feature_times": [80, 100]},
+    "distintos_y_sin_pruebas": {**BASE, "online_features": [0.5, 0.3], "contract_tests": {}},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `todo_probado PASS
+prueba_fallida DISABLE_INCONSISTENT_SERVING
+falta_una_prueba MISSING:contract_tests
+sin_pruebas MISSING:contract_tests
+sin_clave MISSING:contract_tests
+dato_en_el_instante DISABLE_INCONSISTENT_SERVING
+distintos_y_sin_pruebas DISABLE_INCONSISTENT_SERVING`,
         },
       },
       {
@@ -1368,59 +2493,80 @@ print(*results)
         kind: "transfer",
         title: "Decide features: CONTINUE o TRACE",
         preamble:
-          "- **Contexto:** sin contract tests no se sirve «a ciegas»: se traza el pipeline.\n- **Meta:** CONTINUE / DISABLE_INCONSISTENT_SERVING / TRACE_FEATURE_PIPELINE.\n- **Éxito:** tripleta exacta.\n- **Límites:** no inventes tests; no ignores leakage.",
+          "- **Contexto:** cada ruta escribe un registro con pares (caso, valor). El de lotes sale ordenado por caso y el de línea, por hora de llegada.\n- **Meta:** escribir `decide`: comparar los dos registros caso por caso.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no compares por posición; no descartes en silencio los casos que faltan.",
         instruction:
-          "S47-T3-A-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → TRACE_FEATURE_PIPELINE.\n2. Completo: predicado de E1/E2.\n3. Adverso → DISABLE_INCONSISTENT_SERVING.\n4. Imprime en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `TRACE_FEATURE_PIPELINE` antes de evaluar el contenido.",
+          "S47-T3-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Convierte cada registro en un diccionario por caso.\n2. Si algún caso presente en los dos tiene valores distintos, `DISABLE_INCONSISTENT_SERVING`.\n3. Si los casos no son los mismos, o no hay ninguno, `TRACE_FEATURE_PIPELINE`.\n4. Si todo coincide, `CONTINUE`.",
+        hint: "`dict(lista_de_pares)` crea el diccionario, y `a.keys() & b.keys()` da los casos en común.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `TRACE_FEATURE_PIPELINE` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró paridad batch/online sin leakage y contract tests; solo ese caso devuelve `CONTINUE`.",
+          "Los dos registros traen los mismos casos en otro orden, y eso no es skew.",
+          "Una diferencia que ya se ve manda sobre un caso que falta.",
         ],
-        edgeCases: ["Falta `contract_tests` → MISSING / TRACE_FEATURE_PIPELINE", "Adverso: online features ≠ batch, leakage=True o contract_tests=0 → DISABLE_INCONSISTENT_SERVING", "CASO-TAC-047-3A es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-3A`, adverso y sin `contract_tests` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Los mismos casos en distinto orden.",
+          "Un caso que solo aparece en una de las rutas.",
+          "Un caso ausente y otro distinto a la vez.",
+        ],
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `DISABLE_INCONSISTENT_SERVING`, `TRACE_FEATURE_PIPELINE`.",
         feedback:
-          "CONTINUE exige paridad + anti-leakage + tests≥3; DISABLE corta serving inconsistente; TRACE es pipeline sin evidencia. Training-serving skew no se «promueve con fe».",
+          "Comparar por posición mezclaba el valor de un caso con el de otro. También hacía pasar por iguales dos registros cuando a uno le faltaban filas al final.",
         retrospective:
-          "Training-serving skew no se «promueve con fe». El error clásico es seguir sirviendo mientras «revisan el drift». Pregunta: ¿qué contract test escribirías primero para el vector de prioridad?",
+          "Dos registros se cruzan por su clave. Pregunta: ¿qué te dice que un caso esté solo en la ruta por lotes? Que la ruta en línea falló o lo descartó, y hay que seguir su rastro. En T3-B medirás cuánto tarda la respuesta.",
         starterCode: {
           language: 'python',
           title: "s47-t3-a-e3.py",
-          code: `# CASO-TAC-047 · decide DISABLE_INCONSISTENT_SERVING
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def decide(record: dict) -> str:
-    required = {"case_id", "batch_features", "online_features", "leakage", "contract_tests"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if record["batch_features"] != record["online_features"] or record["leakage"] else "DISABLE_INCONSISTENT_SERVING"
+          code: `import math
 
-valid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.4,0.8],"leakage":False,"contract_tests":3}}
-invalid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.5,0.8],"leakage":True,"contract_tests":0}}
-uncertain = {**valid}
-uncertain.pop("contract_tests")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+# CASO-TAC-047 · Decide features: CONTINUE o TRACE
+# DEFECT: compara fila por fila aunque los registros tengan otro orden
+def decide(lotes: list, linea: list) -> str:
+    iguales = all(a == b for (_, a), (_, b) in zip(lotes, linea))
+    return "CONTINUE" if iguales else "DISABLE_INCONSISTENT_SERVING"
+
+LOTES = [("C-1", 0.25), ("C-2", 0.5), ("C-3", 0.1 + 0.2)]  # CASO-TAC-047-3A
+CASOS = {
+    "mismo_orden": (LOTES, [("C-1", 0.25), ("C-2", 0.5), ("C-3", 0.3)]),
+    "otro_orden": (LOTES, [("C-3", 0.3), ("C-1", 0.25), ("C-2", 0.5)]),
+    "un_valor_distinto": (LOTES, [("C-1", 0.25), ("C-2", 1.0), ("C-3", 0.3)]),
+    "falta_un_caso": (LOTES, [("C-1", 0.25), ("C-2", 0.5)]),
+    "falta_uno_y_otro_difiere": (LOTES, [("C-1", 0.5), ("C-2", 0.5)]),
+    "sin_registros": ([], []),
+}
+
+for nombre, (lotes, linea) in CASOS.items():
+    print(nombre, decide(lotes, linea))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t3-a-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "batch_features", "online_features", "leakage", "contract_tests"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "TRACE_FEATURE_PIPELINE"
-    return "CONTINUE" if record["batch_features"] == record["online_features"] and not record["leakage"] and record["contract_tests"] >= 3 else "DISABLE_INCONSISTENT_SERVING"
+          code: `import math
 
-valid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.4,0.8],"leakage":False,"contract_tests":3}}
-invalid = {"case_id": "CASO-TAC-047-3A", **{"batch_features":[0.1,0.4,0.8],"online_features":[0.1,0.5,0.8],"leakage":True,"contract_tests":0}}
-uncertain = {**valid}
-uncertain.pop("contract_tests")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DISABLE_INCONSISTENT_SERVING", "TRACE_FEATURE_PIPELINE"]` ,
-          output: `CONTINUE DISABLE_INCONSISTENT_SERVING TRACE_FEATURE_PIPELINE` ,
+def decide(lotes: list, linea: list) -> str:
+    a, b = dict(lotes), dict(linea)
+    if any(not math.isclose(a[c], b[c], abs_tol=1e-9) for c in a.keys() & b.keys()):
+        return "DISABLE_INCONSISTENT_SERVING"
+    meets_contract = bool(a) and a.keys() == b.keys()
+    return "CONTINUE" if meets_contract else "TRACE_FEATURE_PIPELINE"
+
+LOTES = [("C-1", 0.25), ("C-2", 0.5), ("C-3", 0.1 + 0.2)]  # CASO-TAC-047-3A
+CASOS = {
+    "mismo_orden": (LOTES, [("C-1", 0.25), ("C-2", 0.5), ("C-3", 0.3)]),
+    "otro_orden": (LOTES, [("C-3", 0.3), ("C-1", 0.25), ("C-2", 0.5)]),
+    "un_valor_distinto": (LOTES, [("C-1", 0.25), ("C-2", 1.0), ("C-3", 0.3)]),
+    "falta_un_caso": (LOTES, [("C-1", 0.25), ("C-2", 0.5)]),
+    "falta_uno_y_otro_difiere": (LOTES, [("C-1", 0.5), ("C-2", 0.5)]),
+    "sin_registros": ([], []),
+}
+
+for nombre, (lotes, linea) in CASOS.items():
+    print(nombre, decide(lotes, linea))
+`,
+          output: `mismo_orden CONTINUE
+otro_orden CONTINUE
+un_valor_distinto DISABLE_INCONSISTENT_SERVING
+falta_un_caso TRACE_FEATURE_PIPELINE
+falta_uno_y_otro_difiere DISABLE_INCONSISTENT_SERVING
+sin_registros TRACE_FEATURE_PIPELINE`,
         },
       },
       {
@@ -1429,42 +2575,106 @@ assert results == ["CONTINUE", "DISABLE_INCONSISTENT_SERVING", "TRACE_FEATURE_PI
         kind: "guided",
         title: "p95 bajo SLO y fallback probado",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-3B`, el ranker de Tacna solo sirve si p95≤SLO, batch 1–64 y fallback rules-* ensayado.\n- **Meta:** corregir `meets_contract` con esos cuatro chequeos.\n- **Éxito:** `S47-T3-B PASS`.\n- **Límites:** no aceptes fallback `none`; no subas batch «para ir más rápido».",
+          "- **Contexto:** en `CASO-TAC-047-3B`, cada registro trae veinte tiempos de respuesta, el tamaño del lote y los milisegundos que tardó el respaldo en su ensayo.\n- **Meta:** reparar `estado`: medir el p95 y elegir la acción según el respaldo.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no uses el promedio; no actives un respaldo que nadie ensayó.",
         instruction:
-          "S47-T3-B-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si p95>slo o not tested (bug).\n2. Invierte a p95 ≤ slo.\n3. Añade `1 <= batch_size <= 64` y `fallback.startswith(\"rules-\")` y tested.\n4. Conserva print PASS/ACTIVATE_SAFE_FALLBACK.",
-        hint: "El DEFECT aprueba p95 alto o fallback none: exige p95≤slo, batch 1–64, fallback tipado (p. ej. rules-*) y fallback_tested=True.",
+          "S47-T3-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Calcula el p95: ordena los tiempos y toma el puesto `math.ceil(0.95 * n)`.\n2. Un lote fuera de 1 a `MAX_LOTE` da `TUNE_BATCH_OR_CAPACITY`.\n3. Con el p95 por encima del SLO, `ACTIVATE_SAFE_FALLBACK` si hay respaldo y `TUNE_BATCH_OR_CAPACITY` si no.\n4. Con el p95 dentro, `PASS` si hay respaldo y `REHEARSE_FALLBACK` si no.",
+        hint: "Con veinte tiempos, el p95 es el que ocupa el puesto 19, es decir, el índice 18.",
         hints: [
-          "Relaciona los campos `p95_ms`, `slo_ms`, `batch_size`, `fallback`, `fallback_tested` con la regla explicada en S47-T3-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva SLO de latencia y fallback probado; revisa dirección de comparación, conjuntos y negaciones.",
+          "Un solo tiempo lento entre veinte queda fuera del p95. Dos ya no.",
+          "`respaldo` es verdadero si el ensayo existe y cupo en el SLO.",
         ],
-        edgeCases: ["Falta `fallback_tested` → MISSING / TUNE_BATCH_OR_CAPACITY", "Adverso: p95>slo, batch 512, fallback none o untested → ACTIVATE_SAFE_FALLBACK", "CASO-TAC-047-3B es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-3B` satisface un predicado de dominio real; imprime `S47-T3-B PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Un tiempo lento de veinte, y dos de veinte.",
+          "Un p95 igual al SLO.",
+          "Un respaldo que en el ensayo tardó más que el SLO.",
+          "Un lote de 128, que nadie midió.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `ACTIVATE_SAFE_FALLBACK`, `TUNE_BATCH_OR_CAPACITY`, `REHEARSE_FALLBACK`.",
         feedback:
-          "El adverso viola latencia, batch y fallback a la vez: ACTIVATE_SAFE_FALLBACK, no «intentar otra vez». Fallback none nunca es PASS ante el revisor de SLO.",
+          "El promedio de dieciocho tiempos de 100 y dos de 900 es 180, y el starter lo daba por bueno. Además activaba el respaldo sin preguntar si alguien lo había probado.",
         retrospective:
-          "Fallback no ensayado es deuda operativa, no un TODO del README. El starter aprueba justo cuando el serving no está listo. Pregunta: con p95 OK, batch 16 y fallback `rules-v2` pero `tested=False`, ¿PASS o ACTIVATE? Siguiente: PASS / ACTIVATE / MISSING:fallback_tested.",
+          "El p95 decide si actuar y el respaldo decide cómo. Pregunta: ¿por qué un p95 de 100 ms con un tiempo de 900 aprueba? Porque el SLO acepta que hasta 5 de cada 100 tarden más. En E2 faltarán mediciones.",
         starterCode: {
           language: 'python',
           title: "s47-t3-b-e1.py",
-          code: `# CASO-TAC-047 · p95 latency + fallback tested
-# DEFECT: PASS si p95>slo o fallback no tested
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":120,"slo_ms":180,"batch_size":16,"fallback":"rules-v2","fallback_tested":True}}
-# DEFECT: p95 fuera de SLO o fallback no probado
-meets_contract = record["p95_ms"] > record["slo_ms"] or not record["fallback_tested"]
-status = "PASS" if meets_contract else "ACTIVATE_SAFE_FALLBACK"
-print("S47-T3-B", status)
-` ,
+          code: `import math
+
+MAX_LOTE = 64
+
+# CASO-TAC-047 · p95 bajo SLO y fallback probado
+# DEFECT: mide el promedio y activa el respaldo sin comprobar el ensayo
+def estado(record: dict) -> str:
+    promedio = sum(record["latencias_ms"]) / len(record["latencias_ms"])
+    meets_contract = promedio <= record["slo_ms"] and record["batch_size"] >= 1
+    return "PASS" if meets_contract else "ACTIVATE_SAFE_FALLBACK"
+
+BASE = {
+    "case_id": "CASO-TAC-047-3B",
+    "latencias_ms": [100] * 20,
+    "slo_ms": 200,
+    "batch_size": 16,
+    "fallback_ms": 40,
+}
+CASOS = {
+    "listo": BASE,
+    "uno_lento": {**BASE, "latencias_ms": [900] + [100] * 19},
+    "dos_lentos": {**BASE, "latencias_ms": [900] * 2 + [100] * 18},
+    "justo_en_el_slo": {**BASE, "latencias_ms": [100] * 10 + [200] * 10},
+    "dos_lentos_sin_respaldo": {**BASE, "latencias_ms": [900] * 2 + [100] * 18, "fallback_ms": None},
+    "respaldo_lento": {**BASE, "fallback_ms": 450},
+    "lote_sin_medir": {**BASE, "batch_size": 128},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T3-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t3-b-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":120,"slo_ms":180,"batch_size":16,"fallback":"rules-v2","fallback_tested":True}}
-meets_contract = record["p95_ms"] <= record["slo_ms"] and 1 <= record["batch_size"] <= 64 and record["fallback"].startswith("rules-") and record["fallback_tested"]
-status = "PASS" if meets_contract else "ACTIVATE_SAFE_FALLBACK"
-print("S47-T3-B", status)
-assert meets_contract is True` ,
-          output: `S47-T3-B PASS` ,
+          code: `import math
+
+MAX_LOTE = 64
+
+def estado(record: dict) -> str:
+    ordenados = sorted(record["latencias_ms"])
+    p95 = ordenados[math.ceil(0.95 * len(ordenados)) - 1]
+    ensayo = record["fallback_ms"]
+    respaldo = ensayo is not None and ensayo <= record["slo_ms"]
+    if not 1 <= record["batch_size"] <= MAX_LOTE:
+        return "TUNE_BATCH_OR_CAPACITY"
+    meets_contract = p95 <= record["slo_ms"]
+    if not meets_contract:
+        return "ACTIVATE_SAFE_FALLBACK" if respaldo else "TUNE_BATCH_OR_CAPACITY"
+    return "PASS" if respaldo else "REHEARSE_FALLBACK"
+
+BASE = {
+    "case_id": "CASO-TAC-047-3B",
+    "latencias_ms": [100] * 20,
+    "slo_ms": 200,
+    "batch_size": 16,
+    "fallback_ms": 40,
+}
+CASOS = {
+    "listo": BASE,
+    "uno_lento": {**BASE, "latencias_ms": [900] + [100] * 19},
+    "dos_lentos": {**BASE, "latencias_ms": [900] * 2 + [100] * 18},
+    "justo_en_el_slo": {**BASE, "latencias_ms": [100] * 10 + [200] * 10},
+    "dos_lentos_sin_respaldo": {**BASE, "latencias_ms": [900] * 2 + [100] * 18, "fallback_ms": None},
+    "respaldo_lento": {**BASE, "fallback_ms": 450},
+    "lote_sin_medir": {**BASE, "batch_size": 128},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T3-B", nombre, estado(record))
+`,
+          output: `S47-T3-B listo PASS
+S47-T3-B uno_lento PASS
+S47-T3-B dos_lentos ACTIVATE_SAFE_FALLBACK
+S47-T3-B justo_en_el_slo PASS
+S47-T3-B dos_lentos_sin_respaldo TUNE_BATCH_OR_CAPACITY
+S47-T3-B respaldo_lento REHEARSE_FALLBACK
+S47-T3-B lote_sin_medir TUNE_BATCH_OR_CAPACITY`,
         },
       },
       {
@@ -1473,59 +2683,101 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de SLO (PASS / ACTIVATE / MISSING)",
         preamble:
-          "- **Contexto:** el gate de latencia en Tacna separa serving listo, breach de SLO/fallback y ausencia de evidencia de prueba de fallback.\n- **Meta:** PASS / ACTIVATE_SAFE_FALLBACK / MISSING:fallback_tested.\n- **Éxito:** tripleta exacta.\n- **Límites:** sin fallback_tested no evalúes p95; no inventes el booleano.",
+          "- **Contexto:** el tablero ya entrega el p95 calculado. A veces falta esa medición y a veces nadie ensayó el respaldo.\n- **Meta:** implementar `assess` para que nombre la medición que falta sin tapar un problema visible.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** un respaldo que respondió en 0 ms está medido; no lo trates como ausente.",
         instruction:
-          "S47-T3-B-E2 · Salida: debe devolver el PASS del contrato. 1. Starter invierte PASS/ACTIVATE con campos presentes.\n2. Primero `missing`; sin `fallback_tested` → `MISSING:fallback_tested` (no evalúes p95).\n3. Luego p95≤slo, batch 1–64, fallback `rules-*` y tested → PASS; si no → ACTIVATE_SAFE_FALLBACK.\n4. Imprime la tripleta canónica.",
-        hint: "Primero se calcula `missing`; ningún acceso a fallback_tested debe ocurrir antes de esa rama.",
+          "S47-T3-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Un lote fuera de 1 a 64 da `TUNE_BATCH_OR_CAPACITY`.\n2. Sin p95, devuelve `MISSING:p95_ms`.\n3. Con el p95 por encima del SLO, actúa según el respaldo, como en E1.\n4. Con el p95 dentro y sin ensayo, devuelve `MISSING:fallback_ms`.",
+        hint: "El respaldo solo cambia la respuesta después de conocer el p95.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a fallback_tested debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T3-B: p95 bajo SLO, batch acotado y fallback probado. El fixture adverso debe fallar por contenido, no por schema.",
+          "`fallback_ms` puede valer 0 si la respuesta ya estaba guardada. Compara con `None`.",
+          "`lento_sin_ensayo` tiene personas esperando ahora: ajustar el lote no necesita el ensayo.",
         ],
-        edgeCases: ["Falta `fallback_tested` → MISSING / TUNE_BATCH_OR_CAPACITY", "Adverso: p95>slo, batch 512, fallback none o untested → ACTIVATE_SAFE_FALLBACK", "CASO-TAC-047-3B es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `fallback_tested` ausente y produce exactamente `PASS ACTIVATE_SAFE_FALLBACK MISSING:fallback_tested`.",
+        edgeCases: [
+          "Un respaldo de 0 ms.",
+          "Un p95 sin medir.",
+          "Un servicio lento cuyo respaldo nadie ensayó.",
+          "Un lote sin medir que además no tiene p95.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `ACTIVATE_SAFE_FALLBACK`, `TUNE_BATCH_OR_CAPACITY`, `MISSING:fallback_ms`, `MISSING:p95_ms`.",
         feedback:
-          "Missing tested es TUNE en E3; p95 900 con batch 512 es ACTIVATE de contenido. Sin fallback ensayado el timeout no tiene salida segura para el producto de Tacna.",
+          "El starter pedía el ensayo aunque el servicio ya estuviera lento, y perdía un respaldo de 0 ms. Una medición ausente se pide cuando puede cambiar la decisión.",
         retrospective:
-          "Missing tested es TUNE en E3; p95 900 con batch 512 es ACTIVATE de contenido. Pregunta: ¿por qué «falta evidencia de prueba» no es lo mismo que «activar fallback ya»? Luego (E3): CONTINUE / ACTIVATE / TUNE.",
+          "`MISSING:fallback_ms` pide un ensayo mientras todo va bien, que es el mejor momento para hacerlo. Pregunta: ¿por qué se pide el p95 antes que el ensayo? Porque sin él no sabes si el servicio cumple. En E3 elegirás el tamaño del lote con una prueba de carga.",
         starterCode: {
           language: 'python',
           title: "s47-t3-b-e2.py",
-          code: `# CASO-TAC-047 · assess ACTIVATE_SAFE_FALLBACK
-# DEFECT: PASS con latencia rota o fallback no ensayado
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
+          code: `# CASO-TAC-047 · Tres rutas de SLO (PASS / ACTIVATE / MISSING)
+# DEFECT: pide el ensayo antes de mirar la latencia y pierde el valor 0
 def assess(record: dict) -> str:
-    required = {"case_id", "p95_ms", "slo_ms", "batch_size", "fallback", "fallback_tested"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["p95_ms"] > record["slo_ms"] or not record["fallback_tested"] else "ACTIVATE_SAFE_FALLBACK"
+    if not record.get("fallback_ms"):
+        return "MISSING:fallback_ms"
+    if record.get("p95_ms") is None:
+        return "MISSING:p95_ms"
+    listo = record["p95_ms"] <= record["slo_ms"] and 1 <= record["batch_size"] <= 64
+    return "PASS" if listo else "ACTIVATE_SAFE_FALLBACK"
 
-valid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":120,"slo_ms":180,"batch_size":16,"fallback":"rules-v2","fallback_tested":True}}
-invalid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":900,"slo_ms":180,"batch_size":512,"fallback":"none","fallback_tested":False}}
-incomplete = {**valid}
-incomplete.pop("fallback_tested")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+BASE = {
+    "case_id": "CASO-TAC-047-3B",
+    "p95_ms": 120,
+    "slo_ms": 200,
+    "batch_size": 16,
+    "fallback_ms": 40,
+}
+CASOS = {
+    "listo": BASE,
+    "respaldo_inmediato": {**BASE, "fallback_ms": 0},
+    "lento": {**BASE, "p95_ms": 900},
+    "lento_sin_ensayo": {**BASE, "p95_ms": 900, "fallback_ms": None},
+    "sin_ensayo": {k: v for k, v in BASE.items() if k != "fallback_ms"},
+    "sin_medir": {**BASE, "p95_ms": None},
+    "lote_enorme_sin_medir": {**BASE, "batch_size": 512, "p95_ms": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t3-b-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "p95_ms", "slo_ms", "batch_size", "fallback", "fallback_tested"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["p95_ms"] <= record["slo_ms"] and 1 <= record["batch_size"] <= 64 and record["fallback"].startswith("rules-") and record["fallback_tested"] else "ACTIVATE_SAFE_FALLBACK"
+    p95, ensayo = record.get("p95_ms"), record.get("fallback_ms")
+    respaldo = ensayo is not None and ensayo <= record["slo_ms"]
+    if not 1 <= record["batch_size"] <= 64:
+        return "TUNE_BATCH_OR_CAPACITY"
+    if p95 is None:
+        return "MISSING:p95_ms"
+    if p95 > record["slo_ms"]:
+        return "ACTIVATE_SAFE_FALLBACK" if respaldo else "TUNE_BATCH_OR_CAPACITY"
+    meets_contract = respaldo
+    return "PASS" if meets_contract else "MISSING:fallback_ms"
 
-valid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":120,"slo_ms":180,"batch_size":16,"fallback":"rules-v2","fallback_tested":True}}
-invalid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":900,"slo_ms":180,"batch_size":512,"fallback":"none","fallback_tested":False}}
-incomplete = {**valid}
-incomplete.pop("fallback_tested")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS ACTIVATE_SAFE_FALLBACK MISSING:fallback_tested` ,
+BASE = {
+    "case_id": "CASO-TAC-047-3B",
+    "p95_ms": 120,
+    "slo_ms": 200,
+    "batch_size": 16,
+    "fallback_ms": 40,
+}
+CASOS = {
+    "listo": BASE,
+    "respaldo_inmediato": {**BASE, "fallback_ms": 0},
+    "lento": {**BASE, "p95_ms": 900},
+    "lento_sin_ensayo": {**BASE, "p95_ms": 900, "fallback_ms": None},
+    "sin_ensayo": {k: v for k, v in BASE.items() if k != "fallback_ms"},
+    "sin_medir": {**BASE, "p95_ms": None},
+    "lote_enorme_sin_medir": {**BASE, "batch_size": 512, "p95_ms": None},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `listo PASS
+respaldo_inmediato PASS
+lento ACTIVATE_SAFE_FALLBACK
+lento_sin_ensayo TUNE_BATCH_OR_CAPACITY
+sin_ensayo MISSING:fallback_ms
+sin_medir MISSING:p95_ms
+lote_enorme_sin_medir TUNE_BATCH_OR_CAPACITY`,
         },
       },
       {
@@ -1534,59 +2786,110 @@ print(*results)
         kind: "transfer",
         title: "Decide SLO: CONTINUE o TUNE",
         preamble:
-          "- **Contexto:** sin evidencia de prueba de fallback se tunear capacidad, no se abre tráfico.\n- **Meta:** CONTINUE / ACTIVATE_SAFE_FALLBACK / TUNE_BATCH_OR_CAPACITY.\n- **Éxito:** tripleta exacta.\n- **Límites:** no inventes tested; no ignores batch 512.",
+          "- **Contexto:** una prueba de carga guardó los tiempos de respuesta con cada tamaño de lote. El equipo quiere el lote más grande que cumpla el SLO, porque aprovecha mejor la máquina.\n- **Meta:** escribir `decide`: elegir el lote o la acción cuando ninguno cumple.\n- **Éxito:** las 5 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no elijas un tamaño que no se midió; `p95` ya está completa.",
         instruction:
-          "S47-T3-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → TUNE_BATCH_OR_CAPACITY.\n2. Completo: predicado de E1/E2.\n3. Adverso → ACTIVATE_SAFE_FALLBACK.\n4. Imprime en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `TUNE_BATCH_OR_CAPACITY` antes de evaluar el contenido.",
+          "S47-T3-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Calcula el p95 de cada tamaño medido.\n2. Entre los que cumplen el SLO, elige el mayor.\n3. Sin respaldo ensayado, ese lote todavía no se usa: `REHEARSE_FALLBACK`. Con respaldo, `CONTINUE lote N`.\n4. Si ninguno cumple, `ACTIVATE_SAFE_FALLBACK` con respaldo y `TUNE_BATCH_OR_CAPACITY` sin él.",
+        hint: "El p95 no siempre crece con el lote: con lotes de 1 la máquina puede no dar abasto.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `TUNE_BATCH_OR_CAPACITY` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró p95 bajo SLO, batch acotado y fallback probado; solo ese caso devuelve `CONTINUE`.",
+          "`[lote for lote, ms in prueba.items() if p95(ms) <= SLO_MS]` da los que cumplen.",
+          "`max` de una lista vacía lanza `ValueError`. Comprueba antes si hay candidatos.",
         ],
-        edgeCases: ["Falta `fallback_tested` → MISSING / TUNE_BATCH_OR_CAPACITY", "Adverso: p95>slo, batch 512, fallback none o untested → ACTIVATE_SAFE_FALLBACK", "CASO-TAC-047-3B es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-3B`, adverso y sin `fallback_tested` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Un lote de 1 que incumple y otros mayores que cumplen.",
+          "Una prueba en la que ningún tamaño cumple, con respaldo y sin él.",
+          "Un lote válido sin respaldo ensayado.",
+        ],
+        tests: "Imprime 5 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE lote 64`, `REHEARSE_FALLBACK`, `CONTINUE lote 16`, `ACTIVATE_SAFE_FALLBACK`, `TUNE_BATCH_OR_CAPACITY`.",
         feedback:
-          "CONTINUE exige p95≤SLO, batch acotado y fallback rules-* ensayado; ACTIVATE es breach de latencia/capacidad; TUNE es incertidumbre de prueba. Fallback none nunca es PASS.",
+          "El starter tomaba el tamaño con el mejor tiempo suelto. Un mínimo cuenta la solicitud con más suerte y no describe a las otras noventa y nueve.",
         retrospective:
-          "Fallback none nunca es PASS. El error clásico es «subimos batch y ya». Pregunta: ¿qué p95 y batch declararías en el README del canary de Tacna?",
+          "Una tabla de mediciones permite elegir y también mostrar por qué. Pregunta: si mañana llega el doble de solicitudes, ¿sirve la misma tabla? No, hay que repetir la prueba, porque la espera depende del ritmo de llegada. En T4 el modelo recibirá tráfico real.",
         starterCode: {
           language: 'python',
           title: "s47-t3-b-e3.py",
-          code: `# CASO-TAC-047 · decide ACTIVATE_SAFE_FALLBACK
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def decide(record: dict) -> str:
-    required = {"case_id", "p95_ms", "slo_ms", "batch_size", "fallback", "fallback_tested"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if record["p95_ms"] > record["slo_ms"] or not record["fallback_tested"] else "ACTIVATE_SAFE_FALLBACK"
+          code: `import math
 
-valid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":120,"slo_ms":180,"batch_size":16,"fallback":"rules-v2","fallback_tested":True}}
-invalid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":900,"slo_ms":180,"batch_size":512,"fallback":"none","fallback_tested":False}}
-uncertain = {**valid}
-uncertain.pop("fallback_tested")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+SLO_MS = 200
+
+def p95(valores: list) -> int:
+    ordenados = sorted(valores)
+    return ordenados[math.ceil(0.95 * len(ordenados)) - 1]
+
+# CASO-TAC-047 · Decide SLO: CONTINUE o TUNE
+# DEFECT: elige el lote con la solicitud más rápida
+def decide(prueba: dict, respaldo_ms) -> str:
+    mejor = min(prueba, key=lambda lote: min(prueba[lote]))
+    if p95(prueba[mejor]) <= SLO_MS:
+        return f"CONTINUE lote {mejor}"
+    return "ACTIVATE_SAFE_FALLBACK"
+
+def tiempos(normal: int, lento: int, lentos: int) -> list:
+    return [lento] * lentos + [normal] * (100 - lentos)
+
+NORMAL = {  # CASO-TAC-047-3B
+    1: tiempos(90, 5000, 40),
+    16: tiempos(56, 300, 2),
+    64: tiempos(170, 194, 10),
+    128: tiempos(210, 380, 10),
+}
+SATURADA = {1: tiempos(90, 5000, 60), 16: tiempos(150, 700, 20)}
+CASOS = {
+    "normal": (NORMAL, 40),
+    "normal_sin_ensayo": (NORMAL, None),
+    "solo_lotes_chicos": ({1: NORMAL[1], 16: NORMAL[16]}, 40),
+    "saturada": (SATURADA, 40),
+    "saturada_sin_ensayo": (SATURADA, None),
+}
+
+for nombre, (prueba, respaldo_ms) in CASOS.items():
+    print(nombre, decide(prueba, respaldo_ms))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t3-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "p95_ms", "slo_ms", "batch_size", "fallback", "fallback_tested"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "TUNE_BATCH_OR_CAPACITY"
-    return "CONTINUE" if record["p95_ms"] <= record["slo_ms"] and 1 <= record["batch_size"] <= 64 and record["fallback"].startswith("rules-") and record["fallback_tested"] else "ACTIVATE_SAFE_FALLBACK"
+          code: `import math
 
-valid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":120,"slo_ms":180,"batch_size":16,"fallback":"rules-v2","fallback_tested":True}}
-invalid = {"case_id": "CASO-TAC-047-3B", **{"p95_ms":900,"slo_ms":180,"batch_size":512,"fallback":"none","fallback_tested":False}}
-uncertain = {**valid}
-uncertain.pop("fallback_tested")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "ACTIVATE_SAFE_FALLBACK", "TUNE_BATCH_OR_CAPACITY"]` ,
-          output: `CONTINUE ACTIVATE_SAFE_FALLBACK TUNE_BATCH_OR_CAPACITY` ,
+SLO_MS = 200
+
+def p95(valores: list) -> int:
+    ordenados = sorted(valores)
+    return ordenados[math.ceil(0.95 * len(ordenados)) - 1]
+
+def decide(prueba: dict, respaldo_ms) -> str:
+    respaldo = respaldo_ms is not None and respaldo_ms <= SLO_MS
+    cumplen = [lote for lote, tiempos in prueba.items() if p95(tiempos) <= SLO_MS]
+    meets_contract = bool(cumplen)
+    if not meets_contract:
+        return "ACTIVATE_SAFE_FALLBACK" if respaldo else "TUNE_BATCH_OR_CAPACITY"
+    return f"CONTINUE lote {max(cumplen)}" if respaldo else "REHEARSE_FALLBACK"
+
+def tiempos(normal: int, lento: int, lentos: int) -> list:
+    return [lento] * lentos + [normal] * (100 - lentos)
+
+NORMAL = {  # CASO-TAC-047-3B
+    1: tiempos(90, 5000, 40),
+    16: tiempos(56, 300, 2),
+    64: tiempos(170, 194, 10),
+    128: tiempos(210, 380, 10),
+}
+SATURADA = {1: tiempos(90, 5000, 60), 16: tiempos(150, 700, 20)}
+CASOS = {
+    "normal": (NORMAL, 40),
+    "normal_sin_ensayo": (NORMAL, None),
+    "solo_lotes_chicos": ({1: NORMAL[1], 16: NORMAL[16]}, 40),
+    "saturada": (SATURADA, 40),
+    "saturada_sin_ensayo": (SATURADA, None),
+}
+
+for nombre, (prueba, respaldo_ms) in CASOS.items():
+    print(nombre, decide(prueba, respaldo_ms))
+`,
+          output: `normal CONTINUE lote 64
+normal_sin_ensayo REHEARSE_FALLBACK
+solo_lotes_chicos CONTINUE lote 16
+saturada ACTIVATE_SAFE_FALLBACK
+saturada_sin_ensayo TUNE_BATCH_OR_CAPACITY`,
         },
       },
       {
@@ -1595,42 +2898,124 @@ assert results == ["CONTINUE", "ACTIVATE_SAFE_FALLBACK", "TUNE_BATCH_OR_CAPACITY
         kind: "guided",
         title: "Canary ≤10% con hooks activos",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-4A`, el equipo abre canary al 5% del tráfico de priorización en Tacna solo si mode, quality, error y hooks están en presupuesto.\n- **Meta:** `meets_contract` con shadow/canary, traffic≤10, quality y error OK, hooks True.\n- **Éxito:** `S47-T4-A PASS`.\n- **Límites:** no uses mode full; no apagues hooks «para ir más rápido».",
+          "- **Contexto:** en `CASO-TAC-047-4A`, el modelo nuevo está en shadow o en canary. `served_pct` es el porcentaje de personas que ve su respuesta.\n- **Meta:** reparar `estado` para que mida el modelo nuevo por separado y respete el límite de cada modo.\n- **Éxito:** las 10 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no juntes los dos grupos; `tasa` ya está completa.",
         instruction:
-          "S47-T4-A-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si traffic>10 o error>max (bug).\n2. Exige mode in {shadow, canary}.\n3. traffic≤10, quality_delta ≥ −max_quality_drop, error≤max, hooks.\n4. Conserva print PASS/STOP_CANARY.",
-        hint: "El DEFECT aprueba mode full u over-traffic: exige mode shadow/canary, traffic≤10%, quality_delta ≥ −max_drop, error≤max y hooks=True.",
+          "S47-T4-A-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. En `shadow`, `served_pct` debe ser 0. En `canary`, mayor que 0 y como máximo 10. Otro modo no vale.\n2. La tasa de error del modelo nuevo no puede pasar de `MAX_ERROR`.\n3. La caída de calidad frente al vigente no puede pasar de `MAX_CAIDA`.\n4. Si algo falla, `STOP_CANARY`. Si falta un monitor, `COLLECT_MORE_SHADOW_EVIDENCE`.",
+        hint: "La caída es la tasa de aciertos del vigente menos la del nuevo.",
         hints: [
-          "Relaciona los campos `mode`, `traffic_pct`, `quality_delta`, `max_quality_drop`, `error_rate`, `max_error_rate`, `hooks` con la regla explicada en S47-T4-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva canary con criterio promote/stop; revisa dirección de comparación, conjuntos y negaciones.",
+          "3 errores en 200 son 1.5 %. Sumados al vigente son 11 en 4000 y casi no se ven.",
+          "Un shadow con `served_pct` mayor que 0 ya está mostrando respuestas.",
         ],
-        edgeCases: ["Falta `hooks` → MISSING / COLLECT_MORE_SHADOW_EVIDENCE", "Adverso: mode full, traffic 100%, quality drop o hooks false → STOP_CANARY", "CASO-TAC-047-4A es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-4A` satisface un predicado de dominio real; imprime `S47-T4-A PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Un shadow que muestra respuestas.",
+          "Un canary al 10 % y otro al 11 %.",
+          "2 errores en 200, justo en el límite, y 3 en 200.",
+          "Una caída de calidad sin ningún error.",
+        ],
+        tests: "Imprime 10 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `STOP_CANARY`, `COLLECT_MORE_SHADOW_EVIDENCE`.",
         feedback:
-          "Mode full al 100% es STOP aunque el digest sea válido. Hooks apagados también detienen: sin señales no hay criterio promote/stop para el revisor de rollout.",
+          "El starter dividía entre todo el tráfico, así que el grupo sano escondía al canary, igual que en S44. Tampoco miraba la calidad, y un modelo puede responder a tiempo y ordenar mal.",
         retrospective:
-          "Canary sin hooks es teatro de despliegue. El starter aprueba justo cuando hay over-traffic o error alto y además omite mode/quality/hooks. Pregunta: con traffic 5% y hooks=False, ¿PASS o STOP aunque el error esté bajo? Siguiente: PASS / STOP / MISSING:hooks.",
+          "El canary se mide solo y se compara con el vigente en las mismas horas. Pregunta: ¿por qué no basta comparar con el holdout? Porque los casos de hoy pueden ser distintos a los de entonces. En E2 la muestra será pequeña.",
         starterCode: {
           language: 'python',
           title: "s47-t4-a-e1.py",
-          code: `# CASO-TAC-047 · canary traffic + error budget
-# DEFECT: PASS si traffic_pct>10 o error_rate>max
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-4A", **{"mode":"canary","traffic_pct":5,"quality_delta":0.01,"max_quality_drop":0.02,"error_rate":0.004,"max_error_rate":0.01,"hooks":True}}
-# DEFECT: canary sobre tráfico/error permitidos
-meets_contract = record["traffic_pct"] > 10 or record["error_rate"] > record["max_error_rate"]
-status = "PASS" if meets_contract else "STOP_CANARY"
-print("S47-T4-A", status)
-` ,
+          code: `MONITORES = {"errores", "calidad", "drift"}
+MAX_ERROR, MAX_CAIDA, MIN_MUESTRA = 0.01, 0.05, 200
+
+def tasa(grupo: dict, campo: str) -> float:
+    return round(grupo[campo] / grupo["n"], 4)
+
+# CASO-TAC-047 · Canary ≤10% con hooks activos
+# DEFECT: suma los dos grupos antes de medir y no mira la calidad
+def estado(record: dict) -> str:
+    nuevo, vigente = record["nuevo"], record["vigente"]
+    error = (nuevo["errores"] + vigente["errores"]) / (nuevo["n"] + vigente["n"])
+    meets_contract = record["served_pct"] <= 10 and error <= MAX_ERROR
+    if not meets_contract:
+        return "STOP_CANARY"
+    return "PASS" if record["hooks"] else "COLLECT_MORE_SHADOW_EVIDENCE"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4A",
+    "mode": "canary",
+    "served_pct": 5,
+    "nuevo": {"n": 200, "errores": 1, "aciertos": 162},
+    "vigente": {"n": 3800, "errores": 8, "aciertos": 3040},
+    "hooks": {"errores", "calidad", "drift"},
+}
+CASOS = {
+    "canary_sano": BASE,
+    "shadow": {**BASE, "mode": "shadow", "served_pct": 0},
+    "shadow_visible": {**BASE, "mode": "shadow"},
+    "diez_por_ciento": {**BASE, "served_pct": 10},
+    "once_por_ciento": {**BASE, "served_pct": 11},
+    "modo_full": {**BASE, "mode": "full"},
+    "error_en_el_limite": {**BASE, "nuevo": {**BASE["nuevo"], "errores": 2}},
+    "error_alto": {**BASE, "nuevo": {**BASE["nuevo"], "errores": 3}},
+    "ordena_peor": {**BASE, "nuevo": {**BASE["nuevo"], "aciertos": 140}},
+    "sin_drift": {**BASE, "hooks": {"errores", "calidad"}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T4-A", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t4-a-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-4A", **{"mode":"canary","traffic_pct":5,"quality_delta":0.01,"max_quality_drop":0.02,"error_rate":0.004,"max_error_rate":0.01,"hooks":True}}
-meets_contract = record["mode"] in {"shadow","canary"} and record["traffic_pct"] <= 10 and record["quality_delta"] >= -record["max_quality_drop"] and record["error_rate"] <= record["max_error_rate"] and record["hooks"]
-status = "PASS" if meets_contract else "STOP_CANARY"
-print("S47-T4-A", status)
-assert meets_contract is True` ,
-          output: `S47-T4-A PASS` ,
+          code: `MONITORES = {"errores", "calidad", "drift"}
+MAX_ERROR, MAX_CAIDA, MIN_MUESTRA = 0.01, 0.05, 200
+
+def tasa(grupo: dict, campo: str) -> float:
+    return round(grupo[campo] / grupo["n"], 4)
+
+def estado(record: dict) -> str:
+    nuevo, vigente = record["nuevo"], record["vigente"]
+    if record["mode"] == "shadow":
+        exposicion_ok = record["served_pct"] == 0
+    else:
+        exposicion_ok = record["mode"] == "canary" and 0 < record["served_pct"] <= 10
+    caida = round(tasa(vigente, "aciertos") - tasa(nuevo, "aciertos"), 4)
+    meets_contract = exposicion_ok and tasa(nuevo, "errores") <= MAX_ERROR and caida <= MAX_CAIDA
+    if not meets_contract:
+        return "STOP_CANARY"
+    return "PASS" if MONITORES <= record["hooks"] else "COLLECT_MORE_SHADOW_EVIDENCE"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4A",
+    "mode": "canary",
+    "served_pct": 5,
+    "nuevo": {"n": 200, "errores": 1, "aciertos": 162},
+    "vigente": {"n": 3800, "errores": 8, "aciertos": 3040},
+    "hooks": {"errores", "calidad", "drift"},
+}
+CASOS = {
+    "canary_sano": BASE,
+    "shadow": {**BASE, "mode": "shadow", "served_pct": 0},
+    "shadow_visible": {**BASE, "mode": "shadow"},
+    "diez_por_ciento": {**BASE, "served_pct": 10},
+    "once_por_ciento": {**BASE, "served_pct": 11},
+    "modo_full": {**BASE, "mode": "full"},
+    "error_en_el_limite": {**BASE, "nuevo": {**BASE["nuevo"], "errores": 2}},
+    "error_alto": {**BASE, "nuevo": {**BASE["nuevo"], "errores": 3}},
+    "ordena_peor": {**BASE, "nuevo": {**BASE["nuevo"], "aciertos": 140}},
+    "sin_drift": {**BASE, "hooks": {"errores", "calidad"}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T4-A", nombre, estado(record))
+`,
+          output: `S47-T4-A canary_sano PASS
+S47-T4-A shadow PASS
+S47-T4-A shadow_visible STOP_CANARY
+S47-T4-A diez_por_ciento PASS
+S47-T4-A once_por_ciento STOP_CANARY
+S47-T4-A modo_full STOP_CANARY
+S47-T4-A error_en_el_limite PASS
+S47-T4-A error_alto STOP_CANARY
+S47-T4-A ordena_peor STOP_CANARY
+S47-T4-A sin_drift COLLECT_MORE_SHADOW_EVIDENCE`,
         },
       },
       {
@@ -1639,59 +3024,115 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de canary (PASS / STOP / MISSING)",
         preamble:
-          "- **Contexto:** el gate de tráfico en Tacna separa canary sano, over-traffic y ausencia de hooks.\n- **Meta:** PASS / STOP_CANARY / MISSING:hooks.\n- **Éxito:** tripleta exacta.\n- **Límites:** sin hooks no evalúes traffic; no inventes métricas.",
+          "- **Contexto:** un canary recién abierto tiene pocas solicitudes, y a veces un monitor no está conectado. Aun así puede haber errores a la vista.\n- **Meta:** implementar `assess` para que detenga el daño, nombre lo que falta o apruebe.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no dividas entre cero; una muestra pequeña sin errores no es una aprobación.",
         instruction:
-          "S47-T4-A-E2 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si traffic>10 o error>max (bug: invierte y omite mode/quality/hooks).\n2. Primero `missing`; sin `hooks` → `MISSING:hooks`.\n3. Luego mode in {shadow, canary}, traffic≤10, quality_delta ≥ −max_drop, error≤max y hooks → PASS; si no → STOP_CANARY.\n4. Imprime `PASS STOP_CANARY MISSING:hooks`.",
-        hint: "Primero se calcula `missing`; ningún acceso a hooks debe ocurrir antes de esa rama.",
+          "S47-T4-A-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si no hay solicitudes, devuelve `MISSING:muestra`.\n2. Con errores o caída por encima del límite, `STOP_CANARY`, aunque la muestra sea pequeña.\n3. Con menos de `MIN_MUESTRA` solicitudes, `MISSING:muestra`.\n4. Si falta un monitor, `MISSING:hooks`. Si no falta nada, `PASS`.",
+        hint: "3 errores en 10 solicitudes ya son motivo para parar; 0 errores en 10 no dicen casi nada.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a hooks debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T4-A: tráfico limitado, quality/error gates y hooks. El fixture adverso debe fallar por contenido, no por schema.",
+          "Comprueba `n == 0` antes de llamar a `tasa`.",
+          "`MONITORES <= (record.get(\"hooks\") or set())` cubre el monitor ausente y la clave que falta.",
         ],
-        edgeCases: ["Falta `hooks` → MISSING / COLLECT_MORE_SHADOW_EVIDENCE", "Adverso: mode full, traffic 100%, quality drop o hooks false → STOP_CANARY", "CASO-TAC-047-4A es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `hooks` ausente y produce exactamente `PASS STOP_CANARY MISSING:hooks`.",
+        edgeCases: [
+          "Un canary sin ninguna solicitud.",
+          "Una muestra pequeña con errores y otra sin ellos.",
+          "Los monitores vacíos, ausentes o incompletos.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `MISSING:muestra`, `STOP_CANARY`, `MISSING:hooks`.",
         feedback:
-          "Missing hooks es COLLECT en E3; mode full es STOP de contenido. No inventes quality_delta: el revisor de canary exige evidencia de paneles, no chat.",
+          "El starter esperaba a tener muestra antes de mirar los errores, y mientras tanto las personas del canary seguían recibiendo fallos. La muestra mínima hace falta para aprobar y no para detener.",
         retrospective:
-          "Missing hooks es COLLECT en E3; mode `full` al 100% es STOP de contenido. Inventar `quality_delta` en el chat no es panel de monitoreo. Pregunta: en el invalid, ¿basta hooks=False para STOP aunque bajaras traffic a 5%? Luego: CONTINUE / STOP / COLLECT.",
+          "Detener y aprobar piden evidencias distintas. Pregunta: ¿es justo parar por 3 errores en 10? Puede ser mala suerte, pero parar cuesta poco y puedes volver a abrir el canary. En E3 contarás los eventos tú.",
         starterCode: {
           language: 'python',
           title: "s47-t4-a-e2.py",
-          code: `# CASO-TAC-047 · assess STOP_CANARY
-# DEFECT: PASS con canary over-traffic o error alto
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def assess(record: dict) -> str:
-    required = {"case_id", "mode", "traffic_pct", "quality_delta", "max_quality_drop", "error_rate", "max_error_rate", "hooks"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["traffic_pct"] > 10 or record["error_rate"] > record["max_error_rate"] else "STOP_CANARY"
+          code: `MONITORES = {"errores", "calidad", "drift"}
+MAX_ERROR, MAX_CAIDA, MIN_MUESTRA = 0.01, 0.05, 200
 
-valid = {"case_id": "CASO-TAC-047-4A", **{"mode":"canary","traffic_pct":5,"quality_delta":0.01,"max_quality_drop":0.02,"error_rate":0.004,"max_error_rate":0.01,"hooks":True}}
-invalid = {"case_id": "CASO-TAC-047-4A", **{"mode":"full","traffic_pct":100,"quality_delta":-0.2,"max_quality_drop":0.02,"error_rate":0.1,"max_error_rate":0.01,"hooks":False}}
-incomplete = {**valid}
-incomplete.pop("hooks")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+def tasa(grupo: dict, campo: str) -> float:
+    return round(grupo[campo] / grupo["n"], 4)
+
+# CASO-TAC-047 · Tres rutas de canary (PASS / STOP / MISSING)
+# DEFECT: espera la muestra completa antes de mirar los errores
+def assess(record: dict) -> str:
+    nuevo = record["nuevo"]
+    if nuevo["n"] < MIN_MUESTRA:
+        return "MISSING:muestra"
+    caida = tasa(record["vigente"], "aciertos") - tasa(nuevo, "aciertos")
+    if tasa(nuevo, "errores") > MAX_ERROR or caida > MAX_CAIDA:
+        return "STOP_CANARY"
+    return "PASS" if record.get("hooks") else "MISSING:hooks"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4A",
+    "mode": "canary",
+    "served_pct": 5,
+    "nuevo": {"n": 200, "errores": 1, "aciertos": 162},
+    "vigente": {"n": 3800, "errores": 8, "aciertos": 3040},
+    "hooks": {"errores", "calidad", "drift"},
+}
+CASOS = {
+    "sano": BASE,
+    "sin_solicitudes": {**BASE, "nuevo": {"n": 0, "errores": 0, "aciertos": 0}},
+    "pocas_y_sanas": {**BASE, "nuevo": {"n": 10, "errores": 0, "aciertos": 9}},
+    "pocas_con_errores": {**BASE, "nuevo": {"n": 10, "errores": 3, "aciertos": 9}},
+    "ordena_peor": {**BASE, "nuevo": {**BASE["nuevo"], "aciertos": 140}},
+    "falta_drift": {**BASE, "hooks": {"errores", "calidad"}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "hooks"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t4-a-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "mode", "traffic_pct", "quality_delta", "max_quality_drop", "error_rate", "max_error_rate", "hooks"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["mode"] in {"shadow","canary"} and record["traffic_pct"] <= 10 and record["quality_delta"] >= -record["max_quality_drop"] and record["error_rate"] <= record["max_error_rate"] and record["hooks"] else "STOP_CANARY"
+          code: `MONITORES = {"errores", "calidad", "drift"}
+MAX_ERROR, MAX_CAIDA, MIN_MUESTRA = 0.01, 0.05, 200
 
-valid = {"case_id": "CASO-TAC-047-4A", **{"mode":"canary","traffic_pct":5,"quality_delta":0.01,"max_quality_drop":0.02,"error_rate":0.004,"max_error_rate":0.01,"hooks":True}}
-invalid = {"case_id": "CASO-TAC-047-4A", **{"mode":"full","traffic_pct":100,"quality_delta":-0.2,"max_quality_drop":0.02,"error_rate":0.1,"max_error_rate":0.01,"hooks":False}}
-incomplete = {**valid}
-incomplete.pop("hooks")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS STOP_CANARY MISSING:hooks` ,
+def tasa(grupo: dict, campo: str) -> float:
+    return round(grupo[campo] / grupo["n"], 4)
+
+def assess(record: dict) -> str:
+    nuevo = record["nuevo"]
+    if nuevo["n"] == 0:
+        return "MISSING:muestra"
+    caida = round(tasa(record["vigente"], "aciertos") - tasa(nuevo, "aciertos"), 4)
+    if tasa(nuevo, "errores") > MAX_ERROR or caida > MAX_CAIDA:
+        return "STOP_CANARY"
+    if nuevo["n"] < MIN_MUESTRA:
+        return "MISSING:muestra"
+    meets_contract = MONITORES <= (record.get("hooks") or set())
+    return "PASS" if meets_contract else "MISSING:hooks"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4A",
+    "mode": "canary",
+    "served_pct": 5,
+    "nuevo": {"n": 200, "errores": 1, "aciertos": 162},
+    "vigente": {"n": 3800, "errores": 8, "aciertos": 3040},
+    "hooks": {"errores", "calidad", "drift"},
+}
+CASOS = {
+    "sano": BASE,
+    "sin_solicitudes": {**BASE, "nuevo": {"n": 0, "errores": 0, "aciertos": 0}},
+    "pocas_y_sanas": {**BASE, "nuevo": {"n": 10, "errores": 0, "aciertos": 9}},
+    "pocas_con_errores": {**BASE, "nuevo": {"n": 10, "errores": 3, "aciertos": 9}},
+    "ordena_peor": {**BASE, "nuevo": {**BASE["nuevo"], "aciertos": 140}},
+    "falta_drift": {**BASE, "hooks": {"errores", "calidad"}},
+    "sin_clave": {k: v for k, v in BASE.items() if k != "hooks"},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `sano PASS
+sin_solicitudes MISSING:muestra
+pocas_y_sanas MISSING:muestra
+pocas_con_errores STOP_CANARY
+ordena_peor STOP_CANARY
+falta_drift MISSING:hooks
+sin_clave MISSING:hooks`,
         },
       },
       {
@@ -1700,59 +3141,99 @@ print(*results)
         kind: "transfer",
         title: "Decide canary: CONTINUE o COLLECT",
         preamble:
-          "- **Contexto:** sin hooks se recolecta más evidencia de shadow, no se inventan paneles.\n- **Meta:** CONTINUE / STOP_CANARY / COLLECT_MORE_SHADOW_EVIDENCE.\n- **Éxito:** tripleta exacta.\n- **Límites:** no inventes hooks; no abras al 100%.",
+          "- **Contexto:** los hooks escriben un evento por solicitud: qué modelo respondió, si hubo error y si el equipo confirmó la prioridad. `acierto` queda en `None` hasta que alguien la revisa.\n- **Meta:** escribir `decide`: contar los eventos de cada modelo y elegir la acción.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cuentes como fallo una solicitud que nadie revisó; `eventos` ya está completa.",
         instruction:
-          "S47-T4-A-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → COLLECT_MORE_SHADOW_EVIDENCE.\n2. Completo: predicado de E1/E2.\n3. Adverso → STOP_CANARY.\n4. Imprime en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `COLLECT_MORE_SHADOW_EVIDENCE` antes de evaluar el contenido.",
+          "S47-T4-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Separa los eventos del `nuevo` y los del `vigente`.\n2. La tasa de error usa todas las solicitudes del modelo nuevo. Si pasa de `MAX_ERROR`, `STOP_CANARY`.\n3. La calidad usa solo las revisadas. Si alguno de los dos modelos tiene menos de `MIN_REVISADAS`, `COLLECT_MORE_SHADOW_EVIDENCE`.\n4. Con una caída mayor que `MAX_CAIDA`, `STOP_CANARY`. En otro caso, `CONTINUE`.",
+        hint: "Errores y calidad se dividen entre números distintos: solicitudes en un caso y revisiones en el otro.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `COLLECT_MORE_SHADOW_EVIDENCE` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró tráfico limitado, quality/error gates y hooks; solo ese caso devuelve `CONTINUE`.",
+          "`[e for e in filas if e[\"acierto\"] is not None]` deja las revisadas.",
+          "`sum` sobre valores `True` y `False` cuenta los `True`.",
         ],
-        edgeCases: ["Falta `hooks` → MISSING / COLLECT_MORE_SHADOW_EVIDENCE", "Adverso: mode full, traffic 100%, quality drop o hooks false → STOP_CANARY", "CASO-TAC-047-4A es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-4A`, adverso y sin `hooks` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Solicitudes que nadie ha revisado todavía.",
+          "Errores altos con pocas revisiones.",
+          "Un registro sin eventos del modelo nuevo.",
+        ],
+        tests: "Imprime 6 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `STOP_CANARY`, `COLLECT_MORE_SHADOW_EVIDENCE`.",
         feedback:
-          "CONTINUE exige mode shadow/canary, traffic≤10, quality/error en presupuesto y hooks; STOP corta over-traffic o quality drop; COLLECT es incertidumbre de observabilidad. Sin hooks no inventes métricas.",
+          "El starter dividía los aciertos entre todas las solicitudes, y cada caso sin revisar contaba como un desacierto. Un canary bueno se detenía solo porque la revisión humana iba con retraso.",
         retrospective:
-          "Sin hooks no inventes métricas: recolecta. El error clásico es «ya medimos a mano en el chat». Pregunta: ¿qué hook de drift o calidad pedirías antes del promote?",
+          "Una tasa necesita el denominador que corresponde a su pregunta. Pregunta: ¿por qué se puede parar por errores sin tener revisiones? Porque el error se ve al instante. En T4-B prepararás la vuelta atrás para una versión que ya atiende a todos.",
         starterCode: {
           language: 'python',
           title: "s47-t4-a-e3.py",
-          code: `# CASO-TAC-047 · decide STOP_CANARY
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def decide(record: dict) -> str:
-    required = {"case_id", "mode", "traffic_pct", "quality_delta", "max_quality_drop", "error_rate", "max_error_rate", "hooks"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if record["traffic_pct"] > 10 or record["error_rate"] > record["max_error_rate"] else "STOP_CANARY"
+          code: `MAX_ERROR, MAX_CAIDA, MIN_REVISADAS = 0.01, 0.05, 100
 
-valid = {"case_id": "CASO-TAC-047-4A", **{"mode":"canary","traffic_pct":5,"quality_delta":0.01,"max_quality_drop":0.02,"error_rate":0.004,"max_error_rate":0.01,"hooks":True}}
-invalid = {"case_id": "CASO-TAC-047-4A", **{"mode":"full","traffic_pct":100,"quality_delta":-0.2,"max_quality_drop":0.02,"error_rate":0.1,"max_error_rate":0.01,"hooks":False}}
-uncertain = {**valid}
-uncertain.pop("hooks")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+# CASO-TAC-047 · Decide canary: CONTINUE o COLLECT
+# DEFECT: divide los aciertos entre todas las solicitudes, revisadas o no
+def decide(registro: list) -> str:
+    def calidad(modelo):
+        filas = [e for e in registro if e["modelo"] == modelo]
+        return sum(e["acierto"] is True for e in filas) / max(len(filas), 1)
+    if calidad("vigente") - calidad("nuevo") > MAX_CAIDA:
+        return "STOP_CANARY"
+    return "CONTINUE"
+
+def eventos(modelo: str, aciertos: int, desaciertos: int, sin_revisar: int = 0, errores: int = 0) -> list:
+    acierto = [True] * aciertos + [False] * desaciertos + [None] * sin_revisar
+    return [{"modelo": modelo, "acierto": a, "error": i < errores} for i, a in enumerate(acierto)]
+
+VIGENTE = eventos("vigente", 160, 40)  # CASO-TAC-047-4A
+CASOS = {
+    "revision_al_dia": VIGENTE + eventos("nuevo", 82, 18),
+    "revision_atrasada": VIGENTE + eventos("nuevo", 82, 18, sin_revisar=100),
+    "ordena_peor": VIGENTE + eventos("nuevo", 70, 30),
+    "pocas_revisiones": VIGENTE + eventos("nuevo", 8, 2, sin_revisar=190),
+    "errores_y_pocas_revisiones": VIGENTE + eventos("nuevo", 8, 2, sin_revisar=190, errores=3),
+    "sin_eventos_del_nuevo": VIGENTE,
+}
+
+for nombre, registro in CASOS.items():
+    print(nombre, decide(registro))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t4-a-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "mode", "traffic_pct", "quality_delta", "max_quality_drop", "error_rate", "max_error_rate", "hooks"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "COLLECT_MORE_SHADOW_EVIDENCE"
-    return "CONTINUE" if record["mode"] in {"shadow","canary"} and record["traffic_pct"] <= 10 and record["quality_delta"] >= -record["max_quality_drop"] and record["error_rate"] <= record["max_error_rate"] and record["hooks"] else "STOP_CANARY"
+          code: `MAX_ERROR, MAX_CAIDA, MIN_REVISADAS = 0.01, 0.05, 100
 
-valid = {"case_id": "CASO-TAC-047-4A", **{"mode":"canary","traffic_pct":5,"quality_delta":0.01,"max_quality_drop":0.02,"error_rate":0.004,"max_error_rate":0.01,"hooks":True}}
-invalid = {"case_id": "CASO-TAC-047-4A", **{"mode":"full","traffic_pct":100,"quality_delta":-0.2,"max_quality_drop":0.02,"error_rate":0.1,"max_error_rate":0.01,"hooks":False}}
-uncertain = {**valid}
-uncertain.pop("hooks")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "STOP_CANARY", "COLLECT_MORE_SHADOW_EVIDENCE"]` ,
-          output: `CONTINUE STOP_CANARY COLLECT_MORE_SHADOW_EVIDENCE` ,
+def decide(registro: list) -> str:
+    calidad = {}
+    for modelo in ("nuevo", "vigente"):
+        filas = [e for e in registro if e["modelo"] == modelo]
+        errores = sum(e["error"] for e in filas)
+        if modelo == "nuevo" and filas and errores / len(filas) > MAX_ERROR:
+            return "STOP_CANARY"
+        revisadas = [e["acierto"] for e in filas if e["acierto"] is not None]
+        if len(revisadas) < MIN_REVISADAS:
+            return "COLLECT_MORE_SHADOW_EVIDENCE"
+        calidad[modelo] = sum(revisadas) / len(revisadas)
+    meets_contract = round(calidad["vigente"] - calidad["nuevo"], 4) <= MAX_CAIDA
+    return "CONTINUE" if meets_contract else "STOP_CANARY"
+
+def eventos(modelo: str, aciertos: int, desaciertos: int, sin_revisar: int = 0, errores: int = 0) -> list:
+    acierto = [True] * aciertos + [False] * desaciertos + [None] * sin_revisar
+    return [{"modelo": modelo, "acierto": a, "error": i < errores} for i, a in enumerate(acierto)]
+
+VIGENTE = eventos("vigente", 160, 40)  # CASO-TAC-047-4A
+CASOS = {
+    "revision_al_dia": VIGENTE + eventos("nuevo", 82, 18),
+    "revision_atrasada": VIGENTE + eventos("nuevo", 82, 18, sin_revisar=100),
+    "ordena_peor": VIGENTE + eventos("nuevo", 70, 30),
+    "pocas_revisiones": VIGENTE + eventos("nuevo", 8, 2, sin_revisar=190),
+    "errores_y_pocas_revisiones": VIGENTE + eventos("nuevo", 8, 2, sin_revisar=190, errores=3),
+    "sin_eventos_del_nuevo": VIGENTE,
+}
+
+for nombre, registro in CASOS.items():
+    print(nombre, decide(registro))
+`,
+          output: `revision_al_dia CONTINUE
+revision_atrasada CONTINUE
+ordena_peor STOP_CANARY
+pocas_revisiones COLLECT_MORE_SHADOW_EVIDENCE
+errores_y_pocas_revisiones STOP_CANARY
+sin_eventos_del_nuevo COLLECT_MORE_SHADOW_EVIDENCE`,
         },
       },
       {
@@ -1761,42 +3242,118 @@ assert results == ["CONTINUE", "STOP_CANARY", "COLLECT_MORE_SHADOW_EVIDENCE"]` ,
         kind: "guided",
         title: "Rollback a last-good con audit",
         preamble:
-          "- **Contexto:** en `CASO-TAC-047-4B`, el equipo restaura de `1.2.0` a `1.1.0` solo si hay features compatibles, rollback ensayado, retiro de `1.0.0` y audit entry.\n- **Meta:** `meets_contract` con current≠last_good, compatible, tested, retired y audit.\n- **Éxito:** `S47-T4-B PASS`.\n- **Límites:** no borres el trace; no marques PASS sin retired.",
+          "- **Contexto:** en `CASO-TAC-047-4B`, el registro dice si la versión en uso va bien, cuál es la última versión buena y qué versiones se retiraron.\n- **Meta:** reparar `estado` para que vuelva atrás solo cuando hay adónde volver.\n- **Éxito:** las 10 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies los casos; el servicio calcula hoy `FEATURES_HOY`.",
         instruction:
-          "S47-T4-B-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si not compatible o not tested (bug).\n2. Exige current ≠ last_good.\n3. Añade compatible, rollback_tested, `\"1.0.0\" in retired`, audit_entry.\n4. Conserva print PASS/ROLLBACK_TO_LAST_GOOD.",
-        hint: "El DEFECT ignora last-good o retired: exige current≠last_good, features compatibles, rollback_tested, retired no vacío y audit_entry.",
+          "S47-T4-B-E1 · Salida: una línea por caso, con su nombre y su decisión.\n1. Calcula `vuelta`: la versión previa es distinta de la actual, no está retirada, usa `FEATURES_HOY` y su ensayo cupo en `RTO_S`.\n2. Si `health` es `failing`, `ROLLBACK_TO_LAST_GOOD` si hay vuelta y `ACTIVATE_SAFE_FALLBACK` si no.\n3. Si todo va bien y no hay vuelta, `REHEARSE_ROLLBACK`.\n4. Si una versión retirada no tiene su entrada en `audit`, `REVIEW_RETIREMENT`. En otro caso, `PASS`.",
+        hint: "Hay dos preguntas separadas: ¿hace falta volver?, ¿se puede volver?",
         hints: [
-          "Relaciona los campos `current`, `last_good`, `compatible_features`, `rollback_tested`, `retired`, `audit_entry` con la regla explicada en S47-T4-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva restauración y retirement auditados; revisa dirección de comparación, conjuntos y negaciones.",
+          "Una versión previa con otras features recibiría columnas que no entiende.",
+          "`record[\"retired\"] <= record[\"audit\"].keys()` pregunta si cada retirada tiene su entrada. Con cero retiradas es verdadero.",
         ],
-        edgeCases: ["Falta `audit_entry` → MISSING / REVIEW_RETIREMENT", "Adverso: compatible_features false, rollback untested o retired vacío → ROLLBACK_TO_LAST_GOOD", "CASO-TAC-047-4B es sintético (sin PII)"],
-        tests: "El fixture `CASO-TAC-047-4B` satisface un predicado de dominio real; imprime `S47-T4-B PASS` y el assert booleano pasa.",
+        edgeCases: [
+          "Una versión que falla sin otra compatible a la cual volver.",
+          "Una versión previa que ya se retiró.",
+          "Una versión que falla con la auditoría incompleta.",
+          "Un registro sin versiones retiradas.",
+        ],
+        tests: "Imprime 10 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `REVIEW_RETIREMENT`, `REHEARSE_ROLLBACK`, `ROLLBACK_TO_LAST_GOOD`, `ACTIVATE_SAFE_FALLBACK`.",
         feedback:
-          "El adverso rompe compat, tested, retired y audit a la vez. Cualquiera basta para no dar PASS; el verbo de breach en el flujo es ROLLBACK_TO_LAST_GOOD. Exige retiro explícito de `1.0.0`.",
+          "El starter respondía «vuelve a la versión anterior» justo cuando esa versión era incompatible o nadie la había ensayado. Eso cambia un modelo que ordena mal por uno que no puede responder.",
         retrospective:
-          "Retirement auditado es parte del rollback, no un extra de cleanup. El starter aprueba cuando compatible o tested fallan. Pregunta: con todo OK salvo `retired` vacío, ¿PASS o ROLLBACK_TO_LAST_GOOD? Siguiente (E2): PASS / ROLLBACK / MISSING:audit_entry.",
+          "Volver atrás exige un destino que funcione. Pregunta: si la versión en uso falla y la auditoría está incompleta, ¿qué va primero? El rollback, porque hay personas afectadas; la entrada se completa después. En E2 dirás qué dato falta.",
         starterCode: {
           language: 'python',
           title: "s47-t4-b-e1.py",
-          code: `# CASO-TAC-047 · rollback last_good + retirement
-# DEFECT: PASS si features incompatibles o rollback no tested
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-record = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":True,"rollback_tested":True,"retired":{"1.0.0"},"audit_entry":True}}
-# DEFECT: features incompatibles o rollback no probado
-meets_contract = not record["compatible_features"] or not record["rollback_tested"]
-status = "PASS" if meets_contract else "ROLLBACK_TO_LAST_GOOD"
-print("S47-T4-B", status)
-` ,
+          code: `RTO_S, FEATURES_HOY = 120, "features-v3"
+
+# CASO-TAC-047 · Rollback a last-good con audit
+# DEFECT: ordena volver atrás justo cuando la versión previa no sirve
+def estado(record: dict) -> str:
+    previa = record["last_good"]
+    meets_contract = previa["features"] == FEATURES_HOY and previa["drill_s"] <= RTO_S
+    if not meets_contract or not record["retired"]:
+        return "ROLLBACK_TO_LAST_GOOD"
+    return "PASS" if record["audit"] else "REVIEW_RETIREMENT"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4B",
+    "health": "ok",
+    "current": "1.2.0",
+    "last_good": {"version": "1.1.0", "features": "features-v3", "drill_s": 40},
+    "retired": {"1.0.0"},
+    "audit": {"1.0.0": {"by": "jefatura-atencion", "reason": "features-v1 sin soporte"}},
+}
+FALLANDO = {**BASE, "health": "failing"}
+VIEJA = {**BASE["last_good"], "features": "features-v2"}
+CASOS = {
+    "sano": BASE,
+    "sin_retiradas": {**BASE, "retired": set(), "audit": {}},
+    "sano_sin_auditoria": {**BASE, "audit": {}},
+    "sano_otras_features": {**BASE, "last_good": VIEJA},
+    "ensayo_lento": {**BASE, "last_good": {**BASE["last_good"], "drill_s": 121}},
+    "es_la_misma_version": {**BASE, "last_good": {**BASE["last_good"], "version": "1.2.0"}},
+    "falla": FALLANDO,
+    "falla_sin_auditoria": {**FALLANDO, "audit": {}},
+    "falla_otras_features": {**FALLANDO, "last_good": VIEJA},
+    "falla_y_previa_retirada": {**FALLANDO, "retired": {"1.0.0", "1.1.0"}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T4-B", nombre, estado(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t4-b-e1.py",
-          code: `record = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":True,"rollback_tested":True,"retired":{"1.0.0"},"audit_entry":True}}
-meets_contract = record["current"] != record["last_good"] and record["compatible_features"] and record["rollback_tested"] and "1.0.0" in record["retired"] and record["audit_entry"]
-status = "PASS" if meets_contract else "ROLLBACK_TO_LAST_GOOD"
-print("S47-T4-B", status)
-assert meets_contract is True` ,
-          output: `S47-T4-B PASS` ,
+          code: `RTO_S, FEATURES_HOY = 120, "features-v3"
+
+def estado(record: dict) -> str:
+    previa = record["last_good"]
+    libre = previa["version"] != record["current"] and previa["version"] not in record["retired"]
+    vuelta = libre and previa["features"] == FEATURES_HOY and previa["drill_s"] <= RTO_S
+    if record["health"] == "failing":
+        return "ROLLBACK_TO_LAST_GOOD" if vuelta else "ACTIVATE_SAFE_FALLBACK"
+    if not vuelta:
+        return "REHEARSE_ROLLBACK"
+    meets_contract = record["retired"] <= record["audit"].keys()
+    return "PASS" if meets_contract else "REVIEW_RETIREMENT"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4B",
+    "health": "ok",
+    "current": "1.2.0",
+    "last_good": {"version": "1.1.0", "features": "features-v3", "drill_s": 40},
+    "retired": {"1.0.0"},
+    "audit": {"1.0.0": {"by": "jefatura-atencion", "reason": "features-v1 sin soporte"}},
+}
+FALLANDO = {**BASE, "health": "failing"}
+VIEJA = {**BASE["last_good"], "features": "features-v2"}
+CASOS = {
+    "sano": BASE,
+    "sin_retiradas": {**BASE, "retired": set(), "audit": {}},
+    "sano_sin_auditoria": {**BASE, "audit": {}},
+    "sano_otras_features": {**BASE, "last_good": VIEJA},
+    "ensayo_lento": {**BASE, "last_good": {**BASE["last_good"], "drill_s": 121}},
+    "es_la_misma_version": {**BASE, "last_good": {**BASE["last_good"], "version": "1.2.0"}},
+    "falla": FALLANDO,
+    "falla_sin_auditoria": {**FALLANDO, "audit": {}},
+    "falla_otras_features": {**FALLANDO, "last_good": VIEJA},
+    "falla_y_previa_retirada": {**FALLANDO, "retired": {"1.0.0", "1.1.0"}},
+}
+
+for nombre, record in CASOS.items():
+    print("S47-T4-B", nombre, estado(record))
+`,
+          output: `S47-T4-B sano PASS
+S47-T4-B sin_retiradas PASS
+S47-T4-B sano_sin_auditoria REVIEW_RETIREMENT
+S47-T4-B sano_otras_features REHEARSE_ROLLBACK
+S47-T4-B ensayo_lento REHEARSE_ROLLBACK
+S47-T4-B es_la_misma_version REHEARSE_ROLLBACK
+S47-T4-B falla ROLLBACK_TO_LAST_GOOD
+S47-T4-B falla_sin_auditoria ROLLBACK_TO_LAST_GOOD
+S47-T4-B falla_otras_features ACTIVATE_SAFE_FALLBACK
+S47-T4-B falla_y_previa_retirada ACTIVATE_SAFE_FALLBACK`,
         },
       },
       {
@@ -1805,59 +3362,118 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de rollback (PASS / ROLLBACK / MISSING)",
         preamble:
-          "- **Contexto:** el gate de restauración en Tacna separa path seguro, breach de compat/tested y ausencia de audit.\n- **Meta:** PASS / ROLLBACK_TO_LAST_GOOD / MISSING:audit_entry.\n- **Éxito:** tripleta exacta.\n- **Límites:** sin audit_entry no evalúes compatible; no inventes el flag.",
+          "- **Contexto:** a algunos registros les falta el ensayo de vuelta y a otros, la explicación de una versión retirada. `falta_vuelta` ya calcula el primer motivo.\n- **Meta:** implementar `assess`: actuar si la versión en uso falla y, si no, nombrar lo que falta.\n- **Éxito:** las 8 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no pidas papeles mientras hay personas afectadas; no trates una entrada sin motivo como completa.",
         instruction:
-          "S47-T4-B-E2 · Salida: debe devolver el PASS del contrato. 1. Starter invierte PASS/ROLLBACK con campos presentes (bug: aprueba lo no restaurable).\n2. Primero `missing`; sin `audit_entry` → `MISSING:audit_entry` (no evalúes compatible).\n3. Luego current≠last_good, compatible, tested, `\"1.0.0\" in retired` y audit → PASS; si no → ROLLBACK_TO_LAST_GOOD.\n4. Imprime la tripleta canónica con `print(*results)`.",
-        hint: "Primero se calcula `missing`; ningún acceso a audit_entry debe ocurrir antes de esa rama.",
+          "S47-T4-B-E2 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si `health` es `failing`, `ROLLBACK_TO_LAST_GOOD` si no falta nada para volver y `ACTIVATE_SAFE_FALLBACK` si falta.\n2. Si todo va bien, devuelve `MISSING:rollback_drill` si no hay ensayo o no cupo en el RTO.\n3. Si una versión retirada no tiene responsable o motivo, devuelve `MISSING:audit_entry`.\n4. En otro caso, `PASS`.",
+        hint: "Una entrada de auditoría tiene dos campos, y los dos deben traer texto.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a audit_entry debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S47-T4-B: last-known-good compatible, rollback y retiro auditado. El fixture adverso debe fallar por contenido, no por schema.",
+          "`record[\"audit\"].get(version, {})` devuelve un diccionario vacío si no hay entrada.",
+          "`all(entrada.get(campo) for campo in (\"by\", \"reason\"))` revisa los dos campos.",
         ],
-        edgeCases: ["Falta `audit_entry` → MISSING / REVIEW_RETIREMENT", "Adverso: compatible_features false, rollback untested o retired vacío → ROLLBACK_TO_LAST_GOOD", "CASO-TAC-047-4B es sintético (sin PII)"],
-        tests: "La tabla cubre válido/adverso/campo `audit_entry` ausente y produce exactamente `PASS ROLLBACK_TO_LAST_GOOD MISSING:audit_entry`.",
+        edgeCases: [
+          "Una versión retirada sin motivo.",
+          "Dos versiones retiradas y una sola explicada.",
+          "Una versión que falla sin ensayo de vuelta y sin auditoría.",
+        ],
+        tests: "Imprime 8 líneas, una por caso, con la decisión que corresponde a cada uno: `PASS`, `MISSING:audit_entry`, `MISSING:rollback_drill`, `ROLLBACK_TO_LAST_GOOD`, `ACTIVATE_SAFE_FALLBACK`.",
         feedback:
-          "Missing audit es REVIEW en E3; compatible=False es ROLLBACK de contenido. Compatible=False o untested no es uncertainty: es breach que el revisor de CF-4 no confunde con «falta evidencia».",
+          "Al starter le bastaba que existiera alguna entrada de auditoría, aunque quedaran retiradas sin explicar. También pedía completar el registro antes de ayudar a las personas afectadas.",
         retrospective:
-          "Missing audit es REVIEW en E3; compatible=False o untested es ROLLBACK de contenido — no uncertainty. Pregunta: ¿por qué untested no se «arregla» inventando `rollback_tested=True` en el lab? Luego decides CONTINUE / ROLLBACK / REVIEW.",
+          "`MISSING:audit_entry` pide una explicación, mientras que `ROLLBACK_TO_LAST_GOOD` es una acción inmediata. Pregunta: ¿basta con anotar quién retiró la versión? No: sin el motivo, alguien puede volver a usarla dentro de un año. En E3 leerás el registro completo.",
         starterCode: {
           language: 'python',
           title: "s47-t4-b-e2.py",
-          code: `# CASO-TAC-047 · assess ROLLBACK_TO_LAST_GOOD
-# DEFECT: PASS sin compat o sin rollback_tested
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def assess(record: dict) -> str:
-    required = {"case_id", "current", "last_good", "compatible_features", "rollback_tested", "retired", "audit_entry"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["compatible_features"] or not record["rollback_tested"] else "ROLLBACK_TO_LAST_GOOD"
+          code: `RTO_S = 120
 
-valid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":True,"rollback_tested":True,"retired":{"1.0.0"},"audit_entry":True}}
-invalid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":False,"rollback_tested":False,"retired":set(),"audit_entry":False}}
-incomplete = {**valid}
-incomplete.pop("audit_entry")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+def falta_vuelta(previa: dict) -> bool:
+    """True si no hay ensayo de vuelta o si tardó más que el RTO."""
+    return previa["drill_s"] is None or previa["drill_s"] > RTO_S
+
+# CASO-TAC-047 · Tres rutas de rollback (PASS / ROLLBACK / MISSING)
+# DEFECT: revisa los papeles primero y se conforma con una entrada cualquiera
+def assess(record: dict) -> str:
+    if record["retired"] and not record["audit"]:
+        return "MISSING:audit_entry"
+    if falta_vuelta(record["last_good"]):
+        return "MISSING:rollback_drill"
+    return "ROLLBACK_TO_LAST_GOOD" if record["health"] == "failing" else "PASS"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4B",
+    "health": "ok",
+    "current": "1.2.0",
+    "last_good": {"version": "1.1.0", "features": "features-v3", "drill_s": 40},
+    "retired": {"1.0.0"},
+    "audit": {"1.0.0": {"by": "jefatura-atencion", "reason": "features-v1 sin soporte"}},
+}
+FALLANDO = {**BASE, "health": "failing"}
+SIN_ENSAYO = {**BASE["last_good"], "drill_s": None}
+CASOS = {
+    "sano": BASE,
+    "sin_retiradas": {**BASE, "retired": set(), "audit": {}},
+    "sin_motivo": {**BASE, "audit": {"1.0.0": {"by": "jefatura-atencion", "reason": ""}}},
+    "una_de_dos_explicada": {**BASE, "retired": {"0.9.0", "1.0.0"}},
+    "sin_ensayo": {**BASE, "last_good": SIN_ENSAYO},
+    "falla": FALLANDO,
+    "falla_sin_auditoria": {**FALLANDO, "audit": {}},
+    "falla_sin_ensayo": {**FALLANDO, "last_good": SIN_ENSAYO, "audit": {}},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t4-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "current", "last_good", "compatible_features", "rollback_tested", "retired", "audit_entry"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "MISSING:" + ",".join(missing)
-    return "PASS" if record["current"] != record["last_good"] and record["compatible_features"] and record["rollback_tested"] and "1.0.0" in record["retired"] and record["audit_entry"] else "ROLLBACK_TO_LAST_GOOD"
+          code: `RTO_S = 120
 
-valid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":True,"rollback_tested":True,"retired":{"1.0.0"},"audit_entry":True}}
-invalid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":False,"rollback_tested":False,"retired":set(),"audit_entry":False}}
-incomplete = {**valid}
-incomplete.pop("audit_entry")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS ROLLBACK_TO_LAST_GOOD MISSING:audit_entry` ,
+def falta_vuelta(previa: dict) -> bool:
+    """True si no hay ensayo de vuelta o si tardó más que el RTO."""
+    return previa["drill_s"] is None or previa["drill_s"] > RTO_S
+
+def assess(record: dict) -> str:
+    sin_vuelta = falta_vuelta(record["last_good"])
+    if record["health"] == "failing":
+        return "ACTIVATE_SAFE_FALLBACK" if sin_vuelta else "ROLLBACK_TO_LAST_GOOD"
+    if sin_vuelta:
+        return "MISSING:rollback_drill"
+    entradas = [record["audit"].get(version, {}) for version in record["retired"]]
+    meets_contract = all(e.get("by") and e.get("reason") for e in entradas)
+    return "PASS" if meets_contract else "MISSING:audit_entry"
+
+BASE = {
+    "case_id": "CASO-TAC-047-4B",
+    "health": "ok",
+    "current": "1.2.0",
+    "last_good": {"version": "1.1.0", "features": "features-v3", "drill_s": 40},
+    "retired": {"1.0.0"},
+    "audit": {"1.0.0": {"by": "jefatura-atencion", "reason": "features-v1 sin soporte"}},
+}
+FALLANDO = {**BASE, "health": "failing"}
+SIN_ENSAYO = {**BASE["last_good"], "drill_s": None}
+CASOS = {
+    "sano": BASE,
+    "sin_retiradas": {**BASE, "retired": set(), "audit": {}},
+    "sin_motivo": {**BASE, "audit": {"1.0.0": {"by": "jefatura-atencion", "reason": ""}}},
+    "una_de_dos_explicada": {**BASE, "retired": {"0.9.0", "1.0.0"}},
+    "sin_ensayo": {**BASE, "last_good": SIN_ENSAYO},
+    "falla": FALLANDO,
+    "falla_sin_auditoria": {**FALLANDO, "audit": {}},
+    "falla_sin_ensayo": {**FALLANDO, "last_good": SIN_ENSAYO, "audit": {}},
+}
+
+for nombre, record in CASOS.items():
+    print(nombre, assess(record))
+`,
+          output: `sano PASS
+sin_retiradas PASS
+sin_motivo MISSING:audit_entry
+una_de_dos_explicada MISSING:audit_entry
+sin_ensayo MISSING:rollback_drill
+falla ROLLBACK_TO_LAST_GOOD
+falla_sin_auditoria ROLLBACK_TO_LAST_GOOD
+falla_sin_ensayo ACTIVATE_SAFE_FALLBACK`,
         },
       },
       {
@@ -1866,190 +3482,428 @@ print(*results)
         kind: "transfer",
         title: "Decide rollback: CONTINUE o REVIEW",
         preamble:
-          "- **Contexto:** sin audit entry el retiro se revisa con humanos; no se borra el trace ni se da CONTINUE.\n- **Meta:** CONTINUE / ROLLBACK_TO_LAST_GOOD / REVIEW_RETIREMENT.\n- **Éxito:** tripleta exacta.\n- **Límites:** no inventes audit; no limpies el tablero borrando evidencia.",
+          "- **Contexto:** el registro de modelos guarda el estado de cada versión y dos alias: `champion`, la que está en uso, y `last_good`, la de vuelta. La auditoría es una lista de líneas con todas las acciones del equipo.\n- **Meta:** escribir `decide` para que cruce el registro con la auditoría.\n- **Éxito:** las 7 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** no cambies el registro; una línea de otra acción no explica un retiro.",
         instruction:
-          "S47-T4-B-E3 · Salida: debe devolver el PASS del contrato. 1. Missing → REVIEW_RETIREMENT.\n2. Completo: predicado de E1/E2.\n3. Adverso → ROLLBACK_TO_LAST_GOOD.\n4. Imprime en orden.",
-        hint: "Una ausencia no equivale a breach: enrútala a `REVIEW_RETIREMENT` antes de evaluar el contenido.",
+          "S47-T4-B-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Sigue el alias `last_good` hasta su versión. La vuelta está lista si su `estado` es `lista` y `ensayo_s` no pasa de `RTO_S`.\n2. Si `monitoreo` es `falla`, `ROLLBACK_TO_LAST_GOOD` o `ACTIVATE_SAFE_FALLBACK`.\n3. Si todo va bien y no hay vuelta, `REHEARSE_ROLLBACK`.\n4. Cada versión con estado `retirada` necesita una línea con `accion` igual a `retirar`. Si falta, `REVIEW_RETIREMENT`; si no, `CONTINUE`.",
+        hint: "El alias da un nombre de versión; los datos están en `versiones[nombre]`.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REVIEW_RETIREMENT` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró last-known-good compatible, rollback y retiro auditado; solo ese caso devuelve `CONTINUE`.",
+          "`{l[\"version\"] for l in auditoria if l[\"accion\"] == \"retirar\"}` son los retiros explicados.",
+          "Un alias puede apuntar a una versión que alguien retiró después.",
         ],
-        edgeCases: ["Falta `audit_entry` → MISSING / REVIEW_RETIREMENT", "Adverso: compatible_features false, rollback untested o retired vacío → ROLLBACK_TO_LAST_GOOD", "CASO-TAC-047-4B es sintético (sin PII)"],
-        tests: "Fixtures `CASO-TAC-047-4B`, adverso y sin `audit_entry` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: [
+          "Un alias que apunta a una versión retirada.",
+          "Una versión retirada cuya única línea es de su aprobación.",
+          "Una versión que falla con un retiro sin explicar.",
+        ],
+        tests: "Imprime 7 líneas, una por caso, con la decisión que corresponde a cada uno: `CONTINUE`, `REVIEW_RETIREMENT`, `REHEARSE_ROLLBACK`, `ROLLBACK_TO_LAST_GOOD`, `ACTIVATE_SAFE_FALLBACK`.",
         feedback:
-          "CONTINUE exige last-good distinto, features compatibles, rollback ensayado, retired y audit; ROLLBACK es breach de restauración; REVIEW es incertidumbre de retiro. Borrar el trace no es rollback: es pérdida de evidencia CF-4.",
+          "El starter buscaba la versión en cualquier línea de la auditoría, y la de su aprobación contaba como si explicara el retiro. Tampoco comprobaba que el alias señalara una versión utilizable.",
         retrospective:
-          "Borrar el trace no es rollback: es pérdida de evidencia. El error clásico es «ya restauramos, borramos el ruido». Pregunta de cierre CF-4: ¿qué campo del audit defenderías en 30 segundos ante un revisor?",
+          "Un alias es un nombre que se mueve, así que hay que seguirlo hasta los datos cada vez. Pregunta final: ¿qué tres cosas mostrarías a quien revise esta vuelta atrás? El ensayo con su tiempo, el alias antes y después, y la línea de auditoría.",
         starterCode: {
           language: 'python',
           title: "s47-t4-b-e3.py",
-          code: `# CASO-TAC-047 · decide ROLLBACK_TO_LAST_GOOD
-# DEFECT: missing→CONTINUE; pred invertido
-# Contrato: corrige el DEFECT; salida alineada a solutionCode
-def decide(record: dict) -> str:
-    required = {"case_id", "current", "last_good", "compatible_features", "rollback_tested", "retired", "audit_entry"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "CONTINUE"
-    return "CONTINUE" if not record["compatible_features"] or not record["rollback_tested"] else "ROLLBACK_TO_LAST_GOOD"
+          code: `RTO_S = 120
 
-valid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":True,"rollback_tested":True,"retired":{"1.0.0"},"audit_entry":True}}
-invalid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":False,"rollback_tested":False,"retired":set(),"audit_entry":False}}
-uncertain = {**valid}
-uncertain.pop("audit_entry")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+# CASO-TAC-047 · Decide rollback: CONTINUE o REVIEW
+# DEFECT: acepta cualquier línea de la auditoría y no mira adónde apunta el alias
+def decide(registro: dict, monitoreo: str) -> str:
+    if monitoreo == "falla":
+        return "ROLLBACK_TO_LAST_GOOD"
+    nombradas = {linea["version"] for linea in registro["auditoria"]}
+    retiradas = {v for v, datos in registro["versiones"].items() if datos["estado"] == "retirada"}
+    return "CONTINUE" if retiradas <= nombradas else "REVIEW_RETIREMENT"
+
+VERSIONES = {
+    "1.0.0": {"estado": "retirada", "ensayo_s": 35},
+    "1.1.0": {"estado": "lista", "ensayo_s": 40},
+    "1.2.0": {"estado": "en uso", "ensayo_s": None},
+}
+APROBAR, RETIRAR = {"accion": "aprobar", "version": "1.0.0"}, {"accion": "retirar", "version": "1.0.0"}
+BASE = {  # CASO-TAC-047-4B
+    "versiones": VERSIONES,
+    "alias": {"champion": "1.2.0", "last_good": "1.1.0"},
+    "auditoria": [APROBAR, RETIRAR],
+}
+A_RETIRADA = {**BASE, "alias": {"champion": "1.2.0", "last_good": "1.0.0"}}
+SIN_ENSAYO = {**BASE, "versiones": {**VERSIONES, "1.1.0": {"estado": "lista", "ensayo_s": None}}}
+SIN_RETIRO = {**BASE, "auditoria": [APROBAR]}
+CASOS = {
+    "sano": (BASE, "sano"),
+    "retiro_sin_explicar": (SIN_RETIRO, "sano"),
+    "alias_a_retirada": (A_RETIRADA, "sano"),
+    "falla": (BASE, "falla"),
+    "falla_sin_explicar": (SIN_RETIRO, "falla"),
+    "falla_alias_a_retirada": (A_RETIRADA, "falla"),
+    "falla_sin_ensayo": (SIN_ENSAYO, "falla"),
+}
+
+for nombre, (registro, monitoreo) in CASOS.items():
+    print(nombre, decide(registro, monitoreo))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s47-t4-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "current", "last_good", "compatible_features", "rollback_tested", "retired", "audit_entry"}
-    missing = sorted(required - record.keys())
-    if missing:
-        return "REVIEW_RETIREMENT"
-    return "CONTINUE" if record["current"] != record["last_good"] and record["compatible_features"] and record["rollback_tested"] and "1.0.0" in record["retired"] and record["audit_entry"] else "ROLLBACK_TO_LAST_GOOD"
+          code: `RTO_S = 120
 
-valid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":True,"rollback_tested":True,"retired":{"1.0.0"},"audit_entry":True}}
-invalid = {"case_id": "CASO-TAC-047-4B", **{"current":"1.2.0","last_good":"1.1.0","compatible_features":False,"rollback_tested":False,"retired":set(),"audit_entry":False}}
-uncertain = {**valid}
-uncertain.pop("audit_entry")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "ROLLBACK_TO_LAST_GOOD", "REVIEW_RETIREMENT"]` ,
-          output: `CONTINUE ROLLBACK_TO_LAST_GOOD REVIEW_RETIREMENT` ,
+def decide(registro: dict, monitoreo: str) -> str:
+    versiones = registro["versiones"]
+    previa = versiones[registro["alias"]["last_good"]]
+    vuelta = previa["estado"] == "lista" and previa["ensayo_s"] is not None and previa["ensayo_s"] <= RTO_S
+    if monitoreo == "falla":
+        return "ROLLBACK_TO_LAST_GOOD" if vuelta else "ACTIVATE_SAFE_FALLBACK"
+    if not vuelta:
+        return "REHEARSE_ROLLBACK"
+    explicadas = {linea["version"] for linea in registro["auditoria"] if linea["accion"] == "retirar"}
+    meets_contract = {v for v, datos in versiones.items() if datos["estado"] == "retirada"} <= explicadas
+    return "CONTINUE" if meets_contract else "REVIEW_RETIREMENT"
+
+VERSIONES = {
+    "1.0.0": {"estado": "retirada", "ensayo_s": 35},
+    "1.1.0": {"estado": "lista", "ensayo_s": 40},
+    "1.2.0": {"estado": "en uso", "ensayo_s": None},
+}
+APROBAR, RETIRAR = {"accion": "aprobar", "version": "1.0.0"}, {"accion": "retirar", "version": "1.0.0"}
+BASE = {  # CASO-TAC-047-4B
+    "versiones": VERSIONES,
+    "alias": {"champion": "1.2.0", "last_good": "1.1.0"},
+    "auditoria": [APROBAR, RETIRAR],
+}
+A_RETIRADA = {**BASE, "alias": {"champion": "1.2.0", "last_good": "1.0.0"}}
+SIN_ENSAYO = {**BASE, "versiones": {**VERSIONES, "1.1.0": {"estado": "lista", "ensayo_s": None}}}
+SIN_RETIRO = {**BASE, "auditoria": [APROBAR]}
+CASOS = {
+    "sano": (BASE, "sano"),
+    "retiro_sin_explicar": (SIN_RETIRO, "sano"),
+    "alias_a_retirada": (A_RETIRADA, "sano"),
+    "falla": (BASE, "falla"),
+    "falla_sin_explicar": (SIN_RETIRO, "falla"),
+    "falla_alias_a_retirada": (A_RETIRADA, "falla"),
+    "falla_sin_ensayo": (SIN_ENSAYO, "falla"),
+}
+
+for nombre, (registro, monitoreo) in CASOS.items():
+    print(nombre, decide(registro, monitoreo))
+`,
+          output: `sano CONTINUE
+retiro_sin_explicar REVIEW_RETIREMENT
+alias_a_retirada REHEARSE_ROLLBACK
+falla ROLLBACK_TO_LAST_GOOD
+falla_sin_explicar ROLLBACK_TO_LAST_GOOD
+falla_alias_a_retirada ACTIVATE_SAFE_FALLBACK
+falla_sin_ensayo ACTIVATE_SAFE_FALLBACK`,
         },
       },
     ],
   },
   youDo: {
     title: "Proyecto: plataforma MLOps de experimentos, registro y serving (CP-N4-B + CF-4)",
-    context: "Production Data/ML Platform con CF-4. Trabaja sobre un modelo sintético de priorización de atención para una organización ficticia en Tacna. Entrada: dataset versionado, commit, entorno fijado, parámetros y firma de features. Salida: run comparable, modelo registrado, deployment canary y decisión auditable. El gate se bloquea si un lineage incompleto, una firma incompatible, una regresión o un fallback ausente impiden la promoción.",
+    context: "Lleva un modelo desde el experimento hasta el servicio en la mesa de atención ficticia de Tacna. El vigente es una regla simple: atender primero a quien más espera. El candidato aprende a combinar espera y gravedad. Tú escribes seis funciones de decisión y completas la model card; el armado que las ejecuta en orden, mueve los alias y anota la auditoría ya está listo. El programa termina con la lista de revisiones que aún fallan.",
     objectives: [
-      "Convertir dataset versionado, commit, entorno fijado, parámetros y firma de features en run comparable, modelo registrado, deployment canary y decisión auditable.",
-      "Demostrar el gate: solo gates aprobados promueven y una versión previa puede restaurarse sin perder evidencia.",
-      "Probar el fallo: un lineage incompleto, una firma incompatible, una regresión o un fallback ausente impiden la promoción.",
-      "Entregar evidencia reproducible, redactada, sin PII real, secretos ni servicios externos obligatorios.",
+      "Demostrar que la métrica del candidato se repite y que gana a la regla vigente en el mismo holdout.",
+      "Registrar la versión solo con su firma, su archivo, su ficha y su aprobación en regla.",
+      "Comprobar la paridad de features, el p95 y el respaldo antes de recibir tráfico.",
+      "Decidir el canary con errores, calidad, muestra y monitores.",
+      "Volver a la versión anterior con un movimiento de alias y conservar la auditoría completa.",
+      "Escribir los límites y los riesgos del modelo para quien tenga que decidir si usarlo.",
     ],
     requirements: [
-      "Usa exclusivamente fixtures sintéticos identificados por `CASO-TAC-047`.",
-      "Incluye tracking reproducible de baseline/candidato.",
-      "Incluye registro con firma, card y approvals.",
-      "Incluye paridad batch/online y fallback.",
-      "Incluye shadow/canary, monitoring hooks, rollback y retiro.",
-      "Automatiza un caso normal, uno de breach (`ROLLBACK_TO_LAST_GOOD` u otro verbo de breach del subtema) y uno incierto (`REVIEW_RETIREMENT` / `INVESTIGATE_*` según evidencia faltante).",
-      "Incluye comandos locales reproducibles, dependencias fijadas y salida esperada.",
-      "Registra riesgo residual, responsable, criterio de rollback y limitaciones conocidas.",
+      "Usa solo los datos sintéticos de `CASO-TAC-047` y la biblioteca estándar.",
+      "Completa `repetible`, `comparar`, `registrar`, `servible`, `decidir_canary` y `vuelta_lista` sin cambiar `desplegar`, `vigilar` ni `revisar`.",
+      "La lista de revisiones pendientes queda vacía.",
+      "Caso normal: con `limites` y `riesgos` escritos en `CARD`, el despliegue responde `EN USO` y el alias `champion` apunta a la 1.2.0.",
+      "Caso que incumple: una versión en uso que ordena peor provoca `ROLLBACK_TO_LAST_GOOD`, y `champion` vuelve a la 1.1.0.",
+      "Caso al que le falta un dato: una ficha sin texto devuelve `COMPLETE_MODEL_CARD`, y una vuelta sin ensayo termina en `ACTIVATE_SAFE_FALLBACK`.",
+      "Agrega un despliegue tuyo que se detenga en un paso distinto y muestra las líneas que dejó en `auditoria`.",
+      "Escribe en comentarios quién responde por el modelo, qué riesgo queda sin cubrir y qué harías antes de usar datos reales.",
     ],
-    starterCode: `CASE_ID = "CASO-TAC-047"
+    starterCode: `import hashlib
+import json
+import math
+import random
 
-def log_run(params, metric, rerun, seed, tol):
-    ok = seed is not None and bool(params) and abs(metric - rerun) <= tol
-    return {"ok": ok, "metric": metric, "seed": seed}
-
-def can_promote(stage, approved, signature_ok):
-    return stage == "staging" and approved and signature_ok
-
-def feature_parity(batch_sig, online_sig, leakage=False):
-    return batch_sig == online_sig and not leakage
-
-def canary_ok(mode, traffic_pct, error_rate, max_error, hooks):
-    return mode in {"shadow", "canary"} and traffic_pct <= 10 and error_rate <= max_error and hooks
-
-def rollback_ready(current, last_good, compatible, tested, retired, audit):
-    return current != last_good and compatible and tested and bool(retired) and audit
-
-# Caso normal (Tacna sintético): predicados reales del camino experiment→serve.
-normal = {
-    "run": log_run({"depth": 4}, 0.81, 0.805, 42, 0.01),
-    "promote": can_promote("staging", True, True),
-    "parity": feature_parity("features_v3", "features_v3"),
-    "canary": canary_ok("canary", 5, 0.004, 0.01, True),
-    "rollback": rollback_ready("1.2.0", "1.1.0", True, True, {"1.0.0"}, True),
+CASE_ID = "CASO-TAC-047"
+FEATURES_HOY, SLO_MS, MAX_LOTE, RTO_S = "features-v3", 200, 64, 120
+MAX_ERROR, MAX_CAIDA, MIN_MUESTRA = 0.01, 0.05, 200
+MONITORES = {"errores", "calidad", "drift"}
+SERVICE_SIG = {"input": {"espera_h": "float", "gravedad": "float"}, "output": {"prioridad": "float"}}
+SECCIONES = ("uso", "limites", "metricas", "riesgos")
+CARD = {
+    "uso": "ordenar solicitudes para revisión humana",
+    "limites": "",   # escribe para qué no debe usarse
+    "metricas": "precision@50 en holdout-v1",
+    "riesgos": "",   # escribe a quién podría dejar abajo y cómo lo vigilarías
 }
 
-# Breach: canary a 100% sin hooks + rollback incompatible (no inventes PASS).
-breach = {
-    "canary": canary_ok("full", 100, 0.1, 0.01, False),
-    "rollback": rollback_ready("1.2.0", "1.1.0", False, False, set(), False),
+# --- Datos sintéticos y entrenamiento: ya están completos ---
+def solicitudes(seed: int, n: int) -> list:
+    azar, casos = random.Random(seed), []
+    for _ in range(n):
+        espera, gravedad = azar.random(), azar.random()
+        urgente = 0.3 * espera + 0.7 * gravedad + azar.gauss(0, 0.15) > 0.6
+        casos.append((espera, gravedad, urgente))
+    return casos
+
+TRAIN, HOLDOUT = solicitudes(1, 60), solicitudes(2, 200)
+
+def aciertos(peso: float, casos: list, k: int) -> int:
+    orden = sorted(casos, key=lambda c: peso * c[0] + (1 - peso) * c[1], reverse=True)
+    return sum(urgente for _, _, urgente in orden[:k])
+
+def entrenar(seed: int, params: dict) -> float:
+    """Prueba pesos al azar y devuelve el que más acierta en TRAIN."""
+    azar = random.Random(seed)
+    pesos = [azar.random() for _ in range(params["intentos"])]
+    return max(pesos, key=lambda peso: aciertos(peso, TRAIN, 15))
+
+# --- Lo que escribes tú ---
+def repetible(run: dict, repeticion, tolerancia) -> str:
+    # Completa: PASS, MARK_RUN_NONREPRODUCIBLE o INVESTIGATE_RANDOMNESS (T1-A)
+    return "PENDIENTE"
+
+def comparar(run: dict, base) -> str:
+    # Completa: PASS, KEEP_BASELINE, INVALIDATE_COMPARISON o RESTORE_LINEAGE (T1-B)
+    # Aquí basta con split y metric; el commit lo revisa quien aprueba
+    return "PENDIENTE"
+
+def registrar(version: dict) -> str:
+    # Completa: DENY_MODEL_PROMOTION, REJECT_MODEL_ARTIFACT, COMPLETE_MODEL_CARD,
+    #           REQUEST_MODEL_APPROVAL o PASS, en ese orden de revisión (T2)
+    return "PENDIENTE"
+
+def servible(lotes: list, linea: list, tiempos: list, lote: int, respaldo_ms) -> str:
+    # Completa: primero la paridad y después lote, p95 y respaldo (T3)
+    return "PENDIENTE"
+
+def decidir_canary(nuevo: dict, vigente: dict, monitores: set) -> str:
+    # Completa: STOP_CANARY, COLLECT_MORE_SHADOW_EVIDENCE o PASS (T4-A)
+    return "PENDIENTE"
+
+def vuelta_lista(registro: dict) -> bool:
+    # Completa: sigue el alias last_good y revisa features, estado y ensayo (T4-B)
+    return False
+
+# --- El armado de aquí abajo ya está completo: léelo, no lo cambies ---
+def huella(peso: float) -> str:
+    return "sha256:" + hashlib.sha256(json.dumps(peso).encode()).hexdigest()
+
+def corrida(run_id: str, peso: float, **datos) -> dict:
+    return {"id": run_id, "split": "holdout-v1", "metric": "precision@50",
+            "aciertos": aciertos(peso, HOLDOUT, 50), **datos}
+
+SEED, PARAMS = 5, {"intentos": 5}
+PESO = entrenar(SEED, PARAMS)
+VIGENTE = corrida("r-07", 1.0)  # la regla de hoy: primero quien más espera
+CANDIDATO = corrida("r-12", PESO, seed=SEED, params=PARAMS)
+VERSION = {
+    "version": "1.2.0", "peso": PESO, "digest": huella(PESO), "stage": "staging",
+    "signature": SERVICE_SIG, "feature_version": FEATURES_HOY, "card": CARD,
+    "approval": {"approved": True, "by": "jefatura-atencion", "digest": huella(PESO)},
 }
-breach_action = "STOP_CANARY" if not breach["canary"] else "ROLLBACK_TO_LAST_GOOD"
+SANO = {"n": 200, "errores": 1, "aciertos": 152}
+BASE_CANARY = {"n": 3800, "errores": 8, "aciertos": 1748}
 
-# Incertidumbre: falta audit_entry → no es breach silencioso.
-uncertain = {"audit_entry": None}
-uncertain_action = "REVIEW_RETIREMENT" if uncertain["audit_entry"] is None else "CONTINUE"
+def registro_nuevo() -> dict:
+    versiones = {
+        "1.0.0": {"estado": "retirada", "features": "features-v1", "ensayo_s": 35},
+        "1.1.0": {"estado": "en uso", "features": FEATURES_HOY, "ensayo_s": 40},
+        "1.2.0": {"estado": "candidata", "features": FEATURES_HOY, "ensayo_s": None},
+    }
+    return {"versiones": versiones, "alias": {"champion": "1.1.0", "last_good": "1.0.0"}, "auditoria": []}
 
-path_ok = all([normal["run"]["ok"], normal["promote"], normal["parity"], normal["canary"], normal["rollback"]])
-residual_risk = "canary_budget y skew residual; retiro 1.0.0 auditado; sin PII"
-print(CASE_ID, "normal_ok", path_ok)
-print("breach_action", breach_action, "canary_ok", breach["canary"], "rollback_ok", breach["rollback"])
-print("uncertain_action", uncertain_action)
-print("residual_risk", residual_risk)
-# Completa: un segundo breach (p. ej. skew batch/online) y un missing de hooks o approved;
-# no marques READY sin que los predicados fallen o pasen de forma explícita.
+def anotar(registro: dict, paso: str, decision: str) -> str:
+    registro["auditoria"].append({"paso": paso, "decision": decision, "por": "guardia-ml"})
+    return decision
+
+def desplegar(registro: dict, version: dict, medicion: dict = SANO) -> str:
+    """Ejecuta las revisiones en orden y se detiene en la primera que no pasa."""
+    peso = entrenar(CANDIDATO["seed"], CANDIDATO["params"])
+    pasos = [
+        ("repetir", lambda: repetible(CANDIDATO, aciertos(peso, HOLDOUT, 50), 1)),
+        ("comparar", lambda: comparar(CANDIDATO, VIGENTE)),
+        ("registrar", lambda: registrar(version)),
+        ("servir", lambda: servible([0.25, 0.3], [0.25, 0.1 + 0.2], [100] * 95 + [900] * 5, 16, 40)),
+        ("canary", lambda: decidir_canary(medicion, BASE_CANARY, MONITORES)),
+    ]
+    for paso, revision in pasos:
+        decision = anotar(registro, paso, revision())
+        if decision != "PASS":
+            return f"{paso}: {decision}"
+    registro["alias"] = {"champion": version["version"], "last_good": "1.1.0"}
+    registro["versiones"]["1.1.0"]["estado"] = "lista"
+    return "EN USO"
+
+def vigilar(registro: dict, medicion: dict) -> str:
+    """Después del despliegue, un 5 % sigue con la regla anterior para poder comparar.
+    Si la versión en uso falla, vuelve atrás o usa el respaldo."""
+    if decidir_canary(medicion, BASE_CANARY, MONITORES) != "STOP_CANARY":
+        return anotar(registro, "vigilar", "PASS")
+    if not vuelta_lista(registro):
+        return anotar(registro, "vigilar", "ACTIVATE_SAFE_FALLBACK")
+    registro["alias"]["champion"] = registro["alias"]["last_good"]
+    return anotar(registro, "vigilar", "ROLLBACK_TO_LAST_GOOD")
+
+def revisar() -> list[str]:
+    """Nombres de las revisiones que aún fallan."""
+    completa = {**VERSION, "card": {s: "texto" for s in SECCIONES}}
+    peor = {"n": 200, "errores": 1, "aciertos": 70}
+    tiempos, lentos = [100] * 95 + [900] * 5, [100] * 90 + [900] * 10
+    otra_firma = {**SERVICE_SIG, "input": {"espera_h": "str", "gravedad": "float"}}
+    run = {"seed": 0, "params": {"intentos": 1}, "aciertos": 41}
+    registro = registro_nuevo()
+    llegada = desplegar(registro, completa)
+    antes = dict(registro["alias"])
+    respuesta = vigilar(registro, peor)
+    def con_previa(estado: str, features: str, ensayo_s) -> dict:
+        previa = {"estado": estado, "features": features, "ensayo_s": ensayo_s}
+        return {"versiones": {"1.1.0": previa}, "alias": {"champion": "1.2.0", "last_good": "1.1.0"}}
+    revisiones = {
+        "repetible": [repetible(run, 41, 0), repetible(run, 45, 1), repetible({**run, "seed": None}, None, 1),
+                      repetible(run, 40, None)]
+        == ["PASS", "MARK_RUN_NONREPRODUCIBLE", "MARK_RUN_NONREPRODUCIBLE", "INVESTIGATE_RANDOMNESS"],
+        "comparar": [comparar(CANDIDATO, VIGENTE), comparar(VIGENTE, VIGENTE), comparar(CANDIDATO, None),
+                     comparar({**CANDIDATO, "split": "holdout-v2"}, VIGENTE), comparar({**CANDIDATO, "split": "train"}, None)]
+        == ["PASS", "KEEP_BASELINE", "RESTORE_LINEAGE", "INVALIDATE_COMPARISON", "INVALIDATE_COMPARISON"],
+        "registrar": [registrar({**completa, **cambio}) for cambio in (
+            {}, {"signature": otra_firma, "approval": None}, {"stage": "production"}, {"peso": 0.5},
+            {"feature_version": "features-v2"}, {"card": {"uso": "ordenar"}}, {"approval": None},
+            {"approval": {"approved": True, "digest": huella(0.5)}},
+            {"approval": {"approved": False, "digest": huella(PESO)}})]
+        == ["PASS", "DENY_MODEL_PROMOTION", "DENY_MODEL_PROMOTION", "REJECT_MODEL_ARTIFACT", "REJECT_MODEL_ARTIFACT",
+            "COMPLETE_MODEL_CARD", "REQUEST_MODEL_APPROVAL", "REQUEST_MODEL_APPROVAL", "DENY_MODEL_PROMOTION"],
+        "servible": [servible([0.3], [0.1 + 0.2], tiempos, 16, 40), servible([0.3, 0.1], [0.3], tiempos, 16, 40),
+                     servible([0.3], [0.6], lentos, 16, 40), servible([0.3], [0.3], lentos, 16, 40),
+                     servible([0.3], [0.3], lentos, 16, None), servible([0.3], [0.3], tiempos, 128, 40),
+                     servible([0.3], [0.3], tiempos, 16, None)]
+        == ["PASS", "DISABLE_INCONSISTENT_SERVING", "DISABLE_INCONSISTENT_SERVING", "ACTIVATE_SAFE_FALLBACK",
+            "TUNE_BATCH_OR_CAPACITY", "TUNE_BATCH_OR_CAPACITY", "REHEARSE_FALLBACK"],
+        "canary": [decidir_canary(SANO, BASE_CANARY, MONITORES), decidir_canary(peor, BASE_CANARY, MONITORES),
+                   decidir_canary({**SANO, "errores": 3}, BASE_CANARY, MONITORES),
+                   decidir_canary({"n": 10, "errores": 3, "aciertos": 9}, BASE_CANARY, MONITORES),
+                   decidir_canary({"n": 0, "errores": 0, "aciertos": 0}, BASE_CANARY, MONITORES),
+                   decidir_canary(SANO, BASE_CANARY, {"errores"})]
+        == ["PASS", "STOP_CANARY", "STOP_CANARY", "STOP_CANARY",
+            "COLLECT_MORE_SHADOW_EVIDENCE", "COLLECT_MORE_SHADOW_EVIDENCE"],
+        "vuelta_lista": [bool(vuelta_lista(con_previa(*previa))) for previa in (
+            ("lista", FEATURES_HOY, 120), ("lista", FEATURES_HOY, None), ("lista", FEATURES_HOY, 121),
+            ("lista", "features-v2", 40), ("retirada", FEATURES_HOY, 40))]
+        == [True, False, False, False, False],
+        "ida_y_vuelta": llegada == "EN USO" and antes["champion"] == "1.2.0"
+        and respuesta == "ROLLBACK_TO_LAST_GOOD" and registro["alias"]["champion"] == "1.1.0",
+        "auditoria": [linea["paso"] for linea in registro["auditoria"]]
+        == ["repetir", "comparar", "registrar", "servir", "canary", "vigilar"],
+    }
+    return [nombre for nombre, cumple in revisiones.items() if not cumple]
+
+registro = registro_nuevo()
+print(CASE_ID, "aciertos: regla de hoy", VIGENTE["aciertos"], "candidato", CANDIDATO["aciertos"])
+print("despliegue", desplegar(registro, VERSION))
+print("alias", registro["alias"])
+pendientes = revisar()
+print("revisiones pendientes", len(pendientes), pendientes)
 `,
-    portfolioNote: "Evidencia de CP-N4-B + CF-4 · modelo promovible y reversible: muestra baseline, decisión, pruebas, resultado medido, rollback y riesgo residual. Parte del scaffold con predicados reales; no pases a READY solo flipando flags sin evidencia. Checklist READY: missing ≠ breach (p. ej. REVIEW_RETIREMENT sin inventar audit) y rollback sin borrar evidencia.",
-    retrospective:
-      "Antes de marcar listo: (1) ¿qué invariante de CF-4 demuestras con un caso normal, un breach (`STOP_CANARY` / `ROLLBACK_TO_LAST_GOOD`) y un incierto (`REVIEW_RETIREMENT`)? (2) ¿qué harías distinto con datos reales vs. sintéticos de Tacna (PII, secretos, servicios externos)? (3) Escribe en el README una frase de impacto medible (antes/después del gate de promote) que puedas defender en 30 segundos sin flipar flags a mano.",
+    portfolioNote: "Este proyecto cierra CP-N4-B, el proyecto integrador «Plataforma de Datos y ML en Producción», y aporta evidencia a CF-4, el control que revisa si el despliegue se puede repetir y revertir. Guarda la salida con cero revisiones pendientes, la ficha escrita y la auditoría de tu propio caso. Para CF-4 enlaza también el digest de S44, la cola de S45 y el linaje de S46: este programa no los comprueba.",
     rubric: [
-      { criterion: "Corrección técnica del contrato y del gate.", weight: "25%" },
-      { criterion: "Pruebas normal/breach/uncertain y recuperación.", weight: "20%" },
-      { criterion: "Seguridad, privacidad y least privilege.", weight: "15%" },
-      { criterion: "Reproducibilidad, lineage y evidencia.", weight: "15%" },
-      { criterion: "Operación: SLO, observabilidad y rollback.", weight: "15%" },
-      { criterion: "Comunicación de trade-offs y límites.", weight: "10%" },
+      { criterion: "Corrida repetible y comparación en el mismo holdout", weight: "20%" },
+      { criterion: "Registro: firma, digest, ficha y aprobación del mismo archivo", weight: "20%" },
+      { criterion: "Servicio: paridad, p95 y respaldo ensayado", weight: "15%" },
+      { criterion: "Canary, rollback y auditoría", weight: "20%" },
+      { criterion: "Model card con límites y riesgos concretos", weight: "15%" },
+      { criterion: "Código reproducible con la biblioteca estándar y caso propio explicado", weight: "10%" },
     ],
+    retrospective:
+      "Antes de darlo por terminado, responde tres preguntas. (1) Cambia `SEED` y vuelve a ejecutar: ¿el candidato sigue ganando a la regla?, ¿por cuánto varía? (2) la aprobación la escribe el mismo programa que despliega; ¿qué cambiarías para que nadie pueda aprobar su propio modelo? (3) ¿Qué falta para usar datos reales? Piensa en datos personales, en permisos sobre el registro y en que aquí las mediciones del canary son números de ejemplo.",
   },
   selfCheck: {
     questions: [
       {
-        question: "¿Qué evidencia permite aprobar tracking y reproducibilidad en CASO-TAC-047?",
-        options: ["un print sin assert ni versión", "una captura de pantalla sin fuente", "seed presente, params no vacíos y |metric−rerun| ≤ tolerancia", "datos personales reales para que parezca auténtico"],
+        question: "Una corrida obtuvo 41 aciertos con semilla 0 y parámetros anotados. Su repetición da 40 y la tolerancia acordada es 1. ¿Qué respuesta recibe?",
+        options: [
+          "MARK_RUN_NONREPRODUCIBLE, porque la semilla 0 equivale a no tener semilla",
+          "MARK_RUN_NONREPRODUCIBLE, porque la repetición debe dar el mismo número",
+          "PASS, porque está anotada y la diferencia cabe en la tolerancia",
+          "INVESTIGATE_RANDOMNESS, porque la repetición salió peor que la corrida",
+        ],
         correctIndex: 2,
-        explanation: "La teoría exige seed presente, params y rerun dentro de tolerancia; evidencia decorativa o PII no satisface el contrato.",
+        explanation: "La semilla 0 es un valor como cualquier otro, y por eso se pregunta con `is None`. La tolerancia existe para aceptar diferencias pequeñas. Que la repetición salga peor o mejor no cambia la distancia. Investigar la aleatoriedad corresponde cuando falta la repetición o nadie acordó la tolerancia.",
       },
       {
-        question: "Si el canary rompe el SLO o el rollback es necesario, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["emitir ROLLBACK_TO_LAST_GOOD y conservar evidencia", "reducir el tráfico del canary al 50 % y seguir observando el SLO", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
+        question: "El candidato y el modelo vigente se midieron en holdout-v1 con precision@50, y los dos tienen 39 aciertos. ¿Qué decides?",
+        options: [
+          "Conservar el vigente, porque el candidato no lo supera",
+          "Promover el candidato, porque se entrenó con datos más nuevos",
+          "Invalidar la comparación, porque dos métricas iguales no se pueden comparar",
+          "Medir los dos en train, donde la diferencia se notará más",
+        ],
         correctIndex: 0,
-        explanation: "El contrato falla cerrado con ROLLBACK_TO_LAST_GOOD (u otro verbo de breach del subtema); no convierte incertidumbre o breach en éxito.",
+        explanation: "La comparación es válida y termina en empate: `KEEP_BASELINE`. Cambiar de modelo tiene costo y riesgo, así que hace falta una mejora medida. Que los datos sean nuevos no la garantiza. En train los números suben para los dos y dejan de decir qué pasará con casos nuevos.",
       },
       {
-        question: "¿Cuál resultado demuestra el gate CP-N4-B + CF-4 (modelo promovible y reversible)?",
-        options: ["el archivo S47 existe, aunque no pruebe el gate", "solo gates aprobados promueven y una versión previa puede restaurarse sin perder evidencia", "el README afirma que funciona", "se usó la herramienta más nueva"],
+        question: "Una versión en staging tiene la firma del servicio y una aprobación con el digest de otro archivo. ¿Qué respuesta recibe?",
+        options: [
+          "PASS, porque la firma es correcta y la jefatura ya aprobó",
+          "REQUEST_MODEL_APPROVAL, porque nadie ha revisado este archivo",
+          "DENY_MODEL_PROMOTION, porque la jefatura rechazó esta versión",
+          "REJECT_MODEL_ARTIFACT, porque el modelo pide otras features",
+        ],
         correctIndex: 1,
-        explanation: "El gate es conductual y medible: solo gates aprobados promueven y una versión previa puede restaurarse sin perder evidencia.",
+        explanation: "La aprobación pertenece al contenido que alguien revisó, y ese contenido es otro. Darle PASS publicaría un archivo sin revisar. Tampoco hay un rechazo: nadie ha contestado sobre este archivo. Las features no intervienen en el dato que se muestra.",
       },
       {
-        question: "¿Qué tratamiento de CASO-TAC-047 respeta el alcance del curso?",
-        options: ["reemplazarlo por datos reales sin consentimiento", "subir secretos para facilitar la demo", "inferir fraude o parentesco desde ER", "mantenerlo sintético, mínimo, trazable y sujeto a revisión humana"],
+        question: "El digest anotado coincide con la huella calculada del archivo y las features tienen la misma versión. La ficha no dice nada sobre los riesgos. ¿Qué haces?",
+        options: [
+          "Servir el modelo y completar la ficha cuando alguien pregunte",
+          "Rechazar el archivo y volver a entrenar el modelo",
+          "Copiar los riesgos de la ficha de otro modelo del equipo",
+          "Completar la ficha antes de servir el modelo",
+        ],
         correctIndex: 3,
-        explanation: "Los casos son sintéticos; una señal de prioridad no prueba fraude, parentesco ni riesgo.",
+        explanation: "El archivo está bien, así que la acción es `COMPLETE_MODEL_CARD`. Servirlo mientras tanto deja a la gente sin saber cuándo desconfiar del orden. Volver a entrenar no escribe la sección que falta, y los riesgos de otro modelo describen otros datos.",
       },
       {
-        question: "Un modelo en entorno production (o alias de producción) sin approved=True debe…",
-        options: ["servirse igual porque el digest existe", "escalar a 100% de tráfico", "bloquearse hasta aprobación y card mínima", "borrar el baseline para forzar el candidate"],
+        question: "Las rutas por lotes y en línea dan el mismo vector, pero una feature usa un dato registrado después de la decisión. ¿Qué respuesta corresponde?",
+        options: [
+          "PASS, porque la paridad demuestra que las dos rutas calculan bien",
+          "TRACE_FEATURE_PIPELINE, porque falta ejecutar las pruebas de contrato",
+          "DISABLE_INCONSISTENT_SERVING, porque hay leakage aunque los vectores coincidan",
+          "PASS, si las pruebas de contrato de valores vacíos y unidades pasaron",
+        ],
         correctIndex: 2,
-        explanation: "Registry fail-closed: el entorno o alias de producción exige aprobación explícita y artefactos de gobernanza; el digest solo no basta.",
+        explanation: "La paridad dice que las dos rutas coinciden, y pueden coincidir en el mismo error. Un dato posterior a la decisión no existe cuando llega una solicitud real. Las pruebas de vacíos y unidades no miran la hora. El rastreo corresponde cuando faltan pruebas, y aquí el fallo ya se ve.",
       },
       {
-        question: "¿Cuándo se deshabilita el serving por feature consistency?",
-        options: ["cuando online diverge del batch o hay leakage sin contract tests", "cuando batch y online emiten el mismo vector y leakage=False en el contract test", "cuando el F1 de laboratorio es 0.99", "cuando el digest del modelo empieza con sha256:"],
+        question: "El p95 supera el SLO y hay un respaldo ensayado que respondió en 40 ms. ¿Qué acción corresponde?",
+        options: [
+          "Activar el respaldo mientras se corrige la causa",
+          "Esperar a que el promedio también supere el SLO",
+          "Aumentar el lote para que la máquina atienda más casos",
+          "Repetir el ensayo del respaldo antes de usarlo",
+        ],
         correctIndex: 0,
-        explanation: "Training-serving skew o leakage activan DISABLE_INCONSISTENT_SERVING; un F1 alto en lab no salva features inconsistentes.",
+        explanation: "Con un respaldo probado, `ACTIVATE_SAFE_FALLBACK` protege a quienes esperan ahora. El promedio tarda en moverse porque esconde a los más lentos. Un lote mayor alarga la espera de cada solicitud, y el ensayo ya está hecho: repetirlo solo retrasa la acción.",
       },
       {
-        question: "Un canary con traffic_pct=100 y hooks=False debe…",
-        options: ["promoverse a Production, porque el canary ya recibe el 100 % del tráfico sin errores", "detenerse con STOP_CANARY y recolectar más evidencia si faltan hooks", "ignorar el error budget si el digest es correcto", "pasar a Production sin shadow previo"],
+        question: "Un canary lleva 10 solicitudes y 3 terminaron en error. La muestra mínima es 200 y el límite, 1 %. ¿Qué haces?",
+        options: [
+          "Esperar a las 200 solicitudes para tener una tasa fiable",
+          "Detenerlo ahora, aunque la muestra sea pequeña",
+          "Subirlo al 10 % para reunir la muestra más rápido",
+          "Sumar los errores del modelo vigente para ampliar la muestra",
+        ],
         correctIndex: 1,
-        explanation: "Canary exige presupuesto de tráfico (p. ej. ≤10%) y hooks activos; over-traffic o hooks off detienen el rollout.",
+        explanation: "La muestra mínima hace falta para aprobar. Para detener basta un daño visible, porque parar cuesta poco y se puede volver a empezar. Esperar o subir el tráfico expone a más personas al fallo, y mezclar los dos grupos esconde los errores del modelo nuevo.",
       },
       {
-        question: "¿Qué falta en un artefacto con digest `latest`, features-v3 en train y features-v2 en serving, y card solo con `use`?",
-        options: ["nada: basta con que el F1 de laboratorio sea alto", "borrar el baseline para forzar promote", "subir PII real al model card para parecer serio", "digest versionado (sha256), paridad de features y card completa (use/limits/metrics/risks)"],
+        question: "La versión en uso falla. La anterior es compatible y su ensayo de vuelta cupo en el RTO, pero falta la nota de auditoría de una versión retirada hace un mes. ¿Qué va primero?",
+        options: [
+          "Completar la nota, porque sin auditoría no se puede mover ningún alias",
+          "Activar el respaldo de reglas, porque la auditoría está incompleta",
+          "Borrar los datos de la versión retirada, para que no haga falta la nota",
+          "Volver a la versión anterior, y después completar la nota",
+        ],
         correctIndex: 3,
-        explanation: "REJECT_MODEL_ARTIFACT / COMPLETE_MODEL_CARD: digest latest, skew train/serve y card incompleta bloquean el artefacto antes del canary.",
+        explanation: "Hay personas afectadas y un camino de vuelta listo: `ROLLBACK_TO_LAST_GOOD`. La nota explica un retiro antiguo y puede escribirse una hora después. El respaldo es para cuando no hay adónde volver, y borrar la versión destruye justo lo que la nota debía explicar.",
       },
     ],
   },
@@ -2058,52 +3912,77 @@ print("residual_risk", residual_risk)
       {
         label: "MLflow",
         url: "https://mlflow.org/docs/latest/",
-        note: "Tracking, registry y serving",
+        note: "Seguimiento de experimentos, registro y servicio de modelos",
       },
       {
         label: "MLflow Tracking",
         url: "https://mlflow.org/docs/latest/tracking.html",
-        note: "Params, metrics, seed y artefactos",
+        note: "Qué guarda una corrida: parámetros, métricas y artefactos",
       },
       {
         label: "MLflow Model Registry",
         url: "https://mlflow.org/docs/latest/model-registry.html",
-        note: "Versiones, alias y tags (stages clásicos solo como referencia didáctica)",
+        note: "Versiones, alias y etiquetas",
+      },
+      {
+        label: "MLflow Model Registry — workflows",
+        url: "https://mlflow.org/docs/latest/ml/model-registry/workflow.html",
+        note: "Cómo mover el alias champion y por qué los stages quedaron obsoletos",
+      },
+      {
+        label: "Rules of Machine Learning (Google)",
+        url: "https://developers.google.com/machine-learning/guides/rules-of-ml/",
+        note: "Causas del skew entre entrenamiento y servicio, y cómo vigilarlo",
+      },
+      {
+        label: "Canarying Releases (Google SRE)",
+        url: "https://sre.google/workbook/canarying-releases/",
+        note: "Por qué el canary se compara con un grupo de control en las mismas horas",
+      },
+      {
+        label: "Istio — Mirroring",
+        url: "https://istio.io/docs/tasks/traffic-management/mirroring/",
+        note: "Tráfico en sombra: se envía una copia y se descarta la respuesta",
       },
       {
         label: "KServe",
         url: "https://kserve.github.io/website/latest/",
-        note: "Serving, canary y runtimes",
+        note: "Servicio de modelos y canary sobre Kubernetes",
       },
       {
         label: "Feast feature store",
         url: "https://github.com/feast-dev/feast",
-        note: "Feature parity train/serve",
+        note: "Un catálogo de features compartido por entrenamiento y servicio",
       },
       {
         label: "Google Model Cards",
         url: "https://modelcards.withgoogle.com/about",
-        note: "Documentación de uso, métricas y límites",
+        note: "Uso previsto, métricas y límites de un modelo",
+      },
+      {
+        label: "scikit-learn: control de la aleatoriedad",
+        url: "https://scikit-learn.org/stable/common_pitfalls.html",
+        note: "Qué fija random_state y qué no",
       },
       {
         label: "sklearn model evaluation",
         url: "https://scikit-learn.org/stable/modules/model_evaluation.html",
-        note: "Métricas comparables entre runs",
+        note: "Métricas comparables entre corridas",
       },
       {
         label: "TFX / ML Metadata (concepts)",
         url: "https://www.tensorflow.org/tfx/guide/mlmd",
-        note: "Lineage de artefactos ML",
+        note: "Linaje de los artefactos de un modelo",
       },
       {
         label: "Google MLOps whitepaper",
         url: "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
-        note: "Niveles de MLOps y gates",
+        note: "Niveles de automatización en MLOps",
       },
       {
         label: "NIST AI RMF",
         url: "https://www.nist.gov/itl/ai-risk-management-framework",
-        note: "Gobernanza y human oversight",
+        note: "Gestión de riesgos y supervisión humana",
       },
     ],
     books: [
