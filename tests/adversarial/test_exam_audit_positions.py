@@ -40,12 +40,12 @@ import exam_selfcheck_pedagogy_audit as audit  # noqa: E402
 #: 2026-12-25: microservices leaves (proposal 16 S32 rewrote its bank with keys spread over positions).
 #: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 34 -> 31.
 #: 2026-12-25, proposal 16 batch 3 (S41 to S46): 31 -> 25.
+#: 2026-12-25, proposal 16 S47-S52: 25 -> 20.
 KEY_POSITION_IMBALANCED_BANKS_OWED = frozenset({
-    "advanced-models", "ai-apis-advanced", "ai-governance", "async-concurrency", "career-strategy",
-    "computer-vision", "data-engineering", "databases-orm", "dbt-bigquery", "fastapi",
-    "integrator-final", "integrator-phase1", "llm-agents", "mlops", "opensource", "packaging",
-    "rag", "rapidfuzz-entity", "rpa-advanced", "security", "security-infra", "stdlib-deep",
-    "streamlit-dashboards", "tech-leadership", "wxpython-gui",
+    "advanced-models", "ai-apis-advanced", "async-concurrency", "computer-vision",
+    "data-engineering", "databases-orm", "dbt-bigquery", "fastapi", "integrator-phase1",
+    "llm-agents", "mlops", "packaging", "rag", "rapidfuzz-entity", "rpa-advanced", "security",
+    "security-infra", "stdlib-deep", "streamlit-dashboards", "wxpython-gui",
 })
 
 

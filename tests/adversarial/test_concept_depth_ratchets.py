@@ -102,7 +102,8 @@ UNEXEMPLIFIED_CONCEPTS_OWED = 32
 # figure shows one, which pays one owed figure.
 # 2026-12-25, proposal 16 S48: 273 -> 272. An S48 figure caption now names a concept the figure shows,
 # which pays one owed figure.
-FIGURES_OWED = 272
+# 2026-12-25, proposal 16 S47-S52: 272 -> 270, two more owed figures paid by rewritten captions.
+FIGURES_OWED = 270
 #: The total the deficit is measured AGAINST, as a floor rather than a ratchet. It may rise
 #: freely; a fall means a concept stopped being load-bearing, which is a content loss
 #: wearing the shape of a repair. 51 concepts are load-bearing today (target 5 each) and 57
@@ -115,7 +116,8 @@ FIGURE_TARGET_FLOOR = 320
 # offender when the S12 example made it load-bearing, so the net change is one.
 # 2026-11-18, proposal 10 S10 round: 29 -> 30. `context-manager` is now load-bearing at L2; it
 # needs a subtopic of its own (S09 is where `with` is taught), which this section round does not add.
-D3_SUBTOPIC_OWED = 30
+# 2026-12-25, proposal 16 S47-S52: 30 -> 29.
+D3_SUBTOPIC_OWED = 29
 
 
 @functools.cache

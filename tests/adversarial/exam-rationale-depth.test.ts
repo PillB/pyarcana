@@ -115,11 +115,11 @@ const STOP_WORDS = new Set(`
  * (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) banks, explanations included, and
  * nine wrong-key questions in the S42-S50 banks. Measured on the merged tree.
  */
-const THIN_RATIONALES_OWED = 119 // 2026-12-25, proposal 16 batch 3 (S41 to S46): 247 -> 119 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 345 -> 247
+const THIN_RATIONALES_OWED = 2 // 2026-12-25, proposal 16 S47-S52: 119 -> 2 // 2026-12-25, proposal 16 batch 3 (S41 to S46): 247 -> 119 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 345 -> 247
 /** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
  * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
  * 18 -> 15, proposal 16 (mlops, microservices and ai-apis-advanced rewritten). */
-const THIN_BANKS_OWED = 5 // 2026-12-25, proposal 16 batch 3 (S41 to S46): 11 -> 5 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 -> 11
+const THIN_BANKS_OWED = 0 // 2026-12-25, proposal 16 S47-S52: 5 -> 0 // 2026-12-25, proposal 16 batch 3 (S41 to S46): 11 -> 5 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 -> 11
 /**
  * The same debt by bank, so a failure can name the bank that grew and list its thin items. Every
  * bank is listed, the clean ones at 0, so a bank that stops being read is noticed: losing a bank
@@ -135,8 +135,8 @@ const THIN_BY_BANK_OWED: Record<string, number> = {
   microservices: 0, 'advanced-models': 0, 'cv-ai-integration': 0, 'system-design': 0,
   'ai-apis-advanced': 0, 'dbt-bigquery': 0, 'performance-extreme': 0, 'integrator-phase2': 0,
   'architecture-ddd-decisions': 0, 'llm-finetuning': 0, 'graph-rag': 0, llmops: 0, multimodal: 0,
-  iac: 0, 'gpu-computing': 0, opensource: 24, 'ai-governance': 22, 'data-contracts': 1,
-  'tech-leadership': 22, 'integrator-final': 24, 'career-strategy': 24,
+  iac: 0, 'gpu-computing': 0, opensource: 0, 'ai-governance': 0, 'data-contracts': 0,
+  'tech-leadership': 0, 'integrator-final': 0, 'career-strategy': 0,
 }
 
 type Item = Pick<BankQuestion, 'question' | 'options' | 'correctIndex' | 'explanation'>
