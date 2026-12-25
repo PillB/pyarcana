@@ -1707,3 +1707,16 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+
+## Proposal 16, S45: errors met and how they were closed (25 Dec 2026)
+
+- **A dedup key recorded before the effect loses the work.** S45 taught `seen.add(key)` on arrival: after a crash
+  the redelivery answers `dup` and nothing is done, against the section's own rule (effect first, ack last). In any
+  idempotency example, kill the worker between the two writes and count the effects.
+- **An ack only counts if it arrives in time.** The old function returned "not redelivered" for any ack, with 45 s of
+  work and a 30 s visibility timeout. A simulated queue needs the ack's time, not a flag.
+- **`CMD ['python', 'main.py']` is not the exec form.** Docker parses it as JSON; with single quotes it goes to the shell
+  and the container fails at start, not at build. Parse every exec-form line with `json.loads`.
+- **A callout opener is pinned for S40-S52.** `test_master_curriculum_specificity.py` counts eight callouts per section that
+  start with one of its fixed phrases («Evidencia mínima de», «La revisión de», …). The old text glued the phrase
+  to an unrelated sentence. Write a sentence that uses the phrase; do not paste it in front of one.
