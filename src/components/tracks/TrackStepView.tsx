@@ -91,6 +91,8 @@ export function TrackStepView({ step, number, done, onToggle }: { step: TrackSte
   const lang = useI18n((s) => s.lang)
   const tr = (key: string) => t(key, lang)
   const checkId = `track-done-${step.id}`
+  // The 31 «Hecho» boxes share one label; the step title, as their description, tells them apart.
+  const titleId = `track-title-${step.id}`
   return (
     <li
       className={`rounded-lg border p-4 ${done ? 'border-green-500/40 bg-green-500/5' : 'border-border bg-card'}`}
@@ -99,7 +101,7 @@ export function TrackStepView({ step, number, done, onToggle }: { step: TrackSte
       data-done={done ? '1' : '0'}
     >
       {step.exercise && <p className="text-xs font-semibold uppercase tracking-wide text-primary">{tr('track.exercise.kicker')}</p>}
-      <h3 className="flex items-baseline gap-2 text-lg font-semibold">
+      <h3 id={titleId} className="flex items-baseline gap-2 text-lg font-semibold">
         <span className="text-sm tabular-nums text-muted-foreground">{number}</span>
         <InlineText text={step.title} />
       </h3>
@@ -137,7 +139,7 @@ export function TrackStepView({ step, number, done, onToggle }: { step: TrackSte
       )}
       <Fixes step={step} label={tr('track.fixes')} />
       <div className="mt-3 flex items-center gap-2">
-        <input id={checkId} type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-5 w-5 accent-green-600" data-testid="track-step-done" />
+        <input id={checkId} type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} aria-describedby={titleId} className="h-5 w-5 accent-green-600" data-testid="track-step-done" />
         <label htmlFor={checkId} className="text-sm font-medium">
           {tr('track.done')}
         </label>

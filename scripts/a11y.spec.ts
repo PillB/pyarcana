@@ -234,3 +234,29 @@ test('the glossary dialog\'s close button is named in Spanish', async ({ page })
   expect(names, `close buttons are named ${JSON.stringify(names)}`).not.toContain('Close')
   expect(names).toContain('Cerrar')
 })
+
+/**
+ * The «Hecho» boxes say which step they finish (UX round 3, 25 Dec 2026). Correct: every box is
+ * described by its own step title, so a screen reader hears «Hecho, casilla … HTML para mostrar
+ * datos». Defect it guards: 31 boxes in the web track, and every Sesión 0 box, announced only as
+ * «Hecho», with nothing to tell them apart.
+ */
+for (const view of [
+  { open: '/#ruta-web', box: 'track-step-done' },
+  { open: '/empezar', box: 'setup-step-done' },
+]) {
+  test(`every «Hecho» box on ${view.open} is described by its own step title`, async ({ page }) => {
+    await page.goto(`${BASE}${view.open}`, { waitUntil: 'domcontentloaded' })
+    const boxes = page.getByTestId(view.box)
+    await expect(boxes.first()).toBeAttached({ timeout: 60000 })
+    const descriptions = await boxes.evaluateAll((els) =>
+      els.map((el) => {
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
+        return ids.map((id) => document.getElementById(id)?.textContent?.trim() || '').join(' ')
+      }),
+    )
+    const empty = descriptions.filter((d) => !d).length
+    expect(empty, `${empty} of ${descriptions.length} boxes have no description`).toBe(0)
+    expect(new Set(descriptions).size, `duplicate descriptions: ${JSON.stringify(descriptions)}`).toBe(descriptions.length)
+  })
+}
