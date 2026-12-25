@@ -551,6 +551,7 @@ class TheYouDoCanFail(unittest.TestCase):
             ("copilot", '"revisar" if cita else "pedir_documento"', '"revisar"', "copilot"),
             ("revisar_bitacora", " or citas == 0", "", "bitacora"),
             ("revisar_simulacro", 'm["servicio_ok"] - m["caida"] > 15', 'm.get("rollback_listo", 0) - m["caida"] > 15', "simulacro"),
+            ("revisar_simulacro", 'm["servicio_ok"] - m["caida"] > 15', 'm["servicio_ok"] - m["caida"] >= 15', "simulacro"),
             ("revisar_suite", 'return "PASS" if corrio else "FIX_AND_RERUN_REGRESSION"', 'return "PASS"', "suite"),
         ]
         for name, old, new, review in wrong:

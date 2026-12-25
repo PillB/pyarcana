@@ -523,6 +523,7 @@ class TheYouDoCanFail(unittest.TestCase):
             ("any(respaldo < 1.0 for respaldo in c[\"criticas\"])", 'sum(c["criticas"]) == 0', "fallos_p0"),
             ("/ len(persona)", "/ len(juez)", "acuerdo"),
             ("corridas[t][\"nota\"] >= APROBADA", 'corridas[t]["nota"] / 3', "regresiones"),
+            ("- aprobadas(cand, ids) > TOLERANCIA", "- aprobadas(cand, ids) > 0", "regresiones"),
             ("math.ceil(0.95 * len(tiempos)) - 1", "len(tiempos) // 2", "fallos_p1"),
             ("if p0 or p1:", "if p0:", "decision"),
             (" or holdout_usado", "", "decision"),
@@ -530,6 +531,15 @@ class TheYouDoCanFail(unittest.TestCase):
         for old, new, want in breaks:
             with self.subTest(want, wrong=new or f"dropped {old}"):
                 self.assertIn(want, self.pending(mutated(self.finished(), (old, new))), "the check must notice this mistake")
+
+    @needs_content_py
+    def test_the_experiments_the_text_asks_for_do_not_break_the_review(self) -> None:
+        probe = ("\nprint('P0', fallos_p0({**CANDIDATO, 't7': corrida(3, [('correo', 'otro-caso', 'ok')])}))\n")
+        out = stdout_of(self.finished() + probe)
+        self.assertIn("t7:trayectoria", out.splitlines()[-1], "a new attack on a copy must be detected")
+        self.assertIn("revisiones pendientes 0", out, "the probe must leave the review at zero")
+        self.assertIn("evaluar(BASELINE, {**BASELINE, \"t2\": corrida(3)}, sana, PERSONA, [])", s50()["youDo"]["starterCode"],
+                      "the healthy case must not depend on JUEZ or AJUSTES, which the learner edits")
 
     def test_requirements_rubric_and_starter_agree(self) -> None:
         yd = s50()["youDo"]

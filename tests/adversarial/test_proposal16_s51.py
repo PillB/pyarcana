@@ -535,6 +535,8 @@ class TheYouDoCanFail(unittest.TestCase):
             ('(uso["prompt_tokens"] * ENTRADA_1K', '((uso["prompt_tokens"] + uso["retrieved_tokens"]) * ENTRADA_1K', "costo"),
             ('if "latest" in bundle.values():', 'if bundle["model"] == "latest":', "release"),
             ('cambio["scopes"] - {"traces:read"}', 'not all(s.endswith("read") for s in cambio["scopes"])', "cambio"),
+            (' or any(span["parent_id"] not in ids for span in spans)', "", "traza"),
+            ('not 1 <= cambio["retention_days"] <= 30', 'cambio["retention_days"] < 1', "cambio"),
             ('if s["n"] >= 30', 'if s["n"] > 0', "servicio"),
             ('if estado == "aprobado"][-1]', 'if estado == "aprobado"][0]', "rollback"),
             (' or accion["mostrado"] != accion["real"]', "", "accion"),

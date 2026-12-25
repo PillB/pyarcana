@@ -766,7 +766,7 @@ sano y sin responsable TRIAGE_DRIFT_SLICE`,
         },
         why: "El margen de 10 fallos convierte la conversación en una resta. En la semana 2 queda uno: el objetivo se cumple y conviene frenar los cambios arriesgados. La penúltima línea tiene cero caídas y un incidente, porque seis de cada diez respuestas no están respaldadas por sus fuentes.",
         retrospective:
-          "Un copiloto que contesta siempre puede contestar mal siempre; por eso cada medida lleva su objetivo. En la práctica sumarás el drift por slice y el tamaño de la muestra. Pregunta: ¿qué harías en la semana 2 con un cambio urgente? Publicarlo con más cuidado, sabiendo que un segundo fallo agota el margen.",
+          "Un copiloto que contesta siempre puede contestar mal siempre; por eso cada medida lleva su objetivo. En la práctica sumarás el drift por slice y el tamaño de la muestra. Pregunta: ¿qué harías en la semana 2 con un cambio urgente? Publicarlo con más cuidado, sabiendo que un fallo más agota el margen.",
       },
       {
         demoId: "S51-T3-B-DEMO",
@@ -3371,12 +3371,13 @@ def revisar() -> list[str]:
     revisiones = {
         "redaccion": len(limpia) == 4 and "@" not in str(limpia) and limpia[2].get("cites") == ["c1"] and "@" in str(SPANS),
         "costo": costo_usd(USO) == 0.0068 and costo_usd({**USO, "consultas": 0}) == 0.0048,
-        "traza": [revisar_traza(t) for t in (limpia, SPANS, limpia[:3], con_correo, limpia[:2] + [{**limpia[2], "cites": ["c9"]}, limpia[3]])]
-        == ["PASS", "REDACT_AND_QUARANTINE_TRACE", "RESTORE_TRACE_CONTEXT", "REDACT_AND_QUARANTINE_TRACE", "RESTORE_TRACE_CONTEXT"],
+        "traza": [revisar_traza(t) for t in (limpia, SPANS, limpia[:3], con_correo, limpia[:2] + [{**limpia[2], "cites": ["c9"]}, limpia[3]],
+                                             limpia[:3] + [{**limpia[3], "parent_id": "z"}], [{**limpia[0], "release": ""}, *limpia[1:]])]
+        == ["PASS", "REDACT_AND_QUARANTINE_TRACE", "RESTORE_TRACE_CONTEXT", "REDACT_AND_QUARANTINE_TRACE"] + ["RESTORE_TRACE_CONTEXT"] * 3,
         "release": decisiones(revisar_release, BUNDLE, [{}, {"index": "latest"}, {"dataset": ""}, {"index": "latest", "dataset": ""}])
         == ["PASS", "FREEZE_RELEASE_BUNDLE", "REGISTER_MISSING_VERSION", "FREEZE_RELEASE_BUNDLE"],
-        "cambio": decisiones(revisar_cambio, CAMBIO, [{}, {"approver": "dev-a"}, {"scopes": {"global-admin-read"}}, {"retention_days": 0}, {"approver": ""}])
-        == ["PASS", "REJECT_UNGOVERNED_CHANGE", "REJECT_UNGOVERNED_CHANGE", "REJECT_UNGOVERNED_CHANGE", "REQUEST_INDEPENDENT_APPROVAL"],
+        "cambio": decisiones(revisar_cambio, CAMBIO, [{}, {"approver": "dev-a"}, {"scopes": {"global-admin-read"}}, {"retention_days": 0}, {"retention_days": 3650}, {"approver": ""}])
+        == ["PASS"] + ["REJECT_UNGOVERNED_CHANGE"] * 4 + ["REQUEST_INDEPENDENT_APPROVAL"],
         "servicio": decisiones(revisar_servicio, SLICES, [{}, *otros])
         == ["PASS", "OPEN_COPILOT_INCIDENT", "TRIAGE_DRIFT_SLICE", "TRIAGE_DRIFT_SLICE", "OPEN_COPILOT_INCIDENT"],
         "rollback": ultima_buena(RELEASES) == "copilot-6" and ultima_buena(RELEASES[:1]) == "copilot-5",
@@ -3386,7 +3387,7 @@ def revisar() -> list[str]:
             "BLOCK_UNCONFIRMED_ACTION", "PASS", "ASK_USER_TO_CONFIRM"],
         "panel": decisiones(revisar_panel, PANEL, [{}, {"contrastes": [("texto", 4.478)]}, {"pasos_sin_teclado": ["apelar"]}, {"apelacion": ""}])
         == ["PASS", "FAIL_ACCESSIBILITY_GATE", "FAIL_ACCESSIBILITY_GATE", "ROUTE_CONTESTATION"],
-        "ficha": all(SYSTEM_CARD.values()),
+        "ficha": all(texto.strip() for texto in SYSTEM_CARD.values()),
     }
     return [nombre for nombre, cumple in revisiones.items() if not cumple]
 

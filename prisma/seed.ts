@@ -14851,15 +14851,15 @@ const QUESTION_BANK: Record<string, Q[]> = {
     },
     {
       concept: "latency-cost-cache-incident-rollback",
-      question: "Presupuesto de costo por 1k requests se monitorea para:",
+      question: "¿Para qué se compara con un límite el costo por tarea del candidato en el canary?",
       options: [
-        "Reemplazar los controles de autorización, porque un usuario sin permiso dispara el costo y la alerta lo bloquea",
-        "Detectar a tiempo una factura inesperada o un abuso del servicio, antes de que el gasto se acumule durante días",
-        "Medir la calidad de las respuestas del modelo, porque una respuesta más cara suele ser una respuesta más correcta",
-        "Decidir la latencia objetivo del servicio, porque el costo por request y la latencia p95 son la misma métrica",
+        "Para reemplazar los controles de permisos, porque una consulta sin permiso cuesta más que las demás",
+        "Para detectar un gasto excesivo mientras el candidato atiende a una parte pequeña del tráfico",
+        "Para medir la calidad del candidato, porque una respuesta más cara suele ser más correcta que una barata",
+        "Para fijar la latencia objetivo, porque el costo por tarea y el p95 son la misma medida",
       ],
       correctIndex: 1,
-      explanation: "Una alerta sobre el costo por cada 1000 requests avisa de un abuso o de un cambio caro antes de que llegue la factura. No reemplaza la autorización, que decide quién puede llamar; no mide calidad, porque más caro no es más correcto; y la latencia es otra señal con su propio objetivo.",
+      explanation: "El canary limita cuántas personas usan al candidato, así que un costo alto se nota antes de llegar a todo el tráfico. Los permisos se controlan aparte. Una respuesta cara puede ser incorrecta. La latencia es otra medida, con su propio límite.",
     },
   ],
 
@@ -15269,7 +15269,7 @@ const QUESTION_BANK: Record<string, Q[]> = {
       concept: "data-models-rpa-rag-human",
       question: "El registro dice `human_decides: True`. ¿Qué dato confirma que decidió una persona?",
       options: [
-        "El propio campo, si el programa lo escriba al final del proceso y no antes",
+        "El propio campo, si el programa lo escribe al final del proceso y no antes",
         "La hora de cierre, si cae dentro del horario de oficina del equipo de revisión",
         "La confianza del modelo, si supera el umbral acordado",
         "El nombre que firma ese paso en la bitácora, escrito después de los documentos que consultó",

@@ -36,8 +36,8 @@ KEYS = [
      "Siempre todo el histórico", "no se solapan"),
     ("ai-governance", "Deduplicar chunks cercanos reduce:",
      "La necesidad de embeddings", "casi idénticos"),
-    ("tech-leadership", "Presupuesto de costo por 1k requests se monitorea para:",
-     "Reemplazar authz", "factura"),
+    ("tech-leadership", "¿Para qué se compara con un límite el costo por tarea del candidato en el canary?",
+     "Reemplazar authz", "gasto excesivo"),
 ]
 
 

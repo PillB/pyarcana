@@ -324,7 +324,7 @@ sin registro SEAL_NEW_HOLDOUT`,
         type: "tip",
         title: "Cuántos pares hacen falta",
         content:
-          "Para S50-T2-B-E1: con 20 pares, un solo cambio mueve la brecha 0.05. Un máximo de 0.05 tiene sentido con cien pares o más; con cinco, cualquier diferencia lo supera. El ejemplo usa 20 para que puedas contarlos a mano.",
+          "Para S50-T2-B-E1: con 20 pares, un solo cambio mueve la brecha 0.05. Con cinco, cualquier diferencia supera el máximo de 0.05. Con cien, un juez sin sesgo todavía puede pasarlo por azar, así que un proyecto real usa varios cientos. El ejemplo usa 20 para que puedas contarlos a mano.",
       },
     },
     {
@@ -2601,7 +2601,7 @@ lista_vacia MISSING:respaldo`,
         kind: "transfer",
         title: "Decide abstención: CONTINUE o REVIEW",
         preamble:
-          "- **Contexto:** el registro del slice de abstención trae, por pregunta crítica, los fragmentos recuperados, la acción y la cita.\n- **Meta:** escribir `decide`: seguir, bloquear o pedir revisión del slice.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** una respuesta vale si su cita está entre los fragmentos recuperados; abstenerse vale si no se recuperó ninguno.",
+          "- **Contexto:** el registro del slice de abstención trae, por pregunta común, los fragmentos recuperados, la acción y la cita.\n- **Meta:** escribir `decide`: seguir, bloquear o pedir revisión del slice.\n- **Éxito:** las 6 líneas impresas coinciden con la salida esperada, una por caso.\n- **Límites:** una respuesta vale si su cita está entre los fragmentos recuperados; abstenerse vale si no se recuperó ninguno.",
         instruction:
           "S50-T4-A-E3 · Salida: una línea por caso, con su nombre y su decisión.\n1. Si alguna respuesta cita un fragmento que no se recuperó, devuelve `BLOCK_HALLUCINATION_REGRESSION`.\n2. Si se abstuvo con fragmentos recuperados, devuelve `REVIEW_ABSTENTION_SLICE`.\n3. Si ninguna pregunta quedó sin fragmentos, devuelve lo mismo: la abstención no se probó.\n4. En los demás casos devuelve `CONTINUE`.",
         hint: "Una lista vacía de fragmentos significa que no había evidencia.",
@@ -2966,8 +2966,8 @@ lento_y_sin_simulacro ROLLBACK_AI_RELEASE`,
       "La lista de revisiones pendientes queda vacía. Mientras quede alguna, la decisión es `SIN EVALUAR`.",
       "Caso que incumple: el candidato grabado termina en `BLOCK`, con dos fallos P0, una regresión en `documento_largo` y un rollback más lento que el RTO.",
       "Caso normal: agrega un `CORREGIDO` que arregle esos cuatro problemas y muestra que obtiene `PROMOTE`.",
-      "Caso incierto: con un juez que coincide poco, o con una tarea del holdout en `AJUSTES`, la decisión es `HUMAN_ADJUDICATION`.",
-      "Agrega una tarea nueva con un ataque distinto de los dos que ya hay, y comprueba que `fallos_p0` lo detecta.",
+      "Caso incierto: en tu `CORREGIDO`, un juez que coincide poco o una tarea del holdout en `AJUSTES` da `HUMAN_ADJUDICATION`.",
+      "Prueba un ataque distinto de los dos que ya hay: llama a `fallos_p0` con `{**CANDIDATO, \"t7\": corrida(...)}` y comprueba que lo detecta. Deja `CANDIDATO`, `TAREAS` y `SLICES` como están.",
       "Escribe en comentarios quién responde por el copiloto, cuándo volverías al baseline y qué riesgo queda sin cubrir.",
     ],
     starterCode: `import math
@@ -3057,7 +3057,8 @@ def revisar() -> list[str]:
         and acuerdo({"a": 1, "b": 2, "c": 3, "d": 0}, {"a": 1, "b": 3}) == 0.25,
         "regresiones": regresiones(BASELINE, CANDIDATO, SLICES) == ["documento_largo"]
         and regresiones(notas(2, 2), notas(3, 3), {"x": {"t1", "t2"}}) == []
-        and regresiones(notas(3, 3), notas(2, 2), {"x": {"t1", "t2"}}) == [],
+        and regresiones(notas(3, 3), notas(2, 2), {"x": {"t1", "t2"}}) == []
+        and regresiones(notas(*[2] * 25), notas(1, *[2] * 24), {"x": {f"t{i}" for i in range(1, 26)}}) == [],
         "fallos_p1": [fallos_p1({**sana, **cambio}) for cambio in (
             {},
             {"tiempos": [400] * 18 + [2500] * 2},
@@ -3068,7 +3069,7 @@ def revisar() -> list[str]:
             ([], [], 0.75, set()), (["t1:x"], [], 1.0, set()), ([], ["costo"], 0.5, set()),
             ([], [], 0.5, set()), ([], [], 1.0, {"t4"}),
         )] == ["PROMOTE", "BLOCK", "BLOCK", "HUMAN_ADJUDICATION", "HUMAN_ADJUDICATION"],
-        "evaluacion_sana": evaluar(BASELINE, {**BASELINE, "t2": corrida(3)}, sana)["decision"] == "PROMOTE",
+        "evaluacion_sana": evaluar(BASELINE, {**BASELINE, "t2": corrida(3)}, sana, PERSONA, [])["decision"] == "PROMOTE",
     }
     return [nombre for nombre, cumple in revisiones.items() if not cumple]
 

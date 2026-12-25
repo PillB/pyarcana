@@ -9360,6 +9360,56 @@
       "reason": "decides from the file listing and the defence record; the author cannot grade themselves. Same task: continue, block or schedule the defence.",
       "decided_by": "proposal 16, S52 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 937,
+      "id": "S40-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "41214f13cf886e5f983965cb1f38ccebdd584845065af8069e853aaa7d1791ab",
+      "to_fp": "f09ea40c97a29948133bd16c0ee00f93539dbe1daf367781c75e6971de75448c",
+      "reason": "corrected after a separate subject-matter review: a clearer statement or an added case. Same task and outcomes.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 938,
+      "id": "S40-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "6d85f348eee14c33e625792025b0110e6cbe02a8a97a4a765047770bae3560b0",
+      "to_fp": "2508a67c38aa238cfd5000abb0892530854294683a5931e7026addd0789f7eab",
+      "reason": "corrected after a separate subject-matter review: a clearer statement or an added case. Same task and outcomes.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 939,
+      "id": "S41-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "ff12cb3a0b92c852865603e78c9baa27cb1b210ebf6915495d71dfab4f36f445",
+      "to_fp": "148ccf23078bd6085a4a629c7eefb6c78dce753b741d1c3863389c5ea8534e6f",
+      "reason": "corrected after a separate subject-matter review: a clearer statement or an added case. Same task and outcomes.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 940,
+      "id": "S48-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "1184a14bd6c91c72ef6b3727b549778d123a592b57c6cdfdccbcd1ee8baa0bbb",
+      "to_fp": "eb51a4d69943282f66e98fbfe6b77e14a93c1abf84cd82110c1656c505c6f85b",
+      "reason": "corrected after a separate subject-matter review: a clearer statement or an added case. Same task and outcomes.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 941,
+      "id": "S48-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "a3b78043063d3abdc352c41c80a7f14f58cca02cabfcfdb8ad873d234dc45ea2",
+      "to_fp": "e59e45b73ff7a4945e798d6fb26ba61ebea0171248eb433a6375f2490d48d5ee",
+      "reason": "corrected after a separate subject-matter review: a clearer statement or an added case. Same task and outcomes.",
+      "decided_by": "proposal 16, separate review of the lessons; the owner approved the wording on 2026-12-25",
+      "date": "2026-12-25"
     }
   ]
 }
