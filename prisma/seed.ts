@@ -12652,13 +12652,13 @@ const QUESTION_BANK: Record<string, Q[]> = {
       concept: "net-health-signals",
       question: "Readiness falla cuando:",
       options: [
-        "El proceso se colgó y no responde, así que el orquestador debe reiniciar el contenedor de inmediato",
+        "La sonda responde 200 a tiempo, aunque el uso de CPU del contenedor subió al 70 % durante unos segundos",
         "La app ya arrancó, pero una dependencia crítica como la base de datos todavía no está disponible",
         "La app escribió un log de nivel INFO durante el arranque, que el orquestador interpreta como fallo",
         "El contenedor terminó de construirse, pero la imagen todavía no tiene un tag de versión asignado",
       ],
       correctIndex: 1,
-      explanation: "Readiness dice si la app puede recibir tráfico: si la base de datos aún no responde, se la saca del balanceo sin reiniciarla. Un proceso colgado es lo que detecta liveness, que sí reinicia. Un log INFO no es un fallo, y el tag de la imagen no tiene que ver con la salud del proceso.",
+      explanation: "Readiness dice si la app puede recibir tráfico: si la base de datos aún no responde, se la saca del balanceo sin reiniciarla. Una sonda que responde 200 a tiempo no falla aunque la CPU suba un momento. Un log INFO no es un fallo, y el tag de la imagen no tiene que ver con la salud del proceso.",
     },
     {
       concept: "net-health-signals",
