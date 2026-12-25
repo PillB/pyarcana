@@ -94,12 +94,18 @@ export function migrateSectionIds<T extends MigratableProgress>(state: T): T {
   }
   const unique = (ids: string[] | undefined) => ids && Array.from(new Set(ids.map(renameSectionId)))
 
-  return {
-    ...state,
-    completedSections: unique(state.completedSections),
-    completedSubSteps: remapKeys(state.completedSubSteps, (a, b) => Array.from(new Set([...a, ...b]))),
-    quizScores: remapKeys(state.quizScores, (a, b) => Math.max(a, b)),
-    bookmarks: unique(state.bookmarks),
-    lastVisited: state.lastVisited ? renameSectionId(state.lastVisited) : state.lastVisited,
+  // Only fields the blob actually has are written back. The persisted state is merged over the
+  // store's defaults, so a field set to `undefined` here erased its default: a v0 blob without
+  // `completedSubSteps` crashed every page on `undefined.setup`, and reloading could not recover
+  // because the same blob was read again.
+  const next = { ...state }
+  const assign = <K extends keyof MigratableProgress>(key: K, value: T[K] | undefined) => {
+    if (value !== undefined) (next as T)[key] = value as T[K]
   }
+  assign('completedSections', unique(state.completedSections))
+  assign('completedSubSteps', remapKeys(state.completedSubSteps, (a, b) => Array.from(new Set([...a, ...b]))))
+  assign('quizScores', remapKeys(state.quizScores, (a, b) => Math.max(a, b)))
+  assign('bookmarks', unique(state.bookmarks))
+  if (typeof state.lastVisited === 'string') next.lastVisited = renameSectionId(state.lastVisited)
+  return next
 }

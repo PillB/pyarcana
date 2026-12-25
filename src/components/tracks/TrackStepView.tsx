@@ -3,7 +3,7 @@
 import { CheckCircle2, LifeBuoy } from 'lucide-react'
 import { useI18n, t } from '@/lib/i18n'
 import type { TrackStep, TrackTable } from '@/lib/tracks/types'
-import { InlineText } from '@/components/course/RichText'
+import { InlineField, InlineText } from '@/components/course/RichText'
 import { CodeBlock } from '@/components/course/CodeBlock'
 import { OfficialGuide } from '@/components/setup/OfficialGuide'
 import { TrackPreviewFrame } from './TrackPreviewFrame'
@@ -12,7 +12,7 @@ function FactTable({ table }: { table: TrackTable }) {
   return (
     <div className="mt-3 overflow-x-auto" data-testid="track-table">
       <table className="w-full border-collapse text-left text-sm">
-        <caption className="pb-2 text-left font-semibold">{table.caption}</caption>
+        <caption className="pb-2 text-left font-semibold"><InlineField text={table.caption} /></caption>
         <thead>
           <tr>
             {table.columns.map((c) => (
@@ -91,6 +91,8 @@ export function TrackStepView({ step, number, done, onToggle }: { step: TrackSte
   const lang = useI18n((s) => s.lang)
   const tr = (key: string) => t(key, lang)
   const checkId = `track-done-${step.id}`
+  // The 31 «Hecho» boxes share one label; the step title, as their description, tells them apart.
+  const titleId = `track-title-${step.id}`
   return (
     <li
       className={`rounded-lg border p-4 ${done ? 'border-green-500/40 bg-green-500/5' : 'border-border bg-card'}`}
@@ -99,7 +101,7 @@ export function TrackStepView({ step, number, done, onToggle }: { step: TrackSte
       data-done={done ? '1' : '0'}
     >
       {step.exercise && <p className="text-xs font-semibold uppercase tracking-wide text-primary">{tr('track.exercise.kicker')}</p>}
-      <h3 className="flex items-baseline gap-2 text-lg font-semibold">
+      <h3 id={titleId} className="flex items-baseline gap-2 text-lg font-semibold">
         <span className="text-sm tabular-nums text-muted-foreground">{number}</span>
         <InlineText text={step.title} />
       </h3>
@@ -137,7 +139,7 @@ export function TrackStepView({ step, number, done, onToggle }: { step: TrackSte
       )}
       <Fixes step={step} label={tr('track.fixes')} />
       <div className="mt-3 flex items-center gap-2">
-        <input id={checkId} type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} className="h-5 w-5 accent-green-600" data-testid="track-step-done" />
+        <input id={checkId} type="checkbox" checked={done} onChange={(e) => onToggle(e.target.checked)} aria-describedby={titleId} className="h-5 w-5 accent-green-600" data-testid="track-step-done" />
         <label htmlFor={checkId} className="text-sm font-medium">
           {tr('track.done')}
         </label>

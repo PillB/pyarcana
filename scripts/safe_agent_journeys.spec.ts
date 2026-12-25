@@ -408,4 +408,128 @@ test.describe('Lesson navigation journeys', () => {
     await expect(page.getByTestId('section-next-inline')).toHaveText(/Siguiente: Hacemos juntos/)
     await context.close()
   })
+
+  // UX report, 21 Dec 2026 (M8): at 390px the Sesión 0 banner squeezed its text into a column of
+  // one or two words a line beside the button. Correct: the button wraps below and the title fits
+  // on one line. Defect: the text box keeps a zero flex basis and the title takes 4 lines.
+  test('on a phone the Sesión 0 banner keeps its text readable and moves the button below', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S01`)
+    const banner = page.getByTestId('setup-intro-link')
+    await expect(banner).toBeVisible({ timeout: 20000 })
+    const title = banner.locator('p.font-semibold')
+    const box = await title.boundingBox()
+    const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+    const lines = Math.round((box?.height ?? 0) / lineHeight)
+    expect(lines, `the banner title wraps to ${lines} lines at 390px (width ${box?.width}px); expected 1`).toBe(1)
+    const link = banner.getByRole('link')
+    const linkBox = await link.boundingBox()
+    expect(linkBox!.y, 'the button should sit below the text, not beside it').toBeGreaterThan(box!.y + box!.height)
+    await context.close()
+  })
+
+  // UX report (polish): the open section's step list in the menu was centred while every other
+  // menu entry is left-aligned. Correct: every step label starts at the same x. Defect: centred
+  // labels start at different x because «Teoría» and «Hacemos juntos» differ in length.
+  test('the open section\'s step labels in the menu are left-aligned', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S01`)
+    await expect(page.getByTestId('sidebar-substep-theory')).toBeVisible({ timeout: 20000 })
+    const starts: number[] = []
+    for (const step of ['theory', 'ido', 'wedo', 'youdo', 'quiz']) {
+      const label = page.getByTestId(`sidebar-substep-${step}`).locator('span').first()
+      starts.push(await label.evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return Math.round(range.getBoundingClientRect().left)
+      }))
+    }
+    expect(Math.max(...starts) - Math.min(...starts), `label text starts at x = ${starts.join(', ')}`).toBeLessThanOrEqual(1)
+    await context.close()
+  })
+
+  // UX round 2 (25 Dec 2026): on a phone the menu drawer kept focus on the button behind its
+  // overlay and ignored Escape. Correct: opening moves focus into the drawer, Escape closes it and
+  // focus returns to the menu button. Defect: focus stays outside and Escape leaves it open.
+  test('on a phone the menu drawer takes focus, closes on Escape and gives focus back', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S01`)
+    await expect(page.getByTestId('section-root')).toBeVisible({ timeout: 20000 })
+    const menuButton = page.locator('header button[aria-label="Abrir menú"]')
+    await menuButton.click()
+    const drawer = page.locator('aside.fixed')
+    await expect(drawer).toBeVisible()
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('aside')), {
+      message: 'focus did not move into the open drawer',
+    }).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(drawer, 'Escape did not close the drawer').toBeHidden()
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label')), {
+      message: 'focus did not return to the menu button',
+    }).toBe('Abrir menú')
+    await context.close()
+  })
+
+  // UX round 3 (25 Dec 2026): a saved-progress entry from the first schema version that lacks a
+  // field made every page throw and show «Algo salió mal»; reloading read the same entry again, so
+  // the learner was locked out. Correct: the section renders with the saved completion kept.
+  // Defect: the global error page.
+  test('a stored progress entry missing fields still opens the course', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.addInitScript(() => {
+      localStorage.setItem('python-ds-progress', JSON.stringify({ state: { completedSections: ['S01'] }, version: 0 }))
+    })
+    await page.goto(`${HOME}#S01`)
+    await expect(page.getByTestId('section-root'), 'the course did not render; the global error page is likely showing').toBeVisible({ timeout: 20000 })
+    await expect(page.getByText('Algo salió mal')).toHaveCount(0)
+    await context.close()
+  })
+
+  // UX round 3 (25 Dec 2026): a section's code arrives as a separate chunk. The published retry
+  // plugin retried with `?cb=…`, which Next.js encodes into the file name, so every retry was a 404
+  // and every failed chunk reloaded the page; offline, that reload showed the browser's offline
+  // page instead of the course. Correct: one dropped request is retried in place, and offline the
+  // page waits and loads the section when the connection returns. Defect: a reload (the marker on
+  // window is gone) or the browser error page.
+  test('a dropped section chunk is retried in place, and offline the page waits instead of reloading', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await dismissTour(page)
+    await page.goto(`${HOME}#S02`)
+    await expect(page.getByTestId('section-root')).toBeVisible({ timeout: 20000 })
+    await page.evaluate(() => { (window as unknown as { __noReload: boolean }).__noReload = true })
+    const alreadyLoaded = new Set(await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name)))
+    let dropped = ''
+    await page.route('**/_next/static/chunks/**', (route) => {
+      const url = route.request().url()
+      if (!dropped && !alreadyLoaded.has(url)) {
+        dropped = url
+        return route.abort('internetdisconnected')
+      }
+      return route.continue()
+    })
+    await page.evaluate(() => { location.hash = '#S03' })
+    await expect(page.getByTestId('section-root')).toContainText('Decisiones', { timeout: 20000 })
+    expect(dropped, 'no new chunk was requested for S03, so this test proved nothing').not.toBe('')
+    expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload), 'the page reloaded instead of retrying').toBe(true)
+    await page.unroute('**/_next/static/chunks/**')
+
+    await context.setOffline(true)
+    await page.evaluate(() => { location.hash = '#S30' })
+    await page.waitForTimeout(3000)
+    expect(page.url(), 'offline, the page left the course').toContain('#S30')
+    await context.setOffline(false)
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await expect(page.getByTestId('section-root'), 'the section did not load after the connection returned').toContainText('S30', { timeout: 20000 })
+    expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload), 'the page reloaded while offline').toBe(true)
+    await context.close()
+  })
 })

@@ -6,6 +6,14 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+/**
+ * chore(lint): the cyclomatic complexity ceiling (McCabe 1976; NIST SP 500-235 section 2.5).
+ * `scripts/complexity_gate.mjs` applies it to TypeScript as a ratchet and reads the Python twin,
+ * `[tool.ruff.lint.mccabe] max-complexity` in pyproject.toml, which must hold the same number.
+ * Raising it needs a written justification and the owner's approval (AGENTS.md, chore(lint)).
+ */
+export const COMPLEXITY_CEILING = 10;
+
 const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
   rules: {
     // TypeScript rules

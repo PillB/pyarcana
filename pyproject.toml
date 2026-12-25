@@ -1,0 +1,19 @@
+# Lint configuration for the repository's own Python (scripts/, tools/, tests/).
+# This file holds no packaging metadata: the repository is not a Python package.
+#
+# chore(lint): cyclomatic complexity ceiling. Must equal COMPLEXITY_CEILING in eslint.config.mjs;
+# tests/adversarial/test_complexity_ceiling_py.py and scripts/complexity_gate.mjs check both.
+# Existing debt is counted by the ratchet in scripts/complexity_gate.mjs (baseline in
+# audit/fixer/complexity_baseline.json); raising the number needs the owner's written approval.
+#
+# Lesson ruff checks (S01) run in their own temporary folders with their own pyproject.toml, so
+# nothing here changes what a learner's `ruff check` reports.
+
+[tool.ruff]
+extend-exclude = [".venv-content", "node_modules", ".claude", ".ci-static", "out", ".next"]
+
+[tool.ruff.lint]
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
