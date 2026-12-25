@@ -153,7 +153,7 @@ jobs:
       # The CP-N1 suites run against the reference, and the untouched starter must fail. The
       # generator guard and mutant checks run in adversarial-unit
       # (test_capstone_generators_hand_maintained.py, test_cp_n1_{a,b,c}_contract.py,
-      # test_cp_n2_a_contract.py, test_cp_n2_b_contract.py).
+      # test_cp_n2_a_contract.py, test_cp_n2_b_contract.py, test_cp_n2_c_contract.py).
       - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
         name: CP-N1-A contract suite (reference; the untouched starter must fail)
         run: |
@@ -188,6 +188,14 @@ jobs:
           CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
           if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
         working-directory: course-state/capstones/CP-N2-B
+
+      # CP-N2-C uses only the standard library (csv, hashlib, re, datetime): no new pins.
+      - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
+        name: CP-N2-C contract suite (reference; the untouched starter must fail)
+        run: |
+          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
+          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
+        working-directory: course-state/capstones/CP-N2-C
 
       - if: ${{ !cancelled() && steps.pytest.outcome == 'success' }}
         name: CP-N4-C OTLP export suite
