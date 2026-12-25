@@ -2040,13 +2040,13 @@ if __name__ == "__main__":
       },
       {
         question: "Performance budget en CI:",
-        options: ["Es opcional si el PR «se siente» más rápido", "Solo se mide en prod un año después", "Reemplaza tests funcionales de matching", "Falla si se rompe el límite acordado sobre el fixture"],
+        options: ["Es opcional si el PR «se siente» más rápido en la máquina de quien lo escribió", "Solo se mide en prod un año después", "Reemplaza tests funcionales de matching", "Falla si se rompe el límite acordado sobre el fixture"],
         correctIndex: 3,
         explanation: "El test de regresión de performance debe poder poner en rojo el PR cuando se viola el budget.",
       },
       {
         question: "Microoptimizar un 2 % sin medición:",
-        options: ["Best practice si el código queda más opaco", "Teatro; prioriza claridad y cambios algorítmicos medidos", "Obligatorio antes de todo blocking", "Invalida la mediana del bench"],
+        options: ["Buena práctica: un 2 % acumulado en muchos PR termina siendo una mejora grande", "Teatro; prioriza claridad y cambios algorítmicos medidos", "Obligatorio antes de todo blocking", "Invalida la mediana del bench"],
         correctIndex: 1,
         explanation: "El costo total incluye bugs y review; sin medición, el 2 % es ruido y a menudo pérdida neta.",
       },

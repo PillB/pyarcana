@@ -2109,19 +2109,19 @@ if __name__ == "__main__":
       },
       {
         question: "Backpressure evita:",
-        options: ["Solo tests", "Checkpoints", "SLOs", "Colas infinitas y OOM"],
+        options: ["Que los tests de carga tarden demasiado en CI", "Checkpoints", "SLOs", "Colas infinitas y OOM"],
         correctIndex: 3,
         explanation: "Una cola con maxsize acota memoria y fuerza al productor a esperar o rechazar bajo pico.",
       },
       {
         question: "Idempotencia permite:",
-        options: ["Reejecutar sin side effects duplicados", "Duplicar cobros", "Borrar DLQ siempre", "Ignorar corr ids"],
+        options: ["Reejecutar sin side effects duplicados", "Reintentar sin límite, porque cada reintento deja el sistema en un estado nuevo", "Borrar DLQ siempre", "Ignorar corr ids"],
         correctIndex: 0,
         explanation: "Con idempotency keys, reintentar un paso done no duplica enqueues ni notificaciones.",
       },
       {
         question: "En logs de prod debes:",
-        options: ["PII completa", "Desactivar métricas", "Redactar PII y correlacionar", "No usar case_id"],
+        options: ["PII completa", "Registrar el payload completo de cada caso para poder depurar después", "Redactar PII y correlacionar", "No usar case_id"],
         correctIndex: 2,
         explanation: "Redacción + correlation_id permiten diagnosticar sin exponer identidad; case_id sintético es aceptable.",
       },
@@ -2139,7 +2139,7 @@ if __name__ == "__main__":
       },
       {
         question: "Un mensaje que falla siempre de forma no transitoria debe ir a:",
-        options: ["DLQ con replay controlado", "Retry infinito", "Logs con PII completa", "Proceso sin timeout"],
+        options: ["DLQ con replay controlado", "Una cola de reintentos con espera creciente hasta que el mensaje pase", "Logs con PII completa", "Proceso sin timeout"],
         correctIndex: 0,
         explanation: "La DLQ aísla veneno; el replay se hace caso a caso tras inspección, no en bucle ciego.",
       },

@@ -1895,14 +1895,14 @@ def manifest(artifacts: dict, checklist: dict) -> dict:
  },
  {
  question: "Un PDF con casi sin caracteres en capa de texto suele requerir:",
- options: ["Ignorar el archivo", "Solo openpyxl", "OCR / tratamiento de imagen", "Borrar limitaciones"],
+ options: ["Leerlo con un extractor de texto común y aceptar lo que devuelva", "Solo openpyxl", "OCR / tratamiento de imagen", "Borrar limitaciones"],
  correctIndex: 2,
  explanation:
  "Baja densidad de texto sugiere escaneo/imagen. El contrato marca needs_ocr; no inventa extracción.",
  },
  {
  question: "Paridad en el Reporting Factory significa:",
- options: ["Mismos colores", "Mismo número de páginas", "Mismo reviewer", "Mismas métricas clave en dashboard, Excel y documento"],
+ options: ["Mismos colores", "Que el dashboard, el Excel y el documento tengan el mismo número de páginas", "Mismo reviewer", "Mismas métricas clave en dashboard, Excel y documento"],
  correctIndex: 3,
  explanation:
  "Números reconciliados entre artefactos: el comité no debe ver 28 en Excel y 30 en el DOCX.",
@@ -1923,14 +1923,14 @@ def manifest(artifacts: dict, checklist: dict) -> dict:
  },
  {
  question: "Si la mediana de Madrid no está disponible, ¿cómo debe representarse en el informe?",
- options: ["0.00 para no romper la tabla", "El promedio de Lima", "— (em dash) y documentar missing", "null sin mención en el caption"],
+ options: ["0.00 para no romper la tabla", "El promedio de Lima", "— (em dash) y documentar missing", "null en la celda, sin mencionar en el caption que el dato falta"],
  correctIndex: 2,
  explanation:
  "Missing ≠ 0. Imprimir 0.00 distorsiona sumas y engaña al comité; usa — y declara la ausencia.",
  },
  {
  question: "¿Qué distingue un heading real en un DOCX trazable?",
- options: ["Solo negrita y tamaño 16", "Un comentario HTML en el XML", "El nombre del archivo empieza con Informe", "Estilo Heading 1/2 de Word, verificable al reabrir"],
+ options: ["Solo negrita y tamaño 16", "Un comentario oculto en el XML del documento que marca el párrafo como título", "El nombre del archivo empieza con Informe", "Estilo Heading 1/2 de Word, verificable al reabrir"],
  correctIndex: 3,
  explanation:
  "La auditoría reabre el DOCX y lee style.name (Heading 1, …). La negrita visual sola no es un outline auditable.",

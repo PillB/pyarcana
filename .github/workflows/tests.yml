@@ -134,10 +134,11 @@ jobs:
       - name: Install ruff for the S01 lint checks
         run: python -m pip install ruff==0.16.9
 
-      # CP-N2-A is a pandas capstone (S14-S17). Its contract test and the generator guard run its
-      # package tests, so this job needs the pinned pandas of requirements-content.txt.
-      - name: Install the pinned pandas for the CP-N2-A capstone tests
-        run: python -m pip install numpy==2.2.6 pandas==3.0.5
+      # CP-N2-A is a pandas capstone (S14-S17) and CP-N2-B writes DOCX and PDF (S18-S21). Their
+      # contract tests and the generator guard run the package tests, so this job needs the pins of
+      # requirements-content.txt.
+      - name: Install the pinned libraries for the CP-N2-A and CP-N2-B capstone tests
+        run: python -m pip install numpy==2.2.6 pandas==3.0.5 jinja2==3.1.6 python-docx==1.2.0 reportlab==5.1.0 pypdf==6.16.2 pymupdf==1.28.2
 
       - name: Run adversarial unit tests
         run: npm run test:adversarial
@@ -180,13 +181,13 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install pytest, pinned OTLP descriptors and the pinned pandas (CP-N2-A)
-        run: python3 -m pip install pytest opentelemetry-proto==1.44.0 protobuf numpy==2.2.6 pandas==3.0.5
+      - name: Install pytest, pinned OTLP descriptors and the CP-N2 pins
+        run: python3 -m pip install pytest opentelemetry-proto==1.44.0 protobuf numpy==2.2.6 pandas==3.0.5 jinja2==3.1.6 python-docx==1.2.0 reportlab==5.1.0 pypdf==6.16.2 pymupdf==1.28.2
 
       # The CP-N1 suites run against the reference, and the untouched starter must fail. The
       # generator guard and mutant checks run in adversarial-unit
       # (test_capstone_generators_hand_maintained.py, test_cp_n1_{a,b,c}_contract.py,
-      # test_cp_n2_a_contract.py).
+      # test_cp_n2_a_contract.py, test_cp_n2_b_contract.py).
       - name: CP-N1-A contract suite (reference; the untouched starter must fail)
         run: |
           CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
@@ -210,6 +211,12 @@ jobs:
           CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
           if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
         working-directory: course-state/capstones/CP-N2-A
+
+      - name: CP-N2-B contract suite (reference; the untouched starter must fail)
+        run: |
+          CAPSTONE_TARGET=reference python3 -m pytest tests/test_demo.py -q
+          if CAPSTONE_TARGET=learner python3 tests/test_demo.py; then echo "the untouched starter passed"; exit 1; fi
+        working-directory: course-state/capstones/CP-N2-B
 
       - name: CP-N4-C OTLP export suite
         run: python3 -m pytest tests/test_otel_export.py tests/test_demo.py -q

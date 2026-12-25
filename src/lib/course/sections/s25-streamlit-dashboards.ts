@@ -2009,14 +2009,14 @@ def eval_golden(rows, required=SCHEMA_KEYS):
       },
       {
         question: "¿Cómo se mitiga prompt injection desde un documento procesado con OCR?",
-        options: ["Confiando en el documento porque pasó OCR", "Desactivando logs para ocultar el ataque", "Elevando el texto OCR al rol system", "Tratando el texto como no confiable, sin tools por defecto y sin elevarlo a system"],
+        options: ["Confiando en el texto porque el OCR ya lo extrajo de un documento interno de la empresa", "Desactivando logs para ocultar el ataque", "Elevando el texto OCR al rol system", "Tratando el texto como no confiable, sin tools por defecto y sin elevarlo a system"],
         correctIndex: 3,
         explanation:
           "OCR y emails son no confiables: se delimitan como datos; el control real es privilegio mínimo + HITL.",
       },
       {
         question: "¿Puede el asistente de IA de este curso etiquetar fraude de forma autónoma?",
-        options: ["Sí, si el score del modelo supera 0.99", "Nunca; solo aporta evidencia y borradores para un humano", "Sí, si un manager lo autoriza por chat", "Sí, si la model card del hub lo sugiere"],
+        options: ["Sí, siempre que el score del modelo supere 0.99 y quede registrado en el log", "Nunca; solo aporta evidencia y borradores para un humano", "Sí, si un manager lo autoriza por chat", "Sí, si la model card del hub lo sugiere"],
         correctIndex: 1,
         explanation:
           "Política del curso: score y matching son señales, no veredicto de fraude o parentesco.",

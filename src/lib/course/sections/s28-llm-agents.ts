@@ -1823,14 +1823,14 @@ if __name__ == "__main__":
       },
       {
         question: "Flakes en la suite que bloquea merge del ER se manejan:",
-        options: ["Con determinismo (seed/reloj/sort) y fallo de job si persisten", "Ignorándolos si el promedio del día es verde", "Subiendo reintentos a 100 sin root-cause", "Borrando el test que molesta al pipeline"],
+        options: ["Con determinismo (seed/reloj/sort) y fallo de job si persisten", "Reintentando el job hasta que pase y marcando el test como inestable en el tablero", "Subiendo reintentos a 100 sin root-cause", "Borrando el test que molesta al pipeline"],
         correctIndex: 0,
         explanation:
           "Un CI determinista es el resultado de S28: seed fija, reloj inyectado, orden estable. Reintentar sin root-cause o borrar el test no es fix; la cuarentena documentada es el último recurso.",
       },
       {
         question: "En integración local del ER, sqlite en memoria sirve sobre todo para…",
-        options: ["Reemplazar por completo a Postgres en producción", "Generar PII real de contactos bancarios para el golden", "Evitar documentar encoding NFC/NFD porque “ya funciona en laptop”", "Validar schema, joins de candidatos y cardinalidad sin red ni contenedor"],
+        options: ["Reemplazar a Postgres también en producción, porque ya validó el mismo schema en local", "Generar PII real de contactos bancarios para el golden", "Evitar documentar encoding NFC/NFD porque “ya funciona en laptop”", "Validar schema, joins de candidatos y cardinalidad sin red ni contenedor"],
         correctIndex: 3,
         explanation:
           "Es análogo honesto a testcontainers: prueba lógica de pares y schema en CI local; el dialecto real se re-valida cuando el almacén (S29) sea Postgres. No genera PII ni sustituye producción.",
