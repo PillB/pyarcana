@@ -1532,3 +1532,35 @@ back. Read this list before a section round; every item cost at least one failed
 - **A TS string takes `\n`, not a newline.** A Python patch wrote a real newline inside a
   double-quoted preamble; it was caught on read-back. Write `\\n` in the patch source (the same two
   escaping layers as the S2x starters above).
+## Proposal 16, S33: errors met and how they were closed (25 Dec 2026)
+
+- **`max(set(y), key=y.count)` has no fixed tie policy.** When two labels tie, `max` returns the
+  first maximal item it meets ([built-in `max`](https://docs.python.org/3/library/functions.html#max)),
+  and a set's iteration order for strings follows the hash, which `PYTHONHASHSEED` randomises per
+  process ([`PYTHONHASHSEED`](https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED)).
+  The same lesson code printed `ham` or `spam` depending on the run. Root cause: the code taught
+  "the majority" without saying what a tie returns. Fix: `max(sorted(set(y)), key=y.count)`, and
+  the test runs both forms under twelve hash seeds.
+- **`penalty='none'` is refused by the pinned scikit-learn.** scikit-learn 1.2 deprecated the
+  string and 1.4 removed it; the value is Python `None`
+  ([LogisticRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html),
+  [1.4 changelog](https://scikit-learn.org/stable/whats_new/v1.4.html)). Fixtures that wrote `"none"`
+  taught a value that raises `InvalidParameterError`. Fix: the fixtures use `None`, and the test
+  fits both under `.venv-content`.
+- **A gap of exactly 0.2 was flagged as overfit.** `0.9 - 0.7` is `0.20000000000000007` in binary
+  floating point ([floating-point tutorial](https://docs.python.org/3/tutorial/floatingpoint.html)),
+  so `gap > 0.2` was True on the border. Root cause: the rule compared an unrounded difference.
+  Fix: `round(train - valid, 2)` in the theory, the demo and every exercise, with a border record
+  that passes only when the rounding is there.
+- **Two starter defects cancelled into the pinned PASS.** The T3-B-E1 starter had a lower
+  threshold and an inverted verdict; together they printed the solution's line, so a learner who
+  ran it saw nothing to fix. Root cause: no check that each starter differs from its pin. Fix:
+  one defect only; the section test runs every starter against its pin.
+- **A generator in the You Do starter failed first-use.** `yield` is taught in S35, and
+  `first-use-all` reported `USE_BEFORE_DEFINITION generator`. Fix: `group_folds` returns a list.
+- **A figure cannot move into an optional block.** The plan was to move the neural-net loop
+  figure out of T2-A; `figure-data-schema.test.mjs` forbids a figure in an optional block. Fix:
+  the caption and a new paragraph describe the fit cycle of the logistic regression itself.
+- **The roadmap fixes the T4-A heading.** `learning_roadmap_52_V3.md` (protected) names T4 as
+  "pipeline y tracking mínimo", so the heading stays and its first paragraph defines both terms;
+  the PyTorch and TensorFlow paragraphs moved to an optional block after the neural-net block.

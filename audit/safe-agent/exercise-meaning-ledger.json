@@ -4970,6 +4970,216 @@
       "reason": "WEDO-24.1: a second call with 50 labels in 100 prints global_accuracy, so a constant metric fails. Same task: choose P@k with scarce labels.",
       "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
       "date": "2026-12-25"
+    },
+    {
+      "row": 498,
+      "id": "S33-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "8e8f262b69251374a7cef6896ca0a149ff4da8fb2b0c636719541896b7bb1f6d",
+      "to_fp": "c2238dc2c66b2e5c21d40efb4f60d199413b0e36a800c8c66a0b127a5c748d21",
+      "reason": "WEDO-01: the pin shows the prevalence next to the verdict, so a percentage in place of a proportion prints a different line. Same task: framing and prevalence.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 499,
+      "id": "S33-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "a2ee7d224f6f060dadb007530ec590072e4ba3a5db87919b6b2fdd34001a9651",
+      "to_fp": "7b90a3c9203737dee5eefc95387296c18d8157b7751f356c7d42296ff1a1f551",
+      "reason": "WEDO-02: the adverse target is spelled Is_Fraud and the check lower-cases it; prevalence is range-checked, not compared with 0.25; framing errors return REJECT_FRAMING. Same task: assess a framing record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 500,
+      "id": "S33-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "e0b6023760839f757fbfefb23d4ff613f8683313489ecf3655e6b7eccdca6d9f",
+      "to_fp": "f82e2977fbb7f1bc20e2720a87668b27d4e54359a5e65ec5e64ed23548e334a9",
+      "reason": "WEDO-03: the router prints the prevalence and the framing verdict; a mixed-case target is still rejected. Same task: route a framing record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 501,
+      "id": "S33-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "53804dece02f473b461c6a85bca91b074bca69279edfadca8a8c7bfd9f1f2f9b",
+      "to_fp": "25609cce9a750fb1a4f240c1485bf27f1b8753c08882027d3497f4736142e84e",
+      "reason": "WEDO-04, THEORY-03.2: the majority uses max(sorted(set(y)), key=y.count), a tie policy that does not depend on the hash seed. Same task: dummy, cost and rule baselines.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 502,
+      "id": "S33-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "6792cc4206f869f24496f99438b212f42ad49648cb4891a22ea57104ecc84e39",
+      "to_fp": "e8f5fa676920b5b3fec94d3c7f7e9669e716d901e3c8f842c5e74402cfc86613",
+      "reason": "WEDO-05: the pin shows the cost, and dummy_acc is range-checked. Same task: assess a baseline record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 503,
+      "id": "S33-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "163e1b23b238a13a5a5f93aca568b89c59a38fdd7cac8cae49498d57bac9f92d",
+      "to_fp": "487b10ee779d082d766705f4f55ccdf8eebb0717907452124964effd7c1a56d2",
+      "reason": "WEDO-06: the pin shows the cost and the costs are named as case data. Same task: route a baseline record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 504,
+      "id": "S33-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "438238a7e30ac093de226590a2a570dc091b105ed3ae6eb0a4e00376df7f3ade",
+      "to_fp": "8b8ffc8275a9a0babb47d078c09c6dd1d92c74cfa8aaf968f54d783603775abf",
+      "reason": "WEDO-07: the control is named p0 = σ(0), the feedback states σ(0.2) ≈ 0.55, and the starter's no-penalty defect is penalty=None, the value scikit-learn accepts. Same task: sigmoid, threshold and L2.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 505,
+      "id": "S33-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "85e3dab389dca36b263f3417777b313b5ffa332020e485a47b4d4ece6a3cfc9a",
+      "to_fp": "0894689720d0fc16df9122e06d5d49dc2d388c464f1defebac3f54a0757008e9",
+      "reason": "WEDO-10: a third coefficient (night_ratio -0.5) makes a signed ranking differ from the ranking by |coef|, and the whole ranking is checked. Same task: rank scaled coefficients.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 506,
+      "id": "S33-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "15074531880faae1f7b6ecdb7c1d43ad0c2ef725d51f443b4dae4005fb6b70c4",
+      "to_fp": "8369c3d7ede4feaef1d9a6195a7abc0feb5ea7b24f9f18962e276a777370b43e",
+      "reason": "WEDO-11: an unscaled record and a causal-claim record each fail one rule, so dropping either check shows. Same task: assess a coefficient record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 507,
+      "id": "S33-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "75de4b49b78f8c0aa8e3fab6d311e3c34ece8d5f6bfbb407094606cb9b2080a3",
+      "to_fp": "46e5f1b77560a9bf487a3c462d337d428b3f6e998d28c5c1454ff0ffffff3537",
+      "reason": "WEDO-12: separate unscaled and causal-claim records, each with its own verdict. Same task: route a coefficient record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 508,
+      "id": "S33-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "7930a37d01a721f1fe3e809e07e477f784b36689d72c2f8cec75d6108e90bd73",
+      "to_fp": "e3e2b0b72aeca41a6b2e202fadc84ad111142a384422e3c4aade241b1c929cf9",
+      "reason": "WEDO-13: the vote is checked on [1,0,1] and on [1,0,0], so an any-vote rule fails. Same task: stumps and majority vote.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 509,
+      "id": "S33-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "0af3694d2b3a169a890713af378f22dc2bd37d11edf18b6a388c19e71f5c38ec",
+      "to_fp": "0120702e9a760d9cbdecc30c656697fd875add6f15effe5e071c5119bf50069e",
+      "reason": "WEDO-14: an empty-stump record gets its own verdict (REJECT_EMPTY_STUMP). Same task: assess a stump record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 510,
+      "id": "S33-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "246a0ef56963f38a6ebd7d9d9135648ea2745f83a92f92403763433d0c143b60",
+      "to_fp": "131d9e90663277553de0e229323ea0aff1b087dabfc9df683928bcca7fe2a011",
+      "reason": "WEDO-15: the pin shows the stump predictions. Same task: route a stump record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 511,
+      "id": "S33-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "f59aed733b3940ae1537e0dd84656ac88513ceaf1e1257fb6a67e349a523cc2b",
+      "to_fp": "28aef56cfce85978a0fc0def117873ee6f6ec13be96366d27b5e305ff53fc200",
+      "reason": "WEDO-16: fixture 0.9/0.72 with a rounded gap; the starter's two defects no longer cancel into PASS. Same task: overfit gap and seed.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 512,
+      "id": "S33-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "15ade50163b59dd7b4049e7f541f88ffa0e17a3ddc256c7111194079ff60b050",
+      "to_fp": "220a0c9d12cc5a20c7346000e407ab96d57969d6728509337821f12b80ae875b",
+      "reason": "WEDO-17: a border record 0.8/0.6 passes only when the gap is rounded. Same task: assess a gap record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 513,
+      "id": "S33-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "f9c60b42adb857fc18760291fffebacd1713fe15e0cd519e233f870a9501c58d",
+      "to_fp": "36ba52b72c37975d877fd36f62e4ffa6b7b88daf6e3ea39c604a43b06f97c618",
+      "reason": "WEDO-18: the gap is rounded before the 0.2 threshold, as in the theory. Same task: route a gap record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 514,
+      "id": "S33-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "23d2d72afec07c213b175d65baa3a3cfa8061f587a2a10e8de818760b4604a2d",
+      "to_fp": "76718c8c63b7e2ec7b1d252eb8b07d9c572c7571edb04db66cb8b79f458e3eb0",
+      "reason": "WEDO-20: empty metrics and an empty run_id are separate records, and beats_dummy must be a bool. Same task: assess a run record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 515,
+      "id": "S33-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "d92f7dc67d0f3ead6fd148fae7563553e6efda7970bcdf5b6717e09e493e2987",
+      "to_fp": "430a6a08e0205264480af44ad7952d6565c01ae27900a296c54b9c26590fc38f",
+      "reason": "WEDO-21: a winning and a losing run both continue; empty metrics and empty run_id are rejected separately. Same task: route a run record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 516,
+      "id": "S33-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "39b6c05b2b6bda8290df65c70375f81a6198a36763c14a70e0789392256bc23e",
+      "to_fp": "73e3388bcc78198e51d448b5489983e7625d55cf95f86cce6e21378b0e3c3949",
+      "reason": "WEDO-22: the fold scores average to 0.653 and a second split leaks e1, so the disjointness check must run on both. Same task: group CV contract.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 517,
+      "id": "S33-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "444ab8146cf9791ad1b7f4962651fd3155409d5c637168189eb86bdbb4bcd176",
+      "to_fp": "b506108cbd21e70b31eb47603554a28518665546a04779e504f7c4bcb0194447",
+      "reason": "WEDO-23: the mean is recomputed from fold_scores instead of compared with 0.65. Same task: assess a group-CV record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 518,
+      "id": "S33-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "50564f00775e37e8b8ce8a2bb0318196dc6fb0de09b4a7d6c8673f5df88f260c",
+      "to_fp": "2a79313c1f4201e7b9fc097be21bc59707f5947d090e9de90c1ba905cfb870ec",
+      "reason": "WEDO-24: the pin shows n_groups. Same task: route a group-CV record.",
+      "decided_by": "owner (proposal 16, S33 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
     }
   ]
 }
