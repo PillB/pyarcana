@@ -1942,7 +1942,7 @@ print("draft_email", st["draft_email"], "package", package_e2e()["n2_regression"
     questions: [
       {
         question: "El orden draft_email respecto a approve en el path canónico es:",
-        options: ["Draft antes de approve", "Approve antes de draft_email", "En paralelo sin gate", "Solo schedule"],
+        options: ["Draft antes de approve, para que el humano apruebe el borrador ya escrito", "Approve antes de draft_email", "En paralelo sin gate", "Solo schedule"],
         correctIndex: 1,
         explanation:
           "Aprobación humana precede al borrador final; draft_email solo tras approve con audit.",
@@ -1956,7 +1956,7 @@ print("draft_email", st["draft_email"], "package", package_e2e()["n2_regression"
       },
       {
         question: "Las colas HITL analysis, report y recipient con un solo pending > 0 deben:",
-        options: ["Bloquear draft_email hasta all_clear", "Permitir draft_email igual", "Etiquetar fraude automático", "Borrar el audit previo"],
+        options: ["Bloquear draft_email hasta all_clear", "Permitir draft_email y dejar los pendientes para la siguiente revisión", "Etiquetar fraude automático", "Borrar el audit previo"],
         correctIndex: 0,
         explanation:
           "Triple gate: any(pending > 0) bloquea el borrador; la IA solo propone, no cierra el caso.",
@@ -1970,7 +1970,7 @@ print("draft_email", st["draft_email"], "package", package_e2e()["n2_regression"
       },
       {
         question: "Un item agota reintentos de timeout de export. ¿Dónde debe quedar y con qué atributo mínimo?",
-        options: ["Reinyectado en success sin registro", "En DLQ con owner y razón (p. ej. timeout_exhausted)", "Marcado fraud_labels=1 automáticamente", "Borrado del checkpoint para rehacer todo el batch"],
+        options: ["Reinyectado en success sin registro", "En DLQ con owner y razón (p. ej. timeout_exhausted)", "Marcado fraud_labels=1 automáticamente", "Borrado del checkpoint, para que el siguiente batch lo reintente desde cero"],
         correctIndex: 1,
         explanation:
           "DLQ no es basurero: conserva el item con owner/SLA; no se convierte en fraude ni se pierde sin rastro.",
@@ -1984,7 +1984,7 @@ print("draft_email", st["draft_email"], "package", package_e2e()["n2_regression"
       },
       {
         question: "Si cambias la foto de datos a mitad de un run, la política de metadata del VP es:",
-        options: ["Versionar un nuevo run_id con metadata inmutable al start", "Reescribir el mismo run_id con el nuevo data_cutoff", "Borrar el audit y reutilizar el schedule", "Ignorar metadata y confiar solo en el cron"],
+        options: ["Versionar un nuevo run_id con metadata inmutable al start", "Reescribir el mismo run_id con el nuevo data_cutoff, para no duplicar corridas", "Borrar el audit y reutilizar el schedule", "Ignorar metadata y confiar solo en el cron"],
         correctIndex: 0,
         explanation:
           "Metadata (run_id, trigger, git_sha, data_cutoff, límites) es inmutable al start; un cambio de foto de datos abre un nuevo run_id.",

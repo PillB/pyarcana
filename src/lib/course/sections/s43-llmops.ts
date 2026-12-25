@@ -2403,7 +2403,7 @@ assert status in {"READY", "BLOCKED"}
     questions: [
       {
         question: "¿Qué evidencia permite aprobar `Dockerfile, layers y caché` en CASO-TRU-043?",
-        options: ["un print sin assert ni versión", "una captura de pantalla sin fuente", "dos builds con el mismo lock producen el mismo digest lógico de deps", "datos personales reales para que parezca auténtico"],
+        options: ["un print sin assert ni versión", "una captura de pantalla sin fuente", "dos builds con el mismo lock producen el mismo digest lógico de deps", "una build exitosa en CI con el mismo Dockerfile, aunque el lock no esté fijado"],
         correctIndex: 2,
         explanation: "La teoría exige que dos builds con el mismo lock produzcan el mismo digest lógico de deps; evidencia decorativa o PII no satisface el contrato.",
       },
@@ -2421,13 +2421,13 @@ assert status in {"READY", "BLOCKED"}
       },
       {
         question: "¿Qué tratamiento de secretos en la imagen de `CASO-TRU-043` respeta el alcance del curso?",
-        options: ["hornear la API key en una capa ENV del Dockerfile", "subir `.env` con secretos al repositorio público", "imprimir secretos en logs de health para depurar más rápido", "inyectar secretos solo en runtime y verificar que la imagen no los contiene"],
+        options: ["hornear la API key en una capa ENV del Dockerfile", "subir `.env` con secretos al repositorio público", "pasar los secretos como build args, que no quedan en la imagen final del contenedor", "inyectar secretos solo en runtime y verificar que la imagen no los contiene"],
         correctIndex: 3,
         explanation: "Los secretos se inyectan en runtime; la imagen e inspección no deben contener valores secretos horneados.",
       },
       {
         question: "Un Dockerfile que copia el source antes del lock de dependencias…",
-        options: ["maximiza el caché: solo app cambia y deps no se re-resuelven", "es obligatorio para non-root", "invalida el caché de deps en cada commit de código (reorder a deps_before_app)", "garantiza el mismo digest aunque el lock cambie"],
+        options: ["maximiza el caché: como solo cambia el código, las dependencias no se vuelven a resolver", "es obligatorio para non-root", "invalida el caché de deps en cada commit de código (reorder a deps_before_app)", "garantiza el mismo digest aunque el lock cambie"],
         correctIndex: 2,
         explanation: "Layers deben ir de estable a cambiante: deps/lock antes de app; copiar source primero rompe el caché de dependencias.",
       },

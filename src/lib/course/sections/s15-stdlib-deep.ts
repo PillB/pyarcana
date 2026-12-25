@@ -1938,7 +1938,7 @@ if __name__ == "__main__":
       },
       {
         question: "errors='coerce' en to_numeric:",
-        options: ["Borra la columna", "Convierte inválidos a NaN", "Eleva siempre excepción", "Cambia a string"],
+        options: ["Borra la columna", "Convierte inválidos a NaN", "Lanza una excepción en cuanto encuentra el primer valor inválido", "Cambia a string"],
         correctIndex: 1,
         explanation:
           "`errors='coerce'` convierte valores no parseables a NaN (un nulo numérico) sin tumbar el lote. Debes contar esos NaN en el reporte de coerciones (el dict `{columna: n_fallos}`); no es un permiso para esconder basura.",
@@ -1959,14 +1959,14 @@ if __name__ == "__main__":
       },
       {
         question: "¿Qué hace parse_dates=['fecha'] en read_csv?",
-        options: ["Convierte la columna fecha a datetime en la lectura", "Borra filas con fecha inválida", "Obliga a usar Excel en vez de CSV", "Solo formatea el print de la fecha"],
+        options: ["Convierte la columna fecha a datetime en la lectura", "Descarta al leer las filas cuya fecha no se puede interpretar como datetime", "Obliga a usar Excel en vez de CSV", "Solo formatea el print de la fecha"],
         correctIndex: 0,
         explanation:
           "Parse_dates tipa la columna como `datetime` (un tipo de fecha con el que pandas filtra y ordena temporalmente) en la ingesta; sin eso suele quedar como texto (`str`). La resolución concreta (`[ns]` o `[us]`) depende de la versión y no es el contrato: lo que importa es que sea una fecha, no texto.",
       },
       {
         question: "Si el schema exige la columna 'monto' y el CSV no la trae, ¿qué es lo correcto en esta sección?",
-        options: ["Crear monto=0 en silencio", "Fallar de forma explicable (p. ej. KeyError / missing column)", "Rellenar con la media de otras columnas", "Ignorar el schema y seguir"],
+        options: ["Crear monto=0 en silencio", "Fallar de forma explicable (p. ej. KeyError / missing column)", "Crear la columna monto con la media de las otras columnas numéricas y seguir", "Ignorar el schema y seguir"],
         correctIndex: 1,
         explanation:
           "Fail-closed (fallar de forma segura): si falta una columna del contrato, no inventes defaults ocultos.",
