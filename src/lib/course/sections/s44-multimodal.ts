@@ -15,320 +15,410 @@ export const section44: CourseSection = {
   index: 44,
   title: "CI/CD y seguridad de la cadena de suministro",
   shortTitle: "CI/CD supply chain",
-  tagline: "pipeline que bloquea dependencia insegura o test crítico, publica artefacto verificable y demuestra rollback",
+  tagline: "un pipeline que se detiene ante una dependencia insegura o un test crítico en rojo, publica un artefacto verificable y demuestra que puede volver a la versión anterior",
   estimatedHours: 9,
   level: "Producción gobernada",
   phase: 3,
   icon: "GitBranch",
   accentColor: "bg-gradient-to-br from-amber-500 to-red-600",
   jobRelevance:
-    "En equipos de plataforma y producto en Perú y LatAm, CI/CD y seguridad de la cadena de suministro es lo que separa un deploy «que funcionó anoche» de una versión defendible ante auditoría. Aquí aprendes a entregar un artefacto verificable (digest o hash del binario, SBOM o inventario de componentes, provenance o trazabilidad de quién construyó qué), con aprobación independiente y rollback demostrado en staging dentro del RTO (objetivo de tiempo de recuperación). Cuando un lead de ops en Piura pregunta «¿podemos promover?», tu respuesta es «mismo digest testeado, attestation válida, canary bajo umbral o rollback ensayado», no «el README dice OK».",
+    "En un equipo de plataforma, alguien tiene que responder por lo que se publica. CI/CD (*continuous integration / continuous delivery*, integración y entrega continuas) es el proceso automático que prueba cada cambio y lo lleva hasta producción. Aquí aprendes a entregar un artefacto, es decir, el archivo que se instala, junto con las pruebas de su origen. Son tres: el digest (la huella de su contenido), el SBOM (el inventario de sus componentes) y la provenance (el registro de quién lo construyó y con qué). También ensayas el rollback, la vuelta a la versión anterior, y mides que quepa en el RTO (*recovery time objective*, el tiempo máximo acordado para recuperar el servicio). Cuando la persona que lidera operaciones pregunte si se puede publicar, responderás con esos datos y no con lo que diga el README.",
   learningOutcomes: [
-    { text: "Diseñar una matriz CI (lint → types → tests) sobre runtimes soportados y fallar cerrado si una comprobación crítica queda roja." },
-    { text: "Tratar caches como optimización y artifacts (con digest/retención) como evidencia verificable del build." },
-    { text: "Aplicar least privilege, pin de actions por SHA completo y secret scanning antes de publicar." },
-    { text: "Producir SBOM + provenance enlazados al mismo digest y rechazar attestation divergente." },
-    { text: "Promover entre environments solo con aprobación independiente y sin rebuild del artefacto testeado." },
-    { text: "Ejecutar canary con umbral de error y demostrar rollback al digest previo dentro del RTO." },
-    { text: "Exigir protección de ramas, revisiones y comprobaciones, y notas de versión operables (cambio, riesgo, migración, rollback)." },
-    { text: "Clasificar fallos críticos con bloqueo, logs redactados, dueño y evidencia retenida (no continue-on-error silencioso)." },
+    { text: "Diseñar una matriz de CI (las mismas comprobaciones repetidas en cada versión de Python soportada) que se detenga si lint, tipos o tests salen en rojo." },
+    { text: "Usar la caché (lo ya descargado) para acelerar y el artifact (el archivo que el pipeline guarda), con digest y días de retención, como evidencia del build, la construcción del paquete." },
+    { text: "Dar el permiso mínimo al workflow (el archivo que describe esos pasos automáticos), fijar cada action (un paso escrito por otra persona) por su SHA completo y buscar secretos antes de publicar." },
+    { text: "Enlazar el SBOM y la provenance al digest del artefacto, y rechazar una attestation (declaración firmada) que describa otro." },
+    { text: "Promover entre entornos el mismo digest que pasó los tests, con la aprobación de una persona distinta del autor." },
+    { text: "Lanzar un canary (la versión nueva para una parte pequeña del tráfico), medir su tasa de error y volver al digest previo dentro del RTO." },
+    { text: "Proteger la rama principal con revisiones y comprobaciones, y escribir notas de versión con cambio, riesgo, migración y rollback." },
+    { text: "Tratar un fallo crítico con bloqueo, logs sin secretos, un dueño y la evidencia guardada." },
   ],
   theory: [
     {
-            heading: "¿De dónde salió exactamente lo que está corriendo en producción?",
+      heading: "¿De dónde salió exactamente lo que está corriendo en producción?",
       paragraphs: [
-        "Es una pregunta razonable y, en la mayoría de los equipos, nadie sabe responderla con precisión. Se sabe qué repositorio, más o menos qué commit, probablemente qué versión de las dependencias. «Más o menos» y «probablemente» son suficientes hasta el día en que una librería resulta comprometida y hay que decir, con nombre y fecha, qué se construyó con ella.",
-        "Piensa en la etiqueta de un alimento envasado. No dice solo «galletas»: dice qué lleva, quién lo hizo, en qué planta y en qué fecha. Eso no mejora el sabor — sirve para que, si aparece un problema con un ingrediente, se pueda retirar exactamente lo afectado en lugar de vaciar el supermercado. Un **SBOM** (*Software Bill of Materials*) es esa etiqueta: el inventario de todo lo que entró en tu artefacto.",
-        "La etiqueta sola no basta si cualquiera puede reimprimirla. Por eso el artefacto se identifica por **digest** —una huella criptográfica del contenido, no una etiqueta como `latest` que alguien puede reapuntar mañana— y por eso las dependencias se fijan por SHA inmutable en lugar de por rango de versión. Y por eso existe la **provenance**: un registro firmado de quién construyó qué, con qué entradas y en qué máquina.",
-        "El otro lado de la cadena es el permiso. Un workflow de integración continua suele tener acceso a más de lo que necesita, y ese exceso es lo que convierte un script comprometido en un incidente. El principio es aburrido y funciona: cada paso recibe el permiso mínimo para hacer su trabajo, y nada más.",
-        "La pregunta que atraviesa la sección es de auditoría: **¿puedo demostrar, sin confiar en mi memoria, de dónde salió esto?** Y su corolario práctico — si algo sale mal, ¿puedo volver atrás sin rehacer el camino a mano? Modelas los contratos con la biblioteca estándar sobre `CASO-PIU-044`, un repositorio sintético de operaciones en Piura, sin registro remoto obligatorio ni secretos reales.",
+        "Es una pregunta razonable y, en la mayoría de los equipos, nadie sabe responderla con precisión. Se sabe qué repositorio, más o menos qué commit, probablemente qué versión de las dependencias. «Más o menos» y «probablemente» alcanzan hasta el día en que una librería resulta comprometida. Ese día hay que decir, con nombre y fecha, qué se construyó con ella.",
+        "Piensa en la etiqueta de un alimento envasado. Además de «galletas», dice qué lleva, quién lo hizo, en qué planta y en qué fecha. El sabor es el mismo con etiqueta o sin ella, pero si aparece un problema con un ingrediente se retira exactamente lo afectado, en lugar de vaciar el supermercado. Un **SBOM** (*Software Bill of Materials*, lista de materiales del software) es esa etiqueta: el inventario de todo lo que entró en tu artefacto.",
+        "La etiqueta sola no basta si cualquiera puede reimprimirla. Por eso el artefacto se identifica por su **digest**, una huella criptográfica calculada con el contenido, y no por un nombre como `latest`, que alguien puede apuntar mañana a otro archivo. Por la misma razón, las piezas ajenas se fijan por su identificador inmutable en lugar de por un rango de versiones. La **provenance** completa la cadena: registra quién construyó qué, con qué entradas y en qué máquina.",
+        "El otro lado de la cadena es el permiso. El proceso automático que prueba y publica tu código suele tener acceso a más de lo que necesita, y ese exceso convierte un script comprometido en un incidente. El principio es aburrido y funciona: cada paso recibe el permiso mínimo para hacer su trabajo.",
+        "La pregunta que atraviesa la sección es de auditoría: **¿puedo demostrar, sin confiar en mi memoria, de dónde salió esto?** Y tiene una segunda parte práctica: si algo sale mal, ¿puedo volver atrás sin rehacer el camino a mano? Modelas los controles con la biblioteca estándar sobre `CASO-PIU-044`, un repositorio sintético de operaciones en Piura. No necesitas un registro remoto de paquetes ni secretos reales.",
       ],
       callout: {
         type: "info",
         title: "Gate de promoción",
-        content: "Promociona solo con asserts locales en verde, digest verificable y evidencia retenida. Si falta evidencia o una comprobación crítica falla, el gate se queda en bloqueo.",
+        content: "Un gate es un punto de control que deja pasar o detiene. **Promover** es llevar al siguiente entorno una versión que ya pasó el anterior. En esta sección, el gate de promoción pide comprobaciones en verde, un digest verificable y evidencia guardada; si falta algo, se detiene.",
       },
     },
     {
       heading: "Contrato de la sección (referencia)",
       optional: true,
       paragraphs: [
-        "Bloque de referencia. Reúne el entregable, el orden de los subtemas y los criterios de promoción.",
-        "**Producto incremental.** Un pipeline con controles de cadena de suministro que un auditor podría re-ejecutar. Recibes un commit revisado, dependencias fijadas por lockfile y un workflow con permisos mínimos. Entregas un artefacto identificado por digest, su SBOM, su provenance y evidencia de promoción y rollback. El gate bloquea si un test crítico está rojo, si un secreto aparece en logs, si una dependencia insegura no está fijada o si falta la attestation.",
-        "**Orden de los subtemas.** T1 arma las matrices de verificación. T2 pasa a permisos, secretos y SBOM. T3 cubre entornos, canary y rollback. T4 cierra con protección de ramas y fallos auditables.",
+        "Bloque de referencia, no de lectura obligatoria. Reúne el entregable, el orden de los subtemas y los criterios de promoción.",
+        "**Producto incremental.** Un **pipeline** (los pasos automáticos que van del commit a producción) cuyos controles otra persona podría repetir. Recibes un commit revisado, dependencias fijadas en un **lockfile** (el archivo con la versión exacta de cada paquete) y un workflow con permisos mínimos. Entregas un artefacto identificado por digest, su SBOM, su provenance, y la evidencia de la promoción y del rollback. El gate se detiene ante un test crítico en rojo, un secreto en los logs o una dependencia insegura que nadie revisó. También si falta la declaración firmada del origen.",
+        "**Cómo se decide en los ejercicios.** Cada control tiene tres salidas. Con los datos completos y las reglas cumplidas, sigue. Si una regla se rompe (un incumplimiento o *breach*), devuelve su código de bloqueo. Si falta un dato, lo pide. Cuando pasan las dos cosas a la vez, actúa primero sobre lo que ya se sabe roto: completar la ficha no arregla un secreto publicado.",
+        "**Orden de los subtemas.** T1 arma las comprobaciones y su evidencia. T2 pasa a permisos, secretos, SBOM y provenance. T3 cubre entornos, canary y rollback. T4 cierra con la protección de la rama y el registro de los fallos.",
       ],
       code: {
         language: 'python',
         title: "s44_map_contract.py",
-        code: `def section_contract():
+        code: `def revisar_version(v: dict) -> dict[str, bool]:
+    # Cada control se calcula con los datos; nadie marca casillas a mano
     return {
-        "case": "CASO-PIU-044",
-        "gates": ["critical_tests_green", "sbom_provenance", "approval_then_rollback_demo"],
-        "supply_chain_cicd": True,
-        "unpinned_vuln_dep_ok": False,
+        "critical_tests_green": all(v["checks"].values()),
+        "sbom_provenance": len({v["artifact"], v["sbom_subject"], v["provenance_subject"]}) == 1,
+        "independent_approval": v["approved_by"] not in ("", v["author"]),
+        "rollback_demo": v["rollback_seconds"] <= v["rto_seconds"],
     }
 
-c = section_contract()
-print("case", c["case"])
-print("supply_chain_cicd", c["supply_chain_cicd"])
-print("unpinned_vuln_dep_ok", c["unpinned_vuln_dep_ok"])
+borrador = {
+    "case": "CASO-PIU-044",
+    "checks": {"lint": True, "types": True, "tests": True},
+    "artifact": "digest-A", "sbom_subject": "digest-A", "provenance_subject": "digest-A",
+    "author": "autora", "approved_by": "autora",
+    "rollback_seconds": 75, "rto_seconds": 120,
+}
+print("case", borrador["case"])
+for control, cumple in revisar_version(borrador).items():
+    print(control, cumple)
 `,
         output: `case CASO-PIU-044
-supply_chain_cicd True
-unpinned_vuln_dep_ok False`,
+critical_tests_green True
+sbom_provenance True
+independent_approval False
+rollback_demo True`,
+      },
+      callout: {
+        type: "info",
+        title: "Qué mide este contrato",
+        content: "Cada línea es un control de la sección. El borrador falla en `independent_approval` porque quien escribió el cambio también lo aprobó. No hace falta memorizar los nombres.",
       },
     },
     {
       heading: "lint/types/tests y matrices",
       figure: {
-        id: "S44-permission-scope",
+        id: "S44-supply-chain",
         caption:
-          "Un tag como v4 se puede mover; el SHA no. Esa es toda la diferencia entre un pin y una esperanza.",
+          "Las comprobaciones rápidas van antes que las costosas, y el permiso de escritura aparece cuando los tests ya pasaron.",
         alt:
-          "Tres guardas sobre el permiso del workflow, el del job de release y el pin de la action.",
+          "Cinco etapas: lint, types, tests, firmar y publicar, con la frontera del permiso de escritura después de los tests.",
       },
       subtopicId: "S44-T1-A",
       paragraphs: [
-        "Un pipeline de supply chain no empieza publicando: empieza **certificando el código**. CI ejecuta comprobaciones **rápidas antes de las costosas** (lint → types → tests) para fallar barato. La **matriz** solo cubre runtimes/OS que el equipo realmente soporta (p. ej. Python 3.11 y 3.12), no una combinatoria infinita que gasta minutos y oculta la señal. Un test verde sin logs ni artifact no es gate: es un semáforo sin evidencia. El dict del lab mapea claves de un workflow real (`on`, `permissions`, `matrix`, `steps`).",
-        "Contrato de CI rápido. Entrada: commit con lockfile y lista de runtimes soportados. Salida: `lint`, `types` y `tests` en **AND** sobre exactamente la matriz soportada. Error de gate: una comprobación roja o una versión fuera de matriz → `FAIL_CI_GATE`. Incertidumbre: falta el campo `supported` → `REVIEW_MATRIX`. Este subtema no publica artefactos; solo certifica que el código es apto para los pasos costosos de supply chain.",
-        "En `CASO-PIU-044-1A` el repo de ops de Piura declara la matriz `{'3.11','3.12'}` y los pasos `lint/typecheck/test`. El PR solo avanza si las tres comprobaciones pasan y la matriz ejecutada coincide con la soportada. Si falta `supported`, no se asume “todo OK”: se deriva a revisión de matriz. Sin secretos reales ni PII; la evidencia son los logs retenidos del job.",
+        "**CI** (integración continua) significa que cada cambio se prueba solo, en una máquina limpia, antes de unirse al código de todos. En GitHub lo ejecuta **GitHub Actions**, el servicio de automatización, a partir de un **workflow**: un archivo YAML guardado en `.github/workflows/`. Ese archivo dice cuándo arrancar (`on`), con qué permisos (`permissions`) y qué trabajos hacer (`jobs`). Cada **job** corre en su propia máquina una lista de pasos (`steps`).",
+        "Los pasos van de lo barato a lo caro. El **lint** revisa el estilo y los errores evidentes, como el que configuraste en S01. El paso `types` compara las anotaciones de tipo con el uso real, y los `tests` ejecutan el código. Los tres se unen con `and`: con `or` bastaría un lint en verde para aprobar un commit cuyos tests fallan. La **matriz** repite todo en cada versión de Python que el equipo soporta. Si el servicio promete 3.11 y 3.12 y solo se probó 3.12, falta la mitad de la prueba.",
+        "En `CASO-PIU-044-1A`, el repositorio soporta `{3.11, 3.12}`, así que la matriz ejecutada tiene que ser exactamente ese conjunto. Una versión de más gasta minutos en algo que nadie mantiene, y una de menos deja un hueco. Un paso en rojo o una matriz distinta devuelven `FAIL_CI_GATE`. Si nadie declaró las versiones soportadas, no hay con qué comparar y la salida es `REVIEW_MATRIX`, una pregunta para el equipo.",
       ],
       code: {
         language: 'python',
         title: "lint_types_tests_matrix.py",
-        code: `# Superficie real de un workflow GHA modelada en dict (stdlib).
-# Equivale a:
-#   on: [pull_request, push]
-#   permissions: { contents: read }
-#   strategy.matrix.python: [3.11, 3.12]
-#   steps: lint → typecheck → test  (barato → caro)
-def ci_plan(py_versions, steps, fail_fast=True):
-    return {
-        "on": ["pull_request", "push"],
-        "permissions": {"contents": "read"},
-        "strategy": {"matrix": {"python": list(py_versions)}, "fail-fast": fail_fast},
-        "steps": list(steps),
-    }
+        code: `# El archivo .github/workflows/ci.yml escrito como dict de Python
+WORKFLOW = {
+    "on": ["pull_request", "push"],
+    "permissions": {"contents": "read"},
+    "jobs": {"check": {
+        "matrix": {"python": ["3.11", "3.12"]},
+        "steps": ["lint", "types", "tests"],
+    }},
+}
+SOPORTADAS = {"3.11", "3.12"}
 
-p = ci_plan(["3.11", "3.12"], ["lint", "typecheck", "test"])
-print("matrix", p["strategy"]["matrix"]["python"])
-print("steps", p["steps"])
-print("permissions", p["permissions"])`,
-        output: `matrix ['3.11', '3.12']
-steps ['lint', 'typecheck', 'test']
-permissions {'contents': 'read'}`,
+job = WORKFLOW["jobs"]["check"]
+corridas = [(py, paso) for py in job["matrix"]["python"] for paso in job["steps"]]
+print("corridas", len(corridas), "primera", corridas[0])
+
+resultados = {"lint": True, "types": True, "tests": False}
+
+# Error: con any, un lint en verde aprueba un commit que falla los tests
+print("error: aprueba", any(resultados.values()))
+
+# Corrección: los tres pasos en verde y la matriz completa
+def ci_ok(resultados: dict, matriz: set) -> bool:
+    return all(resultados.values()) and matriz == SOPORTADAS
+
+verde = {**resultados, "tests": True}
+print("correccion: aprueba", ci_ok(resultados, {"3.11", "3.12"}))
+print("todo en verde", ci_ok(verde, {"3.11", "3.12"}))
+print("sin probar 3.11", ci_ok(verde, {"3.12"}))`,
+        output: `corridas 6 primera ('3.11', 'lint')
+error: aprueba True
+correccion: aprueba False
+todo en verde True
+sin probar 3.11 False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Evidencia mínima de S44-T1-A: Lint, types y tests en AND sobre la matriz soportada. Un check rojo o una versión fuera de matriz → `FAIL_CI_GATE`; sin `supported` → `REVIEW_MATRIX`.",
+        content: "Evidencia mínima de un commit aprobado: lint, tipos y tests en verde en todas las versiones soportadas. Un paso en rojo o una matriz distinta devuelven `FAIL_CI_GATE`; sin la lista de versiones soportadas, `REVIEW_MATRIX`.",
       },
     },
     {
       heading: "caches, artifacts y condiciones",
-      figure: {
-        id: "S44-supply-chain",
-        caption:
-          "Rápidos antes que costosos, y el token con contents: read hasta el job que realmente publica.",
-        alt:
-          "Cinco etapas de lint a publicar, con la frontera del permiso de escritura tras los tests.",
-      },
       subtopicId: "S44-T1-B",
       paragraphs: [
-        "La **caché** acelera las instalaciones (pip/npm), pero **no es fuente de verdad**: un `cache hit` no prueba que el build sea reproducible. El **artifact** (wheel, SBOM, logs) lleva digest y retención porque es la evidencia que otro job o auditor puede re-descargar. Las **condiciones** del workflow (`if:`, filtros de branch/tag/fork) deben cubrir los caminos de release; un tag de prod sin los mismos gates que `main` es un atajo peligroso.",
-        "Contrato de evidencia de build. Entrada: clave de cache ligada al lockfile, flag de que un cache miss aún produce resultado correcto, digest del artifact y política de retención, más cobertura de condiciones en tags. Salida: cache opcional + artifact verificable (`sha256:…`, retención ≥ 7 días) + condiciones completas. Breach: cache global sin lock, digest `latest`, retención 0 o tags sin gates → `DISCARD_PIPELINE_RESULT`. Incertidumbre: falta `conditions_cover_tags` → `INSPECT_WORKFLOW_CONDITION`.",
-        "En `CASO-PIU-044-1B` el equipo de Piura usa `cache_key` prefijado con `lock-` (derivado del hash del lockfile). Si la cache falla, el job sigue y produce el wheel con digest; solo entonces se adjunta el artifact. Publicar un artifact sin digest o omitir gates en tags de release se trata como resultado no confiable.",
+        "La **caché** guarda lo que ya se descargó para no repetir la instalación en cada ejecución. Es una ayuda de velocidad, y su contenido depende de la **clave** con que se guardó. Si la clave es un nombre fijo, una dependencia que cambió en el lockfile sigue saliendo de la caché con la versión de ayer. Si la clave se calcula con el contenido del lockfile, un cambio produce una clave nueva y la instalación se hace otra vez.",
+        "El **artifact** es el archivo que un job guarda para que otro job o un auditor lo descargue: el **wheel** (el paquete instalable de Python), un reporte o los logs. Sirve como evidencia si lleva un digest completo, `sha256:` más 64 caracteres hexadecimales, y si se conserva el tiempo acordado. En este caso son 7 días o más. Un nombre como `latest` no identifica un contenido, y `sha256:def` es una huella cortada que nadie puede volver a comprobar.",
+        "Las **condiciones** (`if:`) deciden cuándo corre cada job. El error típico es exigir los controles en `main` y olvidar los tags, las etiquetas de Git que marcan una versión; entonces basta publicar con un tag para saltárselos. En `CASO-PIU-044-1B`, el control también pide que el job funcione con la caché vacía. Una regla rota devuelve `DISCARD_PIPELINE_RESULT`: el resultado se descarta. Si nadie sabe si las condiciones cubren los tags, `INSPECT_WORKFLOW_CONDITION` pide abrir el workflow y mirar.",
       ],
       code: {
         language: 'python',
         title: "caches_artifacts_conditions.py",
-        code: `def cache_key(lock_hash: str) -> str:
-    """Clave ligada al lockfile: la cache no es fuente de verdad."""
-    return f"lock-{lock_hash[:8]}"
+        code: `import hashlib
+import re
 
-def publish_if(success: bool, digest: str, retention_days: int) -> dict:
-    """Solo publica artifact verificable si el job tuvo éxito."""
-    ok = success and digest.startswith("sha256:") and retention_days >= 7
-    return {
-        "cache_key": cache_key("abcdef12deadbeef"),
-        "artifacts": [{"name": "wheel", "digest": digest}] if ok else [],
-        "if": "on_success" if success else "skip",
-        "publishable": ok,
-    }
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
-r = publish_if(True, "sha256:def", 14)
-print("cache_key", r["cache_key"])
-print("artifacts", r["artifacts"])
-print("publishable", r["publishable"])`,
-        output: `cache_key lock-abcdef12
-artifacts [{'name': 'wheel', 'digest': 'sha256:def'}]
-publishable True`,
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+def instalar(cache: dict, clave: str, version_del_lock: str) -> str:
+    return cache.get(clave, version_del_lock + " (descargado hoy)")
+
+def clave_de(lock: bytes) -> str:
+    return "lock-" + hashlib.sha256(lock).hexdigest()[:8]
+
+lock_ayer, lock_hoy = b"requests==2.31.0", b"requests==2.32.0"
+
+# Error: con una clave fija, la caché tapa el cambio del lockfile
+cache = {"deps": "requests 2.31.0"}
+print("error: instala", instalar(cache, "deps", "requests 2.32.0"))
+
+# Corrección: la clave sale del lockfile, así que hoy es otra
+cache = {clave_de(lock_ayer): "requests 2.31.0"}
+print("correccion: instala", instalar(cache, clave_de(lock_hoy), "requests 2.32.0"))
+
+def es_evidencia(digest: str, dias: int) -> bool:
+    return DIGEST.fullmatch(digest) is not None and dias >= 7
+
+wheel = b"ops_jobs 1.4.1"
+print("wheel con digest", es_evidencia(huella(wheel), 14))
+print("latest", es_evidencia("latest", 14))
+print("huella cortada", es_evidencia("sha256:def", 14))`,
+        output: `error: instala requests 2.31.0
+correccion: instala requests 2.32.0 (descargado hoy)
+wheel con digest True
+latest False
+huella cortada False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Antes de promover S44-T1-B, La caché acelera; el artifact con digest y retención es la evidencia. Tags de release sin los mismos gates que `main` → `DISCARD_PIPELINE_RESULT`.",
+        content: "Antes de promover un build, recuerda que la caché acelera y el artifact demuestra. Una clave que no sale del lockfile, un digest incompleto, menos de 7 días de retención o tags sin controles devuelven `DISCARD_PIPELINE_RESULT`.",
       },
     },
     {
       heading: "permisos mínimos, pinning y secret scanning",
+      figure: {
+        id: "S44-permission-scope",
+        caption:
+          "El workflow lee por defecto y solo el job de release escribe. El tag v5 puede cambiar de commit; un SHA completo, no.",
+        alt:
+          "Tres reglas: permiso de lectura para todo el workflow, permiso de escritura solo en el job de release, y una action sin SHA de 40 caracteres no está fijada.",
+      },
       subtopicId: "S44-T2-A",
       paragraphs: [
-        "El token del workflow es un **atacante en potencia** si tiene write amplio. Least privilege empieza en `permissions:` (p. ej. `contents: read`) y solo eleva en jobs que publican. Las **actions** de terceros se pinnan por **SHA completo de commit** (40 hex), no por tag flotante `v4` ni stub corto: el tag se puede mover; el SHA no. **Secret scanning** (gitleaks u equivalente) bloquea si hay hits en el diff o en logs. Lee el esqueleto YAML de abajo: es la superficie real de GitHub Actions modelada aquí con stdlib.",
-        "Contrato de endurecimiento del workflow. Entrada: mapa de permisos del token, referencia de action, conteo de secret hits y flag de dependency review. Salida: los permisos declarados **a nivel de workflow** ⊆ {read, none}, action pinned por SHA de 40 hex, `secret_hits == 0` y review de deps. El alcance importa: la regla acota el permiso **por defecto** que hereda todo job, no prohíbe que un job de release declare `contents: write` para sí mismo. Esa es justamente la forma de least privilege que se busca — el techo bajo por defecto, la excepción explícita y acotada al job que la necesita. Breach (write amplio, pin ausente, secreto en logs) → `REVOKE_AND_ROTATE`. Incertidumbre: falta `dependency_review` → `SECURITY_APPROVAL`.",
-        "En `CASO-PIU-044-2A` el workflow de Piura usa `contents: read` y `actions/checkout@` + SHA de 40 hex (p. ej. `b4ffde65…`). Si un job de release necesita `write`, se declara solo en ese job — no a nivel de workflow. Un tag `@v4` o un stub corto no cuenta como pin. Un `secret_hits > 0` obliga a rotar credenciales antes de reintentar el pipeline; no se “limpia el log” a mano para pasar el scan.",
+        "GitHub entrega a cada ejecución un **token**, una credencial temporal con la que el workflow lee o modifica el repositorio. Cualquier paso que corra dentro del job puede usarlo, también uno escrito por terceros. De ahí el **permiso mínimo** (*least privilege*), el mismo criterio que aplicaste a los scopes en S42: `contents: read` para todo el workflow, y `write` declarado solo en el job que publica. Al escribir `permissions`, lo que no nombras queda en `none`.",
+        "Una **action** es un paso ya escrito que reutilizas con `uses:`. La puedes pedir por tag (`@v5`) o por el **SHA** completo del commit, sus 40 caracteres hexadecimales. El dueño del repositorio, o quien robe su cuenta, puede mover un tag a otro commit. En marzo de 2025, alguien apuntó los tags de `tj-actions/changed-files` a un commit que escribía en los logs los secretos de cada pipeline. Quien usaba un SHA anterior siguió ejecutando el código que había revisado. Fijar la versión así se llama *pinning*.",
+        "El **secret scanning** busca credenciales en el código y en los logs; gitleaks es una herramienta conocida para hacerlo. Si encuentra una, borrar la línea no basta, porque pudo copiarse antes: hay que rotarla, es decir, anularla y emitir otra. La **revisión de dependencias** (`dependency_review`) compara los paquetes que añade un pull request con las vulnerabilidades publicadas. En `CASO-PIU-044-2A`, una regla rota devuelve `REVOKE_AND_ROTATE`: se retira el permiso o la action, y se rota el secreto si lo hubo. Si nadie ejecutó la revisión, `SECURITY_APPROVAL` se la pide a seguridad.",
+        "Lee el workflow del ejemplo de arriba abajo. `name` es su nombre y `on` dice que arranca con cada pull request. `permissions` fija el techo de todos los jobs. `check` es un job, `runs-on` elige su máquina, y cada guion de `steps` es un paso: `uses` trae una action y `run` ejecuta un comando.",
       ],
       code: {
         language: 'python',
         title: "min_perms_pin_secret_scan.py",
-        code: `# Esqueleto GHA (YAML como string) — pin por SHA completo, least privilege
-MINI_WORKFLOW = """
-name: piura-ops-ci
+        code: `import re
+
+SHA = re.compile(r"[0-9a-f]{40}")
+SECRETO = re.compile(r"tok_demo_[a-z0-9]{8}")  # formato inventado para el curso
+WORKFLOW = """
+name: ops-ci
 on: [pull_request]
 permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
-      - name: secret-scan
-        run: echo gitleaks-stub-ok
+      - uses: actions/setup-python@v5
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+      - run: pytest
 """
 
-def workflow_security(yaml_text: str) -> dict:
-    pin_ok = False
-    for line in yaml_text.splitlines():
-        if "uses:" in line and "@" in line:
-            ref = line.split("@")[-1].strip()
-            pin_ok = len(ref) == 40 and all(
-                c in "0123456789abcdef" for c in ref.lower()
-            )
-    # bloque permissions: antes de jobs — sin write amplio
-    perms_block = yaml_text.split("permissions:")[-1].split("jobs:")[0]
-    min_perms = "contents: read" in perms_block and "write" not in perms_block
-    secret_scan = "secret-scan" in yaml_text or "gitleaks" in yaml_text
-    return {"min_perms": min_perms, "pinned": pin_ok, "secret_scan": secret_scan}
+def actions_usadas(texto: str) -> list[str]:
+    return [linea.split("uses:")[1].split("#")[0].strip()
+            for linea in texto.splitlines() if "uses:" in linea]
 
-s = workflow_security(MINI_WORKFLOW)
-print("min_perms", s["min_perms"])
-print("pinned", s["pinned"])
-print("secret_scan", s["secret_scan"])`,
-        output: `min_perms True
-pinned True
-secret_scan True`,
+def esta_fijada(action: str) -> bool:
+    return SHA.fullmatch(action.partition("@")[2]) is not None
+
+usadas = actions_usadas(WORKFLOW)
+# Error: comprobar una sola action deja pasar la otra
+print("error: fijadas", esta_fijada(usadas[-1]))
+# Corrección: comprobarlas todas y nombrar las que fallan
+print("correccion: fijadas", all(map(esta_fijada, usadas)), [a for a in usadas if not esta_fijada(a)])
+
+# Un tag es un nombre que apunta a un commit, y su dueño puede moverlo
+tags = {"v5": "a" * 40}
+revisado = tags["v5"]
+tags["v5"] = "f" * 40
+print("v5 sigue siendo lo que revisaste", tags["v5"] == revisado)
+
+techo = WORKFLOW.split("jobs:")[0]
+print("escribe todo el workflow", "write" in techo)
+print("secretos en el log", SECRETO.findall("subida con tok_demo_ab12cd34"))`,
+        output: `error: fijadas True
+correccion: fijadas False ['actions/setup-python@v5']
+v5 sigue siendo lo que revisaste False
+escribe todo el workflow False
+secretos en el log ['tok_demo_ab12cd34']`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "La revisión de S44-T2-A conserva que Permisos ⊆ {read, none}, pin por SHA de 40 hex y cero secret hits. Write amplio, tag flotante o secreto en logs → `REVOKE_AND_ROTATE`.",
+        content: "La revisión de un workflow pide lectura para todos sus jobs, cada action fijada por un SHA de 40 caracteres, ningún secreto encontrado y la revisión de dependencias aprobada. Lo contrario devuelve `REVOKE_AND_ROTATE`.",
       },
     },
     {
       heading: "SBOM, provenance y attestations",
       subtopicId: "S44-T2-B",
       paragraphs: [
-        "El **SBOM** (SPDX/CycloneDX) enumera componentes y versiones del artefacto. La **provenance** (estilo SLSA) enlaza fuente → build → subject digest: quién construyó qué y con qué entradas. Una **attestation** firmada permite verificar esa cadena; no “garantiza calidad” por sí sola, pero sí impide promover un binario huérfano de evidencia. Publicar sin attestation o con SBOM de otro build rompe la cadena de suministro.",
-        "Contrato de integridad. Entrada: digest del artefacto y digests referenciados por SBOM/provenance, más flag de attestation válida. Salida: `provenance_ok` solo si artifact, SBOM y subject de provenance son el **mismo** digest y la attestation es válida. Error: digests divergentes o attestation inválida → `REJECT_ATTESTATION`. Incertidumbre: falta `attestation_valid` → `REBUILD_PROVENANCE`.",
-        "En `CASO-PIU-044-2B` el build de Piura genera un SBOM con 3 paquetes sintéticos y provenance GHA apuntando a `sha256:aaa`. Si el wheel promovido lleva otro digest, el gate rechaza aunque el README diga “OK”. Anti-patrón frecuente: copiar el SBOM del build anterior “porque casi es el mismo” — rompe la cadena. Evidencia SLSA-style: digests iguales y medibles, no confianza por narrativa.",
+        "El **SBOM** enumera los componentes del artefacto con sus versiones, en un formato que otras herramientas leen; los dos más usados son SPDX y CycloneDX. Cuando se publica una vulnerabilidad de `urllib3`, buscas en los SBOM guardados y sabes qué versiones tuyas la llevan. La **provenance** cuenta la otra mitad: de qué commit salió, qué workflow lo construyó y cuándo. SLSA es el marco público que define qué debe contener ese registro.",
+        "Para unir los dos documentos a un archivo concreto, cada uno se publica junto al digest del artefacto que describe, en un campo llamado **subject**. No lo confundas con la huella del propio archivo del SBOM, que siempre es otra. La cadena está completa si el digest del artefacto, el subject del SBOM y el subject de la provenance son el mismo. Copiar el SBOM de ayer porque las dependencias casi no cambiaron deja un inventario que describe otro archivo.",
+        "Una **attestation** es una declaración firmada: une ese contenido con la identidad de quien lo construyó, y la firma deja de valer si alguien cambia una letra. En GitHub la comprueba `gh attestation verify`; aquí el resultado llega en el campo `attestation_valid`. Una firma válida dice de dónde salió el archivo, y nada sobre si el código es bueno. En `CASO-PIU-044-2B`, un subject distinto o una firma inválida devuelven `REJECT_ATTESTATION`. Si nadie generó o comprobó la firma, `REBUILD_PROVENANCE` pide construir de nuevo la evidencia.",
       ],
       code: {
         language: 'python',
         title: "sbom_provenance_attest.py",
-        code: `def sbom_summary(components: list, fmt="spdx") -> dict:
-    return {"sbom": fmt, "pkgs": len(components), "prov": "gha"}
+        code: `import hashlib
 
-def provenance_ok(artifact_digest: str, sbom_digest: str, subject: str) -> bool:
-    return bool(artifact_digest) and len({artifact_digest, sbom_digest, subject}) == 1
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
 
-s = sbom_summary(["pkg-a", "pkg-b", "pkg-c"])
-d = "sha256:aaa"
-print("sbom", s["sbom"])
-print("pkgs", s["pkgs"])
-print("prov_ok", provenance_ok(d, d, d))`,
-        output: `sbom spdx
-pkgs 3
-prov_ok True`,
+wheel_ayer, wheel_hoy = b"ops_jobs 1.4.0", b"ops_jobs 1.4.1"
+componentes = {"requests": "2.32.0", "pydantic": "2.7.1", "urllib3": "2.2.1"}
+sbom_ayer = {"subject": huella(wheel_ayer), "components": componentes}
+sbom_hoy = {"subject": huella(wheel_hoy), "components": componentes}
+provenance = {"subject": huella(wheel_hoy), "commit": "9f2c1ab", "workflow": "ops-ci"}
+
+# Error: la lista de componentes coincide, así que el SBOM de ayer parece servir
+print("error: acepta el SBOM de ayer", sbom_ayer["components"] == componentes)
+
+# Corrección: comparar a qué artefacto describe cada documento
+def cadena_ok(artifact: str, sbom: dict, prov: dict, attestation_valid: bool) -> bool:
+    return attestation_valid and len({artifact, sbom["subject"], prov["subject"]}) == 1
+
+print("correccion: SBOM de ayer", cadena_ok(huella(wheel_hoy), sbom_ayer, provenance, True))
+print("SBOM de hoy", cadena_ok(huella(wheel_hoy), sbom_hoy, provenance, True))
+print("firma inválida", cadena_ok(huella(wheel_hoy), sbom_hoy, provenance, False))
+
+# Para qué sirve el inventario: buscar la versión afectada
+print("lleva urllib3 2.2.1", sbom_hoy["components"].get("urllib3") == "2.2.1")`,
+        output: `error: acepta el SBOM de ayer True
+correccion: SBOM de ayer False
+SBOM de hoy True
+firma inválida False
+lleva urllib3 2.2.1 True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Contrato S44-T2-B: Si los digests de artifact, SBOM y provenance divergen o falta la attestation, el gate rechaza el promote (`REJECT_ATTESTATION`).",
+        content: "Contrato S44-T2-B: el digest del artefacto, el subject del SBOM y el subject de la provenance son el mismo, y la firma es válida. Si uno difiere, `REJECT_ATTESTATION`; si nadie comprobó la firma, `REBUILD_PROVENANCE`.",
       },
     },
     {
       heading: "environments y approvals",
       subtopicId: "S44-T3-A",
       paragraphs: [
-        "Los **environments** (dev → staging → prod) separan secretos, políticas y aprobadores. Producción no se alimenta de un rebuild improvisado: se mueve el **mismo digest** que pasó los tests en staging. La **aprobación** es independiente del autor del PR; sin `approved_by` no hay promote. Rebuild al promover es el anti-patrón clásico de supply chain: lo que se testeó deja de ser lo desplegado y la provenance queda huérfana.",
-        "Contrato de promoción. Entrada: environment origen/destino, aprobador, digest testeado y digest promovido. Salida: promote solo si `source=staging`, `target=production`, hay aprobador y `tested_digest == promoted_digest` (mismo subject). Breach (sin aprobación, digests distintos o promote desde `dev`) → `DENY_PROMOTION`. Incertidumbre: falta `promoted_digest` → `REQUEST_RELEASE_APPROVAL` (revisión humana, no inventar digest).",
-        "En `CASO-PIU-044-3A` staging del servicio de jobs de Piura aprobó `sha256:abc`. Production solo se mueve si `approved_by` (p. ej. `release-owner`) está presente y el digest promovido es exactamente ese. Un rebuild “para estar seguros” que produce `sha256:new` sin re-tests ni nueva attestation es `DENY_PROMOTION`: no hay atajo de confianza.",
+        "Un **environment** (entorno) es cada lugar donde corre el servicio: `dev` para probar ideas, `staging` como ensayo general y `production` para los usuarios. En GitHub, cada uno guarda sus propios secretos y sus reglas. Un job que no apunta a `production` no puede leer los secretos de `production`, y uno que sí apunta puede quedar en espera hasta que alguien lo apruebe. Con los planes Free, Pro y Team, esa espera existe en los repositorios públicos.",
+        "Lo que se mueve de `staging` a `production` es el **mismo digest** que pasó los tests. Volver a construir desde el mismo commit parece equivalente, pero el build puede resolver hoy una dependencia más nueva o partir de otra imagen base. El resultado es un archivo que nadie probó y al que ni el SBOM ni la provenance describen.",
+        "La **aprobación independiente** la da una persona distinta de quien escribió el cambio, porque a quien lo escribió le cuesta más ver su propio error. En `CASO-PIU-044-3A`, `staging` probó un digest y `release-owner` lo aprueba. Autoaprobarse, reconstruir, promover desde `dev` o usar un nombre como `latest` devuelven `DENY_PROMOTION`. Si todavía falta la firma o el digest, `REQUEST_RELEASE_APPROVAL` se lo pide a quien puede darlo.",
       ],
       code: {
         language: 'python',
         title: "envs_approvals.py",
-        code: `def env_gate(envs: list, approvers: list) -> dict:
-    return {
-        "envs": envs,
-        "prod_approvers": approvers,
-        "protection": "prod" in envs and len(approvers) >= 1,
-    }
+        code: `import hashlib
 
-def promote_same_digest(tested: str, promoted: str, approved_by: str) -> bool:
-    return bool(approved_by) and tested == promoted and tested.startswith("sha256:")
+def construir(commit: str, urllib3: str) -> str:
+    # el contenido depende del commit y de lo que se resolvió ese día
+    return "sha256:" + hashlib.sha256(f"{commit}|urllib3 {urllib3}".encode()).hexdigest()
 
-g = env_gate(["dev", "staging", "prod"], ["lead"])
-print("envs", g["envs"])
-print("prod_approvers", g["prod_approvers"])
-print("same_digest", promote_same_digest("sha256:abc", "sha256:abc", "lead"))`,
-        output: `envs ['dev', 'staging', 'prod']
-prod_approvers ['lead']
-same_digest True`,
+probado = construir("9f2c1ab", "2.2.1")  # el que pasó los tests en staging
+
+# Error: reconstruir al promover; el commit es el mismo y la dependencia ya no
+reconstruido = construir("9f2c1ab", "2.2.2")
+print("error: llega lo que se probó", reconstruido == probado)
+
+# Corrección: mover el digest probado, con la firma de otra persona
+def promover(origen: str, tested: str, promoted: str, autor: str, aprueba: str) -> bool:
+    return origen == "staging" and tested == promoted and aprueba not in ("", autor)
+
+print("correccion: promueve", promover("staging", probado, probado, "autora", "release-owner"))
+print("reconstruido", promover("staging", probado, reconstruido, "autora", "release-owner"))
+print("autoaprobado", promover("staging", probado, probado, "autora", "autora"))
+print("desde dev", promover("dev", probado, probado, "autora", "release-owner"))`,
+        output: `error: llega lo que se probó False
+correccion: promueve True
+reconstruido False
+autoaprobado False
+desde dev False`,
       },
       callout: {
         type: "warning",
         title: "Anti-patrón: rebuild al promover",
-        content: "Para S44-T3-A, Sin aprobador independiente o con digests distintos entre staging y prod, el gate deniega el promote (`DENY_PROMOTION`). Nunca reconstruyas al promover.",
+        content: "Para S44-T3-A: reconstruir para «estar seguros» produce otro digest, y lo que llega a los usuarios deja de ser lo que se probó. Mueve el mismo digest, con la aprobación de alguien distinto del autor.",
       },
     },
     {
       heading: "migrations, canary/blue-green y rollback",
       subtopicId: "S44-T3-B",
       paragraphs: [
-        "Antes de enviar tráfico, las **migraciones** deben ser compatibles (expand-first / no breaking). El **canary** envía un porcentaje de tráfico (p. ej. 10%) y mide la tasa de error contra un umbral. Si el canary está sano, se puede ampliar; si supera el umbral, se hace **rollback** al digest previo. El rollback no es “intentar de nuevo”: es restaurar código/config (y datos si aplica) **dentro del RTO** y dejar evidencia del tiempo de reversión.",
-        "Contrato dual de canary. Camino sano (PASS en lab): migración compatible, `canary_error_rate ≤ max_error_rate`, rollback previamente probado y `rollback_seconds ≤ rto_seconds`. Camino de incidente (demo de teoría): error_rate sobre umbral → fase `prev_version` y decisión `rollback`. Breach en weDo (canary roto o rollback no listo) → `ROLLBACK_RELEASE`. Incertidumbre: falta `rto_seconds` → `PAUSE_CANARY`.",
-        "En `CASO-PIU-044-3B` el servicio de Piura canariza al 10%. Si la tasa de error se mantiene bajo 1%, el lanzamiento continúa y se documenta que el rollback de ensayo tomó ≤ RTO. Si en el lab simulamos 8% de error (sobre umbral 5%), el demo devuelve `prev_version` + `rollback` — no se inventa un “hold” saludable.",
+        "Un **canary** envía a la versión nueva una parte pequeña del tráfico durante un tiempo limitado, por ejemplo el 10 %, y mide su tasa de error: errores divididos entre solicitudes. En un despliegue **blue-green** conviven dos entornos completos, el actual y el nuevo, y el tráfico pasa de golpe de uno al otro. Volver atrás es rápido en los dos casos, pero el canary expone a menos personas mientras decides.",
+        "La tasa se calcula solo con las solicitudes del canary. Si 100 llegaron a la versión nueva con 8 errores y 900 a la estable con 1, el total da 0.9 %, por debajo de un umbral del 1 %. El canary, en cambio, falla el 8 %: el tráfico sano esconde el problema. También hace falta una muestra suficiente, porque 0 errores en 5 solicitudes no dicen casi nada.",
+        "El **rollback** devuelve el tráfico al digest previo y se ensaya antes del lanzamiento, con cronómetro, para comparar los segundos con el RTO. Las **migraciones** de la base siguen la regla expand/contract de S43: primero se añade lo nuevo sin quitar lo viejo. Si una migración ya borró una columna, volver al código anterior no lo arregla, porque ese código la necesita.",
+        "En `CASO-PIU-044-3B`, el umbral es 1 % y el RTO, 120 segundos. Tres cosas devuelven `ROLLBACK_RELEASE`: un canary por encima del umbral, una migración incompatible y un rollback sin ensayar o más lento que el RTO. La versión se retira mientras solo la usa el 10 %. Si falta el RTO o la medición, `PAUSE_CANARY` deja el porcentaje como está hasta tener el dato.",
       ],
       code: {
         language: 'python',
         title: "migrations_canary_rollback.py",
-        code: `def canary_action(error_rate: float, threshold: float = 0.05, traffic_pct: int = 10) -> tuple:
-    if error_rate > threshold:
-        return "prev_version", traffic_pct, "rollback"
-    return "canary", traffic_pct, "hold"
+        code: `UMBRAL, RTO_S = 0.01, 120
+trafico = {
+    "estable": {"solicitudes": 900, "errores": 1},
+    "canary": {"solicitudes": 100, "errores": 8},
+}
 
-# Lab: canary al 10% supera umbral → rollback al digest previo
-phase, pct, decision = canary_action(0.08, threshold=0.05, traffic_pct=10)
-print(phase)
-print(pct)
-print(decision)`,
-        output: `prev_version
-10
-rollback`,
+def tasa(grupo: dict) -> float:
+    return grupo["errores"] / grupo["solicitudes"]
+
+def decidir(tasa_de_error: float, rollback_s: int) -> str:
+    if tasa_de_error > UMBRAL or rollback_s > RTO_S:
+        return "volver al digest previo"
+    return "seguir"
+
+# Error: medir todo el servicio esconde el canary entre el tráfico sano
+total = {k: trafico["estable"][k] + trafico["canary"][k] for k in ("solicitudes", "errores")}
+print("error: total", tasa(total), decidir(tasa(total), 75))
+
+# Corrección: medir solo lo que atendió la versión nueva
+print("correccion: canary", tasa(trafico["canary"]), decidir(tasa(trafico["canary"]), 75))
+
+print("canary con 4 de 1000", decidir(4 / 1000, 75))
+print("rollback en 500 s", decidir(4 / 1000, 500))`,
+        output: `error: total 0.009 seguir
+correccion: canary 0.08 volver al digest previo
+canary con 4 de 1000 seguir
+rollback en 500 s volver al digest previo`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Promoción de S44-T3-B: Canary sano bajo umbral → hold; error sobre umbral → rollback al digest previo dentro del RTO. Sin RTO medible → `PAUSE_CANARY`.",
+        content: "Promoción de un canary: mídelo por separado, compáralo con el umbral y ten ensayado un rollback que quepa en el RTO. Si una regla falla, `ROLLBACK_RELEASE`; si falta un número, `PAUSE_CANARY`.",
       },
     },
     {
       heading: "branch/review policy y release notes",
       subtopicId: "S44-T4-A",
       paragraphs: [
-        "La **protección de la rama** `main` exige revisiones y comprobaciones aprobadas antes de integrar cambios: es el primer control humano y automatizado de la cadena de suministro, incluso antes de publicar. Las **notas de versión** no son marketing; son un contrato operativo para quien despliega de madrugada: indican qué cambió, el riesgo residual, los pasos de migración y cómo revertir. Una etiqueta de versión sin notas completas deja a la persona de guardia sin mapa y convierte el rollback en improvisación.",
-        "Contrato de versión trazable. Entrada: rama protegida, número de revisiones requeridas, comprobaciones obligatorias y campos de las notas de versión. Salida: `protected_branch`, `required_reviews ≥ 1`, `required_checks` activo y `{change, risk, migration, rollback} ⊆ release_notes`. Incumplimiento (integración sin protección o notas incompletas) → `BLOCK_UNREVIEWED_RELEASE`. Incertidumbre: falta el mapa `release_notes` → `COMPLETE_RELEASE_NOTES`.",
-        "En `CASO-PIU-044-4A` el equipo de Piura protege `main` con 2 revisiones y comprobaciones de CI. Las notas de la versión del API de tareas enumeran cambio, riesgo, migración y rollback con lenguaje operable (“revertir al digest previo en ≤120 s”). La integración directa en `main` sin protección, o las notas que solo contienen el campo `change`, se bloquean: no hay una versión “rápida” sin trazabilidad.",
+        "La **protección de la rama** `main` exige revisiones y comprobaciones aprobadas antes de integrar cambios: es el primer control humano y automatizado de la cadena de suministro, incluso antes de publicar. En GitHub es una regla con un número de revisiones y una lista de comprobaciones que deben estar en verde. La lista importa: una comprobación que no figura en ella puede fallar y la fusión sigue permitida. Quien abrió el pull request no puede aprobarlo.",
+        "Las **notas de versión** (*release notes*) las lee la persona de guardia a las 2 de la mañana, cuando algo falla después de un lanzamiento. Le dicen qué cambió, qué riesgo queda, qué migración se aplicó y cómo volver atrás. «Revertir al digest previo en 120 segundos o menos» se puede ejecutar; «mejoras de rendimiento» no ayuda a nadie a esa hora. Un título con el contenido en blanco cuenta como un campo vacío.",
+        "En `CASO-PIU-044-4A`, `main` pide 2 revisiones y las tres comprobaciones de T1-A. Una rama sin proteger, cero revisiones, una lista de comprobaciones incompleta o unas notas entregadas con huecos devuelven `BLOCK_UNREVIEWED_RELEASE`. Si las notas todavía no existen, `COMPLETE_RELEASE_NOTES` se las pide a quien prepara la versión.",
       ],
       screenshots: [
         { id: "s44-merge-blocked", after: 0 },
@@ -336,59 +426,92 @@ rollback`,
       code: {
         language: 'python',
         title: "branch_review_release_notes.py",
-        code: `def branch_policy(reviews: int, signed: bool) -> dict:
-    return {"reviews": reviews, "signed_commits": signed}
+        code: `CAMPOS = ("change", "risk", "migration", "rollback")
+notas = {
+    "change": "nuevo reintento de trabajos",
+    "risk": "medio: más carga en la cola",
+    "migration": "columna attempts, admite nulos",
+    "rollback": "",
+}
 
-def notes_operable(notes: set) -> bool:
-    return {"change", "risk", "migration", "rollback"} <= notes
+def en_blanco(notas: dict) -> list[str]:
+    return [campo for campo in CAMPOS if not notas.get(campo)]
 
-pol = branch_policy(2, True)
-print(pol)
-print("notes_ok", notes_operable({"change", "risk", "migration", "rollback"}))
-print("branch", "main_protected")`,
-        output: `{'reviews': 2, 'signed_commits': True}
-notes_ok True
-branch main_protected`,
+# Error: contar los títulos aprueba unas notas sin plan de vuelta atrás
+print("error: completas", set(CAMPOS) <= notas.keys())
+# Corrección: leer el contenido
+print("correccion: completas", not en_blanco(notas), en_blanco(notas))
+
+POLITICA = {"required_reviews": 2, "required_checks": {"lint", "types", "tests"}}
+
+def se_puede_fusionar(aprueban: set, autor: str, en_verde: set) -> bool:
+    ajenas = aprueban - {autor}
+    return len(ajenas) >= POLITICA["required_reviews"] and POLITICA["required_checks"] <= en_verde
+
+verdes = {"lint", "types", "tests"}
+print("solo la autora y una revisión", se_puede_fusionar({"autora", "revisor_a"}, "autora", verdes))
+print("dos revisiones ajenas", se_puede_fusionar({"revisor_a", "revisor_b"}, "autora", verdes))`,
+        output: `error: completas True
+correccion: completas False ['rollback']
+solo la autora y una revisión False
+dos revisiones ajenas True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "El dueño de S44-T4-A acepta la protección de ramas, las revisiones y las notas operables (cambio, riesgo, migración, rollback). Una integración sin protección o con notas incompletas → `BLOCK_UNREVIEWED_RELEASE`.",
+        content: "El dueño de una versión comprueba que la rama esté protegida, con una revisión o más y las tres comprobaciones exigidas. Las notas llevan escritos el cambio, el riesgo, la migración y el rollback. Si algo de eso falla, `BLOCK_UNREVIEWED_RELEASE`.",
       },
     },
     {
       heading: "failure handling y evidencia auditable",
       subtopicId: "S44-T4-B",
       paragraphs: [
-        "Cuando una comprobación crítica falla, el pipeline **bloquea** el lanzamiento: no usa `continue-on-error` como aprobación silenciosa ni “amarillo que se ignora”. La evidencia se conserva: logs **redactados** (sin secretos ni tokens), artifact del job, clasificación del fallo, **dueño** del incidente y decisión registrada. Un fallo sin dueño ni evidencia es un incidente que se olvida hasta el siguiente outage — y rompe la promesa de CP-N4-B.",
-        "Contrato de fallo cerrado. Entrada: indicador de fallo crítico, si el pipeline quedó bloqueado, registros redactados, `owner` y retención de evidencia. Salida: ante un fallo crítico, `pipeline_blocked` y evidencia auditable completa. Incumplimiento (fallo crítico sin bloqueo, registros sin redactar o sin `owner` o evidencia) → `STOP_SILENT_FAILURE`. Incertidumbre: falta `evidence_retained` → `ASSIGN_INCIDENT_OWNER` (no reintentar a ciegas).",
-        "En `CASO-PIU-044-4B` un test de integración crítico del servicio de jobs de Piura falla a las 02:10: el workflow marca `block_release`, retiene log+artifact, asigna el valor `release` al campo `owner` y no reabre la etiqueta de la versión. Inventar evidencia, borrar el trace “para reducir ruido” o re-lanzar con `continue-on-error: true` viola el contrato de auditabilidad.",
+        "Un fallo **crítico** detiene el lanzamiento. El atajo peligroso es `continue-on-error: true`, una opción de GitHub Actions que marca el job en verde aunque ese paso haya fallado. Tiene usos legítimos, como probar una versión de Python que aún no soportas. En un test crítico convierte el rojo en verde, y el job que publica arranca como si nada hubiera pasado.",
+        "Bloquear es la mitad del trabajo; la otra es dejar un expediente que alguien pueda leer después. Lleva el log **redactado** (con los secretos tachados), el artifact del job que falló y un **dueño**, la persona que investiga. GitHub tacha en el log los secretos que conoce, pero no una copia transformada, por ejemplo codificada en base64. Por eso el log se revisa antes de compartirlo.",
+        "En `CASO-PIU-044-4B`, un test de integración crítico falla a las 02:10. El pipeline se bloquea, el log y el artifact se guardan, y `release` queda como dueño. Seguir adelante, compartir un log con secretos o borrar la evidencia devuelven `STOP_SILENT_FAILURE`. Un aviso que no es crítico puede continuar, siempre que quede registrado. Si no hay dueño o nadie sabe si la evidencia se guardó, `ASSIGN_INCIDENT_OWNER` pone a una persona a cargo antes de reintentar.",
       ],
       code: {
         language: 'python',
         title: "failure_handling_audit_evidence.py",
-        code: `def on_critical_fail(kind: str) -> tuple:
-    evidence = ["log", "artifact"]
-    action = "block_release" if kind == "critical" else "warn"
-    return action, evidence, True
+        code: `import re
 
-action, evidence, audit = on_critical_fail("critical")
-print(action)
-print(evidence)
-print("audit", audit)`,
-        output: `block_release
-['log', 'artifact']
-audit True`,
+SECRETO = re.compile(r"tok_demo_[a-z0-9]{8}")  # el formato inventado de T2-A
+
+def estado_del_job(tests_ok: bool, continue_on_error: bool) -> str:
+    return "success" if tests_ok or continue_on_error else "failure"
+
+# Error: el test crítico falla y el job termina en verde
+print("error: job", estado_del_job(False, continue_on_error=True), "y se publica")
+
+# Corrección: sin la opción, el fallo llega al job y bloquea
+print("correccion: job", estado_del_job(False, continue_on_error=False), "y se bloquea")
+
+def expediente(critico: bool, log: str, dueno: str) -> dict:
+    return {
+        "bloqueado": critico,
+        "log": SECRETO.sub("***", log),
+        "dueno": dueno or "POR ASIGNAR",
+    }
+
+caso = expediente(True, "02:10 test_integracion FAILED con tok_demo_ab12cd34", "release")
+print(caso["log"])
+print("bloqueado", caso["bloqueado"], "dueño", caso["dueno"])
+print("sin dueño", expediente(True, "02:10 FAILED", "")["dueno"])`,
+        output: `error: job success y se publica
+correccion: job failure y se bloquea
+02:10 test_integracion FAILED con ***
+bloqueado True dueño release
+sin dueño POR ASIGNAR`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
-        content: "Cierre de S44-T4-B: Fallo crítico bloquea el release y deja evidencia auditable (logs redactados, dueño, artifact). Breach silencioso → `STOP_SILENT_FAILURE`; falta de dueño o evidencia → `ASSIGN_INCIDENT_OWNER`.",
+        content: "Cierre de un fallo crítico: bloquea el lanzamiento y deja log redactado, artifact y dueño. Si siguió en silencio, `STOP_SILENT_FAILURE`; si nadie responde por él, `ASSIGN_INCIDENT_OWNER`.",
       },
     },
   ],
   iDo: {
-    intro: "Ocho demos locales de CI/CD y cadena de suministro: cómo un pipeline decide certificar, firmar evidencia, promover el mismo digest y revertir un canary — sin registry remoto.",
+    intro: "Te muestro 8 demos, una por subtema, sobre el mismo repositorio de Piura. Cada una calcula con la biblioteca estándar una evidencia que después pondrás en tu expediente, sin conectarse a ningún servicio.",
     steps: [
       {
         demoId: "S44-T1-A-DEMO",
@@ -396,29 +519,30 @@ audit True`,
         environment: "local-python",
         description: "Demo: lint/types/tests y matrices.",
         preamble:
-          "Antes de gastar minutos en SBOM o publish, el repo de ops de Piura (CASO-PIU-044) debe **certificar el código**. En esta demo tres checks verdes y la matriz `{3.11, 3.12}` coinciden con lo soportado. No escribas aún: predice si `gates_green` devuelve `True` y por qué un solo check rojo o Python 3.10 fuera de matriz tumbaría el gate. Observa las tres líneas: `ok`, `n 3` y `matrix_ok`.",
+          "El repositorio de operaciones (`CASO-PIU-044`) recibe tres commits y soporta Python 3.11 y 3.12. El primero tiene todo en verde, el segundo falla los tipos y el tercero solo se probó en 3.12. No escribas aún: predice cuáles aprueba `gates_green` y cuáles habría aprobado `any`.",
         code: {
           language: 'python',
           title: "demo_lint_types_tests_matrix.py",
-          code: `def gates_green(results: dict, matrix: set, supported: set) -> bool:
-    checks = all(results.get(k) for k in ("lint", "types", "tests"))
-    return checks and matrix == supported
+          code: `SOPORTADAS = {"3.11", "3.12"}
 
-ok = gates_green(
-    {"lint": True, "types": True, "tests": True},
-    {"3.11", "3.12"},
-    {"3.11", "3.12"},
-)
-print(ok)
-print("n", 3)
-print("matrix_ok", ok)`,
-          output: `True
-n 3
-matrix_ok True`,
+def gates_green(checks: dict, matriz: set) -> bool:
+    return all(checks[k] for k in ("lint", "types", "tests")) and matriz == SOPORTADAS
+
+verde = {"lint": True, "types": True, "tests": True}
+commits = {
+    "todo en verde": (verde, {"3.11", "3.12"}),
+    "types en rojo": ({**verde, "types": False}, {"3.11", "3.12"}),
+    "falta 3.11": (verde, {"3.12"}),
+}
+for nombre, (checks, matriz) in commits.items():
+    print(nombre, gates_green(checks, matriz), "con any:", any(checks.values()))`,
+          output: `todo en verde True con any: True
+types en rojo False con any: True
+falta 3.11 False con any: True`,
         },
-        why: "Lint → types → tests en AND es barato antes de lo costoso (SBOM, publish). La matriz solo cubre runtimes que el equipo realmente soporta; un semáforo verde sin igualdad matriz==soportada miente. Sin secretos ni registry: solo el predicado de certificación. En We Do el starter usa OR débil en lugar de AND + igualdad de conjuntos.",
+        why: "`any` responde `True` tres veces, así que no separa ningún commit. `all` detiene el de los tipos, y la comparación de conjuntos detiene el que dejó 3.11 sin probar. Los tres pasos son baratos; por eso van antes de construir y firmar un paquete.",
         retrospective:
-          "Si puedes explicar por qué tres checks en OR no son un gate de CI sin mirar el código, ya tienes el hábito de certificar antes de publicar. El error clásico es «tests pasaron, el resto es opcional». En We Do repararás el predicado y el fallo cerrado con `FAIL_CI_GATE` / `REVIEW_MATRIX`.",
+          "Si puedes decir qué condición detuvo a cada commit, ya sabes leer un control de CI. El error clásico es dar por bueno el commit porque los tests pasaron, aunque los tipos sigan en rojo. En We Do corregirás esa condición y separarás un commit en rojo de una lista de versiones que nadie escribió.",
       },
       {
         demoId: "S44-T1-B-DEMO",
@@ -426,27 +550,36 @@ matrix_ok True`,
         environment: "local-python",
         description: "Demo: caches, artifacts y condiciones.",
         preamble:
-          "En CASO-PIU-044 la caché acelera el job, pero **no prueba** que el build sea reproducible. En esta demo la clave empieza por `lock-` (hash del lockfile) y el artifact `sha256:def` con 14 días de retención es publicable — el mismo prefijo del lab We Do. No escribas: predice `cache_key True`, `artifact True` y la condición `main_and_tags`. Observa por qué un digest `latest` o retención 0 no contarían como evidencia.",
+          "Hoy el lockfile cambió y el job necesita dos cosas: una clave de caché y un wheel que otra persona pueda comprobar. No escribas: predice si las claves de ayer y de hoy son iguales, y cuáles de los cuatro digests sirven como evidencia con 14 días de retención.",
         code: {
           language: 'python',
           title: "demo_caches_artifacts_conditions.py",
-          code: `def cache_key(lock_hash: str) -> str:
-    return f"lock-{lock_hash[:8]}"
+          code: `import hashlib
+import re
 
-def artifact_ok(digest: str, retention_days: int) -> bool:
-    return digest.startswith("sha256:") and retention_days >= 7
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
-key = cache_key("abcdef12deadbeef")
-print("cache_key", key.startswith("lock-"))
-print("artifact", artifact_ok("sha256:def", 14))
-print("condition", "main_and_tags")`,
-          output: `cache_key True
-artifact True
-condition main_and_tags`,
+def cache_key(lock: bytes) -> str:
+    return "lock-" + hashlib.sha256(lock).hexdigest()[:8]
+
+ayer, hoy = b"requests==2.31.0", b"requests==2.32.0"
+print("misma clave", cache_key(ayer) == cache_key(hoy))
+print("mismo lock, misma clave", cache_key(hoy) == cache_key(hoy))
+
+completo = "sha256:" + hashlib.sha256(b"ops_jobs 1.4.1").hexdigest()
+for digest in (completo, completo[:14], "latest", completo.removeprefix("sha256:")):
+    sirve = DIGEST.fullmatch(digest) is not None
+    print(digest[:14], len(digest), sirve)`,
+          output: `misma clave False
+mismo lock, misma clave True
+sha256:a0b6cf1 71 True
+sha256:a0b6cf1 14 False
+latest 6 False
+a0b6cf1f9509a7 64 False`,
         },
-        why: "La cache es optimización ligada al lockfile (`lock-`); el artifact con digest y retención es lo que un auditor re-descarga. Tags de release sin los mismos gates que main se descartan (`DISCARD_PIPELINE_RESULT`). En We Do el starter invierte `cache_miss_passes` y las condiciones de tags.",
+        why: "La clave cambia con el lockfile, y con el mismo lockfile se repite; por eso acelera sin tapar un cambio. De los cuatro digests solo vale el completo. Los dos que empiezan igual se distinguen por el largo, 71 caracteres frente a 14, y al último le falta decir con qué algoritmo se calculó.",
         retrospective:
-          "Cache acelera; el artifact con digest y retención es lo que un auditor re-descarga. El error clásico es tratar un cache hit como «build OK» o publicar `latest` con retención 0. Pregunta: si el miss de cache aún produce el wheel, ¿por qué eso es señal de robustez y no de fallo? We Do: predicado `lock-` + sha256 + retención ≥7 + tags cubiertos.",
+          "El error clásico es leer «cache hit» en el log y concluir que el build es correcto. Pregunta: si la caché está vacía y el job igual produce el wheel, ¿por qué eso es una buena señal? En We Do comprobarás la clave, el digest, los días de retención y los tags.",
       },
       {
         demoId: "S44-T2-A-DEMO",
@@ -454,28 +587,37 @@ condition main_and_tags`,
         environment: "local-python",
         description: "Demo: permisos mínimos, pinning y secret scanning.",
         preamble:
-          "El token del workflow de Piura es un **atacante en potencia** si tiene write amplio. En esta demo hay 1 hit de secreto (debe bloquear), permisos least y un checkout pinneado con SHA de 40 hex. No escribas: predice `gitleaks block`, `perms least` y `pin True`. Observa que un `@v4` no pasaría `is_full_sha_pin`.",
+          "Cuatro referencias a la misma action llegan en un pull request, y un log trae una credencial inventada. No escribas: predice cuáles están fijadas. La última tiene 40 caracteres, así que contar no alcanza. Observa también qué permisos superan la lectura.",
         code: {
           language: 'python',
           title: "demo_min_perms_pin_secret_scan.py",
-          code: `def secret_scan_policy(found: int) -> str:
-    return "block" if found > 0 else "pass"
+          code: `import re
 
-def is_full_sha_pin(action_ref: str) -> bool:
-    ref = action_ref.split("@")[-1] if "@" in action_ref else ""
-    return len(ref) == 40 and all(c in "0123456789abcdef" for c in ref.lower())
+SHA = re.compile(r"[0-9a-f]{40}")
+SECRETO = re.compile(r"tok_demo_[a-z0-9]{8}")
 
-sha = "b4ffde65f46336ab88eb53be808477a3936bae11"
-print("gitleaks", secret_scan_policy(1))
-print("perms", "least")
-print("pin", is_full_sha_pin(f"actions/checkout@{sha}"))`,
-          output: `gitleaks block
-perms least
-pin True`,
+def is_full_sha_pin(action: str) -> bool:
+    return SHA.fullmatch(action.partition("@")[2]) is not None
+
+completo = "b4ffde65f46336ab88eb53be808477a3936bae11"
+for ref in (completo, "v4", completo[:7], "release-" * 5):
+    print(ref[:12], len(ref), is_full_sha_pin("actions/checkout@" + ref))
+
+permisos = {"contents": "read", "packages": "write"}
+print("de más", [k for k, v in permisos.items() if v not in ("read", "none")])
+
+log = "publicando con tok_demo_9k2m4x7a"
+print("acción", "rotar" if SECRETO.search(log) else "seguir")`,
+          output: `b4ffde65f463 40 True
+v4 2 False
+b4ffde6 7 False
+release-rele 40 False
+de más ['packages']
+acción rotar`,
         },
-        why: "Pin inmutable = 40 hex; los tags se mueven y no cierran supply chain de actions. `secret_hits > 0` obliga a rotar, no a «limpiar el log». `contents: read` es el default defendible. En We Do el starter aprueba write o secret hits y debes calcular el pin del string `action_ref`.",
+        why: "Un SHA tiene 40 caracteres y todos son hexadecimales; `release-` repetido cinco veces mide lo mismo y es un tag. `packages: write` sobra en un job que solo prueba. El secreto ya salió en un log, de modo que se rota aunque después alguien borre la línea.",
         retrospective:
-          "Least privilege + pin SHA + cero secretos en logs es el suelo de hardening. El error clásico es pin por tag flotante `@v4` o «limpiar el log» en lugar de rotar. Pregunta: si `secret_hits == 1`, ¿qué haces antes de reintentar el pipeline? We Do: calcular el pin del string `action_ref`, no de un booleano mágico.",
+          "El error clásico es aceptar `@v4` porque el nombre parece una versión fija. Pregunta: si encuentras un secreto en el log, ¿qué haces antes de volver a lanzar el pipeline? En We Do revisarás el texto que sigue a la arroba, los permisos y los secretos encontrados.",
       },
       {
         demoId: "S44-T2-B-DEMO",
@@ -483,24 +625,35 @@ pin True`,
         environment: "local-python",
         description: "Demo: SBOM, provenance y attestations.",
         preamble:
-          "Una attestation no «garantiza calidad»: impide promover un binario **huérfano de evidencia**. En esta demo artifact, SBOM y subject de provenance comparten `sha256:abc`. No escribas: predice `attest True` y por qué un SBOM del build de ayer con otro digest fallaría. Observa las tres salidas.",
+          "Tienes un wheel y su SBOM, y quieres saber si se corresponden. No escribas: predice qué comparación da `True`. Una usa la huella del propio archivo del SBOM; la otra, el subject que el SBOM lleva escrito. Después alguien cambia un carácter del wheel.",
         code: {
           language: 'python',
           title: "demo_sbom_provenance_attest.py",
-          code: `def provenance_ok(digest: str, sbom_digest: str, subject: str) -> bool:
-    return bool(digest) and len({digest, sbom_digest, subject}) == 1
+          code: `import hashlib
+import json
 
-d = "sha256:abc"
-print("attest", provenance_ok(d, d, d))
-print("verifiable", True)
-print("spdx", True)`,
-          output: `attest True
-verifiable True
-spdx True`,
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+wheel = b"ops_jobs 1.4.1"
+sbom = {"subject": huella(wheel), "components": {"urllib3": "2.2.1"}}
+provenance = {"subject": huella(wheel), "commit": "9f2c1ab"}
+
+def misma_cadena(contenido: bytes) -> bool:
+    return len({huella(contenido), sbom["subject"], provenance["subject"]}) == 1
+
+print("huella del archivo SBOM", huella(json.dumps(sbom).encode()) == huella(wheel))
+print("subject del SBOM", sbom["subject"] == huella(wheel))
+print("cadena completa", misma_cadena(wheel))
+print("un carácter distinto", misma_cadena(b"ops_jobs 1.4.2"))`,
+          output: `huella del archivo SBOM False
+subject del SBOM True
+cadena completa True
+un carácter distinto False`,
         },
-        why: "La longitud del set de digests == 1 es el contrato medible: artifact, SBOM y subject de provenance deben ser el mismo subject. Divergencia → `REJECT_ATTESTATION`. Sin `attestation_valid` no se inventa un verde: se reconstruye provenance (`REBUILD_PROVENANCE`). En We Do el starter exige len > 1 (invertido a propósito).",
+        why: "El archivo del SBOM tiene su propia huella, que nunca coincide con la del wheel; lo que se compara es el subject escrito dentro. Un `set` de tres digests iguales tiene un solo elemento. Al cambiar un carácter del wheel, su huella es otra y los dos documentos dejan de describirlo.",
         retrospective:
-          "Mismo subject en artifact, SBOM y provenance: esa es la cadena. El error clásico es reutilizar el SBOM de ayer «porque casi es el mismo». Pregunta: si el wheel es `sha256:aaa` y el SBOM apunta a `bbb`, ¿qué dice el gate aunque el README diga OK? We Do: alinear digests + `attestation_valid`.",
+          "El error clásico es reutilizar el SBOM de ayer porque la lista de paquetes no cambió. Pregunta: si el wheel tiene un digest y el SBOM apunta a otro, ¿a qué archivo pertenece ese inventario? En We Do unirás esta comparación con el resultado de la firma.",
       },
       {
         demoId: "S44-T3-A-DEMO",
@@ -508,36 +661,35 @@ spdx True`,
         environment: "local-python",
         description: "Demo: environments y approvals.",
         preamble:
-          "Producción en Piura no se alimenta de un rebuild improvisado: se mueve el **mismo digest** que pasó staging. En esta demo staging→prod con `sha256:abc` y aprobador `lead` es OK; el rebuild a `sha256:new` se niega. No escribas: predice `next prod`, `ok True` y `rebuild_denied False`. Observa la igualdad tested==promoted.",
+          "Cuatro peticiones quieren pasar a producción. Una está en orden y las otras tres fallan por motivos distintos. No escribas: predice qué motivo verás en cada línea, sabiendo que `autora` escribió el cambio.",
         code: {
           language: 'python',
           title: "demo_envs_approvals.py",
-          code: `def next_env(current: str) -> str:
-    order = ["dev", "staging", "prod"]
-    i = order.index(current)
-    return order[min(i + 1, len(order) - 1)]
+          code: `PROBADO = "sha256:" + "a" * 64
+OTRO = "sha256:" + "b" * 64
 
-def promote_ok(source: str, target: str, tested: str, promoted: str, approved_by: str) -> bool:
-    return (
-        source == "staging"
-        and target == "prod"
-        and bool(approved_by)
-        and tested == promoted
-        and tested.startswith("sha256:")
-    )
+def motivos(origen: str, promoted: str, aprueba: str) -> list[str]:
+    lista = []
+    if origen != "staging":
+        lista.append("no pasó por staging")
+    if promoted != PROBADO:
+        lista.append("no es el digest probado")
+    if aprueba == "autora":
+        lista.append("la autora se aprobó a sí misma")
+    return lista
 
-# Camino sano: mismo digest + aprobación
-print("next", next_env("staging"))
-print("ok", promote_ok("staging", "prod", "sha256:abc", "sha256:abc", "lead"))
-# Anti-patrón: rebuild al promover (digest distinto)
-print("rebuild_denied", promote_ok("staging", "prod", "sha256:abc", "sha256:new", "lead"))`,
-          output: `next prod
-ok True
-rebuild_denied False`,
+print("en orden", motivos("staging", PROBADO, "release-owner"))
+print("directo", motivos("dev", PROBADO, "release-owner"))
+print("reconstruido", motivos("staging", OTRO, "release-owner"))
+print("sin segunda persona", motivos("staging", PROBADO, "autora"))`,
+          output: `en orden []
+directo ['no pasó por staging']
+reconstruido ['no es el digest probado']
+sin segunda persona ['la autora se aprobó a sí misma']`,
         },
-        why: "Source staging, target prod, `approved_by` truthy, digests iguales y prefijo sha256 cierran el promote. Rebuild al promover produce otro digest, huérfana la provenance y el gate niega el promote. En We Do el starter marca PASS sin approval o con digests distintos.",
+        why: "Una lista de motivos vacía es un permiso para promover, y una lista con texto dice qué corregir. El reconstruido tiene la firma correcta y aun así se niega: `release-owner` aprobó otro archivo. Separar los motivos evita que alguien pida de nuevo una firma que no era el problema.",
         retrospective:
-          "Mismo digest + aprobación independiente = promote defendible. El error clásico es «reconstruir para estar seguros». Pregunta: si tested es `sha256:abc` y promoted `sha256:new` con el mismo lead, ¿qué imprime el predicado y por qué no es un atajo de confianza? We Do: `DENY_PROMOTION` y `REQUEST_RELEASE_APPROVAL`.",
+          "El error clásico es reconstruir en producción «para estar seguros». Pregunta: ¿por qué la aprobación deja de servir cuando cambia el digest? En We Do negarás esas promociones y pedirás la firma cuando todavía no exista.",
       },
       {
         demoId: "S44-T3-B-DEMO",
@@ -545,28 +697,34 @@ rebuild_denied False`,
         environment: "local-python",
         description: "Demo: migrations, canary/blue-green y rollback.",
         preamble:
-          "El canary de Piura al 10% **mide** error contra umbral y tiene rollback ensayado dentro del RTO. En esta demo migración compatible, 0.4% de error bajo 1% → hold; 8% sobre 5% → rollback. No escribas: predice las tres líneas de salida. Observa que rollback_s 75 ≤ rto 120 en el camino fallido aún devuelve `rollback` (no «hold»).",
+          "Dos versiones reciben el 10 % del tráfico con un umbral del 1 %. No escribas: calcula a mano la tasa de cada canary y la del servicio completo, y predice en qué caso las dos lecturas se contradicen.",
         code: {
           language: 'python',
           title: "demo_migrations_canary_rollback.py",
-          code: `def migrate_mode(compatible: bool) -> str:
-    return "expand_first" if compatible else "blocked"
+          code: `UMBRAL, RTO_S = 0.01, 120
 
-def canary_decision(error_rate: float, max_rate: float, rto: int, rollback_s: int) -> str:
-    if error_rate > max_rate:
-        return "rollback" if rollback_s <= rto else "rollback_missed_rto"
-    return "hold_healthy"
+def leer(canary: tuple[int, int], estable: tuple[int, int]) -> dict:
+    solicitudes, errores = canary[0] + estable[0], canary[1] + estable[1]
+    return {"canary": canary[1] / canary[0], "total": errores / solicitudes}
 
-print("migration", migrate_mode(True))
-print("healthy", canary_decision(0.004, 0.01, 120, 75))
-print("failed", canary_decision(0.08, 0.05, 120, 75))`,
-          output: `migration expand_first
-healthy hold_healthy
-failed rollback`,
+casos = {
+    "sana": leer(canary=(1000, 4), estable=(9000, 36)),
+    "rota": leer(canary=(1000, 60), estable=(9000, 20)),
+}
+for nombre, tasas in casos.items():
+    decision = "seguir" if tasas["canary"] <= UMBRAL else "rollback"
+    print(nombre, tasas, decision)
+
+inicio, fin = "02:00:05", "02:01:20"
+segundos = [int(h) * 3600 + int(m) * 60 + int(s) for h, m, s in (inicio.split(":"), fin.split(":"))]
+print("ensayo", segundos[1] - segundos[0], "s, cabe en el RTO:", segundos[1] - segundos[0] <= RTO_S)`,
+          output: `sana {'canary': 0.004, 'total': 0.004} seguir
+rota {'canary': 0.06, 'total': 0.008} rollback
+ensayo 75 s, cabe en el RTO: True`,
         },
-        why: "Contrato dual: PASS cuando canary sano (error ≤ umbral + rollback listo ≤ RTO) vs. incidente (error sobre umbral → rollback). Sin `rto_seconds` no se mide el ensayo. En We Do el starter marca PASS si error alto o rollback no tested.",
+        why: "La versión rota falla el 6 % de lo que atiende, y el servicio completo muestra 0.8 %, bajo el umbral. Quien mira el tablero general la dejaría crecer. El ensayo se mide con las horas del log: 75 segundos, que caben en los 120 del RTO.",
         retrospective:
-          "Canary sano = hold; canary roto = rollback al digest previo dentro del RTO. El error clásico es ampliar tráfico con error alto «para ver si se estabiliza». Pregunta: con 8% de error y rollback 75 s ≤ RTO 120, ¿por qué la decisión es `rollback` y no hold? We Do: `ROLLBACK_RELEASE` y `PAUSE_CANARY`.",
+          "El error clásico es ampliar el canary «para ver si se estabiliza». Pregunta: con el canary en 6 % y un rollback de 75 segundos, ¿qué ganas esperando? En We Do sumarás la migración compatible y el ensayo a la comparación con el umbral.",
       },
       {
         demoId: "S44-T4-A-DEMO",
@@ -574,24 +732,32 @@ failed rollback`,
         environment: "local-python",
         description: "Demo: política de ramas y revisiones, y notas de versión.",
         preamble:
-          "Las notas de versión de Piura no son marketing: son el mapa de la persona de guardia a las 02:00. En esta demostración, 2 revisiones y el conjunto `{change, risk, migration, rollback}` dejan lista la versión. No escribas: predice `reviews 2`, `release_notes True` y `conventional True`. Observa por qué un conjunto que solo contiene `change` fallaría.",
+          "Dos versiones quieren salir hoy. Las dos traen los cuatro títulos en sus notas; a una le falta contenido. No escribas: predice qué dice la comprobación por títulos y qué dice la que lee el texto.",
         code: {
           language: 'python',
           title: "demo_branch_review_release_notes.py",
-          code: `def release_ready(reviews: int, notes: set) -> bool:
-    required = {"change", "risk", "migration", "rollback"}
-    return reviews >= 1 and required <= notes
+          code: `CAMPOS = ("change", "risk", "migration", "rollback")
 
-print("reviews", 2)
-print("release_notes", release_ready(2, {"change", "risk", "migration", "rollback"}))
-print("conventional", True)`,
-          output: `reviews 2
-release_notes True
-conventional True`,
+def en_blanco(notas: dict) -> list[str]:
+    return [campo for campo in CAMPOS if not notas.get(campo)]
+
+def release_ready(revisiones: int, notas: dict) -> bool:
+    return revisiones >= 1 and not en_blanco(notas)
+
+completas = {"change": "reintento de trabajos", "risk": "más carga en la cola",
+             "migration": "columna attempts", "rollback": "digest previo en 120 s o menos"}
+a_medias = {**completas, "risk": "", "rollback": ""}
+
+for nombre, notas in {"completas": completas, "a medias": a_medias}.items():
+    print(nombre, "títulos:", set(CAMPOS) <= notas.keys(), "lista:", release_ready(2, notas), en_blanco(notas))
+print("sin revisión", release_ready(0, completas))`,
+          output: `completas títulos: True lista: True []
+a medias títulos: True lista: False ['risk', 'rollback']
+sin revisión False`,
         },
-        why: "La protección de la rama, al menos una revisión, las comprobaciones y las notas que incluyan `{change, risk, migration, rollback}` forman el contrato medible de la versión. Una integración sin protección o con notas que solo contienen `change` → `BLOCK_UNREVIEWED_RELEASE`. En la práctica guiada, el código inicial marca `PASS` sin protección o cuando `reviews == 0`.",
+        why: "Las dos versiones pasan la comprobación por títulos, así que esa comprobación no ayuda a la persona de guardia. La que lee el contenido nombra los dos huecos. La última línea tiene notas impecables y ninguna revisión: también se detiene.",
         retrospective:
-          "Review humano + notes operables = primer control de supply chain antes del publish. El error clásico es un tag con un párrafo de «mejoras» sin riesgo ni rollback. Pregunta: ¿qué falta si el set solo tiene `change`? We Do: `BLOCK_UNREVIEWED_RELEASE` y `COMPLETE_RELEASE_NOTES`.",
+          "El error clásico es publicar un tag con un párrafo de «mejoras» y sin plan de vuelta atrás. Pregunta: ¿qué escribirías en `rollback` para que alguien que no conoce el cambio pueda ejecutarlo? En We Do unirás la rama, las revisiones, las comprobaciones y las notas.",
       },
       {
         demoId: "S44-T4-B-DEMO",
@@ -599,29 +765,38 @@ conventional True`,
         environment: "local-python",
         description: "Demo: failure handling y evidencia auditable.",
         preamble:
-          "Cuando un test crítico del servicio de jobs de Piura falla a las 02:10, el pipeline **bloquea** el release y retiene evidencia: no usa continue-on-error como aprobación silenciosa. En esta demo critical True → `on_fail block`, 2 piezas de evidencia y audit trail. No escribas: predice las tres líneas. Observa que warn no es el camino de un fallo crítico.",
+          "Dos pasos fallan esta noche: un test de integración crítico y un aviso de estilo. No escribas: predice cuál bloquea el lanzamiento, qué sale en la columna del log y qué pasa con el fallo que nadie reclamó.",
         code: {
           language: 'python',
           title: "demo_failure_handling_audit_evidence.py",
-          code: `def fail_policy(critical: bool, evidence: list) -> tuple:
-    return ("block" if critical else "continue", len(evidence), True)
+          code: `import re
 
-on_fail, n, audit = fail_policy(True, ["log", "artifact"])
-print("on_fail", on_fail)
-print("evidence_n", n)
-print("audit_trail", audit)`,
-          output: `on_fail block
-evidence_n 2
-audit_trail True`,
+SECRETO = re.compile(r"tok_demo_[a-z0-9]{8}")
+
+def fail_policy(fallo: dict) -> dict:
+    return {
+        "accion": "bloquear" if fallo["critico"] else "avisar",
+        "log": SECRETO.sub("***", fallo["log"]),
+        "dueno": fallo["dueno"] or "POR ASIGNAR",
+    }
+
+fallos = [
+    {"critico": True, "log": "test_integracion con tok_demo_9k2m4x7a", "dueno": "release"},
+    {"critico": False, "log": "línea de 130 caracteres", "dueno": ""},
+]
+for fallo in fallos:
+    print(fail_policy(fallo))`,
+          output: `{'accion': 'bloquear', 'log': 'test_integracion con ***', 'dueno': 'release'}
+{'accion': 'avisar', 'log': 'línea de 130 caracteres', 'dueno': 'POR ASIGNAR'}`,
         },
-        why: "Critical + `pipeline_blocked` + logs_redacted + owner + evidence_retained son el AND del fallo auditable y defendible. Breach silencioso (crítico sin bloqueo) → `STOP_SILENT_FAILURE`; sin evidencia → `ASSIGN_INCIDENT_OWNER`. En We Do el starter marca PASS si critical y **no** blocked.",
+        why: "La acción depende de si el fallo es crítico, y el expediente se arma igual en los dos casos. El log conserva qué test falló y pierde la credencial. El aviso de estilo no detiene nada, pero queda registrado como `POR ASIGNAR` en lugar de desaparecer.",
         retrospective:
-          "Fallo crítico = block + dueño + evidencia redactada. El error clásico es re-lanzar con continue-on-error como aprobación silenciosa. Pregunta: si el test crítico falla a las 02:10, ¿qué tres piezas de evidencia retienes antes de reabrir el tag? We Do: `STOP_SILENT_FAILURE` y `ASSIGN_INCIDENT_OWNER`.",
+          "El error clásico es volver a lanzar el job con `continue-on-error` para que salga en verde. Pregunta: si el test crítico falla a las 02:10, ¿qué tendría que encontrar la persona que llega a las 9? En We Do separarás un fallo silencioso de uno sin dueño.",
       },
     ],
   },
   weDo: {
-    intro: "Laboratorio de pipeline CI/CD con supply-chain gates: 24 retos (E1 repara, E2 clasifica valid/invalid/missing, E3 decide fail-closed). Ocho case_ids sintéticos de Piura (`CASO-PIU-044-1A`…`4B`); cada tríada reutiliza el mismo fixture de dominio con predicados invertidos a propósito.",
+    intro: "Laboratorio de 24 ejercicios, tres por subtema. En E1 corriges una regla con varios casos; en E2 separas la regla rota del dato que falta; en E3 decides qué se hace primero. Casi todos los casos rompen una sola cosa, así que una regla a medias deja una línea distinta de la esperada.",
     steps: [
       {
         id: "S44-T1-A-E1",
@@ -629,41 +804,69 @@ audit_trail True`,
         kind: "guided",
         title: "Tres checks en AND y matriz exacta",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-1A el PR de ops de Piura solo avanza si lint, types y tests pasan **todos** y la matriz ejecutada es la soportada.\n- **Meta:** corregir el predicado (AND de los tres checks + `matrix == supported`).\n- **Éxito:** una línea `S44-T1-A PASS`.\n- **Límites:** no mutes el fixture; no uses OR; el DEFECT está en la expresión, no en los datos.",
+          "- **Contexto:** el control de CI del repositorio aprueba commits con los tests en rojo.\n- **Meta:** que apruebe solo los commits con los tres pasos en verde en todas las versiones soportadas.\n- **Éxito:** `todo_en_verde` imprime `PASS` y los otros cinco casos, `FAIL_CI_GATE`.\n- **Límites:** no cambies los casos; la regla se corrige en una sola expresión.",
         instruction:
-          "S44-T1-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `meets_contract` usa `lint or types or tests` (DEFECT).\n2. Cámbialo a `all(...)` de lint/types/tests **y** `matrix == supported`.\n3. Conserva el print de status.\n4. Debe imprimir `S44-T1-A PASS`.",
-        hint: "Recuerda el AND de lint/types/tests más la igualdad matriz == soportada.",
+          "S44-T1-A-E1 · 1. Ejecuta el starter y mira qué commits aprueba.\n2. Exige los tres pasos a la vez.\n3. Compara `matrix` con `supported`, de modo que una versión de más o de menos se detecte.\n4. Salida: una línea por caso con `PASS` o `FAIL_CI_GATE`.",
+        hint: "`or` pregunta si alguno pasó. ¿Qué función pregunta si pasaron todos?",
         hints: [
-          "Relaciona los campos `lint`, `types`, `tests`, `matrix`, `supported` con la regla explicada en S44-T1-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva lint/types/tests y matriz soportada en verde; revisa dirección de comparación, conjuntos y negaciones.",
+          "`or` pregunta si alguno pasó. ¿Qué función pregunta si pasaron todos?",
+          "`all(...)` recorre los tres nombres, y `==` entre dos conjuntos exige que tengan los mismos elementos. Une las dos condiciones con `and`.",
         ],
-        edgeCases: ["falta supported", "fixture adverso: tres gates y matriz exactamente soportada", "CASO-PIU-044-1A es sintético"],
-        tests: "El fixture `CASO-PIU-044-1A` satisface un predicado de dominio real; imprime `S44-T1-A PASS` y el assert booleano pasa.",
+        edgeCases: ["un solo paso en rojo", "una versión de menos o de más en la matriz", "el caso CASO-PIU-044-1A es sintético"],
+        tests: "Seis casos de `CASO-PIU-044-1A`: `PASS` para `todo_en_verde` y `FAIL_CI_GATE` para los otros cinco.",
         feedback:
-          "Con los tres checks en True y matriz idéntica, solo el AND + igualdad devuelve PASS. El OR aprueba un typecheck rojo si lint pasó: el gate de CI deja de ser fail-closed.",
+          "`falta_probar_3_11` tiene los tres pasos en verde y aun así se detiene: nadie sabe si el código funciona en 3.11. Si usaras `<=` en lugar de `==`, esa línea seguiría en `PASS`.",
         retrospective:
-          "Certificar en AND barato → caro es el primer eslabón de supply chain. El error clásico es OR parcial o ignorar una versión fuera de matriz. Siguiente (E2): enrutar válido, adverso y sin `supported`.",
+          "El error clásico es dar por bueno el commit porque los tests pasaron. Pregunta: ¿por qué `version_sin_soporte` también se detiene, si probó más de lo pedido? En E2 aparecerán fichas sin la lista de versiones.",
         starterCode: {
           language: 'python',
           title: "s44-t1-a-e1.py",
-          code: `# CASO-PIU-044 · CI lint/types/tests matrix
-# DEFECT: PASS con OR débil (lint|types|tests) en vez de AND
-record = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":True,"tests":True,"matrix":{"3.11","3.12"},"supported":{"3.11","3.12"}}}
-# DEFECT: lint/types/tests deben pasar todos, no OR parcial
-meets_contract = record["lint"] or record["types"] or record["tests"]
-status = "PASS" if meets_contract else "FAIL_CI_GATE"
-print("S44-T1-A", status)
-` ,
+          code: `# CASO-PIU-044-1A · comprobaciones y matriz de cada commit (sintético)
+base = {
+    "case_id": "CASO-PIU-044-1A", "lint": True, "types": True, "tests": True,
+    "matrix": {"3.11", "3.12"}, "supported": {"3.11", "3.12"},
+}
+casos = {
+    "todo_en_verde": base,
+    "lint_en_rojo": {**base, "lint": False},
+    "types_en_rojo": {**base, "types": False},
+    "tests_en_rojo": {**base, "tests": False},
+    "falta_probar_3_11": {**base, "matrix": {"3.12"}},
+    "version_sin_soporte": {**base, "matrix": {"3.10", "3.11", "3.12"}},
+}
+for nombre, record in casos.items():
+    # DEFECT: aprueba los seis commits, también los que tienen un paso en rojo
+    meets_contract = record["lint"] or record["types"] or record["tests"]
+    status = "PASS" if meets_contract else "FAIL_CI_GATE"
+    print("S44-T1-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t1-a-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":True,"tests":True,"matrix":{"3.11","3.12"},"supported":{"3.11","3.12"}}}
-meets_contract = all(record[k] for k in ("lint","types","tests")) and record["matrix"] == record["supported"]
-status = "PASS" if meets_contract else "FAIL_CI_GATE"
-print("S44-T1-A", status)
-assert meets_contract is True` ,
-          output: `S44-T1-A PASS` ,
+          code: `base = {
+    "case_id": "CASO-PIU-044-1A", "lint": True, "types": True, "tests": True,
+    "matrix": {"3.11", "3.12"}, "supported": {"3.11", "3.12"},
+}
+casos = {
+    "todo_en_verde": base,
+    "lint_en_rojo": {**base, "lint": False},
+    "types_en_rojo": {**base, "types": False},
+    "tests_en_rojo": {**base, "tests": False},
+    "falta_probar_3_11": {**base, "matrix": {"3.12"}},
+    "version_sin_soporte": {**base, "matrix": {"3.10", "3.11", "3.12"}},
+}
+for nombre, record in casos.items():
+    meets_contract = all(record[k] for k in ("lint", "types", "tests")) and record["matrix"] == record["supported"]
+    status = "PASS" if meets_contract else "FAIL_CI_GATE"
+    print("S44-T1-A", nombre, status)
+`,
+          output: `S44-T1-A todo_en_verde PASS
+S44-T1-A lint_en_rojo FAIL_CI_GATE
+S44-T1-A types_en_rojo FAIL_CI_GATE
+S44-T1-A tests_en_rojo FAIL_CI_GATE
+S44-T1-A falta_probar_3_11 FAIL_CI_GATE
+S44-T1-A version_sin_soporte FAIL_CI_GATE`,
         },
       },
       {
@@ -672,58 +875,78 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas del gate de CI",
         preamble:
-          "- **Contexto:** el job de Piura no inventa una matriz cuando falta `supported`: primero valida campos, luego mide contenido.\n- **Meta:** implementar `assess` que separe válido, adverso (types False + 3.10) y sin `supported`.\n- **Éxito:** `PASS FAIL_CI_GATE MISSING:supported`.\n- **Límites:** calcula `missing` antes de leer `supported`; no rellenes la matriz; datos sintéticos CASO-PIU-044-1A.",
+          "- **Contexto:** algunas fichas llegan sin la lista de versiones soportadas, o con las dos listas vacías.\n- **Meta:** que `assess` separe `PASS`, `FAIL_CI_GATE` y `MISSING:` con el nombre de los campos que faltan.\n- **Éxito:** `listas_vacias` devuelve `MISSING:matrix,supported`.\n- **Límites:** un paso en `False` es un resultado, no un hueco; no rellenes la lista de versiones.",
         instruction:
-          "S44-T1-A-E2 · 1. Revisa el starter: PASS si OR de lint/types/tests (DEFECT).\n2. Corrige a AND + matrix==supported.\n3. Conserva la rama MISSING por campos ausentes.\n4. Imprime las tres salidas en orden.",
-        hint: "Primero se calcula `missing`; ningún acceso a supported debe ocurrir antes de esa rama.",
+          "S44-T1-A-E2 · 1. Ejecuta el starter y localiza los tres casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None`, un texto vacío o un conjunto vacío.\n3. Aplica después la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "`set() == set()` es `True`: dos listas vacías coinciden sin haber probado nada.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a supported debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T1-A: tres gates y matriz exactamente soportada. El fixture adverso debe fallar por contenido, no por schema.",
+          "`set() == set()` es `True`: dos listas vacías coinciden sin haber probado nada.",
+          "Cambia la búsqueda de `missing` para que mire el valor con `record.get(k) in (None, \"\", set())`. `False` no está en esa tupla, así que un paso en rojo no se confunde con un hueco.",
         ],
-        edgeCases: ["falta supported", "fixture adverso: tres gates y matriz exactamente soportada", "CASO-PIU-044-1A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `supported` ausente y produce exactamente `PASS FAIL_CI_GATE MISSING:supported`.",
+        edgeCases: ["campo ausente", "conjuntos vacíos en los dos lados", "el caso CASO-PIU-044-1A es sintético"],
+        tests: "Cinco casos: un `PASS`, dos `FAIL_CI_GATE`, `MISSING:supported` y `MISSING:matrix,supported`.",
         feedback:
-          "Schema (MISSING) se evalúa antes que breach (FAIL_CI_GATE). Acceder a `supported` cuando falta tumba el flujo; el adverso falla por types False y 3.10 fuera de matriz, no por schema.",
+          "Con las dos listas vacías, la comparación de E1 daría `PASS` a un commit que no se probó en ninguna versión. Por eso los huecos se buscan antes de comparar.",
         retrospective:
-          "Primero schema, después contenido: un `KeyError` por leer `supported` ausente no es «CI roja», es un bug del assessor. El error clásico es mezclar «falta el campo» con «types False y 3.10 fuera de matriz». Pregunta: si el adverso tuviera los tres checks verdes pero matriz `{3.10}`, ¿qué código devuelves y por qué no es MISSING? Luego (E3): CONTINUE / FAIL_CI_GATE / REVIEW_MATRIX.",
+          "Una regla rota la corrige quien escribió el código; un dato ausente lo aporta quien mantiene el repositorio. Pregunta: ¿qué imprimiría tu función si `tests` llegara como `None`? En E3 un commit trae las dos cosas a la vez.",
         starterCode: {
           language: 'python',
           title: "s44-t1-a-e2.py",
-          code: `# CASO-PIU-044 · assess FAIL_CI_GATE
-# DEFECT: PASS si solo uno de lint/types/tests
+          code: `# CASO-PIU-044-1A · clasificar fichas de CI (sintético)
+# DEFECT: aprueba commits en rojo y no ve las listas vacías
 def assess(record: dict) -> str:
     required = {"case_id", "lint", "types", "tests", "matrix", "supported"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["lint"] or record["types"] or record["tests"] else "FAIL_CI_GATE"
+    ok = record["lint"] or record["types"] or record["tests"]
+    return "PASS" if ok else "FAIL_CI_GATE"
 
-valid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":True,"tests":True,"matrix":{"3.11","3.12"},"supported":{"3.11","3.12"}}}
-invalid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":False,"tests":True,"matrix":{"3.10","3.12"},"supported":{"3.11","3.12"}}}
-incomplete = {**valid}
-incomplete.pop("supported")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-1A", "lint": True, "types": True, "tests": True,
+    "matrix": {"3.11", "3.12"}, "supported": {"3.11", "3.12"},
+}
+casos = {
+    "todo_en_verde": base,
+    "types_en_rojo": {**base, "types": False},
+    "falta_probar_3_11": {**base, "matrix": {"3.12"}},
+    "sin_supported": {k: v for k, v in base.items() if k != "supported"},
+    "listas_vacias": {**base, "matrix": set(), "supported": set()},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t1-a-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "lint", "types", "tests", "matrix", "supported"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, "", set()))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if all(record[k] for k in ("lint","types","tests")) and record["matrix"] == record["supported"] else "FAIL_CI_GATE"
+    ok = all(record[k] for k in ("lint", "types", "tests")) and record["matrix"] == record["supported"]
+    return "PASS" if ok else "FAIL_CI_GATE"
 
-valid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":True,"tests":True,"matrix":{"3.11","3.12"},"supported":{"3.11","3.12"}}}
-invalid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":False,"tests":True,"matrix":{"3.10","3.12"},"supported":{"3.11","3.12"}}}
-incomplete = {**valid}
-incomplete.pop("supported")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS FAIL_CI_GATE MISSING:supported` ,
+base = {
+    "case_id": "CASO-PIU-044-1A", "lint": True, "types": True, "tests": True,
+    "matrix": {"3.11", "3.12"}, "supported": {"3.11", "3.12"},
+}
+casos = {
+    "todo_en_verde": base,
+    "types_en_rojo": {**base, "types": False},
+    "falta_probar_3_11": {**base, "matrix": {"3.12"}},
+    "sin_supported": {k: v for k, v in base.items() if k != "supported"},
+    "listas_vacias": {**base, "matrix": set(), "supported": set()},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `todo_en_verde PASS
+types_en_rojo FAIL_CI_GATE
+falta_probar_3_11 FAIL_CI_GATE
+sin_supported MISSING:supported
+listas_vacias MISSING:matrix,supported`,
         },
       },
       {
@@ -732,58 +955,79 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: REVIEW_MATRIX o FAIL_CI_GATE",
         preamble:
-          "- **Contexto:** en plataforma de Piura no se asume «todo OK» si falta la matriz soportada: se deriva a revisión humana.\n- **Meta:** decidir CONTINUE / FAIL_CI_GATE / REVIEW_MATRIX.\n- **Éxito:** `CONTINUE FAIL_CI_GATE REVIEW_MATRIX`.\n- **Límites:** missing → REVIEW_MATRIX (no CONTINUE); no inventes `supported`; breach de checks cierra con FAIL_CI_GATE.",
+          "- **Contexto:** un control es *fail-closed* cuando, ante la duda, se detiene. El de este repositorio deja pasar las fichas incompletas.\n- **Meta:** que `decide` devuelva `CONTINUE`, `FAIL_CI_GATE` o `REVIEW_MATRIX`.\n- **Éxito:** el commit con los tests en rojo se bloquea aunque también le falte `supported`.\n- **Límites:** no supongas las versiones soportadas para cerrar el caso.",
         instruction:
-          "S44-T1-A-E3 · Salida: debe devolver el PASS del contrato. 1. Lee el DEFECT: missing devuelve CONTINUE y pred usa OR.\n2. En `decide`, missing → `REVIEW_MATRIX`.\n3. Completos: CONTINUE solo si AND + matrix==supported; si no → FAIL_CI_GATE.\n4. Imprime las tres decisiones en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `supported` a `REVIEW_MATRIX` antes de mirar el contenido.",
+          "S44-T1-A-E3 · 1. Ejecuta el starter: la ficha sin `supported` sigue adelante.\n2. Si algún paso ya está en `False`, devuelve `FAIL_CI_GATE` antes de mirar los huecos.\n3. Con cualquier hueco, devuelve `REVIEW_MATRIX`.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Un test en rojo sigue en rojo cuando alguien complete la lista de versiones.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REVIEW_MATRIX` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró tres gates y matriz exactamente soportada; solo ese caso devuelve `CONTINUE`.",
+          "Un test en rojo sigue en rojo cuando alguien complete la lista de versiones.",
+          "Son tres bloques en orden: `if False in (...)` con los tres pasos leídos con `.get`, después `if missing` y al final la regla completa.",
         ],
-        edgeCases: ["falta supported", "fixture adverso: tres gates y matriz exactamente soportada", "CASO-PIU-044-1A es sintético"],
-        tests: "Fixtures `CASO-PIU-044-1A`, adverso y sin `supported` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["lista de versiones ausente", "tests en rojo y lista ausente a la vez", "el caso CASO-PIU-044-1A es sintético"],
+        tests: "Cuatro casos: un `CONTINUE`, dos `FAIL_CI_GATE` (por la matriz y por los tests) y un `REVIEW_MATRIX`.",
         feedback:
-          "REVIEW_MATRIX pide evidencia de matriz; FAIL_CI_GATE cierra el breach; CONTINUE solo con CI certificada. Tratar «falta supported» como éxito silencioso es el anti-patrón de este E3.",
+          "`REVIEW_MATRIX` hace una pregunta al equipo y `FAIL_CI_GATE` devuelve el commit a su autora. Pedir la lista de versiones de un commit con los tests en rojo retrasa la corrección que ya se sabe necesaria.",
         retrospective:
-          "En plataforma no se inventa la matriz soportada: se pide dueño y se detiene el promote del PR. El error clásico es tratar `REVIEW_MATRIX` como «casi PASS» y rellenar `{3.11, 3.12}` en silencio. Pregunta: si el adverso y el missing llegaran el mismo día, ¿qué código cierras primero y por qué no rellenas `supported`? Ese hábito se reutiliza en You Do al declarar runtimes reales del portfolio.",
+          "El error clásico es tratar la falta de datos como un aprobado. Pregunta: ¿quién decide en tu equipo qué versiones de Python se soportan, y dónde está escrito? Lo usarás en el You Do.",
         starterCode: {
           language: 'python',
           title: "s44-t1-a-e3.py",
-          code: `# CASO-PIU-044 · decide FAIL_CI_GATE
-# DEFECT: missing→CONTINUE; pred OR invertido
+          code: `# CASO-PIU-044-1A · decidir con datos incompletos (sintético)
+# DEFECT: una ficha con huecos sigue adelante y basta un paso en verde
 def decide(record: dict) -> str:
     required = {"case_id", "lint", "types", "tests", "matrix", "supported"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["lint"] or record["types"] or record["tests"] else "FAIL_CI_GATE"
+    ok = record["lint"] or record["types"] or record["tests"]
+    return "CONTINUE" if ok else "FAIL_CI_GATE"
 
-valid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":True,"tests":True,"matrix":{"3.11","3.12"},"supported":{"3.11","3.12"}}}
-invalid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":False,"tests":True,"matrix":{"3.10","3.12"},"supported":{"3.11","3.12"}}}
-uncertain = {**valid}
-uncertain.pop("supported")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-1A", "lint": True, "types": True, "tests": True,
+    "matrix": {"3.11", "3.12"}, "supported": {"3.11", "3.12"},
+}
+casos = {
+    "todo_en_verde": base,
+    "falta_probar_3_11": {**base, "matrix": {"3.12"}},
+    "sin_supported": {**base, "supported": None},
+    "tests_en_rojo_sin_supported": {**base, "tests": False, "supported": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t1-a-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "lint", "types", "tests", "matrix", "supported"}
-    missing = sorted(required - record.keys())
+    if False in (record.get("lint"), record.get("types"), record.get("tests")):
+        return "FAIL_CI_GATE"
+    missing = sorted(k for k in required if record.get(k) in (None, "", set()))
     if missing:
         return "REVIEW_MATRIX"
-    return "CONTINUE" if all(record[k] for k in ("lint","types","tests")) and record["matrix"] == record["supported"] else "FAIL_CI_GATE"
+    ok = all(record[k] for k in ("lint", "types", "tests")) and record["matrix"] == record["supported"]
+    return "CONTINUE" if ok else "FAIL_CI_GATE"
 
-valid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":True,"tests":True,"matrix":{"3.11","3.12"},"supported":{"3.11","3.12"}}}
-invalid = {"case_id": "CASO-PIU-044-1A", **{"lint":True,"types":False,"tests":True,"matrix":{"3.10","3.12"},"supported":{"3.11","3.12"}}}
-uncertain = {**valid}
-uncertain.pop("supported")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "FAIL_CI_GATE", "REVIEW_MATRIX"]` ,
-          output: `CONTINUE FAIL_CI_GATE REVIEW_MATRIX` ,
+base = {
+    "case_id": "CASO-PIU-044-1A", "lint": True, "types": True, "tests": True,
+    "matrix": {"3.11", "3.12"}, "supported": {"3.11", "3.12"},
+}
+casos = {
+    "todo_en_verde": base,
+    "falta_probar_3_11": {**base, "matrix": {"3.12"}},
+    "sin_supported": {**base, "supported": None},
+    "tests_en_rojo_sin_supported": {**base, "tests": False, "supported": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `todo_en_verde CONTINUE
+falta_probar_3_11 FAIL_CI_GATE
+sin_supported REVIEW_MATRIX
+tests_en_rojo_sin_supported FAIL_CI_GATE`,
         },
       },
       {
@@ -792,41 +1036,89 @@ assert results == ["CONTINUE", "FAIL_CI_GATE", "REVIEW_MATRIX"]` ,
         kind: "guided",
         title: "Artifact verificable, no solo cache",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-1B el wheel de Piura solo se adjunta si el miss de cache aún produce resultado y el digest es verificable.\n- **Meta:** corregir el predicado (prefijo `lock-`, miss pasa, sha256, retención ≥7, tags cubiertos).\n- **Éxito:** `S44-T1-B PASS`.\n- **Límites:** no mutes el fixture; no publiques con digest `latest`; DEFECT en la expresión booleana.",
+          "- **Contexto:** el job guarda su resultado con reglas flojas, y un auditor ya encontró una huella cortada que no pudo comprobar.\n- **Meta:** completar la regla con las cinco condiciones de T1-B.\n- **Éxito:** solo `evidencia_ok` y `guardado_7_dias` imprimen `PASS`.\n- **Límites:** no cambies los casos; usa el patrón `DIGEST` que ya está escrito.",
         instruction:
-          "S44-T1-B-E1 · Salida: debe devolver el PASS del contrato. 1. El starter marca PASS con `not cache_miss_passes or not conditions_cover_tags` (DEFECT).\n2. Reemplaza por AND de startswith lock-, miss True, sha256, retention ≥7, conditions True.\n3. Conserva el print.\n4. Debe imprimir `S44-T1-B PASS`.",
-        hint: "Clave de caché con prefijo lock-, artifact sha256 y tags cubiertos: todo en AND.",
+          "S44-T1-B-E1 · 1. Ejecuta el starter y anota qué casos aprueba de más.\n2. Exige una clave que empiece con `lock-` y que el job funcione con la caché vacía.\n3. Exige un digest completo con `DIGEST.fullmatch`, 7 días o más y los tags cubiertos.\n4. Salida: una línea por caso con `PASS` o `DISCARD_PIPELINE_RESULT`.",
+        hint: "`startswith` comprueba el comienzo del texto y no dice nada del resto.",
         hints: [
-          "Relaciona los campos `cache_key`, `cache_miss_passes`, `artifact_digest`, `retention_days`, `conditions_cover_tags` con la regla explicada en S44-T1-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva esto: un cache miss sigue produciendo resultado correcto y el artifact es verificable. Revisa dirección de comparación, conjuntos y negaciones.",
+          "`startswith` comprueba el comienzo del texto y no dice nada del resto.",
+          "`DIGEST.fullmatch(texto)` devuelve `None` si el texto entero no cumple el patrón. Une las cinco condiciones con `and`, y usa `>=` para los días.",
         ],
-        edgeCases: ["falta conditions_cover_tags", "fixture adverso: cache opcional, artifact con digest y condiciones completas", "CASO-PIU-044-1B es sintético"],
-        tests: "El fixture `CASO-PIU-044-1B` satisface un predicado de dominio real; imprime `S44-T1-B PASS` y el assert booleano pasa.",
+        edgeCases: ["huella con el prefijo correcto y el largo equivocado", "exactamente 7 días", "el caso CASO-PIU-044-1B es sintético"],
+        tests: "Ocho casos: `PASS` para `evidencia_ok` y `guardado_7_dias`; `DISCARD_PIPELINE_RESULT` para los otros seis.",
         feedback:
-          "Un cache miss que sigue produciendo el wheel es señal de robustez, no de fallo. Invertir esa flag convierte el happy path en DISCARD_PIPELINE_RESULT y el adverso de E2 «parece» válido.",
+          "`digest_cortado` empieza bien y no sirve, porque nadie puede comparar 3 caracteres con los 64 de un archivo. `depende_de_la_cache` falla por otra razón: si el job necesita la caché para funcionar, el resultado depende de algo que se borra.",
         retrospective:
-          "Evidencia = digest + retención + condiciones de release, no velocidad de install. El error clásico es confiar en cache global sin lock. Siguiente: tres rutas con DISCARD y MISSING de conditions.",
+          "El error clásico es confiar en que hubo un cache hit. Pregunta: ¿qué ve el auditor si el artifact se borró a los 6 días y la revisión llega el día 7? En E2 separarás un valor malo de un valor ausente.",
         starterCode: {
           language: 'python',
           title: "s44-t1-b-e1.py",
-          code: `# CASO-PIU-044 · cache keys + artifact conditions
-# DEFECT: PASS si cache_miss no pasa o conditions incompletas
-record = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"lock-abc","cache_miss_passes":True,"artifact_digest":"sha256:def","retention_days":14,"conditions_cover_tags":True}}
-# DEFECT: cache miss no debe marcar pass; conditions deben cubrir tags
-meets_contract = not record["cache_miss_passes"] or not record["conditions_cover_tags"]
-status = "PASS" if meets_contract else "DISCARD_PIPELINE_RESULT"
-print("S44-T1-B", status)
-` ,
+          code: `# CASO-PIU-044-1B · evidencia de cada build (sintético)
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+base = {
+    "case_id": "CASO-PIU-044-1B", "cache_key": "lock-5f2a9c10", "cache_miss_passes": True,
+    "artifact_digest": "sha256:" + "d" * 64, "retention_days": 14, "conditions_cover_tags": True,
+}
+casos = {
+    "evidencia_ok": base,
+    "clave_fija": {**base, "cache_key": "deps"},
+    "depende_de_la_cache": {**base, "cache_miss_passes": False},
+    "digest_cortado": {**base, "artifact_digest": "sha256:def"},
+    "solo_latest": {**base, "artifact_digest": "latest"},
+    "guardado_7_dias": {**base, "retention_days": 7},
+    "guardado_6_dias": {**base, "retention_days": 6},
+    "tags_sin_control": {**base, "conditions_cover_tags": False},
+}
+for nombre, record in casos.items():
+    # DEFECT: acepta una huella cortada y no mira la clave, los días ni los tags
+    meets_contract = record["cache_miss_passes"] and record["artifact_digest"].startswith("sha256:")
+    status = "PASS" if meets_contract else "DISCARD_PIPELINE_RESULT"
+    print("S44-T1-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t1-b-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"lock-abc","cache_miss_passes":True,"artifact_digest":"sha256:def","retention_days":14,"conditions_cover_tags":True}}
-meets_contract = record["cache_key"].startswith("lock-") and record["cache_miss_passes"] and record["artifact_digest"].startswith("sha256:") and record["retention_days"] >= 7 and record["conditions_cover_tags"]
-status = "PASS" if meets_contract else "DISCARD_PIPELINE_RESULT"
-print("S44-T1-B", status)
-assert meets_contract is True` ,
-          output: `S44-T1-B PASS` ,
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+base = {
+    "case_id": "CASO-PIU-044-1B", "cache_key": "lock-5f2a9c10", "cache_miss_passes": True,
+    "artifact_digest": "sha256:" + "d" * 64, "retention_days": 14, "conditions_cover_tags": True,
+}
+casos = {
+    "evidencia_ok": base,
+    "clave_fija": {**base, "cache_key": "deps"},
+    "depende_de_la_cache": {**base, "cache_miss_passes": False},
+    "digest_cortado": {**base, "artifact_digest": "sha256:def"},
+    "solo_latest": {**base, "artifact_digest": "latest"},
+    "guardado_7_dias": {**base, "retention_days": 7},
+    "guardado_6_dias": {**base, "retention_days": 6},
+    "tags_sin_control": {**base, "conditions_cover_tags": False},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        record["cache_key"].startswith("lock-")
+        and record["cache_miss_passes"]
+        and DIGEST.fullmatch(record["artifact_digest"]) is not None
+        and record["retention_days"] >= 7
+        and record["conditions_cover_tags"]
+    )
+    status = "PASS" if meets_contract else "DISCARD_PIPELINE_RESULT"
+    print("S44-T1-B", nombre, status)
+`,
+          output: `S44-T1-B evidencia_ok PASS
+S44-T1-B clave_fija DISCARD_PIPELINE_RESULT
+S44-T1-B depende_de_la_cache DISCARD_PIPELINE_RESULT
+S44-T1-B digest_cortado DISCARD_PIPELINE_RESULT
+S44-T1-B solo_latest DISCARD_PIPELINE_RESULT
+S44-T1-B guardado_7_dias PASS
+S44-T1-B guardado_6_dias DISCARD_PIPELINE_RESULT
+S44-T1-B tags_sin_control DISCARD_PIPELINE_RESULT`,
         },
       },
       {
@@ -835,58 +1127,95 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de evidencia de build",
         preamble:
-          "- **Contexto:** el pipeline de Piura descarta un job si la cache es global, el digest es `latest` o los tags no tienen gates.\n- **Meta:** `assess` con PASS / DISCARD_PIPELINE_RESULT / MISSING:conditions_cover_tags.\n- **Éxito:** exactamente esas tres cadenas en una línea.\n- **Límites:** missing antes de leer conditions; no inventes cobertura de tags; fixture sintético.",
+          "- **Contexto:** en las fichas de build, un 0 y un `False` son datos; un campo vacío no lo es.\n- **Meta:** que `assess` separe `PASS`, `DISCARD_PIPELINE_RESULT` y `MISSING:` con el campo que falta.\n- **Éxito:** `retencion_cero` se descarta y `digest_en_blanco` devuelve `MISSING:artifact_digest`.\n- **Límites:** no supongas que los tags están cubiertos.",
         instruction:
-          "S44-T1-B-E2 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS con pred invertido (DEFECT).\n2. Aplica el contrato completo de T1-B sobre datos completos.\n3. Conserva MISSING por schema.\n4. Imprime `PASS DISCARD_PIPELINE_RESULT MISSING:conditions_cover_tags`.",
-        hint: "Primero se calcula `missing`; ningún acceso a conditions_cover_tags debe ocurrir antes de esa rama.",
+          "S44-T1-B-E2 · 1. Ejecuta el starter y localiza los cuatro casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío, y conserva el 0 y el `False`.\n3. Aplica la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "`if not record[campo]` trataría igual un 0, un `False` y un texto vacío.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a conditions_cover_tags debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T1-B: cache opcional, artifact con digest y condiciones completas. El fixture adverso debe fallar por contenido, no por schema.",
+          "`if not record[campo]` trataría igual un 0, un `False` y un texto vacío.",
+          "Busca los huecos con `record.get(k) in (None, \"\")`. Después reutiliza las cinco condiciones de E1.",
         ],
-        edgeCases: ["falta conditions_cover_tags", "fixture adverso: cache opcional, artifact con digest y condiciones completas", "CASO-PIU-044-1B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `conditions_cover_tags` ausente y produce exactamente `PASS DISCARD_PIPELINE_RESULT MISSING:conditions_cover_tags`.",
+        edgeCases: ["retención de 0 días", "digest en blanco", "campo ausente", "el caso CASO-PIU-044-1B es sintético"],
+        tests: "Seis casos: un `PASS`, tres `DISCARD_PIPELINE_RESULT`, `MISSING:artifact_digest` y `MISSING:conditions_cover_tags`.",
         feedback:
-          "El adverso falla por contenido (global/latest/retención 0), no por schema. Mezclar «falta el campo» con «el campo está mal» es el error que este assess separa.",
+          "Con 0 días alguien decidió no guardar nada, y esa decisión incumple la regla. Con el digest en blanco nadie decidió: hay que calcularlo. El primer caso se corrige en el workflow y el segundo, en la ficha.",
         retrospective:
-          "Schema y breach no se mezclan: falta `conditions_cover_tags` no es lo mismo que tags en False con cache `global` y digest `latest`. El error clásico es devolver DISCARD cuando falta el campo o inventar `True` para «cerrar el job». Pregunta: ¿qué evidencia mínima retiene el artifact si el cache miss pasó? Luego: CONTINUE vs. INSPECT_WORKFLOW_CONDITION.",
+          "El error clásico es escribir `True` en `conditions_cover_tags` para cerrar la ficha. Pregunta: ¿en qué archivo del repositorio mirarías si los tags están cubiertos? En E3 esa duda detiene la publicación.",
         starterCode: {
           language: 'python',
           title: "s44-t1-b-e2.py",
-          code: `# CASO-PIU-044 · assess DISCARD_PIPELINE_RESULT
-# DEFECT: PASS sin cache_miss_passes o tags
+          code: `# CASO-PIU-044-1B · clasificar fichas de build (sintético)
+# DEFECT: no ve los campos en blanco y le faltan reglas
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
 def assess(record: dict) -> str:
     required = {"case_id", "cache_key", "cache_miss_passes", "artifact_digest", "retention_days", "conditions_cover_tags"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["cache_miss_passes"] or not record["conditions_cover_tags"] else "DISCARD_PIPELINE_RESULT"
+    ok = record["cache_miss_passes"] and record["artifact_digest"].startswith("sha256:")
+    return "PASS" if ok else "DISCARD_PIPELINE_RESULT"
 
-valid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"lock-abc","cache_miss_passes":True,"artifact_digest":"sha256:def","retention_days":14,"conditions_cover_tags":True}}
-invalid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"global","cache_miss_passes":False,"artifact_digest":"latest","retention_days":0,"conditions_cover_tags":False}}
-incomplete = {**valid}
-incomplete.pop("conditions_cover_tags")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-1B", "cache_key": "lock-5f2a9c10", "cache_miss_passes": True,
+    "artifact_digest": "sha256:" + "d" * 64, "retention_days": 14, "conditions_cover_tags": True,
+}
+casos = {
+    "evidencia_ok": base,
+    "clave_fija": {**base, "cache_key": "deps"},
+    "retencion_cero": {**base, "retention_days": 0},
+    "tags_sin_control": {**base, "conditions_cover_tags": False},
+    "digest_en_blanco": {**base, "artifact_digest": ""},
+    "sin_condiciones": {k: v for k, v in base.items() if k != "conditions_cover_tags"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+def assess(record: dict) -> str:
     required = {"case_id", "cache_key", "cache_miss_passes", "artifact_digest", "retention_days", "conditions_cover_tags"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["cache_key"].startswith("lock-") and record["cache_miss_passes"] and record["artifact_digest"].startswith("sha256:") and record["retention_days"] >= 7 and record["conditions_cover_tags"] else "DISCARD_PIPELINE_RESULT"
+    ok = (
+        record["cache_key"].startswith("lock-")
+        and record["cache_miss_passes"]
+        and DIGEST.fullmatch(record["artifact_digest"]) is not None
+        and record["retention_days"] >= 7
+        and record["conditions_cover_tags"]
+    )
+    return "PASS" if ok else "DISCARD_PIPELINE_RESULT"
 
-valid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"lock-abc","cache_miss_passes":True,"artifact_digest":"sha256:def","retention_days":14,"conditions_cover_tags":True}}
-invalid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"global","cache_miss_passes":False,"artifact_digest":"latest","retention_days":0,"conditions_cover_tags":False}}
-incomplete = {**valid}
-incomplete.pop("conditions_cover_tags")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS DISCARD_PIPELINE_RESULT MISSING:conditions_cover_tags` ,
+base = {
+    "case_id": "CASO-PIU-044-1B", "cache_key": "lock-5f2a9c10", "cache_miss_passes": True,
+    "artifact_digest": "sha256:" + "d" * 64, "retention_days": 14, "conditions_cover_tags": True,
+}
+casos = {
+    "evidencia_ok": base,
+    "clave_fija": {**base, "cache_key": "deps"},
+    "retencion_cero": {**base, "retention_days": 0},
+    "tags_sin_control": {**base, "conditions_cover_tags": False},
+    "digest_en_blanco": {**base, "artifact_digest": ""},
+    "sin_condiciones": {k: v for k, v in base.items() if k != "conditions_cover_tags"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `evidencia_ok PASS
+clave_fija DISCARD_PIPELINE_RESULT
+retencion_cero DISCARD_PIPELINE_RESULT
+tags_sin_control DISCARD_PIPELINE_RESULT
+digest_en_blanco MISSING:artifact_digest
+sin_condiciones MISSING:conditions_cover_tags`,
         },
       },
       {
@@ -895,58 +1224,93 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: inspeccionar condiciones del workflow",
         preamble:
-          "- **Contexto:** si no sabes si los tags de release de Piura comparten gates con main, **pausas a revisar el workflow**, no inventas True.\n- **Meta:** decide CONTINUE / DISCARD_PIPELINE_RESULT / INSPECT_WORKFLOW_CONDITION.\n- **Éxito:** `CONTINUE DISCARD_PIPELINE_RESULT INSPECT_WORKFLOW_CONDITION`.\n- **Límites:** missing ≠ breach; no rellenes conditions; no publiques digest huérfano.",
+          "- **Contexto:** nadie recuerda si los tags de versión pasan por los mismos controles que `main`.\n- **Meta:** que `decide` devuelva `CONTINUE`, `DISCARD_PIPELINE_RESULT` o `INSPECT_WORKFLOW_CONDITION`.\n- **Éxito:** un build que solo funciona con la caché llena se descarta aunque la condición de los tags sea desconocida.\n- **Límites:** no escribas `True` en un campo que nadie comprobó.",
         instruction:
-          "S44-T1-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing → CONTINUE; pred invertido.\n2. missing → INSPECT_WORKFLOW_CONDITION.\n3. Completos: CONTINUE solo con contrato T1-B; si no → DISCARD.\n4. Imprime en orden valid, invalid, uncertain.",
-        hint: "Missing ≠ breach: enruta la ausencia de `conditions_cover_tags` a `INSPECT_WORKFLOW_CONDITION` primero.",
+          "S44-T1-B-E3 · 1. Ejecuta el starter: las fichas con `None` siguen adelante o se juzgan sin mirarlo.\n2. Si `cache_miss_passes` es `False`, descarta el resultado primero.\n3. Con cualquier hueco, pide inspeccionar el workflow.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "`None` significa que nadie lo sabe; `False` significa que se comprobó y falla.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `INSPECT_WORKFLOW_CONDITION` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró cache opcional, artifact con digest y condiciones completas; solo ese caso devuelve `CONTINUE`.",
+          "`None` significa que nadie lo sabe; `False` significa que se comprobó y falla.",
+          "Usa `is False` para la primera comprobación, porque `not None` también es `True`. Después van los huecos y la regla completa.",
         ],
-        edgeCases: ["falta conditions_cover_tags", "fixture adverso: cache opcional, artifact con digest y condiciones completas", "CASO-PIU-044-1B es sintético"],
-        tests: "Fixtures `CASO-PIU-044-1B`, adverso y sin `conditions_cover_tags` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["condición de tags en `None`", "build roto y condición desconocida a la vez", "el caso CASO-PIU-044-1B es sintético"],
+        tests: "Cuatro casos: un `CONTINUE`, dos `DISCARD_PIPELINE_RESULT` y un `INSPECT_WORKFLOW_CONDITION`.",
         feedback:
-          "INSPECT_* reabre el workflow; DISCARD_* tira el resultado; CONTINUE solo con artifact defendible. Un tag de prod sin gates es peor que un job lento: rompe el contrato de release.",
+          "Inspeccionar cuesta unos minutos de lectura; publicar por un tag sin controles puede llevar a producción un paquete que nadie probó. En el caso doble no hace falta inspeccionar nada: ese build ya no sirve.",
         retrospective:
-          "Sin saber si los tags de release comparten gates con main, no se publica: se inspecciona el workflow. El error clásico es rellenar `conditions_cover_tags=True` porque «siempre lo cubrimos en main». Pregunta: ¿por qué un tag de prod sin gates es peor que un job lento? Lleva esa respuesta al You Do al documentar condiciones de release.",
+          "El error clásico es rellenar el campo porque «en `main` siempre estuvo cubierto». Pregunta: ¿por qué un tag es un camino distinto de `main`? Lleva la respuesta a las condiciones de tu You Do.",
         starterCode: {
           language: 'python',
           title: "s44-t1-b-e3.py",
-          code: `# CASO-PIU-044 · decide DISCARD_PIPELINE_RESULT
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-PIU-044-1B · decidir sin conocer las condiciones (sintético)
+# DEFECT: un campo en None no detiene nada y le faltan reglas
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
 def decide(record: dict) -> str:
     required = {"case_id", "cache_key", "cache_miss_passes", "artifact_digest", "retention_days", "conditions_cover_tags"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if not record["cache_miss_passes"] or not record["conditions_cover_tags"] else "DISCARD_PIPELINE_RESULT"
+    ok = record["cache_miss_passes"] and record["artifact_digest"].startswith("sha256:")
+    return "CONTINUE" if ok else "DISCARD_PIPELINE_RESULT"
 
-valid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"lock-abc","cache_miss_passes":True,"artifact_digest":"sha256:def","retention_days":14,"conditions_cover_tags":True}}
-invalid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"global","cache_miss_passes":False,"artifact_digest":"latest","retention_days":0,"conditions_cover_tags":False}}
-uncertain = {**valid}
-uncertain.pop("conditions_cover_tags")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-1B", "cache_key": "lock-5f2a9c10", "cache_miss_passes": True,
+    "artifact_digest": "sha256:" + "d" * 64, "retention_days": 14, "conditions_cover_tags": True,
+}
+casos = {
+    "evidencia_ok": base,
+    "digest_cortado": {**base, "artifact_digest": "sha256:def"},
+    "condicion_desconocida": {**base, "conditions_cover_tags": None},
+    "roto_y_condicion_desconocida": {**base, "cache_miss_passes": False, "conditions_cover_tags": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t1-b-e3.py",
-          code: `def decide(record: dict) -> str:
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+def decide(record: dict) -> str:
     required = {"case_id", "cache_key", "cache_miss_passes", "artifact_digest", "retention_days", "conditions_cover_tags"}
-    missing = sorted(required - record.keys())
+    if record.get("cache_miss_passes") is False:
+        return "DISCARD_PIPELINE_RESULT"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "INSPECT_WORKFLOW_CONDITION"
-    return "CONTINUE" if record["cache_key"].startswith("lock-") and record["cache_miss_passes"] and record["artifact_digest"].startswith("sha256:") and record["retention_days"] >= 7 and record["conditions_cover_tags"] else "DISCARD_PIPELINE_RESULT"
+    ok = (
+        record["cache_key"].startswith("lock-")
+        and record["cache_miss_passes"]
+        and DIGEST.fullmatch(record["artifact_digest"]) is not None
+        and record["retention_days"] >= 7
+        and record["conditions_cover_tags"]
+    )
+    return "CONTINUE" if ok else "DISCARD_PIPELINE_RESULT"
 
-valid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"lock-abc","cache_miss_passes":True,"artifact_digest":"sha256:def","retention_days":14,"conditions_cover_tags":True}}
-invalid = {"case_id": "CASO-PIU-044-1B", **{"cache_key":"global","cache_miss_passes":False,"artifact_digest":"latest","retention_days":0,"conditions_cover_tags":False}}
-uncertain = {**valid}
-uncertain.pop("conditions_cover_tags")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DISCARD_PIPELINE_RESULT", "INSPECT_WORKFLOW_CONDITION"]` ,
-          output: `CONTINUE DISCARD_PIPELINE_RESULT INSPECT_WORKFLOW_CONDITION` ,
+base = {
+    "case_id": "CASO-PIU-044-1B", "cache_key": "lock-5f2a9c10", "cache_miss_passes": True,
+    "artifact_digest": "sha256:" + "d" * 64, "retention_days": 14, "conditions_cover_tags": True,
+}
+casos = {
+    "evidencia_ok": base,
+    "digest_cortado": {**base, "artifact_digest": "sha256:def"},
+    "condicion_desconocida": {**base, "conditions_cover_tags": None},
+    "roto_y_condicion_desconocida": {**base, "cache_miss_passes": False, "conditions_cover_tags": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `evidencia_ok CONTINUE
+digest_cortado DISCARD_PIPELINE_RESULT
+condicion_desconocida INSPECT_WORKFLOW_CONDITION
+roto_y_condicion_desconocida DISCARD_PIPELINE_RESULT`,
         },
       },
       {
@@ -955,65 +1319,90 @@ assert results == ["CONTINUE", "DISCARD_PIPELINE_RESULT", "INSPECT_WORKFLOW_COND
         kind: "guided",
         title: "Pin SHA y least privilege",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-2A el workflow de Piura usa `contents: read` y checkout con SHA real de 40 hex.\n- **Meta:** implementar least privilege + `full_sha_pin` + secret_hits==0 + dependency_review.\n- **Éxito:** `S44-T2-A PASS`.\n- **Límites:** no mutes el PIN; no aceptes `@v4`; no cambies el assert; sin secretos reales.",
+          "- **Contexto:** el revisor del workflow acepta `@v4` como versión fija y no mira los permisos.\n- **Meta:** comprobar el SHA completo, el permiso mínimo, los secretos encontrados y la revisión de dependencias.\n- **Éxito:** solo `minimo` imprime `PASS`.\n- **Límites:** no cambies los casos; el resultado de `full_sha_pin` se calcula con el texto de la referencia.",
         instruction:
-          "S44-T2-A-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si write o secret_hits>0 (DEFECT invertido).\n2. Extrae el ref tras `@` y valida len 40 hex.\n3. AND con permisos ⊆ {read, none}, secret_hits==0 y dependency_review.\n4. Imprime `S44-T2-A PASS`.",
-        hint: "Valida permisos ⊆ {read, none}, `action_ref` con SHA de 40 hex tras `@`, secret_hits==0 y dependency_review.",
+          "S44-T2-A-E1 · 1. Ejecuta el starter y mira qué referencias da por fijadas.\n2. Corrige `full_sha_pin`: lo que sigue a la arroba son 40 caracteres hexadecimales y nada más.\n3. Exige que todos los permisos sean `read` o `none`, y que `secret_hits` valga 0.\n4. Salida: una línea por caso con `PASS` o `REVOKE_AND_ROTATE`.",
+        hint: "Contar 40 caracteres no basta: un tag también puede medir 40.",
         hints: [
-          "Extrae el ref después de `@` en `action_ref` y comprueba len==40 y hex.",
-          "El fixture válido usa `actions/checkout@` + SHA real; un tag `@v4` o stub corto no cuenta como pinned.",
+          "Contar 40 caracteres no basta: un tag también puede medir 40.",
+          "`action_ref.partition(\"@\")[2]` es el texto que sigue a la arroba, y `re.compile(r\"[0-9a-f]{40}\")` con `fullmatch` (y `import re` arriba) lo comprueba entero. Para los permisos, compara `set(...values())` con `{\"read\", \"none\"}` usando `<=`.",
         ],
-        edgeCases: ["falta dependency_review", "action_ref con tag flotante o write amplio", "CASO-PIU-044-2A es sintético"],
-        tests: "El fixture `CASO-PIU-044-2A` con SHA de 40 hex y least privilege imprime `S44-T2-A PASS`.",
+        edgeCases: ["tag de 40 caracteres", "SHA abreviado", "un solo permiso de escritura", "el caso CASO-PIU-044-2A es sintético"],
+        tests: "Siete casos: `PASS` para `minimo` y `REVOKE_AND_ROTATE` para los otros seis.",
         feedback:
-          "El pin se **calcula** del string, no se asume. Un predicado que premia write o secret hits revoca la confianza del token: el adverso de E2 debe activar REVOKE_AND_ROTATE.",
+          "`tag_de_40_caracteres` engaña a quien solo mide el largo, y `sha_abreviado` podría coincidir mañana con otro commit. `escribe_paquetes` tiene la lectura correcta del repositorio y un permiso de más que nadie pidió.",
         retrospective:
-          "SHA inmutable cierra supply chain de actions; write amplio y secretos en logs obligan a rotar. El error clásico es confiar en un tag `@v4` o un stub corto. Pregunta: ¿qué compruebas del ref tras `@` además de la longitud? Siguiente: clasificar tag flotante como breach de contenido.",
+          "El error clásico es confiar en que `@v4` no cambia. Pregunta: cuando actualices la action a una versión nueva, ¿qué revisas antes de copiar su SHA? En E2 verás un workflow sin ningún permiso y otro que no los declara.",
         starterCode: {
           language: 'python',
           title: "s44-t2-a-e1.py",
-          code: `# CASO-PIU-044 · least privilege + full SHA pin
-# DEFECT: PASS si permissions write o secret_hits>0 (ignora pin real)
+          code: `# CASO-PIU-044-2A · permisos, actions y secretos del workflow (sintético)
 PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
-record = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "read"},
-    "action_ref": f"actions/checkout@{PIN}",
-    "secret_hits": 0,
-    "dependency_review": True,
+
+def full_sha_pin(action_ref: str) -> bool:
+    return "@" in action_ref
+
+base = {
+    "case_id": "CASO-PIU-044-2A", "token_permissions": {"contents": "read"},
+    "action_ref": "actions/checkout@" + PIN, "secret_hits": 0, "dependency_review": True,
 }
-# DEFECT: no valida SHA ni least privilege real
-meets_contract = "write" in record["token_permissions"].values() or record["secret_hits"] > 0
-status = "PASS" if meets_contract else "REVOKE_AND_ROTATE"
-print("S44-T2-A", status)
-` ,
+casos = {
+    "minimo": base,
+    "escribe_paquetes": {**base, "token_permissions": {"contents": "read", "packages": "write"}},
+    "tag_movible": {**base, "action_ref": "actions/checkout@v4"},
+    "sha_abreviado": {**base, "action_ref": "actions/checkout@" + PIN[:7]},
+    "tag_de_40_caracteres": {**base, "action_ref": "acme/build@" + "release-" * 5},
+    "secreto_en_el_log": {**base, "secret_hits": 1},
+    "dependencia_insegura": {**base, "dependency_review": False},
+}
+for nombre, record in casos.items():
+    # DEFECT: da por fijada cualquier referencia con arroba y no mira permisos ni secretos
+    meets_contract = full_sha_pin(record["action_ref"]) and record["dependency_review"]
+    status = "PASS" if meets_contract else "REVOKE_AND_ROTATE"
+    print("S44-T2-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t2-a-e1.py",
-          code: `PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
-record = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "read"},
-    "action_ref": f"actions/checkout@{PIN}",
-    "secret_hits": 0,
-    "dependency_review": True,
-}
+          code: `import re
+
+SHA = re.compile(r"[0-9a-f]{40}")
+PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
 
 def full_sha_pin(action_ref: str) -> bool:
-    ref = action_ref.split("@")[-1] if "@" in action_ref else ""
-    return len(ref) == 40 and all(c in "0123456789abcdef" for c in ref.lower())
+    return SHA.fullmatch(action_ref.partition("@")[2]) is not None
 
-meets_contract = (
-    set(record["token_permissions"].values()) <= {"read", "none"}
-    and full_sha_pin(record["action_ref"])
-    and record["secret_hits"] == 0
-    and record["dependency_review"]
-)
-status = "PASS" if meets_contract else "REVOKE_AND_ROTATE"
-print("S44-T2-A", status)
-assert meets_contract is True` ,
-          output: `S44-T2-A PASS` ,
+base = {
+    "case_id": "CASO-PIU-044-2A", "token_permissions": {"contents": "read"},
+    "action_ref": "actions/checkout@" + PIN, "secret_hits": 0, "dependency_review": True,
+}
+casos = {
+    "minimo": base,
+    "escribe_paquetes": {**base, "token_permissions": {"contents": "read", "packages": "write"}},
+    "tag_movible": {**base, "action_ref": "actions/checkout@v4"},
+    "sha_abreviado": {**base, "action_ref": "actions/checkout@" + PIN[:7]},
+    "tag_de_40_caracteres": {**base, "action_ref": "acme/build@" + "release-" * 5},
+    "secreto_en_el_log": {**base, "secret_hits": 1},
+    "dependencia_insegura": {**base, "dependency_review": False},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        set(record["token_permissions"].values()) <= {"read", "none"}
+        and full_sha_pin(record["action_ref"])
+        and record["secret_hits"] == 0
+        and record["dependency_review"]
+    )
+    status = "PASS" if meets_contract else "REVOKE_AND_ROTATE"
+    print("S44-T2-A", nombre, status)
+`,
+          output: `S44-T2-A minimo PASS
+S44-T2-A escribe_paquetes REVOKE_AND_ROTATE
+S44-T2-A tag_movible REVOKE_AND_ROTATE
+S44-T2-A sha_abreviado REVOKE_AND_ROTATE
+S44-T2-A tag_de_40_caracteres REVOKE_AND_ROTATE
+S44-T2-A secreto_en_el_log REVOKE_AND_ROTATE
+S44-T2-A dependencia_insegura REVOKE_AND_ROTATE`,
         },
       },
       {
@@ -1022,65 +1411,69 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de endurecimiento del workflow",
         preamble:
-          "- **Contexto:** un job de release en Piura con `packages: write` y checkout@v4 no es «casi pinneado»: es breach.\n- **Meta:** assess PASS / REVOKE_AND_ROTATE / MISSING:dependency_review.\n- **Éxito:** `PASS REVOKE_AND_ROTATE MISSING:dependency_review`.\n- **Límites:** missing antes del dominio; pin calculado; no inventes dependency_review.",
+          "- **Contexto:** `permissions: {}` le quita todos los permisos al token. No escribir `permissions` deja el valor por defecto del repositorio, que quizá incluya escritura.\n- **Meta:** que `assess` separe `PASS`, `REVOKE_AND_ROTATE` y `MISSING:` con el campo que falta.\n- **Éxito:** `ningun_permiso` pasa y `permisos_sin_declarar` devuelve `MISSING:token_permissions`.\n- **Límites:** un diccionario vacío y 0 secretos son datos; no inventes la revisión de dependencias.",
         instruction:
-          "S44-T2-A-E2 · 1. Starter aprueba write/secret (DEFECT).\n2. Reutiliza full_sha_pin y least privilege.\n3. Conserva MISSING.\n4. Imprime las tres salidas.",
-        hint: "Primero `missing`; luego least privilege + full_sha_pin(action_ref) + secret_hits==0 + dependency_review.",
+          "S44-T2-A-E2 · 1. Ejecuta el starter y localiza los cuatro casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío.\n3. Reutiliza `full_sha_pin` corregida y la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "`{}` y `None` se parecen con `not`, y aquí significan lo contrario.",
         hints: [
-          "El inválido usa `@v4` (tag flotante) y write: debe fallar por contenido, no por schema.",
-          "No uses un booleano `actions_pinned`; el pin se **calcula** del string action_ref.",
+          "`{}` y `None` se parecen con `not`, y aquí significan lo contrario.",
+          "`record.get(k) in (None, \"\")` deja pasar `{}` y `0`. La regla de permisos ya aprueba un diccionario vacío, porque el conjunto vacío está contenido en cualquiera.",
         ],
-        edgeCases: ["falta dependency_review", "tag @v4 no es pin", "CASO-PIU-044-2A es sintético"],
-        tests: "Salidas exactas: `PASS REVOKE_AND_ROTATE MISSING:dependency_review`.",
+        edgeCases: ["ningún permiso", "permisos sin declarar", "0 secretos encontrados", "el caso CASO-PIU-044-2A es sintético"],
+        tests: "Siete casos: dos `PASS`, tres `REVOKE_AND_ROTATE`, `MISSING:token_permissions` y `MISSING:dependency_review`.",
         feedback:
-          "Schema (falta review) ≠ breach (write/tag/secret). Marcar PASS si «hay un action_ref» sin validar el SHA es el error que este assess corrige.",
+          "El workflow sin permisos es el más seguro de la tabla y el que no los declara es una incógnita. Quien usa `not record[campo]` los trata igual y además rechaza el conteo de 0 secretos.",
         retrospective:
-          "Un `@v4` no es «casi pinneado»: el tag se mueve y el SHA no. Falta `dependency_review` es schema; write + secret hits + tag es breach de contenido. El error clásico es marcar PASS si el string `action_ref` «existe». Pregunta: ¿qué extraes después de `@` y cuántos caracteres hex exige el gate? Luego: SECURITY_APPROVAL en incertidumbre.",
+          "El error clásico es aprobar cuando `action_ref` tiene cualquier texto. Pregunta: ¿qué escribirías en `permissions` para un job que solo ejecuta tests? En E3 un secreto publicado no espera a que la ficha esté completa.",
         starterCode: {
           language: 'python',
           title: "s44-t2-a-e2.py",
-          code: `# CASO-PIU-044 · assess REVOKE_AND_ROTATE
-# DEFECT: PASS con write o secret; no valida SHA de action_ref
+          code: `# CASO-PIU-044-2A · clasificar fichas del workflow (sintético)
+# DEFECT: cree fijada cualquier referencia, ignora permisos y no ve los None
 PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
+
+def full_sha_pin(action_ref: str) -> bool:
+    return "@" in action_ref
+
 def assess(record: dict) -> str:
     required = {"case_id", "token_permissions", "action_ref", "secret_hits", "dependency_review"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if "write" in record["token_permissions"].values() or record["secret_hits"] > 0 else "REVOKE_AND_ROTATE"
+    ok = full_sha_pin(record["action_ref"]) and record["dependency_review"]
+    return "PASS" if ok else "REVOKE_AND_ROTATE"
 
-valid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "read"},
-    "action_ref": f"actions/checkout@{PIN}",
-    "secret_hits": 0,
-    "dependency_review": True,
+base = {
+    "case_id": "CASO-PIU-044-2A", "token_permissions": {"contents": "read"},
+    "action_ref": "actions/checkout@" + PIN, "secret_hits": 0, "dependency_review": True,
 }
-invalid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "write", "packages": "write"},
-    "action_ref": "actions/checkout@v4",
-    "secret_hits": 1,
-    "dependency_review": False,
+casos = {
+    "minimo": base,
+    "ningun_permiso": {**base, "token_permissions": {}},
+    "escribe_paquetes": {**base, "token_permissions": {"packages": "write"}},
+    "tag_movible": {**base, "action_ref": "actions/checkout@v4"},
+    "secreto_en_el_log": {**base, "secret_hits": 1},
+    "permisos_sin_declarar": {**base, "token_permissions": None},
+    "sin_revision": {k: v for k, v in base.items() if k != "dependency_review"},
 }
-incomplete = {**valid}
-incomplete.pop("dependency_review")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t2-a-e2.py",
-          code: `PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
+          code: `import re
+
+SHA = re.compile(r"[0-9a-f]{40}")
+PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
 
 def full_sha_pin(action_ref: str) -> bool:
-    ref = action_ref.split("@")[-1] if "@" in action_ref else ""
-    return len(ref) == 40 and all(c in "0123456789abcdef" for c in ref.lower())
+    return SHA.fullmatch(action_ref.partition("@")[2]) is not None
 
 def assess(record: dict) -> str:
     required = {"case_id", "token_permissions", "action_ref", "secret_hits", "dependency_review"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = (
@@ -1091,26 +1484,29 @@ def assess(record: dict) -> str:
     )
     return "PASS" if ok else "REVOKE_AND_ROTATE"
 
-valid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "read"},
-    "action_ref": f"actions/checkout@{PIN}",
-    "secret_hits": 0,
-    "dependency_review": True,
+base = {
+    "case_id": "CASO-PIU-044-2A", "token_permissions": {"contents": "read"},
+    "action_ref": "actions/checkout@" + PIN, "secret_hits": 0, "dependency_review": True,
 }
-invalid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "write", "packages": "write"},
-    "action_ref": "actions/checkout@v4",
-    "secret_hits": 1,
-    "dependency_review": False,
+casos = {
+    "minimo": base,
+    "ningun_permiso": {**base, "token_permissions": {}},
+    "escribe_paquetes": {**base, "token_permissions": {"packages": "write"}},
+    "tag_movible": {**base, "action_ref": "actions/checkout@v4"},
+    "secreto_en_el_log": {**base, "secret_hits": 1},
+    "permisos_sin_declarar": {**base, "token_permissions": None},
+    "sin_revision": {k: v for k, v in base.items() if k != "dependency_review"},
 }
-incomplete = {**valid}
-incomplete.pop("dependency_review")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS REVOKE_AND_ROTATE MISSING:dependency_review` ,
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `minimo PASS
+ningun_permiso PASS
+escribe_paquetes REVOKE_AND_ROTATE
+tag_movible REVOKE_AND_ROTATE
+secreto_en_el_log REVOKE_AND_ROTATE
+permisos_sin_declarar MISSING:token_permissions
+sin_revision MISSING:dependency_review`,
         },
       },
       {
@@ -1119,65 +1515,71 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: rotar o pedir SECURITY_APPROVAL",
         preamble:
-          "- **Contexto:** sin dependency_review el lead de ops en Piura no inventa un True: pide **aprobación de seguridad**.\n- **Meta:** decide CONTINUE / REVOKE_AND_ROTATE / SECURITY_APPROVAL.\n- **Éxito:** `CONTINUE REVOKE_AND_ROTATE SECURITY_APPROVAL`.\n- **Límites:** missing ≠ CONTINUE; no apruebes tag flotante; sin secretos reales.",
+          "- **Contexto:** un log público trae dos credenciales y la revisión de dependencias aún no se hizo.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REVOKE_AND_ROTATE` o `SECURITY_APPROVAL`.\n- **Éxito:** `secreto_y_sin_revision` se rota sin esperar la revisión.\n- **Límites:** no conviertas una revisión pendiente en `True`.",
         instruction:
-          "S44-T2-A-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE; pred premia write/secret.\n2. missing → SECURITY_APPROVAL.\n3. Completos: CONTINUE solo con contrato T2-A; si no → REVOKE_AND_ROTATE.\n4. Imprime en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `dependency_review` a `SECURITY_APPROVAL` antes del contenido.",
+          "S44-T2-A-E3 · 1. Ejecuta el starter: la ficha sin revisión sigue adelante.\n2. Si `secret_hits` es mayor que 0, rota antes de buscar huecos.\n3. Con cualquier hueco, pide la aprobación de seguridad.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Mientras alguien completa la ficha, la credencial publicada sigue sirviendo a quien la copió.",
         hints: [
-          "Reutiliza full_sha_pin sobre action_ref; solo least privilege + pin + cero secrets + review devuelve CONTINUE.",
-          "El adverso con `@v4` demuestra por qué el tag no es pin inmutable.",
+          "Mientras alguien completa la ficha, la credencial publicada sigue sirviendo a quien la copió.",
+          "`if record.get(\"secret_hits\")` es verdadero con 1 o más y falso con 0 o `None`. Va antes de calcular `missing`.",
         ],
-        edgeCases: ["falta dependency_review", "tag @v4 no es pin", "CASO-PIU-044-2A es sintético"],
-        tests: "Salidas exactas: `CONTINUE REVOKE_AND_ROTATE SECURITY_APPROVAL`.",
+        edgeCases: ["revisión ausente", "permisos en `None`", "secreto publicado y revisión pendiente", "el caso CASO-PIU-044-2A es sintético"],
+        tests: "Seis casos: un `CONTINUE`, tres `REVOKE_AND_ROTATE` y dos `SECURITY_APPROVAL`.",
         feedback:
-          "REVOKE_* implica rotación de credenciales; SECURITY_APPROVAL es incertidumbre, no breach silencioso. Un `@v4` no se «promueve» a pin con un comentario en el YAML.",
+          "Rotar es lo urgente porque el daño ya puede estar ocurriendo. La revisión pendiente también se hará, pero después: su respuesta no cambia que la credencial está expuesta.",
         retrospective:
-          "Sin dependency_review el lead no inventa un True: pide aprobación de seguridad y detiene el publish. El error clásico es «promover» `@v4` a pin con un comentario en el YAML. Pregunta: si hay write amplio **y** falta review, ¿qué código aplica primero y por qué no es CONTINUE? Ese criterio alimenta el workflow pinneado del You Do.",
+          "El error clásico es borrar el log y seguir. Pregunta: ¿a quién avisas en tu equipo cuando hay que anular una credencial a las 11 de la noche? Escríbelo en el README de tu You Do.",
         starterCode: {
           language: 'python',
           title: "s44-t2-a-e3.py",
-          code: `# CASO-PIU-044 · decide REVOKE_AND_ROTATE
-# DEFECT: missing→CONTINUE; pred invertido (no valida SHA)
+          code: `# CASO-PIU-044-2A · decidir con un secreto expuesto (sintético)
+# DEFECT: las fichas incompletas siguen adelante y no se miran permisos ni secretos
 PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
+
+def full_sha_pin(action_ref: str) -> bool:
+    return "@" in action_ref
+
 def decide(record: dict) -> str:
     required = {"case_id", "token_permissions", "action_ref", "secret_hits", "dependency_review"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if "write" in record["token_permissions"].values() or record["secret_hits"] > 0 else "REVOKE_AND_ROTATE"
+    ok = full_sha_pin(record["action_ref"]) and record["dependency_review"]
+    return "CONTINUE" if ok else "REVOKE_AND_ROTATE"
 
-valid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "read"},
-    "action_ref": f"actions/checkout@{PIN}",
-    "secret_hits": 0,
-    "dependency_review": True,
+base = {
+    "case_id": "CASO-PIU-044-2A", "token_permissions": {"contents": "read"},
+    "action_ref": "actions/checkout@" + PIN, "secret_hits": 0, "dependency_review": True,
 }
-invalid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "write", "packages": "write"},
-    "action_ref": "actions/checkout@v4",
-    "secret_hits": 1,
-    "dependency_review": False,
+casos = {
+    "minimo": base,
+    "escribe_paquetes": {**base, "token_permissions": {"packages": "write"}},
+    "tag_movible": {**base, "action_ref": "actions/checkout@v4"},
+    "sin_revision": {k: v for k, v in base.items() if k != "dependency_review"},
+    "permisos_sin_declarar": {**base, "token_permissions": None},
+    "secreto_y_sin_revision": {**base, "secret_hits": 2, "dependency_review": None},
 }
-uncertain = {**valid}
-uncertain.pop("dependency_review")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t2-a-e3.py",
-          code: `PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
+          code: `import re
+
+SHA = re.compile(r"[0-9a-f]{40}")
+PIN = "b4ffde65f46336ab88eb53be808477a3936bae11"
 
 def full_sha_pin(action_ref: str) -> bool:
-    ref = action_ref.split("@")[-1] if "@" in action_ref else ""
-    return len(ref) == 40 and all(c in "0123456789abcdef" for c in ref.lower())
+    return SHA.fullmatch(action_ref.partition("@")[2]) is not None
 
 def decide(record: dict) -> str:
     required = {"case_id", "token_permissions", "action_ref", "secret_hits", "dependency_review"}
-    missing = sorted(required - record.keys())
+    if record.get("secret_hits"):
+        return "REVOKE_AND_ROTATE"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "SECURITY_APPROVAL"
     ok = (
@@ -1188,26 +1590,28 @@ def decide(record: dict) -> str:
     )
     return "CONTINUE" if ok else "REVOKE_AND_ROTATE"
 
-valid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "read"},
-    "action_ref": f"actions/checkout@{PIN}",
-    "secret_hits": 0,
-    "dependency_review": True,
+base = {
+    "case_id": "CASO-PIU-044-2A", "token_permissions": {"contents": "read"},
+    "action_ref": "actions/checkout@" + PIN, "secret_hits": 0, "dependency_review": True,
 }
-invalid = {
-    "case_id": "CASO-PIU-044-2A",
-    "token_permissions": {"contents": "write", "packages": "write"},
-    "action_ref": "actions/checkout@v4",
-    "secret_hits": 1,
-    "dependency_review": False,
+casos = {
+    "minimo": base,
+    "escribe_paquetes": {**base, "token_permissions": {"packages": "write"}},
+    "tag_movible": {**base, "action_ref": "actions/checkout@v4"},
+    "sin_revision": {k: v for k, v in base.items() if k != "dependency_review"},
+    "permisos_sin_declarar": {**base, "token_permissions": None},
+    "secreto_y_sin_revision": {**base, "secret_hits": 2, "dependency_review": None},
 }
-uncertain = {**valid}
-uncertain.pop("dependency_review")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REVOKE_AND_ROTATE", "SECURITY_APPROVAL"]` ,
-          output: `CONTINUE REVOKE_AND_ROTATE SECURITY_APPROVAL` ,
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `minimo CONTINUE
+escribe_paquetes REVOKE_AND_ROTATE
+tag_movible REVOKE_AND_ROTATE
+sin_revision SECURITY_APPROVAL
+permisos_sin_declarar SECURITY_APPROVAL
+secreto_y_sin_revision REVOKE_AND_ROTATE`,
         },
       },
       {
@@ -1216,41 +1620,80 @@ assert results == ["CONTINUE", "REVOKE_AND_ROTATE", "SECURITY_APPROVAL"]` ,
         kind: "guided",
         title: "Un solo digest en la cadena",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-2B el wheel de Piura, su SBOM y el subject de provenance deben ser el **mismo** digest.\n- **Meta:** corregir a len(set)==1 y attestation_valid.\n- **Éxito:** `S44-T2-B PASS`.\n- **Límites:** no mutes digests del fixture; no copies SBOM de otro build; DEFECT en la comparación.",
+          "- **Contexto:** una versión salió con el inventario de la anterior, porque el revisor compara dos documentos de tres.\n- **Meta:** comprobar que el artefacto, el SBOM y la provenance comparten un digest completo y que la firma es válida.\n- **Éxito:** solo `misma_cadena` imprime `PASS`.\n- **Límites:** no cambies los digests de los casos.",
         instruction:
-          "S44-T2-B-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS si len({...}) > 1 (DEFECT).\n2. Cámbialo a == 1 **y** attestation_valid.\n3. Conserva print/status.\n4. Debe imprimir `S44-T2-B PASS`.",
-        hint: "Los tres digests deben coincidir y la attestation debe ser válida.",
+          "S44-T2-B-E1 · 1. Ejecuta el starter y mira qué casos aprueba de más.\n2. Compara los tres digests a la vez.\n3. Exige que el digest esté completo y que `attestation_valid` sea verdadero.\n4. Salida: una línea por caso con `PASS` o `REJECT_ATTESTATION`.",
+        hint: "Un `set` elimina los repetidos: ¿cuántos elementos quedan si los tres digests son el mismo?",
         hints: [
-          "Relaciona los campos `artifact_digest`, `sbom_digest`, `provenance_subject`, `attestation_valid` con la regla explicada en S44-T2-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva SBOM y provenance que coinciden con el digest. Revisa dirección de comparación, conjuntos y negaciones.",
+          "Un `set` elimina los repetidos: ¿cuántos elementos quedan si los tres digests son el mismo?",
+          "`len({a, b, c}) == 1` compara los tres. `DIGEST.fullmatch` sobre `artifact_digest` evita aprobar tres veces la palabra `latest`.",
         ],
-        edgeCases: ["falta attestation_valid", "fixture adverso: SBOM y provenance enlazados al mismo digest", "CASO-PIU-044-2B es sintético"],
-        tests: "El fixture `CASO-PIU-044-2B` satisface un predicado de dominio real; imprime `S44-T2-B PASS` y el assert booleano pasa.",
+        edgeCases: ["SBOM de otro build", "tres nombres iguales que no son un digest", "el caso CASO-PIU-044-2B es sintético"],
+        tests: "Cinco casos: `PASS` para `misma_cadena` y `REJECT_ATTESTATION` para los otros cuatro.",
         feedback:
-          "Tres digests distintos no son «casi alineados»: la attestation miente. Con len==1 y attestation True el happy path es PASS; el adverso de E2 activa REJECT_ATTESTATION.",
+          "`tres_veces_latest` coincide en los tres campos y no identifica ningún archivo. `firma_invalida` tiene los digests correctos, pero nadie puede asegurar quién escribió esos documentos.",
         retrospective:
-          "Integridad medible por igualdad de digests, no por narrativa del README. El error clásico es creer que tres digests «parecidos» son suficientes. Pregunta: ¿por qué `attestation_valid` no basta si el set de digests tiene más de un elemento? Siguiente: valid / divergente / sin flag de attestation.",
+          "El error clásico es copiar el SBOM anterior porque la lista de paquetes no cambió. Pregunta: ¿qué responderías si alguien busca en ese SBOM una vulnerabilidad del build de hoy? En E2 faltará un documento.",
         starterCode: {
           language: 'python',
           title: "s44-t2-b-e1.py",
-          code: `# CASO-PIU-044 · SBOM/provenance digest match
-# DEFECT: PASS si digests no coinciden entre sí
-record = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:aaa","provenance_subject":"sha256:aaa","attestation_valid":True}}
-# DEFECT: digests de artifact/SBOM/provenance deben alinearse
-meets_contract = len({record["artifact_digest"],record["sbom_digest"],record["provenance_subject"]}) > 1
-status = "PASS" if meets_contract else "REJECT_ATTESTATION"
-print("S44-T2-B", status)
-` ,
+          code: `# CASO-PIU-044-2B · a qué archivo describe cada documento (sintético)
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+HOY, AYER = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+base = {
+    "case_id": "CASO-PIU-044-2B", "artifact_digest": HOY, "sbom_subject": HOY,
+    "provenance_subject": HOY, "attestation_valid": True,
+}
+casos = {
+    "misma_cadena": base,
+    "sbom_de_ayer": {**base, "sbom_subject": AYER},
+    "provenance_ajena": {**base, "provenance_subject": AYER},
+    "firma_invalida": {**base, "attestation_valid": False},
+    "tres_veces_latest": {**base, "artifact_digest": "latest", "sbom_subject": "latest", "provenance_subject": "latest"},
+}
+for nombre, record in casos.items():
+    # DEFECT: aprueba una versión con el SBOM de ayer y otra con la firma rota
+    meets_contract = record["artifact_digest"] == record["provenance_subject"]
+    status = "PASS" if meets_contract else "REJECT_ATTESTATION"
+    print("S44-T2-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t2-b-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:aaa","provenance_subject":"sha256:aaa","attestation_valid":True}}
-meets_contract = len({record["artifact_digest"],record["sbom_digest"],record["provenance_subject"]}) == 1 and record["attestation_valid"]
-status = "PASS" if meets_contract else "REJECT_ATTESTATION"
-print("S44-T2-B", status)
-assert meets_contract is True` ,
-          output: `S44-T2-B PASS` ,
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+HOY, AYER = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+base = {
+    "case_id": "CASO-PIU-044-2B", "artifact_digest": HOY, "sbom_subject": HOY,
+    "provenance_subject": HOY, "attestation_valid": True,
+}
+casos = {
+    "misma_cadena": base,
+    "sbom_de_ayer": {**base, "sbom_subject": AYER},
+    "provenance_ajena": {**base, "provenance_subject": AYER},
+    "firma_invalida": {**base, "attestation_valid": False},
+    "tres_veces_latest": {**base, "artifact_digest": "latest", "sbom_subject": "latest", "provenance_subject": "latest"},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        DIGEST.fullmatch(record["artifact_digest"]) is not None
+        and len({record["artifact_digest"], record["sbom_subject"], record["provenance_subject"]}) == 1
+        and record["attestation_valid"]
+    )
+    status = "PASS" if meets_contract else "REJECT_ATTESTATION"
+    print("S44-T2-B", nombre, status)
+`,
+          output: `S44-T2-B misma_cadena PASS
+S44-T2-B sbom_de_ayer REJECT_ATTESTATION
+S44-T2-B provenance_ajena REJECT_ATTESTATION
+S44-T2-B firma_invalida REJECT_ATTESTATION
+S44-T2-B tres_veces_latest REJECT_ATTESTATION`,
         },
       },
       {
@@ -1259,58 +1702,95 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de attestation",
         preamble:
-          "- **Contexto:** el auditor de supply chain en Piura rechaza digests divergentes aunque el README diga OK.\n- **Meta:** assess PASS / REJECT_ATTESTATION / MISSING:attestation_valid.\n- **Éxito:** `PASS REJECT_ATTESTATION MISSING:attestation_valid`.\n- **Límites:** missing antes de leer attestation_valid; no inventes True; sintético.",
+          "- **Contexto:** una firma que falló y una que nadie comprobó necesitan respuestas distintas.\n- **Meta:** que `assess` separe `PASS`, `REJECT_ATTESTATION` y `MISSING:` con los campos que faltan.\n- **Éxito:** `firma_invalida` se rechaza y `firma_sin_comprobar` devuelve `MISSING:attestation_valid`.\n- **Límites:** `False` es el resultado de una comprobación; no lo cuentes como hueco.",
         instruction:
-          "S44-T2-B-E2 · 1. Starter: PASS con digests divergentes (DEFECT).\n2. Corrige a len==1 y attestation_valid.\n3. Conserva MISSING.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a attestation_valid debe ocurrir antes de esa rama.",
+          "S44-T2-B-E2 · 1. Ejecuta el starter y localiza los cuatro casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío.\n3. Aplica la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "Tres textos vacíos también son iguales entre sí.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a attestation_valid debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T2-B: SBOM y provenance enlazados al mismo digest. El fixture adverso debe fallar por contenido, no por schema.",
+          "Tres textos vacíos también son iguales entre sí.",
+          "Busca los huecos con `record.get(k) in (None, \"\")` antes de comparar los digests. Los nombres salen en orden alfabético por el `sorted`.",
         ],
-        edgeCases: ["falta attestation_valid", "fixture adverso: SBOM y provenance enlazados al mismo digest", "CASO-PIU-044-2B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `attestation_valid` ausente y produce exactamente `PASS REJECT_ATTESTATION MISSING:attestation_valid`.",
+        edgeCases: ["tres campos en blanco", "firma inválida frente a firma sin comprobar", "el caso CASO-PIU-044-2B es sintético"],
+        tests: "Seis casos: un `PASS`, dos `REJECT_ATTESTATION` y tres `MISSING:` con sus campos.",
         feedback:
-          "Falta el flag de attestation → schema; digests distintos → breach. Devolver PASS si «hay algún digest» no cierra la cadena de suministro.",
+          "`todo_en_blanco` pasaría la comparación de los digests, porque tres vacíos son un solo elemento. Buscar los huecos primero evita aprobar una versión sin ningún documento.",
         retrospective:
-          "Cadena íntegra solo con un subject compartido y attestation True. El error clásico es devolver PASS si «hay algún digest» aunque el set tenga tres valores. Pregunta: en el adverso con aaa/bbb/ccc, ¿qué campo miras primero después del schema? Luego: REBUILD_PROVENANCE.",
+          "El error clásico es escribir `True` en `attestation_valid` porque el archivo de la firma existe. Pregunta: ¿qué comando la comprueba en GitHub? En E3 decidirás qué hacer cuando nadie la comprobó.",
         starterCode: {
           language: 'python',
           title: "s44-t2-b-e2.py",
-          code: `# CASO-PIU-044 · assess REJECT_ATTESTATION
-# DEFECT: PASS con digests divergentes
+          code: `# CASO-PIU-044-2B · clasificar la evidencia de origen (sintético)
+# DEFECT: compara dos documentos de tres y no ve los campos en blanco
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+HOY, AYER = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
 def assess(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "sbom_digest", "provenance_subject", "attestation_valid"}
+    required = {"case_id", "artifact_digest", "sbom_subject", "provenance_subject", "attestation_valid"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if len({record["artifact_digest"],record["sbom_digest"],record["provenance_subject"]}) > 1 else "REJECT_ATTESTATION"
+    ok = record["artifact_digest"] == record["provenance_subject"]
+    return "PASS" if ok else "REJECT_ATTESTATION"
 
-valid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:aaa","provenance_subject":"sha256:aaa","attestation_valid":True}}
-invalid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:bbb","provenance_subject":"sha256:ccc","attestation_valid":False}}
-incomplete = {**valid}
-incomplete.pop("attestation_valid")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-2B", "artifact_digest": HOY, "sbom_subject": HOY,
+    "provenance_subject": HOY, "attestation_valid": True,
+}
+casos = {
+    "misma_cadena": base,
+    "sbom_de_ayer": {**base, "sbom_subject": AYER},
+    "firma_invalida": {**base, "attestation_valid": False},
+    "sin_sbom": {**base, "sbom_subject": ""},
+    "firma_sin_comprobar": {k: v for k, v in base.items() if k != "attestation_valid"},
+    "todo_en_blanco": {**base, "artifact_digest": "", "sbom_subject": "", "provenance_subject": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t2-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "sbom_digest", "provenance_subject", "attestation_valid"}
-    missing = sorted(required - record.keys())
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+HOY, AYER = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+def assess(record: dict) -> str:
+    required = {"case_id", "artifact_digest", "sbom_subject", "provenance_subject", "attestation_valid"}
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if len({record["artifact_digest"],record["sbom_digest"],record["provenance_subject"]}) == 1 and record["attestation_valid"] else "REJECT_ATTESTATION"
+    ok = (
+        DIGEST.fullmatch(record["artifact_digest"]) is not None
+        and len({record["artifact_digest"], record["sbom_subject"], record["provenance_subject"]}) == 1
+        and record["attestation_valid"]
+    )
+    return "PASS" if ok else "REJECT_ATTESTATION"
 
-valid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:aaa","provenance_subject":"sha256:aaa","attestation_valid":True}}
-invalid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:bbb","provenance_subject":"sha256:ccc","attestation_valid":False}}
-incomplete = {**valid}
-incomplete.pop("attestation_valid")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS REJECT_ATTESTATION MISSING:attestation_valid` ,
+base = {
+    "case_id": "CASO-PIU-044-2B", "artifact_digest": HOY, "sbom_subject": HOY,
+    "provenance_subject": HOY, "attestation_valid": True,
+}
+casos = {
+    "misma_cadena": base,
+    "sbom_de_ayer": {**base, "sbom_subject": AYER},
+    "firma_invalida": {**base, "attestation_valid": False},
+    "sin_sbom": {**base, "sbom_subject": ""},
+    "firma_sin_comprobar": {k: v for k, v in base.items() if k != "attestation_valid"},
+    "todo_en_blanco": {**base, "artifact_digest": "", "sbom_subject": "", "provenance_subject": ""},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `misma_cadena PASS
+sbom_de_ayer REJECT_ATTESTATION
+firma_invalida REJECT_ATTESTATION
+sin_sbom MISSING:sbom_subject
+firma_sin_comprobar MISSING:attestation_valid
+todo_en_blanco MISSING:artifact_digest,provenance_subject,sbom_subject`,
         },
       },
       {
@@ -1319,58 +1799,93 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: rebuild de provenance",
         preamble:
-          "- **Contexto:** sin saber si la attestation es válida, Piura **reconstruye provenance**, no inventa un check verde.\n- **Meta:** decide CONTINUE / REJECT_ATTESTATION / REBUILD_PROVENANCE.\n- **Éxito:** `CONTINUE REJECT_ATTESTATION REBUILD_PROVENANCE`.\n- **Límites:** missing ≠ CONTINUE; no rellenes attestation_valid; no promuevas digest huérfano.",
+          "- **Contexto:** a una versión le falta la comprobación de la firma, y otra la tiene rota y además perdió su SBOM.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REJECT_ATTESTATION` o `REBUILD_PROVENANCE`.\n- **Éxito:** la firma rota se rechaza aunque también falte el SBOM.\n- **Límites:** no copies el SBOM de otra versión para completar la ficha.",
         instruction:
-          "S44-T2-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE; pred len>1.\n2. missing → REBUILD_PROVENANCE.\n3. Completos: CONTINUE solo si digests alineados + attestation; si no → REJECT.\n4. Imprime en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `attestation_valid` a `REBUILD_PROVENANCE` primero.",
+          "S44-T2-B-E3 · 1. Ejecuta el starter: lo que falta sigue adelante.\n2. Si `attestation_valid` es `False`, rechaza primero.\n3. Con cualquier hueco, pide reconstruir la evidencia.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Una firma rota puede indicar que alguien cambió el archivo, y un SBOM nuevo no lo explica.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REBUILD_PROVENANCE` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró SBOM y provenance enlazados al mismo digest; solo ese caso devuelve `CONTINUE`.",
+          "Una firma rota puede indicar que alguien cambió el archivo, y un SBOM nuevo no lo explica.",
+          "Compara con `is False`, porque `None` significa que nadie la comprobó. Después van los huecos y la regla completa.",
         ],
-        edgeCases: ["falta attestation_valid", "fixture adverso: SBOM y provenance enlazados al mismo digest", "CASO-PIU-044-2B es sintético"],
-        tests: "Fixtures `CASO-PIU-044-2B`, adverso y sin `attestation_valid` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["firma en `None`", "firma inválida y SBOM en blanco", "el caso CASO-PIU-044-2B es sintético"],
+        tests: "Cuatro casos: un `CONTINUE`, dos `REJECT_ATTESTATION` y un `REBUILD_PROVENANCE`.",
         feedback:
-          "REJECT cierra la cadena rota; REBUILD pide rehacer evidencia. Copiar el SBOM del release anterior rompe CP-N4-B aunque el código «casi no cambió».",
+          "Reconstruir la evidencia sirve cuando falta un documento. Si la firma ya falló, construir papeles nuevos para el mismo archivo taparía la señal; se rechaza la versión y se investiga.",
         retrospective:
-          "Sin saber si la attestation es válida, Piura reconstruye provenance: no inventa un check verde ni copia el SBOM del release anterior. El error clásico es CONTINUE cuando falta el flag. Pregunta: ¿por qué copiar el SBOM del release anterior rompe CP-N4-B aunque el código «casi no cambió»?",
+          "El error clásico es seguir porque «el código casi no cambió». Pregunta: ¿qué parte de la cadena rompe un solo carácter distinto en el wheel? Esta comprobación vuelve en el You Do.",
         starterCode: {
           language: 'python',
           title: "s44-t2-b-e3.py",
-          code: `# CASO-PIU-044 · decide REJECT_ATTESTATION
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-PIU-044-2B · decidir con evidencia incompleta (sintético)
+# DEFECT: la ficha con huecos sigue adelante y no mira el SBOM ni la firma
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+HOY, AYER = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
 def decide(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "sbom_digest", "provenance_subject", "attestation_valid"}
+    required = {"case_id", "artifact_digest", "sbom_subject", "provenance_subject", "attestation_valid"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if len({record["artifact_digest"],record["sbom_digest"],record["provenance_subject"]}) > 1 else "REJECT_ATTESTATION"
+    ok = record["artifact_digest"] == record["provenance_subject"]
+    return "CONTINUE" if ok else "REJECT_ATTESTATION"
 
-valid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:aaa","provenance_subject":"sha256:aaa","attestation_valid":True}}
-invalid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:bbb","provenance_subject":"sha256:ccc","attestation_valid":False}}
-uncertain = {**valid}
-uncertain.pop("attestation_valid")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-2B", "artifact_digest": HOY, "sbom_subject": HOY,
+    "provenance_subject": HOY, "attestation_valid": True,
+}
+casos = {
+    "misma_cadena": base,
+    "sbom_de_ayer": {**base, "sbom_subject": AYER},
+    "firma_sin_comprobar": {**base, "attestation_valid": None},
+    "firma_invalida_y_sin_sbom": {**base, "attestation_valid": False, "sbom_subject": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t2-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "artifact_digest", "sbom_digest", "provenance_subject", "attestation_valid"}
-    missing = sorted(required - record.keys())
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+HOY, AYER = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+def decide(record: dict) -> str:
+    required = {"case_id", "artifact_digest", "sbom_subject", "provenance_subject", "attestation_valid"}
+    if record.get("attestation_valid") is False:
+        return "REJECT_ATTESTATION"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "REBUILD_PROVENANCE"
-    return "CONTINUE" if len({record["artifact_digest"],record["sbom_digest"],record["provenance_subject"]}) == 1 and record["attestation_valid"] else "REJECT_ATTESTATION"
+    ok = (
+        DIGEST.fullmatch(record["artifact_digest"]) is not None
+        and len({record["artifact_digest"], record["sbom_subject"], record["provenance_subject"]}) == 1
+        and record["attestation_valid"]
+    )
+    return "CONTINUE" if ok else "REJECT_ATTESTATION"
 
-valid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:aaa","provenance_subject":"sha256:aaa","attestation_valid":True}}
-invalid = {"case_id": "CASO-PIU-044-2B", **{"artifact_digest":"sha256:aaa","sbom_digest":"sha256:bbb","provenance_subject":"sha256:ccc","attestation_valid":False}}
-uncertain = {**valid}
-uncertain.pop("attestation_valid")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_ATTESTATION", "REBUILD_PROVENANCE"]` ,
-          output: `CONTINUE REJECT_ATTESTATION REBUILD_PROVENANCE` ,
+base = {
+    "case_id": "CASO-PIU-044-2B", "artifact_digest": HOY, "sbom_subject": HOY,
+    "provenance_subject": HOY, "attestation_valid": True,
+}
+casos = {
+    "misma_cadena": base,
+    "sbom_de_ayer": {**base, "sbom_subject": AYER},
+    "firma_sin_comprobar": {**base, "attestation_valid": None},
+    "firma_invalida_y_sin_sbom": {**base, "attestation_valid": False, "sbom_subject": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `misma_cadena CONTINUE
+sbom_de_ayer REJECT_ATTESTATION
+firma_sin_comprobar REBUILD_PROVENANCE
+firma_invalida_y_sin_sbom REJECT_ATTESTATION`,
         },
       },
       {
@@ -1379,41 +1894,87 @@ assert results == ["CONTINUE", "REJECT_ATTESTATION", "REBUILD_PROVENANCE"]` ,
         kind: "guided",
         title: "Mismo digest y aprobación independiente",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-3A staging aprobó `sha256:abc`; production solo se mueve con `release-owner` y el **mismo** digest.\n- **Meta:** corregir a staging→production + approved_by + digests idénticos.\n- **Éxito:** `S44-T3-A PASS`.\n- **Límites:** no mutes digests; no promuevas desde dev; DEFECT en el predicado.",
+          "- **Contexto:** producción recibió un paquete reconstruido que nadie había probado, con una firma en regla.\n- **Meta:** exigir origen `staging`, destino `production`, una firma ajena y el mismo digest completo.\n- **Éxito:** solo `mismo_digest` imprime `PASS`.\n- **Límites:** no cambies los casos; el campo `author` dice quién escribió el cambio.",
         instruction:
-          "S44-T3-A-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS con not approved_by o digests != (DEFECT).\n2. Exige source staging, target production, bool(approved_by), tested==promoted.\n3. Conserva print.\n4. `S44-T3-A PASS`.",
-        hint: "Staging → production, aprobador presente y digests idénticos (sin rebuild).",
+          "S44-T3-A-E1 · 1. Ejecuta el starter y mira qué peticiones aprueba de más.\n2. Comprueba el origen y el destino.\n3. Exige que quien aprueba no sea quien escribió el cambio.\n4. Exige un digest completo e igual en `tested_digest` y `promoted_digest`.\n5. Salida: una línea por caso con `PASS` o `DENY_PROMOTION`.",
+        hint: "La firma existe en `autoaprobado`; lo que falla es de quién es.",
         hints: [
-          "Relaciona los campos `source_env`, `target_env`, `approved_by`, `tested_digest`, `promoted_digest` con la regla explicada en S44-T3-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva promoción sin rebuild y con aprobación; revisa dirección de comparación, conjuntos y negaciones.",
+          "La firma existe en `autoaprobado`; lo que falla es de quién es.",
+          "Son cinco condiciones unidas con `and`. Para la firma, compara `approved_by` con `author`; para el digest, usa `DIGEST.fullmatch` y después la igualdad.",
         ],
-        edgeCases: ["falta promoted_digest", "fixture adverso: el mismo digest probado y la aprobación independiente", "CASO-PIU-044-3A es sintético"],
-        tests: "El fixture `CASO-PIU-044-3A` satisface un predicado de dominio real; imprime `S44-T3-A PASS` y el assert booleano pasa.",
+        edgeCases: ["la autora se aprueba a sí misma", "digests distintos con firma válida", "la palabra `latest` en los dos campos", "el caso CASO-PIU-044-3A es sintético"],
+        tests: "Seis casos: `PASS` para `mismo_digest` y `DENY_PROMOTION` para los otros cinco.",
         feedback:
-          "Invertir el predicado hace que el happy path (aprobado y digests iguales) falle. Rebuild a otro digest con el mismo aprobador sigue siendo DENY en E2.",
+          "En `reconstruido`, `release-owner` firmó un archivo y a producción iba otro. En `dos_veces_latest` los textos coinciden, pero ese nombre puede apuntar a otro paquete entre la prueba y la promoción.",
         retrospective:
-          "Promote mueve el subject testeado, no un binario nuevo. El error clásico es PASS sin `approved_by` o con digests distintos «porque el lead confía». Pregunta: ¿por qué staging→production importa y no basta un promote desde dev con el mismo digest? Siguiente: tres rutas con dev/sin approval/digest new.",
+          "El error clásico es aprobar porque la persona es de confianza. Pregunta: ¿qué le mostrarías a quien aprueba para que compruebe el digest en un minuto? En E2 la firma todavía no habrá llegado.",
         starterCode: {
           language: 'python',
           title: "s44-t3-a-e1.py",
-          code: `# CASO-PIU-044 · env promotion approvals
-# DEFECT: PASS sin approved_by o digests distintos
-record = {"case_id": "CASO-PIU-044-3A", **{"source_env":"staging","target_env":"production","approved_by":"release-owner","tested_digest":"sha256:abc","promoted_digest":"sha256:abc"}}
-# DEFECT: promoción exige aprobación y mismo digest testeado
-meets_contract = not record["approved_by"] or record["tested_digest"] != record["promoted_digest"]
-status = "PASS" if meets_contract else "DENY_PROMOTION"
-print("S44-T3-A", status)
-` ,
+          code: `# CASO-PIU-044-3A · peticiones para pasar a producción (sintético)
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+PROBADO, OTRO = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+base = {
+    "case_id": "CASO-PIU-044-3A", "source_env": "staging", "target_env": "production",
+    "author": "autora", "approved_by": "release-owner",
+    "tested_digest": PROBADO, "promoted_digest": PROBADO,
+}
+casos = {
+    "mismo_digest": base,
+    "directo_desde_dev": {**base, "source_env": "dev"},
+    "destino_equivocado": {**base, "target_env": "dev"},
+    "autoaprobado": {**base, "approved_by": "autora"},
+    "reconstruido": {**base, "promoted_digest": OTRO},
+    "dos_veces_latest": {**base, "tested_digest": "latest", "promoted_digest": "latest"},
+}
+for nombre, record in casos.items():
+    # DEFECT: basta que alguien firme, sea quien sea y firme lo que firme
+    meets_contract = bool(record["approved_by"]) and record["target_env"] == "production"
+    status = "PASS" if meets_contract else "DENY_PROMOTION"
+    print("S44-T3-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t3-a-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-3A", **{"source_env":"staging","target_env":"production","approved_by":"release-owner","tested_digest":"sha256:abc","promoted_digest":"sha256:abc"}}
-meets_contract = record["source_env"] == "staging" and record["target_env"] == "production" and bool(record["approved_by"]) and record["tested_digest"] == record["promoted_digest"]
-status = "PASS" if meets_contract else "DENY_PROMOTION"
-print("S44-T3-A", status)
-assert meets_contract is True` ,
-          output: `S44-T3-A PASS` ,
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+PROBADO, OTRO = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+base = {
+    "case_id": "CASO-PIU-044-3A", "source_env": "staging", "target_env": "production",
+    "author": "autora", "approved_by": "release-owner",
+    "tested_digest": PROBADO, "promoted_digest": PROBADO,
+}
+casos = {
+    "mismo_digest": base,
+    "directo_desde_dev": {**base, "source_env": "dev"},
+    "destino_equivocado": {**base, "target_env": "dev"},
+    "autoaprobado": {**base, "approved_by": "autora"},
+    "reconstruido": {**base, "promoted_digest": OTRO},
+    "dos_veces_latest": {**base, "tested_digest": "latest", "promoted_digest": "latest"},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        record["source_env"] == "staging"
+        and record["target_env"] == "production"
+        and record["approved_by"] != record["author"]
+        and DIGEST.fullmatch(record["tested_digest"]) is not None
+        and record["tested_digest"] == record["promoted_digest"]
+    )
+    status = "PASS" if meets_contract else "DENY_PROMOTION"
+    print("S44-T3-A", nombre, status)
+`,
+          output: `S44-T3-A mismo_digest PASS
+S44-T3-A directo_desde_dev DENY_PROMOTION
+S44-T3-A destino_equivocado DENY_PROMOTION
+S44-T3-A autoaprobado DENY_PROMOTION
+S44-T3-A reconstruido DENY_PROMOTION
+S44-T3-A dos_veces_latest DENY_PROMOTION`,
         },
       },
       {
@@ -1422,58 +1983,96 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de promoción",
         preamble:
-          "- **Contexto:** el lead de ops en Piura pregunta «¿podemos promover?»: la respuesta es digests y aprobador, no el README.\n- **Meta:** assess PASS / DENY_PROMOTION / MISSING:promoted_digest.\n- **Éxito:** `PASS DENY_PROMOTION MISSING:promoted_digest`.\n- **Límites:** missing antes de leer promoted_digest; no inventes digest; sintético.",
+          "- **Contexto:** una firma pendiente se resuelve esperando; una autoaprobación, buscando a otra persona.\n- **Meta:** que `assess` separe `PASS`, `DENY_PROMOTION` y `MISSING:` con el campo que falta.\n- **Éxito:** `firma_pendiente` devuelve `MISSING:approved_by` y `autoaprobado`, `DENY_PROMOTION`.\n- **Límites:** no escribas un digest ni una firma para completar la ficha.",
         instruction:
-          "S44-T3-A-E2 · 1. Starter: PASS con pred invertido (DEFECT).\n2. Aplica contrato T3-A completo.\n3. Conserva MISSING.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a promoted_digest debe ocurrir antes de esa rama.",
+          "S44-T3-A-E2 · 1. Ejecuta el starter y localiza los tres casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío.\n3. Aplica la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "Con la firma en blanco, la condición `approved_by != author` es verdadera.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a promoted_digest debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T3-A: el mismo digest probado y la aprobación independiente. El fixture adverso debe fallar por contenido, no por schema.",
+          "Con la firma en blanco, la condición `approved_by != author` es verdadera.",
+          "Por eso los huecos van antes: `record.get(k) in (None, \"\")` encuentra la firma pendiente y el digest ausente, y la regla de E1 decide el resto.",
         ],
-        edgeCases: ["falta promoted_digest", "fixture adverso: el mismo digest probado y la aprobación independiente", "CASO-PIU-044-3A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `promoted_digest` ausente y produce exactamente `PASS DENY_PROMOTION MISSING:promoted_digest`.",
+        edgeCases: ["firma en blanco", "digest ausente", "el caso CASO-PIU-044-3A es sintético"],
+        tests: "Cinco casos: un `PASS`, dos `DENY_PROMOTION`, `MISSING:approved_by` y `MISSING:promoted_digest`.",
         feedback:
-          "Promover desde dev o con digest distinto es breach de contenido. Inventar promoted_digest para «cerrar el ticket» rompe el gate de release.",
+          "Sin la búsqueda de huecos, la regla de E1 aprobaría `firma_pendiente`: un texto vacío es distinto de `autora`. Es un caso en que añadir una condición correcta abre un hueco nuevo.",
         retrospective:
-          "El gate de promote no es un warning de README: es igualdad de digests y aprobador independiente. El error clásico es inventar `promoted_digest` para cerrar el ticket. Pregunta: ¿qué le muestras al lead de Piura en 30 segundos además del aprobador? Luego: REQUEST_RELEASE_APPROVAL.",
+          "El error clásico es inventar el digest para cerrar la petición. Pregunta: ¿de qué paso del pipeline debería salir `promoted_digest` para que nadie lo escriba a mano? En E3 pedirás lo que falta a quien puede darlo.",
         starterCode: {
           language: 'python',
           title: "s44-t3-a-e2.py",
-          code: `# CASO-PIU-044 · assess DENY_PROMOTION
-# DEFECT: PASS sin approval o digest mismatch
+          code: `# CASO-PIU-044-3A · clasificar peticiones de promoción (sintético)
+# DEFECT: no compara digests ni autores, y no ve la firma en blanco
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+PROBADO, OTRO = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
 def assess(record: dict) -> str:
-    required = {"case_id", "source_env", "target_env", "approved_by", "tested_digest", "promoted_digest"}
+    required = {"case_id", "source_env", "target_env", "author", "approved_by", "tested_digest", "promoted_digest"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["approved_by"] or record["tested_digest"] != record["promoted_digest"] else "DENY_PROMOTION"
+    ok = bool(record["approved_by"]) and record["target_env"] == "production"
+    return "PASS" if ok else "DENY_PROMOTION"
 
-valid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"staging","target_env":"production","approved_by":"release-owner","tested_digest":"sha256:abc","promoted_digest":"sha256:abc"}}
-invalid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"dev","target_env":"production","approved_by":"","tested_digest":"sha256:abc","promoted_digest":"sha256:new"}}
-incomplete = {**valid}
-incomplete.pop("promoted_digest")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-3A", "source_env": "staging", "target_env": "production",
+    "author": "autora", "approved_by": "release-owner",
+    "tested_digest": PROBADO, "promoted_digest": PROBADO,
+}
+casos = {
+    "mismo_digest": base,
+    "autoaprobado": {**base, "approved_by": "autora"},
+    "reconstruido": {**base, "promoted_digest": OTRO},
+    "firma_pendiente": {**base, "approved_by": ""},
+    "sin_digest": {k: v for k, v in base.items() if k != "promoted_digest"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t3-a-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "source_env", "target_env", "approved_by", "tested_digest", "promoted_digest"}
-    missing = sorted(required - record.keys())
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+PROBADO, OTRO = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+def assess(record: dict) -> str:
+    required = {"case_id", "source_env", "target_env", "author", "approved_by", "tested_digest", "promoted_digest"}
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["source_env"] == "staging" and record["target_env"] == "production" and bool(record["approved_by"]) and record["tested_digest"] == record["promoted_digest"] else "DENY_PROMOTION"
+    ok = (
+        record["source_env"] == "staging"
+        and record["target_env"] == "production"
+        and record["approved_by"] != record["author"]
+        and DIGEST.fullmatch(record["tested_digest"]) is not None
+        and record["tested_digest"] == record["promoted_digest"]
+    )
+    return "PASS" if ok else "DENY_PROMOTION"
 
-valid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"staging","target_env":"production","approved_by":"release-owner","tested_digest":"sha256:abc","promoted_digest":"sha256:abc"}}
-invalid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"dev","target_env":"production","approved_by":"","tested_digest":"sha256:abc","promoted_digest":"sha256:new"}}
-incomplete = {**valid}
-incomplete.pop("promoted_digest")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS DENY_PROMOTION MISSING:promoted_digest` ,
+base = {
+    "case_id": "CASO-PIU-044-3A", "source_env": "staging", "target_env": "production",
+    "author": "autora", "approved_by": "release-owner",
+    "tested_digest": PROBADO, "promoted_digest": PROBADO,
+}
+casos = {
+    "mismo_digest": base,
+    "autoaprobado": {**base, "approved_by": "autora"},
+    "reconstruido": {**base, "promoted_digest": OTRO},
+    "firma_pendiente": {**base, "approved_by": ""},
+    "sin_digest": {k: v for k, v in base.items() if k != "promoted_digest"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `mismo_digest PASS
+autoaprobado DENY_PROMOTION
+reconstruido DENY_PROMOTION
+firma_pendiente MISSING:approved_by
+sin_digest MISSING:promoted_digest`,
         },
       },
       {
@@ -1482,58 +2081,104 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: pedir aprobación de release",
         preamble:
-          "- **Contexto:** sin `promoted_digest` no se inventa uno: se **solicita aprobación de release** y se detiene el promote.\n- **Meta:** decide CONTINUE / DENY_PROMOTION / REQUEST_RELEASE_APPROVAL.\n- **Éxito:** `CONTINUE DENY_PROMOTION REQUEST_RELEASE_APPROVAL`.\n- **Límites:** missing ≠ CONTINUE; no rellenes digest; no rebuild al promover.",
+          "- **Contexto:** a `release-owner` le llegan peticiones de firma para paquetes que no son los que se probaron.\n- **Meta:** que `decide` devuelva `CONTINUE`, `DENY_PROMOTION` o `REQUEST_RELEASE_APPROVAL`.\n- **Éxito:** `reconstruido_sin_firma` se niega sin pedirle la firma a nadie.\n- **Límites:** no promuevas mientras la firma esté pendiente.",
         instruction:
-          "S44-T3-A-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE; pred invertido.\n2. missing → REQUEST_RELEASE_APPROVAL.\n3. Completos: CONTINUE solo con contrato T3-A; si no → DENY.\n4. Imprime en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `promoted_digest` a `REQUEST_RELEASE_APPROVAL` primero.",
+          "S44-T3-A-E3 · 1. Ejecuta el starter: la petición sin digest sigue adelante.\n2. Si los dos digests están escritos y son distintos, niega primero.\n3. Con cualquier hueco, solicita la aprobación.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Pedir una firma para un paquete equivocado gasta la atención de quien aprueba.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `REQUEST_RELEASE_APPROVAL` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró el mismo digest probado y la aprobación independiente; solo ese caso devuelve `CONTINUE`.",
+          "Pedir una firma para un paquete equivocado gasta la atención de quien aprueba.",
+          "Forma un conjunto con los dos digests y quítale `None` y el texto vacío: si queda más de uno, no coinciden. Después van los huecos y la regla completa.",
         ],
-        edgeCases: ["falta promoted_digest", "fixture adverso: el mismo digest probado y la aprobación independiente", "CASO-PIU-044-3A es sintético"],
-        tests: "Fixtures `CASO-PIU-044-3A`, adverso y sin `promoted_digest` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["firma pendiente", "digest ausente", "digest equivocado y firma pendiente", "el caso CASO-PIU-044-3A es sintético"],
+        tests: "Seis casos: un `CONTINUE`, tres `DENY_PROMOTION` y dos `REQUEST_RELEASE_APPROVAL`.",
         feedback:
-          "REQUEST_* es incertidumbre humana; DENY_* cierra el anti-patrón de rebuild. Al lead de Piura le das digests iguales y aprobador, no un párrafo del README.",
+          "Cuando falta un digest no se puede afirmar que sean distintos, así que `sin_digest` se pregunta en lugar de negarse. En el caso doble sí hay dos valores y no coinciden: ninguna firma lo arregla.",
         retrospective:
-          "Sin `promoted_digest` no se inventa uno: se solicita aprobación de release y se detiene el promote. El error clásico es CONTINUE «mientras llega el digest». Pregunta: ¿qué evidencia le das al lead de Piura en 30 segundos para decir «sí, mismo digest»? Eso cierra el gate de promoción del You Do.",
+          "El error clásico es seguir «mientras llega la firma». Pregunta: ¿qué tres datos pondrías en el mensaje con que pides la aprobación? Los necesitarás en el You Do.",
         starterCode: {
           language: 'python',
           title: "s44-t3-a-e3.py",
-          code: `# CASO-PIU-044 · decide DENY_PROMOTION
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-PIU-044-3A · decidir antes de tener la firma (sintético)
+# DEFECT: la petición incompleta sigue adelante y no se comparan digests
+import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+PROBADO, OTRO = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
 def decide(record: dict) -> str:
-    required = {"case_id", "source_env", "target_env", "approved_by", "tested_digest", "promoted_digest"}
+    required = {"case_id", "source_env", "target_env", "author", "approved_by", "tested_digest", "promoted_digest"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if not record["approved_by"] or record["tested_digest"] != record["promoted_digest"] else "DENY_PROMOTION"
+    ok = bool(record["approved_by"]) and record["target_env"] == "production"
+    return "CONTINUE" if ok else "DENY_PROMOTION"
 
-valid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"staging","target_env":"production","approved_by":"release-owner","tested_digest":"sha256:abc","promoted_digest":"sha256:abc"}}
-invalid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"dev","target_env":"production","approved_by":"","tested_digest":"sha256:abc","promoted_digest":"sha256:new"}}
-uncertain = {**valid}
-uncertain.pop("promoted_digest")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-3A", "source_env": "staging", "target_env": "production",
+    "author": "autora", "approved_by": "release-owner",
+    "tested_digest": PROBADO, "promoted_digest": PROBADO,
+}
+casos = {
+    "mismo_digest": base,
+    "directo_desde_dev": {**base, "source_env": "dev"},
+    "autoaprobado": {**base, "approved_by": "autora"},
+    "firma_pendiente": {**base, "approved_by": ""},
+    "sin_digest": {**base, "promoted_digest": None},
+    "reconstruido_sin_firma": {**base, "promoted_digest": OTRO, "approved_by": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t3-a-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "source_env", "target_env", "approved_by", "tested_digest", "promoted_digest"}
-    missing = sorted(required - record.keys())
+          code: `import re
+
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+PROBADO, OTRO = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+def decide(record: dict) -> str:
+    required = {"case_id", "source_env", "target_env", "author", "approved_by", "tested_digest", "promoted_digest"}
+    digests = {record.get("tested_digest"), record.get("promoted_digest")} - {None, ""}
+    if len(digests) > 1:
+        return "DENY_PROMOTION"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "REQUEST_RELEASE_APPROVAL"
-    return "CONTINUE" if record["source_env"] == "staging" and record["target_env"] == "production" and bool(record["approved_by"]) and record["tested_digest"] == record["promoted_digest"] else "DENY_PROMOTION"
+    ok = (
+        record["source_env"] == "staging"
+        and record["target_env"] == "production"
+        and record["approved_by"] != record["author"]
+        and DIGEST.fullmatch(record["tested_digest"]) is not None
+        and record["tested_digest"] == record["promoted_digest"]
+    )
+    return "CONTINUE" if ok else "DENY_PROMOTION"
 
-valid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"staging","target_env":"production","approved_by":"release-owner","tested_digest":"sha256:abc","promoted_digest":"sha256:abc"}}
-invalid = {"case_id": "CASO-PIU-044-3A", **{"source_env":"dev","target_env":"production","approved_by":"","tested_digest":"sha256:abc","promoted_digest":"sha256:new"}}
-uncertain = {**valid}
-uncertain.pop("promoted_digest")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DENY_PROMOTION", "REQUEST_RELEASE_APPROVAL"]` ,
-          output: `CONTINUE DENY_PROMOTION REQUEST_RELEASE_APPROVAL` ,
+base = {
+    "case_id": "CASO-PIU-044-3A", "source_env": "staging", "target_env": "production",
+    "author": "autora", "approved_by": "release-owner",
+    "tested_digest": PROBADO, "promoted_digest": PROBADO,
+}
+casos = {
+    "mismo_digest": base,
+    "directo_desde_dev": {**base, "source_env": "dev"},
+    "autoaprobado": {**base, "approved_by": "autora"},
+    "firma_pendiente": {**base, "approved_by": ""},
+    "sin_digest": {**base, "promoted_digest": None},
+    "reconstruido_sin_firma": {**base, "promoted_digest": OTRO, "approved_by": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `mismo_digest CONTINUE
+directo_desde_dev DENY_PROMOTION
+autoaprobado DENY_PROMOTION
+firma_pendiente REQUEST_RELEASE_APPROVAL
+sin_digest REQUEST_RELEASE_APPROVAL
+reconstruido_sin_firma DENY_PROMOTION`,
         },
       },
       {
@@ -1542,41 +2187,79 @@ assert results == ["CONTINUE", "DENY_PROMOTION", "REQUEST_RELEASE_APPROVAL"]` ,
         kind: "guided",
         title: "Canary bajo umbral y rollback en RTO",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-3B el servicio de jobs de Piura canariza con 0.4% de error (umbral 1%) y rollback ensayado en 75 s (RTO 120).\n- **Meta:** migración compatible + error ≤ umbral + rollback_tested + segundos ≤ RTO.\n- **Éxito:** `S44-T3-B PASS`.\n- **Límites:** no mutes tasas; no ignores RTO; DEFECT en el predicado.",
+          "- **Contexto:** el canary atiende el 10 % del tráfico. El control actual lo deja crecer aunque nadie haya probado cómo volver atrás.\n- **Meta:** exigir migración compatible, tasa dentro del umbral y un rollback ensayado que quepa en el RTO.\n- **Éxito:** `sano`, `justo_en_el_umbral` y `rollback_en_120_s` imprimen `PASS`.\n- **Límites:** no cambies las tasas ni los segundos; los dos límites se aceptan.",
         instruction:
-          "S44-T3-B-E1 · Salida: debe devolver el PASS del contrato. 1. Starter: PASS con error alto o sin rollback (DEFECT).\n2. Invierte a AND del camino sano completo.\n3. Conserva print.\n4. `S44-T3-B PASS`.",
-        hint: "Error rate ≤ umbral, rollback ensayado y segundos de rollback ≤ RTO.",
+          "S44-T3-B-E1 · 1. Ejecuta el starter y anota los cuatro casos mal clasificados.\n2. Acepta la tasa que coincide con el umbral.\n3. Añade la migración, el ensayo y la comparación con el RTO.\n4. Salida: una línea por caso con `PASS` o `ROLLBACK_RELEASE`.",
+        hint: "Un canary sano no dice cuánto tardarías en volver atrás.",
         hints: [
-          "Relaciona los campos `migration_compatible`, `canary_error_rate`, `max_error_rate`, `rollback_tested`, `rollback_seconds`, `rto_seconds` con la regla explicada en S44-T3-B.",
-          "El predicado correcto debe ser verdadero porque el fixture tiene canary sano bajo umbral y rollback ensayado dentro del RTO; revisa dirección de comparación y negaciones.",
+          "Un canary sano no dice cuánto tardarías en volver atrás.",
+          "Son cuatro condiciones unidas con `and`, y las dos comparaciones con un límite usan `<=`.",
         ],
-        edgeCases: ["falta rto_seconds", "fixture adverso: migración compatible, canary bajo umbral y rollback dentro de RTO", "CASO-PIU-044-3B es sintético"],
-        tests: "El fixture `CASO-PIU-044-3B` satisface un predicado de dominio real; imprime `S44-T3-B PASS` y el assert booleano pasa.",
+        edgeCases: ["tasa igual al umbral", "rollback igual al RTO", "ensayo que no se hizo", "el caso CASO-PIU-044-3B es sintético"],
+        tests: "Siete casos: tres `PASS` y cuatro `ROLLBACK_RELEASE`.",
         feedback:
-          "El happy path tiene error bajo y rollback listo: si tu pred premia lo opuesto, el PASS real se convierte en ROLLBACK_RELEASE y el adverso de E2 «parece» sano.",
+          "Tres casos tienen una tasa excelente y se retiran igual. Mientras solo el 10 % usa la versión nueva, volver atrás es barato; descubrir en pleno incidente que el rollback tarda 500 segundos no lo es.",
         retrospective:
-          "Umbral medible + ensayo de rollback ≤ RTO son el contrato dual del canary. El error clásico es ampliar tráfico con error alto «para ver si se estabiliza». Pregunta: con 0.4% de error y rollback 75 s ≤ RTO 120, ¿por qué PASS no es lo mismo que «hold a ciegas»? Siguiente: adverso con 8% error y 500 s de rollback.",
+          "El error clásico es mirar solo la tasa de error. Pregunta: si la migración ya borró una columna, ¿por qué volver al código anterior no basta? En E2 el canary tendrá 0 errores y otro no tendrá medición.",
         starterCode: {
           language: 'python',
           title: "s44-t3-b-e1.py",
-          code: `# CASO-PIU-044 · canary error + rollback
-# DEFECT: PASS si error_rate>max o rollback no tested
-record = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":True,"canary_error_rate":0.004,"max_error_rate":0.01,"rollback_tested":True,"rollback_seconds":75,"rto_seconds":120}}
-# DEFECT: canary sobre umbral o rollback no probado bloquea
-meets_contract = record["canary_error_rate"] > record["max_error_rate"] or not record["rollback_tested"]
-status = "PASS" if meets_contract else "ROLLBACK_RELEASE"
-print("S44-T3-B", status)
-` ,
+          code: `# CASO-PIU-044-3B · canary y ensayo de rollback (sintético)
+base = {
+    "case_id": "CASO-PIU-044-3B", "migration_compatible": True,
+    "canary_error_rate": 0.004, "max_error_rate": 0.01,
+    "rollback_tested": True, "rollback_seconds": 75, "rto_seconds": 120,
+}
+casos = {
+    "sano": base,
+    "justo_en_el_umbral": {**base, "canary_error_rate": 0.01},
+    "sobre_el_umbral": {**base, "canary_error_rate": 0.08},
+    "migracion_incompatible": {**base, "migration_compatible": False},
+    "rollback_sin_ensayar": {**base, "rollback_tested": False},
+    "rollback_en_120_s": {**base, "rollback_seconds": 120},
+    "rollback_en_500_s": {**base, "rollback_seconds": 500},
+}
+for nombre, record in casos.items():
+    # DEFECT: solo mira la tasa de error, y rechaza la que está justo en el límite
+    meets_contract = record["canary_error_rate"] < record["max_error_rate"]
+    status = "PASS" if meets_contract else "ROLLBACK_RELEASE"
+    print("S44-T3-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t3-b-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":True,"canary_error_rate":0.004,"max_error_rate":0.01,"rollback_tested":True,"rollback_seconds":75,"rto_seconds":120}}
-meets_contract = record["migration_compatible"] and record["canary_error_rate"] <= record["max_error_rate"] and record["rollback_tested"] and record["rollback_seconds"] <= record["rto_seconds"]
-status = "PASS" if meets_contract else "ROLLBACK_RELEASE"
-print("S44-T3-B", status)
-assert meets_contract is True` ,
-          output: `S44-T3-B PASS` ,
+          code: `base = {
+    "case_id": "CASO-PIU-044-3B", "migration_compatible": True,
+    "canary_error_rate": 0.004, "max_error_rate": 0.01,
+    "rollback_tested": True, "rollback_seconds": 75, "rto_seconds": 120,
+}
+casos = {
+    "sano": base,
+    "justo_en_el_umbral": {**base, "canary_error_rate": 0.01},
+    "sobre_el_umbral": {**base, "canary_error_rate": 0.08},
+    "migracion_incompatible": {**base, "migration_compatible": False},
+    "rollback_sin_ensayar": {**base, "rollback_tested": False},
+    "rollback_en_120_s": {**base, "rollback_seconds": 120},
+    "rollback_en_500_s": {**base, "rollback_seconds": 500},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        record["migration_compatible"]
+        and record["canary_error_rate"] <= record["max_error_rate"]
+        and record["rollback_tested"]
+        and record["rollback_seconds"] <= record["rto_seconds"]
+    )
+    status = "PASS" if meets_contract else "ROLLBACK_RELEASE"
+    print("S44-T3-B", nombre, status)
+`,
+          output: `S44-T3-B sano PASS
+S44-T3-B justo_en_el_umbral PASS
+S44-T3-B sobre_el_umbral ROLLBACK_RELEASE
+S44-T3-B migracion_incompatible ROLLBACK_RELEASE
+S44-T3-B rollback_sin_ensayar ROLLBACK_RELEASE
+S44-T3-B rollback_en_120_s PASS
+S44-T3-B rollback_en_500_s ROLLBACK_RELEASE`,
         },
       },
       {
@@ -1585,58 +2268,88 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de canary y rollback",
         preamble:
-          "- **Contexto:** un canary de Piura al 8% de error con rollback no ensayado no se «hold»: se clasifica como release a revertir.\n- **Meta:** assess PASS / ROLLBACK_RELEASE / MISSING:rto_seconds.\n- **Éxito:** `PASS ROLLBACK_RELEASE MISSING:rto_seconds`.\n- **Límites:** missing antes de rto_seconds; no inventes RTO; sintético.",
+          "- **Contexto:** una tasa de 0.0 es una medición; una tasa en `None` significa que nadie midió.\n- **Meta:** que `assess` separe `PASS`, `ROLLBACK_RELEASE` y `MISSING:` con el campo que falta.\n- **Éxito:** `cero_errores` pasa y `sin_medicion` devuelve `MISSING:canary_error_rate`.\n- **Límites:** no supongas un RTO ni una tasa.",
         instruction:
-          "S44-T3-B-E2 · 1. Starter: PASS con pred invertido (DEFECT).\n2. Aplica contrato T3-B completo.\n3. Conserva MISSING.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a rto_seconds debe ocurrir antes de esa rama.",
+          "S44-T3-B-E2 · 1. Ejecuta el starter y localiza los dos casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío, y conserva el 0.0.\n3. Aplica la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "`None or 0` vale 0, así que el starter convierte la falta de medición en un canary perfecto.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a rto_seconds debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T3-B: migración compatible, canary bajo umbral y rollback dentro de RTO. El fixture adverso debe fallar por contenido, no por schema.",
+          "`None or 0` vale 0, así que el starter convierte la falta de medición en un canary perfecto.",
+          "`record.get(k) in (None, \"\")` conserva el 0.0. Con la ficha completa, usa las cuatro condiciones de E1.",
         ],
-        edgeCases: ["falta rto_seconds", "fixture adverso: migración compatible, canary bajo umbral y rollback dentro de RTO", "CASO-PIU-044-3B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `rto_seconds` ausente y produce exactamente `PASS ROLLBACK_RELEASE MISSING:rto_seconds`.",
+        edgeCases: ["tasa 0.0", "tasa en `None`", "RTO ausente", "el caso CASO-PIU-044-3B es sintético"],
+        tests: "Seis casos: dos `PASS`, dos `ROLLBACK_RELEASE`, `MISSING:canary_error_rate` y `MISSING:rto_seconds`.",
         feedback:
-          "Breach de canary/rollback ≠ falta de RTO (schema). Ampliar tráfico sin RTO medible es el error que este assess separa del incidente real.",
+          "`rollback_en_500_s` tiene todos los datos y uno no cumple. `sin_rto` puede tener un rollback de 75 segundos y nadie sabe si 75 es rápido, porque falta el límite con que se compara.",
         retrospective:
-          "Breach de canary/rollback no es falta de RTO: el adverso con 8% error y rollback no ensayado es incidente; sin `rto_seconds` es schema. El error clásico es ampliar tráfico sin RTO medible. Pregunta: si error está bajo umbral pero `rollback_seconds` es 500 y RTO 120, ¿PASS o ROLLBACK? Luego: PAUSE_CANARY.",
+          "El error clásico es ampliar el tráfico cuando el tablero no muestra datos. Pregunta: ¿qué diferencia hay entre 0 errores en 1000 solicitudes y 0 errores en ninguna? En E3 un canary con errores tampoco tiene RTO.",
         starterCode: {
           language: 'python',
           title: "s44-t3-b-e2.py",
-          code: `# CASO-PIU-044 · assess ROLLBACK_RELEASE
-# DEFECT: PASS con canary roto o sin rollback
+          code: `# CASO-PIU-044-3B · clasificar canarys (sintético)
+# DEFECT: un canary sin medir pasa por sano, y solo se mira la tasa
 def assess(record: dict) -> str:
     required = {"case_id", "migration_compatible", "canary_error_rate", "max_error_rate", "rollback_tested", "rollback_seconds", "rto_seconds"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["canary_error_rate"] > record["max_error_rate"] or not record["rollback_tested"] else "ROLLBACK_RELEASE"
+    ok = (record["canary_error_rate"] or 0) < record["max_error_rate"]
+    return "PASS" if ok else "ROLLBACK_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":True,"canary_error_rate":0.004,"max_error_rate":0.01,"rollback_tested":True,"rollback_seconds":75,"rto_seconds":120}}
-invalid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":False,"canary_error_rate":0.08,"max_error_rate":0.01,"rollback_tested":False,"rollback_seconds":500,"rto_seconds":120}}
-incomplete = {**valid}
-incomplete.pop("rto_seconds")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-3B", "migration_compatible": True,
+    "canary_error_rate": 0.004, "max_error_rate": 0.01,
+    "rollback_tested": True, "rollback_seconds": 75, "rto_seconds": 120,
+}
+casos = {
+    "sano": base,
+    "cero_errores": {**base, "canary_error_rate": 0.0},
+    "sobre_el_umbral": {**base, "canary_error_rate": 0.08},
+    "rollback_en_500_s": {**base, "rollback_seconds": 500},
+    "sin_medicion": {**base, "canary_error_rate": None},
+    "sin_rto": {k: v for k, v in base.items() if k != "rto_seconds"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t3-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "migration_compatible", "canary_error_rate", "max_error_rate", "rollback_tested", "rollback_seconds", "rto_seconds"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["migration_compatible"] and record["canary_error_rate"] <= record["max_error_rate"] and record["rollback_tested"] and record["rollback_seconds"] <= record["rto_seconds"] else "ROLLBACK_RELEASE"
+    ok = (
+        record["migration_compatible"]
+        and record["canary_error_rate"] <= record["max_error_rate"]
+        and record["rollback_tested"]
+        and record["rollback_seconds"] <= record["rto_seconds"]
+    )
+    return "PASS" if ok else "ROLLBACK_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":True,"canary_error_rate":0.004,"max_error_rate":0.01,"rollback_tested":True,"rollback_seconds":75,"rto_seconds":120}}
-invalid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":False,"canary_error_rate":0.08,"max_error_rate":0.01,"rollback_tested":False,"rollback_seconds":500,"rto_seconds":120}}
-incomplete = {**valid}
-incomplete.pop("rto_seconds")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS ROLLBACK_RELEASE MISSING:rto_seconds` ,
+base = {
+    "case_id": "CASO-PIU-044-3B", "migration_compatible": True,
+    "canary_error_rate": 0.004, "max_error_rate": 0.01,
+    "rollback_tested": True, "rollback_seconds": 75, "rto_seconds": 120,
+}
+casos = {
+    "sano": base,
+    "cero_errores": {**base, "canary_error_rate": 0.0},
+    "sobre_el_umbral": {**base, "canary_error_rate": 0.08},
+    "rollback_en_500_s": {**base, "rollback_seconds": 500},
+    "sin_medicion": {**base, "canary_error_rate": None},
+    "sin_rto": {k: v for k, v in base.items() if k != "rto_seconds"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `sano PASS
+cero_errores PASS
+sobre_el_umbral ROLLBACK_RELEASE
+rollback_en_500_s ROLLBACK_RELEASE
+sin_medicion MISSING:canary_error_rate
+sin_rto MISSING:rto_seconds`,
         },
       },
       {
@@ -1645,58 +2358,93 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: pausar canary sin RTO",
         preamble:
-          "- **Contexto:** sin `rto_seconds` no sabes si el ensayo de rollback de Piura fue a tiempo: **pausas el canary**, no continúas el release.\n- **Meta:** decide CONTINUE / ROLLBACK_RELEASE / PAUSE_CANARY.\n- **Éxito:** `CONTINUE ROLLBACK_RELEASE PAUSE_CANARY`.\n- **Límites:** missing ≠ CONTINUE; no inventes RTO; no ignores error alto.",
+          "- **Contexto:** pausar deja el canary en el 10 %. Eso sirve si falta un dato, y no si esas personas ya están viendo errores.\n- **Meta:** que `decide` devuelva `CONTINUE`, `ROLLBACK_RELEASE` o `PAUSE_CANARY`.\n- **Éxito:** el canary con 8 % de errores vuelve atrás aunque nadie haya escrito el RTO.\n- **Límites:** no inventes un RTO para cerrar la ficha.",
         instruction:
-          "S44-T3-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE; pred invertido.\n2. missing → PAUSE_CANARY.\n3. Completos: CONTINUE solo con contrato sano; si no → ROLLBACK_RELEASE.\n4. Imprime en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `rto_seconds` a `PAUSE_CANARY` primero.",
+          "S44-T3-B-E3 · 1. Ejecuta el starter: los casos sin datos siguen adelante.\n2. Si hay tasa y umbral, y la tasa lo supera, vuelve atrás primero.\n3. Con cualquier hueco, pausa el canary.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Mientras alguien busca el RTO, una de cada doce solicitudes del canary falla.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `PAUSE_CANARY` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró migración compatible, canary bajo umbral y rollback dentro de RTO; solo ese caso devuelve `CONTINUE`.",
+          "Mientras alguien busca el RTO, una de cada doce solicitudes del canary falla.",
+          "Lee la tasa y el umbral con `.get` y compáralos solo si ninguno es `None`. Después van los huecos y la regla completa.",
         ],
-        edgeCases: ["falta rto_seconds", "fixture adverso: migración compatible, canary bajo umbral y rollback dentro de RTO", "CASO-PIU-044-3B es sintético"],
-        tests: "Fixtures `CASO-PIU-044-3B`, adverso y sin `rto_seconds` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["RTO ausente", "medición ausente", "tasa alta y RTO ausente", "el caso CASO-PIU-044-3B es sintético"],
+        tests: "Seis casos: un `CONTINUE`, tres `ROLLBACK_RELEASE` y dos `PAUSE_CANARY`.",
         feedback:
-          "PAUSE_* es incertidumbre operativa; ROLLBACK_* es incidente medible. En el portfolio de CP-N4-B demuestras log de canary y ensayo de rollback, no un hold a ciegas.",
+          "Sin RTO y con el canary sano, pausar no perjudica a nadie y da tiempo a completar el dato. Con el 8 % de errores la pausa mantiene el daño, así que se vuelve atrás y el RTO se escribe después.",
         retrospective:
-          "Sin `rto_seconds` no sabes si el ensayo de rollback fue a tiempo: pausas el canary. El error clásico es CONTINUE «porque el error aún no superó el umbral». Pregunta: ¿qué log mínimo demuestras en el portfolio de canary/rollback de CP-N4-B?",
+          "El error clásico es seguir «porque el error todavía no superó el umbral» sin saber cuánto tarda la vuelta. Pregunta: ¿qué dos líneas de log prueban el tiempo de tu ensayo de rollback? Las usarás en el You Do.",
         starterCode: {
           language: 'python',
           title: "s44-t3-b-e3.py",
-          code: `# CASO-PIU-044 · decide ROLLBACK_RELEASE
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-PIU-044-3B · decidir con un dato ausente (sintético)
+# DEFECT: sin datos el canary sigue adelante, y solo mira la tasa
 def decide(record: dict) -> str:
     required = {"case_id", "migration_compatible", "canary_error_rate", "max_error_rate", "rollback_tested", "rollback_seconds", "rto_seconds"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["canary_error_rate"] > record["max_error_rate"] or not record["rollback_tested"] else "ROLLBACK_RELEASE"
+    ok = (record["canary_error_rate"] or 0) < record["max_error_rate"]
+    return "CONTINUE" if ok else "ROLLBACK_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":True,"canary_error_rate":0.004,"max_error_rate":0.01,"rollback_tested":True,"rollback_seconds":75,"rto_seconds":120}}
-invalid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":False,"canary_error_rate":0.08,"max_error_rate":0.01,"rollback_tested":False,"rollback_seconds":500,"rto_seconds":120}}
-uncertain = {**valid}
-uncertain.pop("rto_seconds")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-3B", "migration_compatible": True,
+    "canary_error_rate": 0.004, "max_error_rate": 0.01,
+    "rollback_tested": True, "rollback_seconds": 75, "rto_seconds": 120,
+}
+casos = {
+    "sano": base,
+    "migracion_incompatible": {**base, "migration_compatible": False},
+    "rollback_sin_ensayar": {**base, "rollback_tested": False},
+    "sin_rto": {k: v for k, v in base.items() if k != "rto_seconds"},
+    "sin_medicion": {**base, "canary_error_rate": None},
+    "8_por_ciento_y_sin_rto": {**{k: v for k, v in base.items() if k != "rto_seconds"}, "canary_error_rate": 0.08},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t3-b-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "migration_compatible", "canary_error_rate", "max_error_rate", "rollback_tested", "rollback_seconds", "rto_seconds"}
-    missing = sorted(required - record.keys())
+    tasa, limite = record.get("canary_error_rate"), record.get("max_error_rate")
+    if None not in (tasa, limite) and tasa > limite:
+        return "ROLLBACK_RELEASE"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "PAUSE_CANARY"
-    return "CONTINUE" if record["migration_compatible"] and record["canary_error_rate"] <= record["max_error_rate"] and record["rollback_tested"] and record["rollback_seconds"] <= record["rto_seconds"] else "ROLLBACK_RELEASE"
+    ok = (
+        record["migration_compatible"]
+        and record["canary_error_rate"] <= record["max_error_rate"]
+        and record["rollback_tested"]
+        and record["rollback_seconds"] <= record["rto_seconds"]
+    )
+    return "CONTINUE" if ok else "ROLLBACK_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":True,"canary_error_rate":0.004,"max_error_rate":0.01,"rollback_tested":True,"rollback_seconds":75,"rto_seconds":120}}
-invalid = {"case_id": "CASO-PIU-044-3B", **{"migration_compatible":False,"canary_error_rate":0.08,"max_error_rate":0.01,"rollback_tested":False,"rollback_seconds":500,"rto_seconds":120}}
-uncertain = {**valid}
-uncertain.pop("rto_seconds")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "ROLLBACK_RELEASE", "PAUSE_CANARY"]` ,
-          output: `CONTINUE ROLLBACK_RELEASE PAUSE_CANARY` ,
+base = {
+    "case_id": "CASO-PIU-044-3B", "migration_compatible": True,
+    "canary_error_rate": 0.004, "max_error_rate": 0.01,
+    "rollback_tested": True, "rollback_seconds": 75, "rto_seconds": 120,
+}
+casos = {
+    "sano": base,
+    "migracion_incompatible": {**base, "migration_compatible": False},
+    "rollback_sin_ensayar": {**base, "rollback_tested": False},
+    "sin_rto": {k: v for k, v in base.items() if k != "rto_seconds"},
+    "sin_medicion": {**base, "canary_error_rate": None},
+    "8_por_ciento_y_sin_rto": {**{k: v for k, v in base.items() if k != "rto_seconds"}, "canary_error_rate": 0.08},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `sano CONTINUE
+migracion_incompatible ROLLBACK_RELEASE
+rollback_sin_ensayar ROLLBACK_RELEASE
+sin_rto PAUSE_CANARY
+sin_medicion PAUSE_CANARY
+8_por_ciento_y_sin_rto ROLLBACK_RELEASE`,
         },
       },
       {
@@ -1705,41 +2453,91 @@ assert results == ["CONTINUE", "ROLLBACK_RELEASE", "PAUSE_CANARY"]` ,
         kind: "guided",
         title: "Branch protegida y notes operables",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-4A main de Piura exige 2 reviews, checks de CI y notes con cambio, riesgo, migración y rollback.\n- **Meta:** protected_branch + reviews ≥1 + required_checks + set de notes completo.\n- **Éxito:** `S44-T4-A PASS`.\n- **Límites:** no mutes el set de notes; no aceptes notes solo con `change`; DEFECT en el pred.",
+          "- **Contexto:** una versión salió con las notas a medias: el título «rollback» estaba y su texto no.\n- **Meta:** exigir rama protegida, una revisión o más, las tres comprobaciones y notas con contenido.\n- **Éxito:** `trazable` y `una_revision` imprimen `PASS`.\n- **Límites:** no cambies los casos; `CHECKS` y `CAMPOS` ya traen los nombres.",
         instruction:
-          "S44-T4-A-E1 · Salida: debe devolver el `PASS` del contrato. 1. El código inicial devuelve `PASS` si `not protected_branch or required_reviews == 0` (DEFECT).\n2. Exige `protected_branch`, al menos una revisión en `required_reviews`, `required_checks` y que `release_notes` contenga `{change, risk, migration, rollback}`.\n3. Conserva `print`.\n4. `S44-T4-A PASS`.",
-        hint: "Rama protegida, al menos una revisión, comprobaciones activas y notas con `change`, `risk`, `migration` y `rollback`.",
+          "S44-T4-A-E1 · 1. Ejecuta el starter y mira qué versiones aprueba de más.\n2. Exige al menos una revisión.\n3. Comprueba que `CHECKS` esté contenido en `required_checks`.\n4. Lee el contenido de cada campo de las notas.\n5. Salida: una línea por caso con `PASS` o `BLOCK_UNREVIEWED_RELEASE`.",
+        hint: "Que un diccionario tenga la clave `rollback` no dice que alguien haya escrito algo en ella.",
         hints: [
-          "Relaciona los campos `protected_branch`, `required_reviews`, `required_checks`, `release_notes` con la regla explicada en S44-T4-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva una versión trazable a una revisión y a un registro de cambios; revisa la dirección de la comparación, los conjuntos y las negaciones.",
+          "Que un diccionario tenga la clave `rollback` no dice que alguien haya escrito algo en ella.",
+          "`all(record[\"release_notes\"].get(campo) for campo in CAMPOS)` falla con una clave ausente y con un texto vacío. Entre conjuntos, `<=` pregunta si uno está contenido en el otro.",
         ],
-        edgeCases: ["falta release_notes", "fixture adverso: branch protegida, review/checks y notas operables", "CASO-PIU-044-4A es sintético"],
-        tests: "El fixture `CASO-PIU-044-4A` satisface un predicado de dominio real; imprime `S44-T4-A PASS` y el assert booleano pasa.",
+        edgeCases: ["cero revisiones", "lista de comprobaciones incompleta", "campo presente y en blanco", "el caso CASO-PIU-044-4A es sintético"],
+        tests: "Siete casos: dos `PASS` y cinco `BLOCK_UNREVIEWED_RELEASE`.",
         feedback:
-          "El happy path tiene branch protegida y notes completas: si tu pred premia lo opuesto, el PASS real se vuelve BLOCK_UNREVIEWED_RELEASE. El adverso de E2 (sin protección, notes solo con `change`) debe fallar aunque el dict «se vea de release».",
+          "`falta_exigir_tests` tiene la protección activada y deja fusionar con los tests en rojo, porque nadie los puso en la lista. `rollback_en_blanco` pasa cualquier control que solo cuente títulos.",
         retrospective:
-          "Trazabilidad de release = protección + reviews + notes operables. El error clásico es merge directo a main «porque el CI ya pasó». Pregunta: ¿por qué `required_checks` no basta sin el set de notes? Siguiente: adverso sin protección y notes solo con change.",
+          "El error clásico es fusionar en `main` porque la CI ya pasó. Pregunta: ¿qué ve una persona que revisa y que ninguna comprobación automática puede ver? En E2 las notas todavía no existirán.",
         starterCode: {
           language: 'python',
           title: "s44-t4-a-e1.py",
-          code: `# CASO-PIU-044 · branch protection + reviews
-# DEFECT: PASS sin protected_branch o reviews==0
-record = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":True,"required_reviews":2,"required_checks":True,"release_notes":{"change","risk","migration","rollback"}}}
-# DEFECT: branch protection con reviews requeridas
-meets_contract = not record["protected_branch"] or record["required_reviews"] == 0
-status = "PASS" if meets_contract else "BLOCK_UNREVIEWED_RELEASE"
-print("S44-T4-A", status)
-` ,
+          code: `# CASO-PIU-044-4A · política de la rama y notas de versión (sintético)
+CHECKS = {"lint", "types", "tests"}
+CAMPOS = ("change", "risk", "migration", "rollback")
+
+notas = {
+    "change": "nuevo reintento de trabajos", "risk": "más carga en la cola",
+    "migration": "columna attempts, admite nulos", "rollback": "digest previo en 120 s o menos",
+}
+base = {
+    "case_id": "CASO-PIU-044-4A", "protected_branch": True, "required_reviews": 2,
+    "required_checks": CHECKS, "release_notes": notas,
+}
+casos = {
+    "trazable": base,
+    "una_revision": {**base, "required_reviews": 1},
+    "cero_revisiones": {**base, "required_reviews": 0},
+    "rama_sin_proteger": {**base, "protected_branch": False},
+    "falta_exigir_tests": {**base, "required_checks": {"lint", "types"}},
+    "notas_solo_cambio": {**base, "release_notes": {"change": "mejoras"}},
+    "rollback_en_blanco": {**base, "release_notes": {**notas, "rollback": ""}},
+}
+for nombre, record in casos.items():
+    # DEFECT: cuenta los títulos de las notas y no mira revisiones ni comprobaciones
+    meets_contract = record["protected_branch"] and set(CAMPOS) <= record["release_notes"].keys()
+    status = "PASS" if meets_contract else "BLOCK_UNREVIEWED_RELEASE"
+    print("S44-T4-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t4-a-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":True,"required_reviews":2,"required_checks":True,"release_notes":{"change","risk","migration","rollback"}}}
-meets_contract = record["protected_branch"] and record["required_reviews"] >= 1 and record["required_checks"] and {"change","risk","migration","rollback"} <= record["release_notes"]
-status = "PASS" if meets_contract else "BLOCK_UNREVIEWED_RELEASE"
-print("S44-T4-A", status)
-assert meets_contract is True` ,
-          output: `S44-T4-A PASS` ,
+          code: `CHECKS = {"lint", "types", "tests"}
+CAMPOS = ("change", "risk", "migration", "rollback")
+
+notas = {
+    "change": "nuevo reintento de trabajos", "risk": "más carga en la cola",
+    "migration": "columna attempts, admite nulos", "rollback": "digest previo en 120 s o menos",
+}
+base = {
+    "case_id": "CASO-PIU-044-4A", "protected_branch": True, "required_reviews": 2,
+    "required_checks": CHECKS, "release_notes": notas,
+}
+casos = {
+    "trazable": base,
+    "una_revision": {**base, "required_reviews": 1},
+    "cero_revisiones": {**base, "required_reviews": 0},
+    "rama_sin_proteger": {**base, "protected_branch": False},
+    "falta_exigir_tests": {**base, "required_checks": {"lint", "types"}},
+    "notas_solo_cambio": {**base, "release_notes": {"change": "mejoras"}},
+    "rollback_en_blanco": {**base, "release_notes": {**notas, "rollback": ""}},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        record["protected_branch"]
+        and record["required_reviews"] >= 1
+        and CHECKS <= record["required_checks"]
+        and all(record["release_notes"].get(campo) for campo in CAMPOS)
+    )
+    status = "PASS" if meets_contract else "BLOCK_UNREVIEWED_RELEASE"
+    print("S44-T4-A", nombre, status)
+`,
+          output: `S44-T4-A trazable PASS
+S44-T4-A una_revision PASS
+S44-T4-A cero_revisiones BLOCK_UNREVIEWED_RELEASE
+S44-T4-A rama_sin_proteger BLOCK_UNREVIEWED_RELEASE
+S44-T4-A falta_exigir_tests BLOCK_UNREVIEWED_RELEASE
+S44-T4-A notas_solo_cambio BLOCK_UNREVIEWED_RELEASE
+S44-T4-A rollback_en_blanco BLOCK_UNREVIEWED_RELEASE`,
         },
       },
       {
@@ -1748,58 +2546,100 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de release trazable",
         preamble:
-          "- **Contexto:** merge directo a main sin protección o notes incompletas deja al on-call de Piura sin mapa.\n- **Meta:** assess PASS / BLOCK_UNREVIEWED_RELEASE / MISSING:release_notes.\n- **Éxito:** `PASS BLOCK_UNREVIEWED_RELEASE MISSING:release_notes`.\n- **Límites:** missing antes de release_notes; no inventes el set; sintético.",
+          "- **Contexto:** exigir 0 revisiones es una decisión de alguien. No haber definido el número es un dato que falta.\n- **Meta:** que `assess` separe `PASS`, `BLOCK_UNREVIEWED_RELEASE` y `MISSING:` con el campo que falta.\n- **Éxito:** `cero_revisiones` se bloquea y `revisiones_sin_definir` devuelve `MISSING:required_reviews`.\n- **Límites:** 0 y `False` son datos; no escribas las notas dentro de la función.",
         instruction:
-          "S44-T4-A-E2 · 1. Starter: PASS con pred invertido (DEFECT).\n2. Aplica contrato T4-A completo.\n3. Conserva MISSING.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a release_notes debe ocurrir antes de esa rama.",
+          "S44-T4-A-E2 · 1. Ejecuta el starter y localiza los tres casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío.\n3. Aplica la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "`not 0` y `not None` dan lo mismo, y aquí llevan a respuestas distintas.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a release_notes debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T4-A: rama protegida, revisiones, comprobaciones y notas operables. El caso adverso debe fallar por su contenido, no por su estructura.",
+          "`not 0` y `not None` dan lo mismo, y aquí llevan a respuestas distintas.",
+          "Busca los huecos con `record.get(k) in (None, \"\")` y reutiliza las cuatro condiciones de E1.",
         ],
-        edgeCases: ["falta release_notes", "fixture adverso: branch protegida, review/checks y notas operables", "CASO-PIU-044-4A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `release_notes` ausente y produce exactamente `PASS BLOCK_UNREVIEWED_RELEASE MISSING:release_notes`.",
+        edgeCases: ["0 revisiones", "número de revisiones en `None`", "notas ausentes", "el caso CASO-PIU-044-4A es sintético"],
+        tests: "Seis casos: un `PASS`, tres `BLOCK_UNREVIEWED_RELEASE`, `MISSING:required_reviews` y `MISSING:release_notes`.",
         feedback:
-          "Notes solo con `change` son breach de contenido, no «casi completas». El on-call a las 02:00 necesita risk, migration y rollback.",
+          "`rollback_en_blanco` se bloquea porque alguien entregó esas notas como terminadas. `sin_notas` se pide: todavía nadie las escribió. La persona que tiene que actuar es distinta en cada caso.",
         retrospective:
-          "El on-call a las 02:00 necesita risk, migration y rollback — no un párrafo de «mejoras». El error clásico es inventar el set en el assessor cuando falta el mapa. Pregunta: si falta `release_notes` del todo, ¿qué código devuelves antes de mirar reviews? Luego: COMPLETE_RELEASE_NOTES.",
+          "El error clásico es completar las notas desde el revisor para que la versión salga. Pregunta: ¿quién conoce el riesgo de un cambio mejor que quien lo escribió? En E3 falta el documento y la rama está abierta.",
         starterCode: {
           language: 'python',
           title: "s44-t4-a-e2.py",
-          code: `# CASO-PIU-044 · assess BLOCK_UNREVIEWED_RELEASE
-# DEFECT: PASS sin protección o sin reviews
+          code: `# CASO-PIU-044-4A · clasificar versiones (sintético)
+# DEFECT: cuenta títulos, no mira revisiones y no ve los None
+CHECKS = {"lint", "types", "tests"}
+CAMPOS = ("change", "risk", "migration", "rollback")
+
 def assess(record: dict) -> str:
     required = {"case_id", "protected_branch", "required_reviews", "required_checks", "release_notes"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["protected_branch"] or record["required_reviews"] == 0 else "BLOCK_UNREVIEWED_RELEASE"
+    ok = record["protected_branch"] and set(CAMPOS) <= record["release_notes"].keys()
+    return "PASS" if ok else "BLOCK_UNREVIEWED_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":True,"required_reviews":2,"required_checks":True,"release_notes":{"change","risk","migration","rollback"}}}
-invalid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":False,"required_reviews":0,"required_checks":False,"release_notes":{"change"}}}
-incomplete = {**valid}
-incomplete.pop("release_notes")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+notas = {
+    "change": "nuevo reintento de trabajos", "risk": "más carga en la cola",
+    "migration": "columna attempts, admite nulos", "rollback": "digest previo en 120 s o menos",
+}
+base = {
+    "case_id": "CASO-PIU-044-4A", "protected_branch": True, "required_reviews": 2,
+    "required_checks": CHECKS, "release_notes": notas,
+}
+casos = {
+    "trazable": base,
+    "cero_revisiones": {**base, "required_reviews": 0},
+    "rama_sin_proteger": {**base, "protected_branch": False},
+    "rollback_en_blanco": {**base, "release_notes": {**notas, "rollback": ""}},
+    "revisiones_sin_definir": {**base, "required_reviews": None},
+    "sin_notas": {k: v for k, v in base.items() if k != "release_notes"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t4-a-e2.py",
-          code: `def assess(record: dict) -> str:
+          code: `CHECKS = {"lint", "types", "tests"}
+CAMPOS = ("change", "risk", "migration", "rollback")
+
+def assess(record: dict) -> str:
     required = {"case_id", "protected_branch", "required_reviews", "required_checks", "release_notes"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["protected_branch"] and record["required_reviews"] >= 1 and record["required_checks"] and {"change","risk","migration","rollback"} <= record["release_notes"] else "BLOCK_UNREVIEWED_RELEASE"
+    ok = (
+        record["protected_branch"]
+        and record["required_reviews"] >= 1
+        and CHECKS <= record["required_checks"]
+        and all(record["release_notes"].get(campo) for campo in CAMPOS)
+    )
+    return "PASS" if ok else "BLOCK_UNREVIEWED_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":True,"required_reviews":2,"required_checks":True,"release_notes":{"change","risk","migration","rollback"}}}
-invalid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":False,"required_reviews":0,"required_checks":False,"release_notes":{"change"}}}
-incomplete = {**valid}
-incomplete.pop("release_notes")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS BLOCK_UNREVIEWED_RELEASE MISSING:release_notes` ,
+notas = {
+    "change": "nuevo reintento de trabajos", "risk": "más carga en la cola",
+    "migration": "columna attempts, admite nulos", "rollback": "digest previo en 120 s o menos",
+}
+base = {
+    "case_id": "CASO-PIU-044-4A", "protected_branch": True, "required_reviews": 2,
+    "required_checks": CHECKS, "release_notes": notas,
+}
+casos = {
+    "trazable": base,
+    "cero_revisiones": {**base, "required_reviews": 0},
+    "rama_sin_proteger": {**base, "protected_branch": False},
+    "rollback_en_blanco": {**base, "release_notes": {**notas, "rollback": ""}},
+    "revisiones_sin_definir": {**base, "required_reviews": None},
+    "sin_notas": {k: v for k, v in base.items() if k != "release_notes"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `trazable PASS
+cero_revisiones BLOCK_UNREVIEWED_RELEASE
+rama_sin_proteger BLOCK_UNREVIEWED_RELEASE
+rollback_en_blanco BLOCK_UNREVIEWED_RELEASE
+revisiones_sin_definir MISSING:required_reviews
+sin_notas MISSING:release_notes`,
         },
       },
       {
@@ -1808,58 +2648,101 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: completar release notes",
         preamble:
-          "- **Contexto:** sin el mapa `release_notes` no se inventa un set: se exige **completar notes** antes de liberar.\n- **Meta:** decide CONTINUE / BLOCK_UNREVIEWED_RELEASE / COMPLETE_RELEASE_NOTES.\n- **Éxito:** `CONTINUE BLOCK_UNREVIEWED_RELEASE COMPLETE_RELEASE_NOTES`.\n- **Límites:** missing ≠ CONTINUE; no rellenes notes; no merges sin protección.",
+          "- **Contexto:** alguien pide publicar hoy y escribir las notas mañana, desde una rama que acepta cambios directos.\n- **Meta:** que `decide` devuelva `CONTINUE`, `BLOCK_UNREVIEWED_RELEASE` o `COMPLETE_RELEASE_NOTES`.\n- **Éxito:** la rama abierta se bloquea aunque también falten las notas.\n- **Límites:** no publiques con las notas pendientes.",
         instruction:
-          "S44-T4-A-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE; pred invertido.\n2. missing → COMPLETE_RELEASE_NOTES.\n3. Completos: CONTINUE solo con contrato T4-A; si no → BLOCK.\n4. Imprime en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `release_notes` a `COMPLETE_RELEASE_NOTES` primero.",
+          "S44-T4-A-E3 · 1. Ejecuta el starter: la versión sin notas sigue adelante.\n2. Si `protected_branch` es `False`, bloquea primero.\n3. Con cualquier hueco, pide completar las notas.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Unas notas perfectas no dicen quién revisó el código que entró sin pull request.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `COMPLETE_RELEASE_NOTES` antes de evaluar el contenido.",
-          "Para datos completos, reutiliza la regla que demostró una rama protegida, revisiones, comprobaciones y notas operables; solo ese caso devuelve `CONTINUE`.",
+          "Unas notas perfectas no dicen quién revisó el código que entró sin pull request.",
+          "Compara con `is False`, después busca los huecos y al final aplica las cuatro condiciones de E1.",
         ],
-        edgeCases: ["falta release_notes", "fixture adverso: branch protegida, review/checks y notas operables", "CASO-PIU-044-4A es sintético"],
-        tests: "Fixtures `CASO-PIU-044-4A`, adverso y sin `release_notes` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["notas ausentes", "campo en blanco", "rama abierta y notas ausentes", "el caso CASO-PIU-044-4A es sintético"],
+        tests: "Cinco casos: un `CONTINUE`, tres `BLOCK_UNREVIEWED_RELEASE` y un `COMPLETE_RELEASE_NOTES`.",
         feedback:
-          "COMPLETE_* pide evidencia operativa; BLOCK_* cierra merge inseguro. La frase de rollback en las notes es lo que el on-call ejecuta a las 02:00.",
+          "Pedir las notas de una versión sin revisar daría a entender que solo faltaba un documento. Primero se corrige por dónde entró el código, y después se escribe qué cambió.",
         retrospective:
-          "Sin el mapa `release_notes` no se inventa un set: se exige completar notes antes de liberar. El error clásico es CONTINUE «mientras el PM escribe el changelog». Pregunta: ¿qué frase de rollback escribiste en las notes que el on-call pueda ejecutar a las 02:00?",
+          "El error clásico es publicar «mientras alguien escribe las notas». Pregunta: ¿qué frase de tus notas podría ejecutar a las 2 de la mañana una persona que no conoce el cambio?",
         starterCode: {
           language: 'python',
           title: "s44-t4-a-e3.py",
-          code: `# CASO-PIU-044 · decide BLOCK_UNREVIEWED_RELEASE
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-PIU-044-4A · decidir con las notas pendientes (sintético)
+# DEFECT: basta con que la rama esté protegida para publicar
+CHECKS = {"lint", "types", "tests"}
+CAMPOS = ("change", "risk", "migration", "rollback")
+
 def decide(record: dict) -> str:
     required = {"case_id", "protected_branch", "required_reviews", "required_checks", "release_notes"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if not record["protected_branch"] or record["required_reviews"] == 0 else "BLOCK_UNREVIEWED_RELEASE"
+    ok = record["protected_branch"]
+    return "CONTINUE" if ok else "BLOCK_UNREVIEWED_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":True,"required_reviews":2,"required_checks":True,"release_notes":{"change","risk","migration","rollback"}}}
-invalid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":False,"required_reviews":0,"required_checks":False,"release_notes":{"change"}}}
-uncertain = {**valid}
-uncertain.pop("release_notes")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+notas = {
+    "change": "nuevo reintento de trabajos", "risk": "más carga en la cola",
+    "migration": "columna attempts, admite nulos", "rollback": "digest previo en 120 s o menos",
+}
+base = {
+    "case_id": "CASO-PIU-044-4A", "protected_branch": True, "required_reviews": 2,
+    "required_checks": CHECKS, "release_notes": notas,
+}
+casos = {
+    "trazable": base,
+    "falta_exigir_tests": {**base, "required_checks": {"lint", "types"}},
+    "rollback_en_blanco": {**base, "release_notes": {**notas, "rollback": ""}},
+    "sin_notas": {**base, "release_notes": None},
+    "rama_abierta_y_sin_notas": {**base, "protected_branch": False, "release_notes": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t4-a-e3.py",
-          code: `def decide(record: dict) -> str:
+          code: `CHECKS = {"lint", "types", "tests"}
+CAMPOS = ("change", "risk", "migration", "rollback")
+
+def decide(record: dict) -> str:
     required = {"case_id", "protected_branch", "required_reviews", "required_checks", "release_notes"}
-    missing = sorted(required - record.keys())
+    if record.get("protected_branch") is False:
+        return "BLOCK_UNREVIEWED_RELEASE"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "COMPLETE_RELEASE_NOTES"
-    return "CONTINUE" if record["protected_branch"] and record["required_reviews"] >= 1 and record["required_checks"] and {"change","risk","migration","rollback"} <= record["release_notes"] else "BLOCK_UNREVIEWED_RELEASE"
+    ok = (
+        record["protected_branch"]
+        and record["required_reviews"] >= 1
+        and CHECKS <= record["required_checks"]
+        and all(record["release_notes"].get(campo) for campo in CAMPOS)
+    )
+    return "CONTINUE" if ok else "BLOCK_UNREVIEWED_RELEASE"
 
-valid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":True,"required_reviews":2,"required_checks":True,"release_notes":{"change","risk","migration","rollback"}}}
-invalid = {"case_id": "CASO-PIU-044-4A", **{"protected_branch":False,"required_reviews":0,"required_checks":False,"release_notes":{"change"}}}
-uncertain = {**valid}
-uncertain.pop("release_notes")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "BLOCK_UNREVIEWED_RELEASE", "COMPLETE_RELEASE_NOTES"]` ,
-          output: `CONTINUE BLOCK_UNREVIEWED_RELEASE COMPLETE_RELEASE_NOTES` ,
+notas = {
+    "change": "nuevo reintento de trabajos", "risk": "más carga en la cola",
+    "migration": "columna attempts, admite nulos", "rollback": "digest previo en 120 s o menos",
+}
+base = {
+    "case_id": "CASO-PIU-044-4A", "protected_branch": True, "required_reviews": 2,
+    "required_checks": CHECKS, "release_notes": notas,
+}
+casos = {
+    "trazable": base,
+    "falta_exigir_tests": {**base, "required_checks": {"lint", "types"}},
+    "rollback_en_blanco": {**base, "release_notes": {**notas, "rollback": ""}},
+    "sin_notas": {**base, "release_notes": None},
+    "rama_abierta_y_sin_notas": {**base, "protected_branch": False, "release_notes": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `trazable CONTINUE
+falta_exigir_tests BLOCK_UNREVIEWED_RELEASE
+rollback_en_blanco BLOCK_UNREVIEWED_RELEASE
+sin_notas COMPLETE_RELEASE_NOTES
+rama_abierta_y_sin_notas BLOCK_UNREVIEWED_RELEASE`,
         },
       },
       {
@@ -1868,41 +2751,73 @@ assert results == ["CONTINUE", "BLOCK_UNREVIEWED_RELEASE", "COMPLETE_RELEASE_NOT
         kind: "guided",
         title: "Fallo crítico bloquea con evidencia",
         preamble:
-          "- **Contexto:** en CASO-PIU-044-4B un test de integración crítico falla: el workflow marca block, retiene log+artifact, owner `release` y logs redactados.\n- **Meta:** critical + blocked + redacted + owner truthy + evidence_retained.\n- **Éxito:** `S44-T4-B PASS`.\n- **Límites:** no mutes el fixture; no borres el trace; DEFECT en el pred.",
+          "- **Contexto:** un test crítico falló y el pipeline publicó igual. En cambio, un aviso de estilo sí quedó marcado como incidente.\n- **Meta:** exigir el bloqueo cuando el fallo es crítico, y log redactado y evidencia guardada en todos los casos.\n- **Éxito:** `critico_bloqueado` y `aviso_menor` imprimen `PASS`.\n- **Límites:** no cambies los casos; `PASS` significa que el fallo se trató bien, no que la versión pueda salir.",
         instruction:
-          "S44-T4-B-E1 · Salida: debe devolver el `PASS` del contrato. 1. El código inicial devuelve `PASS` si `critical_failure and not pipeline_blocked` (DEFECT).\n2. Exige la conjunción de `critical_failure`, `pipeline_blocked`, `logs_redacted`, `owner` con valor y `evidence_retained`.\n3. Conserva `print`.\n4. `S44-T4-B PASS`.",
-        hint: "Fallo crítico, pipeline bloqueado, registros redactados, `owner` con valor y evidencia retenida.",
+          "S44-T4-B-E1 · 1. Ejecuta el starter y mira qué hace con el fallo que siguió adelante.\n2. Exige `pipeline_blocked` solo si `critical_failure` es verdadero.\n3. Exige `logs_redacted` y `evidence_retained` siempre.\n4. Salida: una línea por caso con `PASS` o `STOP_SILENT_FAILURE`.",
+        hint: "Escribe la regla en palabras: «está bloqueado, o no era crítico».",
         hints: [
-          "Relaciona los campos `critical_failure`, `pipeline_blocked`, `logs_redacted`, `owner`, `evidence_retained` con la regla explicada en S44-T4-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva esto: un fallo crítico bloquea el pipeline y deja evidencia auditable. Revisa dirección de comparación, conjuntos y negaciones.",
+          "Escribe la regla en palabras: «está bloqueado, o no era crítico».",
+          "`(bloqueado or not critico) and redactado and guardado`. Sin los paréntesis, `and` se evalúa antes que `or` y cambia el sentido.",
         ],
-        edgeCases: ["falta evidence_retained", "fixture adverso: fallo crítico bloquea con logs redactados y dueño", "CASO-PIU-044-4B es sintético"],
-        tests: "El fixture `CASO-PIU-044-4B` satisface un predicado de dominio real; imprime `S44-T4-B PASS` y el assert booleano pasa.",
+        edgeCases: ["aviso que no bloquea", "log con un secreto", "evidencia borrada", "el caso CASO-PIU-044-4B es sintético"],
+        tests: "Seis casos: dos `PASS` y cuatro `STOP_SILENT_FAILURE`.",
         feedback:
-          "Un crítico sin bloqueo es el anti-patrón de aprobación silenciosa. Con el pred correcto el happy path (blocked + evidencia) es PASS; el adverso de E2 activa STOP_SILENT_FAILURE.",
+          "`aviso_menor` pasa sin bloquear nada, porque se registró y no era crítico. `aviso_con_secreto` tampoco es crítico y se detiene: un log con una credencial es un problema aunque el fallo sea pequeño.",
         retrospective:
-          "Auditabilidad = dueño + logs redactados + artifact retenido, no solo «el job falló». El error clásico es PASS si critical y el pipeline sigue verde (continue-on-error). Pregunta: ¿por qué `logs_redacted` importa tanto como `pipeline_blocked`? Siguiente: adverso sin bloqueo, sin redaction, owner vacío.",
+          "El error clásico es bloquear por todo, hasta que el equipo aprende a ignorar los bloqueos. Pregunta: ¿qué comprobaciones de tu proyecto llamarías críticas? En E2 se añade la persona responsable.",
         starterCode: {
           language: 'python',
           title: "s44-t4-b-e1.py",
-          code: `# CASO-PIU-044 · critical failure blocks pipeline
-# DEFECT: PASS si critical_failure y pipeline no blocked
-record = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":True,"logs_redacted":True,"owner":"release","evidence_retained":True}}
-# DEFECT: fallo crítico debe bloquear el pipeline
-meets_contract = record["critical_failure"] and not record["pipeline_blocked"]
-status = "PASS" if meets_contract else "STOP_SILENT_FAILURE"
-print("S44-T4-B", status)
-` ,
+          code: `# CASO-PIU-044-4B · expediente de cada fallo (sintético)
+base = {
+    "case_id": "CASO-PIU-044-4B", "critical_failure": True, "pipeline_blocked": True,
+    "logs_redacted": True, "owner": "release", "evidence_retained": True,
+}
+casos = {
+    "critico_bloqueado": base,
+    "aviso_menor": {**base, "critical_failure": False, "pipeline_blocked": False},
+    "critico_que_siguio": {**base, "pipeline_blocked": False},
+    "log_con_secreto": {**base, "logs_redacted": False},
+    "evidencia_borrada": {**base, "evidence_retained": False},
+    "aviso_con_secreto": {**base, "critical_failure": False, "logs_redacted": False},
+}
+for nombre, record in casos.items():
+    # DEFECT: no comprueba el bloqueo y rechaza un aviso que no era crítico
+    meets_contract = record["critical_failure"] and record["evidence_retained"]
+    status = "PASS" if meets_contract else "STOP_SILENT_FAILURE"
+    print("S44-T4-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t4-b-e1.py",
-          code: `record = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":True,"logs_redacted":True,"owner":"release","evidence_retained":True}}
-meets_contract = record["critical_failure"] and record["pipeline_blocked"] and record["logs_redacted"] and bool(record["owner"]) and record["evidence_retained"]
-status = "PASS" if meets_contract else "STOP_SILENT_FAILURE"
-print("S44-T4-B", status)
-assert meets_contract is True` ,
-          output: `S44-T4-B PASS` ,
+          code: `base = {
+    "case_id": "CASO-PIU-044-4B", "critical_failure": True, "pipeline_blocked": True,
+    "logs_redacted": True, "owner": "release", "evidence_retained": True,
+}
+casos = {
+    "critico_bloqueado": base,
+    "aviso_menor": {**base, "critical_failure": False, "pipeline_blocked": False},
+    "critico_que_siguio": {**base, "pipeline_blocked": False},
+    "log_con_secreto": {**base, "logs_redacted": False},
+    "evidencia_borrada": {**base, "evidence_retained": False},
+    "aviso_con_secreto": {**base, "critical_failure": False, "logs_redacted": False},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        (record["pipeline_blocked"] or not record["critical_failure"])
+        and record["logs_redacted"]
+        and record["evidence_retained"]
+    )
+    status = "PASS" if meets_contract else "STOP_SILENT_FAILURE"
+    print("S44-T4-B", nombre, status)
+`,
+          output: `S44-T4-B critico_bloqueado PASS
+S44-T4-B aviso_menor PASS
+S44-T4-B critico_que_siguio STOP_SILENT_FAILURE
+S44-T4-B log_con_secreto STOP_SILENT_FAILURE
+S44-T4-B evidencia_borrada STOP_SILENT_FAILURE
+S44-T4-B aviso_con_secreto STOP_SILENT_FAILURE`,
         },
       },
       {
@@ -1911,58 +2826,88 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de fallo auditable",
         preamble:
-          "- **Contexto:** un fallo sin dueño ni evidencia en Piura es un incidente que se olvida hasta el siguiente outage.\n- **Meta:** assess PASS / STOP_SILENT_FAILURE / MISSING:evidence_retained.\n- **Éxito:** `PASS STOP_SILENT_FAILURE MISSING:evidence_retained`.\n- **Límites:** missing antes de evidence_retained; no inventes owner; sintético.",
+          "- **Contexto:** un expediente sin dueño no lo investiga nadie, y uno con la evidencia borrada ya no se puede investigar.\n- **Meta:** que `assess` separe `PASS`, `STOP_SILENT_FAILURE` y `MISSING:` con el campo que falta.\n- **Éxito:** `sin_dueno` devuelve `MISSING:owner` y `evidencia_borrada`, `STOP_SILENT_FAILURE`.\n- **Límites:** `False` es un dato; no asignes un dueño desde la función.",
         instruction:
-          "S44-T4-B-E2 · 1. Starter: PASS con critical y not blocked (DEFECT).\n2. Aplica contrato T4-B completo.\n3. Conserva MISSING.\n4. Imprime las tres salidas.",
-        hint: "Primero se calcula `missing`; ningún acceso a evidence_retained debe ocurrir antes de esa rama.",
+          "S44-T4-B-E2 · 1. Ejecuta el starter y localiza los cuatro casos mal clasificados.\n2. Cuenta como hueco un campo ausente, `None` o un texto vacío.\n3. Aplica la regla completa de E1.\n4. Salida: una línea por caso.",
+        hint: "En `aviso_menor` hay dos `False` y ningún hueco.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a evidence_retained debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S44-T4-B: fallo crítico bloquea con logs redactados y dueño. El fixture adverso debe fallar por contenido, no por schema.",
+          "En `aviso_menor` hay dos `False` y ningún hueco.",
+          "Busca los huecos con `record.get(k) in (None, \"\")` y reutiliza la regla de E1 con sus paréntesis.",
         ],
-        edgeCases: ["falta evidence_retained", "fixture adverso: fallo crítico bloquea con logs redactados y dueño", "CASO-PIU-044-4B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `evidence_retained` ausente y produce exactamente `PASS STOP_SILENT_FAILURE MISSING:evidence_retained`.",
+        edgeCases: ["dueño en blanco", "evidencia borrada frente a evidencia desconocida", "el caso CASO-PIU-044-4B es sintético"],
+        tests: "Siete casos: dos `PASS`, tres `STOP_SILENT_FAILURE`, `MISSING:owner` y `MISSING:evidence_retained`.",
         feedback:
-          "Breach silencioso (sin bloqueo/redaction/owner) ≠ falta del flag de evidencia (schema). No inventes owner para «cerrar el ticket» del incidente.",
+          "Con `evidence_retained` en `False` alguien comprobó que ya no está. Si el campo falta, quizá el log siga guardado y convenga buscarlo hoy, antes de que caduque su retención.",
         retrospective:
-          "Un incumplimiento silencioso (sin bloqueo, redacción ni `owner`) no es lo mismo que la ausencia del campo `evidence_retained`. El error clásico es inventar `owner` para «cerrar la incidencia». Pregunta: en el caso adverso con `pipeline_blocked=False` y `owner` vacío, ¿qué código devuelves y por qué no es `MISSING`? Luego: `ASSIGN_INCIDENT_OWNER`.",
+          "El error clásico es poner a cualquiera como dueño para cerrar el expediente. Pregunta: ¿qué tendría que aceptar esa persona para que su nombre signifique algo? En E3 un fallo crítico siguió adelante y nadie responde por él.",
         starterCode: {
           language: 'python',
           title: "s44-t4-b-e2.py",
-          code: `# CASO-PIU-044 · assess STOP_SILENT_FAILURE
-# DEFECT: PASS con fallo crítico sin bloqueo
+          code: `# CASO-PIU-044-4B · clasificar expedientes de fallo (sintético)
+# DEFECT: no comprueba el bloqueo ni el dueño en blanco
 def assess(record: dict) -> str:
     required = {"case_id", "critical_failure", "pipeline_blocked", "logs_redacted", "owner", "evidence_retained"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["critical_failure"] and not record["pipeline_blocked"] else "STOP_SILENT_FAILURE"
+    ok = record["critical_failure"] and record["evidence_retained"]
+    return "PASS" if ok else "STOP_SILENT_FAILURE"
 
-valid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":True,"logs_redacted":True,"owner":"release","evidence_retained":True}}
-invalid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":False,"logs_redacted":False,"owner":"","evidence_retained":False}}
-incomplete = {**valid}
-incomplete.pop("evidence_retained")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-4B", "critical_failure": True, "pipeline_blocked": True,
+    "logs_redacted": True, "owner": "release", "evidence_retained": True,
+}
+casos = {
+    "critico_bloqueado": base,
+    "aviso_menor": {**base, "critical_failure": False, "pipeline_blocked": False},
+    "critico_que_siguio": {**base, "pipeline_blocked": False},
+    "evidencia_borrada": {**base, "evidence_retained": False},
+    "log_con_secreto": {**base, "logs_redacted": False},
+    "sin_dueno": {**base, "owner": ""},
+    "evidencia_desconocida": {k: v for k, v in base.items() if k != "evidence_retained"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t4-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "critical_failure", "pipeline_blocked", "logs_redacted", "owner", "evidence_retained"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["critical_failure"] and record["pipeline_blocked"] and record["logs_redacted"] and bool(record["owner"]) and record["evidence_retained"] else "STOP_SILENT_FAILURE"
+    ok = (
+        (record["pipeline_blocked"] or not record["critical_failure"])
+        and record["logs_redacted"]
+        and record["evidence_retained"]
+    )
+    return "PASS" if ok else "STOP_SILENT_FAILURE"
 
-valid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":True,"logs_redacted":True,"owner":"release","evidence_retained":True}}
-invalid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":False,"logs_redacted":False,"owner":"","evidence_retained":False}}
-incomplete = {**valid}
-incomplete.pop("evidence_retained")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS STOP_SILENT_FAILURE MISSING:evidence_retained` ,
+base = {
+    "case_id": "CASO-PIU-044-4B", "critical_failure": True, "pipeline_blocked": True,
+    "logs_redacted": True, "owner": "release", "evidence_retained": True,
+}
+casos = {
+    "critico_bloqueado": base,
+    "aviso_menor": {**base, "critical_failure": False, "pipeline_blocked": False},
+    "critico_que_siguio": {**base, "pipeline_blocked": False},
+    "evidencia_borrada": {**base, "evidence_retained": False},
+    "log_con_secreto": {**base, "logs_redacted": False},
+    "sin_dueno": {**base, "owner": ""},
+    "evidencia_desconocida": {k: v for k, v in base.items() if k != "evidence_retained"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `critico_bloqueado PASS
+aviso_menor PASS
+critico_que_siguio STOP_SILENT_FAILURE
+evidencia_borrada STOP_SILENT_FAILURE
+log_con_secreto STOP_SILENT_FAILURE
+sin_dueno MISSING:owner
+evidencia_desconocida MISSING:evidence_retained`,
         },
       },
       {
@@ -1971,196 +2916,308 @@ print(*results)
         kind: "transfer",
         title: "Fail-closed: asignar dueño del incidente",
         preamble:
-          "- **Contexto:** sin `evidence_retained` no se reintenta a ciegas: se **asigna dueño de incidente** y se retiene el rastro.\n- **Meta:** decide CONTINUE / STOP_SILENT_FAILURE / ASSIGN_INCIDENT_OWNER.\n- **Éxito:** `CONTINUE STOP_SILENT_FAILURE ASSIGN_INCIDENT_OWNER`.\n- **Límites:** missing ≠ CONTINUE; no inventes evidencia; no continue-on-error.",
+          "- **Contexto:** un fallo crítico siguió adelante de madrugada y el expediente no tiene dueño.\n- **Meta:** que `decide` devuelva `CONTINUE`, `STOP_SILENT_FAILURE` o `ASSIGN_INCIDENT_OWNER`.\n- **Éxito:** `siguio_y_sin_dueno` se detiene antes de buscar a una persona.\n- **Límites:** no vuelvas a lanzar el job a ciegas; `CONTINUE` cierra el expediente, y la versión sigue bloqueada.",
         instruction:
-          "S44-T4-B-E3 · Salida: debe devolver el PASS del contrato. 1. DEFECT: missing→CONTINUE; pred de crítico sin bloqueo.\n2. missing → ASSIGN_INCIDENT_OWNER.\n3. Completos: CONTINUE solo con contrato T4-B; si no → STOP_SILENT_FAILURE.\n4. Imprime en orden.",
-        hint: "Missing ≠ breach: enruta la ausencia de `evidence_retained` a `ASSIGN_INCIDENT_OWNER` primero.",
+          "S44-T4-B-E3 · 1. Ejecuta el starter: un expediente sin dueño sigue adelante.\n2. Si el fallo es crítico y `pipeline_blocked` es `False`, detén el pipeline primero.\n3. Con cualquier hueco, asigna un dueño.\n4. Con la ficha completa, aplica la regla de E1.\n5. Salida: una decisión por caso.",
+        hint: "Buscar a la persona de guardia lleva minutos, y el pipeline sigue publicando mientras tanto.",
         hints: [
-          "Una ausencia no equivale a breach: enrútala a `ASSIGN_INCIDENT_OWNER` antes de evaluar el contenido.",
-          "Para datos completos reutiliza la regla que demostró fallo crítico bloquea con logs redactados y dueño; solo ese caso devuelve `CONTINUE`.",
+          "Buscar a la persona de guardia lleva minutos, y el pipeline sigue publicando mientras tanto.",
+          "La primera condición necesita las dos partes: `aviso_sin_dueno` tampoco está bloqueado y no hay nada que detener.",
         ],
-        edgeCases: ["falta evidence_retained", "fixture adverso: fallo crítico bloquea con logs redactados y dueño", "CASO-PIU-044-4B es sintético"],
-        tests: "Fixtures `CASO-PIU-044-4B`, adverso y sin `evidence_retained` prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["dueño en blanco", "evidencia en `None`", "fallo que siguió y sin dueño", "el caso CASO-PIU-044-4B es sintético"],
+        tests: "Seis casos: un `CONTINUE`, dos `STOP_SILENT_FAILURE` y tres `ASSIGN_INCIDENT_OWNER`.",
         feedback:
-          "ASSIGN_* es incertidumbre de ownership; STOP_* cierra el silencioso. En You Do/CP-N4-B demuestras dueño y artifact retenido, no un reintento a ciegas.",
+          "Detener es una acción del pipeline y no necesita a nadie. Investigar sí, y por eso el dueño se asigna después. `aviso_sin_dueno` recuerda que un fallo pequeño también necesita que alguien lo lea.",
         retrospective:
-          "Sin `evidence_retained` no se reintenta a ciegas: se asigna dueño de incidente y se retiene el rastro. El error clásico es CONTINUE o continue-on-error cuando falta evidencia. Pregunta de You Do: ¿qué owner y qué artifact retienes cuando el test crítico de tu portfolio falla?",
+          "El error clásico es volver a lanzar el job hasta que salga en verde. Pregunta de You Do: ¿qué dueño y qué artifact guardas cuando falla el test crítico de tu portafolio?",
         starterCode: {
           language: 'python',
           title: "s44-t4-b-e3.py",
-          code: `# CASO-PIU-044 · decide STOP_SILENT_FAILURE
-# DEFECT: missing→CONTINUE; pred invertido
+          code: `# CASO-PIU-044-4B · decidir ante un fallo sin dueño (sintético)
+# DEFECT: la ficha con huecos sigue adelante y no se comprueba el bloqueo
 def decide(record: dict) -> str:
     required = {"case_id", "critical_failure", "pipeline_blocked", "logs_redacted", "owner", "evidence_retained"}
     missing = sorted(required - record.keys())
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["critical_failure"] and not record["pipeline_blocked"] else "STOP_SILENT_FAILURE"
+    ok = record["critical_failure"] and record["evidence_retained"]
+    return "CONTINUE" if ok else "STOP_SILENT_FAILURE"
 
-valid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":True,"logs_redacted":True,"owner":"release","evidence_retained":True}}
-invalid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":False,"logs_redacted":False,"owner":"","evidence_retained":False}}
-uncertain = {**valid}
-uncertain.pop("evidence_retained")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-PIU-044-4B", "critical_failure": True, "pipeline_blocked": True,
+    "logs_redacted": True, "owner": "release", "evidence_retained": True,
+}
+casos = {
+    "critico_bloqueado": base,
+    "log_con_secreto": {**base, "logs_redacted": False},
+    "sin_dueno": {**base, "owner": ""},
+    "evidencia_desconocida": {**base, "evidence_retained": None},
+    "aviso_sin_dueno": {**base, "critical_failure": False, "pipeline_blocked": False, "owner": ""},
+    "siguio_y_sin_dueno": {**base, "pipeline_blocked": False, "owner": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s44-t4-b-e3.py",
           code: `def decide(record: dict) -> str:
     required = {"case_id", "critical_failure", "pipeline_blocked", "logs_redacted", "owner", "evidence_retained"}
-    missing = sorted(required - record.keys())
+    if record.get("critical_failure") and record.get("pipeline_blocked") is False:
+        return "STOP_SILENT_FAILURE"
+    missing = sorted(k for k in required if record.get(k) in (None, ""))
     if missing:
         return "ASSIGN_INCIDENT_OWNER"
-    return "CONTINUE" if record["critical_failure"] and record["pipeline_blocked"] and record["logs_redacted"] and bool(record["owner"]) and record["evidence_retained"] else "STOP_SILENT_FAILURE"
+    ok = (
+        (record["pipeline_blocked"] or not record["critical_failure"])
+        and record["logs_redacted"]
+        and record["evidence_retained"]
+    )
+    return "CONTINUE" if ok else "STOP_SILENT_FAILURE"
 
-valid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":True,"logs_redacted":True,"owner":"release","evidence_retained":True}}
-invalid = {"case_id": "CASO-PIU-044-4B", **{"critical_failure":True,"pipeline_blocked":False,"logs_redacted":False,"owner":"","evidence_retained":False}}
-uncertain = {**valid}
-uncertain.pop("evidence_retained")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "STOP_SILENT_FAILURE", "ASSIGN_INCIDENT_OWNER"]` ,
-          output: `CONTINUE STOP_SILENT_FAILURE ASSIGN_INCIDENT_OWNER` ,
+base = {
+    "case_id": "CASO-PIU-044-4B", "critical_failure": True, "pipeline_blocked": True,
+    "logs_redacted": True, "owner": "release", "evidence_retained": True,
+}
+casos = {
+    "critico_bloqueado": base,
+    "log_con_secreto": {**base, "logs_redacted": False},
+    "sin_dueno": {**base, "owner": ""},
+    "evidencia_desconocida": {**base, "evidence_retained": None},
+    "aviso_sin_dueno": {**base, "critical_failure": False, "pipeline_blocked": False, "owner": ""},
+    "siguio_y_sin_dueno": {**base, "pipeline_blocked": False, "owner": ""},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+`,
+          output: `critico_bloqueado CONTINUE
+log_con_secreto STOP_SILENT_FAILURE
+sin_dueno ASSIGN_INCIDENT_OWNER
+evidencia_desconocida ASSIGN_INCIDENT_OWNER
+aviso_sin_dueno ASSIGN_INCIDENT_OWNER
+siguio_y_sin_dueno STOP_SILENT_FAILURE`,
         },
       },
     ],
   },
   youDo: {
     title: "CI/CD y seguridad de la cadena de suministro",
-    context: "Pipeline CI/CD con supply-chain gates. Trabaja sobre un repositorio ficticio de servicio de operaciones en Piura. Entrada: commit revisado, dependencias fijadas y workflow con permisos mínimos. Salida: artefacto identificado por digest, SBOM, provenance y evidencia de promoción o rollback. El gate bloquea la publicación si hay test crítico rojo, secreto en logs, dependencia insegura sin pin o attestation ausente. El checklist del starter inicia en BLOCKED hasta que enlaces archivos reales de evidencia.",
+    context: "Prepara el expediente de una versión del servicio de trabajos, en un repositorio ficticio de operaciones de Piura. Recibes el workflow, el paquete construido, el log de un ensayo de rollback y una ficha con errores y huecos. El revisor `review_release` lee esas evidencias y devuelve `BLOCKED` si una regla está rota, `REVIEW` si falta un dato y `READY` cuando la versión se puede promover. Al principio imprime `BLOCKED`, con la lista de lo que tienes que corregir.",
     objectives: [
-      "Convertir commit revisado, dependencias fijadas y workflow con permisos mínimos en artefacto identificado por digest, SBOM, provenance y evidencia de promoción o rollback.",
-      "Demostrar el gate: el pipeline reproduce el artefacto, exige aprobación y demuestra rollback en staging.",
-      "Probar el fallo: test crítico rojo, secreto en logs, dependencia insegura sin pin o attestation ausente bloquean publicar.",
-      "Entregar evidencia reproducible, redactada, sin PII real, secretos ni servicios externos obligatorios.",
+      "Convertir un commit revisado y un workflow con permisos mínimos en un artefacto identificado por digest, con SBOM y provenance que lo describan.",
+      "Lograr que el revisor devuelva `READY` porque cada evidencia está completa, sin quitar ninguna comprobación.",
+      "Demostrar que el revisor se detiene: `BLOCKED` ante una regla rota y `REVIEW` ante un dato que falta.",
+      "Entregar una evidencia que otra persona pueda repetir, sin datos personales reales, secretos ni servicios externos.",
     ],
     requirements: [
-      "Usa exclusivamente fixtures sintéticos identificados por `CASO-PIU-044`.",
-      "Incluye matriz lint/types/tests con artifacts.",
-      "Incluye workflow con pinning por SHA completo y permisos mínimos.",
-      "Incluye SBOM/provenance ligados al digest.",
-      "Incluye canary de prueba y rollback auditado dentro del RTO.",
-      "Automatiza un caso normal (PASS/CONTINUE), uno de breach (código de gate del subtema, p. ej. FAIL_CI_GATE o REJECT_ATTESTATION) y uno incierto (revisión humana, p. ej. REQUEST_RELEASE_APPROVAL).",
-      "Incluye comandos locales reproducibles, dependencias fijadas y salida esperada.",
-      "Registra riesgo residual, responsable, criterio de rollback y limitaciones conocidas.",
+      "Usa exclusivamente fixtures (datos de prueba preparados) sintéticos identificados por `CASO-PIU-044`.",
+      "Corrige el workflow: lectura para todos los jobs y cada action fijada por su SHA completo, tomado de la página de versiones de esa action. Guárdalo en `.github/workflows/ci-supply-chain.yml`.",
+      "Genera un SBOM y una provenance cuyo subject sea el digest del wheel, y guárdalos en `dist/sbom.spdx.json` y `dist/provenance.json`.",
+      "Registra el resultado de comprobar la firma. En el laboratorio lo escribes tú; en un repositorio real lo da `gh attestation verify`. Anota en el README cuál de los dos usaste.",
+      "Promueve el mismo digest que se probó, con la aprobación de una persona distinta de la autora.",
+      "Calcula `rollback_seconds` con las horas de `ENSAYO` y guarda ese log en `ops/canary-rollback.md`, junto a la tasa de error del canary.",
+      "Redacta el log del fallo, escribe quién lo investigó y completa las notas con cambio, riesgo, migración y rollback.",
+      "Automatiza tres casos del revisor: uno normal (`READY`), uno que rompe una regla (`BLOCKED`, ya incluido) y uno incompleto (`REVIEW`).",
+      "Escribe en el README el comando que ejecuta el revisor, la salida esperada, el riesgo que queda y las limitaciones conocidas.",
     ],
-    starterCode: `CASE_ID = "CASO-PIU-044"
-# Mini-layout de portfolio (crea estos paths reales en tu repo de evidencia)
-ARTIFACTS = {
-    "workflow": ".github/workflows/ci-supply-chain.yml",
-    "sbom": "dist/sbom.spdx.json",
-    "provenance": "dist/provenance.json",
-    "canary_log": "ops/canary-rollback.md",
+    starterCode: `import hashlib
+import re
+
+CASE_ID = "CASO-PIU-044"
+# El revisor lee las evidencias: no hay casillas que marcar a mano.
+# Ejecuta el archivo sin cambios; la lista que imprime es tu plan de trabajo.
+
+SHA = re.compile(r"[0-9a-f]{40}")
+SECRETO = re.compile(r"tok_demo_[a-z0-9]{8}")
+CHECKS = ("lint", "types", "tests")
+NOTAS = ("change", "risk", "migration", "rollback")
+
+def huella(contenido: bytes) -> str:
+    return "sha256:" + hashlib.sha256(contenido).hexdigest()
+
+# Pendiente 1: permiso mínimo para todo el workflow y cada action fijada por su SHA
+WORKFLOW = """
+name: ops-ci
+on: [pull_request]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+      - uses: actions/setup-python@v5
+      - run: pytest
+"""
+
+WHEEL = b"ops_jobs 1.4.1"  # el paquete que construyó el pipeline
+# Log del ensayo de rollback en staging
+ENSAYO = ["02:00:05 rollback iniciado", "02:01:20 digest previo sirviendo"]
+
+release = {
+    "workflow": WORKFLOW,
+    "checks": {"lint": True, "types": True, "tests": True},
+    "matrix": {"3.11", "3.12"},
+    "supported": {"3.11", "3.12"},
+    "artifact_digest": huella(WHEEL),
+    # Pendiente 2: este SBOM quedó del build anterior
+    "sbom": {"subject": huella(b"ops_jobs 1.4.0"), "components": {"requests": "2.32.0"}},
+    "provenance": {         # la escribió el pipeline al construir; no la edites
+        "subject": "sha256:a0b6cf1f9509a71e5cf334cacec4625ddcaa4a441162e65bd08369adebef821e",
+        "commit": "9f2c1ab", "workflow": "ops-ci",
+    },
+    "attestation_valid": None,  # Pendiente 3: anota el resultado de comprobar la firma
+    "author": "autora",
+    "approved_by": "",          # Pendiente 4: una persona distinta de la autora
+    "promoted_digest": None,    # Pendiente 4: el digest que pasa a producción
+    "canary": {"requests": 1000, "errors": 4, "max_error_rate": 0.01},
+    "rollback_seconds": None,   # Pendiente 5: calcúlalo con ENSAYO
+    "rto_seconds": 120,
+    "notes": {                  # Pendiente 6: lo leerá la persona de guardia
+        "change": "nuevo reintento de trabajos", "risk": "", "migration": "", "rollback": "",
+    },
+    "failure": {                # un fallo de anoche, ya resuelto
+        "log": "02:10 test_integracion FAILED con tok_demo_ab12cd34",  # Pendiente 7: redacta el log
+        "owner": "",            # Pendiente 7: quién lo investigó
+    },
 }
 
-def full_sha_pin(action_ref: str) -> bool:
-    ref = action_ref.split("@")[-1] if "@" in action_ref else ""
-    return len(ref) == 40 and all(c in "0123456789abcdef" for c in ref.lower())
+def actions_sin_pin(texto: str) -> list[str]:
+    refs = [linea.split("uses:")[1].split("#")[0].strip()
+            for linea in texto.splitlines() if "uses:" in linea]
+    return [ref for ref in refs if not SHA.fullmatch(ref.partition("@")[2])]
 
-def ci_matrix_ok(results: dict, matrix: set, supported: set) -> bool:
-    return all(results.get(k) for k in ("lint", "types", "tests")) and matrix == supported
+def reglas_rotas(r: dict) -> list[str]:
+    # hechos que ningún dato pendiente puede arreglar
+    rotas = []
+    if not all(r["checks"].get(paso) for paso in CHECKS) or r["matrix"] != r["supported"]:
+        rotas.append("FAIL_CI_GATE: un paso en rojo o una versión sin probar")
+    if "write" in r["workflow"].split("jobs:")[0]:
+        rotas.append("REVOKE_AND_ROTATE: permiso de escritura para todo el workflow")
+    rotas += [f"REVOKE_AND_ROTATE: sin SHA completo {ref}" for ref in actions_sin_pin(r["workflow"])]
+    if SECRETO.search(r["failure"]["log"]):
+        rotas.append("REVOKE_AND_ROTATE: secreto en el log")
+    for documento in ("sbom", "provenance"):
+        if r[documento]["subject"] != r["artifact_digest"]:
+            rotas.append(f"REJECT_ATTESTATION: {documento} describe otro archivo")
+    if r["attestation_valid"] is False:
+        rotas.append("REJECT_ATTESTATION: firma inválida")
+    if r["approved_by"] == r["author"]:
+        rotas.append("DENY_PROMOTION: la autora aprobó su propio cambio")
+    if r["promoted_digest"] not in (None, "", r["artifact_digest"]):
+        rotas.append("DENY_PROMOTION: el digest no es el que se probó")
+    canary = r["canary"]
+    if canary["requests"] and canary["errors"] / canary["requests"] > canary["max_error_rate"]:
+        rotas.append("ROLLBACK_RELEASE: canary sobre el umbral")
+    if r["rollback_seconds"] is not None and r["rollback_seconds"] > r["rto_seconds"]:
+        rotas.append("ROLLBACK_RELEASE: el rollback no cabe en el RTO")
+    return rotas
 
-def supply_chain_ok(artifact: str, sbom: str, subject: str, attestation_valid: bool) -> bool:
-    return attestation_valid and bool(artifact) and len({artifact, sbom, subject}) == 1
+def huecos(r: dict) -> list[str]:
+    faltan = []
+    if r["attestation_valid"] is None:
+        faltan.append("REBUILD_PROVENANCE: firma sin comprobar")
+    if not r["sbom"]["components"]:
+        faltan.append("REBUILD_PROVENANCE: SBOM sin componentes")
+    faltan += [f"REQUEST_RELEASE_APPROVAL: falta {campo}"
+               for campo in ("approved_by", "promoted_digest") if not r[campo]]
+    if not r["canary"]["requests"]:
+        faltan.append("PAUSE_CANARY: canary sin solicitudes")
+    if r["rollback_seconds"] is None:
+        faltan.append("PAUSE_CANARY: rollback sin medir")
+    faltan += [f"COMPLETE_RELEASE_NOTES: {campo} en blanco" for campo in NOTAS if not r["notes"].get(campo)]
+    if not r["failure"]["owner"]:
+        faltan.append("ASSIGN_INCIDENT_OWNER: fallo sin dueño")
+    return faltan
 
-def promote_ok(tested: str, promoted: str, approved_by: str) -> bool:
-    return bool(approved_by) and tested == promoted and tested.startswith("sha256:")
+def review_release(r: dict) -> tuple[str, list[str], list[str]]:
+    rotas, faltan = reglas_rotas(r), huecos(r)
+    if rotas:
+        return "BLOCKED", rotas, faltan
+    return ("REVIEW", [], faltan) if faltan else ("READY", [], [])
 
-def canary_ok(error_rate: float, max_rate: float, rollback_s: int, rto: int) -> bool:
-    return error_rate <= max_rate and rollback_s <= rto
+estado, rotas, faltan = review_release(release)
+print(CASE_ID, estado, "rotas", len(rotas), "pendientes", len(faltan))
+for motivo in rotas + faltan:
+    print("-", motivo)
 
-def portfolio_ready(flags: dict[str, bool]) -> tuple[str, list[str]]:
-    required = [
-        "matriz_lint_types_tests_con_artifacts",
-        "workflow_con_pinning_y_permisos_minimos",
-        "sbom_provenance_ligados_al_digest",
-        "canary_de_prueba_y_rollback_auditado",
-    ]
-    missing = [k for k in required if flags.get(k) is not True]
-    return ("READY", []) if not missing else ("BLOCKED", missing)
-
-def gate_case(kind: str) -> str:
-    # normal | breach | uncertain — no inventes PASS sin evidencia de archivo
-    if kind == "normal":
-        return "CONTINUE"
-    if kind == "breach":
-        return "REJECT_ATTESTATION"  # o FAIL_CI_GATE / ROLLBACK_RELEASE según el fallo
-    return "REQUEST_RELEASE_APPROVAL"
-
-# --- Lab sintético (sustituye por lecturas de ARTIFACTS en el portfolio) ---
-pin_ok = full_sha_pin(
-    "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11"
-)
-ci_ok = ci_matrix_ok(
-    {"lint": True, "types": True, "tests": True},
-    {"3.11", "3.12"},
-    {"3.11", "3.12"},
-)
-sc_ok = supply_chain_ok("sha256:aaa", "sha256:aaa", "sha256:aaa", True)
-promo_ok = promote_ok("sha256:aaa", "sha256:aaa", "release-owner")
-can_ok = canary_ok(0.004, 0.01, 75, 120)
-
-# Arranca BLOCKED hasta que enlaces artefactos reales (no fuerces True sin archivo)
-evidence = {
-    "matriz_lint_types_tests_con_artifacts": False,
-    "workflow_con_pinning_y_permisos_minimos": False,
-    "sbom_provenance_ligados_al_digest": False,
-    "canary_de_prueba_y_rollback_auditado": False,
-}
-status, missing = portfolio_ready(evidence)
-print(CASE_ID, status)
-print("missing", ",".join(missing))
-print("lab_gates", pin_ok and ci_ok and sc_ok and promo_ok and can_ok)
-print("normal", gate_case("normal"))
-print("breach", gate_case("breach"))
-print("uncertain", gate_case("uncertain"))
-assert status in {"READY", "BLOCKED"}
+# Caso que rompe una regla: un test en rojo bloquea cualquier versión
+con_test_en_rojo = {**release, "checks": {**release["checks"], "tests": False}}
+assert any("FAIL_CI_GATE" in m for m in review_release(con_test_en_rojo)[1]), "un test en rojo no debería publicarse"
+# Pendiente, caso incompleto: con tu versión terminada, borra la firma y comprueba que el estado es REVIEW.
+# Pendiente, caso normal: comprueba con assert que tu versión terminada da READY.
 `,
-    portfolioNote: "Evidencia de CP-N4-B · cadena de suministro verificable: muestra baseline, decisión, pruebas, resultado medido, rollback y riesgo residual. El checklist inicia en BLOCKED por diseño; conviértelo en READY enlazando artefactos reales (workflow con pin SHA, SBOM/provenance, log de canary/rollback), no cambiando asserts a True sin archivo. Defensa oral: muéstrame el digest testeado == promovido en 30 segundos.",
+    portfolioNote: "Este expediente es la primera evidencia de CP-N4-B, el proyecto integrador «Plataforma de Datos y ML en Producción» que cierras en S47. El revisor empieza en `BLOCKED` y te dice qué corregir. Llega a `READY` cambiando las evidencias, sin borrar comprobaciones. Para la defensa oral, prepárate para mostrar en 30 segundos que el digest probado y el promovido son el mismo.",
     retrospective:
-      "Antes de marcar listo: (1) ¿qué invariante demuestras (mismo digest, pin SHA de 40 hex, o canary ≤ umbral con rollback ≤ RTO)? (2) ¿qué harías distinto con registry y secretos reales vs. CASO-PIU-044 sintético (sin subir tokens)? (3) Escribe en el README una frase de impacto medible (antes: promote sin attestation / después: gate fail-closed + rollback ensayado) que puedas defender en 30 segundos ante un lead de ops en Piura.",
+      "Antes de dar por terminado el expediente, responde tres preguntas. (1) Con la versión en `READY`, cambia un carácter de `WHEEL`: ¿qué imprime el revisor y qué documento lo delata? (2) ¿Qué harías distinto con un repositorio y secretos reales, sobre todo con la firma y con la credencial que apareció en el log? (3) ¿Qué frase del README explica en 30 segundos la mejora, con el antes y el después?",
     rubric: [
-      { criterion: "Corrección técnica del contrato y gate.", weight: "25%" },
-      { criterion: "Pruebas normal/breach/uncertain y recuperación.", weight: "20%" },
-      { criterion: "Seguridad, privacidad y least privilege.", weight: "15%" },
-      { criterion: "Reproducibilidad, lineage y evidencia.", weight: "15%" },
-      { criterion: "Operación: SLO, observabilidad y rollback.", weight: "15%" },
-      { criterion: "Comunicación de trade-offs y límites.", weight: "10%" },
+      { criterion: "Cadena: el digest del wheel, el subject del SBOM, el de la provenance y el promovido son el mismo, y se pueden recalcular", weight: "25%" },
+      { criterion: "Pruebas: los casos READY, BLOCKED y REVIEW se ejecutan y cada uno muestra su motivo", weight: "20%" },
+      { criterion: "Seguridad: permisos mínimos, actions fijadas por SHA completo y ningún secreto en logs ni en el repo", weight: "20%" },
+      { criterion: "Reversión: segundos del rollback calculados con el log, comparados con el RTO, y tasa de error medida en el canary", weight: "15%" },
+      { criterion: "Notas y dueños: cambio, riesgo, migración y rollback que otra persona pueda ejecutar, y un responsable por cada fallo", weight: "10%" },
+      { criterion: "Reproducibilidad: el README trae el comando, la salida esperada y las limitaciones", weight: "10%" },
     ],
   },
   selfCheck: {
     questions: [
       {
-        question: "En S44, ¿qué cuenta como pin profesional de una action de GitHub?",
-        options: ["usar el tag flotante `@v4` porque “siempre es la última”", "un stub de 7 caracteres después de `@`", "dejar el tag y confiar en branch protection", "el SHA completo de commit (40 hex) inmutable en `uses:`"],
+        question: "En S44, ¿qué cuenta como versión fijada de una action de GitHub?",
+        options: [
+          "El tag `@v4`, que siempre apunta a la última corrección publicada de esa versión",
+          "Los primeros 7 caracteres del SHA, que es lo que muestra `git log`",
+          "El tag `@v4`, si la rama `main` tiene protección y revisiones obligatorias",
+          "El SHA completo del commit, 40 caracteres hexadecimales",
+        ],
         correctIndex: 3,
-        explanation: "El pin inmutable es el SHA completo de 40 hex; los tags se pueden mover y no cierran el control de supply chain.",
+        explanation: "Un SHA completo identifica un contenido y no se puede apuntar a otro. El tag lo mueve su dueño, los 7 caracteres pueden coincidir con otro commit, y la protección de tu rama no impide que cambie el repositorio de la action.",
       },
       {
-        question: "Si un test crítico falla o falta attestation, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["continuar y ocultar el warning", "bloquear el release (p. ej. FAIL_CI_GATE / REJECT_ATTESTATION) y conservar evidencia", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
+        question: "Si un test crítico falla, ¿qué respuesta conserva la seguridad y la evidencia?",
+        options: [
+          "Marcar ese paso con `continue-on-error` para que el job termine en verde",
+          "Bloquear el lanzamiento y guardar el log redactado, con un dueño",
+          "Volver a lanzar el job hasta que pase y conservar el último log",
+          "Publicar, y abrir una tarea para revisar el fallo por la mañana",
+        ],
         correctIndex: 1,
-        explanation: "S44 falla cerrado con códigos de breach por subtema y retiene logs/artifacts; la incertidumbre va a revisión humana, no a éxito silencioso.",
+        explanation: "El bloqueo evita publicar y el expediente permite investigar. `continue-on-error` pone en verde un paso que falló, repetir hasta que pase descarta la evidencia del primer fallo, y publicar expone a los usuarios al error ya conocido.",
       },
       {
-        question: "¿Cuál resultado demuestra el gate `CP-N4-B · cadena de suministro verificable`?",
-        options: ["el pipeline publica el artefacto en staging y el job termina en verde sin intervención", "el README afirma que funciona", "el pipeline reproduce el artefacto, exige aprobación y demuestra rollback en staging", "se usó la herramienta más nueva"],
+        question: "¿Qué demuestra que una versión está lista para producción en esta sección?",
+        options: [
+          "El pipeline terminó en verde y el paquete ya está publicado en `staging`",
+          "El README describe el proceso y lo firma la persona que escribió el cambio",
+          "El digest promovido es el probado, otra persona lo aprobó y el rollback se midió",
+          "El paquete se reconstruyó desde el mismo commit justo antes de promoverlo a `production`",
+        ],
         correctIndex: 2,
-        explanation: "El gate es conductual y medible: el pipeline reproduce el artefacto, exige aprobación y demuestra rollback en staging.",
+        explanation: "Las tres evidencias se pueden comprobar: qué se probó, quién lo aprobó y cuánto tarda la vuelta atrás. Un pipeline en verde no dice nada del rollback, un README describe intenciones, y reconstruir produce un archivo que nadie probó.",
       },
       {
-        question: "¿Qué tratamiento de `CASO-PIU-044` respeta el alcance del curso y la cadena de suministro?",
-        options: ["mantenerlo sintético, sin secretos reales ni registry obligatorio, y sujeto a gates fail-closed", "reemplazarlo por credenciales de producción para que el workflow “sea real”", "subir tokens al repositorio para facilitar la demo de secret scanning", "omitir SBOM y provenance si el README del release dice OK"],
+        question: "¿Qué tratamiento de `CASO-PIU-044` respeta el alcance del curso?",
+        options: [
+          "Mantenerlo sintético, sin secretos reales, y sujeto a los mismos controles",
+          "Usar una credencial de producción durante la demo y rotarla al terminar la clase",
+          "Subir un token válido a una rama privada, para probar el secret scanning con un caso real",
+          "Omitir el SBOM y la provenance, porque los datos son inventados",
+        ],
         correctIndex: 0,
-        explanation: "El laboratorio es sintético a propósito: practicas los controles (pin, SBOM, aprobación, rollback) sin PII ni secretos reales; omitir evidencia de supply chain no aprueba el gate.",
+        explanation: "Los controles se practican igual con datos sintéticos. Una credencial real queda expuesta desde que entra en el log o en el historial de Git, aunque la rama sea privada, y sin SBOM ni provenance no quedaría nada que comprobar.",
       },
       {
-        question: "Antes de promover a staging, el digest del artefacto testeado y el promovido deben…",
-        options: ["diferir para probar hotfixes en caliente", "omitirse si el README dice OK", "regenerarse en el paso de promoción, porque el entorno de staging firma su propio build", "coincidir (mismo subject de provenance/SBOM)"],
+        question: "Al promover de `staging` a `production`, el digest probado y el promovido deben…",
+        options: [
+          "Ser distintos, porque cada entorno firma su propio build",
+          "Compartir los primeros 8 caracteres, que bastan para reconocer el paquete en el log",
+          "Coincidir en el commit de origen, aunque el paquete se haya reconstruido",
+          "Ser el mismo, el que describen el SBOM y la provenance",
+        ],
         correctIndex: 3,
-        explanation: "Supply chain exige que lo testeado sea exactamente lo promovido: digests alineados y aprobación registrada.",
+        explanation: "Producción recibe exactamente lo que se probó. Un build por entorno o una reconstrucción desde el mismo commit crean otro archivo, porque una dependencia pudo cambiar, y un prefijo no identifica el contenido completo.",
       },
     ],
   },
@@ -2169,17 +3226,17 @@ assert status in {"READY", "BLOCKED"}
       {
         label: "GitHub Actions security hardening",
         url: "https://docs.github.com/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
-        note: "Permisos, pinning y secrets",
+        note: "Permisos del token, versiones fijadas y secretos",
       },
       {
         label: "GitHub Environments for deployment",
         url: "https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment",
-        note: "Approvals y environments",
+        note: "Entornos, aprobaciones y secretos por entorno",
       },
       {
         label: "Branch protection rules",
         url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
-        note: "Review + checks obligatorios",
+        note: "Revisiones y comprobaciones obligatorias",
       },
       {
         label: "SLSA",
@@ -2199,7 +3256,17 @@ assert status in {"READY", "BLOCKED"}
       {
         label: "Sigstore / cosign",
         url: "https://docs.sigstore.dev/",
-        note: "Firmas y attestations de artefactos",
+        note: "Firmar artefactos y comprobar attestations",
+      },
+      {
+        label: "GitHub artifact attestations",
+        url: "https://docs.github.com/en/actions/concepts/security/artifact-attestations",
+        note: "Qué demuestra una attestation y qué no garantiza",
+      },
+      {
+        label: "SRE Workbook: Canarying Releases",
+        url: "https://sre.google/workbook/canarying-releases/",
+        note: "Por qué se mide el canary aparte del resto del servicio",
       },
       {
         label: "in-toto",
@@ -2209,24 +3276,24 @@ assert status in {"READY", "BLOCKED"}
       {
         label: "NIST SSDF",
         url: "https://csrc.nist.gov/Projects/ssdf",
-        note: "Secure software development framework",
+        note: "Marco del NIST para desarrollar software seguro",
       },
       {
         label: "pip secure installs",
         url: "https://pip.pypa.io/en/stable/topics/secure-installs/",
-        note: "Pinning y hash checking",
+        note: "Versiones fijadas y comprobación de hashes con pip",
       },
     ],
     books: [
-      { label: "Accelerate (Forsgren et al.)", note: "CI/CD y delivery performance" },
+      { label: "Accelerate (Forsgren et al.)", note: "Qué prácticas de entrega se asocian a mejores resultados" },
       { label: "Site Reliability Engineering", note: "Canary, rollback y evidencia" },
     ],
     courses: [
-      { label: "Coursera DevOps / CI-CD", url: "https://www.coursera.org/courses?query=devops%20cicd", note: "Pipelines y supply chain intro" },
+      { label: "Coursera DevOps / CI-CD", url: "https://www.coursera.org/courses?query=devops%20cicd", note: "Introducción a pipelines y entrega continua" },
       { label: "MIT 6.100L", url: "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/", note: "Contratos verificables" },
       { label: "Harvard CS50P", url: "https://cs50.harvard.edu/python/", note: "Tests y proyectos reproducibles" },
-      { label: "Py4E", url: "https://www.py4e.com", note: "Stdlib-first progressive disclosure" },
-      { label: "SRE release engineering", url: "https://sre.google/sre-book/release-engineering/", note: "Release y canary conceptual" },
+      { label: "Py4E", url: "https://www.py4e.com", note: "Repaso de Python con la biblioteca estándar" },
+      { label: "SRE release engineering", url: "https://sre.google/sre-book/release-engineering/", note: "Cómo publica versiones un equipo de SRE" },
     ],
   },
 }

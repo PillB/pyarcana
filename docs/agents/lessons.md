@@ -1707,3 +1707,20 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+## Proposal 16, S44: errors met and how they were closed (25 Dec 2026)
+
+- **A flag overwritten inside a loop checks only the last element (S44-T2-A).** The pin checker did
+  `for line in ...: pin_ok = ...`, so `setup-python@v5` followed by a pinned `checkout` printed `pinned True`.
+  Root cause: the fixture had a single action. Fix: collect the elements that fail and print them, and give
+  every "all of them" check two elements with the bad one first.
+- **A digest belongs to one file (S44-T2-B).** The records compared `sbom_digest` with the package digest, which
+  reads as the hash of the SBOM file; those two are never equal. Fix: `sbom_subject`, the digest the document
+  describes, plus a demo that prints both comparisons. Three equal values also need to be digests: `latest`
+  three times passed.
+- **"Missing data first" is wrong while damage is going on (S44 E3s).** With one fixture per route, no exercise
+  said what to do with an exposed secret and a pending review, or a canary at 8 % with no RTO. Asking for the
+  missing field first leaves the credential live and the users failing. Fix: each E3 checks what is already
+  known to be broken, then the holes, then the full rule, and one case has both.
+- **A review fixture that recomputes its evidence cannot be tampered with (You Do).** The first draft derived
+  the package digest and the provenance subject from the same variable, so changing the package changed both.
+  Fix: the provenance holds the recorded digest as text.

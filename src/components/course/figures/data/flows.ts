@@ -126,12 +126,12 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
       { label: 'lint', tint: 1 },
       { label: 'types', tint: 1 },
       { label: 'tests', tint: 2 },
-      { label: 'firmar', sub: 'atestación', tint: 4 },
+      { label: 'firmar', sub: 'attestation', tint: 4 },
       { label: 'publicar', tint: 3 },
     ],
     boundaryAfter: 2,
     boundaryLabel: 'permiso de escritura solo a partir de aquí',
-    outcome: 'Rápidos antes que costosos, y el token con `contents: read` hasta el job que realmente publica.',
+    outcome: 'Lo barato va primero, y el permiso de escritura aparece en el job que publica, cuando los tests ya pasaron.',
   },
 
   'S47-model-lineage': {

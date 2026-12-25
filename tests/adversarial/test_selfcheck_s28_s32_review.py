@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SECTIONS = ["s28-llm-agents", "s29-mlops", "s30-security-infra", "s31-streaming-data", "s32-microservices",
             "s33-advanced-models", "s34-cv-ai-integration", "s35-system-design", "s36-ai-apis-advanced", "s37-dbt-bigquery",
-            "s38-performance-extreme", "s39-integrator-phase2", "s40-architecture-ddd"]
+            "s38-performance-extreme", "s39-integrator-phase2", "s40-architecture-ddd", "s44-multimodal"]
 MIN_DISTRACTOR_SHARE = 0.45
 JOKES = [
     "Inferir fraude", "Borrar historia", "Subir isolation", "Drop de tabla cada noche", "Solo un match eterno",
