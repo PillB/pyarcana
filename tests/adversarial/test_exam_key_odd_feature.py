@@ -41,6 +41,7 @@ FEATURES = {"code": CODE, "an absolute": ABSOLUTE}
 #: or code spans in any option).
 #: 2026-11-25, proposal 12 S26: integrator-phase1 leaves the same way.
 #: 2026-11-25, proposal 12 S27: async-concurrency leaves the same way.
+#: 2026-12-25, proposal 16 S35: system-design leaves the same way (1 -> 0).
 KEY_ODD_FEATURE_OWED = {
     "advanced-models": 1, "ai-apis-advanced": 1, "collections": 1,
     "exceptions-logging": 2,
@@ -48,7 +49,7 @@ KEY_ODD_FEATURE_OWED = {
     "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 2,
     "microservices": 1, "modules-packaging-cli": 3, "performance-extreme": 1,
     "security-infra": 2, "setup": 6,
-    "system-design": 1, "tech-leadership": 1, "text-unicode-regex": 3,
+    "tech-leadership": 1, "text-unicode-regex": 3,
 }
 
 

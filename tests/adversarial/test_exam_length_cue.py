@@ -151,7 +151,12 @@ import exam_bank  # noqa: E402
 #: as collected, -x read as reordering, delete=False read as cleaned up, deleting asserts read as
 #: mutation testing, which was the keyed answer before), the key is longest on 6 of 24, and the ranks
 #: are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 779
+#: 2026-12-25: 779 -> 763. Proposal 16 S35: every system-design (explainability, fairness and
+#: uncertainty) item was rewritten; distractors are misconceptions (a coefficient read as permutation
+#: importance, a local contribution read as cause or as the score, a precision of 0.875 on n=8 read as
+#: proof, a high score read as license to label an OOD case), the key is longest on 6 of 24, and the
+#: ranks are 6/6/6/6. Measured against main without the other proposal 16 banks.
+LONGEST_IS_CORRECT_OWED = 763
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.
