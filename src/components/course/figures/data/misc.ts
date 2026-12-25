@@ -643,7 +643,7 @@ export const MISC_FIGURES: Record<string, FigureData> = {
       { label: 'antigüedad (0–1)', value: 1, tint: 2, display: 'rango 1' },
       { label: 'monto (0–100 000)', value: 100000, tint: 5, display: 'rango 100 000' },
     ],
-    note: 'La distancia euclídea suma ambas: la segunda domina por completo, y el clúster resultante solo agrupa por monto.',
+    note: 'La distancia euclídea (la de la regla: raíz de la suma de las diferencias al cuadrado) combina ambas columnas; la segunda domina por completo, y el clúster resultante solo agrupa por monto.',
   },
   'S37-percentiles': {
     kind: 'bars',

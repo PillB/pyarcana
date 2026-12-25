@@ -4110,6 +4110,166 @@
       "reason": "WEDO-24.1: assert then print pass, so a broken normalization stops the run. Same task: from the bug reproduction to a regression test.",
       "decided_by": "owner 2026-11-21 (proposal 12, S27 P1/P2/P3 fixes)",
       "date": "2026-11-25"
+    },
+    {
+      "row": 412,
+      "id": "S36-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "79b5e535cb14939a852ff40cd4ae89d3e6bf24785ac74118920eeb5b2f76409e",
+      "to_fp": "c11c5987cc8cff8efba152e5752cb9b8f6a6914d9c2f3dd5ff8988d37c9c7bff",
+      "reason": "WEDO-01.1: the contract calls centroid([]) and prints the ValueError, so a missing guard fails; the hint names vals. Same task: centroid as the group mean.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 413,
+      "id": "S36-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "affb3b398a64b1475f9719082804768333de9b56a84cfb719f342ff782427d0e",
+      "to_fp": "70e25aa7054b1b156ecf4418b6b57d600542599143c9697207f641fd4316c2ad",
+      "reason": "WEDO-02.1: a second call with sd=0 prints (4.0, 1.0), so a missing guard raises. Same task: z-score with a safe sd.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 414,
+      "id": "S36-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "eba13911e626763f51ae94bf45557588b0589fbee6fd8f3c986fb16c18a8f2da",
+      "to_fp": "e81c32872f800c3de3b13a0190faaeff123935570af9cb4cd41ad05592af1488",
+      "reason": "WEDO-03.1, 03.2: eps=2 so excluding the point itself flips every core to False; an empty group keeps its previous centroid. Same task: assign-update and density without a verdict.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 415,
+      "id": "S36-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "6cfbeb8eaa509e5efa12f634001917e371f9bd91df24d22280fb10227dea6b9a",
+      "to_fp": "0fe1c101f7b832c1dea5d7f47b6065f06bcc28b4a0e29fee5b432f5f7c7f0ade",
+      "reason": "WEDO-05.1: the starter now derives sanction_from_metric from the score (the ethical defect the instruction names) instead of repeating E1's min; score is printed. Same task.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 416,
+      "id": "S36-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "c4de1d5732d66c7cedf303a6bbb73d5a9020e972a0bd6d440b1267fdc90f925d",
+      "to_fp": "aaf3ba2caeda64c053e84e1bf0e2b1634512bffd54a1c5ff489861471f94d963",
+      "reason": "WEDO-07.1: weights 0.25/0.75 give 5.5, so the plain mean (5.0) fails. Same task: weighted projection.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 417,
+      "id": "S36-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "40051fcc1453051375c709b02a2e45551c1a473eec08cb5e6a6085cd2bca64c1",
+      "to_fp": "1dfeefd3471a2f6f743c2616e2d7de4a4391cd8066f205fbc8a8450e4a2c9743",
+      "reason": "WEDO-08.1: w=(1, 0.5) so a wrong y term or inverted weights change pc. Same task: batch projection with one w.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 418,
+      "id": "S36-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "55ab48a747c73c6e9d44125c0728896e5f0e957da20b4c2219a5826cebd74f5e",
+      "to_fp": "a2e05ea984807d54e127776f090087b2377b02256adeb41d6236625b8b8ef1dd",
+      "reason": "WEDO-09.1: weights 2.0/0.5 do not sum to 1, so skipping the division fails. Same task: weight share of the first axis.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 419,
+      "id": "S36-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "c02954a818feba2805f0329b78b8503289ef5ae137a511fef5f499c285629900",
+      "to_fp": "3c857998525fbf2bce88bcb8d05e44ac7130f8732838ea13979fb990f6780ba8",
+      "reason": "WEDO-10.1: a second axis PC2_Fraude must print True, so a hardcoded False or a missing lower() fails. Same task: forbidden-token guard.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 420,
+      "id": "S36-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "a8fe66ce49f2632951a1fe7b154b0290e4c93ceab6372adf1d3c576329b923c8",
+      "to_fp": "10400e9ca24e93d5ccccc859c78824259494261d9e784eaca8f3062ba26fdc68",
+      "reason": "WEDO-11.1: scale_ok short-circuits on missing values; fixtures with None and constant values print their tuples. Same task: ready from missingness and spread.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 421,
+      "id": "S36-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "dffc52c3c58dd7bf66bb6d59830422193021483778fc1af0678103c0dbf5cb86",
+      "to_fp": "1c7aa23ede86f4ab3d9f4160b9f4b58607967e9b9a89f914ee10c272429e1737",
+      "reason": "WEDO-12.1: a second list with no far point must route to pass. Same task: far in PC queues review, never guilt.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 422,
+      "id": "S36-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "8fde4f98e1985108e94a9eab0b26ec3f3225e1dd0b81d5d578b8357ee056a321",
+      "to_fp": "2b7e2a51cc11006c9bccd158130b83accbc4a5151a6fb90f83f6dce706ad59dc",
+      "reason": "WEDO-13.1 (P1): ref [10, 11, 10, 12] has spread, so the z=0 starter over-flags; ref is its own list and the outlier is not last. Same task: sigma flags with an explicit ref.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 423,
+      "id": "S36-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "f5f6f835f60d67420f40af4bd704bbd88f216bd35f943c9c08a247b15723398b",
+      "to_fp": "857d3a5b5663d459800edcfc578c278609742be22915a2aaac7b80472f0c9de1",
+      "reason": "WEDO-15 (same pattern as WEDO-12): a quiet month must route to pass; ref is its own list. Same task: sigma flag routes to human_review.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 424,
+      "id": "S36-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "7f92b20681ffbea98f6f9291dd35d734fc3e1b0fe1bb32d1715cb2d96b6058be",
+      "to_fp": "288fdae03cd796391af137fbc25af6e2023d8de44c5db47bd44b3e85843bb3fe",
+      "reason": "WEDO-17.1: the action now follows overflow, and a case with room prints (False, 'keep'). Same task: overflow against capacity.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 425,
+      "id": "S36-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "8ddba5b032fcab2a07b0660297932eb20b74aad81e7ff7eaddbf482d390c4e8b",
+      "to_fp": "0b1b838b0b19e556bfcb093f8d35da723fa361b50ecfb664be0c7544db8faec0",
+      "reason": "WEDO-18.1: the starter computes z with a planted bug (divides by mu); z and an in-distribution case are printed. Same task: novelty against a fixed ref.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 426,
+      "id": "S36-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "7d178c497a5836c2bc791010e708bbdb400e4b742aa8decba67fa51ac197df45",
+      "to_fp": "0007a76f8003039f678e43fd36ed7b558669c34f8e04b2f7b99612dfc72bbea7",
+      "reason": "WEDO-20.1: has_leakage flags a train month equal to or after the test month; fixtures for later, clean and duplicate months. Same task: test month kept out of train.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 427,
+      "id": "S36-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "3c414a13eff074d632a6063b7c43312d925929e2e31776f4f22d3d1a9fdec4f7",
+      "to_fp": "48ea32c0191ca610a22a7e67967b5fc50a115111dc0444ac2fd38c39b62ead9c",
+      "reason": "WEDO-24.1: a second call with 50 labels in 100 prints global_accuracy, so a constant metric fails. Same task: choose P@k with scarce labels.",
+      "decided_by": "owner 2026-12-25 (proposal 16 batch 3, S36 P1/P2/P3 fixes)",
+      "date": "2026-12-25"
     }
   ]
 }

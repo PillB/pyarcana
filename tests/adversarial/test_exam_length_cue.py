@@ -151,7 +151,11 @@ import exam_bank  # noqa: E402
 #: as collected, -x read as reordering, delete=False read as cleaned up, deleting asserts read as
 #: mutation testing, which was the keyed answer before), the key is longest on 6 of 24, and the ranks
 #: are 6/6/6/6.
-LONGEST_IS_CORRECT_OWED = 779
+#: 2026-12-25: 779 -> 762. Proposal 16 S36: every ai-apis-advanced (clustering, anomalies and temporal
+#: validation) item was rewritten; distractors are misconceptions (centroids as medians, DBSCAN asking
+#: for k, contamination read as the fraud rate, a PCA axis read as a fraud axis, shuffled rows as a
+#: backtest), the key is longest on 6 of 24, down from 23, and the ranks are 6/6/6/6.
+LONGEST_IS_CORRECT_OWED = 762
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.

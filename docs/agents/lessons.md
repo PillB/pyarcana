@@ -1327,3 +1327,36 @@ back. Read this list before a section round; every item cost at least one failed
   spend the day's writes. Fix: chunks of 1,000 by key, a 20,000-row write budget per run, and
   parents deleted only once their children are gone (a chunk boundary would otherwise break
   the foreign key and roll the batch back).
+
+## Proposal 16, S36: errors met and how they were closed (25 Dec 2026)
+
+- **A reference with no spread hides the threshold.** S36-T3-A-E1 used `ref = [1, 1, 1]`: `pstdev`
+  is 0, the guard sets sd to 1, and with mu = 1 the starter's z = 0 flagged the same points as z = 3,
+  so the starter printed the answer (P1). Root cause: the fixture made the parameter under repair
+  irrelevant. Fix: a reference with real spread (`[10, 11, 10, 12]`), where z = 0 over-flags. Guard:
+  the section test runs every starter and asserts it misses the pin. The I Do demo had the same
+  `[10, 10]` reference and was changed with it.
+- **One column cannot show a scaling bug.** A z-score is an increasing affine map of one column, so
+  nearest-centroid labels and density cores on that column do not change when it is scaled; the
+  warning «sin scale, gana la magnitud» had no running counterexample (B8). Fix: a two-column
+  `# Error` / `# Corrección` pair (antigüedad 0–1, monto in soles) whose labels differ, with both
+  outputs pinned.
+- **Equal or normalised fixture values let the usual mistake pass.** Weights 0.5/0.5 equal the
+  plain mean, weights summing to 1 make the division a no-op, `w1 = 0` hides a wrong y term, and
+  `eps = 8` makes «count the point itself» irrelevant. Fix: unequal weights (0.25/0.75), weights
+  2.0/0.5, `w = (1, 0.5)` and `eps = 2`; each mistake is planted in the test.
+- **`int()` truncates a float product.** `100 * 0.29` is `28.999999999999996`, so
+  `int(100 * 0.29)` is 28, not 29 ([floating point](https://docs.python.org/3/tutorial/floatingpoint.html),
+  [int()](https://docs.python.org/3/library/functions.html#int)). The section keeps `int` (an exercise
+  depends on it) and prints `int_trunca 28 round 29` beside it.
+- **Membership is not a temporal leakage check.** `test in train` missed a train month after the
+  test month. Fix: `any(m >= test for m in train)`; fixed-width `AAAA-MM` strings compare in date
+  order ([value comparisons](https://docs.python.org/3/reference/expressions.html#value-comparisons)).
+- **`bun test` stops a slow `before` hook at 5 s.** `exam-strategy-simulation.test.ts` builds its
+  simulation in a hook that takes about 25 s, and bun reported «a beforeEach/afterEach hook timed
+  out». Fix: `bun test --timeout 900000 <file>` ([bun test timeouts](https://bun.com/docs/guides/test/timeout)).
+- **A regex anchored with `$` missed a line with a trailing comment.** The test read `xs = [...]  # ...`
+  with `^xs = (\[.*\])$` and found nothing. Fix: match the list only, `^xs = (\[[^\]]*\])`.
+- **A TS string takes `\n`, not a newline.** A Python patch wrote a real newline inside a
+  double-quoted preamble; it was caught on read-back. Write `\\n` in the patch source (the same two
+  escaping layers as the S2x starters above).
