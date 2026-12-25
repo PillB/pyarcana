@@ -7920,6 +7920,246 @@
       "reason": "the adverse records have a real owner; SLI and recovery are computed from the log. Same task: continue, incident or activate the runbook.",
       "decided_by": "proposal 16, S46 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 793,
+      "id": "S51-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "ee759a4f4300d8bfcd85e616cc068789d7a45b095814dcc39c05071a933bf6d2",
+      "to_fp": "f977a724927022cfbbf8d94efe9803006de3c7b46785b2b648d759f6abcdb81e",
+      "reason": "spans are a tree of parents, an incomplete trace is RESTORE as in the theory, and the export is read for an email. Same task: four spans, a release and no personal data.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 794,
+      "id": "S51-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "4fd11047992e689775f0aad1cca7df8f90c0cef025093f8f4810807e9d0b53d7",
+      "to_fp": "f300a125d58b3af53ec9d2eef4d2791b26d8c154bf1cc172847c0fb142b8bc2b",
+      "reason": "zero personal data is not a missing count, and a cite with no document is a gap. Same task: pass, quarantine or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 795,
+      "id": "S51-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "c32978b2a0b8cb377ab9f0363021446a2dd7eb194e4adccf0b9d338d163ece2e",
+      "to_fp": "805b6d75cc08b45383e5134e8fc908e83da437116be7f204dcad5a339b22dd6c",
+      "reason": "the trace is filtered from a mixed log and its parents checked. Same task: continue, quarantine or restore.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 796,
+      "id": "S51-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "b9448d88336377ad84163797fa8236f6b883c71328a4d0d997c7b55582c870b2",
+      "to_fp": "85a38b21fec8a532352b7fc385581428c85deaf94f786c738ac6efa635bbcd69",
+      "reason": "retrieved tokens are inside the prompt and are not added again; what is left unredacted counts, not one redacted field. Same task: tokens, p95 and redaction.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 797,
+      "id": "S51-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "6088243856d1b09250e00fd9d0e4f2e728f35d5164ea25a98b1c73a654039e22",
+      "to_fp": "5c263501c7c75209d3c4d5b7d86a90bc3a27cf4c090aca1585fdf93c4fd00d88",
+      "reason": "input, output and queries have their own price; zero queries is a count. Same task: pass, alert or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 798,
+      "id": "S51-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "50fbc05ba1069bbabb773a7943ef365df9aaff2593c1c46a0c6c20ec12788473",
+      "to_fp": "71bfed2fe29a431c27ee63a5f8912e8eccdf563dbc179d73178614dd5aa33fef",
+      "reason": "p95 comes from twenty latencies and the export is scanned for emails and keys. Same task: continue, alert or fix redaction.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 799,
+      "id": "S51-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "c806a1a6d41944e25ddd9f1c4ff14721e893792fd75535e8fb791eda11299c78",
+      "to_fp": "5ae1550745b713c61dee8b7739d384d63d9e936df569b4d912e28606a14e392c",
+      "reason": "five pieces and two digests; an empty piece asks for the version as in the theory. Same task: a fixed bundle without latest.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 800,
+      "id": "S51-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "1fd96e731e98bce2beb4907f079264c089ab9a633f16f64d9d5c93ebc564d4dd",
+      "to_fp": "d9e1b9c86e36d17648257bf87558c8136330c50dab2a7c051b743319b071a913",
+      "reason": "an absent key is named, and the system card must be of the same release. Same task: pass, freeze or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 801,
+      "id": "S51-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "d0dfaa874326c7b324c5be8c231f35ca4e6ebae5243686eadc99a184e9ce45b9",
+      "to_fp": "9a293b5c4596b6919d1699d240566ff0a1c405f39c63d801ab2c23604168251a",
+      "reason": "what answered is compared with what its own release approved. Same task: continue, freeze or register.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 802,
+      "id": "S51-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "50293e8075d1e357db1872ea9d20e77af1b1064148cc29ffbc56a40883a6b892",
+      "to_fp": "7ee53dc354a4fb2fa0884db01cb937bac5cff870f30595da611c132160e1901f",
+      "reason": "scopes are compared with a list, the log of today with that of yesterday, and an empty approver asks for a signature. Same task: two people, minimal access, append-only audit.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 803,
+      "id": "S51-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "ad21e3055d97bdbc98b3e994e048f0035004e831e3ceeee73a3d4c7ce46d3f82",
+      "to_fp": "4c9a6422a85c4db59a186b2a998fb30628736bc94363aeaa807ebbb824f725c9",
+      "reason": "one person written in two ways, and zero days as a breach. Same task: pass, reject or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 804,
+      "id": "S51-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "5ea3cb0a48cd309da8ce8d4251d81ee64a6be8b98aa4d8e6e6f38ce40de8a5d7",
+      "to_fp": "633512ffa6f634f3b4109e41e873b0df16d2c973e2a6cee519ec67ef9c16d72c",
+      "reason": "an edit voids the earlier approval. Same task: continue, reject or ask for approval.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 805,
+      "id": "S51-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "d7467ef659f3ddcd3e9b83cabf9b6ced83c74cb1d0971a62f9b982c2b0ff4612",
+      "to_fp": "3ce0e9766d468b404a300a20b9e32e61669cfed1462966ceb449a0f2b196ffe0",
+      "reason": "availability is computed, each limit has its case, and a healthy service with no owner is TRIAGE as in the theory. Same task: several SLIs and an owner.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 806,
+      "id": "S51-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "dd79b4d9ff6e813b263438ed08d7f35db68b45924d35de400daa21e03036b4be",
+      "to_fp": "6a1201bdcd0b5757ac3bf65e3208c72c0a7cc9d140ea522647e178e18345c77d",
+      "reason": "faithfulness comes from a reviewed sample; drift 0.0 is a measure and an empty sample a gap. Same task: pass, open or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 807,
+      "id": "S51-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "a22ed814de1d3d9a6efc61ad8443b39a9166b461bdd3f991a0d76ff2edec43ca",
+      "to_fp": "a1dea7671ceaf8172c7ce0692199674d4fca8b323674eb0fa289d8b751126e37",
+      "reason": "slices with their own baseline, a minimum sample and an owner each. Same task: continue, open or triage.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 808,
+      "id": "S51-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "582344b7bf2a2bee3d1af4d95f94f4ff2d6a0fb97d579eb9ac5063d87d6c8332",
+      "to_fp": "23ae769d27e6b2631c61c250add26ad7daee9bf381c96ab13049dc9664162f97",
+      "reason": "the target is the last good version, and actions with no owner convene the review. Same task: contain, roll back in time, own the actions.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 809,
+      "id": "S51-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "69a8016080a2e90ab5ae287f1ee7ad015c85822c1dd126317f2603798f645581",
+      "to_fp": "544ff131647498d6ef69147d04ea3b280d65a33ad30fac2f3097ad195b7c3ea3",
+      "reason": "minute 0 and zero affected people are data; latest is not a target. Same task: pass, rollback or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 810,
+      "id": "S51-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "f083a4beda840bdd10e02a512bd9591b87e9329a44f33300fe4613ed644947eb",
+      "to_fp": "bacc4cae53b85c01cc81eaa405c79ab6d6a26ba52b93bc47e91c5f3095b549f2",
+      "reason": "durations are computed from the notes, in any order. Same task: continue, rollback or convene.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 811,
+      "id": "S51-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "ad6dedabfa0d5e6ba4ad71d655cfa6e6a9e23253f0e2fe2daa7d009bd7866e94",
+      "to_fp": "29d63b81fa687a616663ac5f0ebf5b1ee7efe86bb76ed16a8e4c93145b92bf2e",
+      "reason": "a system table, not the request, says which tools need confirmation. Same task: uncertainty, cites and confirmation.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 812,
+      "id": "S51-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "33a70a0029016c6fd249a0b6e0aac910237c9665835299fcc06853e3c1f5d40c",
+      "to_fp": "ed1a98669d7cd83651453a6163f96a1c801820249aeabc8983f700538e585f10",
+      "reason": "a no is not a silence, and the effect shown must be the one that runs. Same task: pass, block or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 813,
+      "id": "S51-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "4f1d5ac9ad05ac9456bbde12d1d3de0fe2887e243c0043c780e296337df01a07",
+      "to_fp": "eed93d189a6bcd89bd9c2d6d7975380f3aebd2bec683bb5839f09171ce2926c7",
+      "reason": "the yes is tied to the last effect shown, read from the conversation. Same task: continue, block or ask.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 814,
+      "id": "S51-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "81226ff0872813c0132fb96047c6a830ac2951bbfc4ef26df3530601841d8d4d",
+      "to_fp": "92725bd708415b33a5b461b6952e96fdb40b127e4acc0aadb27a79587c26bcf2",
+      "reason": "each element has its own minimum, with no rounding; a panel with no appeal is ROUTE as in the theory. Same task: contrast, keyboard, labels, correction and appeal.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 815,
+      "id": "S51-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "50e56118fff3b7352402688a76f3b336c9577f783b42f1040ed24470cdc2b43e",
+      "to_fp": "ee77462c8dd973e225a955a96a0ad6e66ce9d97bebc4eb6edf66b5efe33b3846",
+      "reason": "the minimum comes from the text size in px, and an untested keyboard path is a gap. Same task: pass, fail or missing.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 816,
+      "id": "S51-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "d50ff27876dd0aacacec01b1c887979149bee684cbc17ef4ef0efc6dc22d981e",
+      "to_fp": "eb44e3d34d75e3678e3636b97b1f9ae21e90512bb70510da0a188b8ac702eaff",
+      "reason": "who answered the appeal and when, with its trace. Same task: continue, fail or route to a person.",
+      "decided_by": "proposal 16, S51 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

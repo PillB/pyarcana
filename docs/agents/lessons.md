@@ -1796,3 +1796,17 @@ back. Read this list before a section round; every item cost at least one failed
   Restart it inside the example (clear the memory, or a `json.dumps`/`json.loads` round trip) and pin both totals.
 - **A flag the record carries is not evidence.** `second_run_changes: 0`, `overlap: False` and `checkpoint == 2`
   were typed into the fixture. Run the merge twice, compare the intervals, count the deliveries.
+
+## Proposal 16, S51: a gap that hid a breach, and a name taken for permission (25 Dec 2026)
+
+- **Theory and exercise routed one record in two ways (P1, four families).** The theory sent an empty owner to triage
+  and the exercise opened an incident; an incomplete trace was "restore" in one and "quarantine" in the other. Root
+  cause: the only adverse record broke every rule, so nobody saw which rule chose the action. State the order once for
+  the section (known damage first, then what is missing) and pin a case of each and a case with both.
+- **A prefix or a suffix is not a permission.** `endswith("-read")` accepts `global-admin-read`, and
+  `startswith("copilot-")` accepts the version that just failed. Compare with the exact list or with the registry.
+- **"At least one field redacted" measures the wrong side.** Count what is left in the export; zero redacted fields may be
+  a clean record and one redacted field may leave three in view.
+- **Retrieved documents are already in `prompt_tokens`.** Adding them again counts them twice; the search has its own price.
+- **A Python comment that says "slice" counts as an example of slicing.** `concept_map.py` reads glossary aliases in
+  code comments: one comment about a data slice made `slicing` load-bearing and raised the figure debt by four.

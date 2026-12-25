@@ -789,14 +789,15 @@ export const MISC_FIGURES: Record<string, FigureData> = {
   },
   'S51-redaction-classes': {
     kind: 'decision',
-    headline: 'Se redactan las dos, por razones distintas',
-    input: 'campo en el log',
+    headline: 'Solo se exporta lo que está permitido',
+    input: 'atributo del registro',
     branches: [
-      { test: 'email, teléfono, documento', result: 'PII: obliga privacidad', tint: 4 },
-      { test: 'Authorization, api_key', result: 'secreto: obliga rotar', tint: 5 },
-      { test: 'resto', result: 'se registra', tint: 2 },
+      { test: 'está en la lista', result: 'se exporta', tint: 2 },
+      { test: 'correo, teléfono', result: 'se quita y se avisa', tint: 4 },
+      { test: 'clave de acceso', result: 'se quita y se rota', tint: 5 },
+      { test: 'cualquier otro', result: 'no sale', tint: 3 },
     ],
-    note: 'Llamar PII a un token confunde la respuesta al incidente: uno se notifica, el otro se revoca.',
+    note: 'Un correo expuesto se comunica a quien cuida la privacidad. Una clave expuesta se anula y se reemplaza.',
   },
   'S52-defense-evidence': {
     kind: 'set',

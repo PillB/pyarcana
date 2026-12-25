@@ -143,19 +143,19 @@ export const GRAPH_FIGURES: Record<string, FigureData> = {
 
   'S51-trace-spans': {
     kind: 'graph',
-    headline: 'Una traza es un árbol, no una lista de logs',
+    headline: 'Cada paso apunta a su padre y la traza forma un árbol',
     nodes: [
       { id: 'req', label: 'petición', sub: 'trace_id', tint: 3, col: 0, row: 0 },
-      { id: 'ret', label: 'retrieval', tint: 1, col: 1, row: 0 },
-      { id: 'gen', label: 'generación', tint: 2, col: 1, row: 1 },
-      { id: 'tool', label: 'tool', tint: 4, col: 2, row: 1 },
+      { id: 'ret', label: 'retrieval', sub: 'docs', tint: 1, col: 1, row: 0 },
+      { id: 'gen', label: 'generación', sub: 'cites', tint: 2, col: 1, row: 1 },
+      { id: 'tool', label: 'tool', sub: 'get_case', tint: 4, col: 2, row: 1 },
     ],
     edges: [
       { from: 'req', to: 'ret', label: 'span hijo' },
       { from: 'req', to: 'gen', label: 'span hijo' },
       { from: 'gen', to: 'tool', label: 'span nieto' },
     ],
-    note: 'El coste y la latencia se leen por span: sumar solo el total esconde qué etapa se llevó el p95.',
+    note: 'El costo y la latencia se leen por span: con solo el total no sabes qué paso fue el lento.',
   },
 
   'S22-recipient-resolution': {
