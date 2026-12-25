@@ -5760,6 +5760,246 @@
       "reason": "A None or an absent key asks for the value (REQUEST), a measured 0 does not; five records instead of three. Same task: continue, reject or request.",
       "decided_by": "proposal 16, S34 fixes; owner approval of the wording pending",
       "date": "2026-12-25"
+    },
+    {
+      "row": 577,
+      "id": "S38-T1-A-E1",
+      "kind": "changed",
+      "from_fp": "b3f9741d6cb53ecab29d43f56174c1801e8ffa2036be63f6684db60db7c4b5f6",
+      "to_fp": "83eaba815628fb5252f677c2dd4b72cd2fe76c137e5baaf105f6eaddab39d608",
+      "reason": "One bound hid a map answered with a constant; a mixed bound joins the fixture. Same task: map each bound to its model.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 578,
+      "id": "S38-T1-A-E2",
+      "kind": "changed",
+      "from_fp": "61c3cd54107c0e0fbabc827d2f8ccba0cd156a29fd4dae41b1cd21e2ccfb9280",
+      "to_fp": "f12d28edb571add569891f354b804c40be5f6c16b049790238e1455dff193064",
+      "reason": "Same map as E1 passed on one bound; the fixture adds cpu and an unmeasured stretch (measure). Same task: async or threads for I/O.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 579,
+      "id": "S38-T1-A-E3",
+      "kind": "changed",
+      "from_fp": "65aa6d2fe4962d5a8d187b034181309768abfc58b0698069e7550bffac9da22e",
+      "to_fp": "1d18057a14c56e687832b05a96f8ba3bca21f36036c02f6ece77fabe3cdc2383",
+      "reason": "measure_first was a printed literal; four readings, two on a threshold, exercise measure_bound. Same task: measure before choosing.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 580,
+      "id": "S38-T1-B-E1",
+      "kind": "changed",
+      "from_fp": "88c1e7b990a149097bd0ae6dfa4589eaa1e2fa8baa91a4dd8e29cdadb7ee6ce9",
+      "to_fp": "e90ab0c3b1524183d42ad60f27bca7bebd82ce93160fb9b69f0bc1352de16126",
+      "reason": "A constant blob passed and the size of str(dict) equals the JSON one; a second payload and a read-back check. Same task: serialise with JSON.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 581,
+      "id": "S38-T1-B-E2",
+      "kind": "changed",
+      "from_fp": "e652a1749599fe6884c2d65b28e1d77586d547cd968c2b7a78604aaa96ed6e7d",
+      "to_fp": "4991bc6e17dfa2cefb66a2ff38594854e8a4d80e4be438e299fe720d9185dc4e",
+      "reason": "cpu_threads was a printed literal; three combinations exercise the three labels. Same task: label what the GIL limits.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 582,
+      "id": "S38-T1-B-E3",
+      "kind": "changed",
+      "from_fp": "359c07040ed2dc4ec69248486937bda9b2c6f62f195e727000c92f28350ace49",
+      "to_fp": "73cd468c5ce0c827d2e6f393adc9baa8b18f51be1f8e0a22b580e3bf91a7a3f1",
+      "reason": "A fixed preference passed; a second pair with equal sizes needs a strict comparison. Same task: prefer the compact payload when it weighs less.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 583,
+      "id": "S38-T2-A-E1",
+      "kind": "changed",
+      "from_fp": "b992d86b48bcbabc3dc3cab57df4c57b1c604b6ff2f791cdac0ada0e4ab5f2a2",
+      "to_fp": "78a6f883728653fe6bdb1bae524e343a7303032e9188c7352051f3dd52518723",
+      "reason": "The defect is now a bucket that never spends a token, not a wrong constant; an empty bucket is checked. Same task: two allows, third denied.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 584,
+      "id": "S38-T2-A-E2",
+      "kind": "changed",
+      "from_fp": "84278be00be08cc392ad6ed3ba8911035333ead818cd0457754d1e83a264df5d",
+      "to_fp": "a9962fa0859e31b34de544dea026d7e07465dd25bb2d309193649ba37bdd484d",
+      "reason": "The policy was a printed literal and the bound was never reached; 51 cases fill the queue. Same task: maxsize=50 with backpressure.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 585,
+      "id": "S38-T2-A-E3",
+      "kind": "changed",
+      "from_fp": "74c2c040d0e37e9a537171e1ead91b18caf1f808524a3d8ff674a1e550b4efee",
+      "to_fp": "1ccee36e1397ba852ab303171a1b291ab0e87ad8c0618e21dbdaca4a5b2a19f2",
+      "reason": "ban_risk and provider were literals; a mock provider counts calls and blocks the account. Same task: the rate limit avoids the ban.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 586,
+      "id": "S38-T2-B-E1",
+      "kind": "changed",
+      "from_fp": "2a30a58f9abe4d3756b2eae1cda33e7854fe75b458a523b35e8959aecd1b65bd",
+      "to_fp": "fa384af456a4cdd9a3aee68a2ae287776f2d82439f3e797df868fac965bbd70f",
+      "reason": "A policy that always answers timeout passed; latencies at and under the limit join. Same task: timeout with on_fail retry_or_dlq.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 587,
+      "id": "S38-T2-B-E2",
+      "kind": "changed",
+      "from_fp": "ad3274f13863bcee8d4eb7221b26e5273f84ca0002b4cf56b8f721417cc6f0d6",
+      "to_fp": "4e43277d9e3b0e56e35183623adc599d10f2e93e1b205903d827ed693faec2b3",
+      "reason": "A close in the except passed; three paths count closes, one with an uncaught error. Same task: close in finally.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 588,
+      "id": "S38-T2-B-E3",
+      "kind": "changed",
+      "from_fp": "75910a710d370baa3252baed9347cd6d3744e5d7d14f8ebf7849c8045b1906ea",
+      "to_fp": "49c06f783ed70dd242648f26c77b7db241f030fac7101f8f47918a5308573da0",
+      "reason": "The solution never called needs_incident with timeout_s=0, the branch it repairs; all three calls are printed. Same task: open the runbook.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 589,
+      "id": "S38-T3-A-E1",
+      "kind": "changed",
+      "from_fp": "071f3fd3cdf6afb4e45853355511242c7e12b97c5bf3909f732f1e3d5cd38e4f",
+      "to_fp": "dce35365e4ac8abd3bf2d5f0193be907d52a1a02e77b1fcb52cae0022857b682",
+      "reason": "A hardcoded corr passed; two cases with two corr. Same task: propagate the correlation id.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 590,
+      "id": "S38-T3-A-E2",
+      "kind": "changed",
+      "from_fp": "d5a8fc35007558a335f9aa7e74027f6eee81075ce7ac96d30efc86e21997d826",
+      "to_fp": "928a8bea93ff650951f9b2de98c43950130dd935371dc2747a38b6f2d8bf11e2",
+      "reason": "Returning the full list passed; a second service lacks traces. Same task: report the active pillars.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 591,
+      "id": "S38-T3-A-E3",
+      "kind": "changed",
+      "from_fp": "2dd41763cf4110bea2fc68a82a9ea7e961469a88d07f9328c900f6717a0711e0",
+      "to_fp": "2459262f218c08849dfe210b7881c3c1c2deae68811f42df91c9d40efaa81197",
+      "reason": "pii_raw was an assigned constant; it is now searched in the event, with a two-character text. Same task: no raw PII, redacted email.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 592,
+      "id": "S38-T3-B-E1",
+      "kind": "changed",
+      "from_fp": "c9637f94a4fc4eac43b2e5f5d6cb50ccf2b03268404e27803b0ee183eb1b6f63",
+      "to_fp": "6a81826346a0382fafb3d45a31b3069d1ccbe1d6aba133bae9f096d743a9d884",
+      "reason": "A literal mask passed; a second number and a four-digit one. Same task: redact the phone.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 593,
+      "id": "S38-T3-B-E2",
+      "kind": "changed",
+      "from_fp": "94e8cd49f3aa98f4253a3fa94e4e163ee5a54b5596dc37b4547e96654031ba39",
+      "to_fp": "2bc7cc99fc45a06b9610f358d6565267ffa6ae8f7486b56542fd1d2774bd0ebe",
+      "reason": "A solution that checks one SLI passed; one row per possible miss and one on the limit. Same task: SLO over p95 and error_rate.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 594,
+      "id": "S38-T3-B-E3",
+      "kind": "changed",
+      "from_fp": "bb5d27d87a376b72f01cbb0ca5cb5329f2deae0d02b831a9cd2b8a92324218e9",
+      "to_fp": "ddd6f5491785faa669ad142a13dbcfd9974945a7c471386171361a09ae8eb81c",
+      "reason": "remaining == 0 shipped features with an overspent budget; the balance is computed for 10, 20 and 27 failures. Same task: freeze when the budget is gone.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 595,
+      "id": "S38-T4-A-E1",
+      "kind": "changed",
+      "from_fp": "04576b2abb985ab49f349a0fd5ac65c7be3912442052cc07aff3928a7719b392",
+      "to_fp": "4c5cdd080e401e8c8085f5433852df21187b09bfbfac0a27a7a6a893087b8859",
+      "reason": "is_terminal returning True passed; the terminal states are listed. Same task: four states, failed is terminal.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 596,
+      "id": "S38-T4-A-E2",
+      "kind": "changed",
+      "from_fp": "150541b54206c178d23bc40bb980d413b9890c5a22cd78010fb0fb045c36897f",
+      "to_fp": "df516dea673e19651de0459e1fd502ba0e2ced3279ef54afc2aa05dd5979707f",
+      "reason": "dup was a printed literal; the key is checked against yesterday's v2 and a v3 retry. Same task: case:step:ver.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 597,
+      "id": "S38-T4-A-E3",
+      "kind": "changed",
+      "from_fp": "8924a1e984a9f00292dbd775edac0b8834926bbc3fecad0a1cad60ea03dd1f4f",
+      "to_fp": "e08dee94eeae93bf7734456b2d8e27579e74686c3c76eab0012c337a9ee93d5a",
+      "reason": "A hardcoded score passed; three cases with different last_done, one with none. Same task: resume at the next step.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 598,
+      "id": "S38-T4-B-E1",
+      "kind": "changed",
+      "from_fp": "b9c3d287f47e87de7aa7386ed493c7855724d6a2cd7f5702376c9e3e370bf427",
+      "to_fp": "a4dcb9b3c6181ca6942880c1c524d22d171e7750fa15705459c5db5f6fa13992",
+      "reason": "One value (0.8) passed; the series and a second base are printed. Same task: exponential backoff.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 599,
+      "id": "S38-T4-B-E2",
+      "kind": "changed",
+      "from_fp": "bb5cd2b66fc362aed859d5d8935fa9ca160fea81485e004cb706aabc7bf6d7ee",
+      "to_fp": "b56da3d4122cf0e0bbf112180e7100dbd268c806618d8470a6509c0a6176bc6e",
+      "reason": "Always dlq passed and replay was a literal; transient attempts, the cap and a computed replay. Same task: poison goes to the DLQ.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
+    },
+    {
+      "row": 600,
+      "id": "S38-T4-B-E3",
+      "kind": "changed",
+      "from_fp": "001c13314d88098178c1937c643b73b83846be78687667303d724fbce6ec8ea8",
+      "to_fp": "01f94a04ad6deb3cb3c4ef78d500bacecd936722fa3a91fded54d578ae95e804",
+      "reason": "oncall was a literal and one action was enough; three symptoms with check and action. Same task: a runbook with restart_worker.",
+      "decided_by": "proposal 16, S38 fixes; owner approval of the wording pending",
+      "date": "2026-12-25"
     }
   ]
 }

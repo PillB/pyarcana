@@ -1663,3 +1663,24 @@ back. Read this list before a section round; every item cost at least one failed
 - **A half-open last bin drops p = 1.0.** `lo <= p < hi` with `hi = 1.0` loses the scores that
   clipping sends to exactly 1.0; scikit-learn's `calibration_curve` keeps them in the last bin
   (https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html).
+## Proposal 16, S38: errors met and how they were closed (25 Dec 2026)
+
+- **A solution that changes the fixture call hides the branch it repairs (S38-T2-B-E3).** The starter
+  called `needs_incident(5000, 0)`, the case under repair, and the solution called
+  `needs_incident(5000, 1.0)`. The repaired branch never ran, so a learner who left it wrong still
+  printed the pin. Fix: starter and solution print the same calls. Guard: the section test plants the
+  wrong branch and expects another output.
+- **`remaining == 0` ships features when the budget is overspent (S38-T3-B-E3, P1).** The balance of an
+  error budget can go below zero, and the one fixture was exactly 0. Fix: `<= 0`, with 10, 20 and 27
+  failures out of a budget of 20. The budget is spent by every failure, not from the moment the SLO
+  breaks ([SRE book, Embracing Risk](https://sre.google/sre-book/embracing-risk/)).
+- **Concurrency can be pinned without a clock.** A `threading.Barrier(3)` opens only if three threads
+  wait at once, and a list of events shows whether a coroutine yields. A provider that never answers is
+  an `Event` nobody sets, so the timeout always expires and the output does not depend on the machine.
+- **A timeout on a future does not stop its thread.** `future.result(timeout=...)` raises in the caller
+  while the pool thread stays busy, and the pool's `with` then waits for it
+  ([Future.result](https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Future.result)).
+  A lesson snippet that shows it must release the thread before the `with` ends, or it hangs.
+- **A You Do starter that already passes its central check.** The S38 starter printed "first True, retry
+  False" untouched. Fix: the checks start red, and the section test applies a reference solution and
+  removes one part at a time.
