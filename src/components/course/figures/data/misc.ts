@@ -132,15 +132,15 @@ export const MISC_FIGURES: Record<string, FigureData> = {
   // ------------------------------------------------------------------- stack
   'S43-image-layers': {
     kind: 'stack',
-    headline: 'Ordena las capas de estable a cambiante o pagas pip en cada commit',
+    headline: 'Ordena las capas de estable a cambiante para no reinstalar en cada commit',
     layers: [
-      { label: 'base pinned por digest', sub: 'python:3.12-slim@sha256:…', tint: 1 },
+      { label: 'base fijada por digest', sub: 'python:3.12-slim@sha256:…', tint: 1 },
       { label: 'dependencias del sistema', tint: 1 },
-      { label: 'requirements.txt', sub: 'cambia al añadir librería', tint: 3 },
+      { label: 'lock e instalación', sub: 'cambia al actualizar un paquete', tint: 3 },
       { label: 'código de la aplicación', sub: 'cambia cada commit', tint: 4 },
     ],
     volatileFrom: 2,
-    note: 'Copiar el código antes que las dependencias invalida todo lo que hay encima en cada commit.',
+    note: 'Con el código antes de las dependencias, cada commit obliga a rehacer las capas que se apilan encima.',
   },
   'S27-test-pyramid': {
     kind: 'stack',
@@ -690,14 +690,14 @@ export const MISC_FIGURES: Record<string, FigureData> = {
   },
   'S43-multistage': {
     kind: 'stack',
-    headline: 'El compilador se queda en el stage que lo necesita',
+    headline: 'El compilador se queda en la etapa que lo necesita',
     layers: [
-      { label: 'stage builder', sub: 'SDK, compiladores, wheels', tint: 4 },
-      { label: 'COPY --from=builder', sub: 'solo el artefacto', tint: 3 },
-      { label: 'stage runtime', sub: 'sin toolchain, non-root', tint: 2 },
+      { label: 'etapa builder', sub: 'compiladores y wheels', tint: 4 },
+      { label: 'COPY --from=builder', sub: 'solo los wheels', tint: 3 },
+      { label: 'etapa runtime', sub: 'sin compiladores, sin root', tint: 2 },
     ],
     volatileFrom: 1,
-    note: 'Un gcc en la imagen final es superficie de ataque que nadie va a usar nunca en producción.',
+    note: 'Un gcc en la imagen final es superficie de ataque que nadie usa en producción.',
   },
   'S44-permission-scope': {
     kind: 'decision',

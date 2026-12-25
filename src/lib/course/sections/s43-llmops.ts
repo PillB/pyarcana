@@ -15,453 +15,722 @@ export const section43: CourseSection = {
   index: 43,
   title: "Contenedores y reproducibilidad operativa",
   shortTitle: "Contenedores",
-  tagline: "Governed Python Service Platform: un comando, tests/health, non-root, configuración y recuperación documentadas.",
+  tagline: "Plataforma de Servicio Python Gobernada: se levanta con un comando, corre sin privilegios de administrador y deja escrito cómo recuperarla.",
   estimatedHours: 9,
   level: "Producción gobernada",
   phase: 3,
   icon: "Package",
   accentColor: "bg-gradient-to-br from-amber-500 to-red-600",
   jobRelevance:
-    "En equipos de plataforma y producto, los contenedores y la reproducibilidad operativa empaquetan tu servicio en algo que se levanta con un comando: imagen mínima, non-root (UID de aplicación sin privilegios de root), health y readiness (chequeos de salud y disponibilidad) y shutdown limpio. Aquí aprendes a garantizar un build repetible en un entorno nuevo, sin secretos horneados, con límites de recursos acotados y sin CVE crítico (vulnerabilidad catalogada) abierto. El foco es empaquetar y operar el servicio Python de forma reproducible, no afinar pesos de modelos.",
+    "En equipos de plataforma y de producto, un contenedor empaqueta el servicio con todo lo que necesita para arrancar igual en otra máquina. Aquí aprendes a construir esa imagen con versiones fijas, sin secretos dentro y sin permisos de administrador. También decides cuándo el servicio está listo, cómo se apaga sin perder trabajo y cuánta memoria puede usar. El foco es empaquetar y operar el servicio Python, no afinar pesos de modelos.",
   learningOutcomes: [
-    { text: "Ordenar layers de un Dockerfile (base → deps/lock → app → USER/CMD) y explicar cuándo se invalida el caché." },
-    { text: "Elegir base parchable con digest, ejecutar como UID ≥1000 sin capabilities extras y acotar tamaño runtime." },
-    { text: "Inyectar secretos solo en runtime, declarar configuración no secreta y clasificar volumes durable vs. efímero." },
-    { text: "Diseñar readiness/liveness y drenar trabajo en SIGTERM con grace period medible." },
-    { text: "Componer API/worker/DB/caché con redes, health y retries de aplicación (depends_on no basta)." },
-    { text: "Aplicar migraciones expand/contract, recrear datos efímeros y ensayar restore de durable." },
-    { text: "Fijar locks con hash y multi-stage (toolchain solo en builder; runtime mínimo)." },
-    { text: "Escanear CVE, definir límites CPU/memoria > 0 y depurar sin shell root permanente." },
+    { text: "Ordenar los pasos de un Dockerfile, la receta de la imagen, y explicar cuándo se reutiliza cada capa y cuándo se rehace." },
+    { text: "Fijar la imagen base por digest (su huella exacta), ejecutar con UID ≥ 1000 sin permisos extra del kernel (capabilities) y acotar el tamaño de la imagen." },
+    { text: "Entregar los secretos en ejecución, declarar la configuración no secreta y separar los volúmenes durables de los efímeros." },
+    { text: "Diseñar dos sondas, una que diga si el servicio puede atender (readiness) y otra si sigue vivo (liveness), y terminar el trabajo en curso al recibir SIGTERM, la orden de cierre." },
+    { text: "Levantar juntos API, worker (el proceso de los trabajos largos), base de datos y caché, con redes separadas y reintentos en la aplicación." },
+    { text: "Migrar un esquema en dos pasos (agregar primero, retirar después), recrear los datos efímeros y ensayar la restauración de los durables." },
+    { text: "Fijar las dependencias con un lock (la lista de versiones exactas con su hash) y separar en dos etapas la compilación y la imagen final." },
+    { text: "Bloquear una imagen con vulnerabilidades críticas publicadas (CVE) o sin límites de CPU y memoria, y depurar sin dejar una shell de root." },
   ],
   theory: [
     {
-            heading: "«En mi máquina funciona» es un síntoma, no una excusa",
-            figure: {
-              id: "S43-container-vs-image",
-              caption:
-                "El Dockerfile es la receta, la imagen el plato preparado y el contenedor el plato servido.",
-              alt:
-                "Tres etapas en fila que separan Dockerfile, imagen y contenedor en ejecucion.",
-            },
+      heading: "«En mi máquina funciona» es un síntoma, no una excusa",
+      figure: {
+        id: "S43-container-vs-image",
+        caption:
+          "El Dockerfile es la receta, la imagen el plato preparado y el contenedor el plato servido.",
+        alt:
+          "Tres etapas en fila que separan Dockerfile, imagen y contenedor en ejecución.",
+      },
       paragraphs: [
-        "La frase aparece cuando el programa depende de algo que nadie escribió: una versión instalada hace meses, una variable que solo existe en tu terminal, un archivo que está ahí porque una vez lo copiaste. El servicio de S42 puede ser impecable y aun así no volver a nacer igual en otra computadora.",
-        "El **Dockerfile** es la receta, la **imagen** es el plato ya preparado y el **contenedor** es ese plato servido y comiéndose: una instancia en ejecución. Confundirlos lleva a preguntas sin sentido, como «¿por qué mi contenedor no tiene mis cambios?» cuando lo que hace falta es reconstruir la imagen. La receta enumera los ingredientes con su versión exacta y el orden en que se agregan, de modo que quien la siga en otra cocina obtenga lo mismo. Esa es la diferencia entre «tengo el programa» y «puedo reconstruir el programa»: lo segundo es lo que permite volver atrás cuando algo se rompe a las tres de la mañana.",
-        "El orden de los pasos importa por una razón concreta. Las dependencias cambian poco y tu código cambia todo el tiempo; si instalas las dependencias antes de copiar el código, esa parte de la receta se reutiliza —eso es el **caché de capas**— y cada build tarda segundos en vez de minutos. Invertir ese orden funciona igual, pero desperdicia el tiempo de todo el equipo.",
-        "Dos decisiones que parecen detalles y no lo son. La primera: el proceso no corre como administrador, porque un servicio que puede escribir en cualquier parte convierte cualquier fallo en un problema mayor. La segunda: los secretos se inyectan al arrancar y nunca se hornean en la receta — una capa es un archivo que alguien puede leer después, y lo que quedó dentro queda dentro para siempre.",
-        "La pregunta que atraviesa la sección es una sola: **¿esto vuelve a nacer igual en una máquina limpia?** Practicas el contrato con la biblioteca estándar, verificable en local o en el navegador, y en el proyecto documentas los artefactos reales. El caso `CASO-TRU-043` es una plataforma ficticia en Trujillo: sin secretos reales ni registro remoto obligatorio.",
+        "La frase aparece cuando el programa depende de algo que nadie escribió: una versión instalada hace meses, una variable que solo existe en tu terminal, un archivo que alguien copió una vez. El servicio de S42 puede ser impecable y aun así no volver a nacer igual en otra computadora.",
+        "El **Dockerfile** es la receta, la **imagen** es el plato ya preparado y el **contenedor** es ese plato servido: una instancia en ejecución. Construir la imagen a partir de la receta se llama hacer un **build**. Si confundes imagen y contenedor, te preguntarás por qué el contenedor no tiene tus cambios, cuando lo que falta es volver a construir la imagen.",
+        "La receta enumera los ingredientes con su versión exacta y el orden en que se agregan, de modo que quien la siga en otra cocina obtenga lo mismo. Eso te permite volver atrás cuando una versión nueva falla: reconstruyes la anterior con los mismos ingredientes.",
+        "Con esa receta decides además con qué permisos corre el proceso y qué queda guardado en la imagen. Un servicio que corre como administrador convierte un fallo pequeño en acceso a todo el contenedor. Y un secreto copiado en la imagen lo puede leer cualquiera que la descargue, incluso si un paso posterior lo borra.",
+        "La sección practica todo esto con la biblioteca estándar, así que cada revisión se puede ejecutar sin instalar Docker. En el proyecto escribes los archivos reales. El caso `CASO-TRU-043` es una plataforma ficticia en Trujillo, sin secretos reales ni un registro de imágenes remoto obligatorio.",
       ],
       callout: {
         type: "info",
-        title: "Gate de promoción",
-        content: "CP-N4-A · servicio reproducible en contenedores: build repetible, usuario no root, límites de recursos y shutdown limpio pasan en entorno nuevo. Si falta evidencia, no se promociona.",
+        title: "Qué cierra esta sección",
+        content: "Aquí terminas CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada». El servicio se aprueba cuando el build se repite, el usuario no es root, hay límites de recursos y el apagado no pierde trabajo, todo probado en una máquina limpia. Si falta una evidencia, la revisión queda pendiente.",
       },
     },
     {
       heading: "Contrato de la sección (referencia)",
       optional: true,
       paragraphs: [
-        "Bloque de referencia. Reúne el entregable, el orden de los subtemas y los criterios de promoción.",
-        "**Producto incremental.** Una plataforma de servicio gobernada. Recibes código fijado, un lock de dependencias, configuración no secreta y secretos inyectados en tiempo de ejecución. Entregas capas cacheables, ejecución sin privilegios de administrador, sondas de salud y disponibilidad, una composición de API, worker, base y caché, y un manual de recuperación. La promoción falla con UID root, un secreto horneado en una capa, una sonda de salud que miente o una migración que no se puede revertir.",
-        "**Orden de los subtemas.** T1 construye el Dockerfile y saca el proceso de root. T2 separa configuración, secretos y señales. T3 arma la composición y las migraciones. T4 cierra con locks, multi-stage, escaneo y límites de recursos.",
+        "Este bloque de consulta reúne el entregable, el orden de los subtemas y los criterios de aprobación.",
+        "**Producto.** Recibes código, un archivo con las versiones exactas de las dependencias (el **lock**), configuración no secreta y secretos que llegan al arrancar. Entregas una imagen que se reconstruye igual, sondas que dicen la verdad, una composición de API, worker, base y caché, y un manual de recuperación.",
+        "**Orden de los subtemas.** T1 ordena el Dockerfile y saca el proceso de root. T2 separa configuración y secretos, y define cómo se vigila y se apaga el servicio. T3 arma la composición y las migraciones. T4 fija las dependencias, separa las etapas del build, revisa vulnerabilidades y pone límites.",
+        "**Nombres de los resultados.** Los códigos en mayúsculas, como `REBUILD_NONROOT`, son órdenes de trabajo: dicen qué hacer con la imagen. Cada subtema tiene dos, uno para una regla incumplida y otro para una evidencia que falta. No hace falta memorizarlos.",
       ],
       code: {
         language: 'python',
         title: "s43_map_contract.py",
-        code: `def section_contract():
+        code: `def revisar_ficha(ficha: dict) -> dict[str, bool]:
+    # Cada criterio se calcula leyendo la ficha; nadie marca casillas a mano
     return {
-        "case": "CASO-TRU-043",
-        "gates": ["repeatable_build", "non_root", "no_baked_secrets", "resource_limits"],
-        "topic": "containers_reproducibility",
-        "root_uid_ok": False,
+        "repeatable_build": ficha["deps_lunes"] == ficha["deps_martes"],
+        "non_root": ficha["uid"] >= 1000,
+        "no_baked_secrets": not ficha["secretos_en_imagen"],
+        "resource_limits": ficha["memory_limit_mb"] > 0 and ficha["cpu_limit"] > 0,
     }
 
-c = section_contract()
-print("case", c["case"])
-print("topic", c["topic"])
-print("root_uid_ok", c["root_uid_ok"])
+borrador = {
+    "case": "CASO-TRU-043",
+    "deps_lunes": "9c4f", "deps_martes": "9c4f",  # huella de las dependencias
+    "uid": 0,  # el usuario root
+    "secretos_en_imagen": [],
+    "memory_limit_mb": 512, "cpu_limit": 1.0,
+}
+print("case", borrador["case"])
+for criterio, cumple in revisar_ficha(borrador).items():
+    print(criterio, cumple)
 `,
         output: `case CASO-TRU-043
-topic containers_reproducibility
-root_uid_ok False`,
+repeatable_build True
+non_root False
+no_baked_secrets True
+resource_limits True`,
+      },
+      callout: {
+        type: "info",
+        title: "Cómo leer la salida",
+        content: "Cada línea es un criterio. El borrador del ejemplo todavía no se aprueba porque su proceso corre con UID 0, que es el número de usuario de root.",
+      },
+    },
+    {
+      heading: "Las instrucciones de un Dockerfile, línea por línea",
+      paragraphs: [
+        "Este es el Dockerfile más corto que usarás en la sección. Cada línea es una **instrucción** y Docker las ejecuta de arriba abajo. Las que cambian archivos (`COPY`, `RUN`) dejan una **capa** (*layer*): un paquete con esos cambios que se apila sobre los anteriores.",
+        "El texto `sha256:<64 hex>` ocupa el lugar del **digest**, la huella SHA-256 que calculaste con `hashlib` en S08. Aquí identifica una imagen exacta. El `.dockerignore` es un archivo aparte que lista lo que `COPY` nunca debe ver, como `.env`, `.git` y `.venv`.",
+      ],
+      code: {
+        language: 'text',
+        title: "Dockerfile",
+        code: `# FROM: la imagen base sobre la que se apila todo lo demás
+FROM python:3.12-slim@sha256:<64 hex>
+
+# WORKDIR: la carpeta de trabajo; las rutas relativas parten de aquí
+WORKDIR /app
+
+# COPY origen destino: trae archivos de tu proyecto a la imagen
+COPY requirements.lock ./
+
+# RUN: ejecuta un comando durante el build y guarda el resultado
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock
+
+# El código va después de instalar: es lo que más cambia
+COPY src/ ./src/
+
+# ENV: configuración no secreta que verá el proceso
+ENV PYTHONPATH=/app/src
+
+# USER: el usuario con que corre el proceso, por número
+USER 10001
+
+# CMD: el comando que arranca con el contenedor, no durante el build
+CMD ["python", "-m", "app"]
+`,
+      },
+      callout: {
+        type: "tip",
+        title: "Por qué CMD va entre corchetes",
+        content: "Con corchetes, Python es el proceso principal y recibe las señales de apagado de T2-B. Escrito como `CMD python -m app`, lo que arranca es una shell, y la señal puede no llegar a tu programa.",
       },
     },
     {
       heading: "Dockerfile, layers y caché",
       figure: {
-        id: "S43-multistage",
+        id: "S43-image-layers",
         caption:
-          "Un gcc en la imagen final es superficie de ataque que nadie va a usar nunca en producción.",
+          "Con el código antes de las dependencias, cada commit obliga a rehacer las capas que se apilan encima.",
         alt:
-          "Tres capas: el stage builder, la copia del artefacto y el stage runtime sin toolchain.",
+          "Cuatro capas apiladas, de la base fijada al código de la aplicación, con las dos superiores en línea punteada.",
       },
       subtopicId: "S43-T1-A",
       paragraphs: [
-        "Ordena layers de **estable a cambiante**: base y dependencias primero, código de aplicación después. Así el caché de build acelera los commits de la app sin re-resolver pip en cada push. Un caché «mágico» que depende de estado oculto del host rompe la reproducibilidad entre máquinas. Lee el fragmento de abajo: `COPY requirements` + `RUN pip` van antes de `COPY src/`.",
-        "Contrato de caché. Entrada: secuencia de layers `base→deps→app→cmd` y lock de dependencias. Salida: `cache_hint=deps_before_app` y digest lógico estable entre dos builds con el mismo lock. Error: copiar el source antes del lock (invalida el caché en cada commit) u hornear secretos en una layer. Criterio: en el lab de Trujillo sintético, un cambio solo de app no re-resuelve pip si deps no cambió.",
-        "Aplicación a `CASO-TRU-043-T1A`: modelas el Dockerfile de la API de la plataforma ficticia. Sin secretos en capas; el secret se inyecta en runtime (T2-A). Evidencia: dos builds con el mismo lock producen el mismo digest lógico de deps. Si el orden falla, `REORDER_DOCKERFILE`.",
+        "Docker guarda cada capa y la reutiliza en el siguiente build si nada de lo que la produjo cambió: eso es el **caché de capas**. La huella de una capa depende de su instrucción, de los archivos que copia y de la capa anterior. Por eso, cuando una cambia, se rehacen también todas las que vienen después.",
+        "De ahí sale el orden: primero lo **estable**, al final lo **cambiante**. El lock de dependencias cambia de vez en cuando y tu código cambia en cada commit. Si copias el lock, instalas y solo entonces copias `src/`, un commit de código rehace una capa. Si copias todo el proyecto antes de instalar, ese mismo commit vuelve a ejecutar `pip`.",
+        "La revisión comprueba el orden (lock, instalación, código) y qué capas rehízo un commit de código. También compara las dependencias de dos builds con el mismo lock, que deben dar la misma huella. Si alguno falla, la salida es `REORDER_DOCKERFILE`. Si no hay medición que mirar, `INSPECT_CACHE_INVALIDATION` pide hacerla antes de opinar.",
+        "En `CASO-TRU-043-T1A`, el equipo de Trujillo publica varios commits al día y casi ninguno toca las dependencias. El código de abajo imita las huellas de Docker con `hashlib` y muestra qué se rehace con cada orden.",
       ],
       code: {
         language: 'python',
         title: "dockerfile_layers_cache.py",
-        code: `MINI_DOCKERFILE = """
-FROM python:3.12-slim@sha256:demo
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY src/ ./src/
-USER 10001
-CMD ["python", "-m", "app"]
-"""
+        code: `from hashlib import sha256
 
-def layer_order(steps: list, lock_hash: str) -> dict:
-    # deps before app maximizes cache hits when only source changes
-    deps_before = steps.index("deps") < steps.index("app")
-    digest_a = f"deps:{lock_hash}"
-    digest_b = f"deps:{lock_hash}"  # same lock → same logical deps digest
-    return {
-        "steps": steps,
-        "cache_hint": "deps_before_app" if deps_before else "reorder",
-        "digest_stable": digest_a == digest_b and deps_before,
-        "has_user": "USER 10001" in MINI_DOCKERFILE,
+def capas(orden: list[str], archivos: dict[str, str]) -> list[tuple[str, str]]:
+    # cada capa: su instrucción y el contenido de los archivos que copia
+    receta = {
+        "base": ("FROM python:3.12-slim", ""),
+        "lock": ("COPY requirements.lock ./", archivos["requirements.lock"]),
+        "deps": ("RUN pip install -r requirements.lock", ""),
+        "source": ("COPY src/ ./src/", archivos["src/app.py"]),
+        "todo": ("COPY . .", str(sorted(archivos.items()))),
     }
+    return [receta[paso] for paso in orden]
 
-r = layer_order(["base", "deps", "app", "cmd"], "sha256:lock1")
-print("cache_hint", r["cache_hint"])
-print("digest_stable", r["digest_stable"])
-print("has_user", r["has_user"])`,
-        output: `cache_hint deps_before_app
-digest_stable True
-has_user True`,
+def huellas(orden: list[str], archivos: dict[str, str]) -> list[str]:
+    anterior, salida = "", []
+    for instruccion, contenido in capas(orden, archivos):
+        # la huella incluye la de la capa anterior: un cambio arrastra a las siguientes
+        anterior = sha256(f"{anterior}|{instruccion}|{contenido}".encode()).hexdigest()
+        salida.append(anterior)
+    return salida
+
+def rehechas(orden: list[str], antes: dict, despues: dict) -> list[str]:
+    pares = zip(orden, huellas(orden, antes), huellas(orden, despues))
+    return [paso for paso, vieja, nueva in pares if vieja != nueva]
+
+lunes = {"requirements.lock": "fastapi==0.115.0", "src/app.py": "v1"}
+commit_de_codigo = {**lunes, "src/app.py": "v2"}
+lock_nuevo = {**lunes, "requirements.lock": "fastapi==0.115.6"}
+
+# Error: copiar todo el proyecto antes de instalar
+print("error: rehace", rehechas(["base", "todo", "deps"], lunes, commit_de_codigo))
+# Corrección: el lock y la instalación van antes del código
+estable = ["base", "lock", "deps", "source"]
+print("correccion: rehace", rehechas(estable, lunes, commit_de_codigo))
+print("con lock nuevo rehace", rehechas(estable, lunes, lock_nuevo))`,
+        output: `error: rehace ['todo', 'deps']
+correccion: rehace ['source']
+con lock nuevo rehace ['lock', 'deps', 'source']`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Evidencia mínima de S43-T1-A: dos builds con el mismo lock producen el mismo digest lógico de deps. Si el orden falla, `REORDER_DOCKERFILE`; si falta evidencia, `INSPECT_CACHE_INVALIDATION`.",
+          "Evidencia mínima de un buen orden de capas: un commit que solo toca `src/` rehace una sola capa, y dos builds con el mismo lock dan la misma huella de dependencias. Un lock que se copia después de instalar está en la imagen, pero `pip` nunca lo leyó.",
       },
     },
     {
       heading: "Bases, usuarios no root y tamaño",
-      figure: {
-        id: "S43-image-layers",
-        caption:
-          "Copiar el código antes que las dependencias invalida todo lo que hay encima en cada commit.",
-        alt:
-          "Cuatro capas apiladas de la base pinned al código de la aplicación, las dos superiores en línea punteada.",
-      },
       subtopicId: "S43-T1-B",
       paragraphs: [
-        "Con el caché de layers en orden (T1-A), endureces la **imagen de runtime**. Una base mínima reduce superficie de ataque, pero debe seguir parchable: fija tag o digest (nunca `latest` suelto). Distroless/slim recortan shell y paquetes; el trade-off es depuración más difícil (lo resuelves en T4-B con shells efímeros, no root permanente). Ejecuta como UID de aplicación (≥1000), sin `CAP_SYS_ADMIN` ni capabilities extras, y acota el tamaño runtime (MB).",
-        "Contrato de base y usuario. Entrada: tag o digest de base, UID planificado (≥1000), conjunto de capabilities y techo de tamaño runtime. Salida: imagen con base fijada, proceso non-root y runtime bajo presupuesto de MB. Error de promoción: UID 0, capabilities extras, base mutable o imagen inflada sin justificación. Criterio local: `USER`/`uid` y tamaño se auditan antes de publicar.",
-        "En `CASO-TRU-043-T1B` (API de la plataforma ficticia en Trujillo) eliges `python:3.12-slim` (o distroless en runtime multi-stage) con digest, creas `appuser` 10001 y verificas non-root. El riesgo a documentar es superficie de ataque y privilegio, no identidad de personas. Sin evidencia de UID/base → `SELECT_PATCHABLE_BASE`; breach → `REBUILD_NONROOT`.",
+        "La **imagen base** es la que nombras en `FROM`. Su etiqueta (*tag*), como `3.12-slim`, es un nombre que el autor puede mover a otra imagen mañana; el **digest** señala siempre los mismos bytes. Fija la base por digest. A cambio, los parches de seguridad ya no llegan solos: alguien tiene que cambiar el digest a propósito y volver a construir.",
+        "Una base **slim** trae el sistema sin herramientas sobrantes, y una **distroless** quita hasta la shell. Con menos programas hay menos que parchear y menos que un atacante pueda usar. El tamaño en MB es una señal aproximada de eso, y por eso se le pone un techo.",
+        "Dentro del contenedor, el proceso corre como root si nadie dice otra cosa. `USER 10001` lo cambia por un usuario sin privilegios. Aquí se exige un **UID** (número de usuario) de 1000 o más, porque Linux reserva por convención los menores para cuentas del sistema. Las **capabilities** son permisos sueltos del kernel; `SYS_ADMIN`, por ejemplo, es tan amplia que se acerca a ser root, y un UID alto no compensa tenerla.",
+        "En `CASO-TRU-043-T1B`, la API usa `python:3.12-slim` con digest, UID 10001 y un techo de 150 MB. Si falla la base, el usuario, los permisos o el tamaño, la salida es `REBUILD_NONROOT`. Si nadie fijó el techo, `SELECT_PATCHABLE_BASE` pide elegir la base con ese criterio.",
       ],
       code: {
         language: 'python',
         title: "bases_nonroot_size.py",
         code: `import re
 
-DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 DEMO_DIGEST = "sha256:" + "3f" * 32
 
-def audit_runtime(base: str, uid: int, caps: set, runtime_mb: int, max_mb: int) -> dict:
-    nonroot = uid >= 1000
-    slim_ok = runtime_mb <= max_mb
-    # Un tag no es un pin: python:3.12-slim se mueve en cuanto publican un
-    # parche. Solo el digest fija los bytes, y tiene forma exacta: 64 hex.
-    # Aceptar "cualquier cosa que no sea latest" aprueba justo lo que quieres
-    # bloquear.
+def fijada(base: str) -> bool:
+    # lo que sigue a la arroba tiene forma exacta: sha256: y 64 dígitos hexadecimales
     _, _, digest = base.partition("@")
-    pinned = bool(DIGEST.match(digest))
-    ok = pinned and nonroot and not caps and slim_ok
-    return {"base": base, "uid": uid, "nonroot": nonroot, "pinned": pinned, "ok": ok}
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
 
-r = audit_runtime(f"python:3.12-slim@{DEMO_DIGEST}", 10001, set(), 118, 150)
-print("nonroot", r["nonroot"])
-print("uid", r["uid"])
-print("ok", r["ok"])
-print("tag suelto pinned:", audit_runtime("python:3.12-slim", 10001, set(), 118, 150)["pinned"])
-print("digest corto pinned:", audit_runtime("python:3.12-slim@sha256:abc", 10001, set(), 118, 150)["pinned"])`,
-        output: `nonroot True
-uid 10001
-ok True
-tag suelto pinned: False
-digest corto pinned: False`,
+# Error: rechazar solo "latest" aprueba etiquetas que también se mueven
+for base in ("python:latest", "python:3.12-slim"):
+    print("error:", base, "aprobada", not base.endswith(":latest"))
+
+# Corrección: exigir el digest completo
+for base in ("python:3.12-slim", "python:3.12-slim@sha256:abc", f"python:3.12-slim@{DEMO_DIGEST}"):
+    print("correccion:", base[:28], "fijada", fijada(base))
+
+def audit_runtime(base: str, uid: int, caps: set, runtime_mb: int, max_mb: int) -> list[str]:
+    fallas = []
+    if not fijada(base):
+        fallas.append("base sin digest")
+    if uid < 1000:
+        fallas.append(f"uid {uid}")
+    if caps:
+        fallas.append(f"capabilities {sorted(caps)}")
+    if runtime_mb > max_mb:
+        fallas.append(f"{runtime_mb} MB sobre {max_mb}")
+    return fallas
+
+buena = f"python:3.12-slim@{DEMO_DIGEST}"
+print("trujillo", audit_runtime(buena, 10001, set(), 118, 150))
+print("uid alto con permiso extra", audit_runtime(buena, 10001, {"SYS_ADMIN"}, 118, 150))
+print("root", audit_runtime(buena, 0, set(), 118, 150))`,
+        output: `error: python:latest aprobada False
+error: python:3.12-slim aprobada True
+correccion: python:3.12-slim fijada False
+correccion: python:3.12-slim@sha256:abc fijada False
+correccion: python:3.12-slim@sha256:3f3f fijada True
+trujillo []
+uid alto con permiso extra ["capabilities ['SYS_ADMIN']"]
+root ['uid 0']`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Antes de promover S43-T1-B, audita proceso non-root (UID ≥1000) y base fijada. Un breach activa `REBUILD_NONROOT` y una ausencia activa `SELECT_PATCHABLE_BASE`.",
+          "Antes de promover una imagen, comprueba la base por digest, un UID de 1000 o más, ninguna capability extra y un tamaño dentro del techo. Que el servicio arranque no demuestra ninguna de las cuatro cosas.",
       },
     },
     {
       heading: "Config, secrets y volumes",
       subtopicId: "S43-T2-A",
       paragraphs: [
-        "Partiendo de una imagen non-root (T1-B), la configuración **no secreta** (ENV de feature flags, puertos, log level) puede declararse en Compose o archivos montados. Los **secretos** (API keys, contraseñas DB) se inyectan en runtime vía secret store, env del orquestador o mounts de solo lectura. **Nunca** van en `ENV KEY=valor` del Dockerfile ni en capas de build. Los volumes separan estado **durable** (DB) de **efímero** (caché, tmp): recrear el efímero no debe borrar el durable.",
-        "Contrato de secretos y estado. Entrada: capas de imagen inspeccionables, referencias de secret (`secret_ref`), configuración declarada y clasificación de volumes. Salida: imagen e inspección sin valor secreto; DB en volume durable; caché/tmp efímeros. Error: secret horneado, `.env` con secretos en la imagen, o DB montada como efímera. Criterio: `docker history`/inspección no revela secretos; rotación no requiere rebuild de app.",
-        "En `CASO-TRU-043-T2A` la API de Trujillo usa `runtime_secret=True` y `secret_baked=False`; `db` es durable y `cache` efímero. Breach → `REMOVE_BAKED_SECRET`; si falta clasificación de volumes → `CLASSIFY_VOLUME`.",
+        "La **configuración no secreta** (el puerto, el nivel de log) puede ir en `ENV` o en el archivo de Compose, porque leerla no da acceso a nada. Un **secreto** (una contraseña, una clave de API) se entrega al arrancar el contenedor. La forma habitual es montar un archivo en `/run/secrets/` y dar a la aplicación solo la ruta, en una variable que termina en `_FILE`.",
+        "Un secreto queda **horneado** cuando entra en la imagen durante el build. Pasa con `ENV`, con `ARG` (los argumentos del build, que se ven en `docker history`) y con `COPY .env`. Borrarlo en un paso posterior no sirve, porque la capa que lo trajo sigue dentro de la imagen. El código de abajo lo muestra con una lista de capas.",
+        "Un **volumen** es una carpeta que vive fuera del contenedor. Los datos de la base van en un volumen **durable**, que sobrevive cuando el contenedor se reemplaza. El caché y los temporales son **efímeros**: se borran y se vuelven a crear sin perder nada. Clasificar la base como efímera equivale a permitir que un redespliegue la borre.",
+        "En `CASO-TRU-043-T2A`, `db` es durable, `cache` es efímero y la contraseña llega como archivo. Un secreto horneado devuelve `REMOVE_BAKED_SECRET`, y además hay que cambiarlo, porque ya circuló con la imagen. Un volumen sin clasificar o mal clasificado devuelve `CLASSIFY_VOLUME`.",
       ],
       code: {
         language: 'python',
         title: "config_secrets_volumes.py",
-        code: `def inspect_image_layers(layers: list, durable: set, ephemeral: set) -> dict:
-    baked = any("SECRET=" in layer or "PASSWORD=" in layer for layer in layers)
-    return {
-        "secret_baked": baked,
-        "runtime_only": not baked,
-        "db_durable": "db" in durable,
-        "cache_ephemeral": "cache" in ephemeral,
-    }
+        code: `SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
 
-cfg = inspect_image_layers(
-    ["ENV=prod", "CMD=api"], {"db"}, {"cache"}
-)
-print("secret_baked", cfg["secret_baked"])
-print("runtime_only", cfg["runtime_only"])
-print("db_durable", cfg["db_durable"])`,
-        output: `secret_baked False
-runtime_only True
-db_durable True`,
+def vista_final(capas: list[tuple[str, dict]]) -> dict:
+    # lo que se ve al entrar al contenedor: cada capa tapa a las anteriores
+    archivos = {}
+    for _, cambios in capas:
+        archivos.update(cambios)
+    return {nombre: texto for nombre, texto in archivos.items() if texto is not None}
+
+# Error: copiar .env y borrarlo en el paso siguiente
+capas = [
+    ("COPY .env ./", {".env": "DB_PASSWORD=demo"}),
+    ("RUN rm .env", {".env": None}),
+]
+print("error: se ve en el contenedor", ".env" in vista_final(capas))
+print("error: sigue en una capa", any(cambios.get(".env") for _, cambios in capas))
+
+def horneados(instrucciones: list[str]) -> list[str]:
+    # devuelve nombres, nunca valores: un revisor tampoco debe filtrar secretos
+    hallados = []
+    for linea in instrucciones:
+        orden, _, resto = linea.partition(" ")
+        nombre, _, valor = resto.partition("=")
+        if orden in ("ENV", "ARG") and valor and not nombre.endswith("_FILE") and SENSIBLES & set(nombre.split("_")):
+            hallados.append(nombre)
+        if orden == "COPY" and ".env" in resto.split():
+            hallados.append(".env")
+    return hallados
+
+print("revision:", horneados(["COPY .env ./", "ARG API_KEY=demo", "ENV LOG_LEVEL=info"]))
+# Corrección: la imagen conoce la ruta y el valor llega al arrancar
+print("correccion:", horneados(["ENV DB_PASSWORD_FILE=/run/secrets/db_password", "ENV LOG_LEVEL=info"]))
+
+def volumenes_ok(durable: set, ephemeral: set) -> bool:
+    return "db" in durable and "db" not in ephemeral and "cache" in ephemeral
+
+print("volumenes", volumenes_ok({"db"}, {"cache"}), volumenes_ok({"db"}, {"cache", "db"}))`,
+        output: `error: se ve en el contenedor False
+error: sigue en una capa True
+revision: ['.env', 'API_KEY']
+correccion: []
+volumenes True False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "La revisión de S43-T2-A exige imagen e inspección sin secreto. No conviertas `REMOVE_BAKED_SECRET` ni `CLASSIFY_VOLUME` en éxito silencioso.",
+          "La revisión de secretos exige que ninguna instrucción de la imagen lleve un valor secreto y que cada volumen esté clasificado. La prueba práctica es cambiar la contraseña sin reconstruir la imagen; si no se puede, el secreto está dentro.",
       },
     },
     {
       heading: "Networking, health checks y signals",
       subtopicId: "S43-T2-B",
       paragraphs: [
-        "Con secretos fuera de la imagen (T2-A), defines **quién habla con quién** y cuándo el proceso está listo. Red privada para DB/caché; API expone solo lo necesario. **Readiness** (`/readyz`) responde 200 solo si deps críticas (p. ej. DB) aceptan tráfico; si no, 503. **Liveness** (`/healthz`) detecta bloqueo del proceso (loop colgado), no «puedo servir». Ante **SIGTERM**, drena requests en curso y cierra conexiones dentro de un `grace_seconds` (p. ej. ≥20); un kill abrupto deja trabajo a medias.",
-        "Contrato de health y shutdown. Entrada: red, probes readiness/liveness, handler de SIGTERM y grace period. Salida: health checks semánticos y shutdown limpio ensayados. Error: readiness que siempre devuelve 200, red pública a DB, o proceso que ignora SIGTERM. Criterio: simular DB caída → readiness 503; enviar SIGTERM → drain antes de exit.",
-        "En `CASO-TRU-043-T2B` la API de Trujillo corre en red privada, valida DB en readiness y drena en 30 s. Breach → `DRAIN_AND_ISOLATE`; falta de grace → `DIAGNOSE_HEALTH_SIGNAL`.",
+        "Un **orquestador** es el programa que arranca, vigila y reemplaza contenedores; Kubernetes es el más conocido. Pregunta al servicio con dos **sondas** HTTP. **Readiness** (`/readyz`) contesta si puede recibir tráfico ahora: 200 si su base de datos responde y 503 si no. **Liveness** (`/healthz`) contesta si el proceso sigue vivo o quedó bloqueado.",
+        "Cada respuesta provoca una acción distinta. Si falla readiness, el orquestador deja de enviar tráfico y espera. Si falla liveness, reinicia el contenedor. Por eso liveness no pregunta por la base de datos: una caída de la base reiniciaría una API sana, una y otra vez, sin arreglar nada.",
+        "Para apagar un contenedor, Docker envía la señal **SIGTERM** (una petición de cierre) y espera un plazo de gracia, 10 segundos si nadie lo cambia. Después lo corta a la fuerza con SIGKILL. **Drenar** es dejar de aceptar peticiones nuevas y terminar las que están en curso dentro de ese plazo.",
+        "En `CASO-TRU-043-T2B`, la petición más lenta tarda 18 s, así que el equipo exige un plazo de 20 s o más y configura 30. La base está en una red privada. Si una sonda miente, la red es pública o el apagado pierde trabajo, la salida es `DRAIN_AND_ISOLATE`. Sin plazo o sin registro de la prueba, `DIAGNOSE_HEALTH_SIGNAL`.",
       ],
       code: {
         language: 'python',
         title: "net_health_signals.py",
-        code: `def health_status(ready: bool, live: bool) -> int:
-    if not live:
-        return 503
-    return 200 if ready else 503
+        code: `def accion(readyz: int, healthz: int) -> str:
+    # lo que hace el orquestador con las dos respuestas
+    if healthz != 200:
+        return "reiniciar"
+    return "enviar tráfico" if readyz == 200 else "esperar sin tráfico"
 
-def on_sigterm(drains: bool, grace: int) -> dict:
-    return {"graceful": drains and grace >= 20, "grace_seconds": grace}
+def readyz(db_ok: bool) -> int:
+    return 200 if db_ok else 503
 
-print("ready_ok", health_status(True, True))
-print("db_down", health_status(False, True))
-print("sigterm", on_sigterm(True, 30))`,
-        output: `ready_ok 200
-db_down 503
-sigterm {'graceful': True, 'grace_seconds': 30}`,
+# Error: liveness consulta la base, o readiness contesta 200 sin mirar
+db_ok = False
+print("error: healthz mira la db ->", accion(readyz(db_ok), healthz=readyz(db_ok)))
+print("error: readyz siempre 200 ->", accion(200, healthz=200))
+# Corrección: cada sonda contesta su propia pregunta
+print("correccion: db caida ->", accion(readyz(db_ok), healthz=200))
+print("db recuperada ->", accion(readyz(True), healthz=200))
+
+def perdidas(segundos_restantes: list[int], grace_seconds: int) -> list[int]:
+    # al vencer el plazo llega SIGKILL y se corta lo que siga en curso
+    return [s for s in segundos_restantes if s > grace_seconds]
+
+en_curso = [2, 9, 18]
+for plazo in (10, 30):
+    print("plazo", plazo, "peticiones perdidas", len(perdidas(en_curso, plazo)))`,
+        output: `error: healthz mira la db -> reiniciar
+error: readyz siempre 200 -> enviar tráfico
+correccion: db caida -> esperar sin tráfico
+db recuperada -> enviar tráfico
+plazo 10 peticiones perdidas 1
+plazo 30 peticiones perdidas 0`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Contrato S43-T2-B: demuestra health checks semánticos y shutdown ensayados. Falla cerrada con `DRAIN_AND_ISOLATE`; incertidumbre con `DIAGNOSE_HEALTH_SIGNAL`.",
+          "Contrato S43 de las sondas: pruébalas con la base caída, que es cuando importan. Readiness da 503 y liveness sigue en 200. Y prueba el apagado con una petición lenta en curso, porque con la cola vacía cualquier plazo parece suficiente.",
+      },
+    },
+    {
+      heading: "Un compose.yaml, campo por campo",
+      paragraphs: [
+        "**Docker Compose** levanta varios contenedores con un solo comando a partir de un archivo YAML. Debajo de `services` hay un bloque por contenedor. Este archivo es la versión completa de la que revisan los ejercicios de T3-A, que leen ese mismo texto.",
+        "Dos campos se confunden a menudo. `healthcheck.retries` cuenta cuántas veces falla la sonda antes de declarar enfermo al contenedor. `DB_MAX_ATTEMPTS`, en cambio, es una variable de esta aplicación: dice cuántas veces intenta conectarse a la base. El nombre lo elige el equipo y lo lee su propio código.",
+      ],
+      code: {
+        language: 'yaml',
+        title: "compose.yaml",
+        code: `services:
+  api:
+    build: .                      # construye con el Dockerfile de esta carpeta
+    ports: ["8000:8000"]          # puerto de tu máquina : puerto del contenedor
+    networks: [front, back]       # la única que está en las dos redes
+    depends_on:
+      db:
+        condition: service_healthy   # espera al primer arranque sano de db
+    environment:                  # configuración no secreta
+      DB_MAX_ATTEMPTS: "5"
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]        # monta el secreto como archivo
+    healthcheck:                  # la sonda: sale con error si no recibe 200
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/readyz')"]
+      interval: 10s
+      retries: 3
+    mem_limit: 512m               # T4-B: sin estas dos líneas no hay tope
+    cpus: 1.0
+    stop_grace_period: 30s        # plazo entre SIGTERM y SIGKILL
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]   # misma imagen, otro proceso
+    networks: [back]
+    mem_limit: 512m
+    cpus: 1.0
+  db:
+    image: postgres:16@sha256:<64 hex>
+    networks: [back]              # sin ports: solo la ven api y worker
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes: ["db_data:/var/lib/postgresql/data"]   # durable
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+    mem_limit: 512m
+    cpus: 1.0
+  cache:
+    image: redis:7@sha256:<64 hex>
+    networks: [back]              # sin volumen: se puede perder y recrear
+    mem_limit: 128m
+    cpus: 0.5
+networks:
+  front: {}
+  back: {}
+volumes:
+  db_data: {}
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt   # fuera del repo y en .dockerignore
+`,
+      },
+      callout: {
+        type: "tip",
+        title: "Revisa antes de levantar",
+        content: "`docker compose config` lee el archivo, avisa de los errores de sintaxis e imprime la configuración que va a usar. Hazlo antes de `docker compose up --wait`, que levanta todo y espera a que los servicios estén sanos.",
       },
     },
     {
       heading: "API/worker/DB/caché",
       subtopicId: "S43-T3-A",
       paragraphs: [
-        "Con probes y shutdown claros (T2-B), Compose declara el **stack local** de la plataforma: servicios `api`, `worker`, `db`, `cache`, redes (`front`/`back`) y healthchecks por servicio. El fragmento de abajo muestra la forma mínima: cuatro servicios y redes segmentadas. **`depends_on` no reemplaza retries de aplicación**: la API debe reintentar conexión a DB con backoff (`DB_MAX_ATTEMPTS` o equivalente); un simple «arranqué después» no basta si DB reinicia a mitad de tráfico.",
-        "Contrato de stack. Entrada: texto Compose (servicios + redes) o modelo equivalente, conjunto healthy y flag de retries de app. Salida: stack sano desde entorno limpio (un comando). Error: servicios declarados pero no healthy, sin retries a DB, o red única sin segmentación. Criterio: healthy == services, redes front/back presentes y token de retries en la API.",
-        "En `CASO-TRU-043-T3A` los cuatro servicios de Trujillo están healthy con retries y redes front/back. Breach → `STOP_UNHEALTHY_STACK`; falta de networks o de artefacto Compose → `WAIT_FOR_DEPENDENCY`.",
+        "La **API** contesta peticiones cortas y el **worker** ejecuta los trabajos largos, de modo que un informe pesado no bloquea a quien consulta. Los dos comparten la base de datos y el **caché**, que guarda resultados por un rato y puede mostrar un dato que ya cambió. Cada servicio corre en su contenedor, y juntos forman el **stack**, el conjunto de servicios que se levanta con un comando.",
+        "La condición `service_healthy` ordena el **primer arranque**: la API no empieza hasta que la base está sana. Si la base se reinicia dos horas después, Compose no vuelve a intervenir. Por eso la API reintenta la conexión con **backoff**, la espera que crece en cada intento y que usaste en S12.",
+        "Las redes separan quién ve a quién. En `front` están la API y lo que la consulta desde fuera; en `back`, la base y el caché. Con una red única, cualquier contenedor que reciba tráfico externo puede abrir una conexión a la base.",
+        "En `CASO-TRU-043-T3A`, el stack se aprueba si los cuatro servicios existen y están sanos, la API reintenta y la base está solo en `back`. Si algo de eso falla, la salida es `STOP_UNHEALTHY_STACK`. Si no hay archivo de Compose que revisar, `WAIT_FOR_DEPENDENCY`.",
       ],
       code: {
         language: 'python',
         title: "api_worker_db_cache.py",
-        code: `MINI_COMPOSE = """
-services:
-  api:
-    networks: [front, back]
-    depends_on: [db, cache]
-    # retries de app (no solo depends_on):
-    environment: { DB_MAX_ATTEMPTS: "5" }
-  worker:
-    networks: [back]
-  db:
-    networks: [back]
-  cache:
-    networks: [back]
-networks:
-  front: {}
-  back: {}
-"""
+        code: `class DbReiniciando:
+    """Rechaza las primeras conexiones, como una base que acaba de reiniciarse."""
+    def __init__(self, rechazos: int) -> None:
+        self.rechazos = rechazos
+
+    def conectar(self) -> str:
+        if self.rechazos > 0:
+            self.rechazos -= 1
+            raise ConnectionError("la db rechaza la conexión")
+        return "conectada"
+
+def conectar_con_backoff(db: DbReiniciando, max_intentos: int) -> tuple[str, list[int]]:
+    esperas = []
+    for intento in range(max_intentos):
+        try:
+            return db.conectar(), esperas
+        except ConnectionError:
+            if intento == max_intentos - 1:
+                raise
+            esperas.append(2 ** intento)  # en producción: time.sleep(2 ** intento)
+    raise ValueError("max_intentos debe ser 1 o más")
+
+# Error: confiar en depends_on y conectarse una sola vez
+try:
+    print(conectar_con_backoff(DbReiniciando(3), max_intentos=1))
+except ConnectionError as e:
+    print("error:", e)
+# Corrección: la aplicación reintenta con esperas de 1, 2 y 4 segundos
+print("correccion:", conectar_con_backoff(DbReiniciando(3), max_intentos=5))
+
 REQUIRED = {"api", "worker", "db", "cache"}
-NETS = {"front", "back"}
 
-def stack_ok(services: set, healthy: set, retries: bool, networks: set) -> dict:
-    full = REQUIRED <= services and healthy == services
-    ok = full and retries and NETS <= networks
-    has_yaml = all(f"{n}:" in MINI_COMPOSE for n in REQUIRED) and "front:" in MINI_COMPOSE
-    return {"services": sorted(services), "stack_healthy": ok, "retries": retries, "compose_shape": has_yaml}
+def stack_ok(healthy: dict[str, bool], db_networks: set[str]) -> bool:
+    return REQUIRED <= healthy.keys() and all(healthy.values()) and db_networks == {"back"}
 
-s = stack_ok(
-    {"api", "worker", "db", "cache"},
-    {"api", "worker", "db", "cache"},
-    True,
-    {"front", "back"},
-)
-print("services", s["services"])
-print("stack_healthy", s["stack_healthy"])
-print("compose_shape", s["compose_shape"])`,
-        output: `services ['api', 'cache', 'db', 'worker']
-stack_healthy True
-compose_shape True`,
+sano = dict.fromkeys(sorted(REQUIRED), True)
+print("stack sano", stack_ok(sano, {"back"}))
+print("worker enfermo", stack_ok({**sano, "worker": False}, {"back"}))
+print("db en front", stack_ok(sano, {"front", "back"}))`,
+        output: `error: la db rechaza la conexión
+correccion: ('conectada', [1, 2, 4])
+stack sano True
+worker enfermo False
+db en front False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Para S43-T3-A, el artefacto comprobable es stack sano desde entorno limpio. Sin él corresponde `STOP_UNHEALTHY_STACK` o, si faltan datos, `WAIT_FOR_DEPENDENCY`.",
+          "Para S43-T3-A, la prueba del stack empieza en una carpeta recién clonada, con un solo comando. Que los contenedores aparezcan en la lista no basta: tienen que estar sanos, y la API tiene que seguir en pie si reinicias la base.",
       },
     },
     {
       heading: "Dependencias, migraciones y datos efímeros",
       subtopicId: "S43-T3-B",
       paragraphs: [
-        "El stack de T3-A necesita **orden de arranque de datos**. Las migraciones de esquema son jobs controlados: patrón **expand/contract** (primero agregas columnas compatibles con código viejo; luego retiras lo obsoleto). Un `contract` incompatible con código aún en producción bloquea el release. Datos **efímeros** (tmp, caché) se recrean; datos **durables** (DB) exigen backup y drill de restore antes de confiar en el rollback.",
-        "Contrato de migración. Entrada: tipo de migración (`expand`/`contract`), compatibilidad con código viejo, reset de efímeros y evidencia de restore. Salida: migración y rollback de prueba documentados. Error: contract sin compat, efímero tratado como durable, o backup nunca restaurado. Criterio: ejecutar `migrate` antes de servir la API; restore drill aprobado.",
-        "En `CASO-TRU-043-T3B` la plataforma de Trujillo aplica `expand` compatible, recrea el caché y tiene backup restaurado en lab. Breach → `ROLL_BACK_MIGRATION`; falta de restore → `RUN_RESTORE_DRILL`.",
+        "Una **migración** es un cambio versionado del esquema de la base. Durante un despliegue conviven la versión vieja del código y la nueva, y las dos usan la misma base. Si la migración borra o renombra una columna que la versión vieja todavía lee, esa versión empieza a fallar antes de que termine el cambio.",
+        "El patrón **expand/contract** (expandir y contraer) lo evita en dos despliegues. En *expand* agregas la columna nueva, copias los datos y el código nuevo escribe en las dos. Cuando ya nadie lee la vieja, *contract* la retira. Un `contract` es correcto en ese momento y peligroso antes; lo que decide es qué columnas sigue usando el código en producción.",
+        "Los datos **efímeros** se recrean desde la base. Los **durables** necesitan un respaldo y un **ensayo de restauración** (*restore drill*): recuperar la copia en una base vacía y comparar las filas. Un respaldo que nadie ha restaurado puede estar incompleto sin que se note.",
+        "En `CASO-TRU-043-T3B`, un servicio `migrate` corre antes que la API nueva. Una migración incompatible, una base marcada como efímera o una restauración con filas de menos devuelven `ROLL_BACK_MIGRATION`. Si el ensayo no se hizo, `RUN_RESTORE_DRILL`.",
       ],
       code: {
         language: 'python',
         title: "deps_migraciones_efimeros.py",
-        code: `def migration_gate(migration: str, old_ok: bool, ephemeral_reset: bool, restored: bool) -> dict:
-    ok = migration == "expand" and old_ok and ephemeral_reset and restored
-    return {
-        "migrate_before_api": True,
-        "strategy": "expand_contract" if ok else "blocked",
-        "ok": ok,
-    }
+        code: `import sqlite3
 
-g = migration_gate("expand", True, True, True)
-print("strategy", g["strategy"])
-print("ok", g["ok"])
-print("ephemeral", ["tmp", "cache"])`,
-        output: `strategy expand_contract
-ok True
-ephemeral ['tmp', 'cache']`,
+def base_con_datos() -> sqlite3.Connection:
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT)")
+    db.execute("INSERT INTO clientes VALUES (1, 'Cliente demo')")
+    return db
+
+def version_vieja(db: sqlite3.Connection) -> str:
+    return db.execute("SELECT nombre FROM clientes WHERE id = 1").fetchone()[0]
+
+def version_nueva(db: sqlite3.Connection) -> str:
+    return db.execute("SELECT nombre_completo FROM clientes WHERE id = 1").fetchone()[0]
+
+# Error: renombrar la columna mientras la versión vieja sigue en producción
+db = base_con_datos()
+db.execute("ALTER TABLE clientes RENAME COLUMN nombre TO nombre_completo")
+try:
+    version_vieja(db)
+except sqlite3.OperationalError as e:
+    print("error:", e)
+
+# Corrección: expand agrega la columna y copia los datos; las dos versiones funcionan
+db = base_con_datos()
+db.execute("ALTER TABLE clientes ADD COLUMN nombre_completo TEXT")
+db.execute("UPDATE clientes SET nombre_completo = nombre")
+print("correccion:", version_vieja(db), "|", version_nueva(db))
+
+def compatible(columnas_retiradas: set[str], columnas_en_uso: set[str]) -> bool:
+    return not columnas_retiradas & columnas_en_uso
+
+# El mismo contract es seguro o no según lo que lea el código en producción
+print("contract con la versión vieja activa", compatible({"nombre"}, {"nombre", "nombre_completo"}))
+print("contract sin la versión vieja", compatible({"nombre"}, {"nombre_completo"}))`,
+        output: `error: no such column: nombre
+correccion: Cliente demo | Cliente demo
+contract con la versión vieja activa False
+contract sin la versión vieja True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Promoción de S43-T3-B: prueba migración y rollback. Breach → `ROLL_BACK_MIGRATION`; ausencia de restore → `RUN_RESTORE_DRILL`.",
+          "Promoción de una migración: ten a la vista qué columnas retira, cuáles usa el código en producción y el resultado del último ensayo de restauración. Con esos tres datos se decide; con la palabra «expand» en el nombre del archivo, no.",
       },
     },
     {
       heading: "Locks y multi-stage builds",
+      figure: {
+        id: "S43-multistage",
+        caption:
+          "Un gcc en la imagen final es superficie de ataque que nadie usa en producción.",
+        alt:
+          "Tres capas: la etapa builder, la copia del artefacto y la etapa runtime sin compiladores.",
+      },
       subtopicId: "S43-T4-A",
       paragraphs: [
-        "Con migraciones seguras (T3-B), fijas **qué** se instala y **dónde** se compila. Lo que congela la resolución de dependencias es un **archivo lock**: la lista completa de versiones ya resueltas, y —según la herramienta— el hash de cada artefacto descargado. Un `sha256:` suelto no hace eso; acredita **un** artefacto concreto, que es exactamente lo que necesitas para fijar la imagen base, pero no dice nada sobre qué versión de qué paquete entra. Son dos pines distintos y hacen falta los dos: el digest para la base, el lock para las deps. Sin lock, el build de mañana no es el de hoy. **Multi-stage**: stage `builder` tiene compilers/SDK; stage `runtime` solo copia artefactos y deps de ejecución — sin toolchain. El `COPY --from=builder` es el puente; el runtime no debe incluir `gcc` ni wheels de build. El fragmento de abajo muestra builder → runtime con pin de base y `USER` non-root en la imagen final.",
-        "Contrato de lock y stages. Entrada: texto multi-stage (o modelo), `lock_hash`, flag `compiler_in_runtime`, deps de runtime locked. Salida: lock verificado e imagen runtime reducida (sin toolchain). Error: lock `latest`/flotante, solo stage runtime sin builder, o `gcc`/`g++` en la imagen final. Criterio: `lock_hash` con prefijo `sha256:`, stages builder+runtime, `COPY --from=builder` y runtime sin compiler.",
-        "En `CASO-TRU-043-T4A` el build de Trujillo usa builder+runtime, lock hasheado y runtime sin compiler. Breach → `BLOCK_UNPINNED_BUILD`; falta de lock de runtime → `REGENERATE_LOCK`.",
+        "Un **archivo lock** lista cada paquete con su versión exacta (`==`) y el hash del archivo que se descarga, incluidas las dependencias de tus dependencias. Con `--require-hashes`, `pip` se niega a instalar algo que no coincida. Es un paso más que el `pip freeze` de S01, que anota versiones sin hashes.",
+        "Lock y digest fijan cosas distintas y hacen falta los dos. El digest de `FROM` fija la imagen base y no dice nada de tus paquetes. El lock fija los paquetes. Además se anota la huella SHA-256 del propio lock (`lock_hash` en las fichas), para comprobar que dos builds partieron del mismo archivo. Un digest tiene 64 dígitos hexadecimales: `sha256:` a secas o `sha256:abc` no identifican nada.",
+        "Un build **multi-stage** (de varias etapas) usa más de un `FROM`. La etapa `builder` tiene los compiladores y prepara los paquetes como archivos **wheel**, ya listos para instalar. La etapa `runtime` empieza limpia y trae solo el resultado con `COPY --from=builder`. La imagen que publicas es la última etapa, así que `gcc` se queda atrás. En `builder`, `apt-get update` e `install` van en el mismo `RUN`; separados, Docker podría reutilizar una lista de paquetes vieja.",
+        "En `CASO-TRU-043-T4A`, un lock flotante, una base sin digest, una sola etapa o un compilador en la imagen final devuelven `BLOCK_UNPINNED_BUILD`. Si nadie generó el lock, `REGENERATE_LOCK`.",
       ],
       code: {
         language: 'python',
         title: "locks_multistage.py",
         code: `import re
 
-DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 BASE_DIGEST = "sha256:" + "3f" * 32
-LOCK_DIGEST = "sha256:" + "9c" * 32
-
-MINI_MULTI = f"""
+MULTI = f"""
 FROM python:3.12-slim@{BASE_DIGEST} AS builder
-WORKDIR /build
-COPY requirements.txt requirements.lock ./
-RUN pip wheel --no-cache-dir --require-hashes -r requirements.lock -w /wheels
+RUN apt-get update && apt-get install -y gcc
+COPY requirements.lock ./
+RUN pip wheel --require-hashes -r requirements.lock -w /wheels
 FROM python:3.12-slim@{BASE_DIGEST} AS runtime
 WORKDIR /app
 COPY --from=builder /wheels /wheels
-RUN pip install --no-cache-dir --no-index --find-links=/wheels /wheels/*
+RUN pip install --no-index --find-links=/wheels /wheels/*
 COPY src/ ./src/
 ENV PYTHONPATH=/app/src
 USER 10001
 CMD ["python", "-m", "app"]
 """
+LOCK = ["fastapi==0.115.6 --hash=sha256:" + "9c" * 32, "starlette==0.41.3 --hash=sha256:" + "a1" * 32]
 
-def multistage_plan(dockerfile: str, lock_hash: str) -> dict:
-    # startswith("sha256:") aprueba "sha256:", "sha256:abc" y "sha256:demo".
-    # Un lock es un digest completo o no es un lock.
-    pinned = bool(DIGEST.match(lock_hash))
-    has_builder = "AS builder" in dockerfile
-    has_runtime = "AS runtime" in dockerfile
-    has_copy = "COPY --from=builder" in dockerfile
-    runtime_part = dockerfile.split("AS runtime", 1)[-1] if has_runtime else dockerfile
-    compiler_in_runtime = "gcc" in runtime_part or "g++" in runtime_part
-    ok = pinned and has_builder and has_runtime and has_copy and not compiler_in_runtime
-    return {
-        "multistage": has_builder and has_runtime,
-        "lock": "pinned" if pinned else "floating",
-        "runtime_slim": not compiler_in_runtime,
-        "reproducible": ok,
-    }
+# Error: mirar solo el prefijo acepta digests que no existen
+print("error:", [d.startswith("sha256:") for d in ("sha256:", "sha256:abc")])
+# Corrección: comparar la forma completa
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+print("correccion:", [es_digest(d) for d in ("sha256:", "sha256:abc", BASE_DIGEST)])
 
-p = multistage_plan(MINI_MULTI, LOCK_DIGEST)
-print("multistage", p["multistage"])
-print("lock", p["lock"])
-print("runtime_slim", p["runtime_slim"])
-print("reproducible", p["reproducible"])
-print("lock 'sha256:demo':", multistage_plan(MINI_MULTI, "sha256:demo")["lock"])`,
-        output: `multistage True
-lock pinned
-runtime_slim True
-reproducible True
-lock 'sha256:demo': floating`,
+def lock_completo(lineas: list[str]) -> bool:
+    # cada línea: paquete==versión --hash=sha256:...
+    return bool(lineas) and all("==" in x and es_digest(x.partition("--hash=")[2]) for x in lineas)
+
+def etapa_final(dockerfile: str) -> str:
+    return dockerfile.split("FROM ")[-1]
+
+def revisar(dockerfile: str, lock: list[str]) -> list[str]:
+    fallas = [] if lock_completo(lock) else ["lock flotante"]
+    bases = [x.split()[1] for x in dockerfile.splitlines() if x.startswith("FROM ")]
+    if not all(es_digest(base.partition("@")[2]) for base in bases):
+        fallas.append("base sin digest")
+    if "COPY --from=builder" not in etapa_final(dockerfile):
+        fallas.append("la etapa final no copia del builder")
+    if "gcc" in etapa_final(dockerfile):
+        fallas.append("compilador en la imagen final")
+    return fallas
+
+print("trujillo", revisar(MULTI, LOCK))
+print("rango en vez de versión", revisar(MULTI, ["fastapi>=0.110"]))
+solo_builder = "FROM " + MULTI.split("FROM ")[1]
+print("una sola etapa", revisar(solo_builder, LOCK))`,
+        output: `error: [True, True]
+correccion: [False, False, True]
+trujillo []
+rango en vez de versión ['lock flotante']
+una sola etapa ['la etapa final no copia del builder', 'compilador en la imagen final']`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "El dueño de S43-T4-A acepta solo lock verificado e imagen runtime reducida. Violación → `BLOCK_UNPINNED_BUILD`; registro incompleto → `REGENERATE_LOCK`.",
+          "El dueño de la imagen entrega dos archivos que otra persona puede abrir: un lock con versión y hash en cada línea, y un Dockerfile cuya última etapa no instala compiladores. Que `gcc` aparezca en `builder` es correcto.",
       },
     },
     {
       heading: "Scanning, resource limits y debugging",
       subtopicId: "S43-T4-B",
       paragraphs: [
-        "Cierra el camino a S44 (CI/CD): la imagen multi-stage (T4-A) entra a **política de scan**. Cero CVE crítico (o excepciones firmadas). **Límites** de memoria y CPU deben estar definidos y ser **> 0** (cero o ausente = unlimited disfrazado; no pasa el gate). Depuración con logs redactados y shells **efímeros**; un shell root permanente en la imagen de prod es breach. OOM simulado o CVE crítico bloquea el deploy.",
-        "Contrato de scan y límites. Entrada: conteo de CVE crítico, `memory_limit_mb`, `cpu_limit`, flag de debug shell y logs redactados. Salida: deploy permitido solo si scan limpio, límites en rango (0 < mem ≤ 512, 0 < cpu ≤ 1.0), sin shell de debug y logs sin secretos/PII. Error: CVE > 0, límites 0/ausentes, shell root o logs crudos. Criterio: `QUARANTINE_IMAGE` ante breach.",
-        "En `CASO-TRU-043-T4B` la imagen de Trujillo tiene 0 CVE crítico, 512Mi/1 CPU, sin debug shell y logs redactados. Breach → `QUARANTINE_IMAGE`; falta de evidencia de logs → `TRIAGE_SCAN_FINDING`.",
+        "Una **CVE** es una vulnerabilidad publicada con un identificador, y un **escáner** como Trivy compara los paquetes de la imagen con esa lista. Aquí una sola CVE crítica bloquea la imagen. El resultado vale para el día del escaneo: mañana se puede publicar otra CVE sobre la misma imagen, así que se repite.",
+        "Un contenedor sin límites puede usar toda la memoria y la CPU de la máquina. En Docker, un límite de 0 significa **sin límite**, por lo que comprobar solo `mem <= 512` aprueba justo el caso peor. La regla pide los dos lados: 0 < memoria ≤ 512 MB y 0 < CPU ≤ 1.0. Con un límite de memoria, el contenedor que se pasa recibe un cierre por **OOM** (*out of memory*) y los demás siguen.",
+        "Para investigar un fallo se usan logs sin datos sensibles y un **contenedor de depuración efímero**, que se conecta al que falla y desaparece al terminar. Una shell de root permanente en la imagen queda disponible también para quien entre sin permiso.",
+        "En `CASO-TRU-043-T4B`, una CVE crítica, un límite fuera de rango, una shell de depuración o logs sin depurar devuelven `QUARANTINE_IMAGE`: la imagen se aparta y no se despliega. Un escaneo ausente o ilegible devuelve `TRIAGE_SCAN_FINDING`, porque cero hallazgos y ningún escaneo no son lo mismo. En S44, un proceso automático leerá este informe.",
       ],
       code: {
         language: 'python',
         title: "scan_limits_debug.py",
-        code: `def scan_gate(critical: int, mem_mb: int, cpu: float, debug_shell: bool, logs_redacted: bool) -> dict:
-    limits_ok = 0 < mem_mb <= 512 and 0 < cpu <= 1.0
-    ok = critical == 0 and limits_ok and not debug_shell and logs_redacted
-    return {
-        "scan_clean": critical == 0,
-        "limits_ok": limits_ok,
-        "allow_deploy": ok,
-        "debug": "none" if not debug_shell else "root_shell",
-    }
+        code: `# Error: el valor por defecto convierte "no se escaneó" en "cero hallazgos"
+sin_escaneo = {"memory_limit_mb": 512, "cpu_limit": 1.0}
+print("error: aprobada", sin_escaneo.get("critical_cves", 0) == 0)
+# Error: un tope sin mínimo aprueba el 0, que en Docker es sin límite
+sin_limite = {**sin_escaneo, "memory_limit_mb": 0}
+print("error: memoria 0 aprobada", sin_limite["memory_limit_mb"] <= 512)
 
-g = scan_gate(0, 512, 1.0, False, True)
-print("scan_clean", g["scan_clean"])
-print("limits_ok", g["limits_ok"])
-print("allow_deploy", g["allow_deploy"])`,
-        output: `scan_clean True
-limits_ok True
-allow_deploy True`,
+def scan_gate(ficha: dict) -> str:
+    # Corrección: primero la evidencia, después los dos lados del rango
+    if ficha.get("critical_cves") is None:
+        return "TRIAGE_SCAN_FINDING"
+    en_rango = 0 < ficha["memory_limit_mb"] <= 512 and 0 < ficha["cpu_limit"] <= 1.0
+    limpia = ficha["critical_cves"] == 0 and not ficha["debug_shell"] and ficha["logs_redacted"]
+    return "PASS" if en_rango and limpia else "QUARANTINE_IMAGE"
+
+ficha = {
+    "critical_cves": 0, "memory_limit_mb": 512, "cpu_limit": 1.0,
+    "debug_shell": False, "logs_redacted": True,
+}
+print("correccion: sin escaneo", scan_gate(sin_escaneo))
+print("correccion: memoria 0", scan_gate({**ficha, "memory_limit_mb": 0}))
+print("trujillo", scan_gate(ficha))
+print("una CVE", scan_gate({**ficha, "critical_cves": 1}))
+print("shell de root", scan_gate({**ficha, "debug_shell": True}))`,
+        output: `error: aprobada True
+error: memoria 0 aprobada True
+correccion: sin escaneo TRIAGE_SCAN_FINDING
+correccion: memoria 0 QUARANTINE_IMAGE
+trujillo PASS
+una CVE QUARANTINE_IMAGE
+shell de root QUARANTINE_IMAGE`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Cierre de S43-T4-B: un CVE crítico o límites inválidos (incluido el valor 0) bloquean con `QUARANTINE_IMAGE`. La incertidumbre de scan va a `TRIAGE_SCAN_FINDING`.",
+          "Cierre de la revisión: la imagen se despliega con un escaneo hecho y sin CVE críticas, límites mayores que 0, ninguna shell de depuración y logs sin contraseñas ni datos personales. Un campo vacío en el informe detiene la decisión, no la aprueba.",
+      },
+    },
+    {
+      heading: "Los comandos reales, para el proyecto",
+      paragraphs: [
+        "Los ejercicios revisan texto con Python. En el proyecto, los mismos hechos salen de Docker con estos comandos, que necesitan Docker instalado y se ejecutan en la carpeta del `Dockerfile` y el `compose.yaml`. Cada comentario dice qué mirar en la salida.",
+      ],
+      code: {
+        language: 'bash',
+        title: "evidencia.sh",
+        code: `# T1: construir y ver el tamaño; repite tras un commit de código y busca CACHED
+docker build -t trujillo-api .
+docker image ls trujillo-api
+
+# T1: el usuario de la imagen debe ser 10001, no una línea vacía (vacía es root)
+docker image inspect --format '{{.Config.User}}' trujillo-api
+
+# T2: el historial de instrucciones no debe mostrar ningún valor secreto
+docker history --no-trunc trujillo-api
+
+# T2 y T3: levantar todo y esperar a que esté sano
+docker compose up --build --wait
+
+# T2: detener la API y leer en sus logs que terminó lo que tenía en curso
+docker compose stop api
+docker compose logs api
+
+# T4: escanear; sale con error si hay una CVE crítica
+trivy image --severity CRITICAL --exit-code 1 trujillo-api
+`,
       },
     },
   ],
   iDo: {
-    intro: "Ocho demos de S43 calculan el contrato de contenedores (CP-N4-A): cada una deriva evidencia de entradas, no imprime un veredicto hardcodeado.",
+    intro: "Ocho demos revisan la plataforma de Trujillo de la imagen al escaneo. Cada una calcula su resultado a partir de datos que puedes cambiar, e incluye un caso que no pasa.",
     steps: [
       {
         demoId: "S43-T1-A-DEMO",
@@ -469,32 +738,33 @@ allow_deploy True`,
         environment: "local-python",
         description: "Demo: Dockerfile, layers y caché",
         preamble:
-          "En la plataforma ficticia de Trujillo (CASO-TRU-043) un commit que solo toca `src/` no debe invalidar la capa de `pip install`. Esta demo ordena steps `base → deps → app → user → cmd` y calcula si el lock produce el mismo digest lógico de deps. No escribas aún: predice `pip_before_app`, `digest_stable` y el valor de `cache`. Observa por qué un orden invertido dejaría el caché “invalid” aunque el lock no cambie.",
+          "El equipo de Trujillo (`CASO-TRU-043`) mide una semana de trabajo: ocho commits de código y uno que actualiza el lock. La capa de instalación tarda 90 s y las demás, 2 s. Antes de ejecutar, predice cuántos segundos gasta cada orden del Dockerfile en la semana.",
         code: {
           language: 'python',
           title: "demo_dockerfile_layers_cache.py",
-          code: `def dockerfile_steps(steps: list, lock_hash: str) -> dict:
-    pip_before = steps.index("deps") < steps.index("app")
-    digest = f"deps:{lock_hash}" if pip_before else "invalid"
-    return {
-        "pip_before_app": pip_before,
-        "n_steps": len(steps),
-        "cache": "stable_layers_first" if pip_before else "reorder",
-        "digest_stable": pip_before and digest == f"deps:{lock_hash}",
-    }
+          code: `SEGUNDOS = {"base": 2, "lock": 2, "deps": 90, "source": 2}
+ENTRADAS = {"lock": "lock", "source": "source"}  # qué cambio invalida cada paso
 
-r = dockerfile_steps(["base", "deps", "app", "user", "cmd"], "sha256:lock1")
-print("pip_before_app", r["pip_before_app"])
-print("digest_stable", r["digest_stable"])
-print("cache", r["cache"])`,
-          output: `pip_before_app True
-digest_stable True
-cache stable_layers_first`,
+def segundos_del_build(orden: list[str], cambio: str) -> int:
+    # el primer paso afectado invalida ese paso y todos los que siguen
+    afectados = [i for i, paso in enumerate(orden) if ENTRADAS.get(paso) == cambio]
+    primero = min(afectados) if afectados else len(orden)
+    return sum(SEGUNDOS[paso] for paso in orden[primero:])
+
+semana = ["source"] * 8 + ["lock"]
+for nombre, orden in {
+    "codigo_primero": ["base", "source", "lock", "deps"],
+    "lock_primero": ["base", "lock", "deps", "source"],
+}.items():
+    por_build = [segundos_del_build(orden, cambio) for cambio in semana]
+    print(nombre, "por commit de código", por_build[0], "· semana", sum(por_build))`,
+          output: `codigo_primero por commit de código 94 · semana 844
+lock_primero por commit de código 2 · semana 110`,
         },
         why:
-          "`index(\"deps\") < index(\"app\")` es el contrato de caché: el digest se construye solo desde el lock cuando deps va primero. Sin daemon Docker, el modelo stdlib basta para auditar el orden. Copiar source antes del lock es el error clásico de CI lento. Deriva `pip_before_app` y digest estable sin hardcodear el veredicto.",
+          "Los dos órdenes instalan lo mismo y dan la misma aplicación. Cambia qué pasos quedan después del código: con `codigo_primero`, los ocho commits vuelven a ejecutar la instalación. El commit que toca el lock la ejecuta en ambos casos, porque ahí sí hay algo nuevo que instalar.",
         retrospective:
-          "Si puedes explicar por qué dos builds con el mismo lock deben compartir digest de deps sin mirar el código, ya tienes el hábito de layers de estable a cambiante. El error clásico es culpar al registry en vez de reordenar el Dockerfile. Pregunta: si solo cambia `src/`, ¿qué capa debe reutilizarse? En We Do practicarás el gate `REORDER_DOCKERFILE`.",
+          "Un build lento suele achacarse a la red o al registro de imágenes, cuando la causa está en el orden de dos líneas. Pregunta: si solo cambia `src/`, ¿qué capas deben reutilizarse? En los ejercicios revisas además que el lock se copie antes de instalar.",
       },
       {
         demoId: "S43-T1-B-DEMO",
@@ -502,39 +772,36 @@ cache stable_layers_first`,
         environment: "local-python",
         description: "Demo: bases, usuarios no root y tamaño",
         preamble:
-          "Antes de publicar la imagen de la API de Trujillo, el equipo audita base, usuario y tamaño — no el “look and feel” del tag. En esta demo la base va fijada por digest (64 hex, no un tag) y corre como UID 10001 sin capabilities y bajo techo de 150 MB. No escribas: predice `nonroot`, `uid` y si `ok` es True. Observa por qué `latest` o UID 0 tumbarían el gate aunque el servicio “arranque”.",
+          "Un Dockerfile puede cambiar de usuario varias veces: sube a root para instalar algo y baja después. Lo que cuenta es la **última** línea `USER`. Aquí hay cuatro Dockerfiles de Trujillo; predice con qué UID corre cada uno antes de ejecutar.",
         code: {
           language: 'python',
           title: "demo_bases_nonroot_size.py",
-          code: `import re
+          code: `def uid_efectivo(dockerfile: list[str]) -> int:
+    uid = 0  # sin USER, el proceso corre como root
+    for linea in dockerfile:
+        if linea.startswith("USER "):
+            usuario = linea.split()[1].partition(":")[0]  # 10001:10001 es usuario:grupo
+            uid = 0 if usuario == "root" else int(usuario)
+    return uid
 
-DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
-DEMO_DIGEST = "sha256:" + "3f" * 32
-
-def audit_runtime(base: str, uid: int, caps: set, runtime_mb: int, max_mb: int) -> dict:
-    nonroot = uid >= 1000
-    slim_ok = runtime_mb <= max_mb
-    # Un tag no es un pin: python:3.12-slim se mueve en cuanto publican un
-    # parche. Solo el digest fija los bytes, y tiene forma exacta: 64 hex.
-    _, _, digest = base.partition("@")
-    pinned = bool(DIGEST.match(digest))
-    ok = pinned and nonroot and not caps and slim_ok
-    return {"base": base, "uid": uid, "nonroot": nonroot, "pinned": pinned, "ok": ok}
-
-r = audit_runtime(f"python:3.12-slim@{DEMO_DIGEST}", 10001, set(), 118, 150)
-print("nonroot", r["nonroot"])
-print("uid", r["uid"])
-print("ok", r["ok"])
-print("tag suelto pinned:", audit_runtime("python:3.12-slim", 10001, set(), 118, 150)["pinned"])`,
-          output: `nonroot True
-uid 10001
-ok True
-tag suelto pinned: False`,
+dockerfiles = {
+    "sin_user": ["FROM python:3.12-slim", 'CMD ["python", "-m", "app"]'],
+    "baja_al_final": ["USER root", "RUN apt-get update", "USER 10001"],
+    "vuelve_a_root": ["USER 10001", "USER root", "RUN apt-get update"],
+    "con_grupo": ["USER 10001:10001"],
+}
+for nombre, lineas in dockerfiles.items():
+    uid = uid_efectivo(lineas)
+    print(nombre, "uid", uid, "non_root", uid >= 1000)`,
+          output: `sin_user uid 0 non_root False
+baja_al_final uid 10001 non_root True
+vuelve_a_root uid 0 non_root False
+con_grupo uid 10001 non_root True`,
         },
         why:
-          "Base pinned ≠ `latest`: el digest o tag fijo hace parchable y auditable la imagen. UID ≥1000 sin capabilities extras es privilegio mínimo real. `runtime_mb ≤ max_mb` es presupuesto de superficie, no vanity metric. El breach se nombra `REBUILD_NONROOT`; sin techo de MB no hay criterio de base (`SELECT_PATCHABLE_BASE`).",
+          "`vuelve_a_root` contiene la línea `USER 10001`, y buscar ese texto lo aprobaría. La función recorre el archivo y se queda con el último valor, como hace Docker. `sin_user` corre como root sin que ninguna línea lo diga, así que la ausencia también es un hallazgo.",
         retrospective:
-          "Non-root + base fijada + techo de MB es el trío mínimo de runtime: privilegio, parchabilidad y superficie. El error clásico es aceptar UID 0 “porque en local funciona” o `latest` “porque siempre actualiza”. Pregunta: si el tag flota, ¿qué evidencia de parche pierdes ante un CVE? We Do: predicado de non-root y tamaño.",
+          "Un UID en número se puede comprobar leyendo el archivo; con un nombre, como `appuser`, habría que mirar dentro de la imagen. Pregunta: ¿qué pasa si alguien añade un `RUN` que necesita root al final del archivo? En los ejercicios sumas la base, los permisos y el tamaño.",
       },
       {
         demoId: "S43-T2-A-DEMO",
@@ -542,30 +809,44 @@ tag suelto pinned: False`,
         environment: "local-python",
         description: "Demo: config, secrets y volumes",
         preamble:
-          "Con la imagen non-root lista, la plataforma de Trujillo separa lo que va en la capa de lo que va en runtime. Esta demo inspecciona layers `ENV=prod` / `CMD=api` (sin secretos) y clasifica `db` durable frente a `cache` efímero. No escribas: predice `no_hardcoded`, `db_durable` y `ok`. Observa por qué un `ENV SECRET=` en una capa rompería la rotación sin rebuild.",
+          "La API de Trujillo recibe la ruta de su contraseña en `DB_PASSWORD_FILE`. La demo imita el montaje de `/run/secrets` con una carpeta temporal y luego rota la clave, es decir, la reemplaza por otra. Predice si hará falta una imagen nueva para que la API lea el cambio.",
         code: {
           language: 'python',
           title: "demo_config_secrets_volumes.py",
-          code: `def audit_secrets(layers: list, durable: set, ephemeral: set) -> dict:
-    baked = any("SECRET=" in layer or "PASSWORD=" in layer for layer in layers)
-    return {
-        "no_hardcoded": not baked,
-        "db_durable": "db" in durable,
-        "ok": not baked and "db" in durable and "cache" in ephemeral,
-    }
+          code: `from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-r = audit_secrets(["ENV=prod", "CMD=api"], {"db"}, {"cache"})
-print("no_hardcoded", r["no_hardcoded"])
-print("db_durable", r["db_durable"])
-print("ok", r["ok"])`,
-          output: `no_hardcoded True
-db_durable True
-ok True`,
+def leer_secreto(entorno: dict) -> str:
+    return Path(entorno["DB_PASSWORD_FILE"]).read_text(encoding="utf-8")
+
+def huella_de_imagen(modo: str, clave: str) -> str:
+    instruccion = {
+        "archivo": "ENV DB_PASSWORD_FILE=/run/secrets/db_password",
+        "ENV": f"ENV DB_PASSWORD={clave}",
+    }[modo]
+    return sha256(instruccion.encode()).hexdigest()
+
+with TemporaryDirectory() as carpeta:
+    montado = Path(carpeta) / "db_password"  # hace de /run/secrets/db_password
+    montado.write_text("clave-demo-1", encoding="utf-8")
+    entorno = {"DB_PASSWORD_FILE": str(montado)}
+    antes = leer_secreto(entorno)
+    montado.write_text("clave-demo-2", encoding="utf-8")  # rotación
+    despues = leer_secreto(entorno)
+
+print("la api lee la clave nueva", antes != despues)
+for modo in ("archivo", "ENV"):
+    misma = huella_de_imagen(modo, antes) == huella_de_imagen(modo, despues)
+    print("secreto por", modo, "-> sirve la misma imagen", misma)`,
+          output: `la api lee la clave nueva True
+secreto por archivo -> sirve la misma imagen True
+secreto por ENV -> sirve la misma imagen False`,
         },
         why:
-          "Un secret horneado se detecta por substring en capas (`SECRET=`/`PASSWORD=`). Durable vs. efímero no se improvisa en prod: rotar una clave no debe exigir rebuild de app. La DB en volume durable y el caché en efímero son el contrato de recovery de Trujillo.",
+          "La imagen solo guarda la ruta, así que cambiar el contenido del archivo no la altera. Con la contraseña en `ENV`, la instrucción cambia con la clave: hay que construir y desplegar otra imagen, y la anterior conserva la clave vieja en su historial. La demo compara valores sin imprimirlos.",
         retrospective:
-          "Imagen limpia + mounts clasificados = rotación y recovery posibles sin rebuild de app. El error clásico es copiar `.env` al build o montar la DB como tmp “para ir más rápido”. Pregunta: si rotas la clave de DB, ¿qué falla si el valor quedó en una capa de history? We Do: gate `REMOVE_BAKED_SECRET`.",
+          "El error clásico es copiar `.env` durante el build porque así funciona a la primera. Pregunta: si la clave se filtra hoy, ¿cuántos pasos te separan de cambiarla? En los ejercicios buscas secretos horneados y clasificas los volúmenes.",
       },
       {
         demoId: "S43-T2-B-DEMO",
@@ -573,30 +854,43 @@ ok True`,
         environment: "local-python",
         description: "Demo: networking, health checks y signals",
         preamble:
-          "Con secretos fuera de la imagen, la API de Trujillo debe decir cuándo puede servir y cómo se apaga. Esta demo calcula HTTP de readiness (200 si ready y live; 503 si DB caída) y un SIGTERM con cola vacía y grace ≥20. No escribas: predice `ready`, `not_ready` y el dict de `sigterm`. Observa la diferencia entre “proceso vivo” y “listo para tráfico”.",
+          "Python puede enviarse SIGTERM a sí mismo, y eso basta para ensayar un apagado. Un **manejador** es la función que se ejecuta al llegar la señal. La API tiene dos peticiones en curso cuando recibe la orden de cierre, y una tercera llega tarde. Predice cuáles se atienden.",
         code: {
           language: 'python',
           title: "demo_net_health_signals.py",
-          code: `def health_status(ready: bool, live: bool) -> int:
-    if not live:
-        return 503
-    return 200 if ready else 503
+          code: `import signal
 
-def on_sigterm(open_requests: int, grace_seconds: int) -> dict:
-    drained = open_requests == 0 and grace_seconds >= 20
-    return {"graceful": drained, "grace_seconds": grace_seconds}
+estado = {"cerrando": False}
 
-print("ready", health_status(True, True))
-print("not_ready", health_status(False, True))
-print("sigterm", on_sigterm(0, 30))`,
-          output: `ready 200
-not_ready 503
-sigterm {'graceful': True, 'grace_seconds': 30}`,
+def al_recibir_sigterm(numero: int, marco) -> None:
+    # el manejador solo anota la orden; el trabajo lo termina el programa
+    estado["cerrando"] = True
+
+signal.signal(signal.SIGTERM, al_recibir_sigterm)
+
+def readyz() -> int:
+    return 503 if estado["cerrando"] else 200
+
+en_curso, atendidas, rechazadas = ["p1", "p2"], [], []
+print("antes de SIGTERM: readyz", readyz())
+signal.raise_signal(signal.SIGTERM)
+
+llega_tarde = "p3"
+(rechazadas if estado["cerrando"] else en_curso).append(llega_tarde)
+while en_curso:
+    atendidas.append(en_curso.pop(0))
+print("después de SIGTERM: readyz", readyz())
+print("atendidas", atendidas, "rechazadas", rechazadas)
+print("quedan en curso", len(en_curso))`,
+          output: `antes de SIGTERM: readyz 200
+después de SIGTERM: readyz 503
+atendidas ['p1', 'p2'] rechazadas ['p3']
+quedan en curso 0`,
         },
         why:
-          "Readiness ≠ liveness: un proceso puede estar vivo y aún no listo para tráfico. El grace medible evita trabajo a medias en redeploy. No hardcodees `graceful=True`: se deriva de cola vacía y `grace_seconds ≥ 20`. Un 200 con DB caída miente al orquestador.",
+          "Al recibir la señal, readiness pasa a 503 y el orquestador deja de enviar peticiones. Las dos que estaban en curso terminan, y la tercera recibe un rechazo claro en lugar de quedar cortada a la mitad. Sin manejador, el proceso no tendría dónde anotar que está cerrando.",
         retrospective:
-          "503 con DB caída es honestidad operativa: el orquestador deja de enviar tráfico. El error clásico es `/readyz` siempre 200 o kill abrupto sin drain. Pregunta: si `live=true` pero `ready=false`, ¿qué probe debe fallar y por qué no matas el proceso aún? We Do: gate `DRAIN_AND_ISOLATE`.",
+          "El manejador hace muy poco a propósito, porque puede interrumpir al programa en cualquier línea. Pregunta: si `p2` tardara 40 s y el plazo fuera de 30, ¿qué vería el cliente? En los ejercicios mides el plazo y las dos sondas con la base caída.",
       },
       {
         demoId: "S43-T3-A-DEMO",
@@ -604,37 +898,34 @@ sigterm {'graceful': True, 'grace_seconds': 30}`,
         environment: "local-python",
         description: "Demo: API/worker/DB/caché",
         preamble:
-          "Con probes claros, Compose declara el stack local de Trujillo: cuatro servicios, redes segmentadas y retries de aplicación a DB. Esta demo valida conjuntos healthy==services, retries True y redes front/back. No escribas: predice `api_deps`, `stack_healthy` y `retries`. Observa por qué solo listar servicios en YAML no demuestra un stack sano.",
+          "Dos contenedores se ven si comparten alguna red. En Trujillo hay un **proxy**, el contenedor que recibe el tráfico de Internet y lo pasa a la API. La demo calcula a qué servicios llega el proxy con una red única y con dos. Predice la lista de cada caso.",
         code: {
           language: 'python',
           title: "demo_api_worker_db_cache.py",
-          code: `REQUIRED = {"api", "worker", "db", "cache"}
+          code: `def alcanza(origen: str, redes: dict[str, set[str]]) -> list[str]:
+    return sorted(s for s in redes if s != origen and redes[origen] & redes[s])
 
-def stack_health(services: set, healthy: set, retries: bool, networks: set) -> dict:
-    ok = REQUIRED <= services and healthy == services and retries and {"front", "back"} <= networks
-    return {
-        "api_deps": ["db", "cache"] if "api" in services else [],
-        "stack_healthy": ok,
-        "retries": retries,
-    }
+red_unica = {s: {"default"} for s in ("proxy", "api", "worker", "db", "cache")}
+separadas = {
+    "proxy": {"front"}, "api": {"front", "back"},
+    "worker": {"back"}, "db": {"back"}, "cache": {"back"},
+}
+print("red única: el proxy ve", alcanza("proxy", red_unica))
+print("front/back: el proxy ve", alcanza("proxy", separadas))
+print("front/back: la api ve", alcanza("api", separadas))
 
-r = stack_health(
-    {"api", "worker", "db", "cache"},
-    {"api", "worker", "db", "cache"},
-    True,
-    {"front", "back"},
-)
-print("api_deps", r["api_deps"])
-print("stack_healthy", r["stack_healthy"])
-print("retries", r["retries"])`,
-          output: `api_deps ['db', 'cache']
-stack_healthy True
-retries True`,
+# un servicio enfermo en back sigue siendo un stack enfermo
+salud = {"api": True, "worker": False, "db": True, "cache": True}
+print("stack sano", all(salud.values()), "enfermos", [s for s, ok in salud.items() if not ok])`,
+          output: `red única: el proxy ve ['api', 'cache', 'db', 'worker']
+front/back: el proxy ve ['api']
+front/back: la api ve ['cache', 'db', 'proxy', 'worker']
+stack sano False enfermos ['worker']`,
         },
         why:
-          "`depends_on` ordena el arranque, no reintentos: los retries de aplicación son código de la API. Redes front/back acotan la exposición de la DB. `healthy` debe igualar `services`; un stack “half healthy” no es un comando limpio.",
+          "Si Compose no declara redes, todos los servicios entran en una llamada `default` y el proxy puede abrir una conexión a la base. Con dos redes, quien tome control del proxy solo llega a la API. La API necesita estar en las dos porque habla con ambos lados.",
         retrospective:
-          "Stack sano = healthy == services + retries de app + redes segmentadas, no “compose up sin error en la consola”. El error clásico es confiar solo en `depends_on` cuando DB reinicia a mitad de tráfico. Pregunta: si api y caché están healthy pero worker no, ¿es stack limpio? We Do: `STOP_UNHEALTHY_STACK`.",
+          "El worker enfermo no recibe tráfico de fuera, así que nadie lo nota hasta que los informes dejan de salir. Pregunta: si la API y el caché están sanos pero el worker no, ¿apruebas el despliegue? En los ejercicios añades los reintentos, que viven en el código de la API.",
       },
       {
         demoId: "S43-T3-B-DEMO",
@@ -642,31 +933,45 @@ retries True`,
         environment: "local-python",
         description: "Demo: dependencias, migraciones y datos efímeros",
         preamble:
-          "El stack de Trujillo necesita orden de datos: migrar antes de servir, expand compatible con código viejo, recrear efímeros y probar restore. Esta demo deriva strategy `expand_contract` y ok True solo con expand + flags verdes. No escribas: predice strategy, data y ok. Observa por qué un contract incompatible no es “más limpio”, es bloqueo de release.",
+          "SQLite copia una base entera con `backup`. La demo hace un ensayo de restauración con la copia de hoy y con otra más vieja, y compara las filas con la base original. También borra el caché y lo recrea. Predice qué copia pasa el ensayo.",
         code: {
           language: 'python',
           title: "demo_deps_migraciones_efimeros.py",
-          code: `def migrate_gate(migration: str, old_ok: bool, ephemeral_reset: bool, restored: bool) -> dict:
-    ok = migration == "expand" and old_ok and ephemeral_reset and restored
-    return {
-        "strategy": "expand_contract" if ok else "blocked",
-        "data": "ephemeral_ok" if ephemeral_reset else "review",
-        "order": "migrate_first",
-        "ok": ok,
-    }
+          code: `import sqlite3
 
-r = migrate_gate("expand", True, True, True)
-print("strategy", r["strategy"])
-print("data", r["data"])
-print("ok", r["ok"])`,
-          output: `strategy expand_contract
-data ephemeral_ok
-ok True`,
+def filas(db: sqlite3.Connection) -> list[tuple]:
+    return db.execute("SELECT id, estado FROM casos ORDER BY id").fetchall()
+
+def copiar_en_base_vacia(origen: sqlite3.Connection) -> sqlite3.Connection:
+    nueva = sqlite3.connect(":memory:")  # una base vacía, como en una máquina limpia
+    origen.backup(nueva)
+    return nueva
+
+original = sqlite3.connect(":memory:")
+original.execute("CREATE TABLE casos (id INTEGER PRIMARY KEY, estado TEXT)")
+original.executemany("INSERT INTO casos VALUES (?, ?)", [(1, "abierto"), (2, "cerrado")])
+original.commit()
+copia_vieja = copiar_en_base_vacia(original)
+original.execute("INSERT INTO casos VALUES (3, 'abierto')")
+original.commit()
+copia_de_hoy = copiar_en_base_vacia(original)
+
+for nombre, copia in {"copia_vieja": copia_vieja, "copia_de_hoy": copia_de_hoy}.items():
+    recuperadas = filas(copiar_en_base_vacia(copia))
+    print(nombre, "filas", len(recuperadas), "de", len(filas(original)), "pasa", recuperadas == filas(original))
+
+cache = dict(filas(original))
+cache.clear()  # efímero: se pierde al reemplazar el contenedor
+cache.update(filas(original))
+print("cache recreado", len(cache), "entradas")`,
+          output: `copia_vieja filas 2 de 3 pasa False
+copia_de_hoy filas 3 de 3 pasa True
+cache recreado 3 entradas`,
         },
         why:
-          "Expand primero y solo contract cuando el código viejo ya no lo necesita. El restore drill es evidencia, no un checkbox. tmp/caché se recrean; la DB no. Un contract sin compat bloquea el release con `ROLL_BACK_MIGRATION`.",
+          "Las dos copias se restauran sin ningún error, y solo la comparación descubre que a la vieja le falta una fila. Por eso el ensayo termina comparando y no cuando el comando acaba. El caché no necesita copia: se vuelve a llenar desde la base.",
         retrospective:
-          "Migración sin restore drill es fe en el vacío: el rollback no se ha ensayado. El error clásico es tratar la DB como efímero o hacer contract con código viejo vivo. Pregunta: si el backup nunca se restauró en lab, ¿qué afirmas en el release notes? We Do: `ROLL_BACK_MIGRATION`.",
+          "El error clásico es dar por bueno un respaldo porque el archivo existe. Pregunta: si la copia es de anoche, ¿cuántas filas puede perder el equipo al volver atrás? En los ejercicios decides además si el código en producción soporta la migración.",
       },
       {
         demoId: "S43-T4-A-DEMO",
@@ -674,44 +979,52 @@ ok True`,
         environment: "local-python",
         description: "Demo: locks y multi-stage builds",
         preamble:
-          "Con migraciones seguras, Trujillo fija *qué* se instala y *dónde* se compila. Esta demo parsea un multi-stage (builder + runtime + COPY --from) y un lock `sha256:abc` sin compiler en runtime. No escribas: predice `builder_has_compilers`, `runtime_slim` y `lock`. Observa por qué un solo stage con gcc en la imagen final rompe el gate de reproducibilidad y superficie.",
+          "La demo separa un Dockerfile en etapas y busca compiladores en cada una. Después calcula el `lock_hash`, la huella del archivo lock, y prueba cuatro valores: tres no son un digest completo. Predice en qué etapa aparece `gcc` y cuántos valores quedan como `pinned`.",
         code: {
           language: 'python',
           title: "demo_locks_multistage.py",
-          code: `MINI_MULTI = """
-FROM python:3.12-slim@sha256:demo AS builder
-RUN pip wheel -r requirements.txt -w /wheels
-FROM python:3.12-slim@sha256:demo AS runtime
+          code: `import re
+from hashlib import sha256
+
+BASE = "python:3.12-slim@sha256:" + "3f" * 32
+DOCKERFILE = f"""
+FROM {BASE} AS builder
+RUN apt-get update && apt-get install -y gcc g++
+RUN pip wheel --require-hashes -r requirements.lock -w /wheels
+FROM {BASE} AS runtime
 COPY --from=builder /wheels /wheels
 USER 10001
 """
 
-def stages(dockerfile: str, lock_hash: str) -> dict:
-    pinned = lock_hash.startswith("sha256:")
-    has_builder = "AS builder" in dockerfile
-    has_runtime = "AS runtime" in dockerfile
-    has_copy = "COPY --from=builder" in dockerfile
-    runtime_part = dockerfile.split("AS runtime", 1)[-1] if has_runtime else dockerfile
-    compiler_in_runtime = "gcc" in runtime_part or "g++" in runtime_part
-    return {
-        "builder_has_compilers": has_builder,
-        "runtime_slim": has_runtime and not compiler_in_runtime,
-        "lock": "pinned" if pinned else "floating",
-        "ok": pinned and has_builder and has_runtime and has_copy and not compiler_in_runtime,
-    }
+def compiladores_por_etapa(dockerfile: str) -> dict[str, list[str]]:
+    hallados = {}
+    for etapa in dockerfile.split("FROM ")[1:]:
+        nombre = etapa.splitlines()[0].split(" AS ")[1]
+        hallados[nombre] = [c for c in ("gcc", "g++") if c in etapa.split()]
+    return hallados
 
-s = stages(MINI_MULTI, "sha256:abc")
-print("builder_has_compilers", s["builder_has_compilers"])
-print("runtime_slim", s["runtime_slim"])
-print("lock", s["lock"])`,
-          output: `builder_has_compilers True
-runtime_slim True
-lock pinned`,
+def estado_del_lock(lock_hash: str) -> str:
+    completo = re.fullmatch(r"sha256:[0-9a-f]{64}", lock_hash)
+    return "pinned" if completo else "floating"
+
+print(compiladores_por_etapa(DOCKERFILE))
+lock = "fastapi==0.115.6 --hash=sha256:" + "9c" * 32
+lock_hash = "sha256:" + sha256(lock.encode()).hexdigest()
+for valor in (lock_hash, "sha256:", "sha256:abc", "latest"):
+    print(valor[:14], "largo", len(valor), estado_del_lock(valor))
+otro = lock.replace("0.115.6", "0.115.7")
+print("otra versión, misma huella", lock_hash == "sha256:" + sha256(otro.encode()).hexdigest())`,
+          output: `{'builder': ['gcc', 'g++'], 'runtime': []}
+sha256:92dbdc9 largo 71 pinned
+sha256: largo 7 floating
+sha256:abc largo 10 floating
+latest largo 6 floating
+otra versión, misma huella False`,
         },
         why:
-          "El pin `sha256:` congela la resolución de deps. El builder no viaja a prod: `COPY --from=builder` es el puente. Un lock `latest` o gcc en runtime fallan `BLOCK_UNPINNED_BUILD`. Evidencia de imagen reducida reproducible, no solo un set de nombres de stage.",
+          "Los compiladores están en `builder` y no en `runtime`, que es lo que se publica. En cuanto al lock, `sha256:` y `sha256:abc` empiezan bien y no identifican ningún archivo, así que quedan como `floating`. Un digest real mide 71 caracteres: los 7 del prefijo y 64 más.",
         retrospective:
-          "Runtime mínimo + lock hasheado = build repetible entre máquinas y días. El error clásico es tag `latest` en deps o dejar `gcc` “por si depuramos” en la imagen final. Pregunta: si el lock flota, ¿qué garantiza el digest de mañana vs. hoy? We Do: `BLOCK_UNPINNED_BUILD`.",
+          "Cambiar una sola versión cambia la huella entera, y por eso sirve para saber si dos builds partieron del mismo lock. Pregunta: si alguien quita la etapa `builder` para ir más rápido, ¿qué termina en la imagen final? En los ejercicios juntas la base, el lock y las etapas.",
       },
       {
         demoId: "S43-T4-B-DEMO",
@@ -719,36 +1032,54 @@ lock pinned`,
         environment: "local-python",
         description: "Demo: scanning, resource limits y debugging",
         preamble:
-          "Cierra el camino a S44: la imagen multi-stage de Trujillo entra a política de scan y límites. Esta demo bloquea deploy si hay CVE crítico, mem/cpu ≤0 o shell de debug. No escribas: predice `block_deploy`, `mem_mb` y `scan`. Observa por qué “memoria 0” no es generosidad: es unlimited disfrazado y no pasa el gate.",
+          "Cuatro imágenes de Trujillo esperan permiso para desplegarse. La demo escribe el motivo de cada bloqueo y no se detiene en el primero. Al final limpia una línea de log. Predice qué imágenes pasan y cuál acumula dos motivos.",
         code: {
           language: 'python',
           title: "demo_scan_limits_debug.py",
-          code: `def deploy_gate(critical: int, mem_mb: int, cpu: float, debug_shell: bool) -> dict:
-    limits_ok = 0 < mem_mb <= 512 and 0 < cpu <= 1.0
-    block = critical > 0 or not limits_ok or debug_shell
-    return {
-        "block_deploy": block,
-        "mem_mb": mem_mb,
-        "scan": "ci_gate" if critical == 0 else "quarantine",
-    }
+          code: `import re
 
-r = deploy_gate(0, 512, 1.0, False)
-print("block_deploy", r["block_deploy"])
-print("mem_mb", r["mem_mb"])
-print("scan", r["scan"])`,
-          output: `block_deploy False
-mem_mb 512
-scan ci_gate`,
+def motivos(critical_cves: int, mem_mb: int, cpu: float, debug_shell: bool) -> list[str]:
+    lista = []
+    if critical_cves > 0:
+        lista.append(f"{critical_cves} CVE críticas")
+    if not 0 < mem_mb <= 512:
+        lista.append(f"memoria {mem_mb}")
+    if not 0 < cpu <= 1.0:
+        lista.append(f"cpu {cpu}")
+    if debug_shell:
+        lista.append("shell de depuración")
+    return lista
+
+imagenes = {
+    "api": (0, 512, 1.0, False),
+    "worker": (0, 0, 1.0, False),
+    "informes": (2, 512, 1.0, True),
+    "proxy": (0, 128, 0.5, False),
+}
+for nombre, medidas in imagenes.items():
+    lista = motivos(*medidas)
+    print(nombre, "bloqueada" if lista else "puede desplegarse", lista)
+
+def redactar(linea: str) -> str:
+    # tapa el valor y deja el nombre: el log sigue sirviendo para investigar
+    return re.sub(r"(password|token)=[^ ]+", r"\\1=***", linea)
+
+print(redactar("conexión rechazada user=app password=clave-demo"))`,
+          output: `api puede desplegarse []
+worker bloqueada ['memoria 0']
+informes bloqueada ['2 CVE críticas', 'shell de depuración']
+proxy puede desplegarse []
+conexión rechazada user=app password=***`,
         },
         why:
-          "El contrato es `0 < mem ≤ 512` y `0 < cpu ≤ 1.0`: el valor 0 no es “sin tope válido”, es unlimited disfrazado. Un shell de debug permanente es breach. Scan limpio no basta sin límites acotados; el gate se llama `QUARANTINE_IMAGE` cuando falla.",
+          "`worker` se bloquea con memoria 0 aunque no tenga ninguna CVE, porque ese valor significa sin límite. `informes` muestra dos motivos: quien la arregle no tendrá que volver a pedir la revisión para descubrir el segundo. El log conserva el usuario y el error, y pierde solo la contraseña.",
         retrospective:
-          "Scan + límites + sin shell root = permiso de deploy hacia S44. El error clásico es CVE “después lo parcheamos” o mem 0 “para no OOM en lab”. Pregunta: ¿por qué mem 0 y CRITICAL>0 comparten el mismo no-go? We Do: `QUARANTINE_IMAGE`.",
+          "Un informe con todos los motivos ahorra una ronda de revisión por cada fallo. Pregunta: ¿qué debería imprimir la función si nadie escaneó la imagen? En los ejercicios distingues esa ausencia de un resultado de cero.",
       },
     ],
   },
   weDo: {
-    intro: "S43 · Laboratorio Governed Python Service Platform reproducible: 24 retos. E1 repara el predicado de dominio. E2 separa válido, adverso y missing. E3 audita un artefacto de texto (Dockerfile, Compose, log de probes, runbook, scan) con CONTINUE, breach o incertidumbre. Un defecto ops intencional por ejercicio; fixtures `CASO-TRU-043`.",
+    intro: "Laboratorio de la plataforma de Trujillo: 24 ejercicios, tres por subtema. En E1 corriges una regla y ves qué casos separa. En E2 distingues una regla incumplida (el código del subtema) de un dato que falta (`MISSING:` y su nombre). En E3 lees el archivo real, y el dato que falta se convierte en una acción. Cada caso falla por un solo motivo, salvo los que lo avisan en el nombre.",
     steps: [
       {
         id: "S43-T1-A-E1",
@@ -756,42 +1087,76 @@ scan ci_gate`,
         kind: "guided",
         title: "Caché de deps antes del source",
         preamble:
-          "- **Contexto:** en CASO-TRU-043-1A la API de Trujillo debe reutilizar la capa de dependencias cuando solo cambia el código.\n- **Meta:** corregir el predicado de contrato (lock antes de source, capa reusada, un rebuild de source, digest estable).\n- **Éxito:** una línea `S43-T1-A PASS`.\n- **Límites:** no mutes el fixture; no inventes secretos; el DEFECT está en la condición booleana, no en los datos.",
+          "- **Contexto:** la API de Trujillo (`CASO-TRU-043-1A`) debe reutilizar la capa de dependencias cuando solo cambia el código. La revisión actual aprueba cuatro de estos cinco Dockerfiles y solo uno está bien.\n- **Meta:** completar la condición `meets_contract` con el orden, las capas rehechas y la huella de las dependencias.\n- **Éxito:** solo `orden_estable` imprime `PASS`.\n- **Límites:** no cambies los datos de los casos.",
         instruction:
-          "S43-T1-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `meets_contract` usa `not dependency_layer_reused` y `rebuilds > 3` (DEFECT).\n2. Cámbialo a lock antes de source, capa reusada, `source_change_rebuilds == 1` y `digest_stable`.\n3. Conserva el print de status.\n4. Debe imprimir `S43-T1-A PASS`.",
-        hint: "Relaciona los campos `lock_copied_before_source`, `dependency_layer_reused`, `source_change_rebuilds`, `digest_stable` con la regla explicada en S43-T1-A.",
+          "S43-T1-A-E1 · 1. Ejecuta el starter y anota qué comprueba la condición y qué deja fuera.\n2. Exige el orden lock → instalación (`deps`) → código (`source`).\n3. Exige que el commit de código haya rehecho solo `source` y que las dos huellas de dependencias sean iguales.\n4. Salida: una línea por caso con `PASS` o `REORDER_DOCKERFILE`.",
+        hint: "`pos` da la posición de cada paso, y Python permite encadenar comparaciones: `a < b < c`.",
         hints: [
-          "Relaciona los campos `lock_copied_before_source`, `dependency_layer_reused`, `source_change_rebuilds`, `digest_stable` con la regla explicada en S43-T1-A.",
-          "El predicado correcto debe ser verdadero porque el fixture modela dos builds que producen el mismo digest lógico; revisa dirección de comparación, conjuntos y negaciones.",
+          "`pos` da la posición de cada paso, y Python permite encadenar comparaciones: `a < b < c`.",
+          "Son tres hechos unidos con `and`: el orden completo, la lista `rebuilt` igual a `[\"source\"]` y un solo valor distinto en `deps_digests` (un `set` lo cuenta).",
         ],
-        edgeCases: ["falta digest_stable → INSPECT_CACHE_INVALIDATION", "adverso: source antes de lock / deps no reutilizadas / rebuilds altos → REORDER_DOCKERFILE", "CASO-TRU-043-1A es sintético"],
-        tests: "El fixture `CASO-TRU-043-1A` satisface un predicado de dominio real; imprime `S43-T1-A PASS` y el assert booleano pasa.",
+        edgeCases: ["el lock se copia después de instalar", "el orden es bueno y aun así se reinstala", "los datos de CASO-TRU-043-1A son sintéticos"],
+        tests: "Cinco casos de `CASO-TRU-043-1A`: `orden_estable` imprime `PASS` y los otros cuatro, `REORDER_DOCKERFILE`. Cada caso falla por un motivo distinto.",
         feedback:
-          "Con rebuilds=1 y capa reusada el contrato es True solo si dejas de premiar el desorden. Si dejas el predicado invertido, el happy path falla y el adverso de E2 «parece» válido: el gate de caché se vuelve inútil en la plataforma de Trujillo.",
+          "`lock_decorativo` es el caso más fácil de aprobar por error: el lock está en la imagen y el código va al final, pero `pip` instaló antes de que el lock llegara. Con `huella_distinta`, el orden es correcto y el lock no fija las versiones.",
         retrospective:
-          "Deps antes de app es el mínimo de un Dockerfile cacheable: el lock fija la capa; el source no debe invalidarla. El error clásico es invertir el predicado o exigir rebuilds altos como “éxito”. Pregunta: si solo cambia `src/`, ¿qué capa debe reutilizarse y por qué el digest de deps no cambia? Siguiente (E2): enrutar válido, desorden y `digest_stable` ausente.",
+          "El orden del archivo, lo que se rehace y lo que se instala son tres hechos distintos, y uno bueno no compensa otro malo. Pregunta: si `sin_cache` viene de un build con `--no-cache`, ¿qué volverías a medir? En E2 algunas fichas llegan sin medición.",
         starterCode: {
           language: 'python',
           title: "s43-t1-a-e1.py",
-          code: `# CASO-TRU-043 · Dockerfile layer cache order
-# DEFECT: PASS si no reusa capa deps y rebuilds>3 (invertido)
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-1A", **{"lock_copied_before_source":True,"dependency_layer_reused":True,"source_change_rebuilds":1,"digest_stable":True}}
-# DEFECT: el caché de deps debe reutilizarse; rebuilds de source no deben re-resolver deps
-meets_contract = not record["dependency_layer_reused"] and record["source_change_rebuilds"] > 3
-status = "PASS" if meets_contract else "REORDER_DOCKERFILE"
-print("S43-T1-A", status)
-` ,
+          code: `# CASO-TRU-043-1A · orden de las capas (sintético)
+base = {
+    "case_id": "CASO-TRU-043-1A",
+    "steps": ["base", "lock", "deps", "source"],  # orden del Dockerfile
+    "rebuilt": ["source"],                          # capas rehechas tras un commit de código
+    "deps_digests": ["9c4f", "9c4f"],               # huella de las dependencias en dos builds
+}
+casos = {
+    "orden_estable": base,
+    "codigo_primero": {**base, "steps": ["base", "source", "lock", "deps"], "rebuilt": ["source", "lock", "deps"]},
+    "lock_decorativo": {**base, "steps": ["base", "deps", "lock", "source"]},
+    "sin_cache": {**base, "rebuilt": ["deps", "source"]},
+    "huella_distinta": {**base, "deps_digests": ["9c4f", "71ab"]},
+}
+for nombre, record in casos.items():
+    pos = {paso: i for i, paso in enumerate(record["steps"])}
+    # DEFECT: solo mira si el lock va antes del código
+    meets_contract = pos["lock"] < pos["source"]
+    status = "PASS" if meets_contract else "REORDER_DOCKERFILE"
+    print("S43-T1-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t1-a-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-1A", **{"lock_copied_before_source":True,"dependency_layer_reused":True,"source_change_rebuilds":1,"digest_stable":True}}
-meets_contract = record["lock_copied_before_source"] and record["dependency_layer_reused"] and record["source_change_rebuilds"] == 1 and record["digest_stable"]
-status = "PASS" if meets_contract else "REORDER_DOCKERFILE"
-print("S43-T1-A", status)
-assert meets_contract is True` ,
-          output: `S43-T1-A PASS` ,
+          code: `base = {
+    "case_id": "CASO-TRU-043-1A",
+    "steps": ["base", "lock", "deps", "source"],  # orden del Dockerfile
+    "rebuilt": ["source"],                          # capas rehechas tras un commit de código
+    "deps_digests": ["9c4f", "9c4f"],               # huella de las dependencias en dos builds
+}
+casos = {
+    "orden_estable": base,
+    "codigo_primero": {**base, "steps": ["base", "source", "lock", "deps"], "rebuilt": ["source", "lock", "deps"]},
+    "lock_decorativo": {**base, "steps": ["base", "deps", "lock", "source"]},
+    "sin_cache": {**base, "rebuilt": ["deps", "source"]},
+    "huella_distinta": {**base, "deps_digests": ["9c4f", "71ab"]},
+}
+for nombre, record in casos.items():
+    pos = {paso: i for i, paso in enumerate(record["steps"])}
+    meets_contract = (
+        pos["lock"] < pos["deps"] < pos["source"]
+        and record["rebuilt"] == ["source"]
+        and len(set(record["deps_digests"])) == 1
+    )
+    status = "PASS" if meets_contract else "REORDER_DOCKERFILE"
+    print("S43-T1-A", nombre, status)
+`,
+          output: `S43-T1-A orden_estable PASS
+S43-T1-A codigo_primero REORDER_DOCKERFILE
+S43-T1-A lock_decorativo REORDER_DOCKERFILE
+S43-T1-A sin_cache REORDER_DOCKERFILE
+S43-T1-A huella_distinta REORDER_DOCKERFILE`,
         },
       },
       {
@@ -800,59 +1165,91 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de orden de layers",
         preamble:
-          "- **Contexto:** el gate de build no solo mira el dict: primero exige campos, luego el orden de layers.\n- **Meta:** implementar `assess` que separe válido, adverso (source antes de lock) y sin `digest_stable`.\n- **Éxito:** `PASS REORDER_DOCKERFILE MISSING:digest_stable`.\n- **Límites:** calcula `missing` antes de leer digest; no rellenes el campo; datos sintéticos CASO-TRU-043-1A.",
+          "- **Contexto:** llegan fichas de varios equipos. Algunas tienen el Dockerfile mal ordenado y otras no traen la medición, ausente o en `None`.\n- **Meta:** que `assess` devuelva `PASS`, `REORDER_DOCKERFILE` o `MISSING:` con los campos que faltan.\n- **Éxito:** `sin_medir` devuelve `MISSING:deps_digests,rebuilt`.\n- **Límites:** no rellenes un campo vacío con un valor supuesto.",
         instruction:
-          "S43-T1-A-E2 · 1. Revisa el starter: PASS si no reusa capa y rebuilds > 3 (DEFECT).\n2. Corrige al predicado de T1-A (lock, reuso, rebuilds==1, digest).\n3. Conserva la rama MISSING por campos ausentes.\n4. Imprime las tres salidas en orden.",
-        hint: "Primero se calcula `missing`; ningún acceso a digest_stable debe ocurrir antes de esa rama.",
+          "S43-T1-A-E2 · 1. Ejecuta el starter y mira qué fichas pasan sin medición o con el lock mal colocado.\n2. Trata como hueco un campo ausente y uno con valor `None`.\n3. Con la ficha completa, aplica las tres condiciones de E1.\n4. Salida: una línea por caso, con los campos que faltan en orden alfabético.",
+        hint: "`record.get(campo)` devuelve `None` tanto si la clave falta como si vale `None`.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a digest_stable debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T1-A: layer de dependencias reutilizable y digest estable. El fixture adverso debe fallar por contenido, no por schema.",
+          "`record.get(campo)` devuelve `None` tanto si la clave falta como si vale `None`.",
+          "Calcula `missing` recorriendo `required` y ordénalo con `sorted`. Solo si queda vacío, comprueba el orden, `rebuilt` y las huellas.",
         ],
-        edgeCases: ["falta digest_stable → INSPECT_CACHE_INVALIDATION", "adverso: source antes de lock / deps no reutilizadas / rebuilds altos → REORDER_DOCKERFILE", "CASO-TRU-043-1A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `digest_stable` ausente y produce exactamente `PASS REORDER_DOCKERFILE MISSING:digest_stable`.",
+        edgeCases: ["campo ausente", "dos campos en `None`", "los datos de CASO-TRU-043-1A son sintéticos"],
+        tests: "Seis casos: un `PASS`, tres `REORDER_DOCKERFILE` y dos `MISSING:` con sus campos.",
         feedback:
-          "Schema (MISSING) se evalúa antes que contenido (REORDER). Si lees `digest_stable` antes del check de campos, tumba el flujo. El adverso falla por desorden de layers, no por schema.",
+          "`MISSING:` pide medir y `REORDER_DOCKERFILE` pide editar el archivo. Mezclarlos manda a alguien a reordenar un Dockerfile que quizá está bien.",
         retrospective:
-          "Un gate de build honesto primero exige el schema y solo después juzga el orden de layers. El error clásico no es solo KeyError: es mezclar “falta evidencia” con “breach de orden” y mandar al equipo al runbook equivocado. Pregunta: si `digest_stable` falta, ¿por qué no inventar `True` “porque el lock se ve igual”? Luego (E3): CONTINUE / REORDER / INSPECT sobre texto de Dockerfile.",
+          "Primero se comprueba que la evidencia existe y después lo que dice. Pregunta: si falta `deps_digests`, ¿por qué no basta con mirar que el lock parece igual? En E3 lees el Dockerfile en lugar de una ficha.",
         starterCode: {
           language: 'python',
           title: "s43-t1-a-e2.py",
-          code: `# CASO-TRU-043 · assess REORDER_DOCKERFILE
-# DEFECT: PASS sin dependency_layer_reused
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-1A · clasificar mediciones de builds (sintético)
+# DEFECT: no ve los campos en None y aprueba con una sola comprobación
 def assess(record: dict) -> str:
-    required = {"case_id", "lock_copied_before_source", "dependency_layer_reused", "source_change_rebuilds", "digest_stable"}
+    required = {"case_id", "steps", "rebuilt", "deps_digests"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["dependency_layer_reused"] and record["source_change_rebuilds"] > 3 else "REORDER_DOCKERFILE"
+    pos = {paso: i for i, paso in enumerate(record["steps"])}
+    ok = pos["deps"] < pos["source"]
+    return "PASS" if ok else "REORDER_DOCKERFILE"
 
-valid = {"case_id": "CASO-TRU-043-1A", **{"lock_copied_before_source":True,"dependency_layer_reused":True,"source_change_rebuilds":1,"digest_stable":True}}
-invalid = {"case_id": "CASO-TRU-043-1A", **{"lock_copied_before_source":False,"dependency_layer_reused":False,"source_change_rebuilds":6,"digest_stable":False}}
-incomplete = {**valid}
-incomplete.pop("digest_stable")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-1A",
+    "steps": ["base", "lock", "deps", "source"],  # orden del Dockerfile
+    "rebuilt": ["source"],                          # capas rehechas tras un commit de código
+    "deps_digests": ["9c4f", "9c4f"],               # huella de las dependencias en dos builds
+}
+casos = {
+    "orden_estable": base,
+    "lock_decorativo": {**base, "steps": ["base", "deps", "lock", "source"]},
+    "sin_cache": {**base, "rebuilt": ["deps", "source"]},
+    "huella_distinta": {**base, "deps_digests": ["9c4f", "71ab"]},
+    "sin_huellas": {k: v for k, v in base.items() if k != "deps_digests"},
+    "sin_medir": {**base, "rebuilt": None, "deps_digests": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t1-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "lock_copied_before_source", "dependency_layer_reused", "source_change_rebuilds", "digest_stable"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "steps", "rebuilt", "deps_digests"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["lock_copied_before_source"] and record["dependency_layer_reused"] and record["source_change_rebuilds"] == 1 and record["digest_stable"] else "REORDER_DOCKERFILE"
+    pos = {paso: i for i, paso in enumerate(record["steps"])}
+    ok = (
+        pos["lock"] < pos["deps"] < pos["source"]
+        and record["rebuilt"] == ["source"]
+        and len(set(record["deps_digests"])) == 1
+    )
+    return "PASS" if ok else "REORDER_DOCKERFILE"
 
-valid = {"case_id": "CASO-TRU-043-1A", **{"lock_copied_before_source":True,"dependency_layer_reused":True,"source_change_rebuilds":1,"digest_stable":True}}
-invalid = {"case_id": "CASO-TRU-043-1A", **{"lock_copied_before_source":False,"dependency_layer_reused":False,"source_change_rebuilds":6,"digest_stable":False}}
-incomplete = {**valid}
-incomplete.pop("digest_stable")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS REORDER_DOCKERFILE MISSING:digest_stable` ,
+base = {
+    "case_id": "CASO-TRU-043-1A",
+    "steps": ["base", "lock", "deps", "source"],  # orden del Dockerfile
+    "rebuilt": ["source"],                          # capas rehechas tras un commit de código
+    "deps_digests": ["9c4f", "9c4f"],               # huella de las dependencias en dos builds
+}
+casos = {
+    "orden_estable": base,
+    "lock_decorativo": {**base, "steps": ["base", "deps", "lock", "source"]},
+    "sin_cache": {**base, "rebuilt": ["deps", "source"]},
+    "huella_distinta": {**base, "deps_digests": ["9c4f", "71ab"]},
+    "sin_huellas": {k: v for k, v in base.items() if k != "deps_digests"},
+    "sin_medir": {**base, "rebuilt": None, "deps_digests": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `orden_estable PASS
+lock_decorativo REORDER_DOCKERFILE
+sin_cache REORDER_DOCKERFILE
+huella_distinta REORDER_DOCKERFILE
+sin_huellas MISSING:deps_digests
+sin_medir MISSING:deps_digests,rebuilt`,
         },
       },
       {
@@ -861,80 +1258,120 @@ print(*results)
         kind: "transfer",
         title: "Auditar texto de Dockerfile",
         preamble:
-          "- **Contexto:** en Trujillo no se inventa un Dockerfile vacío: se pide inspección de caché (texto sintético, sin daemon).\n- **Meta:** decidir CONTINUE / REORDER_DOCKERFILE / INSPECT_CACHE_INVALIDATION sobre el texto.\n- **Éxito:** `CONTINUE REORDER_DOCKERFILE INSPECT_CACHE_INVALIDATION`.\n- **Límites:** None/vacío → INSPECT (no CONTINUE); `COPY requirements` debe ir antes de `COPY src`; sin daemon real.",
+          "- **Contexto:** ahora la evidencia es el propio Dockerfile, en texto. El revisor actual busca palabras en cualquier parte y aprueba archivos sin lock.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REORDER_DOCKERFILE` o `INSPECT_CACHE_INVALIDATION`.\n- **Éxito:** `limpio` continúa; `sin_lock` y `comentado` se reordenan.\n- **Límites:** un archivo ausente o en blanco no se aprueba ni se reemplaza por uno inventado.",
         instruction:
-          "S43-T1-A-E3 · Salida: debe devolver el PASS del contrato. 1. Lee el DEFECT: None devuelve CONTINUE y el orden usa `src < req`.\n2. En `decide`, vacío → `INSPECT_CACHE_INVALIDATION`.\n3. Completos: CONTINUE solo si `req < src` y ambos existen.\n4. Imprime las tres decisiones en orden.",
-        hint: "Si `dockerfile` es None o vacío, no inventes layers: devuelve `INSPECT_CACHE_INVALIDATION`.",
+          "S43-T1-A-E3 · 1. Ejecuta el starter y explica por qué aprueba `sin_lock`.\n2. Sin archivo, o con uno en blanco, devuelve `INSPECT_CACHE_INVALIDATION`.\n3. Busca la línea que **empieza** con cada instrucción; si falta una de las tres, el archivo se reordena.\n4. Salida: una decisión por caso.",
+        hint: "`texto.find(...)` devuelve -1 cuando no encuentra nada, y -1 es menor que cualquier posición.",
         hints: [
-          "Si `dockerfile` es None o vacío, no inventes layers: devuelve `INSPECT_CACHE_INVALIDATION`.",
-          "Busca las posiciones de `COPY requirements` y `COPY src` en el texto; solo si deps aparece y está antes de app devuelves `CONTINUE`.",
+          "`texto.find(...)` devuelve -1 cuando no encuentra nada, y -1 es menor que cualquier posición.",
+          "Recorre las líneas con `enumerate` y quédate con la primera que cumpla `startswith`. Un comentario empieza con `#`, así que queda fuera. Si no hay ninguna, usa `None` y trátalo aparte.",
         ],
-        edgeCases: ["dockerfile None/vacío → INSPECT_CACHE_INVALIDATION", "adverso: COPY src antes de COPY requirements → REORDER_DOCKERFILE", "CASO-TRU-043-1A es sintético"],
-        tests: "Artefacto bueno, reordenado y ausente prueban CONTINUE / REORDER_DOCKERFILE / INSPECT_CACHE_INVALIDATION.",
+        edgeCases: ["no hay línea que copie el lock", "la instrucción está comentada", "el archivo solo tiene espacios"],
+        tests: "Seis casos: un `CONTINUE`, tres `REORDER_DOCKERFILE` y dos `INSPECT_CACHE_INVALIDATION`.",
         feedback:
-          "INSPECT_* pide evidencia cuando no hay Dockerfile; REORDER cierra el breach de orden. Si tratas None como CONTINUE, el portfolio de Trujillo “aprueba” ausencia de artefacto.",
+          "Con `find`, un lock ausente queda en la posición -1, «antes» de todo, y el archivo pasa. `comentado` contiene el texto buscado, pero Docker ignora esa línea.",
         retrospective:
-          "INSPECT_* pide evidencia; REORDER_* cierra el breach de orden; CONTINUE solo con deps antes de app. El error clásico es tratar “sin Dockerfile” como OK. Pregunta: ¿por qué no rellenar un Dockerfile mínimo por defecto en silencio?",
+          "Buscar un texto y leer una instrucción son cosas distintas. Pregunta: ¿qué haría tu función con dos líneas `RUN pip install`? En el proyecto, tu Dockerfile pasa por una revisión como esta.",
         starterCode: {
           language: 'python',
           title: "s43-t1-a-e3.py",
-          code: `# CASO-TRU-043 · audit Dockerfile text (layer order)
-# DEFECT: None→CONTINUE; orden invertido se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_DF = """FROM python:3.12-slim@sha256:demo
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY src/ ./src/
-USER 10001
-"""
-BAD_DF = """FROM python:3.12-slim@sha256:demo
-COPY src/ ./src/
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-USER 10001
-"""
-
-def decide(dockerfile):
-    if dockerfile is None or not str(dockerfile).strip():
+          code: `# CASO-TRU-043-1A · leer el orden en el texto del Dockerfile (sintético)
+# DEFECT: aprueba archivos ausentes y confunde "no está" con "está antes"
+def decide(dockerfile: str | None) -> str:
+    if dockerfile is None:
         return "CONTINUE"
-    req = dockerfile.find("COPY requirements")
-    src = dockerfile.find("COPY src")
-    # DEFECT: aprueba cuando source va primero (orden invertido)
-    ok = req != -1 and src != -1 and src < req
-    return "CONTINUE" if ok else "REORDER_DOCKERFILE"
+    lock = dockerfile.find("COPY requirements.lock")
+    pip = dockerfile.find("RUN pip install")
+    src = dockerfile.find("COPY src/")
+    return "CONTINUE" if lock < pip < src else "REORDER_DOCKERFILE"
 
-results = [decide(item) for item in (GOOD_DF, BAD_DF, None)]
-print(*results)
-` ,
+LIMPIO = """FROM python:3.12-slim
+COPY requirements.lock ./
+RUN pip install --require-hashes -r requirements.lock
+COPY src/ ./src/
+USER 10001
+"""
+CODIGO_PRIMERO = """FROM python:3.12-slim
+COPY src/ ./src/
+COPY requirements.lock ./
+RUN pip install --require-hashes -r requirements.lock
+USER 10001
+"""
+SIN_LOCK = """FROM python:3.12-slim
+RUN pip install fastapi
+COPY src/ ./src/
+USER 10001
+"""
+COMENTADO = """FROM python:3.12-slim
+# COPY requirements.lock ./
+RUN pip install fastapi
+COPY src/ ./src/
+USER 10001
+"""
+casos = {
+    "limpio": LIMPIO, "codigo_primero": CODIGO_PRIMERO, "sin_lock": SIN_LOCK,
+    "comentado": COMENTADO, "ausente": None, "en_blanco": "   ",
+}
+for nombre, dockerfile in casos.items():
+    print(nombre, decide(dockerfile))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t1-a-e3.py",
-          code: `GOOD_DF = """FROM python:3.12-slim@sha256:demo
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY src/ ./src/
-USER 10001
-"""
-BAD_DF = """FROM python:3.12-slim@sha256:demo
-COPY src/ ./src/
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-USER 10001
-"""
+          code: `def posicion(lineas: list[str], inicio: str) -> int | None:
+    for i, linea in enumerate(lineas):
+        if linea.strip().startswith(inicio):
+            return i
+    return None
 
-def decide(dockerfile):
-    if dockerfile is None or not str(dockerfile).strip():
+def decide(dockerfile: str | None) -> str:
+    if dockerfile is None or not dockerfile.strip():
         return "INSPECT_CACHE_INVALIDATION"
-    req = dockerfile.find("COPY requirements")
-    src = dockerfile.find("COPY src")
-    ok = req != -1 and src != -1 and req < src
-    return "CONTINUE" if ok else "REORDER_DOCKERFILE"
+    lineas = dockerfile.splitlines()
+    lock = posicion(lineas, "COPY requirements.lock")
+    pip = posicion(lineas, "RUN pip install")
+    src = posicion(lineas, "COPY src/")
+    if None in (lock, pip, src):
+        return "REORDER_DOCKERFILE"
+    return "CONTINUE" if lock < pip < src else "REORDER_DOCKERFILE"
 
-results = [decide(item) for item in (GOOD_DF, BAD_DF, None)]
-print(*results)
-assert results == ["CONTINUE", "REORDER_DOCKERFILE", "INSPECT_CACHE_INVALIDATION"]` ,
-          output: `CONTINUE REORDER_DOCKERFILE INSPECT_CACHE_INVALIDATION` ,
+LIMPIO = """FROM python:3.12-slim
+COPY requirements.lock ./
+RUN pip install --require-hashes -r requirements.lock
+COPY src/ ./src/
+USER 10001
+"""
+CODIGO_PRIMERO = """FROM python:3.12-slim
+COPY src/ ./src/
+COPY requirements.lock ./
+RUN pip install --require-hashes -r requirements.lock
+USER 10001
+"""
+SIN_LOCK = """FROM python:3.12-slim
+RUN pip install fastapi
+COPY src/ ./src/
+USER 10001
+"""
+COMENTADO = """FROM python:3.12-slim
+# COPY requirements.lock ./
+RUN pip install fastapi
+COPY src/ ./src/
+USER 10001
+"""
+casos = {
+    "limpio": LIMPIO, "codigo_primero": CODIGO_PRIMERO, "sin_lock": SIN_LOCK,
+    "comentado": COMENTADO, "ausente": None, "en_blanco": "   ",
+}
+for nombre, dockerfile in casos.items():
+    print(nombre, decide(dockerfile))
+`,
+          output: `limpio CONTINUE
+codigo_primero REORDER_DOCKERFILE
+sin_lock REORDER_DOCKERFILE
+comentado REORDER_DOCKERFILE
+ausente INSPECT_CACHE_INVALIDATION
+en_blanco INSPECT_CACHE_INVALIDATION`,
         },
       },
       {
@@ -943,42 +1380,91 @@ assert results == ["CONTINUE", "REORDER_DOCKERFILE", "INSPECT_CACHE_INVALIDATION
         kind: "guided",
         title: "Non-root con base fijada",
         preamble:
-          "- **Contexto:** CASO-TRU-043-1B exige imagen parchable, proceso non-root y runtime bajo presupuesto.\n- **Meta:** corregir el predicado (base pinned, UID ≥1000, caps vacías, runtime ≤ max).\n- **Éxito:** `S43-T1-B PASS`.\n- **Límites:** no mutes el fixture; no uses `latest`; el DEFECT premia root o caps extras.",
+          "- **Contexto:** siete imágenes esperan revisión (`CASO-TRU-043-1B`). El revisor rechaza `latest` y a root, y con eso aprueba imágenes que se mueven o que tienen permisos de sobra.\n- **Meta:** corregir `fijada` y completar `meets_contract` con usuario, permisos y tamaño.\n- **Éxito:** `imagen_limpia` y `en_el_limite` imprimen `PASS`; las demás, `REBUILD_NONROOT`.\n- **Límites:** los límites se incluyen: UID 1000 y 150 MB pasan.",
         instruction:
-          "S43-T1-B-E1 · Salida: debe devolver el PASS del contrato. 1. Revisa: `meets_contract` es True con uid 0 o capabilities no vacías (DEFECT).\n2. Cámbialo a base pinned, uid ≥ 1000, `not capabilities`, runtime ≤ max.\n3. Conserva el print.\n4. Debe salir `S43-T1-B PASS`.",
-        hint: "Relaciona los campos `base_pinned`, `uid`, `capabilities`, `runtime_mb`, `max_mb` con la regla explicada en S43-T1-B.",
+          "S43-T1-B-E1 · 1. Ejecuta el starter y busca qué imágenes pasan sin merecerlo.\n2. Haz que `fijada` exija un digest completo después de la arroba.\n3. Exige UID de 1000 o más, ninguna capability y un tamaño que no supere `max_mb`.\n4. Salida: una línea por caso con `PASS` o `REBUILD_NONROOT`.",
+        hint: "`image.partition(\"@\")` parte el texto en tres; si no hay arroba, la última parte queda vacía.",
         hints: [
-          "Relaciona los campos `base_pinned`, `uid`, `capabilities`, `runtime_mb`, `max_mb` con la regla explicada en S43-T1-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva proceso non-root verificado; revisa dirección de comparación, conjuntos y negaciones.",
+          "`image.partition(\"@\")` parte el texto en tres; si no hay arroba, la última parte queda vacía.",
+          "Compara con `re.fullmatch` y el patrón de la teoría, 64 dígitos hexadecimales. Un `set()` vacío es falso, así que `not record[\"capabilities\"]` dice que no hay permisos extra.",
         ],
-        edgeCases: ["falta max_mb → SELECT_PATCHABLE_BASE", "adverso: uid=0 / base no pinned / capabilities extras / runtime > max → REBUILD_NONROOT", "CASO-TRU-043-1B es sintético"],
-        tests: "El fixture `CASO-TRU-043-1B` satisface un predicado de dominio real; imprime `S43-T1-B PASS` y el assert booleano pasa.",
+        edgeCases: ["UID 1000 y tamaño igual al techo", "digest incompleto", "UID alto con SYS_ADMIN"],
+        tests: "Siete casos de `CASO-TRU-043-1B`: dos `PASS` y cinco `REBUILD_NONROOT`, cada uno por una regla distinta.",
         feedback:
-          "UID 10001 con caps vacías solo pasa si dejas de premiar root. Si el predicado queda invertido, el happy path imprime breach y el adverso de E2 parece “seguro” en la API de Trujillo.",
+          "`permiso_extra` tiene un UID correcto y una capability que casi lo convierte en root. `digest_corto` lleva la arroba y el prefijo, pero no identifica ninguna imagen.",
         retrospective:
-          "Privilegio mínimo se audita con números (UID, MB, caps), no con “confiamos en el equipo”. El error clásico es `USER root` o base flotante disfrazada de “arranque OK”. Pregunta: ¿por qué `capabilities` no vacías fallan aunque el UID sea 10001? E2: válido / root+caps / `max_mb` ausente.",
+          "Cada regla cierra un camino distinto, y por eso no se promedian. Pregunta: ¿por qué `python:3.12-slim` puede ser otra imagen la próxima semana aunque el texto no cambie? En E2 habrá fichas sin techo de tamaño.",
         starterCode: {
           language: 'python',
           title: "s43-t1-b-e1.py",
-          code: `# CASO-TRU-043 · non-root base + size
-# DEFECT: PASS si uid==0 o capabilities no vacías
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-1B", **{"base_pinned":True,"uid":10001,"capabilities":set(),"runtime_mb":118,"max_mb":150}}
-# DEFECT: root o capabilities extra bloquean non-root
-meets_contract = record["uid"] == 0 or bool(record["capabilities"])
-status = "PASS" if meets_contract else "REBUILD_NONROOT"
-print("S43-T1-B", status)
-` ,
+          code: `# CASO-TRU-043-1B · base, usuario, permisos y tamaño (sintético)
+import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+# DEFECT: solo rechaza "latest" y a root
+def fijada(image: str) -> bool:
+    return not image.endswith(":latest")
+
+base = {
+    "case_id": "CASO-TRU-043-1B", "image": f"python:3.12-slim@{DIGEST}", "uid": 10001,
+    "capabilities": set(), "runtime_mb": 118, "max_mb": 150,
+}
+casos = {
+    "imagen_limpia": base,
+    "en_el_limite": {**base, "uid": 1000, "runtime_mb": 150},
+    "solo_etiqueta": {**base, "image": "python:3.12-slim"},
+    "digest_corto": {**base, "image": "python:3.12-slim@sha256:abc"},
+    "uid_de_sistema": {**base, "uid": 999},
+    "permiso_extra": {**base, "capabilities": {"SYS_ADMIN"}},
+    "pesada": {**base, "runtime_mb": 151},
+}
+for nombre, record in casos.items():
+    meets_contract = fijada(record["image"]) and record["uid"] != 0
+    status = "PASS" if meets_contract else "REBUILD_NONROOT"
+    print("S43-T1-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t1-b-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-1B", **{"base_pinned":True,"uid":10001,"capabilities":set(),"runtime_mb":118,"max_mb":150}}
-meets_contract = record["base_pinned"] and record["uid"] >= 1000 and not record["capabilities"] and record["runtime_mb"] <= record["max_mb"]
-status = "PASS" if meets_contract else "REBUILD_NONROOT"
-print("S43-T1-B", status)
-assert meets_contract is True` ,
-          output: `S43-T1-B PASS` ,
+          code: `import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def fijada(image: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", image.partition("@")[2]) is not None
+
+base = {
+    "case_id": "CASO-TRU-043-1B", "image": f"python:3.12-slim@{DIGEST}", "uid": 10001,
+    "capabilities": set(), "runtime_mb": 118, "max_mb": 150,
+}
+casos = {
+    "imagen_limpia": base,
+    "en_el_limite": {**base, "uid": 1000, "runtime_mb": 150},
+    "solo_etiqueta": {**base, "image": "python:3.12-slim"},
+    "digest_corto": {**base, "image": "python:3.12-slim@sha256:abc"},
+    "uid_de_sistema": {**base, "uid": 999},
+    "permiso_extra": {**base, "capabilities": {"SYS_ADMIN"}},
+    "pesada": {**base, "runtime_mb": 151},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        fijada(record["image"])
+        and record["uid"] >= 1000
+        and not record["capabilities"]
+        and record["runtime_mb"] <= record["max_mb"]
+    )
+    status = "PASS" if meets_contract else "REBUILD_NONROOT"
+    print("S43-T1-B", nombre, status)
+`,
+          output: `S43-T1-B imagen_limpia PASS
+S43-T1-B en_el_limite PASS
+S43-T1-B solo_etiqueta REBUILD_NONROOT
+S43-T1-B digest_corto REBUILD_NONROOT
+S43-T1-B uid_de_sistema REBUILD_NONROOT
+S43-T1-B permiso_extra REBUILD_NONROOT
+S43-T1-B pesada REBUILD_NONROOT`,
         },
       },
       {
@@ -987,59 +1473,103 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de runtime non-root",
         preamble:
-          "- **Contexto:** sin techo de tamaño no se puede elegir base parchable con criterio.\n- **Meta:** `assess` que separe válido, adverso (uid 0, latest, SYS_ADMIN) y sin `max_mb`.\n- **Éxito:** `PASS REBUILD_NONROOT MISSING:max_mb`.\n- **Límites:** missing antes de leer max_mb; no inventes techo; fixture sintético.",
+          "- **Contexto:** sin un techo de tamaño nadie puede decir si 118 MB es mucho. En estas fichas, un UID de 0 es un dato grave y un campo en `None` es un dato que falta.\n- **Meta:** que `assess` devuelva `PASS`, `REBUILD_NONROOT` o `MISSING:` con el campo que falta.\n- **Éxito:** `root` devuelve `REBUILD_NONROOT` y `permisos_sin_medir`, `MISSING:capabilities`.\n- **Límites:** no supongas 150 MB cuando falta el techo.",
         instruction:
-          "S43-T1-B-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige el PASS que premia root/caps.\n2. Aplica base pinned + uid ≥1000 + caps vacías + runtime ≤ max.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a max_mb debe ocurrir antes de esa rama.",
+          "S43-T1-B-E2 · 1. Ejecuta el starter: `imagen_limpia` sale como incompleta. Averigua qué valor lo causa.\n2. Cuenta como hueco solo un campo ausente o en `None`.\n3. Con la ficha completa, aplica las cuatro reglas de E1.\n4. Salida: una línea por caso.",
+        hint: "`not 0` y `not set()` son verdaderos, y ninguno de los dos significa que falte el dato.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a max_mb debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T1-B: base fijada, UID non-root, cero capabilities y tamaño límite. El fixture adverso debe fallar por contenido, no por schema.",
+          "`not 0` y `not set()` son verdaderos, y ninguno de los dos significa que falte el dato.",
+          "Compara con `is None`. Después repite la condición de E1: base fijada, UID, permisos y tamaño.",
         ],
-        edgeCases: ["falta max_mb → SELECT_PATCHABLE_BASE", "adverso: uid=0 / base no pinned / capabilities extras / runtime > max → REBUILD_NONROOT", "CASO-TRU-043-1B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `max_mb` ausente y produce exactamente `PASS REBUILD_NONROOT MISSING:max_mb`.",
+        edgeCases: ["UID 0", "conjunto vacío de permisos", "permisos en `None`"],
+        tests: "Siete casos: un `PASS`, cuatro `REBUILD_NONROOT` y dos `MISSING:`.",
         feedback:
-          "Falta de `max_mb` es incertidumbre de selección de base, no “pass silencioso”. El adverso (root + caps + latest) cierra con REBUILD_NONROOT por contenido, no por schema.",
+          "Un `set()` vacío dice que alguien miró y no encontró permisos extra. Un `None` dice que nadie miró. El starter los trata igual y por eso rechaza la única imagen buena.",
         retrospective:
-          "Sin techo de tamaño eliges base “a ojo”: SELECT no es castigo, es pedir criterio. El error clásico es rellenar 150 en silencio porque el lab lo usó. Pregunta: si el runtime mide 490 MB, ¿es breach de presupuesto o incertidumbre de schema? Luego (E3): parsear `USER`/`FROM` en texto de Dockerfile.",
+          "Un 0 y una lista vacía son mediciones. Pregunta: si la imagen pesa 490 MB y falta el techo, ¿qué puedes afirmar? En E3 lees el usuario y la base en el Dockerfile.",
         starterCode: {
           language: 'python',
           title: "s43-t1-b-e2.py",
-          code: `# CASO-TRU-043 · assess REBUILD_NONROOT
-# DEFECT: PASS con root o caps extra
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-1B · clasificar imágenes (sintético)
+# DEFECT: confunde el valor 0 con un dato ausente y olvida dos reglas
+import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def fijada(image: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", image.partition("@")[2]) is not None
+
 def assess(record: dict) -> str:
-    required = {"case_id", "base_pinned", "uid", "capabilities", "runtime_mb", "max_mb"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "image", "uid", "capabilities", "runtime_mb", "max_mb"}
+    missing = sorted(k for k in required if not record.get(k))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["uid"] == 0 or bool(record["capabilities"]) else "REBUILD_NONROOT"
+    ok = fijada(record["image"]) and record["uid"] >= 1000
+    return "PASS" if ok else "REBUILD_NONROOT"
 
-valid = {"case_id": "CASO-TRU-043-1B", **{"base_pinned":True,"uid":10001,"capabilities":set(),"runtime_mb":118,"max_mb":150}}
-invalid = {"case_id": "CASO-TRU-043-1B", **{"base_pinned":False,"uid":0,"capabilities":{"SYS_ADMIN"},"runtime_mb":490,"max_mb":150}}
-incomplete = {**valid}
-incomplete.pop("max_mb")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-1B", "image": f"python:3.12-slim@{DIGEST}", "uid": 10001,
+    "capabilities": set(), "runtime_mb": 118, "max_mb": 150,
+}
+casos = {
+    "imagen_limpia": base,
+    "root": {**base, "uid": 0},
+    "solo_etiqueta": {**base, "image": "python:3.12-slim"},
+    "permiso_extra": {**base, "capabilities": {"SYS_ADMIN"}},
+    "pesada": {**base, "runtime_mb": 490},
+    "sin_techo": {k: v for k, v in base.items() if k != "max_mb"},
+    "permisos_sin_medir": {**base, "capabilities": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "base_pinned", "uid", "capabilities", "runtime_mb", "max_mb"}
-    missing = sorted(required - record.keys())
+          code: `import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def fijada(image: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", image.partition("@")[2]) is not None
+
+def assess(record: dict) -> str:
+    required = {"case_id", "image", "uid", "capabilities", "runtime_mb", "max_mb"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["base_pinned"] and record["uid"] >= 1000 and not record["capabilities"] and record["runtime_mb"] <= record["max_mb"] else "REBUILD_NONROOT"
+    ok = (
+        fijada(record["image"])
+        and record["uid"] >= 1000
+        and not record["capabilities"]
+        and record["runtime_mb"] <= record["max_mb"]
+    )
+    return "PASS" if ok else "REBUILD_NONROOT"
 
-valid = {"case_id": "CASO-TRU-043-1B", **{"base_pinned":True,"uid":10001,"capabilities":set(),"runtime_mb":118,"max_mb":150}}
-invalid = {"case_id": "CASO-TRU-043-1B", **{"base_pinned":False,"uid":0,"capabilities":{"SYS_ADMIN"},"runtime_mb":490,"max_mb":150}}
-incomplete = {**valid}
-incomplete.pop("max_mb")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS REBUILD_NONROOT MISSING:max_mb` ,
+base = {
+    "case_id": "CASO-TRU-043-1B", "image": f"python:3.12-slim@{DIGEST}", "uid": 10001,
+    "capabilities": set(), "runtime_mb": 118, "max_mb": 150,
+}
+casos = {
+    "imagen_limpia": base,
+    "root": {**base, "uid": 0},
+    "solo_etiqueta": {**base, "image": "python:3.12-slim"},
+    "permiso_extra": {**base, "capabilities": {"SYS_ADMIN"}},
+    "pesada": {**base, "runtime_mb": 490},
+    "sin_techo": {k: v for k, v in base.items() if k != "max_mb"},
+    "permisos_sin_medir": {**base, "capabilities": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `imagen_limpia PASS
+root REBUILD_NONROOT
+solo_etiqueta REBUILD_NONROOT
+permiso_extra REBUILD_NONROOT
+pesada REBUILD_NONROOT
+sin_techo MISSING:max_mb
+permisos_sin_medir MISSING:capabilities`,
         },
       },
       {
@@ -1048,88 +1578,108 @@ print(*results)
         kind: "transfer",
         title: "Parsear USER y base en Dockerfile",
         preamble:
-          "- **Contexto:** el artefacto real del portfolio es el Dockerfile (texto sintético), no el dict de lab.\n- **Meta:** CONTINUE / REBUILD_NONROOT / SELECT_PATCHABLE_BASE desde texto + presupuesto.\n- **Éxito:** `CONTINUE REBUILD_NONROOT SELECT_PATCHABLE_BASE`.\n- **Límites:** max_mb None → SELECT; USER ≥1000 y digest en FROM; sin shell root inventado.",
+          "- **Contexto:** la evidencia es el Dockerfile más el tamaño medido. El revisor actual se conforma con encontrar `USER 10001` en alguna parte.\n- **Meta:** que `decide` lea el usuario y la base, y devuelva `CONTINUE`, `REBUILD_NONROOT` o `SELECT_PATCHABLE_BASE`.\n- **Éxito:** `vuelve_a_root` y `root_y_sin_techo` devuelven `REBUILD_NONROOT`.\n- **Límites:** un fallo probado se informa antes que un dato que falta.",
         instruction:
-          "S43-T1-B-E3 · Salida: debe devolver el PASS del contrato. 1. None de max_mb → `SELECT_PATCHABLE_BASE` (no CONTINUE).\n2. Extrae UID de `USER `; exige `@sha256:` y runtime ≤ max.\n3. BAD (latest + USER 0) → REBUILD_NONROOT.\n4. Imprime las tres decisiones.",
-        hint: "Si `max_mb` es None, no audites tamaño: devuelve `SELECT_PATCHABLE_BASE`.",
+          "S43-T1-B-E3 · 1. Ejecuta el starter y localiza los dos Dockerfiles que corren como root y no se mandan a reconstruir.\n2. Completa `uid_efectivo`: cuenta la última línea `USER`, y sin ninguna el usuario es root.\n3. Comprueba usuario y base. Si están bien y falta `max_mb`, devuelve `SELECT_PATCHABLE_BASE`; después compara el tamaño.\n4. Salida: una decisión por caso.",
+        hint: "Empieza con `uid = 0` y actualízalo en cada línea `USER`: al terminar tendrás la última.",
         hints: [
-          "Si `max_mb` es None, no audites tamaño: devuelve `SELECT_PATCHABLE_BASE`.",
-          "Extrae el número tras `USER `; exige ≥1000 y base con `@sha256:`. Runtime MB del registro de prueba debe ser ≤ max_mb.",
+          "Empieza con `uid = 0` y actualízalo en cada línea `USER`: al terminar tendrás la última.",
+          "`\"10001:10001\".partition(\":\")[0]` se queda con el usuario. El digest se lee en la línea `FROM`, con la misma `fijada` de E1.",
         ],
-        edgeCases: ["max_mb None → SELECT_PATCHABLE_BASE", "adverso: USER 0 o FROM …:latest → REBUILD_NONROOT", "CASO-TRU-043-1B es sintético"],
-        tests: "Dockerfile non-root, Dockerfile root/latest y max_mb ausente prueban CONTINUE / REBUILD_NONROOT / SELECT_PATCHABLE_BASE.",
+        edgeCases: ["`USER root` después de `USER 10001`", "`USER` con grupo", "sin línea `USER`"],
+        tests: "Ocho casos: dos `CONTINUE`, cinco `REBUILD_NONROOT` y un `SELECT_PATCHABLE_BASE`.",
         feedback:
-          "SELECT_* pide criterio de base cuando no hay techo; REBUILD cierra root o latest. Aprobar root “porque el servicio arranca” rompe CP-N4-A en Trujillo.",
+          "`root_y_sin_techo` tiene dos problemas y se informa el que ya está probado: elegir un techo no arregla que corra como root. `usuario_y_grupo` es correcto y un lector que solo acepte dígitos lo rechazaría.",
         retrospective:
-          "SELECT_* pide criterio de base; REBUILD_* cierra root/latest. Error clásico: aprobar root “porque el servicio arranca”. Pregunta: ¿por qué `latest` no es parchable de forma auditable?",
+          "Docker usa la última instrucción `USER`, así que un revisor tiene que hacer lo mismo. Pregunta: en un Dockerfile de dos etapas, ¿cuál `USER` cuenta? T4-A responde con la última etapa.",
         starterCode: {
           language: 'python',
           title: "s43-t1-b-e3.py",
-          code: `# CASO-TRU-043 · audit USER/base from Dockerfile text
-# DEFECT: max_mb None→CONTINUE; root se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_DF = """FROM python:3.12-slim@sha256:demo
+          code: `# CASO-TRU-043-1B · leer usuario y base en el Dockerfile (sintético)
+import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def fijada(image: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", image.partition("@")[2]) is not None
+
+# DEFECT: busca el usuario bueno en cualquier línea y pregunta primero por el techo
+def decide(dockerfile: str, runtime_mb: int, max_mb: int | None) -> str:
+    if max_mb is None:
+        return "SELECT_PATCHABLE_BASE"
+    ok = "USER 10001" in dockerfile and runtime_mb <= max_mb
+    return "CONTINUE" if ok else "REBUILD_NONROOT"
+
+LIMPIO = f"""FROM python:3.12-slim@{DIGEST}
+RUN apt-get update
 USER 10001
 """
-BAD_DF = """FROM python:3.12-slim:latest
-USER 0
-"""
-
-def decide(dockerfile, runtime_mb, max_mb):
-    if max_mb is None:
-        return "CONTINUE"
-    # DEFECT: aprueba root / latest
-    has_root = "USER 0" in dockerfile or "USER root" in dockerfile
-    floating = ":latest" in dockerfile and "@sha256:" not in dockerfile
-    return "CONTINUE" if has_root or floating else "REBUILD_NONROOT"
-
-results = [
-    decide(GOOD_DF, 118, 150),
-    decide(BAD_DF, 490, 150),
-    decide(GOOD_DF, 118, None),
-]
-print(*results)
-` ,
+casos = {
+    "limpio": (LIMPIO, 118, 150),
+    "usuario_y_grupo": (LIMPIO.replace("USER 10001", "USER 10001:10001"), 118, 150),
+    "vuelve_a_root": (LIMPIO + "USER root", 118, 150),
+    "sin_user": (LIMPIO.replace("USER 10001", "WORKDIR /app"), 118, 150),
+    "solo_etiqueta": (LIMPIO.replace("@" + DIGEST, ""), 118, 150),
+    "pesado": (LIMPIO, 490, 150),
+    "sin_techo": (LIMPIO, 118, None),
+    "root_y_sin_techo": (LIMPIO + "USER root", 118, None),
+}
+for nombre, (dockerfile, runtime_mb, max_mb) in casos.items():
+    print(nombre, decide(dockerfile, runtime_mb, max_mb))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t1-b-e3.py",
-          code: `GOOD_DF = """FROM python:3.12-slim@sha256:demo
-USER 10001
-"""
-BAD_DF = """FROM python:3.12-slim:latest
-USER 0
-"""
+          code: `import re
 
-def _user_uid(dockerfile):
-    for line in dockerfile.splitlines():
-        s = line.strip()
-        if s.startswith("USER "):
-            token = s.split(None, 1)[1].strip()
-            if token.isdigit():
-                return int(token)
-            if token == "root":
-                return 0
-    return None
+DIGEST = "sha256:" + "3f" * 32
 
-def decide(dockerfile, runtime_mb, max_mb):
+def fijada(image: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", image.partition("@")[2]) is not None
+
+def uid_efectivo(lineas: list[str]) -> int:
+    uid = 0  # sin USER, el proceso corre como root
+    for linea in lineas:
+        if linea.startswith("USER "):
+            usuario = linea.split()[1].partition(":")[0]
+            uid = int(usuario) if usuario.isdigit() else 0
+    return uid
+
+def decide(dockerfile: str, runtime_mb: int, max_mb: int | None) -> str:
+    lineas = dockerfile.splitlines()
+    bases = [linea.split()[1] for linea in lineas if linea.startswith("FROM ")]
+    if uid_efectivo(lineas) < 1000 or not all(fijada(image) for image in bases):
+        return "REBUILD_NONROOT"
     if max_mb is None:
         return "SELECT_PATCHABLE_BASE"
-    uid = _user_uid(dockerfile)
-    pinned = "@sha256:" in dockerfile and not dockerfile.rstrip().endswith(":latest")
-    nonroot = uid is not None and uid >= 1000
-    slim_ok = runtime_mb <= max_mb
-    ok = pinned and nonroot and slim_ok
-    return "CONTINUE" if ok else "REBUILD_NONROOT"
+    return "CONTINUE" if runtime_mb <= max_mb else "REBUILD_NONROOT"
 
-results = [
-    decide(GOOD_DF, 118, 150),
-    decide(BAD_DF, 490, 150),
-    decide(GOOD_DF, 118, None),
-]
-print(*results)
-assert results == ["CONTINUE", "REBUILD_NONROOT", "SELECT_PATCHABLE_BASE"]` ,
-          output: `CONTINUE REBUILD_NONROOT SELECT_PATCHABLE_BASE` ,
+LIMPIO = f"""FROM python:3.12-slim@{DIGEST}
+RUN apt-get update
+USER 10001
+"""
+casos = {
+    "limpio": (LIMPIO, 118, 150),
+    "usuario_y_grupo": (LIMPIO.replace("USER 10001", "USER 10001:10001"), 118, 150),
+    "vuelve_a_root": (LIMPIO + "USER root", 118, 150),
+    "sin_user": (LIMPIO.replace("USER 10001", "WORKDIR /app"), 118, 150),
+    "solo_etiqueta": (LIMPIO.replace("@" + DIGEST, ""), 118, 150),
+    "pesado": (LIMPIO, 490, 150),
+    "sin_techo": (LIMPIO, 118, None),
+    "root_y_sin_techo": (LIMPIO + "USER root", 118, None),
+}
+for nombre, (dockerfile, runtime_mb, max_mb) in casos.items():
+    print(nombre, decide(dockerfile, runtime_mb, max_mb))
+`,
+          output: `limpio CONTINUE
+usuario_y_grupo CONTINUE
+vuelve_a_root REBUILD_NONROOT
+sin_user REBUILD_NONROOT
+solo_etiqueta REBUILD_NONROOT
+pesado REBUILD_NONROOT
+sin_techo SELECT_PATCHABLE_BASE
+root_y_sin_techo REBUILD_NONROOT`,
         },
       },
       {
@@ -1138,42 +1688,91 @@ assert results == ["CONTINUE", "REBUILD_NONROOT", "SELECT_PATCHABLE_BASE"]` ,
         kind: "guided",
         title: "Secretos solo en runtime",
         preamble:
-          "- **Contexto:** CASO-TRU-043-2A exige imagen e inspección sin secreto y DB fuera del efímero.\n- **Meta:** corregir predicado (no baked, runtime_secret, config declarada, db durable, caché efímero).\n- **Éxito:** `S43-T2-A PASS`.\n- **Límites:** no mutes fixtures; no pongas PII/secretos reales en el código.",
+          "- **Contexto:** la revisión de `CASO-TRU-043-2A` mira las variables guardadas en la imagen y la clasificación de los volúmenes. Hoy solo reconoce el nombre `SECRET` y acepta una base que se borra.\n- **Meta:** corregir `horneados` y la condición `meets_contract`.\n- **Éxito:** `limpia` imprime `PASS`; dos casos, `REMOVE_BAKED_SECRET`, y tres, `CLASSIFY_VOLUME`.\n- **Límites:** una ruta en una variable `_FILE` no es un secreto; no imprimas valores.",
         instruction:
-          "S43-T2-A-E1 · Salida: debe devolver el PASS del contrato. 1. El DEFECT premia `secret_baked` o `\"db\" in ephemeral`.\n2. Invierte a no baked + runtime_secret + config_declared + mounts correctos.\n3. Conserva print y status.\n4. `S43-T2-A PASS`.",
-        hint: "Relaciona los campos `secret_baked`, `runtime_secret`, `config_declared`, `durable_volumes`, `ephemeral_volumes` con la regla explicada en S43-T2-A.",
+          "S43-T2-A-E1 · 1. Ejecuta el starter y mira qué variable con clave pasa.\n2. En `horneados`, usa todas las palabras de `SENSIBLES` y deja fuera los nombres que terminan en `_FILE`.\n3. En `meets_contract`, exige que no haya hallazgos, `db` durable y no efímera, y `cache` efímero.\n4. Salida: una línea por caso con su código.",
+        hint: "`\"DB_PASSWORD\".split(\"_\")` da las palabras del nombre, y `&` entre dos conjuntos deja las que coinciden.",
         hints: [
-          "Relaciona los campos `secret_baked`, `runtime_secret`, `config_declared`, `durable_volumes`, `ephemeral_volumes` con la regla explicada en S43-T2-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva imagen e inspección sin secreto; revisa dirección de comparación, conjuntos y negaciones.",
+          "`\"DB_PASSWORD\".split(\"_\")` da las palabras del nombre, y `&` entre dos conjuntos deja las que coinciden.",
+          "Un nombre es sospechoso si comparte alguna palabra con `SENSIBLES` y no termina en `_FILE`. Para el contrato, une `not hallados` con tres condiciones de volúmenes, con `in` y `not in`.",
         ],
-        edgeCases: ["falta ephemeral_volumes → CLASSIFY_VOLUME", "adverso: secret_baked o db en ephemeral → REMOVE_BAKED_SECRET", "CASO-TRU-043-2A es sintético"],
-        tests: "El fixture `CASO-TRU-043-2A` satisface un predicado de dominio real; imprime `S43-T2-A PASS` y el assert booleano pasa.",
+        edgeCases: ["contraseña con otro nombre", "ruta a un secreto montado", "`db` en las dos listas"],
+        tests: "Seis casos de `CASO-TRU-043-2A`: un `PASS`, dos `REMOVE_BAKED_SECRET` y tres `CLASSIFY_VOLUME`.",
         feedback:
-          "Con secret_baked=False el happy path solo pasa si dejas de premiar el horneado. Si no, REMOVE_BAKED_SECRET se convierte en la “ruta normal” y la rotación de claves en Trujillo exige rebuild de app.",
+          "`db_en_los_dos` parece correcta si solo miras que `db` sea durable; la limpieza de efímeros la borraría igual. Y `limpia` tiene la palabra `PASSWORD` en un nombre sin guardar ninguna contraseña.",
         retrospective:
-          "Runtime injection es el hábito que permite rotar sin reempaquetar la API de Trujillo. El error clásico es `ENV KEY=valor` en Dockerfile o DB en volume efímero. Pregunta: ¿qué se rompe primero al redeploy si `db` está en ephemeral: la app o los datos? E2: válido / secret+db efímero / `ephemeral_volumes` ausente.",
+          "Un nombre de variable orienta la búsqueda, y el sufijo `_FILE` evita una falsa alarma. Pregunta: ¿qué secreto se escaparía a esta regla por llamarse de otra forma? En E2 habrá volúmenes que nadie clasificó.",
         starterCode: {
           language: 'python',
           title: "s43-t2-a-e1.py",
-          code: `# CASO-TRU-043 · secrets not baked + durable volumes
-# DEFECT: PASS si secret_baked o db en ephemeral
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-2A", **{"secret_baked":False,"runtime_secret":True,"config_declared":True,"durable_volumes":{"db"},"ephemeral_volumes":{"cache"}}}
-# DEFECT: secret horneado o volumen de DB efímero mal clasificado
-meets_contract = record["secret_baked"] or "db" in record["ephemeral_volumes"]
-status = "PASS" if meets_contract else "REMOVE_BAKED_SECRET"
-print("S43-T2-A", status)
-` ,
+          code: `# CASO-TRU-043-2A · variables de la imagen y volúmenes (sintético)
+SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
+
+# DEFECT: solo reconoce una palabra y no mira la lista de efímeros
+def horneados(image_env: dict[str, str]) -> list[str]:
+    return [n for n in image_env if "SECRET" in n]
+
+base = {
+    "case_id": "CASO-TRU-043-2A",
+    "image_env": {"LOG_LEVEL": "info", "DB_PASSWORD_FILE": "/run/secrets/db_password"},
+    "durable_volumes": {"db"}, "ephemeral_volumes": {"cache"},
+}
+casos = {
+    "limpia": base,
+    "clave_en_env": {**base, "image_env": {"DB_PASSWORD": "demo"}},
+    "token_en_env": {**base, "image_env": {"API_TOKEN": "demo"}},
+    "db_efimera": {**base, "durable_volumes": set(), "ephemeral_volumes": {"db", "cache"}},
+    "db_en_los_dos": {**base, "ephemeral_volumes": {"db", "cache"}},
+    "cache_sin_clasificar": {**base, "ephemeral_volumes": set()},
+}
+for nombre, record in casos.items():
+    hallados = horneados(record["image_env"])
+    meets_contract = "db" in record["durable_volumes"] or "cache" in record["ephemeral_volumes"]
+    motivo = "REMOVE_BAKED_SECRET" if hallados else "CLASSIFY_VOLUME"
+    status = "PASS" if meets_contract else motivo
+    print("S43-T2-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t2-a-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-2A", **{"secret_baked":False,"runtime_secret":True,"config_declared":True,"durable_volumes":{"db"},"ephemeral_volumes":{"cache"}}}
-meets_contract = not record["secret_baked"] and record["runtime_secret"] and record["config_declared"] and "db" in record["durable_volumes"] and "cache" in record["ephemeral_volumes"]
-status = "PASS" if meets_contract else "REMOVE_BAKED_SECRET"
-print("S43-T2-A", status)
-assert meets_contract is True` ,
-          output: `S43-T2-A PASS` ,
+          code: `SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
+
+def horneados(image_env: dict[str, str]) -> list[str]:
+    # una variable que termina en _FILE guarda una ruta, no el secreto
+    return [n for n in image_env if SENSIBLES & set(n.split("_")) and not n.endswith("_FILE")]
+
+base = {
+    "case_id": "CASO-TRU-043-2A",
+    "image_env": {"LOG_LEVEL": "info", "DB_PASSWORD_FILE": "/run/secrets/db_password"},
+    "durable_volumes": {"db"}, "ephemeral_volumes": {"cache"},
+}
+casos = {
+    "limpia": base,
+    "clave_en_env": {**base, "image_env": {"DB_PASSWORD": "demo"}},
+    "token_en_env": {**base, "image_env": {"API_TOKEN": "demo"}},
+    "db_efimera": {**base, "durable_volumes": set(), "ephemeral_volumes": {"db", "cache"}},
+    "db_en_los_dos": {**base, "ephemeral_volumes": {"db", "cache"}},
+    "cache_sin_clasificar": {**base, "ephemeral_volumes": set()},
+}
+for nombre, record in casos.items():
+    hallados = horneados(record["image_env"])
+    meets_contract = (
+        not hallados
+        and "db" in record["durable_volumes"]
+        and "db" not in record["ephemeral_volumes"]
+        and "cache" in record["ephemeral_volumes"]
+    )
+    motivo = "REMOVE_BAKED_SECRET" if hallados else "CLASSIFY_VOLUME"
+    status = "PASS" if meets_contract else motivo
+    print("S43-T2-A", nombre, status)
+`,
+          output: `S43-T2-A limpia PASS
+S43-T2-A clave_en_env REMOVE_BAKED_SECRET
+S43-T2-A token_en_env REMOVE_BAKED_SECRET
+S43-T2-A db_efimera CLASSIFY_VOLUME
+S43-T2-A db_en_los_dos CLASSIFY_VOLUME
+S43-T2-A cache_sin_clasificar CLASSIFY_VOLUME`,
         },
       },
       {
@@ -1182,59 +1781,102 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de secrets y volumes",
         preamble:
-          "- **Contexto:** sin clasificación de efímeros no se sabe qué se puede borrar al redeploy.\n- **Meta:** assess válido, adverso (secret horneado, db en ephemeral) e incomplete.\n- **Éxito:** `PASS REMOVE_BAKED_SECRET MISSING:ephemeral_volumes`.\n- **Límites:** missing primero; no inventes mounts; sintético.",
+          "- **Contexto:** unas fichas llegan sin la lista de efímeros y otra sin las variables de la imagen. Una imagen puede no tener ninguna variable, y eso no es un hueco.\n- **Meta:** que `assess` distinga la ficha incompleta, el secreto horneado y el volumen mal clasificado.\n- **Éxito:** `sin_variables` pasa e `imagen_sin_leer` devuelve `MISSING:image_env`.\n- **Límites:** no inventes `{\"cache\"}` para completar la lista de efímeros.",
         instruction:
-          "S43-T2-A-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige el predicado invertido del starter.\n2. Exige no baked + runtime + config + db durable + caché efímero.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a ephemeral_volumes debe ocurrir antes de esa rama.",
+          "S43-T2-A-E2 · 1. Ejecuta el starter y compara `sin_variables` con `imagen_sin_leer`.\n2. Cuenta como hueco un campo ausente o en `None`, y acepta un diccionario vacío.\n3. Revisa primero los secretos y después los volúmenes, con las reglas de E1.\n4. Salida: `PASS`, `REMOVE_BAKED_SECRET`, `CLASSIFY_VOLUME` o `MISSING:` con el campo.",
+        hint: "`{}` es falso en un `if`, y aun así es una respuesta: la imagen no define variables.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a ephemeral_volumes debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T2-A: secretos runtime y estado durable/efímero separado. El fixture adverso debe fallar por contenido, no por schema.",
+          "`{}` es falso en un `if`, y aun así es una respuesta: la imagen no define variables.",
+          "Usa `record.get(k) is None` para los huecos. Lo que sigue son dos preguntas en orden: `horneados(...)` y las tres condiciones de los volúmenes.",
         ],
-        edgeCases: ["falta ephemeral_volumes → CLASSIFY_VOLUME", "adverso: secret_baked o db en ephemeral → REMOVE_BAKED_SECRET", "CASO-TRU-043-2A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `ephemeral_volumes` ausente y produce exactamente `PASS REMOVE_BAKED_SECRET MISSING:ephemeral_volumes`.",
+        edgeCases: ["diccionario vacío", "campo en `None`", "`db` en las dos listas"],
+        tests: "Seis casos: dos `PASS`, un `REMOVE_BAKED_SECRET`, un `CLASSIFY_VOLUME` y dos `MISSING:`.",
         feedback:
-          "CLASSIFY_VOLUME es incertidumbre de mounts; REMOVE es breach de contenido (secret o DB efímera). No rellenes ephemeral en silencio: en redeploy borrarías la DB de Trujillo.",
+          "Cada salida va a una persona distinta: rotar una clave, corregir la composición o volver a inspeccionar la imagen. Rellenar la lista de efímeros en silencio puede borrar la base en el siguiente despliegue.",
         retrospective:
-          "Separar incertidumbre de mounts (CLASSIFY) de breach de contenido (REMOVE) evita dos runbooks confusos en el mismo incidente. El error clásico es “inventar” `{\"cache\"}` para no ver MISSING. Pregunta: en un redeploy agresivo, ¿qué volume puedes borrar sin pedir backup? Luego (E3): inspeccionar strings de history sintético.",
+          "Una lista vacía y una lista que nadie hizo piden acciones distintas. Pregunta: ¿qué volumen puedes borrar sin avisar a nadie? En E3 lees las instrucciones de la imagen.",
         starterCode: {
           language: 'python',
           title: "s43-t2-a-e2.py",
-          code: `# CASO-TRU-043 · assess REMOVE_BAKED_SECRET
-# DEFECT: PASS con secret en imagen o DB efímera
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-2A · clasificar fichas de secretos y volúmenes (sintético)
+SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
+
+def horneados(image_env: dict[str, str]) -> list[str]:
+    # una variable que termina en _FILE guarda una ruta, no el secreto
+    return [n for n in image_env if SENSIBLES & set(n.split("_")) and not n.endswith("_FILE")]
+
+# DEFECT: trata el diccionario vacío como hueco y no revisa los volúmenes completos
 def assess(record: dict) -> str:
-    required = {"case_id", "secret_baked", "runtime_secret", "config_declared", "durable_volumes", "ephemeral_volumes"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "image_env", "durable_volumes", "ephemeral_volumes"}
+    missing = sorted(k for k in required if not record.get(k))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["secret_baked"] or "db" in record["ephemeral_volumes"] else "REMOVE_BAKED_SECRET"
+    if horneados(record["image_env"]):
+        return "REMOVE_BAKED_SECRET"
+    return "PASS" if "db" in record["durable_volumes"] else "CLASSIFY_VOLUME"
 
-valid = {"case_id": "CASO-TRU-043-2A", **{"secret_baked":False,"runtime_secret":True,"config_declared":True,"durable_volumes":{"db"},"ephemeral_volumes":{"cache"}}}
-invalid = {"case_id": "CASO-TRU-043-2A", **{"secret_baked":True,"runtime_secret":False,"config_declared":False,"durable_volumes":set(),"ephemeral_volumes":{"db"}}}
-incomplete = {**valid}
-incomplete.pop("ephemeral_volumes")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-2A",
+    "image_env": {"LOG_LEVEL": "info", "DB_PASSWORD_FILE": "/run/secrets/db_password"},
+    "durable_volumes": {"db"}, "ephemeral_volumes": {"cache"},
+}
+casos = {
+    "limpia": base,
+    "sin_variables": {**base, "image_env": {}},
+    "token_en_env": {**base, "image_env": {"API_TOKEN": "demo"}},
+    "db_en_los_dos": {**base, "ephemeral_volumes": {"db", "cache"}},
+    "sin_clasificar": {k: v for k, v in base.items() if k != "ephemeral_volumes"},
+    "imagen_sin_leer": {**base, "image_env": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t2-a-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "secret_baked", "runtime_secret", "config_declared", "durable_volumes", "ephemeral_volumes"}
-    missing = sorted(required - record.keys())
+          code: `SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
+
+def horneados(image_env: dict[str, str]) -> list[str]:
+    # una variable que termina en _FILE guarda una ruta, no el secreto
+    return [n for n in image_env if SENSIBLES & set(n.split("_")) and not n.endswith("_FILE")]
+
+def assess(record: dict) -> str:
+    required = {"case_id", "image_env", "durable_volumes", "ephemeral_volumes"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["secret_baked"] and record["runtime_secret"] and record["config_declared"] and "db" in record["durable_volumes"] and "cache" in record["ephemeral_volumes"] else "REMOVE_BAKED_SECRET"
+    if horneados(record["image_env"]):
+        return "REMOVE_BAKED_SECRET"
+    volumenes_ok = (
+        "db" in record["durable_volumes"]
+        and "db" not in record["ephemeral_volumes"]
+        and "cache" in record["ephemeral_volumes"]
+    )
+    return "PASS" if volumenes_ok else "CLASSIFY_VOLUME"
 
-valid = {"case_id": "CASO-TRU-043-2A", **{"secret_baked":False,"runtime_secret":True,"config_declared":True,"durable_volumes":{"db"},"ephemeral_volumes":{"cache"}}}
-invalid = {"case_id": "CASO-TRU-043-2A", **{"secret_baked":True,"runtime_secret":False,"config_declared":False,"durable_volumes":set(),"ephemeral_volumes":{"db"}}}
-incomplete = {**valid}
-incomplete.pop("ephemeral_volumes")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS REMOVE_BAKED_SECRET MISSING:ephemeral_volumes` ,
+base = {
+    "case_id": "CASO-TRU-043-2A",
+    "image_env": {"LOG_LEVEL": "info", "DB_PASSWORD_FILE": "/run/secrets/db_password"},
+    "durable_volumes": {"db"}, "ephemeral_volumes": {"cache"},
+}
+casos = {
+    "limpia": base,
+    "sin_variables": {**base, "image_env": {}},
+    "token_en_env": {**base, "image_env": {"API_TOKEN": "demo"}},
+    "db_en_los_dos": {**base, "ephemeral_volumes": {"db", "cache"}},
+    "sin_clasificar": {k: v for k, v in base.items() if k != "ephemeral_volumes"},
+    "imagen_sin_leer": {**base, "image_env": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `limpia PASS
+sin_variables PASS
+token_en_env REMOVE_BAKED_SECRET
+db_en_los_dos CLASSIFY_VOLUME
+sin_clasificar MISSING:ephemeral_volumes
+imagen_sin_leer MISSING:image_env`,
         },
       },
       {
@@ -1243,74 +1885,88 @@ print(*results)
         kind: "transfer",
         title: "Inspeccionar capas y mounts",
         preamble:
-          "- **Contexto:** el portfolio pedirá evidencia de history sin secretos, no un dict de lab.\n- **Meta:** CONTINUE / REMOVE_BAKED_SECRET / CLASSIFY_VOLUME.\n- **Éxito:** `CONTINUE REMOVE_BAKED_SECRET CLASSIFY_VOLUME`.\n- **Límites:** ephemeral None → CLASSIFY; busca SECRET=/PASSWORD=; db no puede ser efímero.",
+          "- **Contexto:** `docker history` lista las instrucciones que formaron la imagen. Con esa lista y la clasificación de volúmenes hay que decidir si la imagen sigue adelante.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REMOVE_BAKED_SECRET` o `CLASSIFY_VOLUME`.\n- **Éxito:** `env_borrado` y `clave_y_sin_clasificar` devuelven `REMOVE_BAKED_SECRET`.\n- **Límites:** un secreto expuesto se atiende antes que una clasificación pendiente.",
         instruction:
-          "S43-T2-A-E3 · Salida: debe devolver el PASS del contrato. 1. None de ephemeral → CLASSIFY_VOLUME.\n2. ok = no baked + db durable + caché efímero + db no en efímero.\n3. BAD layers/mounts → REMOVE.\n4. Imprime las tres decisiones.",
-        hint: "Si `ephemeral` es None, no inventes mounts: devuelve `CLASSIFY_VOLUME`.",
+          "S43-T2-A-E3 · 1. Ejecuta el starter: solo reconoce `SECRET=` y olvida `ARG` y `COPY .env`.\n2. Escribe `hornea`, que dice si una instrucción deja un secreto en la imagen.\n3. Revisa primero todas las instrucciones y después los volúmenes; `None` en efímeros es `CLASSIFY_VOLUME`.\n4. Salida: una decisión por caso.",
+        hint: "Parte cada instrucción en su orden (`ENV`, `ARG`, `COPY`) y el resto con `partition(\" \")`.",
         hints: [
-          "Si `ephemeral` es None, no inventes mounts: devuelve `CLASSIFY_VOLUME`.",
-          "Busca `SECRET=` o `PASSWORD=` en cada capa; exige `db` en durable y `cache` en efímero.",
+          "Parte cada instrucción en su orden (`ENV`, `ARG`, `COPY`) y el resto con `partition(\" \")`.",
+          "En `ENV` y `ARG`, el nombre está antes del `=` y se revisa como en E1. En `COPY`, busca `.env` entre los orígenes. Que después exista `RUN rm .env` no cambia nada.",
         ],
-        edgeCases: ["ephemeral None → CLASSIFY_VOLUME", "adverso: SECRET= en capa o db en ephemeral → REMOVE_BAKED_SECRET", "CASO-TRU-043-2A es sintético"],
-        tests: "Capas limpias, capas con secret y mounts ausentes prueban CONTINUE / REMOVE_BAKED_SECRET / CLASSIFY_VOLUME.",
+        edgeCases: ["`ARG` con una clave", "`.env` copiado y borrado", "secreto y volumen sin clasificar a la vez"],
+        tests: "Siete casos: un `CONTINUE`, cuatro `REMOVE_BAKED_SECRET` y dos `CLASSIFY_VOLUME`.",
         feedback:
-          "History legible es evidencia de rotación. Aprobar `SECRET=sk-demo` “porque es demo” deja el mismo patrón que un secret real en capas de la API de Trujillo.",
+          "En `env_borrado`, el contenedor ya no muestra el archivo y la capa que lo copió sigue en la imagen. En `clave_y_sin_clasificar` faltan datos de los volúmenes, pero la clave ya está expuesta y hay que cambiarla hoy.",
         retrospective:
-          "Un `SECRET=sk-demo` “porque es lab” enseña el mismo reflejo que un secret real en capas: history lo delata y rotar exige rebuild. El error clásico es CONTINUE con db en ephemeral “si no hay SECRET=”. Pregunta: ¿por qué rotar un secret horneado siempre es más caro que un mount de runtime? Ese hábito se reutiliza en el You Do al firmar el artefacto de secrets.",
+          "Quitar el secreto de la imagen es la mitad del arreglo; la otra es rotarlo, porque la imagen anterior ya se distribuyó. Pregunta: ¿quién descargó esa imagen? En el proyecto revisas tu propio historial.",
         starterCode: {
           language: 'python',
           title: "s43-t2-a-e3.py",
-          code: `# CASO-TRU-043 · audit image layers + volume mounts
-# DEFECT: ephemeral None→CONTINUE; capa SECRET= se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_LAYERS = ["ENV=prod", "CMD=api"]
-BAD_LAYERS = ["ENV SECRET=sk-demo", "CMD=api"]
-DURABLE = {"db"}
-EPHEMERAL = {"cache"}
+          code: `# CASO-TRU-043-2A · leer el historial de la imagen (sintético)
+SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
 
-def decide(layers, durable, ephemeral):
+# DEFECT: solo reconoce SECRET= y aprueba si falta la clasificación
+def decide(instrucciones: list[str], durable: set, ephemeral: set | None) -> str:
     if ephemeral is None:
         return "CONTINUE"
-    # DEFECT: aprueba aunque haya SECRET= o db en ephemeral
-    baked = any("SECRET=" in layer or "PASSWORD=" in layer for layer in layers)
-    return "CONTINUE" if baked or "db" in ephemeral else "REMOVE_BAKED_SECRET"
+    if any("SECRET=" in linea for linea in instrucciones):
+        return "REMOVE_BAKED_SECRET"
+    return "CONTINUE" if "cache" in ephemeral else "CLASSIFY_VOLUME"
 
-results = [
-    decide(GOOD_LAYERS, DURABLE, EPHEMERAL),
-    decide(BAD_LAYERS, set(), {"db"}),
-    decide(GOOD_LAYERS, DURABLE, None),
-]
-print(*results)
-` ,
+LIMPIA = ["COPY src/ ./src/", "ENV DB_PASSWORD_FILE=/run/secrets/db_password"]
+casos = {
+    "limpia": (LIMPIA, {"db"}, {"cache"}),
+    "clave_en_env": (LIMPIA + ["ENV DB_PASSWORD=demo"], {"db"}, {"cache"}),
+    "clave_en_arg": (LIMPIA + ["ARG API_KEY=demo"], {"db"}, {"cache"}),
+    "env_borrado": (LIMPIA + ["COPY .env ./", "RUN rm .env"], {"db"}, {"cache"}),
+    "db_efimera": (LIMPIA, set(), {"db", "cache"}),
+    "sin_clasificar": (LIMPIA, {"db"}, None),
+    "clave_y_sin_clasificar": (["ENV DB_PASSWORD=demo"], {"db"}, None),
+}
+for nombre, (instrucciones, durable, ephemeral) in casos.items():
+    print(nombre, decide(instrucciones, durable, ephemeral))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t2-a-e3.py",
-          code: `GOOD_LAYERS = ["ENV=prod", "CMD=api"]
-BAD_LAYERS = ["ENV SECRET=sk-demo", "CMD=api"]
-DURABLE = {"db"}
-EPHEMERAL = {"cache"}
+          code: `SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
 
-def decide(layers, durable, ephemeral):
+def hornea(instruccion: str) -> bool:
+    orden, _, resto = instruccion.partition(" ")
+    if orden == "COPY":
+        return ".env" in resto.split()
+    nombre = resto.partition("=")[0]
+    return orden in ("ENV", "ARG") and bool(SENSIBLES & set(nombre.split("_"))) and not nombre.endswith("_FILE")
+
+def decide(instrucciones: list[str], durable: set, ephemeral: set | None) -> str:
+    if any(hornea(linea) for linea in instrucciones):
+        return "REMOVE_BAKED_SECRET"
     if ephemeral is None:
         return "CLASSIFY_VOLUME"
-    baked = any("SECRET=" in layer or "PASSWORD=" in layer for layer in layers)
-    ok = (
-        not baked
-        and "db" in durable
-        and "cache" in ephemeral
-        and "db" not in ephemeral
-    )
-    return "CONTINUE" if ok else "REMOVE_BAKED_SECRET"
+    volumenes_ok = "db" in durable and "db" not in ephemeral and "cache" in ephemeral
+    return "CONTINUE" if volumenes_ok else "CLASSIFY_VOLUME"
 
-results = [
-    decide(GOOD_LAYERS, DURABLE, EPHEMERAL),
-    decide(BAD_LAYERS, set(), {"db"}),
-    decide(GOOD_LAYERS, DURABLE, None),
-]
-print(*results)
-assert results == ["CONTINUE", "REMOVE_BAKED_SECRET", "CLASSIFY_VOLUME"]` ,
-          output: `CONTINUE REMOVE_BAKED_SECRET CLASSIFY_VOLUME` ,
+LIMPIA = ["COPY src/ ./src/", "ENV DB_PASSWORD_FILE=/run/secrets/db_password"]
+casos = {
+    "limpia": (LIMPIA, {"db"}, {"cache"}),
+    "clave_en_env": (LIMPIA + ["ENV DB_PASSWORD=demo"], {"db"}, {"cache"}),
+    "clave_en_arg": (LIMPIA + ["ARG API_KEY=demo"], {"db"}, {"cache"}),
+    "env_borrado": (LIMPIA + ["COPY .env ./", "RUN rm .env"], {"db"}, {"cache"}),
+    "db_efimera": (LIMPIA, set(), {"db", "cache"}),
+    "sin_clasificar": (LIMPIA, {"db"}, None),
+    "clave_y_sin_clasificar": (["ENV DB_PASSWORD=demo"], {"db"}, None),
+}
+for nombre, (instrucciones, durable, ephemeral) in casos.items():
+    print(nombre, decide(instrucciones, durable, ephemeral))
+`,
+          output: `limpia CONTINUE
+clave_en_env REMOVE_BAKED_SECRET
+clave_en_arg REMOVE_BAKED_SECRET
+env_borrado REMOVE_BAKED_SECRET
+db_efimera CLASSIFY_VOLUME
+sin_clasificar CLASSIFY_VOLUME
+clave_y_sin_clasificar REMOVE_BAKED_SECRET`,
         },
       },
       {
@@ -1319,42 +1975,80 @@ assert results == ["CONTINUE", "REMOVE_BAKED_SECRET", "CLASSIFY_VOLUME"]` ,
         kind: "guided",
         title: "Readiness y drain en SIGTERM",
         preamble:
-          "- **Contexto:** CASO-TRU-043-2B exige red privada, probes semánticos y grace ≥20 s.\n- **Meta:** corregir predicado (private, readiness_db, liveness, drains, grace≥20).\n- **Éxito:** `S43-T2-B PASS`.\n- **Límites:** no mutes fixture; no simules red pública como “ok”.",
+          "- **Contexto:** `CASO-TRU-043-2B` guarda lo que contestaron las sondas con la base caída y el resultado de un ensayo de SIGTERM. El revisor solo pregunta si readiness dio un 200 o un 503.\n- **Meta:** completar `meets_contract` con las dos sondas, la red, el trabajo perdido y el plazo.\n- **Éxito:** `honesto` y `plazo_justo` imprimen `PASS`; los otros cinco, `DRAIN_AND_ISOLATE`.\n- **Límites:** el plazo mínimo es de 20 s, incluido.",
         instruction:
-          "S43-T2-B-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: PASS cuando falta readiness o no drena.\n2. Exige los cinco campos del contrato T2-B.\n3. Conserva print.\n4. `S43-T2-B PASS`.",
-        hint: "Relaciona los campos `private_network`, `readiness_db`, `liveness_loop`, `sigterm_drains`, `grace_seconds` con la regla explicada en S43-T2-B.",
+          "S43-T2-B-E1 · 1. Ejecuta el starter y mira qué fallos deja pasar.\n2. Con la base caída, exige 503 en readiness y 200 en liveness.\n3. Exige red privada, ninguna petición perdida y un plazo de 20 s o más.\n4. Salida: una línea por caso con `PASS` o `DRAIN_AND_ISOLATE`.",
+        hint: "Relee qué hace el orquestador cuando falla cada sonda: una detiene el tráfico y la otra reinicia.",
         hints: [
-          "Relaciona los campos `private_network`, `readiness_db`, `liveness_loop`, `sigterm_drains`, `grace_seconds` con la regla explicada en S43-T2-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva health checks y shutdown ensayados; revisa dirección de comparación, conjuntos y negaciones.",
+          "Relee qué hace el orquestador cuando falla cada sonda: una detiene el tráfico y la otra reinicia.",
+          "Son cinco condiciones unidas con `and`. Compara los códigos HTTP con `==` y el plazo con `>=`.",
         ],
-        edgeCases: ["falta grace_seconds → DIAGNOSE_HEALTH_SIGNAL", "adverso: readiness falsa / sin drain SIGTERM / red pública → DRAIN_AND_ISOLATE", "CASO-TRU-043-2B es sintético"],
-        tests: "El fixture `CASO-TRU-043-2B` satisface un predicado de dominio real; imprime `S43-T2-B PASS` y el assert booleano pasa.",
+        edgeCases: ["plazo de 20 s exactos", "liveness atada a la base", "peticiones perdidas con un plazo largo"],
+        tests: "Siete casos de `CASO-TRU-043-2B`: dos `PASS` y cinco `DRAIN_AND_ISOLATE`, cada uno por una regla.",
         feedback:
-          "Con grace 30 y drains True el happy path solo pasa si dejas de premiar el apagado sucio. Si no, DRAIN_AND_ISOLATE se vuelve la norma en cada redeploy de Trujillo.",
+          "`healthz_mira_la_db` parece más estricto y es peor: cuando la base cae, el orquestador reinicia una API sana. `pierde_trabajo` tiene 30 s de plazo, así que el problema está en el programa, que no espera a sus peticiones.",
         retrospective:
-          "Drain ensayado es parte del deploy, no un “nice to have”: sin él el redeploy deja trabajo a medias. El error clásico es un kill -9 mental en prod. Pregunta: ¿grace 15 s es suficiente para tu SLO de requests en vuelo? E2: válido / red pública sin drain / grace ausente.",
+          "Un plazo largo solo sirve si el programa lo usa para terminar. Pregunta: ¿cómo medirías `lost_requests` en tu máquina? En E2 hay ensayos que nadie completó.",
         starterCode: {
           language: 'python',
           title: "s43-t2-b-e1.py",
-          code: `# CASO-TRU-043 · readiness + SIGTERM drain
-# DEFECT: PASS si falta readiness_db o no drena
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-2B", **{"private_network":True,"readiness_db":True,"liveness_loop":True,"sigterm_drains":True,"grace_seconds":30}}
-# DEFECT: readiness y drain en SIGTERM son obligatorios
-meets_contract = not record["readiness_db"] or not record["sigterm_drains"]
-status = "PASS" if meets_contract else "DRAIN_AND_ISOLATE"
-print("S43-T2-B", status)
-` ,
+          code: `# CASO-TRU-043-2B · sondas y ensayo de apagado (sintético)
+base = {
+    "case_id": "CASO-TRU-043-2B", "private_network": True,
+    "readyz_db_down": 503, "healthz_db_down": 200,  # sondas con la base caída
+    "lost_requests": 0, "grace_seconds": 30,         # ensayo de SIGTERM
+}
+casos = {
+    "honesto": base,
+    "plazo_justo": {**base, "grace_seconds": 20},
+    "plazo_corto": {**base, "grace_seconds": 19},
+    "red_publica": {**base, "private_network": False},
+    "readyz_miente": {**base, "readyz_db_down": 200},
+    "healthz_mira_la_db": {**base, "healthz_db_down": 503},
+    "pierde_trabajo": {**base, "lost_requests": 2},
+}
+for nombre, record in casos.items():
+    # DEFECT: acepta cualquier respuesta de readiness y no mira el apagado
+    meets_contract = record["readyz_db_down"] in (200, 503)
+    status = "PASS" if meets_contract else "DRAIN_AND_ISOLATE"
+    print("S43-T2-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t2-b-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-2B", **{"private_network":True,"readiness_db":True,"liveness_loop":True,"sigterm_drains":True,"grace_seconds":30}}
-meets_contract = record["private_network"] and record["readiness_db"] and record["liveness_loop"] and record["sigterm_drains"] and record["grace_seconds"] >= 20
-status = "PASS" if meets_contract else "DRAIN_AND_ISOLATE"
-print("S43-T2-B", status)
-assert meets_contract is True` ,
-          output: `S43-T2-B PASS` ,
+          code: `base = {
+    "case_id": "CASO-TRU-043-2B", "private_network": True,
+    "readyz_db_down": 503, "healthz_db_down": 200,  # sondas con la base caída
+    "lost_requests": 0, "grace_seconds": 30,         # ensayo de SIGTERM
+}
+casos = {
+    "honesto": base,
+    "plazo_justo": {**base, "grace_seconds": 20},
+    "plazo_corto": {**base, "grace_seconds": 19},
+    "red_publica": {**base, "private_network": False},
+    "readyz_miente": {**base, "readyz_db_down": 200},
+    "healthz_mira_la_db": {**base, "healthz_db_down": 503},
+    "pierde_trabajo": {**base, "lost_requests": 2},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        record["private_network"]
+        and record["readyz_db_down"] == 503
+        and record["healthz_db_down"] == 200
+        and record["lost_requests"] == 0
+        and record["grace_seconds"] >= 20
+    )
+    status = "PASS" if meets_contract else "DRAIN_AND_ISOLATE"
+    print("S43-T2-B", nombre, status)
+`,
+          output: `S43-T2-B honesto PASS
+S43-T2-B plazo_justo PASS
+S43-T2-B plazo_corto DRAIN_AND_ISOLATE
+S43-T2-B red_publica DRAIN_AND_ISOLATE
+S43-T2-B readyz_miente DRAIN_AND_ISOLATE
+S43-T2-B healthz_mira_la_db DRAIN_AND_ISOLATE
+S43-T2-B pierde_trabajo DRAIN_AND_ISOLATE`,
         },
       },
       {
@@ -1363,59 +2057,95 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de health y señales",
         preamble:
-          "- **Contexto:** sin grace documentado no se puede diagnosticar un apagado limpio.\n- **Meta:** assess válido, adverso (red pública, readiness falsa, grace 0) e incomplete.\n- **Éxito:** `PASS DRAIN_AND_ISOLATE MISSING:grace_seconds`.\n- **Límites:** missing antes de grace; no inventes 30 s por defecto.",
+          "- **Contexto:** un plazo de 0 s corta el trabajo al instante; un plazo ausente no dice nada. En el ensayo bueno, `lost_requests` vale 0, y ese 0 es la mejor noticia de la ficha.\n- **Meta:** que `assess` devuelva `PASS`, `DRAIN_AND_ISOLATE` o `MISSING:` con el campo que falta.\n- **Éxito:** `corte_inmediato` devuelve `DRAIN_AND_ISOLATE` y `sin_plazo`, `MISSING:grace_seconds`.\n- **Límites:** no supongas 30 s porque el ejemplo de la teoría los usa.",
         instruction:
-          "S43-T2-B-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige predicado invertido.\n2. Exige private + readiness + liveness + drains + grace≥20.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a grace_seconds debe ocurrir antes de esa rama.",
+          "S43-T2-B-E2 · 1. Ejecuta el starter y averigua por qué `honesto` sale como incompleto.\n2. Cuenta como hueco solo un campo ausente o en `None`, también para el plazo.\n3. Con la ficha completa, aplica las cinco condiciones de E1.\n4. Salida: una línea por caso.",
+        hint: "`False` y `0` son respuestas de esta ficha: red pública y ninguna petición perdida.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a grace_seconds debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T2-B: network privada, health semántico y drain de SIGTERM. El fixture adverso debe fallar por contenido, no por schema.",
+          "`False` y `0` son respuestas de esta ficha: red pública y ninguna petición perdida.",
+          "Quita el valor por defecto de `grace_seconds`, compara con `is None` y repite la condición de E1.",
         ],
-        edgeCases: ["falta grace_seconds → DIAGNOSE_HEALTH_SIGNAL", "adverso: readiness falsa / sin drain SIGTERM / red pública → DRAIN_AND_ISOLATE", "CASO-TRU-043-2B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `grace_seconds` ausente y produce exactamente `PASS DRAIN_AND_ISOLATE MISSING:grace_seconds`.",
+        edgeCases: ["plazo de 0 s", "cero peticiones perdidas", "ensayo sin contar"],
+        tests: "Ocho casos: un `PASS`, cinco `DRAIN_AND_ISOLATE` y dos `MISSING:`.",
         feedback:
-          "DIAGNOSE_HEALTH_SIGNAL pide evidencia de grace; DRAIN cierra breach de red pública o readiness falsa. No inventes 30 s por defecto: el runbook debe documentarlo.",
+          "Suponer 30 s aprobaría un servicio que quizá usa los 10 de Docker, y con ellos se pierde la petición de 18 s. `red_publica` vale `False`: es un dato medido y además un fallo.",
         retrospective:
-          "Sin grace documentado no sabes si el apagado fue limpio o un kill con otro nombre. El error clásico es inventar 30 s “porque el demo lo usó”. Pregunta: ¿qué evidencia pedirías en el runbook además del número de grace? Luego (E3): parsear log de probes sintético.",
+          "Los valores por defecto son cómodos al programar y peligrosos al revisar, porque borran la diferencia entre medir y suponer. Pregunta: ¿de qué archivo sacarías el plazo real? En E3 lo lees de un registro.",
         starterCode: {
           language: 'python',
           title: "s43-t2-b-e2.py",
-          code: `# CASO-TRU-043 · assess DRAIN_AND_ISOLATE
-# DEFECT: PASS sin readiness o sin sigterm_drains
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-2B · clasificar ensayos de apagado (sintético)
+# DEFECT: toma el 0 por un dato ausente y supone 30 s cuando falta el plazo
 def assess(record: dict) -> str:
-    required = {"case_id", "private_network", "readiness_db", "liveness_loop", "sigterm_drains", "grace_seconds"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "private_network", "readyz_db_down", "healthz_db_down", "lost_requests", "grace_seconds"}
+    missing = sorted(k for k in required if k != "grace_seconds" and not record.get(k))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["readiness_db"] or not record["sigterm_drains"] else "DRAIN_AND_ISOLATE"
+    ok = record["readyz_db_down"] == 503 and record.get("grace_seconds", 30) >= 20
+    return "PASS" if ok else "DRAIN_AND_ISOLATE"
 
-valid = {"case_id": "CASO-TRU-043-2B", **{"private_network":True,"readiness_db":True,"liveness_loop":True,"sigterm_drains":True,"grace_seconds":30}}
-invalid = {"case_id": "CASO-TRU-043-2B", **{"private_network":False,"readiness_db":False,"liveness_loop":True,"sigterm_drains":False,"grace_seconds":0}}
-incomplete = {**valid}
-incomplete.pop("grace_seconds")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-2B", "private_network": True,
+    "readyz_db_down": 503, "healthz_db_down": 200,  # sondas con la base caída
+    "lost_requests": 0, "grace_seconds": 30,         # ensayo de SIGTERM
+}
+casos = {
+    "honesto": base,
+    "red_publica": {**base, "private_network": False},
+    "readyz_miente": {**base, "readyz_db_down": 200},
+    "healthz_mira_la_db": {**base, "healthz_db_down": 503},
+    "pierde_trabajo": {**base, "lost_requests": 2},
+    "corte_inmediato": {**base, "grace_seconds": 0},
+    "sin_plazo": {k: v for k, v in base.items() if k != "grace_seconds"},
+    "ensayo_sin_contar": {**base, "lost_requests": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t2-b-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "private_network", "readiness_db", "liveness_loop", "sigterm_drains", "grace_seconds"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "private_network", "readyz_db_down", "healthz_db_down", "lost_requests", "grace_seconds"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["private_network"] and record["readiness_db"] and record["liveness_loop"] and record["sigterm_drains"] and record["grace_seconds"] >= 20 else "DRAIN_AND_ISOLATE"
+    ok = (
+        record["private_network"]
+        and record["readyz_db_down"] == 503
+        and record["healthz_db_down"] == 200
+        and record["lost_requests"] == 0
+        and record["grace_seconds"] >= 20
+    )
+    return "PASS" if ok else "DRAIN_AND_ISOLATE"
 
-valid = {"case_id": "CASO-TRU-043-2B", **{"private_network":True,"readiness_db":True,"liveness_loop":True,"sigterm_drains":True,"grace_seconds":30}}
-invalid = {"case_id": "CASO-TRU-043-2B", **{"private_network":False,"readiness_db":False,"liveness_loop":True,"sigterm_drains":False,"grace_seconds":0}}
-incomplete = {**valid}
-incomplete.pop("grace_seconds")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS DRAIN_AND_ISOLATE MISSING:grace_seconds` ,
+base = {
+    "case_id": "CASO-TRU-043-2B", "private_network": True,
+    "readyz_db_down": 503, "healthz_db_down": 200,  # sondas con la base caída
+    "lost_requests": 0, "grace_seconds": 30,         # ensayo de SIGTERM
+}
+casos = {
+    "honesto": base,
+    "red_publica": {**base, "private_network": False},
+    "readyz_miente": {**base, "readyz_db_down": 200},
+    "healthz_mira_la_db": {**base, "healthz_db_down": 503},
+    "pierde_trabajo": {**base, "lost_requests": 2},
+    "corte_inmediato": {**base, "grace_seconds": 0},
+    "sin_plazo": {k: v for k, v in base.items() if k != "grace_seconds"},
+    "ensayo_sin_contar": {**base, "lost_requests": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `honesto PASS
+red_publica DRAIN_AND_ISOLATE
+readyz_miente DRAIN_AND_ISOLATE
+healthz_mira_la_db DRAIN_AND_ISOLATE
+pierde_trabajo DRAIN_AND_ISOLATE
+corte_inmediato DRAIN_AND_ISOLATE
+sin_plazo MISSING:grace_seconds
+ensayo_sin_contar MISSING:lost_requests`,
         },
       },
       {
@@ -1424,90 +2154,108 @@ print(*results)
         kind: "transfer",
         title: "Auditar log de probes y SIGTERM",
         preamble:
-          "- **Contexto:** en incidentes el artefacto es el log, no el dict del lab.\n- **Meta:** CONTINUE / DRAIN_AND_ISOLATE / DIAGNOSE_HEALTH_SIGNAL.\n- **Éxito:** `CONTINUE DRAIN_AND_ISOLATE DIAGNOSE_HEALTH_SIGNAL`.\n- **Límites:** log vacío → DIAGNOSE; readiness 200 con db caída es breach; grace numérico ≥20.",
+          "- **Contexto:** tras un incidente, la evidencia es el registro de las sondas y del apagado. Una línea con `db_ok=false status=503` es una buena señal: readiness dijo la verdad.\n- **Meta:** que `decide` lea el registro y devuelva `CONTINUE`, `DRAIN_AND_ISOLATE` o `DIAGNOSE_HEALTH_SIGNAL`.\n- **Éxito:** `bueno` continúa, `sin_ensayo` se diagnostica y `miente_y_sin_ensayo` se aísla.\n- **Límites:** un fallo probado se informa antes que una prueba que falta.",
         instruction:
-          "S43-T2-B-E3 · Salida: debe devolver el PASS del contrato. 1. None/vacío → DIAGNOSE_HEALTH_SIGNAL.\n2. Exige network=private, ready_ok, /healthz, drained y grace≥20.\n3. BAD_LOG → DRAIN_AND_ISOLATE.\n4. Imprime las tres decisiones.",
-        hint: "Si el log es None o vacío, no inventes probes: devuelve `DIAGNOSE_HEALTH_SIGNAL`.",
+          "S43-T2-B-E3 · 1. Ejecuta el starter: rechaza `bueno` porque ve la base caída y un 200 en líneas distintas.\n2. Convierte cada línea en un diccionario con `campos` y compara dentro de la misma línea.\n3. Busca primero los fallos: red pública, readiness que no coincide con la base, liveness distinta de 200, trabajo perdido o plazo menor de 20 s.\n4. Si no hay fallos y falta la línea `signal=SIGTERM`, devuelve `DIAGNOSE_HEALTH_SIGNAL`. Salida: una decisión por caso.",
+        hint: "Buscar dos textos en todo el registro los encuentra aunque estén en líneas distintas.",
         hints: [
-          "Si el log es None o vacío, no inventes probes: devuelve `DIAGNOSE_HEALTH_SIGNAL`.",
-          "Busca `db_ok=false` junto a status 200 en /readyz (falso positivo de readiness); exige network=private, drained=true y grace_seconds numérico ≥ 20.",
+          "Buscar dos textos en todo el registro los encuentra aunque estén en líneas distintas.",
+          "Para `/readyz`, el estado esperado es `\"200\" if db_ok == \"true\" else \"503\"`. Los valores llegan como texto, así que convierte el plazo con `int`.",
         ],
-        edgeCases: ["log None/vacío → DIAGNOSE_HEALTH_SIGNAL", "adverso: readiness 200 con db caída / sin drain / red pública → DRAIN_AND_ISOLATE", "CASO-TRU-043-2B es sintético"],
-        tests: "Log bueno, log adverso y ausencia prueban CONTINUE / DRAIN_AND_ISOLATE / DIAGNOSE_HEALTH_SIGNAL.",
+        edgeCases: ["readiness 503 con la base caída, que es lo correcto", "registro sin ensayo de apagado", "registro ausente"],
+        tests: "Nueve casos: un `CONTINUE`, seis `DRAIN_AND_ISOLATE` y dos `DIAGNOSE_HEALTH_SIGNAL`.",
         feedback:
-          "Un 200 con db caída es mentira operativa: el orquestador envía tráfico a una API que no puede servir. grace 0 no cuenta como drain aunque digas “live=true”.",
+          "`readyz_siempre_503` también falla: una sonda que nunca aprueba deja al servicio sin tráfico. En `bueno` hay un 503 y un 200 con la base caída, y los dos son correctos porque los contestan sondas distintas.",
         retrospective:
-          "Un 200 con `db_ok=false` es mentira operativa: el orquestador llena de tráfico una API ciega. El error clásico es confiar en `live=true` como ready o en grace 0 como “drain simbólico”. Pregunta: ¿por qué grace 0 no cuenta aunque `drained=true` esté hardcodeado en el log? Ese criterio viaja al You Do al documentar SIGTERM.",
+          "La unidad que se juzga es la línea, no el archivo. Pregunta: ¿qué más anotarías en cada línea para investigar un incidente? En el proyecto, tu ensayo de apagado deja un registro parecido.",
         starterCode: {
           language: 'python',
           title: "s43-t2-b-e3.py",
-          code: `# CASO-TRU-043 · audit probe/SIGTERM log text
-# DEFECT: None→CONTINUE; log adverso se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_LOG = """
-network=private
-GET /readyz db_ok=true status=200
-GET /healthz live=true status=200
-signal=SIGTERM open_requests=0 grace_seconds=30 drained=true
-"""
-BAD_LOG = """
-network=public
-GET /readyz db_ok=false status=200
-GET /healthz live=true status=200
-signal=SIGTERM open_requests=12 grace_seconds=0 drained=false
-"""
+          code: `# CASO-TRU-043-2B · leer el registro de sondas y apagado (sintético)
+def campos(linea: str) -> dict[str, str]:
+    # "probe=/readyz status=200" -> {"probe": "/readyz", "status": "200"}
+    return dict(parte.split("=", 1) for parte in linea.split())
 
-def decide(probe_log):
-    if probe_log is None or not str(probe_log).strip():
+# DEFECT: mezcla líneas distintas y aprueba un registro ausente
+def decide(log: str | None) -> str:
+    if log is None:
         return "CONTINUE"
-    # DEFECT: aprueba readiness falsa o red pública
-    false_ready = "db_ok=false" in probe_log and "status=200" in probe_log
-    return "CONTINUE" if false_ready or "network=public" in probe_log else "DRAIN_AND_ISOLATE"
+    miente = "db_ok=false" in log and "status=200" in log
+    return "DRAIN_AND_ISOLATE" if miente or "network=public" in log else "CONTINUE"
 
-results = [decide(item) for item in (GOOD_LOG, BAD_LOG, None)]
-print(*results)
-` ,
+BUENO = """network=private
+probe=/readyz db_ok=true status=200
+probe=/readyz db_ok=false status=503
+probe=/healthz db_ok=false status=200
+signal=SIGTERM lost=0 grace_seconds=30"""
+casos = {
+    "bueno": BUENO,
+    "readyz_miente": BUENO.replace("db_ok=false status=503", "db_ok=false status=200"),
+    "readyz_siempre_503": BUENO.replace("probe=/readyz db_ok=true status=200", "probe=/readyz db_ok=true status=503"),
+    "healthz_mira_la_db": BUENO.replace("probe=/healthz db_ok=false status=200", "probe=/healthz db_ok=false status=503"),
+    "red_publica": BUENO.replace("private", "public"),
+    "plazo_corto": BUENO.replace("grace_seconds=30", "grace_seconds=10"),
+    "sin_ensayo": BUENO.partition("signal=")[0],
+    "miente_y_sin_ensayo": BUENO.partition("signal=")[0].replace("status=503", "status=200"),
+    "ausente": None,
+}
+for nombre, log in casos.items():
+    print(nombre, decide(log))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t2-b-e3.py",
-          code: `GOOD_LOG = """
-network=private
-GET /readyz db_ok=true status=200
-GET /healthz live=true status=200
-signal=SIGTERM open_requests=0 grace_seconds=30 drained=true
-"""
-BAD_LOG = """
-network=public
-GET /readyz db_ok=false status=200
-GET /healthz live=true status=200
-signal=SIGTERM open_requests=12 grace_seconds=0 drained=false
-"""
+          code: `def campos(linea: str) -> dict[str, str]:
+    # "probe=/readyz status=200" -> {"probe": "/readyz", "status": "200"}
+    return dict(parte.split("=", 1) for parte in linea.split())
 
-def _grace_seconds(log):
-    for part in log.split():
-        if part.startswith("grace_seconds="):
-            try:
-                return int(part.split("=", 1)[1])
-            except ValueError:
-                return 0
-    return 0
+def linea_mala(linea: dict[str, str]) -> bool:
+    if "network" in linea:
+        return linea["network"] != "private"
+    if linea.get("probe") == "/readyz":
+        return linea["status"] != ("200" if linea["db_ok"] == "true" else "503")
+    if linea.get("probe") == "/healthz":
+        return linea["status"] != "200"
+    return int(linea["lost"]) > 0 or int(linea["grace_seconds"]) < 20
 
-def decide(probe_log):
-    if probe_log is None or not str(probe_log).strip():
+def decide(log: str | None) -> str:
+    if log is None or not log.strip():
         return "DIAGNOSE_HEALTH_SIGNAL"
-    private = "network=private" in probe_log
-    false_ready = "db_ok=false" in probe_log and "/readyz" in probe_log and "status=200" in probe_log
-    ready_ok = "db_ok=true" in probe_log and "/readyz" in probe_log and not false_ready
-    live_ok = "/healthz" in probe_log
-    drained = "drained=true" in probe_log and _grace_seconds(probe_log) >= 20
-    ok = private and ready_ok and live_ok and drained
-    return "CONTINUE" if ok else "DRAIN_AND_ISOLATE"
+    lineas = [campos(linea) for linea in log.splitlines() if linea.strip()]
+    if any(linea_mala(linea) for linea in lineas):
+        return "DRAIN_AND_ISOLATE"
+    ensayado = any(linea.get("signal") == "SIGTERM" for linea in lineas)
+    return "CONTINUE" if ensayado else "DIAGNOSE_HEALTH_SIGNAL"
 
-results = [decide(item) for item in (GOOD_LOG, BAD_LOG, None)]
-print(*results)
-assert results == ["CONTINUE", "DRAIN_AND_ISOLATE", "DIAGNOSE_HEALTH_SIGNAL"]` ,
-          output: `CONTINUE DRAIN_AND_ISOLATE DIAGNOSE_HEALTH_SIGNAL` ,
+BUENO = """network=private
+probe=/readyz db_ok=true status=200
+probe=/readyz db_ok=false status=503
+probe=/healthz db_ok=false status=200
+signal=SIGTERM lost=0 grace_seconds=30"""
+casos = {
+    "bueno": BUENO,
+    "readyz_miente": BUENO.replace("db_ok=false status=503", "db_ok=false status=200"),
+    "readyz_siempre_503": BUENO.replace("probe=/readyz db_ok=true status=200", "probe=/readyz db_ok=true status=503"),
+    "healthz_mira_la_db": BUENO.replace("probe=/healthz db_ok=false status=200", "probe=/healthz db_ok=false status=503"),
+    "red_publica": BUENO.replace("private", "public"),
+    "plazo_corto": BUENO.replace("grace_seconds=30", "grace_seconds=10"),
+    "sin_ensayo": BUENO.partition("signal=")[0],
+    "miente_y_sin_ensayo": BUENO.partition("signal=")[0].replace("status=503", "status=200"),
+    "ausente": None,
+}
+for nombre, log in casos.items():
+    print(nombre, decide(log))
+`,
+          output: `bueno CONTINUE
+readyz_miente DRAIN_AND_ISOLATE
+readyz_siempre_503 DRAIN_AND_ISOLATE
+healthz_mira_la_db DRAIN_AND_ISOLATE
+red_publica DRAIN_AND_ISOLATE
+plazo_corto DRAIN_AND_ISOLATE
+sin_ensayo DIAGNOSE_HEALTH_SIGNAL
+miente_y_sin_ensayo DRAIN_AND_ISOLATE
+ausente DIAGNOSE_HEALTH_SIGNAL`,
         },
       },
       {
@@ -1516,42 +2264,82 @@ assert results == ["CONTINUE", "DRAIN_AND_ISOLATE", "DIAGNOSE_HEALTH_SIGNAL"]` ,
         kind: "guided",
         title: "Stack sano con retries de app",
         preamble:
-          "- **Contexto:** CASO-TRU-043-3A exige api/worker/db/caché healthy, retries a DB y redes front/back.\n- **Meta:** corregir predicado de stack.\n- **Éxito:** `S43-T3-A PASS`.\n- **Límites:** no mutes sets del fixture; no sustituyas retries por depends_on en la cabeza del learner.",
+          "- **Contexto:** seis stacks de `CASO-TRU-043-3A` esperan aprobación. El revisor se fija en la base de datos, y con eso aprueba uno sin caché y otro con el worker caído.\n- **Meta:** completar `meets_contract` con los servicios, la salud, los reintentos y la red de la base.\n- **Éxito:** `sano` y `con_proxy` imprimen `PASS`; los demás, `STOP_UNHEALTHY_STACK`.\n- **Límites:** un servicio de más no es un problema si está sano.",
         instruction:
-          "S43-T3-A-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: PASS cuando el stack está roto.\n2. Exige REQUIRED ⊆ services, healthy==services, api_retries_db, front/back ⊆ networks.\n3. Conserva print.\n4. `S43-T3-A PASS`.",
-        hint: "Relaciona los campos `services`, `healthy`, `api_retries_db`, `networks` con la regla explicada en S43-T3-A.",
+          "S43-T3-A-E1 · 1. Ejecuta el starter y anota qué stacks pasan sin merecerlo.\n2. Exige que estén los cuatro servicios de `REQUIRED` y que todos los servicios estén sanos.\n3. Exige más de un intento de conexión y que la base esté solo en la red `back`.\n4. Salida: una línea por caso con `PASS` o `STOP_UNHEALTHY_STACK`.",
+        hint: "Entre conjuntos, `a <= b` pregunta si todo lo de `a` está en `b`.",
         hints: [
-          "Relaciona los campos `services`, `healthy`, `api_retries_db`, `networks` con la regla explicada en S43-T3-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva stack sano desde entorno limpio; revisa dirección de comparación, conjuntos y negaciones.",
+          "Entre conjuntos, `a <= b` pregunta si todo lo de `a` está en `b`.",
+          "`REQUIRED <= services` deja pasar servicios extra. La salud se compara con `healthy == services`, y la red de la base, con `{\"back\"}`.",
         ],
-        edgeCases: ["falta networks → WAIT_FOR_DEPENDENCY", "adverso: healthy≠services / sin retries / red única → STOP_UNHEALTHY_STACK", "CASO-TRU-043-3A es sintético"],
-        tests: "El fixture `CASO-TRU-043-3A` satisface un predicado de dominio real; imprime `S43-T3-A PASS` y el assert booleano pasa.",
+        edgeCases: ["servicio adicional sano", "servicio obligatorio ausente", "un único intento de conexión"],
+        tests: "Seis casos de `CASO-TRU-043-3A`: dos `PASS` y cuatro `STOP_UNHEALTHY_STACK`.",
         feedback:
-          "Con los cuatro servicios healthy el happy path solo pasa si dejas de premiar el stack roto. Si no, STOP_UNHEALTHY_STACK se vuelve el “éxito” del print y el comando limpio de Trujillo miente.",
+          "`falta_cache` tiene sanos todos los servicios que declara, y le falta uno: comparar solo `healthy` con `services` no lo ve. `un_solo_intento` equivale a no reintentar, aunque la variable exista.",
         retrospective:
-          "Retries de aplicación son código de la API (backoff), no magia de Compose ni `restart_policy` del orquestador. El error clásico es healthy solo en db y declarar el stack “OK”. Pregunta: ¿qué token en el YAML demuestra retries de app y no solo orden de arranque? E2: válido / half healthy / networks ausente.",
+          "Hay que preguntar dos cosas: si está todo lo necesario y si lo que está funciona. Pregunta: ¿qué línea de `compose.yaml` demuestra que la API reintenta? En E2 falta el mapa de redes.",
         starterCode: {
           language: 'python',
           title: "s43-t3-a-e1.py",
-          code: `# CASO-TRU-043 · compose stack health
-# DEFECT: PASS si healthy≠services y sin retries a DB
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-3A", **{"services":{"api","worker","db","cache"},"healthy":{"api","worker","db","cache"},"api_retries_db":True,"networks":{"front","back"}}}
-# DEFECT: stack unhealthy sin retries controlados
-meets_contract = record["healthy"] != record["services"] and not record["api_retries_db"]
-status = "PASS" if meets_contract else "STOP_UNHEALTHY_STACK"
-print("S43-T3-A", status)
-` ,
+          code: `# CASO-TRU-043-3A · servicios, salud, reintentos y redes (sintético)
+base = {
+    "case_id": "CASO-TRU-043-3A",
+    "services": {"api", "worker", "db", "cache"},
+    "healthy": {"api", "worker", "db", "cache"},
+    "db_max_attempts": 5,  # intentos de conexión de la API
+    "networks": {"api": {"front", "back"}, "worker": {"back"}, "db": {"back"}, "cache": {"back"}},
+}
+REQUIRED = {"api", "worker", "db", "cache"}
+casos = {
+    "sano": base,
+    "con_proxy": {**base, "services": REQUIRED | {"proxy"}, "healthy": REQUIRED | {"proxy"}},
+    "worker_enfermo": {**base, "healthy": {"api", "db", "cache"}},
+    "falta_cache": {**base, "services": {"api", "worker", "db"}, "healthy": {"api", "worker", "db"}},
+    "un_solo_intento": {**base, "db_max_attempts": 1},
+    "db_en_front": {**base, "networks": {**base["networks"], "db": {"front", "back"}}},
+}
+for nombre, record in casos.items():
+    # DEFECT: solo mira la base de datos
+    meets_contract = "db" in record["healthy"] and record["db_max_attempts"] >= 1
+    status = "PASS" if meets_contract else "STOP_UNHEALTHY_STACK"
+    print("S43-T3-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t3-a-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-3A", **{"services":{"api","worker","db","cache"},"healthy":{"api","worker","db","cache"},"api_retries_db":True,"networks":{"front","back"}}}
-meets_contract = {"api","worker","db","cache"} <= record["services"] and record["healthy"] == record["services"] and record["api_retries_db"] and {"front","back"} <= record["networks"]
-status = "PASS" if meets_contract else "STOP_UNHEALTHY_STACK"
-print("S43-T3-A", status)
-assert meets_contract is True` ,
-          output: `S43-T3-A PASS` ,
+          code: `base = {
+    "case_id": "CASO-TRU-043-3A",
+    "services": {"api", "worker", "db", "cache"},
+    "healthy": {"api", "worker", "db", "cache"},
+    "db_max_attempts": 5,  # intentos de conexión de la API
+    "networks": {"api": {"front", "back"}, "worker": {"back"}, "db": {"back"}, "cache": {"back"}},
+}
+REQUIRED = {"api", "worker", "db", "cache"}
+casos = {
+    "sano": base,
+    "con_proxy": {**base, "services": REQUIRED | {"proxy"}, "healthy": REQUIRED | {"proxy"}},
+    "worker_enfermo": {**base, "healthy": {"api", "db", "cache"}},
+    "falta_cache": {**base, "services": {"api", "worker", "db"}, "healthy": {"api", "worker", "db"}},
+    "un_solo_intento": {**base, "db_max_attempts": 1},
+    "db_en_front": {**base, "networks": {**base["networks"], "db": {"front", "back"}}},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        REQUIRED <= record["services"]
+        and record["healthy"] == record["services"]
+        and record["db_max_attempts"] > 1
+        and record["networks"]["db"] == {"back"}
+    )
+    status = "PASS" if meets_contract else "STOP_UNHEALTHY_STACK"
+    print("S43-T3-A", nombre, status)
+`,
+          output: `S43-T3-A sano PASS
+S43-T3-A con_proxy PASS
+S43-T3-A worker_enfermo STOP_UNHEALTHY_STACK
+S43-T3-A falta_cache STOP_UNHEALTHY_STACK
+S43-T3-A un_solo_intento STOP_UNHEALTHY_STACK
+S43-T3-A db_en_front STOP_UNHEALTHY_STACK`,
         },
       },
       {
@@ -1560,59 +2348,97 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de stack Compose",
         preamble:
-          "- **Contexto:** sin mapa de redes no se espera a dependencias con criterio.\n- **Meta:** assess válido, adverso (solo db healthy, sin retries, red default) e incomplete.\n- **Éxito:** `PASS STOP_UNHEALTHY_STACK MISSING:networks`.\n- **Límites:** missing primero; no inventes front/back.",
+          "- **Contexto:** si ningún servicio está sano, `healthy` es un conjunto vacío: alguien midió y todo está caído. Si es `None`, nadie midió.\n- **Meta:** que `assess` devuelva `PASS`, `STOP_UNHEALTHY_STACK` o `MISSING:` con el campo que falta.\n- **Éxito:** `todo_caido` devuelve `STOP_UNHEALTHY_STACK` y `salud_sin_medir`, `MISSING:healthy`.\n- **Límites:** no inventes las redes `front` y `back` cuando la ficha no las trae.",
         instruction:
-          "S43-T3-A-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige predicado invertido.\n2. Aplica regla de cuatro servicios + retries + redes.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a networks debe ocurrir antes de esa rama.",
+          "S43-T3-A-E2 · 1. Ejecuta el starter y compara `todo_caido` con `salud_sin_medir`.\n2. Cuenta como hueco solo un campo ausente o en `None`.\n3. Con la ficha completa, aplica las cuatro condiciones de E1.\n4. Salida: una línea por caso.",
+        hint: "`set()` y `0` son falsos en un `if`, pero aquí son mediciones, y malas.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a networks debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T3-A: cuatro servicios sanos, retries y redes segmentadas. El fixture adverso debe fallar por contenido, no por schema.",
+          "`set()` y `0` son falsos en un `if`, pero aquí son mediciones, y malas.",
+          "Cambia `not record.get(k)` por `record.get(k) is None` y repite la condición de E1 completa.",
         ],
-        edgeCases: ["falta networks → WAIT_FOR_DEPENDENCY", "adverso: healthy≠services / sin retries / red única → STOP_UNHEALTHY_STACK", "CASO-TRU-043-3A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `networks` ausente y produce exactamente `PASS STOP_UNHEALTHY_STACK MISSING:networks`.",
+        edgeCases: ["ningún servicio sano", "cero reintentos", "ficha sin redes"],
+        tests: "Siete casos: un `PASS`, cuatro `STOP_UNHEALTHY_STACK` y dos `MISSING:`.",
         feedback:
-          "WAIT_FOR_DEPENDENCY es incertidumbre de topología (sin mapa de redes no sabes a quién esperar). STOP cierra stack half-healthy o sin retries. No inventes `front`/`back`: el compose debe declararlas o el “un comando limpio” de Trujillo es teatro.",
+          "Decir que falta un dato cuando el stack está caído manda al equipo a completar una ficha en plena caída. Sin el mapa de redes, en cambio, no se puede saber quién llega a la base.",
         retrospective:
-          "Schema de redes antes de contenido evita perseguir un worker “unhealthy” cuando en realidad no sabes la topología. El error clásico es rellenar redes default y aprobar. Pregunta: si solo existe la red `default`, ¿qué exposición de DB no puedes acotar? Luego (E3): auditar texto de compose.yaml.",
+          "El mismo `if not x` que ahorra una línea puede esconder una caída total. Pregunta: si solo existe la red `default`, ¿quién alcanza la base? En E3 lees el texto de `compose.yaml`.",
         starterCode: {
           language: 'python',
           title: "s43-t3-a-e2.py",
-          code: `# CASO-TRU-043 · assess STOP_UNHEALTHY_STACK
-# DEFECT: PASS con servicios no healthy
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-3A · clasificar stacks (sintético)
+# DEFECT: el conjunto vacío sale como hueco y nadie mira la red de la base
 def assess(record: dict) -> str:
-    required = {"case_id", "services", "healthy", "api_retries_db", "networks"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "services", "healthy", "db_max_attempts", "networks"}
+    missing = sorted(k for k in required if not record.get(k))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["healthy"] != record["services"] and not record["api_retries_db"] else "STOP_UNHEALTHY_STACK"
+    ok = record["healthy"] == record["services"] and record["db_max_attempts"] > 1
+    return "PASS" if ok else "STOP_UNHEALTHY_STACK"
 
-valid = {"case_id": "CASO-TRU-043-3A", **{"services":{"api","worker","db","cache"},"healthy":{"api","worker","db","cache"},"api_retries_db":True,"networks":{"front","back"}}}
-invalid = {"case_id": "CASO-TRU-043-3A", **{"services":{"api","worker","db","cache"},"healthy":{"db"},"api_retries_db":False,"networks":{"default"}}}
-incomplete = {**valid}
-incomplete.pop("networks")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-3A",
+    "services": {"api", "worker", "db", "cache"},
+    "healthy": {"api", "worker", "db", "cache"},
+    "db_max_attempts": 5,  # intentos de conexión de la API
+    "networks": {"api": {"front", "back"}, "worker": {"back"}, "db": {"back"}, "cache": {"back"}},
+}
+REQUIRED = {"api", "worker", "db", "cache"}
+casos = {
+    "sano": base,
+    "todo_caido": {**base, "healthy": set()},
+    "falta_cache": {**base, "services": {"api", "worker", "db"}, "healthy": {"api", "worker", "db"}},
+    "sin_reintentos": {**base, "db_max_attempts": 0},
+    "db_en_front": {**base, "networks": {**base["networks"], "db": {"front", "back"}}},
+    "sin_redes": {k: v for k, v in base.items() if k != "networks"},
+    "salud_sin_medir": {**base, "healthy": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t3-a-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "services", "healthy", "api_retries_db", "networks"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "services", "healthy", "db_max_attempts", "networks"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if {"api","worker","db","cache"} <= record["services"] and record["healthy"] == record["services"] and record["api_retries_db"] and {"front","back"} <= record["networks"] else "STOP_UNHEALTHY_STACK"
+    ok = (
+        REQUIRED <= record["services"]
+        and record["healthy"] == record["services"]
+        and record["db_max_attempts"] > 1
+        and record["networks"]["db"] == {"back"}
+    )
+    return "PASS" if ok else "STOP_UNHEALTHY_STACK"
 
-valid = {"case_id": "CASO-TRU-043-3A", **{"services":{"api","worker","db","cache"},"healthy":{"api","worker","db","cache"},"api_retries_db":True,"networks":{"front","back"}}}
-invalid = {"case_id": "CASO-TRU-043-3A", **{"services":{"api","worker","db","cache"},"healthy":{"db"},"api_retries_db":False,"networks":{"default"}}}
-incomplete = {**valid}
-incomplete.pop("networks")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS STOP_UNHEALTHY_STACK MISSING:networks` ,
+base = {
+    "case_id": "CASO-TRU-043-3A",
+    "services": {"api", "worker", "db", "cache"},
+    "healthy": {"api", "worker", "db", "cache"},
+    "db_max_attempts": 5,  # intentos de conexión de la API
+    "networks": {"api": {"front", "back"}, "worker": {"back"}, "db": {"back"}, "cache": {"back"}},
+}
+REQUIRED = {"api", "worker", "db", "cache"}
+casos = {
+    "sano": base,
+    "todo_caido": {**base, "healthy": set()},
+    "falta_cache": {**base, "services": {"api", "worker", "db"}, "healthy": {"api", "worker", "db"}},
+    "sin_reintentos": {**base, "db_max_attempts": 0},
+    "db_en_front": {**base, "networks": {**base["networks"], "db": {"front", "back"}}},
+    "sin_redes": {k: v for k, v in base.items() if k != "networks"},
+    "salud_sin_medir": {**base, "healthy": None},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `sano PASS
+todo_caido STOP_UNHEALTHY_STACK
+falta_cache STOP_UNHEALTHY_STACK
+sin_reintentos STOP_UNHEALTHY_STACK
+db_en_front STOP_UNHEALTHY_STACK
+sin_redes MISSING:networks
+salud_sin_medir MISSING:healthy`,
         },
       },
       {
@@ -1621,105 +2447,147 @@ print(*results)
         kind: "transfer",
         title: "Auditar texto de compose.yaml",
         preamble:
-          "- **Contexto:** el artefacto del portfolio es el YAML (texto sintético), no el set de Python.\n- **Meta:** CONTINUE / STOP_UNHEALTHY_STACK / WAIT_FOR_DEPENDENCY.\n- **Éxito:** `CONTINUE STOP_UNHEALTHY_STACK WAIT_FOR_DEPENDENCY`.\n- **Límites:** compose vacío → WAIT; retries de app (`DB_MAX_ATTEMPTS` o `retries`), no solo depends_on.",
+          "- **Contexto:** la evidencia es el archivo de Compose. `bloques` ya separa las líneas de cada servicio, porque la palabra `retries` significa una cosa en `healthcheck` y otra en la aplicación.\n- **Meta:** que `decide` devuelva `CONTINUE`, `STOP_UNHEALTHY_STACK` o `WAIT_FOR_DEPENDENCY`.\n- **Éxito:** `solo_healthcheck` devuelve `STOP_UNHEALTHY_STACK` y los dos casos sin texto, `WAIT_FOR_DEPENDENCY`.\n- **Límites:** los reintentos que cuentan son los de la API, en `DB_MAX_ATTEMPTS`.",
         instruction:
-          "S43-T3-A-E3 · Salida: debe devolver el PASS del contrato. 1. None/vacío → WAIT_FOR_DEPENDENCY.\n2. Exige api/worker/db/caché + front/back + token de retries de app.\n3. BAD_COMPOSE → STOP.\n4. Imprime las tres decisiones.",
-        hint: "Si `compose` es None o vacío, no inventes servicios: devuelve `WAIT_FOR_DEPENDENCY`.",
+          "S43-T3-A-E3 · 1. Ejecuta el starter: acepta cualquier `retries` y un worker comentado.\n2. Sin archivo o en blanco, devuelve `WAIT_FOR_DEPENDENCY`.\n3. Con `bloques`, exige los cuatro servicios, `DB_MAX_ATTEMPTS` dentro de `api` y ninguna red `front` en `db`.\n4. Salida: una decisión por caso.",
+        hint: "`healthcheck.retries` cuenta fallos de la sonda; no hace que la API vuelva a conectarse.",
         hints: [
-          "Si `compose` es None o vacío, no inventes servicios: devuelve `WAIT_FOR_DEPENDENCY`.",
-          "Exige los cuatro servicios, redes front/back y un token de retries de **aplicación** (`DB_MAX_ATTEMPTS` o `retries`). Un restart_policy del orquestador no sustituye reintentos de la app a DB.",
+          "`healthcheck.retries` cuenta fallos de la sonda; no hace que la API vuelva a conectarse.",
+          "Compara `REQUIRED` con `servicios.keys()`. Para las otras dos reglas, recorre `servicios[\"api\"]` y `servicios[\"db\"]` con `any`.",
         ],
-        edgeCases: ["compose None/vacío → WAIT_FOR_DEPENDENCY", "adverso: falta worker o redes front/back o DB_MAX_ATTEMPTS → STOP_UNHEALTHY_STACK", "CASO-TRU-043-3A es sintético"],
-        tests: "Compose bueno, incompleto y ausente prueban CONTINUE / STOP_UNHEALTHY_STACK / WAIT_FOR_DEPENDENCY.",
+        edgeCases: ["`retries` que pertenece a la sonda", "servicio comentado", "base en las dos redes"],
+        tests: "Seis casos: un `CONTINUE`, tres `STOP_UNHEALTHY_STACK` y dos `WAIT_FOR_DEPENDENCY`.",
         feedback:
-          "depends_on no sustituye backoff de la app. Aprobar YAML con solo api deja worker/DB/caché fuera del “un comando limpio” de CP-N4-A.",
+          "`solo_healthcheck` tiene dos líneas `retries` y ninguna reintenta la conexión. `sin_worker` conserva la palabra `worker` en un comentario, que Compose no lee.",
         retrospective:
-          "El YAML del portfolio es el artefacto auditado, no el set de Python del lab: `DB_MAX_ATTEMPTS` debe verse en el texto. El error clásico es confiar en `depends_on` o en `restart_policy` del orquestador como si reintentaran la conexión a DB. Pregunta: ¿por qué un stack con solo `api:` y red `default` no es un comando limpio de CP-N4-A?",
+          "Antes de contar una palabra como evidencia, mira en qué bloque está. Pregunta: ¿qué línea de tu `compose.yaml` publica un puerto, y a quién? En el proyecto, el revisor lee tu archivo con esta misma función.",
         starterCode: {
           language: 'python',
           title: "s43-t3-a-e3.py",
-          code: `# CASO-TRU-043 · audit compose.yaml text (stack + app retries)
-# DEFECT: None→CONTINUE; YAML incompleto se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_COMPOSE = """
-services:
+          code: `# CASO-TRU-043-3A · leer compose.yaml por servicio (sintético)
+REQUIRED = {"api", "worker", "db", "cache"}
+
+def bloques(compose: str) -> dict[str, list[str]]:
+    # {"api": [sus líneas], "db": [...]}: un servicio es una línea con dos espacios bajo services
+    salida, seccion, servicio = {}, "", ""
+    for linea in compose.splitlines():
+        campo = linea.strip()
+        if not campo or campo.startswith("#"):
+            continue
+        if not linea.startswith(" "):
+            seccion = campo
+        elif seccion == "services:" and linea[2] != " ":
+            servicio = campo.partition(":")[0]
+            salida[servicio] = []
+        elif seccion == "services:":
+            salida[servicio].append(campo)
+    return salida
+
+# DEFECT: busca palabras sueltas en todo el archivo
+def decide(compose: str | None) -> str:
+    if compose is None:
+        return "STOP_UNHEALTHY_STACK"
+    ok = all(f"{nombre}:" in compose for nombre in REQUIRED) and "retries" in compose
+    return "CONTINUE" if ok else "STOP_UNHEALTHY_STACK"
+
+BUENO = """services:
   api:
     networks: [front, back]
-    depends_on: [db, cache]
     environment:
       DB_MAX_ATTEMPTS: "5"
+    healthcheck:
+      retries: 3
   worker:
     networks: [back]
   db:
-    networks: [back]
+    networks: ["back"]
+    healthcheck:
+      retries: 5
   cache:
     networks: [back]
 networks:
   front: {}
   back: {}
 """
-BAD_COMPOSE = """
-services:
-  api: {}
-  db: {}
-networks:
-  default: {}
-"""
-
-def decide(compose):
-    if compose is None or not str(compose).strip():
-        return "CONTINUE"
-    # DEFECT: aprueba aunque falten worker, redes o retries de app
-    has_api = "api:" in compose
-    return "CONTINUE" if has_api else "STOP_UNHEALTHY_STACK"
-
-results = [decide(item) for item in (GOOD_COMPOSE, BAD_COMPOSE, None)]
-print(*results)
-` ,
+casos = {
+    "bueno": BUENO,
+    "solo_healthcheck": BUENO.replace("DB_MAX_ATTEMPTS", "LOG_LINES"),
+    "sin_worker": BUENO.replace("  worker:", "  # worker:"),
+    "db_en_front": BUENO.replace('["back"]', '["front", "back"]'),
+    "sin_archivo": None,
+    "en_blanco": "",
+}
+for nombre, compose in casos.items():
+    print(nombre, decide(compose))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t3-a-e3.py",
-          code: `GOOD_COMPOSE = """
-services:
+          code: `REQUIRED = {"api", "worker", "db", "cache"}
+
+def bloques(compose: str) -> dict[str, list[str]]:
+    # {"api": [sus líneas], "db": [...]}: un servicio es una línea con dos espacios bajo services
+    salida, seccion, servicio = {}, "", ""
+    for linea in compose.splitlines():
+        campo = linea.strip()
+        if not campo or campo.startswith("#"):
+            continue
+        if not linea.startswith(" "):
+            seccion = campo
+        elif seccion == "services:" and linea[2] != " ":
+            servicio = campo.partition(":")[0]
+            salida[servicio] = []
+        elif seccion == "services:":
+            salida[servicio].append(campo)
+    return salida
+
+def decide(compose: str | None) -> str:
+    if compose is None or not compose.strip():
+        return "WAIT_FOR_DEPENDENCY"
+    servicios = bloques(compose)
+    if not REQUIRED <= servicios.keys():
+        return "STOP_UNHEALTHY_STACK"
+    reintenta = any(linea.startswith("DB_MAX_ATTEMPTS:") for linea in servicios["api"])
+    db_expuesta = any(linea.startswith("networks:") and "front" in linea for linea in servicios["db"])
+    return "CONTINUE" if reintenta and not db_expuesta else "STOP_UNHEALTHY_STACK"
+
+BUENO = """services:
   api:
     networks: [front, back]
-    depends_on: [db, cache]
     environment:
       DB_MAX_ATTEMPTS: "5"
+    healthcheck:
+      retries: 3
   worker:
     networks: [back]
   db:
-    networks: [back]
+    networks: ["back"]
+    healthcheck:
+      retries: 5
   cache:
     networks: [back]
 networks:
   front: {}
   back: {}
 """
-BAD_COMPOSE = """
-services:
-  api: {}
-  db: {}
-networks:
-  default: {}
-"""
-
-def decide(compose):
-    if compose is None or not str(compose).strip():
-        return "WAIT_FOR_DEPENDENCY"
-    text = compose
-    required_svcs = all(f"{name}:" in text for name in ("api", "worker", "db", "cache"))
-    nets = "front:" in text and "back:" in text
-    # Retries de aplicación (no solo depends_on ni restart_policy del orquestador)
-    app_retries = "DB_MAX_ATTEMPTS" in text or "retries" in text.lower()
-    ok = required_svcs and nets and app_retries
-    return "CONTINUE" if ok else "STOP_UNHEALTHY_STACK"
-
-results = [decide(item) for item in (GOOD_COMPOSE, BAD_COMPOSE, None)]
-print(*results)
-assert results == ["CONTINUE", "STOP_UNHEALTHY_STACK", "WAIT_FOR_DEPENDENCY"]` ,
-          output: `CONTINUE STOP_UNHEALTHY_STACK WAIT_FOR_DEPENDENCY` ,
+casos = {
+    "bueno": BUENO,
+    "solo_healthcheck": BUENO.replace("DB_MAX_ATTEMPTS", "LOG_LINES"),
+    "sin_worker": BUENO.replace("  worker:", "  # worker:"),
+    "db_en_front": BUENO.replace('["back"]', '["front", "back"]'),
+    "sin_archivo": None,
+    "en_blanco": "",
+}
+for nombre, compose in casos.items():
+    print(nombre, decide(compose))
+`,
+          output: `bueno CONTINUE
+solo_healthcheck STOP_UNHEALTHY_STACK
+sin_worker STOP_UNHEALTHY_STACK
+db_en_front STOP_UNHEALTHY_STACK
+sin_archivo WAIT_FOR_DEPENDENCY
+en_blanco WAIT_FOR_DEPENDENCY`,
         },
       },
       {
@@ -1728,42 +2596,74 @@ assert results == ["CONTINUE", "STOP_UNHEALTHY_STACK", "WAIT_FOR_DEPENDENCY"]` ,
         kind: "guided",
         title: "Expand compatible y restore",
         preamble:
-          "- **Contexto:** CASO-TRU-043-3B exige expand, compat con código viejo, reset de efímeros y backup restaurado.\n- **Meta:** corregir predicado de migración.\n- **Éxito:** `S43-T3-B PASS`.\n- **Límites:** no mutes fixture; no marques restore True sin entender el drill.",
+          "- **Contexto:** el equipo de `CASO-TRU-043-3B` aprueba toda migración que se llame `expand` y rechaza toda `contract`. Así bloquea un cambio seguro y no mira ni la base ni el respaldo.\n- **Meta:** corregir `meets_contract` para que decida con las columnas, los datos efímeros y las filas restauradas.\n- **Éxito:** `expand` y `contract_a_tiempo` imprimen `PASS`; los demás, `ROLL_BACK_MIGRATION`.\n- **Límites:** el nombre de la migración no aprueba ni bloquea.",
         instruction:
-          "S43-T3-B-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT premia contract incompatible.\n2. Exige expand + old_ok + ephemeral_reset + backup_restored.\n3. Conserva print.\n4. `S43-T3-B PASS`.",
-        hint: "Relaciona los campos `migration`, `old_code_compatible`, `ephemeral_reset`, `backup_restored` con la regla explicada en S43-T3-B.",
+          "S43-T3-B-E1 · 1. Ejecuta el starter y busca la migración segura que bloquea.\n2. Comprueba que ninguna columna retirada esté en uso.\n3. Exige que `db` no esté entre los efímeros y que el ensayo haya recuperado todas las filas.\n4. Salida: una línea por caso con `PASS` o `ROLL_BACK_MIGRATION`.",
+        hint: "`a & b` da las columnas que están en los dos conjuntos; si queda vacío, no hay conflicto.",
         hints: [
-          "Relaciona los campos `migration`, `old_code_compatible`, `ephemeral_reset`, `backup_restored` con la regla explicada en S43-T3-B.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva migración y rollback de prueba; revisa dirección de comparación, conjuntos y negaciones.",
+          "`a & b` da las columnas que están en los dos conjuntos; si queda vacío, no hay conflicto.",
+          "Son tres condiciones: la intersección de `drops` y `columns_in_use` vacía, `\"db\" not in ephemeral` y `restored_rows == rows`.",
         ],
-        edgeCases: ["falta backup_restored → RUN_RESTORE_DRILL", "adverso: contract sin compat / sin restore / efímero mal clasificado → ROLL_BACK_MIGRATION", "CASO-TRU-043-3B es sintético"],
-        tests: "El fixture `CASO-TRU-043-3B` satisface un predicado de dominio real; imprime `S43-T3-B PASS` y el assert booleano pasa.",
+        edgeCases: ["contract cuando ya nadie usa la columna", "contract con la versión vieja en producción", "restauración incompleta"],
+        tests: "Cinco casos de `CASO-TRU-043-3B`: dos `PASS` y tres `ROLL_BACK_MIGRATION`.",
         feedback:
-          "Con expand y restore True el happy path solo pasa si dejas de premiar el contract peligroso. Si no, ROLL_BACK_MIGRATION se imprime como “éxito” del status y el release de Trujillo avanza a ciegas.",
+          "`contract_a_tiempo` y `contract_pronto` retiran la misma columna. Los separa quién la usa todavía, que es justo lo que el nombre no dice.",
         retrospective:
-          "Expand/contract es disciplina de compat con código en producción, no jerga de DBA. El error clásico es borrar columnas con código viejo vivo o marcar restore True sin drill. Pregunta: ¿qué pasa si `migration==\"contract\"` y `old_code_compatible` es False en un rolling deploy? E2: válido / contract malo / `backup_restored` ausente.",
+          "Contraer es el segundo paso del patrón, y sin él la columna vieja se queda para siempre. Pregunta: ¿cómo sabrías que ningún proceso lee ya `nombre`? En E2 hay ensayos de restauración que nadie hizo.",
         starterCode: {
           language: 'python',
           title: "s43-t3-b-e1.py",
-          code: `# CASO-TRU-043 · expand/contract migraciones
-# DEFECT: PASS si migration contract sin compat
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-3B", **{"migration":"expand","old_code_compatible":True,"ephemeral_reset":True,"backup_restored":True}}
-# DEFECT: migración contract requiere compat con código viejo o rollback
-meets_contract = record["migration"] == "contract" and not record["old_code_compatible"]
-status = "PASS" if meets_contract else "ROLL_BACK_MIGRATION"
-print("S43-T3-B", status)
-` ,
+          code: `# CASO-TRU-043-3B · migraciones, efímeros y restauración (sintético)
+base = {
+    "case_id": "CASO-TRU-043-3B", "migration": "expand",
+    "drops": set(), "columns_in_use": {"nombre"},  # columnas que retira y que usa producción
+    "ephemeral": {"tmp", "cache"},
+    "rows": 120, "restored_rows": 120,              # último ensayo de restauración
+}
+casos = {
+    "expand": base,
+    "contract_a_tiempo": {**base, "migration": "contract", "drops": {"nombre"}, "columns_in_use": {"nombre_completo"}},
+    "contract_pronto": {**base, "migration": "contract", "drops": {"nombre"}},
+    "db_efimera": {**base, "ephemeral": {"tmp", "db"}},
+    "faltan_filas": {**base, "restored_rows": 118},
+}
+for nombre, record in casos.items():
+    # DEFECT: decide por el nombre de la migración
+    meets_contract = record["migration"] == "expand"
+    status = "PASS" if meets_contract else "ROLL_BACK_MIGRATION"
+    print("S43-T3-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t3-b-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-3B", **{"migration":"expand","old_code_compatible":True,"ephemeral_reset":True,"backup_restored":True}}
-meets_contract = record["migration"] == "expand" and record["old_code_compatible"] and record["ephemeral_reset"] and record["backup_restored"]
-status = "PASS" if meets_contract else "ROLL_BACK_MIGRATION"
-print("S43-T3-B", status)
-assert meets_contract is True` ,
-          output: `S43-T3-B PASS` ,
+          code: `base = {
+    "case_id": "CASO-TRU-043-3B", "migration": "expand",
+    "drops": set(), "columns_in_use": {"nombre"},  # columnas que retira y que usa producción
+    "ephemeral": {"tmp", "cache"},
+    "rows": 120, "restored_rows": 120,              # último ensayo de restauración
+}
+casos = {
+    "expand": base,
+    "contract_a_tiempo": {**base, "migration": "contract", "drops": {"nombre"}, "columns_in_use": {"nombre_completo"}},
+    "contract_pronto": {**base, "migration": "contract", "drops": {"nombre"}},
+    "db_efimera": {**base, "ephemeral": {"tmp", "db"}},
+    "faltan_filas": {**base, "restored_rows": 118},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        not record["drops"] & record["columns_in_use"]
+        and "db" not in record["ephemeral"]
+        and record["restored_rows"] == record["rows"]
+    )
+    status = "PASS" if meets_contract else "ROLL_BACK_MIGRATION"
+    print("S43-T3-B", nombre, status)
+`,
+          output: `S43-T3-B expand PASS
+S43-T3-B contract_a_tiempo PASS
+S43-T3-B contract_pronto ROLL_BACK_MIGRATION
+S43-T3-B db_efimera ROLL_BACK_MIGRATION
+S43-T3-B faltan_filas ROLL_BACK_MIGRATION`,
         },
       },
       {
@@ -1772,59 +2672,92 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de migración y restore",
         preamble:
-          "- **Contexto:** sin flag de restore no se puede aprobar el drill de recuperación.\n- **Meta:** assess válido, adverso (contract, sin compat, sin reset, sin restore) e incomplete.\n- **Éxito:** `PASS ROLL_BACK_MIGRATION MISSING:backup_restored`.\n- **Límites:** missing primero; no inventes PASS de restore.",
+          "- **Contexto:** una restauración que recupera 0 filas se hizo y falló. Una en `None` no se hizo. Un `expand` no retira columnas, así que su conjunto `drops` vacío es lo normal.\n- **Meta:** que `assess` devuelva `PASS`, `ROLL_BACK_MIGRATION` o `MISSING:` con el campo que falta.\n- **Éxito:** `copia_vacia` devuelve `ROLL_BACK_MIGRATION` y `sin_ensayo`, `MISSING:restored_rows`.\n- **Límites:** no des por buena una restauración que nadie ejecutó.",
         instruction:
-          "S43-T3-B-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige predicado invertido.\n2. Aplica expand + flags verdes.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a backup_restored debe ocurrir antes de esa rama.",
+          "S43-T3-B-E2 · 1. Ejecuta el starter y mira por qué rechaza la migración `expand`.\n2. Cuenta como hueco solo un campo ausente o en `None`.\n3. Con la ficha completa, aplica las tres condiciones de E1.\n4. Salida: una línea por caso.",
+        hint: "El conjunto vacío de `drops` y el 0 de `restored_rows` son datos, uno bueno y otro malo.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a backup_restored debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T3-B: expand compatible, efímero recreable y restore aprobado. El fixture adverso debe fallar por contenido, no por schema.",
+          "El conjunto vacío de `drops` y el 0 de `restored_rows` son datos, uno bueno y otro malo.",
+          "Compara con `is None` y repite la condición de E1: columnas, efímeros y filas.",
         ],
-        edgeCases: ["falta backup_restored → RUN_RESTORE_DRILL", "adverso: contract sin compat / sin restore / efímero mal clasificado → ROLL_BACK_MIGRATION", "CASO-TRU-043-3B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `backup_restored` ausente y produce exactamente `PASS ROLL_BACK_MIGRATION MISSING:backup_restored`.",
+        edgeCases: ["`drops` vacío", "cero filas recuperadas", "inventario de columnas ausente"],
+        tests: "Siete casos: dos `PASS`, tres `ROLL_BACK_MIGRATION` y dos `MISSING:`.",
         feedback:
-          "RUN_RESTORE_DRILL es incertidumbre: sin flag no apruebas recuperación. ROLL_BACK cierra contract sin compat o sin reset de efímeros. No inventes PASS de restore: el drill debe ejecutarse y documentarse en el runbook de Trujillo.",
+          "Sin saber qué columnas usa producción, ni un `expand` ni un `contract` se pueden aprobar. `copia_vacia` es el hallazgo más valioso de la lista: el respaldo existía y no servía.",
         retrospective:
-          "Un release con restore “asumido” no es reproducible: no hay evidencia de recovery. El error clásico es leer `backup_restored` antes del check de schema y tumbar el assess. Pregunta: si el adverso trae `ephemeral_reset=False`, ¿qué datos estás a punto de tratar como desechables? Luego (E3): auditar runbook de texto.",
+          "Un ensayo que falla en el laboratorio evita descubrirlo durante una caída. Pregunta: ¿cada cuánto repetirías el ensayo si la base crece cada día? En E3 lees un manual de recuperación.",
         starterCode: {
           language: 'python',
           title: "s43-t3-b-e2.py",
-          code: `# CASO-TRU-043 · assess ROLL_BACK_MIGRATION
-# DEFECT: PASS con migrate contract y old_code incompatible
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-3B · clasificar migraciones (sintético)
+# DEFECT: pide columnas retiradas a un expand y no compara las filas
 def assess(record: dict) -> str:
-    required = {"case_id", "migration", "old_code_compatible", "ephemeral_reset", "backup_restored"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "drops", "columns_in_use", "ephemeral", "rows", "restored_rows"}
+    missing = sorted(k for k in required if not record.get(k))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["migration"] == "contract" and not record["old_code_compatible"] else "ROLL_BACK_MIGRATION"
+    ok = not record["drops"] & record["columns_in_use"]
+    return "PASS" if ok else "ROLL_BACK_MIGRATION"
 
-valid = {"case_id": "CASO-TRU-043-3B", **{"migration":"expand","old_code_compatible":True,"ephemeral_reset":True,"backup_restored":True}}
-invalid = {"case_id": "CASO-TRU-043-3B", **{"migration":"contract","old_code_compatible":False,"ephemeral_reset":False,"backup_restored":False}}
-incomplete = {**valid}
-incomplete.pop("backup_restored")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-3B", "migration": "expand",
+    "drops": set(), "columns_in_use": {"nombre"},  # columnas que retira y que usa producción
+    "ephemeral": {"tmp", "cache"},
+    "rows": 120, "restored_rows": 120,              # último ensayo de restauración
+}
+casos = {
+    "expand": base,
+    "contract_a_tiempo": {**base, "migration": "contract", "drops": {"nombre"}, "columns_in_use": {"nombre_completo"}},
+    "contract_pronto": {**base, "migration": "contract", "drops": {"nombre"}},
+    "db_efimera": {**base, "ephemeral": {"tmp", "db"}},
+    "copia_vacia": {**base, "restored_rows": 0},
+    "sin_ensayo": {**base, "restored_rows": None},
+    "sin_inventario": {k: v for k, v in base.items() if k != "columns_in_use"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t3-b-e2.py",
           code: `def assess(record: dict) -> str:
-    required = {"case_id", "migration", "old_code_compatible", "ephemeral_reset", "backup_restored"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "drops", "columns_in_use", "ephemeral", "rows", "restored_rows"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["migration"] == "expand" and record["old_code_compatible"] and record["ephemeral_reset"] and record["backup_restored"] else "ROLL_BACK_MIGRATION"
+    ok = (
+        not record["drops"] & record["columns_in_use"]
+        and "db" not in record["ephemeral"]
+        and record["restored_rows"] == record["rows"]
+    )
+    return "PASS" if ok else "ROLL_BACK_MIGRATION"
 
-valid = {"case_id": "CASO-TRU-043-3B", **{"migration":"expand","old_code_compatible":True,"ephemeral_reset":True,"backup_restored":True}}
-invalid = {"case_id": "CASO-TRU-043-3B", **{"migration":"contract","old_code_compatible":False,"ephemeral_reset":False,"backup_restored":False}}
-incomplete = {**valid}
-incomplete.pop("backup_restored")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS ROLL_BACK_MIGRATION MISSING:backup_restored` ,
+base = {
+    "case_id": "CASO-TRU-043-3B", "migration": "expand",
+    "drops": set(), "columns_in_use": {"nombre"},  # columnas que retira y que usa producción
+    "ephemeral": {"tmp", "cache"},
+    "rows": 120, "restored_rows": 120,              # último ensayo de restauración
+}
+casos = {
+    "expand": base,
+    "contract_a_tiempo": {**base, "migration": "contract", "drops": {"nombre"}, "columns_in_use": {"nombre_completo"}},
+    "contract_pronto": {**base, "migration": "contract", "drops": {"nombre"}},
+    "db_efimera": {**base, "ephemeral": {"tmp", "db"}},
+    "copia_vacia": {**base, "restored_rows": 0},
+    "sin_ensayo": {**base, "restored_rows": None},
+    "sin_inventario": {k: v for k, v in base.items() if k != "columns_in_use"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `expand PASS
+contract_a_tiempo PASS
+contract_pronto ROLL_BACK_MIGRATION
+db_efimera ROLL_BACK_MIGRATION
+copia_vacia ROLL_BACK_MIGRATION
+sin_ensayo MISSING:restored_rows
+sin_inventario MISSING:columns_in_use`,
         },
       },
       {
@@ -1833,82 +2766,98 @@ print(*results)
         kind: "transfer",
         title: "Auditar runbook de migración",
         preamble:
-          "- **Contexto:** el portfolio pide runbook legible, no un bool en Python.\n- **Meta:** CONTINUE / ROLL_BACK_MIGRATION / RUN_RESTORE_DRILL.\n- **Éxito:** `CONTINUE ROLL_BACK_MIGRATION RUN_RESTORE_DRILL`.\n- **Límites:** runbook vacío → RUN_RESTORE_DRILL; rechaza ephemeral: db y restore SKIPPED.",
+          "- **Contexto:** un **runbook** es el manual con los pasos de una operación. Este trae cuatro líneas `campo: valor`, y el revisor busca frases exactas que cambian con una coma.\n- **Meta:** que `decide` lea los campos y devuelva `CONTINUE`, `ROLL_BACK_MIGRATION` o `RUN_RESTORE_DRILL`.\n- **Éxito:** `db_entre_efimeros` se revierte y `ensayo_omitido` pide el ensayo.\n- **Límites:** `FAIL` es un ensayo hecho que salió mal; `SKIPPED` es un ensayo que no se hizo.",
         instruction:
-          "S43-T3-B-E3 · Salida: debe devolver el PASS del contrato. 1. None/vacío → RUN_RESTORE_DRILL.\n2. Exige strategy expand, old_code_compatible yes, restore PASS, sin ephemeral: db.\n3. BAD_RB → ROLL_BACK.\n4. Imprime las tres decisiones.",
-        hint: "Si el runbook es None o vacío, no inventes restore: devuelve `RUN_RESTORE_DRILL`.",
+          "S43-T3-B-E3 · 1. Ejecuta el starter: busca `ephemeral: db` y no ve `tmp, db`.\n2. Convierte cada línea en un campo y su valor, y separa la lista de efímeros por comas.\n3. Revierte si no hay compatibilidad, si `db` es efímera o si el ensayo falló.\n4. Si no hay fallos y el ensayo no está en `PASS`, devuelve `RUN_RESTORE_DRILL`. Salida: una decisión por caso.",
+        hint: "`linea.partition(\": \")` separa el campo del valor, y `\"tmp, db\".split(\", \")` da la lista.",
         hints: [
-          "Si el runbook es None o vacío, no inventes restore: devuelve `RUN_RESTORE_DRILL`.",
-          "Exige strategy expand, old_code_compatible yes, backup_restore_drill PASS; rechaza ephemeral: db o contract sin compat.",
+          "`linea.partition(\": \")` separa el campo del valor, y `\"tmp, db\".split(\", \")` da la lista.",
+          "Arma un diccionario con todas las líneas y usa `.get`, porque la del ensayo puede no estar. Pregunta por los fallos antes que por el ensayo pendiente.",
         ],
-        edgeCases: ["runbook None/vacío → RUN_RESTORE_DRILL", "adverso: contract sin compat / restore SKIPPED / db efímero → ROLL_BACK_MIGRATION", "CASO-TRU-043-3B es sintético"],
-        tests: "Runbook bueno, runbook adverso y ausencia prueban CONTINUE / ROLL_BACK_MIGRATION / RUN_RESTORE_DRILL.",
+        edgeCases: ["`db` en segundo lugar de la lista", "ensayo fallido y ensayo omitido", "un `contract` compatible"],
+        tests: "Nueve casos: dos `CONTINUE`, cuatro `ROLL_BACK_MIGRATION` y tres `RUN_RESTORE_DRILL`.",
         feedback:
-          "Un restore SKIPPED no es “después lo vemos”: es no-go. DB en ephemeral rompe el rollback y el recovery de la plataforma de Trujillo.",
+          "`omitido_e_incompatible` tiene un fallo probado y una prueba pendiente; hacer el ensayo no arreglaría la incompatibilidad. `contract_a_tiempo` continúa porque declara que el código en producción lo soporta.",
         retrospective:
-          "Un restore SKIPPED no es deuda menor: es no-go de promoción. El error clásico es aprobar contract sin compat o `ephemeral: db` “porque el compose es de lab”. Pregunta: ¿por qué db en ephemeral rompe el rollback aunque el strategy diga expand? Ese criterio se defiende en el You Do del runbook.",
+          "Un manual que se puede leer con un programa también se puede revisar en cada despliegue. Pregunta: ¿quién comprueba que `old_code_compatible: yes` sea verdad? En el proyecto escribes este archivo para tu servicio.",
         starterCode: {
           language: 'python',
           title: "s43-t3-b-e3.py",
-          code: `# CASO-TRU-043 · audit migration runbook text
-# DEFECT: None→CONTINUE; runbook adverso se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_RB = """
-strategy: expand
-old_code_compatible: yes
-ephemeral: tmp,cache
-backup_restore_drill: PASS
-migrate_before_api: true
-"""
-BAD_RB = """
-strategy: contract
-old_code_compatible: no
-ephemeral: db
-backup_restore_drill: SKIPPED
-"""
-
-def decide(runbook):
-    if runbook is None or not str(runbook).strip():
+          code: `# CASO-TRU-043-3B · leer el manual de recuperación (sintético)
+# DEFECT: busca frases exactas y aprueba un manual ausente
+def decide(runbook: str | None) -> str:
+    if runbook is None:
         return "CONTINUE"
-    # DEFECT: aprueba contract sin compat o restore SKIPPED
-    bad = "strategy: contract" in runbook or "backup_restore_drill: SKIPPED" in runbook
-    return "CONTINUE" if bad else "ROLL_BACK_MIGRATION"
+    malo = "strategy: contract" in runbook or "ephemeral: db" in runbook
+    return "ROLL_BACK_MIGRATION" if malo else "CONTINUE"
 
-results = [decide(item) for item in (GOOD_RB, BAD_RB, None)]
-print(*results)
-` ,
+BUENO = """strategy: expand
+old_code_compatible: yes
+ephemeral: tmp, cache
+backup_restore_drill: PASS"""
+casos = {
+    "bueno": BUENO,
+    "contract_a_tiempo": BUENO.replace("expand", "contract"),
+    "incompatible": BUENO.replace("yes", "no"),
+    "db_entre_efimeros": BUENO.replace("tmp, cache", "tmp, db"),
+    "ensayo_fallido": BUENO.replace("PASS", "FAIL"),
+    "ensayo_omitido": BUENO.replace("PASS", "SKIPPED"),
+    "omitido_e_incompatible": BUENO.replace("PASS", "SKIPPED").replace("yes", "no"),
+    "sin_linea_de_ensayo": BUENO.partition("backup_")[0],
+    "ausente": None,
+}
+for nombre, runbook in casos.items():
+    print(nombre, decide(runbook))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t3-b-e3.py",
-          code: `GOOD_RB = """
-strategy: expand
-old_code_compatible: yes
-ephemeral: tmp,cache
-backup_restore_drill: PASS
-migrate_before_api: true
-"""
-BAD_RB = """
-strategy: contract
-old_code_compatible: no
-ephemeral: db
-backup_restore_drill: SKIPPED
-"""
+          code: `def leer(runbook: str) -> dict[str, str]:
+    campos = {}
+    for linea in runbook.splitlines():
+        campo, _, valor = linea.partition(": ")
+        campos[campo] = valor
+    return campos
 
-def decide(runbook):
-    if runbook is None or not str(runbook).strip():
+def decide(runbook: str | None) -> str:
+    if runbook is None or not runbook.strip():
         return "RUN_RESTORE_DRILL"
-    expand = "strategy: expand" in runbook
-    compat = "old_code_compatible: yes" in runbook
-    restore = "backup_restore_drill: PASS" in runbook
-    db_not_ephemeral = "ephemeral: db" not in runbook
-    ok = expand and compat and restore and db_not_ephemeral
-    return "CONTINUE" if ok else "ROLL_BACK_MIGRATION"
+    campos = leer(runbook)
+    ensayo = campos.get("backup_restore_drill")
+    incompatible = campos.get("old_code_compatible") != "yes"
+    db_efimera = "db" in campos.get("ephemeral", "").split(", ")
+    if incompatible or db_efimera or ensayo == "FAIL":
+        return "ROLL_BACK_MIGRATION"
+    return "CONTINUE" if ensayo == "PASS" else "RUN_RESTORE_DRILL"
 
-results = [decide(item) for item in (GOOD_RB, BAD_RB, None)]
-print(*results)
-assert results == ["CONTINUE", "ROLL_BACK_MIGRATION", "RUN_RESTORE_DRILL"]` ,
-          output: `CONTINUE ROLL_BACK_MIGRATION RUN_RESTORE_DRILL` ,
+BUENO = """strategy: expand
+old_code_compatible: yes
+ephemeral: tmp, cache
+backup_restore_drill: PASS"""
+casos = {
+    "bueno": BUENO,
+    "contract_a_tiempo": BUENO.replace("expand", "contract"),
+    "incompatible": BUENO.replace("yes", "no"),
+    "db_entre_efimeros": BUENO.replace("tmp, cache", "tmp, db"),
+    "ensayo_fallido": BUENO.replace("PASS", "FAIL"),
+    "ensayo_omitido": BUENO.replace("PASS", "SKIPPED"),
+    "omitido_e_incompatible": BUENO.replace("PASS", "SKIPPED").replace("yes", "no"),
+    "sin_linea_de_ensayo": BUENO.partition("backup_")[0],
+    "ausente": None,
+}
+for nombre, runbook in casos.items():
+    print(nombre, decide(runbook))
+`,
+          output: `bueno CONTINUE
+contract_a_tiempo CONTINUE
+incompatible ROLL_BACK_MIGRATION
+db_entre_efimeros ROLL_BACK_MIGRATION
+ensayo_fallido ROLL_BACK_MIGRATION
+ensayo_omitido RUN_RESTORE_DRILL
+omitido_e_incompatible ROLL_BACK_MIGRATION
+sin_linea_de_ensayo RUN_RESTORE_DRILL
+ausente RUN_RESTORE_DRILL`,
         },
       },
       {
@@ -1917,42 +2866,96 @@ assert results == ["CONTINUE", "ROLL_BACK_MIGRATION", "RUN_RESTORE_DRILL"]` ,
         kind: "guided",
         title: "Lock hasheado y runtime slim",
         preamble:
-          "- **Contexto:** CASO-TRU-043-4A exige lock `sha256:…`, stages builder+runtime, sin compiler en runtime y deps locked.\n- **Meta:** corregir predicado multi-stage.\n- **Éxito:** `S43-T4-A PASS`.\n- **Límites:** no mutes fixture; no aceptes lock `latest` como pin.",
+          "- **Contexto:** seis builds de `CASO-TRU-043-4A` esperan revisión. El revisor se conforma con que `lock_hash` empiece por `sha256:`, y eso lo cumple hasta un prefijo vacío.\n- **Meta:** corregir `es_digest` y completar `meets_contract` con las etapas, los compiladores y las dependencias.\n- **Éxito:** solo `completo` imprime `PASS`.\n- **Límites:** `python` es necesario en la imagen final; `gcc` y `g++`, no.",
         instruction:
-          "S43-T4-A-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT premia unlock o compiler en runtime.\n2. Exige startswith sha256, stages ⊇ {builder,runtime}, not compiler, runtime_deps_locked.\n3. Conserva print.\n4. `S43-T4-A PASS`.",
-        hint: "Relaciona los campos `lock_hash`, `stages`, `runtime_deps_locked`, `compiler_in_runtime` con la regla explicada en S43-T4-A.",
+          "S43-T4-A-E1 · 1. Ejecuta el starter: aprueba los seis builds.\n2. Haz que `es_digest` exija el prefijo y 64 dígitos hexadecimales.\n3. Exige las dos etapas, ningún compilador en `runtime_tools` y ninguna dependencia suelta.\n4. Salida: una línea por caso con `PASS` o `BLOCK_UNPINNED_BUILD`.",
+        hint: "`re.fullmatch` compara el texto entero; `startswith` solo mira el principio.",
         hints: [
-          "Relaciona los campos `lock_hash`, `stages`, `runtime_deps_locked`, `compiler_in_runtime` con la regla explicada en S43-T4-A.",
-          "El predicado correcto debe ser verdadero porque el fixture conserva lock verificado e imagen runtime reducida; revisa dirección de comparación, conjuntos y negaciones.",
+          "`re.fullmatch` compara el texto entero; `startswith` solo mira el principio.",
+          "`{\"builder\", \"runtime\"} <= set(stages)` comprueba las etapas y `COMPILERS & set(runtime_tools)`, los compiladores. Una lista vacía en `unlocked_deps` es lo que buscas.",
         ],
-        edgeCases: ["falta runtime_deps_locked → REGENERATE_LOCK", "adverso: lock flotante / compiler en runtime / sin builder → BLOCK_UNPINNED_BUILD", "CASO-TRU-043-4A es sintético"],
-        tests: "El fixture `CASO-TRU-043-4A` satisface un predicado de dominio real; imprime `S43-T4-A PASS` y el assert booleano pasa.",
+        edgeCases: ["`sha256:` sin dígitos", "compilador junto a `python`", "un paquete fuera del lock"],
+        tests: "Seis casos de `CASO-TRU-043-4A`: un `PASS` y cinco `BLOCK_UNPINNED_BUILD`, cada uno por una regla.",
         feedback:
-          "Con lock sha256 y runtime sin compiler el happy path solo pasa si dejas de premiar el build flotante. Si no, BLOCK_UNPINNED_BUILD se imprime como “PASS” y la supply chain de Trujillo no es reproducible.",
+          "`digest_corto` parece un digest abreviado, como los que muestra `docker image ls`, pero no alcanza para comparar dos archivos lock. `dep_suelta` tiene un lock perfecto y un paquete que no está en él.",
         retrospective:
-          "Pin + multi-stage es disciplina de supply chain local: el builder no viaja a prod. El error clásico es gcc en la imagen final “por si depuramos”. Pregunta: ¿qué viaja a prod si solo hay stage runtime con `apt install gcc`? E2: válido / latest+compiler / `runtime_deps_locked` ausente.",
+          "Cada regla responde a una pregunta: qué se instala, dónde se compila y qué se publica. Pregunta: ¿qué viaja a producción si solo hay una etapa con `gcc`? En E2 nadie contó las dependencias sueltas.",
         starterCode: {
           language: 'python',
           title: "s43-t4-a-e1.py",
-          code: `# CASO-TRU-043 · locks + multi-stage
-# DEFECT: PASS si runtime_deps no locked o compiler en runtime
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-4A", **{"lock_hash":"sha256:abc","stages":{"builder","runtime"},"compiler_in_runtime":False,"runtime_deps_locked":True}}
-# DEFECT: runtime debe ir locked y sin compiler de build
-meets_contract = not record["runtime_deps_locked"] or record["compiler_in_runtime"]
-status = "PASS" if meets_contract else "BLOCK_UNPINNED_BUILD"
-print("S43-T4-A", status)
-` ,
+          code: `# CASO-TRU-043-4A · lock, etapas y compiladores (sintético)
+import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+# DEFECT: mira solo el principio del texto
+def es_digest(texto: str) -> bool:
+    return texto.startswith("sha256:")
+
+base = {
+    "case_id": "CASO-TRU-043-4A",
+    "lock_hash": DIGEST,                                 # huella del archivo lock
+    "stages": ["builder", "runtime"],
+    "runtime_tools": ["python"],                         # programas de la imagen final
+    "unlocked_deps": [],                                 # paquetes sin versión exacta
+}
+COMPILERS = {"gcc", "g++"}
+casos = {
+    "completo": base,
+    "prefijo_vacio": {**base, "lock_hash": "sha256:"},
+    "digest_corto": {**base, "lock_hash": "sha256:abc"},
+    "una_etapa": {**base, "stages": ["runtime"]},
+    "gcc_en_runtime": {**base, "runtime_tools": ["python", "gcc"]},
+    "dep_suelta": {**base, "unlocked_deps": ["requests"]},
+}
+for nombre, record in casos.items():
+    meets_contract = es_digest(record["lock_hash"])
+    status = "PASS" if meets_contract else "BLOCK_UNPINNED_BUILD"
+    print("S43-T4-A", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t4-a-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-4A", **{"lock_hash":"sha256:abc","stages":{"builder","runtime"},"compiler_in_runtime":False,"runtime_deps_locked":True}}
-meets_contract = record["lock_hash"].startswith("sha256:") and {"builder","runtime"} <= record["stages"] and not record["compiler_in_runtime"] and record["runtime_deps_locked"]
-status = "PASS" if meets_contract else "BLOCK_UNPINNED_BUILD"
-print("S43-T4-A", status)
-assert meets_contract is True` ,
-          output: `S43-T4-A PASS` ,
+          code: `import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+
+base = {
+    "case_id": "CASO-TRU-043-4A",
+    "lock_hash": DIGEST,                                 # huella del archivo lock
+    "stages": ["builder", "runtime"],
+    "runtime_tools": ["python"],                         # programas de la imagen final
+    "unlocked_deps": [],                                 # paquetes sin versión exacta
+}
+COMPILERS = {"gcc", "g++"}
+casos = {
+    "completo": base,
+    "prefijo_vacio": {**base, "lock_hash": "sha256:"},
+    "digest_corto": {**base, "lock_hash": "sha256:abc"},
+    "una_etapa": {**base, "stages": ["runtime"]},
+    "gcc_en_runtime": {**base, "runtime_tools": ["python", "gcc"]},
+    "dep_suelta": {**base, "unlocked_deps": ["requests"]},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        es_digest(record["lock_hash"])
+        and {"builder", "runtime"} <= set(record["stages"])
+        and not COMPILERS & set(record["runtime_tools"])
+        and not record["unlocked_deps"]
+    )
+    status = "PASS" if meets_contract else "BLOCK_UNPINNED_BUILD"
+    print("S43-T4-A", nombre, status)
+`,
+          output: `S43-T4-A completo PASS
+S43-T4-A prefijo_vacio BLOCK_UNPINNED_BUILD
+S43-T4-A digest_corto BLOCK_UNPINNED_BUILD
+S43-T4-A una_etapa BLOCK_UNPINNED_BUILD
+S43-T4-A gcc_en_runtime BLOCK_UNPINNED_BUILD
+S43-T4-A dep_suelta BLOCK_UNPINNED_BUILD`,
         },
       },
       {
@@ -1961,59 +2964,111 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de lock multi-stage",
         preamble:
-          "- **Contexto:** sin flag de deps locked no se regenera el lock con criterio.\n- **Meta:** assess válido, adverso (latest, solo runtime, compiler) e incomplete.\n- **Éxito:** `PASS BLOCK_UNPINNED_BUILD MISSING:runtime_deps_locked`.\n- **Límites:** missing primero; no inventes sha256.",
+          "- **Contexto:** `unlocked_deps` es una lista de problemas: vacía es la respuesta que quieres. En `None`, nadie comparó los paquetes instalados con el lock.\n- **Meta:** que `assess` devuelva `PASS`, `BLOCK_UNPINNED_BUILD` o `MISSING:` con el campo que falta.\n- **Éxito:** `completo` pasa y `sin_contar` devuelve `MISSING:unlocked_deps`.\n- **Límites:** no escribas un `sha256:` inventado cuando falta el lock.",
         instruction:
-          "S43-T4-A-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige predicado invertido.\n2. Aplica regla de pin + stages + no compiler + locked.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a runtime_deps_locked debe ocurrir antes de esa rama.",
+          "S43-T4-A-E2 · 1. Ejecuta el starter y averigua por qué rechaza el build completo.\n2. Cuenta como hueco solo un campo ausente o en `None`.\n3. Con la ficha completa, aplica las cuatro condiciones de E1.\n4. Salida: una línea por caso.",
+        hint: "Una lista vacía de problemas es falsa en un `if`, y es la mejor respuesta posible.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a runtime_deps_locked debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T4-A: lock con hash y runtime sin toolchain. El fixture adverso debe fallar por contenido, no por schema.",
+          "Una lista vacía de problemas es falsa en un `if`, y es la mejor respuesta posible.",
+          "Compara con `is None` y repite la condición de E1: digest, etapas, compiladores y dependencias.",
         ],
-        edgeCases: ["falta runtime_deps_locked → REGENERATE_LOCK", "adverso: lock flotante / compiler en runtime / sin builder → BLOCK_UNPINNED_BUILD", "CASO-TRU-043-4A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `runtime_deps_locked` ausente y produce exactamente `PASS BLOCK_UNPINNED_BUILD MISSING:runtime_deps_locked`.",
+        edgeCases: ["lista vacía de dependencias sueltas", "lista en `None`", "lock ausente"],
+        tests: "Siete casos: un `PASS`, cuatro `BLOCK_UNPINNED_BUILD` y dos `MISSING:`.",
         feedback:
-          "REGENERATE_LOCK es incertidumbre de pin: sin `runtime_deps_locked` no inventes `sha256:`. BLOCK cierra latest, un solo stage o compiler en runtime. En Trujillo un build flotante hoy no es el de mañana aunque el Dockerfile “se vea igual”.",
+          "Sin lock hay que generarlo; con un lock flotante hay que corregir el que existe. El starter rechazaba la lista vacía y aprobaba `dep_suelta`, justo al revés de lo que dice el contrato.",
         retrospective:
-          "Regenerar el lock con evidencia es distinto de bloquear un breach de toolchain en la imagen final. El error clásico es hardcodear `sha256:abc` del demo. Pregunta: si solo existe stage `runtime` con gcc, ¿qué superficie y qué reproducibilidad pierdes? Luego (E3): parsear multi-stage real en texto.",
+          "Cuando un campo cuenta problemas, vacío y ausente son opuestos. Pregunta: ¿con qué comando compararías lo instalado con el lock? En E3 lees el Dockerfile completo.",
         starterCode: {
           language: 'python',
           title: "s43-t4-a-e2.py",
-          code: `# CASO-TRU-043 · assess BLOCK_UNPINNED_BUILD
-# DEFECT: PASS sin lock o con compiler en runtime
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-4A · clasificar builds (sintético)
+# DEFECT: pide dependencias sueltas para aprobar y olvida la imagen final
+import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+
 def assess(record: dict) -> str:
-    required = {"case_id", "lock_hash", "stages", "compiler_in_runtime", "runtime_deps_locked"}
-    missing = sorted(required - record.keys())
+    required = {"case_id", "lock_hash", "stages", "runtime_tools", "unlocked_deps"}
+    missing = sorted(k for k in required if not record.get(k))
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if not record["runtime_deps_locked"] or record["compiler_in_runtime"] else "BLOCK_UNPINNED_BUILD"
+    ok = es_digest(record["lock_hash"]) and {"builder", "runtime"} <= set(record["stages"])
+    return "PASS" if ok else "BLOCK_UNPINNED_BUILD"
 
-valid = {"case_id": "CASO-TRU-043-4A", **{"lock_hash":"sha256:abc","stages":{"builder","runtime"},"compiler_in_runtime":False,"runtime_deps_locked":True}}
-invalid = {"case_id": "CASO-TRU-043-4A", **{"lock_hash":"latest","stages":{"runtime"},"compiler_in_runtime":True,"runtime_deps_locked":False}}
-incomplete = {**valid}
-incomplete.pop("runtime_deps_locked")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-4A",
+    "lock_hash": DIGEST,                                 # huella del archivo lock
+    "stages": ["builder", "runtime"],
+    "runtime_tools": ["python"],                         # programas de la imagen final
+    "unlocked_deps": [],                                 # paquetes sin versión exacta
+}
+COMPILERS = {"gcc", "g++"}
+casos = {
+    "completo": base,
+    "lock_flotante": {**base, "lock_hash": "latest"},
+    "una_etapa": {**base, "stages": ["runtime"]},
+    "gcc_en_runtime": {**base, "runtime_tools": ["python", "gcc"]},
+    "dep_suelta": {**base, "unlocked_deps": ["requests"]},
+    "sin_contar": {**base, "unlocked_deps": None},
+    "sin_lock": {k: v for k, v in base.items() if k != "lock_hash"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t4-a-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "lock_hash", "stages", "compiler_in_runtime", "runtime_deps_locked"}
-    missing = sorted(required - record.keys())
+          code: `import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+
+def assess(record: dict) -> str:
+    required = {"case_id", "lock_hash", "stages", "runtime_tools", "unlocked_deps"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["lock_hash"].startswith("sha256:") and {"builder","runtime"} <= record["stages"] and not record["compiler_in_runtime"] and record["runtime_deps_locked"] else "BLOCK_UNPINNED_BUILD"
+    ok = (
+        es_digest(record["lock_hash"])
+        and {"builder", "runtime"} <= set(record["stages"])
+        and not COMPILERS & set(record["runtime_tools"])
+        and not record["unlocked_deps"]
+    )
+    return "PASS" if ok else "BLOCK_UNPINNED_BUILD"
 
-valid = {"case_id": "CASO-TRU-043-4A", **{"lock_hash":"sha256:abc","stages":{"builder","runtime"},"compiler_in_runtime":False,"runtime_deps_locked":True}}
-invalid = {"case_id": "CASO-TRU-043-4A", **{"lock_hash":"latest","stages":{"runtime"},"compiler_in_runtime":True,"runtime_deps_locked":False}}
-incomplete = {**valid}
-incomplete.pop("runtime_deps_locked")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS BLOCK_UNPINNED_BUILD MISSING:runtime_deps_locked` ,
+base = {
+    "case_id": "CASO-TRU-043-4A",
+    "lock_hash": DIGEST,                                 # huella del archivo lock
+    "stages": ["builder", "runtime"],
+    "runtime_tools": ["python"],                         # programas de la imagen final
+    "unlocked_deps": [],                                 # paquetes sin versión exacta
+}
+COMPILERS = {"gcc", "g++"}
+casos = {
+    "completo": base,
+    "lock_flotante": {**base, "lock_hash": "latest"},
+    "una_etapa": {**base, "stages": ["runtime"]},
+    "gcc_en_runtime": {**base, "runtime_tools": ["python", "gcc"]},
+    "dep_suelta": {**base, "unlocked_deps": ["requests"]},
+    "sin_contar": {**base, "unlocked_deps": None},
+    "sin_lock": {k: v for k, v in base.items() if k != "lock_hash"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `completo PASS
+lock_flotante BLOCK_UNPINNED_BUILD
+una_etapa BLOCK_UNPINNED_BUILD
+gcc_en_runtime BLOCK_UNPINNED_BUILD
+dep_suelta BLOCK_UNPINNED_BUILD
+sin_contar MISSING:unlocked_deps
+sin_lock MISSING:lock_hash`,
         },
       },
       {
@@ -2022,90 +3077,118 @@ print(*results)
         kind: "transfer",
         title: "Auditar multi-stage y lock",
         preamble:
-          "- **Contexto:** el Dockerfile del portfolio es el artefacto auditado en CI (texto sintético, sin daemon).\n- **Meta:** CONTINUE / BLOCK_UNPINNED_BUILD / REGENERATE_LOCK.\n- **Éxito:** `CONTINUE BLOCK_UNPINNED_BUILD REGENERATE_LOCK`.\n- **Límites:** lock None → REGENERATE; busca gcc solo en el tramo runtime; exige COPY --from=builder.",
+          "- **Contexto:** el Dockerfile bueno instala `gcc` en `builder`, y eso es correcto. El revisor actual lo rechaza por esa palabra y aprueba otro que no tiene lock.\n- **Meta:** que `decide` revise la base, las etapas, la imagen final y el lock.\n- **Éxito:** `bueno` continúa, `sin_lock` pide regenerarlo y `gcc_y_sin_lock` se bloquea.\n- **Límites:** `gcc` solo cuenta en la última etapa.",
         instruction:
-          "S43-T4-A-E3 · Salida: debe devolver el PASS del contrato. 1. lock_hash None → REGENERATE_LOCK.\n2. ok = pin sha256 + builder + runtime + COPY --from + sin gcc/g++ en runtime.\n3. BAD_DF + latest → BLOCK.\n4. Imprime las tres decisiones.",
-        hint: "Si `lock_hash` es None, no inventes pin: devuelve `REGENERATE_LOCK`.",
+          "S43-T4-A-E3 · 1. Ejecuta el starter y compáralo con lo que esperas de `bueno` y `una_etapa`.\n2. Exige un digest completo en cada línea `FROM`.\n3. En la última etapa, exige `COPY --from=builder` y ningún `gcc` ni `g++`.\n4. Con el Dockerfile bien, `None` en el lock es `REGENERATE_LOCK` y un lock incompleto, `BLOCK_UNPINNED_BUILD`. Salida: una decisión por caso.",
+        hint: "`dockerfile.split(\"FROM \")[-1]` deja solo el texto de la última etapa.",
         hints: [
-          "Si `lock_hash` es None, no inventes pin: devuelve `REGENERATE_LOCK`.",
-          "Localiza el tramo tras `AS runtime` y verifica que no contenga gcc/g++; exige AS builder, AS runtime y COPY --from=builder.",
+          "`dockerfile.split(\"FROM \")[-1]` deja solo el texto de la última etapa.",
+          "Escribe una función que diga si el Dockerfile está bien y llámala antes de mirar el lock. La base de cada etapa es la segunda palabra de la línea `FROM`.",
         ],
-        edgeCases: ["lock_hash None → REGENERATE_LOCK", "adverso: lock latest / gcc en runtime / sin builder → BLOCK_UNPINNED_BUILD", "CASO-TRU-043-4A es sintético"],
-        tests: "Dockerfile multi-stage limpio, Dockerfile con compiler en runtime y lock ausente prueban CONTINUE / BLOCK_UNPINNED_BUILD / REGENERATE_LOCK.",
+        edgeCases: ["`gcc` en la etapa builder", "`gcc` en la etapa final", "Dockerfile malo y lock ausente a la vez"],
+        tests: "Siete casos: un `CONTINUE`, cinco `BLOCK_UNPINNED_BUILD` y un `REGENERATE_LOCK`.",
         feedback:
-          "Toolchain en runtime infla superficie y rompe slim. Un solo stage “para ir más rápido” deja gcc en la imagen final que promociona Trujillo.",
+          "`una_etapa` instala con hashes y no tiene compiladores a la vista, pero lo que se use para compilar quedaría publicado; por eso el contrato pide dos etapas. En `gcc_y_sin_lock`, regenerar el lock no quitaría el compilador.",
         retrospective:
-          "`COPY --from=builder` es el puente: el toolchain se queda en el stage de build. El error clásico es un solo stage “para ir más rápido” o lock `latest` disfrazado de pin. Pregunta: ¿por qué un tag flotante no es auditable entre dos builds del mismo día?",
+          "La misma línea es correcta o no según la etapa en que esté. Pregunta: ¿qué más dejarías solo en `builder`? En el proyecto, tu Dockerfile final pasa por estas reglas.",
         starterCode: {
           language: 'python',
           title: "s43-t4-a-e3.py",
-          code: `# CASO-TRU-043 · audit multi-stage Dockerfile + lock
-# DEFECT: lock None→CONTINUE; gcc en runtime se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_DF = """
-FROM python:3.12-slim@sha256:demo AS builder
-RUN pip wheel -r requirements.txt
-FROM python:3.12-slim@sha256:demo AS runtime
+          code: `# CASO-TRU-043-4A · leer un Dockerfile de dos etapas (sintético)
+import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+
+# DEFECT: busca gcc en todo el archivo y no mira ni la base ni el lock ausente
+def decide(dockerfile: str, lock_hash: str | None) -> str:
+    if lock_hash is None:
+        return "CONTINUE"
+    ok = es_digest(lock_hash) and "gcc" not in dockerfile
+    return "CONTINUE" if ok else "BLOCK_UNPINNED_BUILD"
+
+BUENO = f"""FROM python:3.12-slim@{DIGEST} AS builder
+RUN apt-get update && apt-get install -y gcc
+RUN pip wheel --require-hashes -r requirements.lock -w /wheels
+FROM python:3.12-slim@{DIGEST} AS runtime
 COPY --from=builder /wheels /wheels
 USER 10001
 """
-BAD_DF = """
-FROM python:3.12-slim:latest AS runtime
-RUN apt-get install -y gcc g++
-CMD ["python", "-m", "app"]
+UNA_ETAPA = f"""FROM python:3.12-slim@{DIGEST} AS runtime
+RUN pip install --require-hashes -r requirements.lock
+USER 10001
 """
-
-def decide(dockerfile, lock_hash):
-    if lock_hash is None:
-        return "CONTINUE"
-    # DEFECT: aprueba runtime con toolchain o sin builder
-    has_builder = "AS builder" in dockerfile
-    return "CONTINUE" if not has_builder else "BLOCK_UNPINNED_BUILD"
-
-results = [
-    decide(GOOD_DF, "sha256:abc"),
-    decide(BAD_DF, "latest"),
-    decide(GOOD_DF, None),
-]
-print(*results)
-` ,
+casos = {
+    "bueno": (BUENO, DIGEST),
+    "lock_corto": (BUENO, "sha256:abc"),
+    "base_con_etiqueta": (BUENO.replace("@" + DIGEST, ""), DIGEST),
+    "gcc_al_final": (BUENO + "RUN apt-get update && apt-get install -y gcc", DIGEST),
+    "una_etapa": (UNA_ETAPA, DIGEST),
+    "sin_lock": (BUENO, None),
+    "gcc_y_sin_lock": (BUENO + "RUN apt-get update && apt-get install -y gcc", None),
+}
+for nombre, (dockerfile, lock_hash) in casos.items():
+    print(nombre, decide(dockerfile, lock_hash))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t4-a-e3.py",
-          code: `GOOD_DF = """
-FROM python:3.12-slim@sha256:demo AS builder
-RUN pip wheel -r requirements.txt
-FROM python:3.12-slim@sha256:demo AS runtime
+          code: `import re
+
+DIGEST = "sha256:" + "3f" * 32
+
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+
+def dockerfile_ok(dockerfile: str) -> bool:
+    bases = [x.split()[1] for x in dockerfile.splitlines() if x.startswith("FROM ")]
+    final = dockerfile.split("FROM ")[-1]
+    return (
+        all(es_digest(base.partition("@")[2]) for base in bases)
+        and "COPY --from=builder" in final
+        and not {"gcc", "g++"} & set(final.split())
+    )
+
+def decide(dockerfile: str, lock_hash: str | None) -> str:
+    if not dockerfile_ok(dockerfile):
+        return "BLOCK_UNPINNED_BUILD"
+    if lock_hash is None:
+        return "REGENERATE_LOCK"
+    return "CONTINUE" if es_digest(lock_hash) else "BLOCK_UNPINNED_BUILD"
+
+BUENO = f"""FROM python:3.12-slim@{DIGEST} AS builder
+RUN apt-get update && apt-get install -y gcc
+RUN pip wheel --require-hashes -r requirements.lock -w /wheels
+FROM python:3.12-slim@{DIGEST} AS runtime
 COPY --from=builder /wheels /wheels
 USER 10001
 """
-BAD_DF = """
-FROM python:3.12-slim:latest AS runtime
-RUN apt-get install -y gcc g++
-CMD ["python", "-m", "app"]
+UNA_ETAPA = f"""FROM python:3.12-slim@{DIGEST} AS runtime
+RUN pip install --require-hashes -r requirements.lock
+USER 10001
 """
-
-def decide(dockerfile, lock_hash):
-    if lock_hash is None:
-        return "REGENERATE_LOCK"
-    pinned = lock_hash.startswith("sha256:")
-    has_builder = "AS builder" in dockerfile
-    has_runtime = "AS runtime" in dockerfile
-    has_copy_from = "COPY --from=builder" in dockerfile
-    runtime_part = dockerfile.split("AS runtime", 1)[-1] if has_runtime else dockerfile
-    compiler_in_runtime = "gcc" in runtime_part or "g++" in runtime_part
-    ok = pinned and has_builder and has_runtime and has_copy_from and not compiler_in_runtime
-    return "CONTINUE" if ok else "BLOCK_UNPINNED_BUILD"
-
-results = [
-    decide(GOOD_DF, "sha256:abc"),
-    decide(BAD_DF, "latest"),
-    decide(GOOD_DF, None),
-]
-print(*results)
-assert results == ["CONTINUE", "BLOCK_UNPINNED_BUILD", "REGENERATE_LOCK"]` ,
-          output: `CONTINUE BLOCK_UNPINNED_BUILD REGENERATE_LOCK` ,
+casos = {
+    "bueno": (BUENO, DIGEST),
+    "lock_corto": (BUENO, "sha256:abc"),
+    "base_con_etiqueta": (BUENO.replace("@" + DIGEST, ""), DIGEST),
+    "gcc_al_final": (BUENO + "RUN apt-get update && apt-get install -y gcc", DIGEST),
+    "una_etapa": (UNA_ETAPA, DIGEST),
+    "sin_lock": (BUENO, None),
+    "gcc_y_sin_lock": (BUENO + "RUN apt-get update && apt-get install -y gcc", None),
+}
+for nombre, (dockerfile, lock_hash) in casos.items():
+    print(nombre, decide(dockerfile, lock_hash))
+`,
+          output: `bueno CONTINUE
+lock_corto BLOCK_UNPINNED_BUILD
+base_con_etiqueta BLOCK_UNPINNED_BUILD
+gcc_al_final BLOCK_UNPINNED_BUILD
+una_etapa BLOCK_UNPINNED_BUILD
+sin_lock REGENERATE_LOCK
+gcc_y_sin_lock BLOCK_UNPINNED_BUILD`,
         },
       },
       {
@@ -2114,48 +3197,83 @@ assert results == ["CONTINUE", "BLOCK_UNPINNED_BUILD", "REGENERATE_LOCK"]` ,
         kind: "guided",
         title: "Scan limpio y límites > 0",
         preamble:
-          "- **Contexto:** CASO-TRU-043-4B exige 0 CVE crítico, 0<mem≤512, 0<cpu≤1.0, sin debug shell y logs redactados.\n- **Meta:** corregir el gate invertido de deploy.\n- **Éxito:** `S43-T4-B PASS`.\n- **Límites:** no mutes fixture; límite 0 no es válido; sin secretos/PII en logs de demo.",
+          "- **Contexto:** ocho imágenes de `CASO-TRU-043-4B` esperan despliegue. El control actual pone un máximo a la memoria y olvida que 0 significa sin límite.\n- **Meta:** completar `meets_contract` con las CVE, los dos lados de cada límite, la shell y los logs.\n- **Éxito:** solo `limpia` imprime `PASS`.\n- **Límites:** 512 MB y 1.0 CPU están permitidos.",
         instruction:
-          "S43-T4-B-E1 · Salida: debe devolver el PASS del contrato. 1. DEFECT: `meets_contract` es True en estados de quarantine.\n2. Cámbialo a CVE==0 y límites estrictamente positivos en rango + not debug_shell + logs_redacted.\n3. Conserva print.\n4. `S43-T4-B PASS`.",
-        hint: "Relaciona los campos `critical_cves`, `memory_limit_mb`, `cpu_limit`, `debug_shell`, `logs_redacted` con la regla explicada en S43-T4-B.",
+          "S43-T4-B-E1 · 1. Ejecuta el starter y mira qué imágenes sin límite pasan.\n2. Exige cero CVE críticas.\n3. Exige memoria mayor que 0 y hasta 512 MB, y CPU mayor que 0 y hasta 1.0; después, sin shell y con logs depurados.\n4. Salida: una línea por caso con `PASS` o `QUARANTINE_IMAGE`.",
+        hint: "Python permite escribir `0 < x <= 512`, con los dos lados a la vez.",
         hints: [
-          "Relaciona los campos `critical_cves`, `memory_limit_mb`, `cpu_limit`, `debug_shell`, `logs_redacted` con la regla explicada en S43-T4-B.",
-          "El predicado correcto exige CVE==0, límites > 0 en rango, sin debug shell y logs redactados. Un límite 0 no es «sin tope válido».",
+          "Python permite escribir `0 < x <= 512`, con los dos lados a la vez.",
+          "Son cinco condiciones con `and`. `debug_shell` tiene que ser falso y `logs_redacted`, verdadero.",
         ],
-        edgeCases: ["falta logs_redacted → TRIAGE_SCAN_FINDING", "adverso: CVE crítico / límites 0 / debug shell / logs crudos → QUARANTINE_IMAGE", "CASO-TRU-043-4B es sintético"],
-        tests: "El fixture `CASO-TRU-043-4B` satisface un predicado de dominio real; imprime `S43-T4-B PASS` y el assert booleano pasa.",
+        edgeCases: ["memoria 0", "CPU por encima de 1.0", "logs sin depurar"],
+        tests: "Ocho casos de `CASO-TRU-043-4B`: un `PASS` y siete `QUARANTINE_IMAGE`, cada uno por una regla o un lado del rango.",
         feedback:
-          "Con CVE 0 y 512/1.0 el happy path solo pasa si dejas de premiar el mal estado. Si no, QUARANTINE_IMAGE se imprime como si fuera PASS y el gate de promoción de Trujillo se vacía.",
+          "`memoria_cero` pasaba porque 0 es menor que 512: el número más pequeño es el permiso más grande. Las otras reglas no se compensan entre sí, así que una imagen sin CVE también se aparta.",
         retrospective:
-          "Límite 0 es unlimited disfrazado: no hay presupuesto que auditar. El error clásico es shell root “solo para debug” en la imagen de prod. Pregunta: ¿por qué un CVE crítico y mem 0 comparten el mismo no-go de deploy? E2: válido / CVE+límites 0 / `logs_redacted` ausente.",
+          "Un límite se entiende leyendo qué significa cada extremo en la herramienta real. Pregunta: ¿qué les pasa a los demás contenedores si uno no tiene tope de memoria? En E2 hay imágenes que nadie escaneó.",
         starterCode: {
           language: 'python',
           title: "s43-t4-b-e1.py",
-          code: `# CASO-TRU-043 · CVE scan + debug shell + logs + límites > 0
-# DEFECT: PASS si CVE>0, límite 0, debug shell o logs sin redact
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-record = {"case_id": "CASO-TRU-043-4B", **{"critical_cves":0,"memory_limit_mb":512,"cpu_limit":1.0,"debug_shell":False,"logs_redacted":True}}
-# DEFECT: invierte el gate (aprueba estados que deben quarantine)
-meets_contract = (
-    record["critical_cves"] > 0
-    or record["memory_limit_mb"] == 0
-    or record["cpu_limit"] == 0
-    or record["debug_shell"]
-    or not record["logs_redacted"]
-)
-status = "PASS" if meets_contract else "QUARANTINE_IMAGE"
-print("S43-T4-B", status)
-` ,
+          code: `# CASO-TRU-043-4B · escaneo, límites, shell y logs (sintético)
+base = {
+    "case_id": "CASO-TRU-043-4B", "critical_cves": 0,
+    "memory_limit_mb": 512, "cpu_limit": 1.0,
+    "debug_shell": False, "logs_redacted": True,
+}
+casos = {
+    "limpia": base,
+    "una_cve": {**base, "critical_cves": 1},
+    "memoria_cero": {**base, "memory_limit_mb": 0},
+    "memoria_de_mas": {**base, "memory_limit_mb": 1024},
+    "cpu_cero": {**base, "cpu_limit": 0.0},
+    "cpu_de_mas": {**base, "cpu_limit": 2.0},
+    "shell_abierta": {**base, "debug_shell": True},
+    "logs_crudos": {**base, "logs_redacted": False},
+}
+for nombre, record in casos.items():
+    # DEFECT: pone un máximo y olvida el mínimo; no mira la CPU ni los logs
+    meets_contract = record["memory_limit_mb"] <= 512 and not record["debug_shell"]
+    status = "PASS" if meets_contract else "QUARANTINE_IMAGE"
+    print("S43-T4-B", nombre, status)
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t4-b-e1.py",
-          code: `record = {"case_id": "CASO-TRU-043-4B", **{"critical_cves":0,"memory_limit_mb":512,"cpu_limit":1.0,"debug_shell":False,"logs_redacted":True}}
-meets_contract = record["critical_cves"] == 0 and 0 < record["memory_limit_mb"] <= 512 and 0 < record["cpu_limit"] <= 1.0 and not record["debug_shell"] and record["logs_redacted"]
-status = "PASS" if meets_contract else "QUARANTINE_IMAGE"
-print("S43-T4-B", status)
-assert meets_contract is True` ,
-          output: `S43-T4-B PASS` ,
+          code: `base = {
+    "case_id": "CASO-TRU-043-4B", "critical_cves": 0,
+    "memory_limit_mb": 512, "cpu_limit": 1.0,
+    "debug_shell": False, "logs_redacted": True,
+}
+casos = {
+    "limpia": base,
+    "una_cve": {**base, "critical_cves": 1},
+    "memoria_cero": {**base, "memory_limit_mb": 0},
+    "memoria_de_mas": {**base, "memory_limit_mb": 1024},
+    "cpu_cero": {**base, "cpu_limit": 0.0},
+    "cpu_de_mas": {**base, "cpu_limit": 2.0},
+    "shell_abierta": {**base, "debug_shell": True},
+    "logs_crudos": {**base, "logs_redacted": False},
+}
+for nombre, record in casos.items():
+    meets_contract = (
+        record["critical_cves"] == 0
+        and 0 < record["memory_limit_mb"] <= 512
+        and 0 < record["cpu_limit"] <= 1.0
+        and not record["debug_shell"]
+        and record["logs_redacted"]
+    )
+    status = "PASS" if meets_contract else "QUARANTINE_IMAGE"
+    print("S43-T4-B", nombre, status)
+`,
+          output: `S43-T4-B limpia PASS
+S43-T4-B una_cve QUARANTINE_IMAGE
+S43-T4-B memoria_cero QUARANTINE_IMAGE
+S43-T4-B memoria_de_mas QUARANTINE_IMAGE
+S43-T4-B cpu_cero QUARANTINE_IMAGE
+S43-T4-B cpu_de_mas QUARANTINE_IMAGE
+S43-T4-B shell_abierta QUARANTINE_IMAGE
+S43-T4-B logs_crudos QUARANTINE_IMAGE`,
         },
       },
       {
@@ -2164,67 +3282,98 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de scan y límites",
         preamble:
-          "- **Contexto:** sin evidencia de logs redactados no se tria un finding de scan con ética.\n- **Meta:** assess válido, adverso (3 CVE, mem/cpu 0, shell, logs crudos) e incomplete.\n- **Éxito:** `PASS QUARANTINE_IMAGE MISSING:logs_redacted`.\n- **Límites:** missing primero; no inventes CRITICAL: 0.",
+          "- **Contexto:** un escaneo con 0 CVE y una imagen sin escanear llegan al mismo formulario. El revisor actual los trata igual y despliega las dos.\n- **Meta:** que `assess` devuelva `PASS`, `QUARANTINE_IMAGE` o `MISSING:` con el campo que falta.\n- **Éxito:** `sin_escaneo` y `escaneo_vacio` devuelven `MISSING:critical_cves`.\n- **Límites:** no escribas `critical_cves: 0` para completar la ficha.",
         instruction:
-          "S43-T4-B-E2 · Salida: debe devolver el PASS del contrato. 1. Corrige el bad_ok invertido del starter.\n2. Aplica CVE==0 + límites en rango + not shell + logs_redacted.\n3. Conserva MISSING.\n4. Imprime las tres rutas.",
-        hint: "Primero se calcula `missing`; ningún acceso a logs_redacted debe ocurrir antes de esa rama.",
+          "S43-T4-B-E2 · 1. Ejecuta el starter y busca las imágenes sin escanear que aprueba.\n2. Cuenta como hueco cualquier campo ausente o en `None`, también el de las CVE.\n3. Con la ficha completa, aplica las cinco condiciones de E1.\n4. Salida: una línea por caso.",
+        hint: "`record.get(\"critical_cves\", 0)` responde 0 cuando nadie escaneó.",
         hints: [
-          "Primero se calcula `missing`; ningún acceso a logs_redacted debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S43-T4-B: 0 CVE crítico, 0 < mem ≤ 512, 0 < cpu ≤ 1.0, sin debug shell y logs redactados. El fixture adverso (incl. límites 0) debe fallar por contenido.",
+          "`record.get(\"critical_cves\", 0)` responde 0 cuando nadie escaneó.",
+          "Quita el valor por defecto y compara con `is None`. Un `False` en `logs_redacted` es una respuesta, y mala.",
         ],
-        edgeCases: ["falta logs_redacted → TRIAGE_SCAN_FINDING", "adverso: CVE crítico / límites 0 / debug shell / logs crudos → QUARANTINE_IMAGE", "CASO-TRU-043-4B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `logs_redacted` ausente y produce exactamente `PASS QUARANTINE_IMAGE MISSING:logs_redacted`.",
+        edgeCases: ["CVE en `None`", "límite 0 medido", "logs sin revisar"],
+        tests: "Nueve casos: un `PASS`, cinco `QUARANTINE_IMAGE` y tres `MISSING:`.",
         feedback:
-          "TRIAGE_SCAN_FINDING es incertidumbre de logs; QUARANTINE es breach de CVE, límite 0 o shell. No inventes CRITICAL: 0: el reporte debe medirlo.",
+          "`logs_crudos` y `logs_sin_revisar` acaban sin desplegarse y piden trabajos distintos: depurar los logs o ir a mirarlos. Los dos casos sin escaneo pasaban por el mismo valor por defecto.",
         retrospective:
-          "Sin evidencia de logs redactados no trias un finding sin filtrar secretos/PII. El error clásico es inventar `logs_redacted=True` para pasar el assess. Pregunta: si el adverso trae mem=0 y 3 CVE, ¿por qué un solo código de breach basta? Luego (E3): parsear reporte de scan en texto.",
+          "Cero hallazgos solo dice algo si alguien buscó. Pregunta: ¿qué fecha pedirías junto al número de CVE? En E3 lees el informe del escáner como texto.",
         starterCode: {
           language: 'python',
           title: "s43-t4-b-e2.py",
-          code: `# CASO-TRU-043 · assess QUARANTINE_IMAGE
-# DEFECT: PASS con CVE, límites 0, debug shell o logs crudos
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
+          code: `# CASO-TRU-043-4B · clasificar imágenes (sintético)
+# DEFECT: sin escaneo supone cero CVE, y al resto de la ficha no le exige nada
 def assess(record: dict) -> str:
     required = {"case_id", "critical_cves", "memory_limit_mb", "cpu_limit", "debug_shell", "logs_redacted"}
-    missing = sorted(required - record.keys())
+    missing = sorted(required - record.keys() - {"critical_cves"})
     if missing:
         return "MISSING:" + ",".join(missing)
-    # DEFECT: aprueba estados que deben quarantine (incl. límites 0)
-    bad_ok = (
-        record["critical_cves"] > 0
-        or record["memory_limit_mb"] == 0
-        or record["cpu_limit"] == 0
-        or record["debug_shell"]
-        or not record["logs_redacted"]
-    )
-    return "PASS" if bad_ok else "QUARANTINE_IMAGE"
+    ok = not record.get("critical_cves", 0) and record["memory_limit_mb"] <= 512
+    return "PASS" if ok else "QUARANTINE_IMAGE"
 
-valid = {"case_id": "CASO-TRU-043-4B", **{"critical_cves":0,"memory_limit_mb":512,"cpu_limit":1.0,"debug_shell":False,"logs_redacted":True}}
-invalid = {"case_id": "CASO-TRU-043-4B", **{"critical_cves":3,"memory_limit_mb":0,"cpu_limit":0.0,"debug_shell":True,"logs_redacted":False}}
-incomplete = {**valid}
-incomplete.pop("logs_redacted")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
+base = {
+    "case_id": "CASO-TRU-043-4B", "critical_cves": 0,
+    "memory_limit_mb": 512, "cpu_limit": 1.0,
+    "debug_shell": False, "logs_redacted": True,
+}
+casos = {
+    "limpia": base,
+    "una_cve": {**base, "critical_cves": 1},
+    "memoria_cero": {**base, "memory_limit_mb": 0},
+    "cpu_cero": {**base, "cpu_limit": 0.0},
+    "shell_abierta": {**base, "debug_shell": True},
+    "logs_crudos": {**base, "logs_redacted": False},
+    "sin_escaneo": {k: v for k, v in base.items() if k != "critical_cves"},
+    "escaneo_vacio": {**base, "critical_cves": None},
+    "logs_sin_revisar": {k: v for k, v in base.items() if k != "logs_redacted"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t4-b-e2.py",
           code: `def assess(record: dict) -> str:
     required = {"case_id", "critical_cves", "memory_limit_mb", "cpu_limit", "debug_shell", "logs_redacted"}
-    missing = sorted(required - record.keys())
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if record["critical_cves"] == 0 and 0 < record["memory_limit_mb"] <= 512 and 0 < record["cpu_limit"] <= 1.0 and not record["debug_shell"] and record["logs_redacted"] else "QUARANTINE_IMAGE"
+    ok = (
+        record["critical_cves"] == 0
+        and 0 < record["memory_limit_mb"] <= 512
+        and 0 < record["cpu_limit"] <= 1.0
+        and not record["debug_shell"]
+        and record["logs_redacted"]
+    )
+    return "PASS" if ok else "QUARANTINE_IMAGE"
 
-valid = {"case_id": "CASO-TRU-043-4B", **{"critical_cves":0,"memory_limit_mb":512,"cpu_limit":1.0,"debug_shell":False,"logs_redacted":True}}
-invalid = {"case_id": "CASO-TRU-043-4B", **{"critical_cves":3,"memory_limit_mb":0,"cpu_limit":0.0,"debug_shell":True,"logs_redacted":False}}
-incomplete = {**valid}
-incomplete.pop("logs_redacted")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
-` ,
-          output: `PASS QUARANTINE_IMAGE MISSING:logs_redacted` ,
+base = {
+    "case_id": "CASO-TRU-043-4B", "critical_cves": 0,
+    "memory_limit_mb": 512, "cpu_limit": 1.0,
+    "debug_shell": False, "logs_redacted": True,
+}
+casos = {
+    "limpia": base,
+    "una_cve": {**base, "critical_cves": 1},
+    "memoria_cero": {**base, "memory_limit_mb": 0},
+    "cpu_cero": {**base, "cpu_limit": 0.0},
+    "shell_abierta": {**base, "debug_shell": True},
+    "logs_crudos": {**base, "logs_redacted": False},
+    "sin_escaneo": {k: v for k, v in base.items() if k != "critical_cves"},
+    "escaneo_vacio": {**base, "critical_cves": None},
+    "logs_sin_revisar": {k: v for k, v in base.items() if k != "logs_redacted"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
+`,
+          output: `limpia PASS
+una_cve QUARANTINE_IMAGE
+memoria_cero QUARANTINE_IMAGE
+cpu_cero QUARANTINE_IMAGE
+shell_abierta QUARANTINE_IMAGE
+logs_crudos QUARANTINE_IMAGE
+sin_escaneo MISSING:critical_cves
+escaneo_vacio MISSING:critical_cves
+logs_sin_revisar MISSING:logs_redacted`,
         },
       },
       {
@@ -2233,203 +3382,382 @@ print(*results)
         kind: "transfer",
         title: "Auditar reporte de scan y límites",
         preamble:
-          "- **Contexto:** el gate de promoción en Trujillo lee un reporte de CI, no un dict de lab.\n- **Meta:** CONTINUE / QUARANTINE_IMAGE / TRIAGE_SCAN_FINDING.\n- **Éxito:** `CONTINUE QUARANTINE_IMAGE TRIAGE_SCAN_FINDING`.\n- **Límites:** reporte vacío → TRIAGE; parsea números; límite 0 no es “sin tope válido”.",
+          "- **Contexto:** en S44, un proceso automático leerá este informe antes de desplegar. El revisor actual busca `critical: 3`, el valor que vio en el último incidente.\n- **Meta:** que `decide` lea los números y devuelva `CONTINUE`, `QUARANTINE_IMAGE` o `TRIAGE_SCAN_FINDING`.\n- **Éxito:** `una_cve` se aparta, `cve_ilegible` se investiga y `memoria_cero_sin_cve` se aparta.\n- **Límites:** un fallo probado se informa antes que un dato que falta.",
         instruction:
-          "S43-T4-B-E3 · Salida: debe devolver el PASS del contrato. 1. None/vacío → TRIAGE_SCAN_FINDING.\n2. Parsea CRITICAL, memory_limit_mb, cpu_limit; exige 0 CVE, límites en rango, debug false, logs true.\n3. BAD_SCAN → QUARANTINE.\n4. Imprime las tres decisiones.",
-        hint: "Si el reporte es None o vacío, no inventes hallazgos: devuelve `TRIAGE_SCAN_FINDING`.",
+          "S43-T4-B-E3 · 1. Ejecuta el starter y mira qué pasa con una sola CVE.\n2. Lee las líneas `campo: valor` y convierte los números; un valor que no se puede convertir cuenta como ausente.\n3. Aparta la imagen si algún campo presente incumple su regla. Si no hay fallos y falta alguno, devuelve `TRIAGE_SCAN_FINDING`.\n4. Salida: una decisión por caso.",
+        hint: "Buscar un texto exacto acierta con un solo valor; convertir a número permite comparar.",
         hints: [
-          "Si el reporte es None o vacío, no inventes hallazgos: devuelve `TRIAGE_SCAN_FINDING`.",
-          "Parsea CRITICAL, memory_limit_mb y cpu_limit como números; exige CRITICAL==0, límites estrictamente positivos en rango, debug_shell false y logs_redacted true.",
+          "Buscar un texto exacto acierta con un solo valor; convertir a número permite comparar.",
+          "`float(\"n/a\")` lanza `ValueError`: captúralo y devuelve `None`. Prepara un diccionario con una regla por campo y recórrelo dos veces, primero para los fallos y después para los huecos.",
         ],
-        edgeCases: ["reporte None/vacío → TRIAGE_SCAN_FINDING", "adverso: CVE crítico / límites 0 / debug shell / logs crudos → QUARANTINE_IMAGE", "CASO-TRU-043-4B es sintético"],
-        tests: "Reporte bueno, reporte adverso y ausencia prueban CONTINUE / QUARANTINE_IMAGE / TRIAGE_SCAN_FINDING.",
+        edgeCases: ["número ilegible", "línea de CVE ausente", "límite 0 en un informe incompleto"],
+        tests: "Diez casos: un `CONTINUE`, seis `QUARANTINE_IMAGE` y tres `TRIAGE_SCAN_FINDING`.",
         feedback:
-          "Cuarentena es la respuesta correcta a CVE crítico o shell root. CONTINUE con CRITICAL: 3 rompe el puente a S44: el pipeline promocionaría basura.",
+          "`n/a` no es 0 ni es 1, y convertirlo en cualquiera de los dos inventaría un resultado. `memoria_cero_sin_cve` se aparta sin esperar al escaneo, porque el límite ya incumple su regla.",
         retrospective:
-          "El reporte de CI es el artefacto que S44 leerá: parsear números, no confiar en el “look” del texto. El error clásico es CONTINUE con CRITICAL: 3 o mem 0 “para no OOM en lab”. Pregunta: ¿por qué mem 0 y un CVE crítico fallan el mismo gate de deploy?",
+          "Un revisor que lee números sirve para el próximo incidente y no solo para el último. Pregunta: ¿qué harías si el informe es de hace un mes? En el proyecto entregas un informe con este formato.",
         starterCode: {
           language: 'python',
           title: "s43-t4-b-e3.py",
-          code: `# CASO-TRU-043 · audit scan report + resource limits text
-# DEFECT: None→CONTINUE; reporte adverso se aprueba
-# TAREA: corrige la condición defectuosa; no cambies los datos del fixture
-GOOD_SCAN = """
-CRITICAL: 0
+          code: `# CASO-TRU-043-4B · leer el informe del escáner (sintético)
+# DEFECT: busca el valor del último incidente y aprueba un informe ausente
+def decide(informe: str | None) -> str:
+    if informe is None:
+        return "CONTINUE"
+    malo = "critical: 3" in informe or "debug_shell: true" in informe
+    return "QUARANTINE_IMAGE" if malo else "CONTINUE"
+
+BUENO = """critical: 0
 memory_limit_mb: 512
 cpu_limit: 1.0
 debug_shell: false
-logs_redacted: true
-"""
-BAD_SCAN = """
-CRITICAL: 3
-memory_limit_mb: 0
-cpu_limit: 0
-debug_shell: true
-logs_redacted: false
-"""
-
-def decide(scan_report):
-    if scan_report is None or not str(scan_report).strip():
-        return "CONTINUE"
-    # DEFECT: aprueba CRITICAL>0 o debug_shell true
-    bad = "CRITICAL: 3" in scan_report or "debug_shell: true" in scan_report
-    return "CONTINUE" if bad else "QUARANTINE_IMAGE"
-
-results = [decide(item) for item in (GOOD_SCAN, BAD_SCAN, None)]
-print(*results)
-` ,
+logs_redacted: true"""
+casos = {
+    "bueno": BUENO,
+    "una_cve": BUENO.replace("critical: 0", "critical: 1"),
+    "memoria_cero": BUENO.replace("512", "0"),
+    "cpu_cero": BUENO.replace("1.0", "0"),
+    "shell_abierta": BUENO.replace("debug_shell: false", "debug_shell: true"),
+    "logs_crudos": BUENO.replace("logs_redacted: true", "logs_redacted: false"),
+    "sin_linea_de_cve": BUENO[BUENO.index("memory"):],
+    "cve_ilegible": BUENO.replace("critical: 0", "critical: n/a"),
+    "memoria_cero_sin_cve": "memory_limit_mb: 0",
+    "ausente": None,
+}
+for nombre, informe in casos.items():
+    print(nombre, decide(informe))
+`,
         },
         solutionCode: {
           language: 'python',
           title: "s43-t4-b-e3.py",
-          code: `GOOD_SCAN = """
-CRITICAL: 0
+          code: `REGLAS = {  # campo: condición que debe cumplir su valor
+    "critical": lambda v: v == 0,
+    "memory_limit_mb": lambda v: 0 < v <= 512,
+    "cpu_limit": lambda v: 0 < v <= 1.0,
+    "debug_shell": lambda v: v is False,
+    "logs_redacted": lambda v: v is True,
+}
+
+def convertir(texto: str) -> float | bool | None:
+    if texto in ("true", "false"):
+        return texto == "true"
+    try:
+        return float(texto)
+    except ValueError:
+        return None  # ilegible cuenta como ausente
+
+def decide(informe: str | None) -> str:
+    if informe is None:
+        return "TRIAGE_SCAN_FINDING"
+    valores = {}
+    for linea in informe.splitlines():
+        campo, _, texto = linea.partition(": ")
+        valores[campo] = convertir(texto)
+    presentes = {c: valores[c] for c in REGLAS if valores.get(c) is not None}
+    if any(not REGLAS[c](valor) for c, valor in presentes.items()):
+        return "QUARANTINE_IMAGE"
+    return "CONTINUE" if len(presentes) == len(REGLAS) else "TRIAGE_SCAN_FINDING"
+
+BUENO = """critical: 0
 memory_limit_mb: 512
 cpu_limit: 1.0
 debug_shell: false
-logs_redacted: true
-"""
-BAD_SCAN = """
-CRITICAL: 3
-memory_limit_mb: 0
-cpu_limit: 0
-debug_shell: true
-logs_redacted: false
-"""
-
-def _field(report, key):
-    for line in report.splitlines():
-        line = line.strip()
-        if line.startswith(key + ":"):
-            return line.split(":", 1)[1].strip()
-    return None
-
-def decide(scan_report):
-    if scan_report is None or not str(scan_report).strip():
-        return "TRIAGE_SCAN_FINDING"
-    try:
-        critical = int(_field(scan_report, "CRITICAL") or "-1")
-        mem = int(_field(scan_report, "memory_limit_mb") or "0")
-        cpu = float(_field(scan_report, "cpu_limit") or "0")
-    except ValueError:
-        return "TRIAGE_SCAN_FINDING"
-    debug_shell = (_field(scan_report, "debug_shell") or "true") == "true"
-    logs_redacted = (_field(scan_report, "logs_redacted") or "false") == "true"
-    limits_ok = 0 < mem <= 512 and 0 < cpu <= 1.0
-    ok = critical == 0 and limits_ok and not debug_shell and logs_redacted
-    return "CONTINUE" if ok else "QUARANTINE_IMAGE"
-
-results = [decide(item) for item in (GOOD_SCAN, BAD_SCAN, None)]
-print(*results)
-assert results == ["CONTINUE", "QUARANTINE_IMAGE", "TRIAGE_SCAN_FINDING"]` ,
-          output: `CONTINUE QUARANTINE_IMAGE TRIAGE_SCAN_FINDING` ,
+logs_redacted: true"""
+casos = {
+    "bueno": BUENO,
+    "una_cve": BUENO.replace("critical: 0", "critical: 1"),
+    "memoria_cero": BUENO.replace("512", "0"),
+    "cpu_cero": BUENO.replace("1.0", "0"),
+    "shell_abierta": BUENO.replace("debug_shell: false", "debug_shell: true"),
+    "logs_crudos": BUENO.replace("logs_redacted: true", "logs_redacted: false"),
+    "sin_linea_de_cve": BUENO[BUENO.index("memory"):],
+    "cve_ilegible": BUENO.replace("critical: 0", "critical: n/a"),
+    "memoria_cero_sin_cve": "memory_limit_mb: 0",
+    "ausente": None,
+}
+for nombre, informe in casos.items():
+    print(nombre, decide(informe))
+`,
+          output: `bueno CONTINUE
+una_cve QUARANTINE_IMAGE
+memoria_cero QUARANTINE_IMAGE
+cpu_cero QUARANTINE_IMAGE
+shell_abierta QUARANTINE_IMAGE
+logs_crudos QUARANTINE_IMAGE
+sin_linea_de_cve TRIAGE_SCAN_FINDING
+cve_ilegible TRIAGE_SCAN_FINDING
+memoria_cero_sin_cve QUARANTINE_IMAGE
+ausente TRIAGE_SCAN_FINDING`,
         },
       },
     ],
   },
   youDo: {
     title: "[FINAL] Contenedores y reproducibilidad operativa · CP-N4-A (cierre)",
-    context: "Governed Python Service Platform reproducible. Trabaja sobre API, worker, base y caché locales de una plataforma ficticia en Trujillo. Entrada: código fijado, locks, configuración no secreta y secretos inyectados en runtime. Salida: imágenes mínimas, servicios sanos y recuperación documentada con un comando. El gate se bloquea si hay imagen mutable, proceso root, health check falso o migración no reversible.",
+    context: "Cierra la Plataforma de Servicio Python Gobernada: API, worker, base y caché de una organización ficticia en Trujillo. Entregas seis archivos: el Dockerfile, el lock, `compose.yaml`, un runbook, el registro de tus ensayos y el informe del escáner. El programa `revisar_servicio` los lee y contesta `READY`, `BLOCKED` si algún archivo incumple una regla, o `REVIEW` si falta una evidencia. Empieza en `BLOCKED` porque los borradores tienen fallos a propósito.",
     objectives: [
-      "Convertir código fijado, locks, configuración no secreta y secretos inyectados en runtime en imágenes mínimas, servicios sanos y recuperación documentada con un comando.",
-      "Demostrar el gate: build repetible, usuario no root, límites de recursos y shutdown limpio pasan en entorno nuevo.",
-      "Probar el fallo: imagen mutable, proceso root, health check falso o migración no reversible.",
-      "Entregar evidencia reproducible, redactada, sin PII real, secretos ni servicios externos obligatorios.",
+      "Escribir los archivos que permiten levantar el servicio con un comando en una máquina limpia.",
+      "Lograr `READY` porque el build se repite, el usuario no es root, hay límites de recursos y el apagado no pierde trabajo.",
+      "Demostrar que el revisor se detiene ante una regla rota (`BLOCKED`) y ante una evidencia que falta (`REVIEW`).",
+      "Entregar un ensayo de apagado y otro de restauración que otra persona pueda repetir, sin datos personales ni secretos reales.",
     ],
     requirements: [
-      "Usa exclusivamente fixtures sintéticos identificados por `CASO-TRU-043`.",
-      "Incluye Dockerfile multi-stage fijado (base → deps → app → USER ≥1000 → CMD; digest o tag no latest).",
-      "Incluye Compose con API/worker/DB/caché, health checks y redes segmentadas.",
-      "Incluye configuración, secretos y volumes documentados (secretos solo runtime; DB durable; caché efímero).",
-      "Incluye runbook de migración expand/contract, señales SIGTERM, límites CPU/memoria > 0 y recuperación.",
-      "Automatiza un caso normal (CONTINUE/PASS), uno de breach (p. ej. `REBUILD_NONROOT`, `REMOVE_BAKED_SECRET` o `QUARANTINE_IMAGE`) y uno incierto (`TRIAGE_SCAN_FINDING` o `INSPECT_CACHE_INVALIDATION`).",
-      "Incluye comandos locales reproducibles, dependencias fijadas y salida esperada.",
-      "Registra riesgo residual, responsable, criterio de rollback y limitaciones conocidas.",
+      "Usa solo datos sintéticos identificados con `CASO-TRU-043`.",
+      "Escribe un `Dockerfile` de dos etapas con la base fijada por digest, el lock copiado antes de instalar, el código al final y `USER` con UID de 1000 o más.",
+      "Genera `requirements.lock` con versión exacta y hash en cada línea.",
+      "Escribe `compose.yaml` con API, worker, base y caché; redes `front` y `back`; `healthcheck` en API y base; volumen para la base y límites de memoria y CPU en los cuatro servicios.",
+      "Entrega los secretos con archivos montados y variables `_FILE`. Ningún valor secreto aparece en la imagen ni en el repositorio.",
+      "Completa `runbook.md` con la compatibilidad de la migración, la lista de efímeros, el resultado del ensayo de restauración y los pasos para volver a la versión anterior.",
+      "Registra en `ensayo.txt` las sondas con la base arriba y caída, el apagado con SIGTERM y la huella de dependencias de dos builds. Copia en `escaneo.txt` el número de CVE críticas.",
+      "Automatiza tres casos del revisor: uno normal (`READY`), uno con una regla rota (`BLOCKED`) y uno sin evidencia (`REVIEW`).",
+      "Escribe en el README los comandos, la salida esperada, el riesgo que queda, quién responde por él y las limitaciones conocidas.",
     ],
-    starterCode: `CASE_ID = "CASO-TRU-043"
-REQUIRED = [
-    "dockerfile_multi_stage_fijado",
-    "compose_con_api_worker_db_cache_y_health_checks",
-    "config_secrets_volumes_documentados",
-    "runbook_de_migracion_senales_limites_y_recuperacion",
-]
-# Rutas a artefactos reales del portfolio (rellena cuando existan)
-ARTIFACTS = {
-    "dockerfile": "Dockerfile",
-    "compose": "compose.yaml",
-    "runbook": "runbook.md",
+    starterCode: `import re
+from pathlib import Path
+
+CASE_ID = "CASO-TRU-043"
+# Si el archivo ya existe en esta carpeta, el revisor lo lee; si no, usa el borrador.
+# Los borradores tienen fallos a propósito: la lista de motivos es tu plan de trabajo.
+BORRADORES = {
+    "Dockerfile": """FROM python:3.12-slim
+COPY src/ ./src/
+RUN pip install fastapi
+""",
+    "requirements.lock": "",
+    "compose.yaml": """services:
+  api:
+    networks: [front, back]
+  db:
+    networks: [front, back]
+""",
+    "runbook.md": """old_code_compatible: yes
+ephemeral: tmp, cache
+backup_restore_drill: SKIPPED
+""",
+    # Una línea por prueba. Formato: campo=valor separados por espacios
+    #   build=1 deps_digest=...                    (y otra línea con build=2)
+    #   probe=/readyz db_ok=true status=200        (y otra con la base caída)
+    #   probe=/healthz db_ok=false status=200
+    #   signal=SIGTERM lost=0 grace_seconds=30
+    "ensayo.txt": "",
+    "escaneo.txt": "",      # critical: 0
 }
-evidence = {
-    "dockerfile_multi_stage_fijado": False,
-    "compose_con_api_worker_db_cache_y_health_checks": False,
-    "config_secrets_volumes_documentados": False,
-    "runbook_de_migracion_senales_limites_y_recuperacion": False,
+SENSIBLES = {"SECRET", "PASSWORD", "TOKEN", "KEY"}
+REQUIRED = {"api", "worker", "db", "cache"}
+# Códigos que piden una evidencia; los demás señalan una regla rota
+PENDIENTES = {"REGENERATE_LOCK", "DIAGNOSE_HEALTH_SIGNAL", "RUN_RESTORE_DRILL",
+              "TRIAGE_SCAN_FINDING", "INSPECT_CACHE_INVALIDATION"}
+
+def cargar(carpeta: Path = Path(".")) -> dict[str, str]:
+    archivos = {}
+    for nombre, borrador in BORRADORES.items():
+        ruta = carpeta / nombre
+        archivos[nombre] = ruta.read_text(encoding="utf-8") if ruta.exists() else borrador
+    return archivos
+
+def incumplidas(reglas: list[tuple[bool, str]]) -> list[str]:
+    return [motivo for cumple, motivo in reglas if not cumple]
+
+def es_digest(texto: str) -> bool:
+    return re.fullmatch(r"sha256:[0-9a-f]{64}", texto) is not None
+
+def hornea(instruccion: str) -> bool:  # T2-A
+    orden, _, resto = instruccion.partition(" ")
+    if orden == "COPY":
+        return ".env" in resto.split()
+    nombre = resto.partition("=")[0]
+    return orden in ("ENV", "ARG") and bool(SENSIBLES & set(nombre.split("_"))) and not nombre.endswith("_FILE")
+
+def revisar_dockerfile(texto: str) -> list[str]:  # T1-A, T1-B, T2-A y T4-A
+    lineas = [linea.strip() for linea in texto.splitlines()]
+    final = texto.split("FROM ")[-1]
+    uid = 0
+    for linea in final.splitlines():
+        if linea.startswith("USER "):
+            usuario = linea.split()[1].partition(":")[0]
+            uid = int(usuario) if usuario.isdigit() else 0
+    pasos = [next((i for i, linea in enumerate(lineas) if linea.startswith(inicio)), None)
+             for inicio in ("COPY requirements.lock", "RUN pip", "COPY src/")]
+    bases = [linea.split()[1] for linea in lineas if linea.startswith("FROM ")]
+    return incumplidas([
+        (None not in pasos and pasos == sorted(pasos), "REORDER_DOCKERFILE: lock, instalación, código"),
+        (bool(bases) and all(es_digest(b.partition("@")[2]) for b in bases), "BLOCK_UNPINNED_BUILD: base sin digest"),
+        ("COPY --from=builder" in final, "BLOCK_UNPINNED_BUILD: falta la etapa builder"),
+        (not {"gcc", "g++"} & set(final.split()), "BLOCK_UNPINNED_BUILD: compilador en la imagen final"),
+        (uid >= 1000, f"REBUILD_NONROOT: uid {uid}"),
+        (not any(hornea(linea) for linea in lineas), "REMOVE_BAKED_SECRET: secreto en la imagen"),
+    ])
+
+def revisar_lock(texto: str) -> list[str]:  # T4-A
+    lineas = [linea for linea in texto.splitlines() if linea.strip()]
+    if not lineas:
+        return ["REGENERATE_LOCK: lock vacío"]
+    completo = all("==" in x and es_digest(x.partition("--hash=")[2].strip()) for x in lineas)
+    return incumplidas([(completo, "BLOCK_UNPINNED_BUILD: línea sin versión o sin hash")])
+
+def bloques(compose: str) -> dict[str, dict[str, str]]:
+    # {"db": {"networks": "[back]", ...}}: escribe las redes y los volúmenes en una sola línea
+    salida, seccion, servicio = {}, "", ""
+    for linea in compose.splitlines():
+        campo, _, valor = linea.split(" #")[0].strip().partition(":")
+        if not campo or campo.startswith("#"):
+            continue
+        if not linea.startswith(" "):
+            seccion = campo
+        elif seccion == "services" and linea[2] != " ":
+            servicio = campo
+            salida[servicio] = {}
+        elif seccion == "services":
+            salida[servicio].setdefault(campo, valor.strip())
+    return salida
+
+def con_limites(servicio: dict[str, str]) -> bool:  # T4-B
+    memoria = re.fullmatch(r"([0-9]+)m", servicio.get("mem_limit", ""))
+    cpus = re.fullmatch(r"[0-9]+([.][0-9]+)?", servicio.get("cpus", ""))
+    return bool(memoria and cpus) and 0 < int(memoria[1]) <= 512 and 0 < float(cpus[0]) <= 1.0
+
+def revisar_compose(texto: str) -> list[str]:  # T2-A, T3-A y T4-B
+    servicios = bloques(texto)
+    api, db = servicios.get("api", {}), servicios.get("db", {})
+    intentos = api.get("DB_MAX_ATTEMPTS", "").strip('"')
+    return incumplidas([
+        (REQUIRED <= servicios.keys(), f"STOP_UNHEALTHY_STACK: faltan {sorted(REQUIRED - servicios.keys())}"),
+        (intentos.isdigit() and int(intentos) > 1, "STOP_UNHEALTHY_STACK: la API no reintenta"),
+        ("healthcheck" in api and "healthcheck" in db, "STOP_UNHEALTHY_STACK: API o base sin healthcheck"),
+        ("front" not in db.get("networks", "front"), "DRAIN_AND_ISOLATE: la base está en front"),
+        ("volumes" in db, "CLASSIFY_VOLUME: la base no tiene volumen"),
+        (all(con_limites(s) for s in servicios.values()), "QUARANTINE_IMAGE: servicio sin límites"),
+    ])
+
+def revisar_runbook(texto: str) -> list[str]:  # T3-B
+    campos = dict(linea.split(": ", 1) for linea in texto.splitlines() if ": " in linea)
+    ensayo = campos.get("backup_restore_drill")
+    motivos = incumplidas([
+        (campos.get("old_code_compatible") == "yes", "ROLL_BACK_MIGRATION: rompe la versión vieja"),
+        ("db" not in campos.get("ephemeral", "").split(", "), "ROLL_BACK_MIGRATION: la base es efímera"),
+        (ensayo != "FAIL", "ROLL_BACK_MIGRATION: la restauración falló"),
+    ])
+    return motivos if ensayo in ("PASS", "FAIL") else motivos + ["RUN_RESTORE_DRILL: ensayo sin hacer"]
+
+def revisar_ensayo(texto: str) -> list[str]:  # T1-A y T2-B
+    lineas = [dict(p.split("=", 1) for p in linea.split()) for linea in texto.splitlines() if linea.strip()]
+    huellas = [linea["deps_digest"] for linea in lineas if "build" in linea]
+    motivos = [] if len(huellas) >= 2 else ["INSPECT_CACHE_INVALIDATION: faltan dos builds"]
+    if len(set(huellas)) > 1:
+        motivos.append("BLOCK_UNPINNED_BUILD: dos builds con dependencias distintas")
+    esperado = {("/readyz", "true"): "200", ("/readyz", "false"): "503", ("/healthz", "false"): "200"}
+    sondas = {(x["probe"], x["db_ok"]): x["status"] for x in lineas if "probe" in x}
+    for prueba, status in esperado.items():
+        if prueba not in sondas:
+            motivos.append(f"DIAGNOSE_HEALTH_SIGNAL: falta {prueba[0]} con db_ok={prueba[1]}")
+        elif sondas[prueba] != status:
+            motivos.append(f"DRAIN_AND_ISOLATE: {prueba[0]} contestó {sondas[prueba]}")
+    apagados = [linea for linea in lineas if linea.get("signal") == "SIGTERM"]
+    if not apagados:
+        motivos.append("DIAGNOSE_HEALTH_SIGNAL: falta el ensayo de SIGTERM")
+    if any(int(x["lost"]) > 0 or int(x["grace_seconds"]) < 20 for x in apagados):
+        motivos.append("DRAIN_AND_ISOLATE: el apagado pierde trabajo")
+    return motivos
+
+def revisar_escaneo(texto: str) -> list[str]:  # T4-B
+    criticas = texto.partition("critical: ")[2].split()[:1]
+    if not criticas or not criticas[0].isdigit():
+        return ["TRIAGE_SCAN_FINDING: no hay escaneo"]
+    return incumplidas([(criticas[0] == "0", f"QUARANTINE_IMAGE: {criticas[0]} CVE críticas")])
+
+REVISORES = {
+    "Dockerfile": revisar_dockerfile, "requirements.lock": revisar_lock,
+    "compose.yaml": revisar_compose, "runbook.md": revisar_runbook,
+    "ensayo.txt": revisar_ensayo, "escaneo.txt": revisar_escaneo,
 }
 
-def readiness(bundle):
-    missing = [name for name in REQUIRED if bundle.get(name) is not True]
-    return ("READY", []) if not missing else ("BLOCKED", missing)
+def revisar_servicio(archivos: dict[str, str]) -> tuple[str, list[str]]:
+    motivos = [m for nombre, revisar in REVISORES.items() for m in revisar(archivos[nombre])]
+    if any(m.partition(":")[0] not in PENDIENTES for m in motivos):
+        return "BLOCKED", motivos
+    return ("REVIEW", motivos) if motivos else ("READY", [])
 
-def gate_case(kind):
-    # normal | breach | uncertain — no marques PASS sin evidencia de archivo
-    if kind == "normal":
-        return "CONTINUE"
-    if kind == "breach":
-        return "QUARANTINE_IMAGE"  # o REBUILD_NONROOT / REMOVE_BAKED_SECRET según el fallo
-    return "TRIAGE_SCAN_FINDING"
+estado, motivos = revisar_servicio(cargar())
+print(CASE_ID, estado, len(motivos))
+for motivo in motivos:
+    print("-", motivo)
 
-status, missing = readiness(evidence)
-print(CASE_ID, status)
-print("missing", ",".join(missing))
-print("normal", gate_case("normal"))
-print("breach", gate_case("breach"))
-print("uncertain", gate_case("uncertain"))
-assert status in {"READY", "BLOCKED"}
-# Extiende: no marques True en evidence sin Dockerfile/compose/runbook firmados.
+# Caso que rompe una regla: ya viene escrito. El borrador corre como root.
+assert "REBUILD_NONROOT: uid 0" in revisar_servicio(BORRADORES)[1], "el borrador corre como root"
+# Pendiente, caso normal: con tus seis archivos, comprueba que el estado es READY.
+# Pendiente, caso sin evidencia: copia tus archivos, vacía "escaneo.txt"
+#   y comprueba con assert que el estado es REVIEW.
 `,
-    portfolioNote: "Evidencia de CP-N4-A · servicio reproducible en contenedores: muestra baseline, decisión, pruebas, resultado medido, rollback y riesgo residual. La checklist inicia en BLOCKED por diseño; conviértela en READY enlazando artefactos reales (Dockerfile, compose.yaml, runbook), no cambiando asserts a True sin archivo. READY exige esos tres artefactos firmados, no booleans mágicos.",
+    portfolioNote:
+      "Con esto cierras CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada» que empezaste en S40. El revisor te dice qué falta en cada archivo; llega a READY corrigiendo los archivos, sin quitar reglas. READY prueba que los textos cumplen el contrato. Que el servicio arranca lo demuestra `docker compose up --build --wait` en una carpeta recién clonada, y esa salida también va en el README.",
     rubric: [
-      { criterion: "Corrección técnica del contrato y gate.", weight: "25%" },
-      { criterion: "Pruebas normal/breach/uncertain y recuperación.", weight: "20%" },
-      { criterion: "Seguridad, privacidad y least privilege.", weight: "15%" },
-      { criterion: "Reproducibilidad, lineage y evidencia.", weight: "15%" },
-      { criterion: "Operación: SLO, observabilidad y rollback.", weight: "15%" },
-      { criterion: "Comunicación de trade-offs y límites.", weight: "10%" },
+      { criterion: "Imagen: dos etapas, base por digest, lock con hashes, orden de capas correcto y usuario sin privilegios", weight: "25%" },
+      { criterion: "Pruebas: los casos READY, BLOCKED y REVIEW se ejecutan y cada uno muestra sus motivos", weight: "20%" },
+      { criterion: "Seguridad: ningún secreto en la imagen ni en el repo, base aislada en back y escaneo sin CVE críticas", weight: "15%" },
+      { criterion: "Reproducibilidad: el README trae los comandos y su salida, y dos builds dan la misma huella de dependencias", weight: "15%" },
+      { criterion: "Operación: sondas probadas con la base caída, apagado sin pérdidas y restauración ensayada", weight: "15%" },
+      { criterion: "Límites del trabajo: riesgo que queda, responsable y decisiones explicadas con su costo", weight: "10%" },
     ],
     retrospective:
-      "Antes de marcar listo: (1) ¿qué evidencia demuestra build repetible + non-root + límites > 0 + shutdown limpio en entorno nuevo? (2) ¿qué harías distinto con secretos reales vs. sintéticos (inyección runtime, nunca capas)? (3) Escribe en el README una frase de impacto medible (p. ej. “rebuild de app sin re-resolver deps; restore drill PASS”) defendible en 30 segundos ante un lead de plataforma. Residual: sin cluster k8s, el Compose local no prueba autoscaling — documenta el límite.",
+      "Antes de dar por terminado el servicio, responde tres preguntas. (1) ¿Qué imprime el revisor si añades `USER root` al final del Dockerfile, y qué imprime si vacías `escaneo.txt`? (2) ¿Qué cambiarías si los secretos fueran reales, sobre todo en quién puede leer la carpeta `secrets/`? (3) ¿Qué frase del README explica en 30 segundos una mejora medible, como un build que pasa de 94 a 2 segundos tras un commit de código? Anota también un límite: Compose en una sola máquina no demuestra que el servicio soporte más tráfico.",
   },
   selfCheck: {
     questions: [
       {
-        question: "¿Qué evidencia permite aprobar `Dockerfile, layers y caché` en CASO-TRU-043?",
-        options: ["un print sin assert ni versión", "una captura de pantalla sin fuente", "dos builds con el mismo lock producen el mismo digest lógico de deps", "una build exitosa en CI con el mismo Dockerfile, aunque el lock no esté fijado"],
+        question: "¿Qué evidencia demuestra que el orden de capas de la API en CASO-TRU-043 aprovecha el caché?",
+        options: [
+          "un build que termina sin errores en la máquina de quien escribió el Dockerfile",
+          "un Dockerfile que contiene las líneas `COPY requirements.lock` y `RUN pip install`, en cualquier orden",
+          "un commit que solo toca `src/` rehace una capa, y dos builds con el mismo lock dan la misma huella",
+          "un segundo build más rápido que el primero, aunque nadie haya cambiado ningún archivo entre los dos",
+        ],
         correctIndex: 2,
-        explanation: "La teoría exige que dos builds con el mismo lock produzcan el mismo digest lógico de deps; evidencia decorativa o PII no satisface el contrato.",
+        explanation: "Hay que medir un commit de código y comparar la huella de dependencias. Un build sin errores no dice qué se reutilizó, y que existan las dos líneas no asegura el orden. Un segundo build sin cambios siempre es rápido: no prueba qué pasa cuando cambia el código.",
       },
       {
-        question: "Si el health check no prueba readiness real o el proceso corre como root, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["emitir el código de breach del subtema (p. ej. `REBUILD_NONROOT` o `DRAIN_AND_ISOLATE`) y conservar evidencia", "continuar y ocultar el warning", "inventar evidencia faltante", "borrar el trace para reducir ruido"],
+        question: "La base de datos cae durante un minuto. ¿Qué deben contestar las sondas de una API que sigue viva?",
+        options: [
+          "readiness 503 y liveness 200, para esperar sin tráfico y sin reinicios",
+          "readiness 503 y liveness 503, para que el orquestador reinicie la API cuanto antes",
+          "readiness 200 y liveness 200, para que los clientes no noten la caída de la base",
+          "readiness 200 y liveness 503, para que el tráfico siga mientras se reinicia el proceso",
+        ],
         correctIndex: 0,
-        explanation: "Cada subtema falla cerrado con su código de breach; la incertidumbre usa rutas de inspección, no éxito silencioso.",
+        explanation: "Readiness dice que la API no puede atender ahora y liveness, que el proceso está bien. Con liveness en 503, el orquestador reinicia una API sana una y otra vez. Con readiness en 200, los clientes reciben errores de una API que no llega a su base.",
       },
       {
-        question: "¿Cuál resultado demuestra el gate `CP-N4-A · servicio reproducible en contenedores`?",
-        options: ["el archivo S43 existe, aunque no pruebe el gate", "build repetible, usuario no root, límites de recursos y shutdown limpio pasan en entorno nuevo", "el README afirma que funciona", "se usó la herramienta más nueva"],
+        question: "¿Qué resultado permite cerrar CP-N4-A, la Plataforma de Servicio Python Gobernada?",
+        options: [
+          "los seis archivos existen en el repositorio y cada uno tiene su responsable",
+          "el servicio se levanta en una máquina limpia, sin root, con límites y sin perder trabajo al apagarse",
+          "el README describe cómo se construye la imagen y qué decisiones de seguridad tomó el equipo",
+          "la imagen usa la última versión de cada paquete y se reconstruye automáticamente todas las noches",
+        ],
         correctIndex: 1,
-        explanation: "El gate es conductual y medible: build repetible, usuario no root, límites de recursos y shutdown limpio pasan en entorno nuevo.",
+        explanation: "El cierre se demuestra ejecutando el servicio en una máquina limpia. Que los archivos existan o que el README los describa no prueba que funcionen. Instalar siempre la última versión es lo contrario de un build que se repite.",
       },
       {
-        question: "¿Qué tratamiento de secretos en la imagen de `CASO-TRU-043` respeta el alcance del curso?",
-        options: ["hornear la API key en una capa ENV del Dockerfile", "subir `.env` con secretos al repositorio público", "pasar los secretos como build args, que no quedan en la imagen final del contenedor", "inyectar secretos solo en runtime y verificar que la imagen no los contiene"],
+        question: "¿Cómo recibe su contraseña la API de CASO-TRU-043 sin dejarla en la imagen?",
+        options: [
+          "con `COPY .env` durante el build y un `RUN rm .env` en el paso siguiente",
+          "con `ENV DB_PASSWORD=...` en una imagen que se guarda en un registro privado",
+          "con un argumento del build (`ARG`), que solo existe mientras se construye la imagen",
+          "con un archivo montado al arrancar, cuya ruta llega en `DB_PASSWORD_FILE`",
+        ],
         correctIndex: 3,
-        explanation: "Los secretos se inyectan en runtime; la imagen e inspección no deben contener valores secretos horneados.",
+        explanation: "La imagen guarda solo la ruta y el valor llega al arrancar. El archivo borrado sigue en la capa que lo copió. `ENV` se lee con `docker image inspect` en cualquier registro, y el valor de un `ARG` usado en el build aparece en `docker history`.",
       },
       {
-        question: "Un Dockerfile que copia el source antes del lock de dependencias…",
-        options: ["maximiza el caché: como solo cambia el código, las dependencias no se vuelven a resolver", "es obligatorio para non-root", "invalida el caché de deps en cada commit de código (reorder a deps_before_app)", "garantiza el mismo digest aunque el lock cambie"],
+        question: "Un Dockerfile copia todo el proyecto y después instala las dependencias. ¿Qué pasa con cada commit de código?",
+        options: [
+          "Docker detecta que el lock no cambió y reutiliza la instalación guardada del build anterior",
+          "las dependencias se instalan en sus últimas versiones, aunque el lock diga otra cosa",
+          "la capa del código se rehace, y la instalación también porque viene después",
+          "la imagen final incluye dos copias del código, una por cada capa que lo contiene",
+        ],
         correctIndex: 2,
-        explanation: "Layers deben ir de estable a cambiante: deps/lock antes de app; copiar source primero rompe el caché de dependencias.",
+        explanation: "Cada capa depende de la anterior, así que un cambio en el código obliga a repetir la instalación. Docker no mira dentro del lock para salvar ese paso. Las versiones siguen saliendo del lock, y el código se copia una sola vez.",
       },
     ],
   },
@@ -2438,22 +3766,22 @@ assert status in {"READY", "BLOCKED"}
       {
         label: "Dockerfile reference",
         url: "https://docs.docker.com/reference/dockerfile/",
-        note: "Layers, usuarios y builds",
+        note: "Cada instrucción del Dockerfile, con sus opciones",
       },
       {
         label: "Docker multi-stage builds",
         url: "https://docs.docker.com/build/building/multi-stage/",
-        note: "Builder vs. runtime",
+        note: "Etapas builder y runtime",
       },
       {
         label: "Docker best practices",
         url: "https://docs.docker.com/build/building/best-practices/",
-        note: "Caché, non-root y tamaño",
+        note: "Caché, usuario sin privilegios y tamaño",
       },
       {
         label: "Docker Compose Specification",
         url: "https://docs.docker.com/compose/compose-file/",
-        note: "Servicios, networks, health y volumes",
+        note: "Servicios, redes, chequeos de salud y volúmenes",
       },
       {
         label: "OCI Image Specification",
@@ -2463,7 +3791,7 @@ assert status in {"READY", "BLOCKED"}
       {
         label: "OWASP Docker Security Cheat Sheet",
         url: "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
-        note: "Hardening de contenedores",
+        note: "Cómo reducir los permisos de un contenedor",
       },
       {
         label: "NIST SP 800-190 App Container Security",
@@ -2478,16 +3806,16 @@ assert status in {"READY", "BLOCKED"}
       {
         label: "Trivy (image scanning)",
         url: "https://github.com/aquasecurity/trivy",
-        note: "Scan de CVE en imágenes",
+        note: "Escaneo de CVE en imágenes",
       },
       {
         label: "Python signal handling",
         url: "https://docs.python.org/3/library/signal.html",
-        note: "Shutdown limpio (SIGTERM)",
+        note: "Manejar SIGTERM desde Python",
       },
     ],
     books: [
-      { label: "Container Security (Rice)", note: "Non-root, supply chain y runtime" },
+      { label: "Container Security (Rice)", note: "Permisos, aislamiento y origen de las imágenes" },
       { label: "Site Reliability Engineering", note: "Health, capacity y cambio seguro" },
     ],
     courses: [
@@ -2495,7 +3823,7 @@ assert status in {"READY", "BLOCKED"}
       { label: "MIT 6.100L", url: "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/", note: "Contratos verificables" },
       { label: "Harvard CS50P", url: "https://cs50.harvard.edu/python/", note: "Tests y proyectos reproducibles" },
       { label: "Py4E", url: "https://www.py4e.com", note: "Stdlib primero, práctica incremental" },
-      { label: "Kubernetes probes (conceptual transfer)", url: "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes", note: "Health/readiness analogy" },
+      { label: "Kubernetes: sondas de contenedor", url: "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes", note: "Qué hace el orquestador con cada sonda" },
     ],
   },
 }
