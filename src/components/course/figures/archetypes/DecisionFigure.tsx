@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { FIG, FigSvg, FigBox, FigText, FigArrow, FigArrowDefs, FigStepButton, useFigureSteps } from '../../Figure'
-import { INK, tintOf, type DecisionData , wrapLines } from './types'
+import { INK, tintOf, type DecisionData, wrapLines, wrapMono, decisionInputWidth } from './types'
 
 /**
  * A guard-clause funnel, evaluated in order.
@@ -19,17 +19,20 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
   const n = data.branches.length
   const { step, next, reset, transition, isLast } = useFigureSteps(n + 1)
 
+  // The input sits left of the fall-through line at testX - 12, never under it.
+  const inputW = decisionInputWidth(data.input)
+  const testX = 24 + inputW + 18
+  const testW = 196
+  const resultX = testX + testW + 16
+  const inputLines = wrapMono(data.input, inputW - 10)
   // The row has to fit whichever of the two columns wraps taller.
   const maxResultLines = Math.max(
     1,
-    ...data.branches.map((b) => wrapLines(b.result, FIG.width - 344 - 16).length),
-    ...data.branches.map((b) => wrapLines(b.test, 176, 6.6).length),
+    ...data.branches.map((b) => wrapLines(b.result, FIG.width - resultX - 16).length),
+    ...data.branches.map((b) => wrapMono(b.test, testW - 20).length),
   )
-  const rowH = 34 + maxResultLines * 18
+  const rowH = 34 + Math.max(maxResultLines, inputLines.length) * 18
   const topY = 78 + headBlock
-  const testX = 132
-  const testW = 196
-  const resultX = 344
   // Results are authored freely and were clipped whenever they ran long
   // ('clave + reserva atómica', 'contents: write, solo ahí'). Wrap inside the
   // column that is actually left rather than trusting the author to count.
@@ -45,10 +48,18 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
           {data.headline}
         </FigText>
 
-        <FigBox x={24} y={topY} w={104} h={rowH - 8} fill="var(--muted)" />
-        <FigText x={76} y={topY + (rowH - 8) / 2} size={FIG.microSize} mono>
-          {data.input}
-        </FigText>
+        <FigBox x={24} y={topY} w={inputW} h={rowH - 8} fill="var(--muted)" />
+        {inputLines.map((il, ii) => (
+          <FigText
+            key={il}
+            x={24 + inputW / 2}
+            y={topY + (rowH - 8) / 2 + (ii - (inputLines.length - 1) / 2) * 18}
+            size={FIG.microSize}
+            mono
+          >
+            {il}
+          </FigText>
+        ))}
 
         {data.branches.map((b, i) => {
           const y = topY + i * rowH
@@ -64,11 +75,11 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
                 fill={matched ? 'var(--card)' : 'var(--muted)'}
                 stroke={matched ? tintOf(b.tint) : INK.outline}
               />
-              {wrapLines(b.test, testW - 20, 6.6).map((tl, ti, arr) => (
+              {wrapMono(b.test, testW - 20).map((tl, ti, arr) => (
                 <FigText
                   key={tl}
                   x={testX + 10}
-                  y={y + (rowH - 8) / 2 + (ti - (arr.length - 1) / 2) * 16}
+                  y={y + (rowH - 8) / 2 + (ti - (arr.length - 1) / 2) * 18}
                   anchor="start"
                   size={FIG.microSize}
                   mono
@@ -87,7 +98,7 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
                 <FigText
                   key={rl}
                   x={resultX}
-                  y={y + (rowH - 8) / 2 + (ri - (arr.length - 1) / 2) * 16}
+                  y={y + (rowH - 8) / 2 + (ri - (arr.length - 1) / 2) * 18}
                   anchor="start"
                   size={FIG.microSize}
                   weight={600}
@@ -119,7 +130,7 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
           stroke={INK.outline}
           strokeWidth={FIG.stroke}
         />
-        <line x1={128} y1={topY + (rowH - 8) / 2} x2={testX - 2} y2={topY + (rowH - 8) / 2} stroke={INK.outline} strokeWidth={FIG.stroke} />
+        <line x1={24 + inputW} y1={topY + (rowH - 8) / 2} x2={testX - 2} y2={topY + (rowH - 8) / 2} stroke={INK.outline} strokeWidth={FIG.stroke} />
 
         {noteLines.map((l, i) => (
         <FigText key={l} x={24} y={height - 18 - (noteLines.length - 1) * 18 + i * 18} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">

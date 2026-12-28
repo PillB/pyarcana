@@ -89,7 +89,8 @@ export function SetFigure({ title, data }: { title: string; data: SetData }) {
               {r.label}
             </FigText>
             {r.sub ? (
-              <FigText x={outerX + inset + 12} y={y + 35} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
+              // On the tinted band: muted text on a 0.70 fill measured under 4.5:1 (S52 'ocho artefactos').
+              <FigText x={outerX + inset + 12} y={y + 35} anchor="start" size={FIG.microSize} fill={INK.label}>
                 {r.sub}
               </FigText>
             ) : null}

@@ -43,9 +43,19 @@ export function BarsFigure({ title, data }: { title: string; data: BarsData }) {
         const shown = step > i
         return (
           <motion.g key={b.label} initial={false} animate={{ opacity: shown ? 1 : 0.2 }} transition={transition}>
-            <FigText x={24} y={y + 12} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
-              {b.label}
-            </FigText>
+            {/* Wrapped inside the label column: 'memoria compactada' (S49) ran into the axis at x0. */}
+            {wrapLines(b.label, labelW - 12, 7.6).map((ll, li, arr) => (
+              <FigText
+                key={ll}
+                x={24}
+                y={y + 12 + (li - (arr.length - 1) / 2) * 18}
+                anchor="start"
+                size={FIG.microSize}
+                fill="var(--muted-foreground)"
+              >
+                {ll}
+              </FigText>
+            ))}
             <rect x={x0} y={y} width={w} height={24} rx={FIG.radius} fill={tintOf(b.tint)} fillOpacity={INK.tintFillOpacity} stroke={INK.outline} strokeWidth={FIG.stroke} />
             {/* A bar at the domain maximum leaves no room to its right, so a
                 long label is drawn inside the bar instead of past its end. */}

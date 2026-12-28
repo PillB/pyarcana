@@ -104,7 +104,9 @@ export function TimelineFigure({ title, data }: { title: string; data: TimelineD
         })}
 
         <line x1={x0} y1={axisY} x2={x1} y2={axisY} stroke={INK.outline} strokeWidth={FIG.stroke} />
-        <FigText x={24} y={axisY} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
+        {/* Under the axis, where it starts: on the axis's own row the line struck through any
+            label longer than the 72px left of x0 ('minutos desde el incidente', S45). */}
+        <FigText x={x0} y={axisY + 14} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
           {data.axisLabel}
         </FigText>
       </FigSvg>
