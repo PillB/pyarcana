@@ -175,6 +175,34 @@ test('the section list the document counts against is the course’s', () => {
   assert.deepEqual(Object.keys(SECTION_NAMES), COURSE_SECTIONS.map((s) => s.id))
 })
 
+/**
+ * Labels that earlier rounds chose by hand for S01-S12 and S16, each pinned by that section's own
+ * contract test. Every other section is labelled with its number and its current short title.
+ * This list may only shrink.
+ */
+const HAND_CHOSEN_LABELS = new Set([
+  'setup', 'basics', 'decisions-rules', 'iteration-summaries', 'functions-contracts', 'collections',
+  'text-unicode-regex', 'files-ingestion', 'exceptions-logging', 'modules-packaging-cli', 'oop-domain',
+  'apis-sql-geo', 'wxpython-gui',
+])
+
+function staleLabels(names: Record<string, string>): string[] {
+  return COURSE_SECTIONS.flatMap((s) => {
+    const label = names[s.id] ?? ''
+    if (HAND_CHOSEN_LABELS.has(s.id)) return label.startsWith(`${s.index}. `) ? [] : [`${s.id}: "${label}" lacks its number`]
+    const expected = `${s.index}. ${s.shortTitle}`
+    return label === expected ? [] : [`${s.id}: expected "${expected}", got "${label}"`]
+  })
+}
+
+test('each section is labelled with its number and its current short title', () => {
+  assert.deepEqual(staleLabels(SECTION_NAMES), [], 'labels that do not match the section')
+  // The hand-typed labels this replaced named topics the sections no longer teach.
+  const old = { ...SECTION_NAMES, security: '14. Security', opensource: '47. OSS', 'tech-leadership': '50. Leadership' }
+  assert.equal(staleLabels(old).length, 3, 'the rule must reject the old labels')
+  assert.equal(staleLabels({ ...SECTION_NAMES, setup: 'Entorno' }).length, 1, 'a hand-chosen label keeps its number')
+})
+
 // ── The same name everywhere ─────────────────────────────────────────────────
 
 const PRICING_MARKUP = renderToStaticMarkup(
