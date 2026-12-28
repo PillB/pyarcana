@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { outsideFences, splitLongToken, textWidth, wrapLines } from '../../src/components/course/figures/archetypes/types'
+import { decisionInputWidth, outsideFences, splitLongToken, textWidth, wrapLines, wrapMono } from '../../src/components/course/figures/archetypes/types'
 import { FIGURE_DATA } from '../../src/components/course/figures/data'
 
 test('no fences marks nothing', () => {
@@ -98,21 +98,31 @@ test('a word longer than its line is split after an underscore', () => {
   assert.equal(wrapLines('COLLECT_MORE_SHADOW_EVIDENCE', 200).length, 2)
 })
 
-/** Every line wrapLines returns fits its width unless it is one word with no break point. */
-function overflowing(text: string, width: number, charPx?: number): string[] {
-  return wrapLines(text, width, charPx).filter((l) => textWidth(l, charPx) > width && /[\s_/.]/.test(l.slice(0, -1)))
+/** Lines wider than their column. A single word with no break point is reported too. */
+function overflowing(lines: string[], width: number, mono: boolean): string[] {
+  return lines.filter((l) => textWidth(l, mono ? 8.4 : 7.2, mono) > width)
 }
 
 test('every decision label fits the column it is drawn in', () => {
-  // Column widths from DecisionFigure: input 90 - 10, test 196 - 20, result 560 - 344 - 16.
+  // Layout from DecisionFigure: input box decisionInputWidth (text inside 10px less), test
+  // column 196 - 20, result column from the test column's right edge to the canvas edge.
   const bad: string[] = []
   for (const [id, data] of Object.entries(FIGURE_DATA)) {
     if (data.kind !== 'decision') continue
-    for (const l of overflowing(data.input, 80, 7.4)) bad.push(`${id} input: "${l}"`)
+    const inputW = decisionInputWidth(data.input)
+    const resultW = 560 - (24 + inputW + 18 + 196 + 16) - 16
+    for (const l of overflowing(wrapMono(data.input, inputW - 10), inputW - 10, true)) bad.push(`${id} input: "${l}"`)
     for (const b of data.branches) {
-      for (const l of overflowing(b.test, 176, 7.4)) bad.push(`${id} test: "${l}"`)
-      for (const l of overflowing(b.result, 200)) bad.push(`${id} result: "${l}"`)
+      for (const l of overflowing(wrapMono(b.test, 176), 176, true)) bad.push(`${id} test: "${l}"`)
+      for (const l of overflowing(wrapLines(b.result, resultW), resultW, false)) bad.push(`${id} result: "${l}"`)
     }
   }
   assert.deepEqual(bad, [], 'labels wider than their column after wrapping')
+})
+
+test('the input box grows for a word that cannot wrap', () => {
+  assert.equal(decisionInputWidth('llamada'), 90)
+  assert.ok(decisionInputWidth('construcción') >= 12 * 8.4 + 10, 'construcción must fit inside the box')
+  assert.equal(wrapMono('canary 5 %', decisionInputWidth('canary 5 %') - 10).length, 1, 'a short input is not split')
+  assert.equal(wrapMono('propuesta de agente', decisionInputWidth('propuesta de agente') - 10).length, 2)
 })

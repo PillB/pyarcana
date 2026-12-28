@@ -298,12 +298,12 @@ export function tintOf(i?: number): string {
  * label size; being wrong in this direction wastes a few pixels, being wrong in
  * the other direction clips a word.
  */
-export function wrapLines(text: string, maxWidthPx: number, charPx = 7.2): string[] {
+export function wrapLines(text: string, maxWidthPx: number, charPx = 7.2, mono = false): string[] {
   const lines: string[] = []
   let line = ''
-  for (const w of text.split(/\s+/).flatMap((t) => splitLongToken(t, maxWidthPx, charPx))) {
+  for (const w of text.split(/\s+/).flatMap((t) => splitLongToken(t, maxWidthPx, charPx, mono))) {
     const candidate = line ? `${line} ${w}` : w
-    if (textWidth(candidate, charPx) > maxWidthPx && line) {
+    if (textWidth(candidate, charPx, mono) > maxWidthPx && line) {
       lines.push(line)
       line = w
     } else {
@@ -320,7 +320,9 @@ export function wrapLines(text: string, maxWidthPx: number, charPx = 7.2): strin
  * character and 'falta medir a uno' 6.6px. Counting every character at one rate wrapped
  * decision results like 'COLLECT_MORE_SHADOW_EVIDENCE' one line too late, and they were clipped.
  */
-export function textWidth(text: string, charPx = 7.2): number {
+export function textWidth(text: string, charPx = 7.2, mono = false): number {
+  // A monospace font gives every character the same advance (0.6em for JetBrains Mono).
+  if (mono) return [...text].length * charPx
   let w = 0
   for (const ch of text) w += /[A-Z0-9_%#@MW]/.test(ch) ? charPx * 1.25 : charPx
   return w
@@ -330,13 +332,13 @@ export function textWidth(text: string, charPx = 7.2): number {
  * A single word wider than the line, such as an identifier, is split after an underscore,
  * slash or dot so it can wrap; a word without those is left whole.
  */
-export function splitLongToken(token: string, maxWidthPx: number, charPx = 7.2): string[] {
-  if (textWidth(token, charPx) <= maxWidthPx) return [token]
+export function splitLongToken(token: string, maxWidthPx: number, charPx = 7.2, mono = false): string[] {
+  if (textWidth(token, charPx, mono) <= maxWidthPx) return [token]
   const parts = token.split(/(?<=[_/.])/)
   const out: string[] = []
   let cur = ''
   for (const part of parts) {
-    if (cur && textWidth(cur + part, charPx) > maxWidthPx) {
+    if (cur && textWidth(cur + part, charPx, mono) > maxWidthPx) {
       out.push(cur)
       cur = part
     } else {
@@ -345,4 +347,26 @@ export function splitLongToken(token: string, maxWidthPx: number, charPx = 7.2):
   }
   if (cur) out.push(cur)
   return out
+}
+
+/** The advance of the mono font (JetBrains Mono, 0.6em) at the 14px label size. */
+export const MONO_PX = 14 * 0.6
+
+/** Mono wrap of a label inside a column. */
+export function wrapMono(text: string, width: number): string[] {
+  return wrapLines(text, width, MONO_PX, true)
+}
+
+/**
+ * A decision figure's input box: at least 90px, and wide enough for its longest word, because
+ * a word with no break point cannot wrap ('construcción' S11 and 'herramienta' S49 measure
+ * 101 and 92px in the mono font).
+ */
+export function decisionInputWidth(input: string): number {
+  // A short input stays on one line when the box can grow a little: 'canary 5 %' wrapped as
+  // 'canary 5' / '%' in a 90px box.
+  const oneLine = Math.ceil([...input].length * MONO_PX) + 14
+  if (oneLine <= 120) return Math.max(90, oneLine)
+  const longest = Math.max(...input.split(/\s+/).map((w) => [...w].length))
+  return Math.max(90, Math.ceil(longest * MONO_PX) + 14)
 }

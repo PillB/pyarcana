@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { FIG, FigSvg, FigBox, FigText, FigArrow, FigArrowDefs, FigStepButton, useFigureSteps } from '../../Figure'
-import { INK, tintOf, type DecisionData , wrapLines } from './types'
+import { INK, tintOf, type DecisionData, wrapLines, wrapMono, decisionInputWidth } from './types'
 
 /**
  * A guard-clause funnel, evaluated in order.
@@ -12,9 +12,6 @@ import { INK, tintOf, type DecisionData , wrapLines } from './types'
  * same input differently. Falling through the tests one at a time makes the
  * "first match wins" rule visible instead of stated.
  */
-/** Measured 6.6-7.5px a character for these 14px labels; 6.6 let long tests run past their box. */
-const TEST_CHAR_PX = 7.4
-
 export function DecisionFigure({ title, data, idPrefix }: { title: string; data: DecisionData; idPrefix: string }) {
   const headLines = wrapLines(data.headline, FIG.width - 48, 8.2)
   const headBlock = (headLines.length - 1) * 20
@@ -22,17 +19,17 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
   const n = data.branches.length
   const { step, next, reset, transition, isLast } = useFigureSteps(n + 1)
 
-  const testX = 132
-  const testW = 196
-  const resultX = 344
   // The input sits left of the fall-through line at testX - 12, never under it.
-  const inputW = testX - 12 - 6 - 24
-  const inputLines = wrapLines(data.input, inputW - 10, TEST_CHAR_PX)
+  const inputW = decisionInputWidth(data.input)
+  const testX = 24 + inputW + 18
+  const testW = 196
+  const resultX = testX + testW + 16
+  const inputLines = wrapMono(data.input, inputW - 10)
   // The row has to fit whichever of the two columns wraps taller.
   const maxResultLines = Math.max(
     1,
     ...data.branches.map((b) => wrapLines(b.result, FIG.width - resultX - 16).length),
-    ...data.branches.map((b) => wrapLines(b.test, testW - 20, TEST_CHAR_PX).length),
+    ...data.branches.map((b) => wrapMono(b.test, testW - 20).length),
   )
   const rowH = 34 + Math.max(maxResultLines, inputLines.length) * 18
   const topY = 78 + headBlock
@@ -78,7 +75,7 @@ export function DecisionFigure({ title, data, idPrefix }: { title: string; data:
                 fill={matched ? 'var(--card)' : 'var(--muted)'}
                 stroke={matched ? tintOf(b.tint) : INK.outline}
               />
-              {wrapLines(b.test, testW - 20, TEST_CHAR_PX).map((tl, ti, arr) => (
+              {wrapMono(b.test, testW - 20).map((tl, ti, arr) => (
                 <FigText
                   key={tl}
                   x={testX + 10}
