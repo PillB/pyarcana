@@ -61,3 +61,42 @@ test('offline it waits for the connection instead of retrying or reloading', asy
   assert.equal(await pending, '2915')
   assert.equal(h.reloads(), 0)
 })
+
+/**
+ * The inline chunk guard in layout.tsx is the second path that reloads on a chunk error. Offline
+ * it must wait for the connection, or a stray chunk error still swaps the course for the
+ * browser's offline page. The guard is read from layout.tsx itself, so this runs the shipped code.
+ */
+async function runGuard(onLine: boolean) {
+  const { readFileSync } = await import('node:fs')
+  const src = readFileSync('src/app/layout.tsx', 'utf8')
+  const match = src.match(/__html: `(\(function\(\)\{if\(typeof window==='undefined'\)return;try\{var P=\['ChunkLoadError'[\s\S]*?\}\)\(\);)`/)
+  assert.ok(match, 'could not find the inline chunk guard in src/app/layout.tsx; update this test if it moved')
+  const handlers: Record<string, Array<(e: unknown) => void>> = {}
+  let reloads = 0
+  const store = new Map<string, string>()
+  const win = {
+    navigator: { onLine },
+    sessionStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v) } },
+    location: { reload: () => { reloads += 1 } },
+    addEventListener: (type: string, fn: (e: unknown) => void) => { (handlers[type] ??= []).push(fn) },
+  }
+  new Function('window', match[1])(win)
+  const fire = (type: string, e: unknown) => (handlers[type] ?? []).splice(0).forEach((fn) => fn(e))
+  return { win, fire, reloads: () => reloads }
+}
+
+test('the inline guard reloads on a chunk error online', async () => {
+  const g = await runGuard(true)
+  g.fire('error', { message: 'ChunkLoadError: Loading chunk 2915 failed', preventDefault() {} })
+  assert.equal(g.reloads(), 1)
+})
+
+test('the inline guard waits for the connection before reloading offline', async () => {
+  const g = await runGuard(false)
+  g.fire('error', { message: 'ChunkLoadError: Loading chunk 2915 failed', preventDefault() {} })
+  assert.equal(g.reloads(), 0, 'reloaded while offline')
+  g.win.navigator.onLine = true
+  g.fire('online', {})
+  assert.equal(g.reloads(), 1, 'did not reload when the connection returned')
+})
