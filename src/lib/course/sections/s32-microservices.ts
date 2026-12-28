@@ -2593,21 +2593,21 @@ if __name__ == "__main__":
       },
       {
         question: "Al estandarizar amount, μ y σ deben calcularse…",
-        options: ["sobre train y test juntos, para que la escala sea más estable con más datos", "solo sobre test para validar", "de nuevo en cada fila de serve", "solo sobre train y reutilizarse en serve"],
+        options: ["sobre train y test juntos, para que la escala sea más estable con más datos", "solo sobre test para validar", "de nuevo en cada fila de serve, con los datos que llegan", "solo sobre train y reutilizarse en serve"],
         correctIndex: 3,
         explanation:
           "Estadísticas de escalado/encoding se aprenden en fit (train) y se congelan; re-ajustarlas sobre test es leakage (el test deja de ser independiente) y re-ajustarlas en serve es skew (serve deja de aplicar la transformación con la que se entrenó).",
       },
       {
         question: "Si en serve aparece una key que no está en el feature catalog:",
-        options: ["se descarta en silencio y se predice con las features conocidas", "se rechaza (REJECT_UNKNOWN_FEATURE) o se pide REQUEST_CATALOG", "se agrega al catálogo al vuelo", "se rellena con la mediana de train, como cualquier missing"],
+        options: ["se descarta en silencio y se predice con las features conocidas", "se rechaza (REJECT_UNKNOWN_FEATURE) o se pide REQUEST_CATALOG al equipo", "se agrega al catálogo al vuelo y se usa con un valor por defecto", "se rellena con la mediana de train, como cualquier missing"],
         correctIndex: 1,
         explanation:
           "Train≡serve exige keys ⊆ catálogo; una feature inventada en serve rompe el contrato.",
       },
       {
         question: "Un missing indicator junto al fill con mediana de train sirve para:",
-        options: ["ocultar la ausencia al modelo", "reestimar la mediana en cada fila de serve", "preservar la señal de ausencia y evitar silent fill", "sustituir el fill: con el indicador ya no hace falta imputar"],
+        options: ["ocultar la ausencia al modelo", "reestimar la mediana en cada fila de serve con los datos nuevos", "preservar la señal de ausencia y evitar silent fill", "sustituir el fill: con el indicador ya no hace falta imputar"],
         correctIndex: 2,
         explanation:
           "El indicator (1 si era None) viaja con el valor relleno; rellenar sin él es silent fill.",
@@ -2628,7 +2628,7 @@ if __name__ == "__main__":
       },
       {
         question: "Falta el JSON de state fit en serve. La respuesta fail-closed correcta es…",
-        options: ["re-ajustar el state con los datos de serve y continuar", "REQUEST_STATE_JSON (pedir el artefacto; no inventar defaults)", "REJECT_LEAKAGE, porque un state ausente indica fuga de datos", "usar la mediana del último lote de serve como default temporal"],
+        options: ["re-ajustar el state con los datos de serve y continuar", "REQUEST_STATE_JSON (pedir el artefacto de fit; no inventar defaults)", "REJECT_LEAKAGE, porque un state ausente indica fuga de datos", "usar la mediana del último lote de serve como default temporal"],
         correctIndex: 1,
         explanation:
           "Ausencia de prerequisito → REQUEST_*; incumplimiento detectado (futuro, label, overlap) → REJECT_*. No silent defaults.",
