@@ -299,13 +299,11 @@ export function tintOf(i?: number): string {
  * the other direction clips a word.
  */
 export function wrapLines(text: string, maxWidthPx: number, charPx = 7.2): string[] {
-  const budget = Math.max(8, Math.floor(maxWidthPx / charPx))
-  const words = text.split(/\s+/)
   const lines: string[] = []
   let line = ''
-  for (const w of words) {
+  for (const w of text.split(/\s+/).flatMap((t) => splitLongToken(t, maxWidthPx, charPx))) {
     const candidate = line ? `${line} ${w}` : w
-    if (candidate.length > budget && line) {
+    if (textWidth(candidate, charPx) > maxWidthPx && line) {
       lines.push(line)
       line = w
     } else {
@@ -314,4 +312,37 @@ export function wrapLines(text: string, maxWidthPx: number, charPx = 7.2): strin
   }
   if (line) lines.push(line)
   return lines
+}
+
+/**
+ * Estimated rendered width of a label. Capitals, digits and underscores are wider than the
+ * lowercase average: measured in the browser at 14px, 'RUN_AGENT_BASELINE' takes 8.9px a
+ * character and 'falta medir a uno' 6.6px. Counting every character at one rate wrapped
+ * decision results like 'COLLECT_MORE_SHADOW_EVIDENCE' one line too late, and they were clipped.
+ */
+export function textWidth(text: string, charPx = 7.2): number {
+  let w = 0
+  for (const ch of text) w += /[A-Z0-9_%#@MW]/.test(ch) ? charPx * 1.25 : charPx
+  return w
+}
+
+/**
+ * A single word wider than the line, such as an identifier, is split after an underscore,
+ * slash or dot so it can wrap; a word without those is left whole.
+ */
+export function splitLongToken(token: string, maxWidthPx: number, charPx = 7.2): string[] {
+  if (textWidth(token, charPx) <= maxWidthPx) return [token]
+  const parts = token.split(/(?<=[_/.])/)
+  const out: string[] = []
+  let cur = ''
+  for (const part of parts) {
+    if (cur && textWidth(cur + part, charPx) > maxWidthPx) {
+      out.push(cur)
+      cur = part
+    } else {
+      cur += part
+    }
+  }
+  if (cur) out.push(cur)
+  return out
 }

@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { outsideFences } from '../../src/components/course/figures/archetypes/types'
+import { outsideFences, splitLongToken, textWidth, wrapLines } from '../../src/components/course/figures/archetypes/types'
 import { FIGURE_DATA } from '../../src/components/course/figures/data'
 
 test('no fences marks nothing', () => {
@@ -74,4 +74,45 @@ test('a number line with one fence declares its side', () => {
     if (fences.length === 1 && !fences[0].side) missing.push(id)
   }
   assert.deepEqual(missing, [], 'one fence needs side: "lower" | "upper" or nothing is marked')
+})
+
+// ── Text that must fit its box ───────────────────────────────────────────────
+//
+// 2026-12-28, the first on-screen look at the S34-S52 figures: 'COLLECT_MORE_SHADOW_EVIDENCE'
+// (S47) ran off the canvas because a word without spaces could not wrap and capitals were
+// costed at the lowercase rate; 'propuesta de agente' (S49) and 'atributo del registro' (S51)
+// overflowed the decision's input box, which never wrapped. Rendered widths measured in the
+// browser at 14px: 6.6-7.5px a lowercase character, 8.9px a capital.
+
+
+test('capitals cost more than lowercase, so an identifier wraps before it is clipped', () => {
+  assert.ok(textWidth('RUN_AGENT_BASELINE') >= 18 * 8.9, 'an identifier at the measured capital width')
+  assert.ok(textWidth('falta medir a uno') <= 17 * 7.5, 'lowercase stays near the measured width')
+})
+
+test('a word longer than its line is split after an underscore', () => {
+  assert.deepEqual(splitLongToken('COLLECT_MORE_SHADOW_EVIDENCE', 200), ['COLLECT_MORE_SHADOW_', 'EVIDENCE'])
+  assert.deepEqual(splitLongToken('PASS', 200), ['PASS'])
+  assert.deepEqual(splitLongToken('supercalifragilistico', 60), ['supercalifragilistico'], 'no break point, left whole')
+  // The old rule: words were joined by length alone, so the identifier stayed on one 28-character line.
+  assert.equal(wrapLines('COLLECT_MORE_SHADOW_EVIDENCE', 200).length, 2)
+})
+
+/** Every line wrapLines returns fits its width unless it is one word with no break point. */
+function overflowing(text: string, width: number, charPx?: number): string[] {
+  return wrapLines(text, width, charPx).filter((l) => textWidth(l, charPx) > width && /[\s_/.]/.test(l.slice(0, -1)))
+}
+
+test('every decision label fits the column it is drawn in', () => {
+  // Column widths from DecisionFigure: input 90 - 10, test 196 - 20, result 560 - 344 - 16.
+  const bad: string[] = []
+  for (const [id, data] of Object.entries(FIGURE_DATA)) {
+    if (data.kind !== 'decision') continue
+    for (const l of overflowing(data.input, 80, 7.4)) bad.push(`${id} input: "${l}"`)
+    for (const b of data.branches) {
+      for (const l of overflowing(b.test, 176, 7.4)) bad.push(`${id} test: "${l}"`)
+      for (const l of overflowing(b.result, 200)) bad.push(`${id} result: "${l}"`)
+    }
+  }
+  assert.deepEqual(bad, [], 'labels wider than their column after wrapping')
 })

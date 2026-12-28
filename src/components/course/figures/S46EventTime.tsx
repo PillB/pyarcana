@@ -52,6 +52,16 @@ export function S46EventTime({ title }: { title: string }) {
             stroke={INK.outline}
             strokeWidth={FIG.stroke}
           />
+          {/* A card-coloured plate under the range: on the 0.70 tint itself the label measured
+              2.6-4.1:1, under the 4.5:1 text floor, and the tint must stay at 0.70 to clear 3:1. */}
+          <rect
+            x={(sx(w.start) + sx(w.end)) / 2 - 38}
+            y={76}
+            width={76}
+            height={20}
+            rx={4}
+            fill="var(--card)"
+          />
           <FigText x={(sx(w.start) + sx(w.end)) / 2} y={86} size={FIG.microSize} mono>
             {`[${w.start}, ${w.end})`}
           </FigText>
@@ -68,8 +78,8 @@ export function S46EventTime({ title }: { title: string }) {
 
       {EVENTS.map((t) => (
         <g key={t}>
-          <circle cx={sx(t) + (t === 100 ? 14 : 0)} cy={134} r={5} fill="var(--foreground)" />
-          <FigText x={sx(t) + (t === 100 ? 14 : 0)} y={116} size={FIG.microSize} mono>
+          <circle cx={sx(t) + (t === 100 ? 18 : 0)} cy={134} r={5} fill="var(--foreground)" />
+          <FigText x={sx(t) + (t === 100 ? 18 : 0)} y={116} size={FIG.microSize} mono>
             {t}
           </FigText>
         </g>

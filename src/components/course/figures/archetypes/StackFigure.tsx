@@ -77,12 +77,18 @@ export function StackFigure({ title, data }: { title: string; data: StackData })
 
       {/* Anchored inside the canvas: at 320px an end-anchored caption at
           boxX - 12 started at a negative x and was clipped. */}
-      <FigText x={24} y={topY + 14} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
-        cambia más
-      </FigText>
-      <FigText x={24} y={topY + n * layerH - 20} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
-        cambia menos
-      </FigText>
+      {/* Two short lines each: on one line 'cambia menos' (86px from x 24) ran into the box at
+          boxX 108 (S48). */}
+      {['cambia', 'más'].map((w, i) => (
+        <FigText key={w} x={24} y={topY + 14 + i * 16} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
+          {w}
+        </FigText>
+      ))}
+      {['cambia', 'menos'].map((w, i) => (
+        <FigText key={w} x={24} y={topY + n * layerH - 36 + i * 16} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
+          {w}
+        </FigText>
+      ))}
 
       {noteLines.map((l, i) => (
         <FigText key={l} x={24} y={height - 16 - (noteLines.length - 1) * 18 + i * 18} anchor="start" size={FIG.microSize} fill="var(--muted-foreground)">
