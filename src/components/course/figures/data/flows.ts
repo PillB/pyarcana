@@ -126,26 +126,12 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
       { label: 'lint', tint: 1 },
       { label: 'types', tint: 1 },
       { label: 'tests', tint: 2 },
-      { label: 'firmar', sub: 'atestación', tint: 4 },
+      { label: 'firmar', sub: 'attestation', tint: 4 },
       { label: 'publicar', tint: 3 },
     ],
     boundaryAfter: 2,
     boundaryLabel: 'permiso de escritura solo a partir de aquí',
-    outcome: 'Rápidos antes que costosos, y el token con `contents: read` hasta el job que realmente publica.',
-  },
-
-  'S47-model-lineage': {
-    kind: 'flow',
-    headline: 'De un experimento a algo que responde en producción',
-    stages: [
-      { label: 'experimento', sub: 'una corrida', tint: 3 },
-      { label: 'registry', sub: 'versión con cards', tint: 1 },
-      { label: 'shadow', sub: 'sin tráfico real', tint: 2 },
-      { label: 'canary', sub: '≤10%', tint: 4 },
-    ],
-    boundaryAfter: 1,
-    boundaryLabel: 'aquí deja de ser tuyo y pasa a tener dueño',
-    outcome: 'Sin el registry en medio no hay a qué volver: el rollback necesita una versión anterior nombrada.',
+    outcome: 'Lo barato va primero, y el permiso de escritura aparece en el job que publica, cuando los tests ya pasaron.',
   },
 
   'S22-approval-gate': {
@@ -263,13 +249,26 @@ export const FLOW_FIGURES: Record<string, FigureData> = {
 
   'S46-exactly-once': {
     kind: 'flow',
-    headline: 'Exactly-once no es un interruptor del broker: es una cadena',
+    headline: 'Un solo efecto por evento se logra entre tres etapas',
     stages: [
       { label: 'fuente', sub: 'at-least-once', tint: 4 },
       { label: 'motor', sub: 'checkpoint', tint: 3 },
       { label: 'sink', sub: 'idempotente por clave', tint: 2 },
     ],
-    outcome: 'Si falta un eslabón, el «exactly-once» del marketing se convierte en doble conteo en el dashboard.',
+    outcome: 'Si falta una etapa, el tablero cuenta doble o le faltan eventos.',
+  },
+  'S49-bounded-loop': {
+    kind: 'flow',
+    headline: 'Cuatro papeles, y una vuelta de corrección con máximo',
+    stages: [
+      { label: 'router', sub: 'elige la ruta', tint: 1 },
+      { label: 'planner', sub: 'escribe los pasos', tint: 3 },
+      { label: 'worker', sub: 'ejecuta cada paso', tint: 2 },
+      { label: 'evaluator', sub: 'dice qué falta', tint: 4 },
+    ],
+    boundaryAfter: 2,
+    boundaryLabel: 'quien revisa no es quien produce',
+    outcome: 'Si falta algo, el worker lo corrige en otra vuelta, hasta el máximo acordado.',
   },
   'S30-train-test': {
     kind: 'flow',

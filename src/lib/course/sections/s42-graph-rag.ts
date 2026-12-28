@@ -15,86 +15,142 @@ export const section42: CourseSection = {
   index: 42,
   title: "Schemas, seguridad y privacidad de servicios",
   shortTitle: "Schemas y seguridad",
-  tagline: "Threat model y pruebas de permisos: un usuario no lee el caso de otro ni recupera datos redactados",
+  tagline: "Modelo de amenazas y pruebas de permisos: un usuario no lee el caso de otro ni recupera datos redactados",
   estimatedHours: 9,
   level: "Producción gobernada",
   phase: 3,
   icon: "Share2",
   accentColor: "bg-gradient-to-br from-amber-500 to-red-600",
   jobRelevance:
-    "En equipos de plataforma y producto (fintech, healthtech, retail y gobierno digital en Perú), tu API versionada necesita un control plane fail-closed (la capa que orquesta los servicios y, ante la duda, deniega en lugar de abrir). Aquí aprendes los cuatro frentes que lo sostienen: schemas estrictos que rechazan campos extra, distinción entre authn y authz (autenticación frente a autorización) con RBAC y resource binding, scopes deny-by-default y controles de SSRF y path traversal junto con secretos fuera del repo. Entregas un threat model (modelo de amenazas) y una matriz de permisos con evidencia allow/deny auditable.",
+    "En fintech, salud, retail o gobierno digital, una API atiende a muchas personas a la vez, y un permiso mal comprobado muestra a una los datos de otra. Aquí aprendes a cerrar esos huecos en cuatro frentes: la forma del mensaje, el permiso sobre cada recurso, las entradas que intentan engañar al servidor y los datos que guardas de más. Entregas un modelo de amenazas (qué proteges, por dónde pueden entrar y cómo lo evitas) y una matriz de permisos con sus pruebas.",
   learningOutcomes: [
-    { text: "Definir un schema de borde estricto (tipos + rechazo de campos extra) y exportar fixtures válidos/inválidos." },
-    { text: "Evolucionar contratos con cambios aditivos y discriminated unions exhaustivas sin romper lectores previos." },
-    { text: "Implementar authn ≠ authz con RBAC y resource binding que deniega lectura cross-tenant." },
-    { text: "Aplicar scopes e identidades de servicio con política deny-by-default en rutas no declaradas." },
-    { text: "Rechazar input no confiable: límites de tamaño, SSRF por allowlist y path confinement." },
-    { text: "Gestionar secretos fuera del repo, cifrado en reposo y dependencias fijadas sin CVE críticas abiertas." },
-    { text: "Minimizar campos al propósito declarado y fijar retención finita con bloqueo al vencer." },
-    { text: "Auditar sin PII, purgar derivados y verificar que un campo redactado no reaparece." },
+    { text: "Definir un schema estricto, que comprueba claves, tipos y vocabulario, y probarlo con un mensaje rechazado por cada regla." },
+    { text: "Evolucionar un contrato con campos opcionales y con uniones de mensajes en las que cada tipo tiene su rama, sin romper a los lectores anteriores." },
+    { text: "Separar autenticación (quién eres) de autorización (qué puedes hacer), y denegar la lectura de un caso ajeno aunque la sesión sea válida." },
+    { text: "Dar a cada servicio su identidad y sus permisos estrechos, y dejar cerradas las rutas que nadie declaró." },
+    { text: "Rechazar entradas peligrosas: cuerpos enormes, texto inyectado en SQL, URLs que llevan a la red interna (SSRF) y rutas que salen de su carpeta." },
+    { text: "Mantener los secretos fuera del repositorio, cifrar con bibliotecas auditadas y publicar con dependencias fijadas y sin vulnerabilidades críticas conocidas (CVE)." },
+    { text: "Recolectar solo los campos que una finalidad necesita y dejar de mostrarlos cuando vence su plazo." },
+    { text: "Auditar sin datos personales, borrar también las copias derivadas y comprobar que un campo redactado no reaparece." },
   ],
   theory: [
     {
-            heading: "El mismo pedido, ahora sin suponer que quien llama es de fiar",
+      heading: "El mismo pedido, ahora sin suponer que quien llama es de fiar",
       paragraphs: [
-        "El JSON que ayer procesaste sin pestañear puede venir hoy de alguien que no debería ver ese caso. Nada en la forma del pedido lo delata: viene bien escrito, con los campos correctos y un token válido. La sección anterior te enseñó a versionar y responder; esta te enseña a desconfiar en el orden correcto.",
-        "Piensa en la puerta de un edificio con recepción. Que el documento esté bien impreso solo prueba que es un documento. Después hay que ver si esa persona es quien dice ser —**autenticación**— y si tiene derecho a subir a ese piso en particular —**autorización**—. Son dos preguntas distintas, y confundirlas es cómo un sistema termina dejando que un inquilino abra el departamento de al lado.",
-        "El primer filtro es la forma. Un **schema estricto** no solo verifica que estén los campos esperados: rechaza los que sobran. Un campo extra aceptado en silencio es la grieta por donde entra un valor que nadie validó. Después viene el permiso, y la regla es negar por defecto: si el sistema no puede demostrar que tienes derecho, no lo tienes. Recién al final se mira el contenido, porque una URL o una ruta también son entradas — y un servidor que sigue cualquier dirección que le pasen termina pidiendo datos a sí mismo por encargo de un extraño.",
+        "El JSON que ayer procesaste sin pestañear puede venir hoy de alguien que no debería ver ese caso. Nada en la forma del pedido lo delata: viene bien escrito, con los campos correctos y un token válido, la credencial que dice quién llama. La sección anterior te enseñó a versionar y responder; esta te enseña a desconfiar en el orden correcto.",
+        "Piensa en la puerta de un edificio con recepción. Que el documento esté bien impreso solo prueba que es un documento. Después hay que ver si esa persona es quien dice ser (**autenticación**, abreviada *authn*) y si tiene derecho a subir a ese piso en particular (**autorización**, *authz*). Son dos preguntas distintas, y confundirlas es cómo un sistema termina dejando que un inquilino abra el departamento de al lado.",
+        "El primer filtro es la forma. Un **schema** describe qué campos y tipos admite un mensaje, y un **schema estricto** además rechaza los que sobran. Un campo extra aceptado en silencio es la grieta por donde entra un valor que nadie validó. Después viene el permiso, y la regla es negar por defecto (*deny-by-default*): si el sistema no puede demostrar que tienes derecho, no lo tienes. Recién al final se mira el contenido, porque una URL o una ruta también son entradas. Un servidor que sigue cualquier dirección que le pasen termina pidiendo datos a su propia red por encargo de un extraño.",
         "La pregunta que se repite en cada subtema tiene tres partes: **¿quién es, qué está pidiendo, y tiene derecho a eso?** Ninguna de las tres se responde mirando el formato.",
-        "Queda un ciclo que no es de ataque sino de higiene: guardar solo el dato necesario, solo el tiempo necesario, y poder borrarlo de verdad cuando toca. Modelas todo con la biblioteca estándar —diccionarios y conjuntos— sobre un caso sintético, sin levantar servicios ni usar datos reales.",
+        "Queda un ciclo de higiene: guardar solo el dato necesario, solo el tiempo necesario, y poder borrarlo de verdad cuando toca. Modelas todo con la biblioteca estándar, sobre todo diccionarios y conjuntos, en un caso sintético y sin levantar servicios.",
       ],
       callout: {
         type: "info",
-        title: "Gate de promoción CP-N4-A",
-        content: "Control plane seguro y privado: (1) un actor nunca lee el caso de otro tenant, (2) un campo redactado no reaparece en logs, respuestas ni backups activos. Si falta evidencia o la rama es incertidumbre (missing), no se promociona: fail-closed y revisión humana.",
+        title: "Qué aporta esta sección a CP-N4-A",
+        content:
+          "CP-N4-A es el proyecto integrador «Plataforma de Servicio Python Gobernada» que cierras en S43. S42 le aporta dos garantías que se pueden probar: una analista no lee el caso de otra persona, y un campo redactado no reaparece en logs, respuestas ni respaldos activos. Cuando falta un dato para decidir, la petición se detiene y la revisa una persona. A ese hábito se le llama *fail-closed*: ante la duda, se deniega.",
       },
     },
     {
       heading: "Contrato de la sección (referencia)",
       optional: true,
       paragraphs: [
-        "Bloque de referencia. Reúne el entregable, el orden de los subtemas y los criterios de promoción.",
-        "**Producto incremental.** Un modelo de amenazas y una matriz de permisos. Recibes schemas estrictos, identidad de servicio, scope, propósito y retención. Entregas decisiones allow/deny auditables, redacción y purga de derivados. La promoción falla si se acepta un campo extra, si hay lectura cruzada entre tenants, si se permite una URL o ruta no autorizada, o si una retención vencida no bloquea.",
-        "**Orden de los subtemas.** T1 fija la forma del payload y su evolución. T2 pasa al permiso sobre el recurso. T3 mira el abuso de entrada: inyección, SSRF y secretos. T4 cierra con minimización, auditoría y borrado.",
-        "**Gate global.** CP-N4-A solo se aprueba cuando no existe lectura cruzada entre tenants y la redacción se sostiene en logs, respuestas y backups activos.",
+        "Bloque de referencia. Reúne el entregable, el orden de los subtemas y los criterios con que se acepta.",
+        "**Producto incremental.** Un modelo de amenazas (*threat model*: qué proteges, por dónde pueden entrar y cómo lo evitas) y una matriz de permisos con pruebas. El entregable se devuelve si acepta un campo extra o una URL no autorizada. También si una analista lee un caso ajeno, o si un registro vencido se sigue mostrando.",
+        "**Orden de los subtemas.** T1 fija la forma del mensaje y su evolución. T2 pasa al permiso sobre el recurso. T3 mira el abuso de la entrada y los secretos. T4 cierra con minimización, auditoría y borrado. La función `handle` encadena los dos primeros filtros en ese mismo orden.",
       ],
       code: {
         language: 'python',
         title: "s42_map_contract.py",
-        code: `def section_contract():
-    return {
-        "case": "CASO-CUS-042",
-        "gates": ["strict_schema", "deny_by_default", "no_cross_tenant", "redaction_holds"],
-        "cross_tenant_read_ok": False,
-        "redaction_holds": True,
-    }
+        code: `CAMPOS = {"case_id", "status"}
 
-def handle(req: dict, actor: str, owner: str, scopes: set) -> str:
-    """Misma petición de S41, ahora con schema + authz fail-closed."""
-    allowed = {"case_id", "status"}
-    if not {"case_id", "status"}.issubset(req) or set(req) - allowed:
+def handle(payload: dict, actor: str, owner: str, permisos: set) -> str:
+    """Dos filtros en orden: primero la forma, después el permiso."""
+    if set(payload) != CAMPOS:
         return "REJECT_SCHEMA"
-    if "cases:read" not in scopes or actor != owner:
+    if actor != owner or "cases:read" not in permisos:
         return "DENY_CROSS_TENANT"
     return "CONTINUE"
 
-c = section_contract()
-print("case", c["case"])
-print("cross_tenant_read_ok", c["cross_tenant_read_ok"])
-print("redaction_holds", c["redaction_holds"])
-print(
-    "s41_request",
-    handle({"case_id": "CASO-CUS-042", "status": "open"}, "u1", "u2", {"cases:read"}),
-)
+ticket = {"case_id": "CASO-CUS-042", "status": "open"}
+lectura = {"cases:read"}
+print("caso propio", handle(ticket, "u1", "u1", lectura))
+print("caso ajeno", handle(ticket, "u1", "u2", lectura))
+print("campo extra", handle({**ticket, "note": "x"}, "u1", "u1", lectura))
+# Las dos fallas juntas: responde el primer filtro
+print("extra y ajeno", handle({**ticket, "note": "x"}, "u1", "u2", lectura))
 `,
-        output: `case CASO-CUS-042
-cross_tenant_read_ok False
-redaction_holds True
-s41_request DENY_CROSS_TENANT`,
+        output: `caso propio CONTINUE
+caso ajeno DENY_CROSS_TENANT
+campo extra REJECT_SCHEMA
+extra y ajeno REJECT_SCHEMA`,
       },
     },
     {
       heading: "Pydantic y JSON Schema",
+      figure: {
+        id: "S42-trust-boundary",
+        caption:
+          "La forma se rechaza antes de authz y antes de los logs: queda registrado que hubo un rechazo, sin copiar el valor del campo no declarado.",
+        alt:
+          "Grafo del cliente a la validación, de ahí a authz y al dominio, con una rama a logs solo tras validar.",
+      },
+      subtopicId: "S42-T1-A",
+      paragraphs: [
+        "El **borde HTTP** es el punto donde tu servicio recibe un mensaje ajeno. Ahí el **schema** fija tres cosas: qué claves son obligatorias, cuáles están permitidas y qué tipo tiene cada valor. **Pydantic**, que en S41 validó el cuerpo de cada petición, lo escribe como una clase. **JSON Schema** lo escribe como un documento JSON que otros lenguajes también leen, y Pydantic puede generarlo a partir de la clase.",
+        "Ninguno de los dos es estricto por defecto. Pydantic ignora las claves que no conoce, y se vuelve estricto con `extra=\"forbid\"`. JSON Schema las admite, salvo que el documento diga `additionalProperties: false`. Un schema estricto deja pasar el mensaje cuando `required ⊆ claves ⊆ properties`: no falta ninguna obligatoria y no sobra ninguna. Por eso una clave opcional, como `region`, está en `properties` y no en `required`.",
+        "Los valores también se revisan. `case_id` y `status` son textos, y `status` usa un vocabulario que define el negocio: `open` o `closed`, declarado con `enum`. El rechazo ocurre antes de evaluar permisos y de escribir en los logs, y el código de esta sección es `REJECT_SCHEMA`.",
+        "En `CASO-CUS-042-1A`, un ticket sintético de soporte, el borde HTTP contesta 422 a cualquier forma incorrecta, como en S41. Al revisar esos rechazos, el equipo separa dos situaciones. Una clave de más o un `status` inventado son un incumplimiento demostrado. Si falta `status`, nadie sabe cuál era, así que se pide el dato con `REVIEW_BUSINESS_INVARIANT`. En ninguno de los dos casos el ticket entra.",
+      ],
+      code: {
+        language: 'python',
+        title: "pydantic_jsonschema.py",
+        code: `import json
+
+schema = {  # el mismo documento que publicarías como JSON Schema
+    "type": "object",
+    "required": ["case_id", "status"],
+    "properties": {
+        "case_id": {"type": "string"},
+        "status": {"type": "string", "enum": ["open", "closed"]},
+        "region": {"type": "string"},  # opcional: permitida, no obligatoria
+    },
+    "additionalProperties": False,
+}
+
+def validate_case(payload: dict) -> bool:
+    if not set(schema["required"]) <= set(payload) <= set(schema["properties"]):
+        return False
+    if not all(isinstance(valor, str) for valor in payload.values()):
+        return False
+    return payload["status"] in schema["properties"]["status"]["enum"]
+
+cuerpo = '{"case_id": "C1", "status": "open", "note_interna": "x"}'
+payload = json.loads(cuerpo)
+# Error: que el JSON se pueda leer no dice si la forma es la acordada
+print("error: json leído, claves", sorted(payload))
+# Corrección: el mismo cuerpo pasa por el schema estricto
+print("correccion: válido", validate_case(payload))
+
+print("limpio", validate_case({"case_id": "C1", "status": "open"}))
+print("con region", validate_case({"case_id": "C1", "status": "open", "region": "sur"}))
+print("id numérico", validate_case({"case_id": 1, "status": "open"}))
+print("status maybe", validate_case({"case_id": "C1", "status": "maybe"}))`,
+        output: `error: json leído, claves ['case_id', 'note_interna', 'status']
+correccion: válido False
+limpio True
+con region True
+id numérico False
+status maybe False`,
+      },
+      callout: {
+        type: "tip",
+        title: "Contrato local",
+        content:
+          "Evidencia mínima de un schema: el documento publicado y al menos un mensaje rechazado por cada regla (clave de más, clave ausente, tipo y vocabulario). Un único mensaje válido no demuestra que el schema rechace algo.",
+      },
+    },
+    {
+      heading: "Evolución, discriminated unions y validación de negocio",
       figure: {
         id: "S42-additive-evolution",
         caption:
@@ -102,347 +158,441 @@ s41_request DENY_CROSS_TENANT`,
         alt:
           "Tres guardas que clasifican un cambio de schema como aditivo o de ruptura.",
       },
-      subtopicId: "S42-T1-A",
-      paragraphs: [
-        "Pydantic y JSON Schema describen forma, tipos y restricciones del borde HTTP. Un schema de borde **estricto** modela `extra=forbid` / `additionalProperties: false`: solo las claves en un conjunto *allowed* pasan. Si el cliente manda `note_interna` o un flag de debug no declarado, el borde debe rechazar **antes** de authz, de logs enriquecidos o de persistencia. Eso **no sustituye** invariantes de negocio (p. ej. `status ∈ {open, closed}`): la forma es el primer fail-closed; la autorización y el dominio vienen después.",
-        "Contrato local de schema. Entrada: `payload` dict, conjuntos `required` y `allowed`. Salida: `True` solo si `required ⊆ keys(payload) ⊆ allowed` y la regla de negocio del campo `status` se cumple. Error: aceptar cualquier clave no listada o un `status` fuera del vocabulario. Criterio medible: el fixture con `note_interna` o `status=\"maybe\"` devuelve `False` antes de tocar authz. En producción Pydantic exportaría JSON Schema y fallaría con un error tipado; aquí **modelamos** ese contrato con predicados stdlib legibles.",
-        "En `CASO-CUS-042-1A` (ticket de soporte sintético en Cusco), el borde acepta solo `{\"case_id\",\"status\"}` y rechaza un cuerpo con `extra` o `note_interna`. Un status basura tampoco pasa: no es un 200 «con warning». El lab no usa cluster ni PII; la evidencia son fixtures válidos/inválidos ejecutables que un revisor puede volver a correr.",
-      ],
-      code: {
-        language: 'python',
-        title: "pydantic_jsonschema.py",
-        code: `def export_schema(required: set, allowed: set) -> dict:
-    """Modelo didáctico de JSON Schema (additionalProperties: false)."""
-    return {
-        "type": "object",
-        "required": sorted(required),
-        "properties": {k: {"type": "string"} for k in sorted(allowed)},
-        "additionalProperties": False,
-    }
-
-def validate_case(payload: dict, required: set, allowed: set) -> bool:
-    if not required.issubset(payload):
-        return False
-    if not set(payload).issubset(allowed):
-        return False
-    return payload.get("status") in {"open", "closed"}
-
-required = allowed = {"case_id", "status"}
-print("schema", export_schema(required, allowed)["additionalProperties"])
-print(validate_case({"case_id": "C1", "status": "open"}, required, allowed))
-print(validate_case({"case_id": "C1", "status": "open", "note": 1}, required, allowed))
-print(validate_case({"case_id": "C1", "status": "maybe"}, required, allowed))`,
-        output: `schema False
-True
-False
-False`,
-      },
-      callout: {
-        type: "tip",
-        title: "Contrato local",
-        content:
-          "Evidencia mínima de S42-T1-A: schema exportado y fixtures válidos/inválidos. Si falta, responde `REJECT_SCHEMA`; si no alcanza para decidir, `REVIEW_BUSINESS_INVARIANT`.",
-      },
-    },
-    {
-      heading: "Evolución, discriminated unions y validación de negocio",
-      figure: {
-        id: "S42-trust-boundary",
-        caption:
-          "La forma se rechaza antes de authz y antes de los logs: un campo no declarado no debe llegar ni a escribirse.",
-        alt:
-          "Grafo del cliente a la validación, de ahí a authz y al dominio, con una rama a logs solo tras validar.",
-      },
       subtopicId: "S42-T1-B",
       paragraphs: [
-        "La evolución segura prefiere campos opcionales **aditivos** y discriminated unions **exhaustivas** (cada `type` conocido tiene rama). Renombrar o reinterpretar un campo obligatorio rompe lectores previos: el worker de ayer esperaba `amount` y mañana recibe otra semántica bajo el mismo nombre. Eso exige **versión o migración explícita**, no un silent cast en el borde. El costo de un `add_optional` bien hecho es bajo; el de un rename silencioso es un incidente de integración.",
-        "Contrato local de evolución. Entrada: tipo de `change`, bandera `old_reader_passes` y conjuntos `union_tags` / `handled_tags`. Salida: evolución segura solo si el cambio es aditivo, el lector v1 sigue pasando y cada tag de la unión está manejado. Error: `rename_required` o un tag nuevo sin rama. Criterio: ante incompleto → `MIGRATE_CONSUMERS` (missing ≠ breach); ante rupture demostrada → `VERSION_SCHEMA`.",
-        "En `CASO-CUS-042-1B`, el canal de notificaciones de Cusco añade `currency` opcional sin tocar `amount`. El lector v1 ignora lo opcional y sigue leyendo montos. Esa tolerancia parece chocar con el borde `extra=forbid` de T1-A, y conviene ver por qué no: son dos contratos distintos con amenazas distintas. El borde HTTP recibe payloads de un cliente que no controlas, y ahí una clave no declarada es superficie de ataque, así que se rechaza. El lector de notificaciones consume un stream versionado de tu propio sistema, y su contrato dice explícitamente «ignora los campos opcionales que no conozcas» — precisamente para que añadir uno sea aditivo. Si le pones `additionalProperties: false` a tus consumidores internos, conviertes todo cambio aditivo en un cambio de ruptura. si aparece `type=push` sin handler, el despliegue se bloquea hasta migrar consumidores. No se «promueve igual» esperando que el tag desconocido se ignore en producción.",
+        "Un cambio es **aditivo** cuando agrega un campo opcional y deja los demás como estaban. El lector de ayer busca `amount`, lo encuentra y sigue. Renombrar `amount`, o cambiar lo que significa, rompe a ese lector y exige una versión nueva del contrato (`VERSION_SCHEMA`).",
+        "Un **discriminated union** (unión discriminada) reúne varios tipos de mensaje y usa un campo, aquí `type`, para saber cuál llegó. A cada valor de ese campo se le llama *tag*, es decir, etiqueta. La unión es **exhaustiva** si cada tag tiene una rama que lo atiende. Un tag nuevo sin rama también frena el despliegue, y una rama que quedó de un tag retirado no molesta a nadie.",
+        "En `CASO-CUS-042-1B`, el canal de notificaciones añade `currency` y no toca `amount`. El lector de ayer sigue funcionando porque ignora los campos que no conoce. Eso no contradice el borde estricto de T1-A, porque son dos contratos con amenazas distintas. El borde recibe mensajes de clientes que no controlas, y una clave no declarada es superficie de ataque. El lector interno consume eventos de tu propio sistema, y tolerar campos nuevos es lo que permite agregarlos.",
+        "La forma correcta tampoco garantiza que el contenido tenga sentido. Una **regla de negocio** compara valores entre sí: un ticket no puede cerrarse antes de abrirse, aunque las dos fechas estén bien escritas. Se comprueba en el servidor después del schema. El formulario puede avisar antes, y aun así el servidor lo repite, porque un cliente puede saltarse el formulario.",
       ],
       code: {
         language: 'python',
         title: "evolution_unions_business_val.py",
-        code: `def event_kind(payload: dict) -> str:
-    kind = payload.get("type")
+        code: `def lector_v1(evento: dict) -> int:
+    return int(evento["amount"])  # ignora cualquier otro campo
+
+# Error: renombrar un campo que alguien lee
+try:
+    lector_v1({"type": "email", "total": 10})
+except KeyError as e:
+    print("error: el lector v1 no encuentra", e)
+# Corrección: conservar amount y agregar un campo opcional
+print("correccion: el lector v1 lee", lector_v1({"type": "email", "amount": 10, "currency": "PEN"}))
+
+def event_kind(evento: dict) -> str:
+    kind = evento.get("type")
     if kind == "email":
         return "EmailEvent"
     if kind == "sms":
         return "SmsEvent"
-    raise ValueError("unknown_event")
+    raise ValueError(f"tag sin rama: {kind}")
 
-def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
-    return change == "add_optional" and old_ok and tags == handled
-
-print(event_kind({"type": "email", "to": "a@example.pe"}))
-print(event_kind({"type": "sms", "to": "+51"}))
-print("compat", evolution_ok("add_optional", True, {"email", "sms"}, {"email", "sms"}))
+print(event_kind({"type": "sms", "amount": 3}))
 try:
-    event_kind({"type": "push"})
+    event_kind({"type": "push", "amount": 3})
 except ValueError as e:
-    print("unknown", e)`,
-        output: `EmailEvent
+    print("bloqueado:", e)
+
+def fechas_ok(ticket: dict) -> bool:
+    return ticket["opened_at"] <= ticket["closed_at"]
+
+# Las dos fechas tienen forma válida y juntas no tienen sentido
+print("fechas", fechas_ok({"opened_at": "2026-03-10", "closed_at": "2026-03-02"}))`,
+        output: `error: el lector v1 no encuentra 'amount'
+correccion: el lector v1 lee 10
 SmsEvent
-compat True
-unknown unknown_event`,
+bloqueado: tag sin rama: push
+fechas False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Antes de promover S42-T1-B, audita que el lector anterior conserve el contrato. Un breach activa `VERSION_SCHEMA` y una ausencia activa `MIGRATE_CONSUMERS`.",
+          "Antes de promover un cambio, ejecuta al lector anterior con el mensaje nuevo y revisa que cada tag tenga rama. Si nadie sabe qué tags atiende un consumidor, pregúntale a su equipo (`MIGRATE_CONSUMERS`) antes de desplegar.",
       },
     },
     {
       heading: "Authn/authz y RBAC",
       subtopicId: "S42-T2-A",
       paragraphs: [
-        "La autenticación (authn) identifica al actor; la autorización (authz) decide una **acción sobre un recurso**. Un JWT o cookie válida responde «quién eres», no «puedes leer el caso de otro tenant». RBAC arranca con roles mínimos y exige *resource binding*: el permiso se evalúa contra el **dueño del caso**, no solo contra el rol del token. Confundir **authn** con **authz** es el error clásico que convierte un analista legítimo en un lector cross-tenant.",
-        "Contrato local de lectura de caso. Entrada: `actor`, `owner` del caso, `role` y permiso `case:read`. Salida de lab (camino analista): `allow` solo si está autenticado, `actor == owner` y tiene `case:read`. El rol `admin` es un override **explícito** con scope `case:admin`, no un atajo silencioso. Error: tratar identidad (authn) como permiso cross-tenant. Criterio medible: `can_read(u1, u2, analyst)` es False antes de abrir el control plane.",
-        "En `CASO-CUS-042-2A` (mesa de soporte sintética en Cusco), el analista `user-a` abre su ticket y recibe vista mínima; el mismo actor sobre el ticket de `user-b` recibe `DENY_CROSS_TENANT` con audit. La identidad correcta no basta: falta binding al recurso. Si faltan roles en el token, la rama es `VERIFY_RESOURCE_OWNER` (incertidumbre), no un allow optimista.",
+        "La **autenticación** (authn) responde quién llama; la **autorización** (authz) decide si esa persona puede hacer una acción sobre un recurso. Un token firmado o una cookie de sesión resuelven lo primero. Cuando falla la identidad, HTTP responde 401; cuando la identidad es correcta y falta el derecho, 403.",
+        "**RBAC** (*role-based access control*, control por roles) agrupa permisos en roles, y cada persona recibe roles. El rol `analyst` trae `cases:read` y el rol `reception`, `cases:create`. Eso dice qué puede hacer alguien, pero no sobre qué casos. Falta el **resource binding**, es decir, atar el permiso al recurso: `actor == owner` comprueba que el ticket sea de quien lo pide. Sin esa línea, una analista legítima lee los casos de los demás con solo cambiar el id. OWASP, la organización que publica las guías de seguridad web, pone esa falla en el primer lugar de su lista de riesgos para APIs.",
+        "Un **tenant** (inquilino) es cada cliente u organización que comparte el servicio con otros. En este caso simplificado, cada usuario es su propio tenant, así que un caso ajeno es una lectura *cross-tenant* y devuelve `DENY_CROSS_TENANT`. El mismo código cubre aquí la sesión ausente y el rol sin permiso. Un sistema real suele tener reglas más ricas que comparar dos ids, como equipos o casos compartidos.",
+        "Existe una excepción declarada: el permiso `cases:admin` cruza esa frontera, y por eso se concede a pocas personas y se registra cada uso. En `CASO-CUS-042-2A`, `user-a` abre su ticket y se le deniega el de `user-b`. Si la petición llega sin la lista de roles, no hay con qué decidir y la salida es `VERIFY_RESOURCE_OWNER`: una persona confirma de quién es el caso.",
       ],
       code: {
         language: 'python',
         title: "authn_authz_rbac.py",
-        code: `def can_read(actor: str, owner: str, role: str, scopes=None) -> bool:
-    scopes = scopes or set()
-    if role == "admin" and "case:admin" in scopes:
-        return True
-    return actor == owner and "case:read" in scopes
+        code: `PERMISOS_POR_ROL = {
+    "analyst": {"cases:read"},
+    "reception": {"cases:create"},
+    "admin": {"cases:read", "cases:admin"},
+}
 
-print("same_tenant", can_read("u1", "u1", "analyst", {"case:read"}))
-print("cross_tenant", can_read("u1", "u2", "analyst", {"case:read"}))
-print("admin_override", can_read("u1", "u2", "admin", {"case:admin"}))`,
-        output: `same_tenant True
-cross_tenant False
-admin_override True`,
+def permisos_de(roles: set) -> set:
+    # un rol que no está en la tabla no aporta ningún permiso
+    return {p for rol in roles for p in PERMISOS_POR_ROL.get(rol, set())}
+
+# Error: tener sesión se toma como permiso para leer cualquier caso
+def lee_con_sesion(actor: str | None, owner: str) -> bool:
+    return actor is not None
+
+print("error: u1 lee el caso de u2", lee_con_sesion("u1", "u2"))
+
+# Corrección: identidad, dueño del recurso y permiso
+def can_read(actor: str | None, owner: str, roles: set) -> bool:
+    if actor is None:
+        return False
+    permisos = permisos_de(roles)
+    if "cases:admin" in permisos:
+        return True
+    return actor == owner and "cases:read" in permisos
+
+print("correccion: u1 lee el caso de u2", can_read("u1", "u2", {"analyst"}))
+print("caso propio", can_read("u1", "u1", {"analyst"}))
+print("rol sin permiso", can_read("u1", "u1", {"reception"}))
+print("cases:admin", can_read("u9", "u2", {"admin"}))`,
+        output: `error: u1 lee el caso de u2 True
+correccion: u1 lee el caso de u2 False
+caso propio True
+rol sin permiso False
+cases:admin True`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "La revisión de S42-T2-A conserva la prueba de que el actor A no lee el caso B; no conviertas `DENY_CROSS_TENANT` ni `VERIFY_RESOURCE_OWNER` en éxito silencioso.",
+          "La revisión de permisos usa dos cuentas: con la sesión de A se pide un caso de B y se espera una denegación. Probar que A lee su propio caso no detecta la falla.",
       },
     },
     {
       heading: "Scopes, identidades de servicio y deny-by-default",
       subtopicId: "S42-T2-B",
       paragraphs: [
-        "Un scope nombra una capacidad estrecha (`report:prepare`, no `*`). Cada microservicio tiene **identidad propia** (`svc-reporter`); un principal genérico `shared-admin` es olor de privilegio excesivo y falla auditorías de least privilege. Deny-by-default: si la ruta no está en el catálogo o el scope no está granted, se deniega **sin** buscar un rol «de confianza» en el header. Tres puertas a la vez: scope + identidad de servicio + ruta declarada.",
-        "Contrato local de scopes. Entrada: `requested_scope`, `granted_scopes`, `service_id`, `route_declared`. Salida: `PASS` solo si el scope está granted, el `service_id` es de servicio (`svc-…`) y la ruta está en catálogo. Error: pedir `prod:write` con grant de solo lectura, o un principal que no es `svc-…`. Criterio: matriz con al menos una denegación explícita en evidencia de lab.",
-        "En `CASO-CUS-042-2B`, el worker de reportes de Cusco solo tiene `report:prepare` sobre `/reports/prepare`. Un intento de `prod:write` con `shared-admin` cae en `DENY_SCOPE`. Si falta el flag de ruta en el registro, se deriva a `REQUEST_NARROW_GRANT` (missing ≠ breach: no inventes un catálogo completo para «arreglar» el promote).",
+        "No solo llaman personas. Un worker que prepara reportes también pide cosas a la API, y necesita su propia **identidad de servicio**, como `svc-reporter`. Con una cuenta compartida del tipo `shared-admin` nadie sabe qué servicio hizo cada llamada, ni se puede retirar el acceso de uno sin cortar el de todos.",
+        "Un **scope** (alcance) nombra una capacidad estrecha que se concede a esa identidad: `report:prepare` permite preparar reportes y nada más. Dar solo los permisos que la tarea necesita se llama **mínimo privilegio** (*least privilege*). Un comodín como `*` lo rompe, porque concede también lo que todavía no existe.",
+        "**Deny-by-default** significa que lo no declarado se deniega. Cada ruta figura en un catálogo junto al scope que exige, y una ruta que nadie registró queda cerrada. La alternativa, una lista de rutas prohibidas, falla el día en que alguien publica una ruta y olvida añadirla.",
+        "Los ejercicios resumen esa consulta en una ficha con el scope pedido, los concedidos, el `service_id` y `route_declared`, que dice si la ruta está en el catálogo. El prefijo `svc-` es la convención con que se nombran los servicios. No prueba la identidad, porque cualquiera puede escribir ese texto; la prueba es la credencial que el servicio presenta. En `CASO-CUS-042-2B`, pedir `prod:write` devuelve `DENY_SCOPE`. Si nadie sabe si la ruta está declarada, la salida es `REQUEST_NARROW_GRANT`: se pide un permiso estrecho a quien mantiene el catálogo.",
       ],
       code: {
         language: 'python',
         title: "scopes_service_ids_deny.py",
-        code: `def allow(scope_set: set, needed: str, service_id: str, route_declared: bool) -> bool:
-    if needed not in scope_set:
-        return False
-    if not service_id.startswith("svc-"):
-        return False
-    return route_declared
+        code: `CONCEDIDOS = {"svc-reporter": {"report:prepare"}, "svc-worker": {"jobs:run"}}
+CATALOGO = {"/reports/prepare": "report:prepare", "/jobs/run": "jobs:run"}
 
-print(allow({"jobs:run", "jobs:read"}, "jobs:run", "svc-worker", True))
-print(allow({"jobs:read"}, "jobs:admin", "svc-worker", True))
-print(allow({"jobs:run"}, "jobs:run", "shared-admin", True))`,
-        output: `True
-False
-False`,
+# Error: una lista de lo prohibido deja abierto lo que nadie anotó
+PROHIBIDAS = {"/admin"}
+print("error: /admin/export abierta", "/admin/export" not in PROHIBIDAS)
+
+# Corrección: solo pasa lo declarado, con el scope que la ruta exige
+def allow(service_id: str, ruta: str) -> bool:
+    exigido = CATALOGO.get(ruta)
+    concedidos = CONCEDIDOS.get(service_id, set())
+    return exigido is not None and exigido in concedidos
+
+print("correccion: /admin/export abierta", allow("svc-reporter", "/admin/export"))
+for service_id, ruta in [
+    ("svc-reporter", "/reports/prepare"),
+    ("svc-reporter", "/jobs/run"),
+    ("shared-admin", "/jobs/run"),
+]:
+    print(service_id, ruta, allow(service_id, ruta))`,
+        output: `error: /admin/export abierta True
+correccion: /admin/export abierta False
+svc-reporter /reports/prepare True
+svc-reporter /jobs/run False
+shared-admin /jobs/run False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Contrato S42-T2-B: demuestra matriz de scopes con denegaciones explícitas. Falla cerrada con `DENY_SCOPE` y deriva incertidumbre mediante `REQUEST_NARROW_GRANT`.",
+          "La revisión de la matriz busca también lo que se deniega: un scope no concedido, una identidad fuera del catálogo y una ruta sin declarar. Si la matriz solo tiene filas permitidas, nadie ha probado el cierre.",
       },
     },
     {
       heading: "Límites de entrada, injection y SSRF/path traversal",
       subtopicId: "S42-T3-A",
       paragraphs: [
-        "Antes de procesar un upload o un fetch, aplica **límite de bytes**, **allowlist de hosts junto con verificación de la IP resuelta** y **confinamiento de ruta**. Una URL o un path del usuario **nunca** se convierte directamente en socket o filesystem: el clásico SSRF a `169.254.169.254` (metadata cloud) y el path `../etc/passwd` son adversarios reales, no teoría abstracta. Y sobre la allowlist conviene decir lo que no cubre, porque creerla suficiente es el error caro: filtrar por **nombre de host** no impide que ese nombre permitido resuelva a una dirección interna, ni que una redirección `3xx` lleve la petición a otra parte, ni que el DNS conteste una IP distinta en la segunda consulta. El control que cierra esas puertas es sobre la **IP ya resuelta** —rechazar rangos privados, loopback y link-local— aplicado también a cada salto de redirección. Las tres puertas son **conjuntas**: fallar una basta para rechazar.",
-        "Contrato local anti-abuso. Entrada: tamaño del body, host de la URL, path resuelto y raíz permitida. Salida: aceptar solo si `bytes ≤ max`, `host ∈ allowlist` y el path queda bajo `root/`. Error: metadata IP, path `/etc/passwd` o `..` de traversal. Criterio: el caso adverso debe **fallar por contenido** (host o path calculados), no por una etiqueta impresa a mano.",
-        "En `CASO-CUS-042-3A`, el adjunto de un ticket de Cusco se guarda bajo `/safe/reports/`. Un body de 9999 bytes, host de metadata cloud o path `/etc/passwd` produce `REJECT_UNTRUSTED_INPUT`. Si falta la raíz de confinamiento en el registro, se abre `SECURITY_REVIEW` (no se asume breach ni se inventa un root por defecto).",
+        "Un dato del usuario se vuelve peligroso cuando el servidor lo usa como otra cosa: como parte de una consulta, como dirección o como ruta. El primer control es el tamaño: un **límite de bytes** corta un cuerpo enorme antes de que ocupe la memoria del servicio.",
+        "En la **inyección** (*injection*), el texto del usuario se pega a una consulta y pasa a formar parte del código. En S12 usaste `?` para que SQLite lo trate como un valor, y aquí ves qué ocurre sin él. En el **path traversal** (salto de ruta), un nombre como `../../etc/passwd` sale de la carpeta permitida. La ruta se **normaliza**, es decir, se resuelven los `..`, y después se exige que empiece por la raíz con su barra final. Sin esa barra, `/safe/reports-old` pasaría por hija de `/safe/reports`.",
+        "En un **SSRF** (*server-side request forgery*, petición falsificada desde el servidor), el usuario da una URL y tu servidor la abre desde dentro de tu red. El destino clásico es `169.254.169.254`, la dirección donde algunas nubes entregan credenciales a sus máquinas. Una **allowlist** (lista de lo permitido) de nombres detiene ese caso, pero un nombre permitido puede resolver a una dirección interna. Por eso se comprueba también la IP con `ip_address(...).is_global`, y el servidor se conecta a esa misma IP con las redirecciones desactivadas.",
+        "En `CASO-CUS-042-3A`, el adjunto de un ticket se guarda bajo `/safe/reports`. Tamaño, host y ruta se exigen a la vez: si falla uno, la salida es `REJECT_UNTRUSTED_INPUT`. Los ejercicios comprueban el nombre del host y dejan la IP para el código de este bloque. Si nadie configuró la raíz, no hay contra qué comparar la ruta y se abre `SECURITY_REVIEW`.",
       ],
       code: {
         language: 'python',
         title: "limits_injection_ssrf_path.py",
-        code: `def safe_path(base: str, user_path: str) -> str:
-    if ".." in user_path.split("/"):
-        raise ValueError("traversal")
-    joined = f"{base.rstrip('/')}/{user_path.lstrip('/')}"
-    root = base.rstrip("/")
-    if not joined.startswith(root + "/") and joined != root:
-        raise ValueError("escape")
-    return joined
+        code: `import posixpath
+import sqlite3
+from ipaddress import ip_address
+from urllib.parse import urlsplit
 
-BLOCKED_PREFIXES = ("127.", "10.", "192.168.", "169.254.", "::1")
+# Error: una lista de prefijos escrita de memoria deja rangos fuera
+PREFIJOS = ("127.", "10.", "192.168.", "169.254.")
+interna = "172.16.0.5"
+print("error: se conecta a", interna, not interna.startswith(PREFIJOS))
+# Corrección: la biblioteca estándar conoce los rangos que no son públicos
+print("correccion: se conecta a", interna, ip_address(interna).is_global)
 
-def ip_allowed(ip: str) -> bool:
-    # Loopback, private and link-local are never a legitimate destination
-    # for a fetch driven by user input.
-    return not ip.startswith(BLOCKED_PREFIXES)
+DNS = {"docs.example.com": "93.184.216.34", "rebind.example.com": "169.254.169.254"}
 
-def url_allowed(url: str, allow: set, resolve) -> bool:
-    host = url.split("://", 1)[-1].split("/", 1)[0]
-    if host not in allow:
+def url_allowed(url: str, allow: set) -> bool:
+    partes = urlsplit(url)
+    if partes.scheme != "https" or partes.hostname not in allow:
         return False
-    # The allowlist is on the name; the connection is to the address. A
-    # permitted name that resolves into a private range is the bypass.
-    return ip_allowed(resolve(host))
+    return ip_address(DNS[partes.hostname]).is_global  # DNS sintético
 
-# Synthetic resolver: one honest host, one that answers with metadata IP.
-DNS = {"docs.example.pe": "93.184.216.34", "rebind.example.pe": "169.254.169.254"}
+print("host permitido", url_allowed("https://docs.example.com/a", set(DNS)))
+print("nombre permitido, IP interna", url_allowed("https://rebind.example.com/a", set(DNS)))
 
-print(safe_path("/data", "a.txt"))
-try:
-    safe_path("/data", "../etc/passwd")
-except ValueError as e:
-    print("blocked", e)
-print("ssrf_ok", url_allowed("https://docs.example.pe/a", set(DNS), DNS.get))
-print("ssrf_rebind", url_allowed("https://rebind.example.pe/a", set(DNS), DNS.get))`,
-        output: `/data/a.txt
-blocked traversal
-ssrf_ok True
-ssrf_rebind False`,
+def safe_path(root: str, user_path: str) -> str:
+    ruta = posixpath.normpath(posixpath.join(root, user_path))
+    if not ruta.startswith(root + "/"):
+        raise ValueError("fuera de la raíz")
+    return ruta
+
+print(safe_path("/safe/reports", "a.txt"))
+for intento in ("../../etc/passwd", "/etc/passwd", "../reports-old/a.txt"):
+    try:
+        safe_path("/safe/reports", intento)
+    except ValueError as e:
+        print("bloqueado:", e)
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE cases (owner TEXT)")
+db.executemany("INSERT INTO cases VALUES (?)", [("u1",), ("u2",)])
+entrada = "u1' OR '1'='1"
+# Error: el texto del usuario se vuelve parte del SQL y devuelve los dos casos
+print("error: filas", len(db.execute(f"SELECT * FROM cases WHERE owner = '{entrada}'").fetchall()))
+# Corrección: con ? sigue siendo un valor, y nadie se llama así
+print("correccion: filas", len(db.execute("SELECT * FROM cases WHERE owner = ?", (entrada,)).fetchall()))`,
+        output: `error: se conecta a 172.16.0.5 True
+correccion: se conecta a 172.16.0.5 False
+host permitido True
+nombre permitido, IP interna False
+/safe/reports/a.txt
+bloqueado: fuera de la raíz
+bloqueado: fuera de la raíz
+bloqueado: fuera de la raíz
+error: filas 2
+correccion: filas 0`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Para S42-T3-A, el artefacto comprobable es payload/URL/ruta adversarial rechazada. Sin él corresponde `REJECT_UNTRUSTED_INPUT` o, si faltan datos, `SECURITY_REVIEW`.",
+          "Evidencia mínima de cada control: el ataque que detiene. Necesitas un cuerpo pesado, un host fuera de la lista, un nombre que resuelve a una IP interna, una ruta con `..` y una comilla en un filtro. En un disco real, `Path.resolve()` sigue además los enlaces simbólicos, que `normpath` no ve.",
       },
     },
     {
       heading: "Secretos, cifrado y dependency risk",
       subtopicId: "S42-T3-B",
       paragraphs: [
-        "Los secretos entran por runtime (env/vault), **nunca** por repo ni logs. Un `.env` commiteado o un token en un traceback de CI es un incidente, no un «atajo de demo». El cifrado en reposo necesita gestión de claves; las dependencias se **fijan por versión** y se revisan por CVE y provenance. Un promote limpio de secretos con deps sin pin y CVE críticas abiertas sigue siendo inseguro.",
-        "Contrato local de secretos y deps. Entrada: flags de secreto en repo/log, rotación ensayada, pin de dependencias y conteo de CVE críticas. Salida: `PASS` solo si no hay secreto en artefacto, la rotación se probó, hay pin y `critical_cves == 0`. Error: API key en artefacto o paquete sin pin con CVE abierta. Criterio: evidencia de scan + ensayo de rotación, no solo política en un wiki.",
-        "En `CASO-CUS-042-3B`, el pipeline de Cusco falla el promote si hay secreto en repo o deps sin pin. Un hallazgo real dispara `ROTATE_AND_BLOCK`; si falta el inventario de CVE, se deriva a `ASSESS_DEPENDENCY_RISK` **sin inventar un cero** (missing ≠ «cero riesgos»).",
+        "Un **secreto** es un texto que da acceso a quien lo tenga: un token, una contraseña, una clave. Llega al programa cuando arranca, por una variable de entorno o un gestor de secretos, y no se escribe en el repositorio ni en los logs. Borrar el archivo no arregla una filtración, porque el commit anterior lo conserva. Se arregla con la **rotación**: emitir un secreto nuevo y anular el viejo. Conviene ensayarla antes de necesitarla.",
+        "El **cifrado en reposo** protege lo que está guardado en disco, y sirve mientras la clave viva en otro lugar. El algoritmo se toma de una biblioteca auditada, como `cryptography`, porque los inventados fallan de maneras que su autor no ve. El ejemplo cifra con XOR, una operación entre bytes, y quien adivina el comienzo del texto recupera la clave.",
+        "El tercer riesgo viene de fuera. Una **CVE** es una vulnerabilidad publicada con un número de catálogo, y puede estar en un paquete que instalaste. **Fijar** (*pin*) la versión, con `==`, hace que cada despliegue instale lo mismo y permite compararlo con ese catálogo. Fijar no actualiza ni corrige nada por su cuenta.",
+        "En `CASO-CUS-042-3B`, publicar exige cinco condiciones: ningún secreto en el repositorio ni en los logs, rotación ensayada, dependencias fijadas y cero CVE críticas. Un hallazgo devuelve `ROTATE_AND_BLOCK`. Si el escaneo no corrió, `critical_cves` no existe y la salida es `ASSESS_DEPENDENCY_RISK`: no tener el número es distinto de tener un cero.",
       ],
       code: {
         language: 'python',
         title: "secrets_crypto_deps.py",
-        code: `import hashlib
+        code: `import re
 
-def secret_fingerprint(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()[:12]
+PATRON = re.compile(r"(token|password|api_key)\\s*=\\s*[\\"'].+[\\"']", re.I)
 
-def promote_ok(secret_in_repo: bool, pinned: bool, critical_cves: int) -> bool:
-    return (not secret_in_repo) and pinned and critical_cves == 0
+def hay_secreto(texto: str) -> bool:
+    return PATRON.search(texto) is not None
 
-print("fp", secret_fingerprint(b"not-a-real-secret"))
-print("promote", promote_ok(False, True, 0))
-print("block", promote_ok(True, False, 2))
-print("block_unpinned", promote_ok(False, False, 0))`,
-        output: `fp ed24bc0bb03d
-promote True
-block False
-block_unpinned False`,
+# Error: el valor viaja dentro del código y queda en el historial
+print("error: secreto en el código", hay_secreto('API_TOKEN = "sintetico-0001"'))
+# Corrección: el código pide API_TOKEN y el valor llega al arrancar
+print("correccion: secreto en el código", hay_secreto('token = leer_token(os.environ)'))
+
+def leer_token(entorno: dict) -> str:
+    if not entorno.get("API_TOKEN"):
+        raise RuntimeError("falta API_TOKEN")
+    return entorno["API_TOKEN"]
+
+try:
+    leer_token({})  # en tu programa pasarías os.environ
+except RuntimeError as e:
+    print("no arranca:", e)
+
+def xor(datos: bytes, clave: bytes) -> bytes:
+    return bytes(d ^ clave[i % len(clave)] for i, d in enumerate(datos))
+
+# Error: cifrado casero con una clave que se repite
+cifrado = xor(b"case_id=CASO-CUS-042", b"K3y!")
+print("error: clave recuperada", xor(cifrado[:4], b"case"))
+
+def fijadas(requisitos: str) -> bool:
+    return all("==" in linea for linea in requisitos.splitlines() if linea)
+
+print("fijadas", fijadas("requests==2.32.3\\npydantic==2.9.2"))
+print("fijadas", fijadas("requests==2.32.3\\npydantic>=2"))`,
+        output: `error: secreto en el código True
+correccion: secreto en el código False
+no arranca: falta API_TOKEN
+error: clave recuperada b'K3y!'
+fijadas True
+fijadas False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Promoción de S42-T3-B: prueba el scan sin secreto y la rotación ensayada. Registra por separado `ROTATE_AND_BLOCK` (breach) y `ASSESS_DEPENDENCY_RISK` (missing).",
+          "Promoción de una versión: necesitas el escaneo del repositorio y de los logs, la fecha del último ensayo de rotación, las versiones fijadas y el conteo de CVE críticas. Una política escrita en un wiki no demuestra que alguien la haya ejecutado.",
       },
     },
     {
       heading: "Minimización, purpose y retención",
       subtopicId: "S42-T4-A",
       paragraphs: [
-        "Privacidad exige el **mínimo de campos** para un propósito declarado y una **retención finita**. «Podría servir después» no es finalidad: o se documenta el propósito o no se recolecta el campo. Un tablero de estado no necesita `full_name` ni email; arrastrarlos «por si acaso» crea superficie de filtración y complica el borrado posterior.",
-        "Contrato local de minimización. Entrada: conjuntos `collected`/`needed`, `purpose`, `retention_days` y techo `max_retention_days`. Salida: inventario aprobado solo si `collected ⊆ needed`, el purpose es el del caso de uso y la retención no excede el techo. Error: recolectar `full_name` para un status-report o retener 3650 días. Criterio: inventario propósito-campo-retención revisable por el dueño de privacidad.",
-        "En `CASO-CUS-042-4A`, el tablero de estado de Cusco solo necesita `case_id` y `region` por 30 días. Si el payload arrastra `full_name` o purpose `maybe-useful`, se emite `MINIMIZE_AND_EXPIRE`. Sin techo de retención declarado → `PRIVACY_OWNER_REVIEW` (no inventes 30 días por defecto para forzar un PASS).",
+        "**Minimizar** es recolectar solo los campos que una finalidad declarada (*purpose*) necesita. «Podría servir después» no es una finalidad. Un tablero de estado funciona con `case_id` y `region`; si arrastra `full_name` o `email`, hay más datos que proteger y más lugares donde borrarlos.",
+        "La **retención** es el plazo durante el que guardas el dato. Tiene un techo que fija la persona responsable de privacidad. Revisa los valores especiales de cada herramienta: en Kafka, por ejemplo, un plazo de `-1` significa «guardar sin límite». Por eso la regla pide `0 < días ≤ techo` y no solo `días ≤ techo`, que un `-1` cumple.",
+        "Tener un plazo escrito no borra nada. El registro vence cuando pasan los días desde su creación, y desde ese momento la consulta deja de mostrarlo, aunque la tarea de borrado todavía no haya corrido. Así, una tarea que falla no expone datos vencidos.",
+        "En `CASO-CUS-042-4A`, el tablero necesita `case_id`, `region` y `status` durante 30 días, con finalidad `status-report`. Un campo de más, otra finalidad o un plazo fuera de rango devuelven `MINIMIZE_AND_EXPIRE`. Si nadie declaró el techo, la salida es `PRIVACY_OWNER_REVIEW`, porque ese número lo firma una persona.",
       ],
       code: {
         language: 'python',
         title: "minimize_purpose_retention.py",
-        code: `def minimize(fields: dict, allow: set) -> list:
-    return sorted(k for k in fields if k in allow)
+        code: `from datetime import date, timedelta
 
-def retention_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
-    return collected <= needed and purpose == "status-report" and days <= max_days
+NECESARIOS = {"case_id", "region", "status"}
+PLAZO = 30
 
-print("minimized", minimize({"case_id": "C1", "status": "open", "email": "x"}, {"case_id", "status"}))
-print("ok", retention_ok({"case_id", "region"}, {"case_id", "region"}, "status-report", 30, 30))
-print("over", retention_ok({"case_id", "full_name"}, {"case_id"}, "maybe-useful", 3650, 30))`,
-        output: `minimized ['case_id', 'status']
-ok True
-over False`,
+def minimize(record: dict) -> dict:
+    return {k: v for k, v in record.items() if k in NECESARIOS}
+
+crudo = {"case_id": "C1", "region": "sur", "email": "ana@example.com"}
+print("minimizado", minimize(crudo))
+
+def retention_ok(collected: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected <= NECESARIOS and purpose == "status-report" and 0 < days <= max_days
+
+print("30 días", retention_ok({"case_id", "region"}, "status-report", 30, PLAZO))
+print("-1 días", retention_ok({"case_id", "region"}, "status-report", -1, PLAZO))
+
+hoy = date(2026, 3, 1)
+creados = {"C1": date(2026, 1, 10), "C2": date(2026, 2, 20)}
+
+# Error: el plazo está escrito y la consulta no lo mira
+print("error: muestra", list(creados))
+# Corrección: lo vencido se excluye aunque el borrado siga pendiente
+vigentes = [c for c, creado in creados.items() if hoy <= creado + timedelta(days=PLAZO)]
+print("correccion: muestra", vigentes)`,
+        output: `minimizado {'case_id': 'C1', 'region': 'sur'}
+30 días True
+-1 días False
+error: muestra ['C1', 'C2']
+correccion: muestra ['C2']`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "El dueño de S42-T4-A acepta solo inventario propósito-campo-retención aprobado; una violación produce `MINIMIZE_AND_EXPIRE` y un registro incompleto produce `PRIVACY_OWNER_REVIEW`.",
+          "Evidencia mínima de la minimización: un inventario con una fila por campo, su finalidad, su plazo y quién lo aprobó. Una fila que no puedas completar señala un campo que no deberías recolectar todavía.",
       },
     },
     {
       heading: "Audit, deletion, pseudonymization y acceso",
       subtopicId: "S42-T4-B",
       paragraphs: [
-        "El audit registra quién/qué/cuándo **sin copiar PII**. Soft-delete de la fila primaria **no basta**: cachés, índices de búsqueda y exports CSV suelen sobrevivir y reintroducen el dato. La pseudonimización separa la llave de reidentificación; el acceso a esa llave queda revisable. El gate de redacción de CP-N4-A se demuestra aquí: el campo sensible no reaparece.",
-        "Contrato local de ciclo de vida. Entrada: campos de audit, conjunto PII, flags de borrado primario/derivado y `key_separate`. Salida: `PASS` solo si audit ∩ PII = ∅, ambos borrados y la llave está separada. Error: email en el log de audit o un export CSV que sobrevive al soft-delete. Criterio: prueba de no-reaparición del campo redactado en logs, respuestas y backups activos.",
-        "En `CASO-CUS-042-4B`, al cerrar un ticket de Cusco se purgan la fila, el snapshot de búsqueda y el export. El audit solo guarda `actor_id`, `action`, `at` y un `case_token` pseudónimo. Si reaparece `email` en audit o un derivado vivo → `PURGE_DERIVATIVES`. Sin `key_separate` declarado → `VERIFY_DELETION_SCOPE` (alcance de borrado no confirmado).",
+        "El **registro de auditoría** (*audit log*) guarda quién hizo qué y cuándo, y sirve para investigar un acceso. No debe copiar **PII** (información personal identificable), porque entonces se convierte en otra copia del dato que querías proteger.",
+        "La **seudonimización** reemplaza el identificador por un valor que solo se puede vincular con una llave guardada aparte. Un hash sin llave no alcanza: los ids posibles son pocos, y quien conozca el formato calcula el hash de cada uno y compara. **HMAC** mezcla una llave en el cálculo, así que sin ella esa prueba no sirve. El mismo id produce el mismo seudónimo, y eso permite contar accesos sin saber de quién son. El dato sigue siendo personal para quien tenga la llave.",
+        "**Borrar** la fila principal no alcanza. Los **derivados**, es decir, las copias hechas a partir de ella, suelen sobrevivir: el índice de búsqueda, la caché, un export en CSV. Marcar la fila como borrada sin quitarla (*soft-delete*) también la deja en la base.",
+        "En `CASO-CUS-042-4B`, al cerrar un ticket se borran la fila, el índice y el export. El registro queda con `actor_id`, `action`, `at` y `case_token`, el seudónimo del caso. Un correo en la auditoría, una copia viva o la llave guardada junto a los datos devuelven `PURGE_DERIVATIVES`. Si nadie declaró dónde está la llave, la salida es `VERIFY_DELETION_SCOPE`.",
       ],
       code: {
         language: 'python',
         title: "audit_delete_pseudo_access.py",
         code: `import hashlib
+import hmac
 
-def pseudonym(subject: str) -> str:
-    return hashlib.sha256(f"synth:{subject}".encode()).hexdigest()[:16]
+def hash_sin_llave(sujeto: str) -> str:
+    return hashlib.sha256(sujeto.encode()).hexdigest()[:16]
+
+LLAVE = b"llave-sintetica-en-otro-sistema"
+
+def pseudonym(sujeto: str) -> str:
+    return hmac.new(LLAVE, sujeto.encode(), hashlib.sha256).hexdigest()[:16]
+
+def adivinar(token: str) -> str | None:
+    # el atacante conoce el formato de los ids y no tiene la llave
+    ids = (f"user-{n}" for n in range(1000))
+    return next((i for i in ids if hash_sin_llave(i) == token), None)
+
+# Error: un hash sin llave se revierte probando los ids posibles
+print("error: revertido a", adivinar(hash_sin_llave("user-137")))
+# Corrección: con HMAC, la misma búsqueda no encuentra nada
+print("correccion: revertido a", adivinar(pseudonym("user-137")))
+print("mismo id, mismo seudónimo", pseudonym("user-137") == pseudonym("user-137"))
 
 def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return audit.isdisjoint(pii) and deleted and derived_deleted and key_separate
 
-print("pseudo", pseudonym("user-1"))
-print("ok", purge_ok({"actor_id", "action", "case_token"}, {"email", "full_name"}, True, True, True))
-print("leak", purge_ok({"actor_id", "email"}, {"email"}, True, False, False))`,
-        output: `pseudo d6e07b73dc2ab4b4
-ok True
-leak False`,
+pii = {"email", "full_name"}
+print("ciclo completo", purge_ok({"actor_id", "action", "case_token"}, pii, True, True, True))
+print("export vivo", purge_ok({"actor_id", "action", "case_token"}, pii, True, False, True))`,
+        output: `error: revertido a user-137
+correccion: revertido a None
+mismo id, mismo seudónimo True
+ciclo completo True
+export vivo False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "Cierre de S42-T4-B: conserva el borrado y la no-reaparición verificados, la evidencia de `PURGE_DERIVATIVES` y la ruta humana `VERIFY_DELETION_SCOPE`.",
+          "Cierre de un borrado: busca el caso después de borrarlo, en cada lugar donde hubo una copia, respaldos activos incluidos. En la auditoría se revisan también los valores: un campo llamado `detail` puede llevar un correo dentro.",
       },
     },
   ],
   iDo: {
-    intro: "Te muestro 8 demos de S42 alineadas a CP-N4-A, en el orden del control plane: forma del payload, evolución, lectura de caso, scopes de servicio, SSRF/path, secretos/deps, minimización y purga. Cada demo **calcula** el control sobre `CASO-CUS-042` (Cusco sintético): no imprime una etiqueta de seguridad sin derivarla de los datos.",
+    intro: "Te muestro 8 demos, una por subtema, sobre el mismo caso sintético de soporte `CASO-CUS-042`. Cada una calcula una decisión a partir de los datos e incluye al menos una petición que se deniega. Predice la salida antes de leerla.",
     steps: [
       {
         demoId: "S42-T1-A-DEMO",
         subtopicId: "S42-T1-A",
         environment: "local-python",
-        description: "Demo: schema estricto (extra=forbid) + regla de negocio",
+        description: "Demo: schema estricto (extra=forbid) + vocabulario de status",
         preamble:
-          "Antes de authz o persistencia, el borde HTTP de la mesa de soporte de Cusco debe **rechazar forma incorrecta**. En esta demo un ticket sintético `CASO-CUS-042-1A` se valida con schema estricto (modelo de `extra=forbid`): solo `case_id` y `status` en `{open, closed}`. No escribas aún: predice `valid`, `extra` y `biz` antes de mirar la salida. Si confundes «JSON parseable» con «schema OK», un `note` interno o un `status=maybe` entra al control plane.",
+          "Antes de mirar permisos o guardar nada, el borde HTTP comprueba la **forma** del ticket `CASO-CUS-042-1A`. Se aceptan `case_id` y `status`, los dos de texto, y `status` solo puede ser `open` o `closed`. No escribas aún: predice qué motivo imprime cada caso. Fíjate en `id_numerico`, que tiene las claves correctas.",
         code: {
           language: 'python',
           title: "demo_pydantic_jsonschema.py",
-          code: `def validate_case(payload: dict, required: set, allowed: set) -> bool:
-    if not required.issubset(payload):
-        return False
-    if not set(payload).issubset(allowed):
-        return False
-    return payload.get("status") in {"open", "closed"}
+          code: `CAMPOS = {"case_id", "status"}
 
-req = allow = {"case_id", "status"}
-print("valid", validate_case({"case_id": "CASO-CUS-042-1A", "status": "open"}, req, allow))
-print("extra", validate_case({"case_id": "CASO-CUS-042-1A", "status": "open", "note": 1}, req, allow))
-print("biz", validate_case({"case_id": "CASO-CUS-042-1A", "status": "maybe"}, req, allow))`,
-          output: `valid True
-extra False
-biz False`,
+def motivo(payload: dict) -> str:
+    if faltan := CAMPOS - set(payload):
+        return f"falta {sorted(faltan)}"
+    if sobran := set(payload) - CAMPOS:
+        return f"sobra {sorted(sobran)}"
+    if not all(isinstance(valor, str) for valor in payload.values()):
+        return "tipo incorrecto"
+    if payload["status"] not in {"open", "closed"}:
+        return "status fuera del vocabulario"
+    return "válido"
+
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "extra": {**ticket, "note": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+    "incompleto": {"case_id": "CASO-CUS-042-1A"},
+}
+for nombre, payload in casos.items():
+    print(nombre, "->", motivo(payload))`,
+          output: `limpio -> válido
+extra -> sobra ['note']
+id_numerico -> tipo incorrecto
+status_raro -> status fuera del vocabulario
+incompleto -> falta ['status']`,
         },
-        why: "`required.issubset` exige presencia de claves; `set(payload).issubset(allowed)` modela `additionalProperties: false` / extra=forbid. El vocabulario de `status` es invariante de negocio en el borde, no un «warning» que se ignora. Orden del control plane: forma primero, authz después. El ticket limpio de Cusco pasa; un campo extra o un status basura fallan antes de tocar al actor. En We Do repararás el predicado incompleto, la tabla PASS/REJECT/MISSING y la decisión CONTINUE/REJECT/REVIEW.",
+        why: "La función responde con el motivo y no solo con `False`, porque quien recibe un 422 necesita saber qué corregir. Las claves se revisan antes que los valores: si falta `status`, la última comprobación lanzaría un `KeyError`. Ninguna de estas reglas mira quién envía el ticket.",
         retrospective:
-          "Si puedes explicar por qué un campo extra y un status basura fallan **antes** de mirar al actor, ya tienes el hábito de schema de borde. El error clásico es aceptar extras «por flexibilidad». En We Do practicarás el predicado, las tres rutas y la rama humana cuando falta `status`.",
+          "El error clásico es aceptar claves de más «por flexibilidad». Pregunta: ¿qué línea habría que cambiar para admitir un campo opcional `region`? En We Do completarás el predicado, separarás el dato que falta de la regla rota y decidirás qué hacer con cada uno.",
       },
       {
         demoId: "S42-T1-B-DEMO",
@@ -450,34 +600,36 @@ biz False`,
         environment: "local-python",
         description: "Demo: lector v1 sobre cambio aditivo",
         preamble:
-          "Evolucionar un contrato no es «cambiar el JSON y ya». En esta demo el lector v1 de montos sigue funcionando cuando aparece `currency` opcional; sin `amount` falla de verdad. Luego `evolution_ok` confirma cambio aditivo con unión de tags completa. No escribas: predice el monto, el error y `evol True`. Si renombras un campo obligatorio o dejas un tag `push` sin rama, rompes al worker de ayer.",
+          "Un lector que se desplegó ayer recibe hoy mensajes nuevos. En esta demo, `lector_v1` busca `amount` en tres eventos: uno con un campo opcional más, uno sin `amount` y uno renombrado. Después se comparan los tags de la unión con las ramas que existen. No escribas: predice cuáles leen el monto y qué tag queda sin atender.",
         code: {
           language: 'python',
           title: "demo_evolution_unions_business_val.py",
-          code: `def business_amount(v1: dict) -> int:
-    if "amount" not in v1:
-        raise ValueError("amount")
-    return int(v1["amount"])
+          code: `def lector_v1(evento: dict) -> str:
+    try:
+        return f"lee {int(evento['amount'])}"
+    except KeyError as e:
+        return f"se rompe: falta {e}"
 
-def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
-    return change == "add_optional" and old_ok and tags == handled
+eventos = {
+    "aditivo": {"type": "email", "amount": 10, "currency": "PEN"},
+    "sin_monto": {"type": "email", "currency": "PEN"},
+    "renombrado": {"type": "email", "total": 10},
+}
+for nombre, evento in eventos.items():
+    print(nombre, "->", lector_v1(evento))
 
-print(business_amount({"amount": 10, "currency": "PEN"}))
-try:
-    business_amount({"currency": "PEN"})
-except ValueError as e:
-    print("err", e)
-print(
-    "evol",
-    evolution_ok("add_optional", True, {"email", "sms"}, {"email", "sms"}),
-)`,
-          output: `10
-err amount
-evol True`,
+RAMAS = {"email", "sms", "fax"}  # fax ya no se emite
+for tags in ({"email", "sms"}, {"email", "sms", "push"}):
+    print(sorted(tags), "sin rama:", sorted(tags - RAMAS))`,
+          output: `aditivo -> lee 10
+sin_monto -> se rompe: falta 'amount'
+renombrado -> se rompe: falta 'amount'
+['email', 'sms'] sin rama: []
+['email', 'push', 'sms'] sin rama: ['push']`,
         },
-        why: "Aditivo + lector v1 OK + tags == handled es el triple de evolución segura: el worker de ayer sigue leyendo `amount` con `currency` opcional; sin `amount` falla de verdad, no con un silent cast. Un tag desconocido (p. ej. `push` sin handler) es bloqueo de deploy, no ignore silencioso. En We Do corregirás `evolution_ok` invertido, assess VERSION/MISSING y decide MIGRATE_CONSUMERS.",
+        why: "El evento aditivo se lee porque `lector_v1` no mira las claves que no conoce. En `renombrado` el dato está, con otro nombre, y para el lector eso equivale a que falte. La resta `tags - RAMAS` muestra lo que no se atiende. La rama `fax` sobra, y sobrar no rompe nada.",
         retrospective:
-          "Evolución segura = aditiva y exhaustiva. Rename silencioso o tag `push` sin rama rompe al worker de ayer. Pregunta: si el lector v1 ignora `currency` pero falta `amount`, ¿por qué debe fallar de verdad y no con cast silencioso? We Do: predicado, tres rutas y MIGRATE_CONSUMERS.",
+          "Renombrar un campo parece un retoque y rompe a quien ya lo leía. Pregunta: ¿por qué conviene que `lector_v1` falle cuando no hay `amount`, en lugar de devolver 0? En We Do unirás las tres condiciones y mandarás a migrar cuando nadie sepa qué ramas existen.",
       },
       {
         demoId: "S42-T2-A-DEMO",
@@ -485,26 +637,40 @@ evol True`,
         environment: "local-python",
         description: "Demo: authn ≠ authz y no cross-tenant",
         preamble:
-          "Estar autenticado no es estar autorizado. En esta demo el analista `u1` lee su caso, se le deniega el de `u2`, y solo un `admin` con scope `case:admin` cruza tenants de forma **explícita**. No escribas: predice las tres líneas. Si tratas el token como permiso global, rompes el gate no cross-tenant de CP-N4-A.",
+          "Tener sesión no da derecho a leer cualquier caso. En esta demo cinco peticiones pasan por `can_read`, que comprueba la identidad, el dueño y el permiso que trae el rol. No escribas: predice cuáles se permiten. Mira con cuidado la que no tiene sesión y pide un caso sin dueño asignado.",
         code: {
           language: 'python',
           title: "demo_authn_authz_rbac.py",
-          code: `def can_read(actor: str, owner: str, role: str, scopes=None) -> bool:
-    scopes = scopes or set()
-    if role == "admin" and "case:admin" in scopes:
-        return True
-    return actor == owner and "case:read" in scopes
+          code: `PERMISOS_POR_ROL = {
+    "analyst": {"cases:read"},
+    "reception": {"cases:create"},
+    "admin": {"cases:read", "cases:admin"},
+}
 
-print("same_tenant", can_read("u1", "u1", "analyst", {"case:read"}))
-print("cross_tenant", can_read("u1", "u2", "analyst", {"case:read"}))
-print("admin_override", can_read("u1", "u2", "admin", {"case:admin"}))`,
-          output: `same_tenant True
-cross_tenant False
-admin_override True`,
+def can_read(actor, owner, rol: str) -> bool:
+    if actor is None:
+        return False
+    permisos = PERMISOS_POR_ROL.get(rol, set())
+    return "cases:admin" in permisos or (actor == owner and "cases:read" in permisos)
+
+peticiones = {
+    "propio": ("u1", "u1", "analyst"),
+    "ajeno": ("u1", "u2", "analyst"),
+    "rol sin permiso": ("u1", "u1", "reception"),
+    "sin sesión ni dueño": (None, None, "analyst"),
+    "admin declarado": ("u9", "u2", "admin"),
+}
+for nombre, (actor, owner, rol) in peticiones.items():
+    print(nombre, "->", can_read(actor, owner, rol))`,
+          output: `propio -> True
+ajeno -> False
+rol sin permiso -> False
+sin sesión ni dueño -> False
+admin declarado -> True`,
         },
-        why: "Resource binding `actor == owner` más scope `case:read` es el núcleo del camino analista; admin es override con scope `case:admin` propio, no un atajo silencioso del rol. Authn responde «quién eres»; authz responde «sobre este recurso». El cross-tenant denegado es evidencia del gate CP-N4-A. En We Do practicarás `can_read` del analista, assess DENY/MISSING y decide VERIFY_RESOURCE_OWNER.",
+        why: "`propio` y `ajeno` tienen la misma persona, el mismo rol y la misma sesión; solo cambia el dueño del caso. En la petición sin sesión, `None == None` es `True`, y sin la primera comprobación un anónimo leería los casos sin dueño. `cases:admin` cruza la frontera porque está escrito en la tabla, y ese uso se registra.",
         retrospective:
-          "Authn responde «quién eres»; authz responde «sobre este recurso». El error clásico es confiar solo en la identidad del token. En We Do practicarás binding, tres rutas y la rama humana cuando faltan roles.",
+          "El error clásico es probar cada rol con su propio caso y dar el control por bueno. Pregunta: ¿qué línea borrarías para que `ajeno` pase, y qué prueba lo delataría? En We Do escribirás esa comparación y tratarás aparte la petición que llega sin roles.",
       },
       {
         demoId: "S42-T2-B-DEMO",
@@ -512,27 +678,36 @@ admin_override True`,
         environment: "local-python",
         description: "Demo: catálogo de scopes por identidad de servicio",
         preamble:
-          "Cada microservicio tiene **identidad propia** y scopes estrechos. En esta demo `svc-er-worker` solo tiene `jobs:run`; `jobs:admin` y el principal `shared-admin` quedan en deny-by-default. No escribas: predice las tres líneas. Si un «admin compartido» hereda scopes fantasma, fallas auditorías de least privilege.",
+          "Cada servicio tiene su identidad y los scopes que su tarea necesita. En esta demo, `svc-worker` ejecuta trabajos y nada más. `svc-legado` conserva un `*` de otra época, y `shared-admin` es una cuenta que nadie registró. No escribas: predice cuál de las cinco filas se permite.",
         code: {
           language: 'python',
           title: "demo_scopes_service_ids_deny.py",
-          code: `def service_scopes(service_id: str) -> list:
-    catalog = {"svc-er-worker": ["jobs:run"], "svc-api": ["jobs:read"]}
-    return catalog.get(service_id, [])
+          code: `CONCEDIDOS = {
+    "svc-worker": {"jobs:run"},
+    "svc-api": {"jobs:read"},
+    "svc-legado": {"*"},
+}
 
 def allow(service_id: str, needed: str) -> bool:
-    return needed in service_scopes(service_id)
+    return needed in CONCEDIDOS.get(service_id, set())
 
-print("worker_run", allow("svc-er-worker", "jobs:run"))
-print("worker_admin", allow("svc-er-worker", "jobs:admin"))
-print("unknown", allow("shared-admin", "jobs:run"))`,
-          output: `worker_run True
-worker_admin False
-unknown False`,
+for service_id, needed in [
+    ("svc-worker", "jobs:run"),
+    ("svc-worker", "jobs:read"),
+    ("svc-worker", "jobs:admin"),
+    ("svc-legado", "jobs:run"),
+    ("shared-admin", "jobs:run"),
+]:
+    print(service_id, needed, allow(service_id, needed))`,
+          output: `svc-worker jobs:run True
+svc-worker jobs:read False
+svc-worker jobs:admin False
+svc-legado jobs:run False
+shared-admin jobs:run False`,
         },
-        why: "El catálogo es explícito: ausencia de entrada = lista vacía = deny. No hay scope `*` ni herencia por «confianza» del header. El worker solo corre jobs; admin no granted y un principal genérico no reciben scopes fantasma. En We Do practicarás allow de tres puertas (scope + svc- + ruta), matriz DENY_SCOPE y REQUEST_NARROW_GRANT.",
+        why: "`CONCEDIDOS.get(service_id, set())` hace el trabajo de deny-by-default: una identidad desconocida recibe un conjunto vacío, y en un conjunto vacío no hay ningún scope. El `*` tampoco abre nada, porque para esta función es un texto más. Si alguien añadiera una regla especial para él, `svc-legado` podría hacerlo todo.",
         retrospective:
-          "Deny-by-default por catálogo evita privilegio implícito. El error clásico es confiar en un principal genérico. En We Do practicarás grant + identidad `svc-` + ruta declarada.",
+          "El error clásico es ampliar el permiso cuando algo falla en producción. Pregunta: `svc-worker` necesita leer trabajos una vez por semana; ¿qué scope le darías y en qué fila lo escribirías? En We Do sumarás la identidad y la ruta declarada.",
       },
       {
         demoId: "S42-T3-A-DEMO",
@@ -540,94 +715,119 @@ unknown False`,
         environment: "local-python",
         description: "Demo: allowlist SSRF + path confinement",
         preamble:
-          "Una URL o un path del usuario **nunca** se convierte directo en red o disco. En esta demo el host de docs de ejemplo está permitido; `169.254.169.254` (metadata cloud) se bloquea; un path con `..` lanza traversal; `a.txt` bajo `/safe/reports` pasa. No escribas: predice las cuatro salidas. Si solo miras el path y no el host, un SSRF clásico entra.",
+          "Quien quiere saltarse una lista de hosts escribe URLs que engañan a quien las lee por encima. En esta demo, la misma URL pasa por dos comprobaciones: una mira cómo empieza el texto y la otra extrae el host. Después se prueban tres rutas. No escribas: predice a qué servidor va la segunda URL.",
         code: {
           language: 'python',
           title: "demo_limits_injection_ssrf_path.py",
-          code: `def url_allowed(url: str, allow: set) -> bool:
-    host = url.split("://", 1)[-1].split("/", 1)[0]
-    return host in allow
+          code: `import posixpath
+from urllib.parse import urlsplit
 
-def safe_path(base: str, user_path: str) -> str:
-    if ".." in user_path.split("/"):
-        raise ValueError("traversal")
-    joined = f"{base.rstrip('/')}/{user_path.lstrip('/')}"
-    root = base.rstrip("/")
-    if not joined.startswith(root + "/") and joined != root:
-        raise ValueError("escape")
-    return joined
+ALLOW = {"docs.example.com"}
 
-print(url_allowed("https://docs.example.pe/a", {"docs.example.pe"}))
-print(url_allowed("http://169.254.169.254/", {"docs.example.pe"}))
-try:
-    safe_path("/safe/reports", "../etc/passwd")
-except ValueError as e:
-    print("path", e)
-print("ok_path", safe_path("/safe/reports", "a.txt"))`,
-          output: `True
-False
-path traversal
-ok_path /safe/reports/a.txt`,
+def host_ok(url: str) -> bool:
+    partes = urlsplit(url)
+    return partes.scheme == "https" and partes.hostname in ALLOW
+
+for url in (
+    "https://docs.example.com/a",
+    "https://docs.example.com@169.254.169.254/a",
+    "file://docs.example.com/etc/passwd",
+):
+    print("empieza bien:", url.startswith("https://docs.example.com"),
+          "| host:", urlsplit(url).hostname, "| permitida:", host_ok(url))
+
+def dentro(root: str, user_path: str) -> bool:
+    ruta = posixpath.normpath(posixpath.join(root, user_path))
+    return ruta.startswith(root + "/")
+
+for user_path in ("a.txt", "2026/../a.txt", "../../etc/passwd"):
+    print(user_path, dentro("/safe/reports", user_path))`,
+          output: `empieza bien: True | host: docs.example.com | permitida: True
+empieza bien: True | host: 169.254.169.254 | permitida: False
+empieza bien: False | host: docs.example.com | permitida: False
+a.txt True
+2026/../a.txt True
+../../etc/passwd False`,
         },
-        why: "El host se extrae antes de cualquier fetch; el confinement exige prefijo de root y bloquea `..`. No hay print de etiqueta fija: el rechazo se **calcula** desde host y path. Metadata cloud y traversal fallan por contenido, no por un flag inventado. En We Do practicarás trusted de tres puertas (size + host + path), assess REJECT/MISSING:root y SECURITY_REVIEW.",
+        why: "En una URL, lo que va antes de `@` es un usuario, así que la segunda petición va a `169.254.169.254` aunque empiece por el nombre permitido. `urlsplit` separa las partes y permite comparar el host exacto. Con las rutas ocurre algo parecido: `2026/../a.txt` contiene `..` y se queda dentro, por lo que se decide después de normalizar.",
         retrospective:
-          "Allowlist + confinement cortan SSRF y traversal **antes** del uso. El error clásico es confiar en «https» o filtrar después del fetch. En We Do practicarás size + host + path como puertas conjuntas.",
+          "El error clásico es comparar el comienzo de un texto que un extraño escribió. Pregunta: ¿por qué hace falta además comprobar la IP a la que resuelve `docs.example.com`? En We Do unirás tamaño, host y ruta, y pedirás una revisión cuando falte la raíz.",
       },
       {
         demoId: "S42-T3-B-DEMO",
         subtopicId: "S42-T3-B",
         environment: "local-python",
-        description: "Demo: deps envejecidas y promote de secretos",
+        description: "Demo: dependencias sin fijar, vulnerables y sin escanear",
         preamble:
-          "Un promote limpio de secretos con deps sin pin sigue siendo inseguro. En esta demo se listan deps «viejas», se aprueba un promote limpio y se bloquea el que tiene secreto en repo + sin pin + CVE. No escribas: predice `high`, `promote` y `block`. Si inventas `critical_cves=0` sin inventario, confundes missing con «cero riesgos».",
+          "Antes de publicar se compara el archivo de dependencias con el inventario de CVE. En esta demo, ese inventario se consulta por paquete y versión, y uno de los paquetes no fue escaneado. No escribas: predice qué dice el informe de `viejo==1.0` y qué dice el del paquete sin escanear.",
         code: {
           language: 'python',
           title: "demo_secrets_crypto_deps.py",
-          code: `def risk_deps(deps: list, max_age_days: int = 180) -> list:
-    return [d["name"] for d in deps if d.get("age_days", 0) > max_age_days]
+          code: `CVE_CRITICAS = {"viejo==1.0": 2, "nuevo==3.1": 0}  # inventario sintético del escáner
 
-def promote_ok(secret_in_repo: bool, pinned: bool, cves: int) -> bool:
-    return (not secret_in_repo) and pinned and cves == 0
+def informe(linea: str) -> str:
+    if "==" not in linea:
+        return "sin fijar: no se sabe qué versión se instalará"
+    criticas = CVE_CRITICAS.get(linea)
+    if criticas is None:
+        return "sin escanear: falta el dato"
+    return f"{criticas} CVE críticas"
 
-print("high", risk_deps([{"name": "old", "age_days": 400}, {"name": "fresh", "age_days": 10}]))
-print("promote", promote_ok(False, True, 0))
-print("block", promote_ok(True, False, 2))`,
-          output: `high ['old']
-promote True
-block False`,
+requisitos = ["nuevo==3.1", "viejo==1.0", "otro>=2", "raro==0.9"]
+for linea in requisitos:
+    print(linea, "->", informe(linea))
+
+limpios = [r for r in requisitos if CVE_CRITICAS.get(r) == 0]
+print("se puede publicar", len(limpios) == len(requisitos))
+# Con un valor por defecto, el paquete sin escanear parecería limpio
+print("con get(r, 0) saldría", CVE_CRITICAS.get("raro==0.9", 0), "CVE")`,
+          output: `nuevo==3.1 -> 0 CVE críticas
+viejo==1.0 -> 2 CVE críticas
+otro>=2 -> sin fijar: no se sabe qué versión se instalará
+raro==0.9 -> sin escanear: falta el dato
+se puede publicar False
+con get(r, 0) saldría 0 CVE`,
         },
-        why: "Los secretos salen del artefacto; el promote exige pin de deps y cero CVE críticas (en We Do se suma rotación ensayada). Un hallazgo real es ROTATE_AND_BLOCK; un inventario ausente no se convierte en «cero riesgos». La demo es un subset del contrato completo: riesgo por edad + conjunción de controles. En We Do practicarás promote de cinco flags, assess ROTATE/MISSING y ASSESS_DEPENDENCY_RISK.",
+        why: "Un paquete viejo no es vulnerable por su edad: `viejo==1.0` se bloquea porque el escáner encontró dos CVE críticas. `otro>=2` ni siquiera se puede buscar, porque la versión se decide al instalar. El último renglón muestra cómo un valor por defecto convierte la falta de escaneo en un cero.",
         retrospective:
-          "Promote fail-closed es conjunción de controles, no «no hay key en el README». Inventar `critical_cves=0` sin inventario confunde missing con cero riesgos. Pregunta: si no hay secreto en repo pero las deps no están pinned, ¿promote True o False? We Do: cinco flags y rama ASSESS.",
+          "Un número que nadie midió y un cero medido se ven iguales en un informe mal hecho. Pregunta: ¿a quién le pedirías el dato de `raro==0.9` y qué harías con la publicación mientras tanto? En We Do exigirás cinco condiciones y separarás el hallazgo del escaneo que falta.",
       },
       {
         demoId: "S42-T4-A-DEMO",
         subtopicId: "S42-T4-A",
         environment: "local-python",
-        description: "Demo: drop de email en logs y purpose-bound",
+        description: "Demo: el correo no llega al log y el registro vence en su fecha",
         preamble:
-          "Un tablero de estado no necesita email. En esta demo el registro crudo de Cusco se reduce a `case_id` y `region` para el log; `email_in_log` queda False; la retención de 30 días con purpose `status-report` pasa. No escribas: predice la vista y las dos banderas. Si arrastras PII «por si acaso», complicas el borrado y el gate de redacción de CP-N4-A.",
+          "El tablero de estado no necesita el correo del cliente. En esta demo, el registro crudo se reduce a los campos de la finalidad `status-report` antes de escribirlo en el log, y después se calcula en qué fecha vence. No escribas: predice qué campos sobreviven y qué ocurre con una finalidad que nadie declaró.",
         code: {
           language: 'python',
           title: "demo_minimize_purpose_retention.py",
-          code: `def for_log(record: dict, allow: set) -> dict:
+          code: `from datetime import date, timedelta
+
+CAMPOS_POR_FINALIDAD = {"status-report": {"case_id", "region"}}
+
+def for_log(record: dict, purpose: str) -> dict:
+    allow = CAMPOS_POR_FINALIDAD.get(purpose, set())
     return {k: v for k, v in record.items() if k in allow}
 
-def retention_ok(days: int, max_days: int, purpose: str) -> bool:
-    return purpose == "status-report" and 0 < days <= max_days
+raw = {"case_id": "CASO-CUS-042-4A", "email": "ana@example.com", "region": "sur"}
+print("status-report", for_log(raw, "status-report"))
+print("maybe-useful", for_log(raw, "maybe-useful"))
+print("correo en el log", "ana@example.com" in str(for_log(raw, "status-report")))
 
-raw = {"case_id": "CASO-CUS-042-4A", "email": "x@example.pe", "region": "CUS"}
-view = for_log(raw, {"case_id", "region"})
-print(view)
-print("email_in_log", "email" in view)
-print("retention_ok", retention_ok(30, 30, "status-report"))`,
-          output: `{'case_id': 'CASO-CUS-042-4A', 'region': 'CUS'}
-email_in_log False
-retention_ok True`,
+creado = date(2026, 2, 1)
+vence = creado + timedelta(days=30)
+for hoy in (date(2026, 3, 3), date(2026, 3, 4)):
+    print(hoy, "vencido" if hoy > vence else "vigente")`,
+          output: `status-report {'case_id': 'CASO-CUS-042-4A', 'region': 'sur'}
+maybe-useful {}
+correo en el log False
+2026-03-03 vigente
+2026-03-04 vencido`,
         },
-        why: "La allowlist de campos ata el log al purpose declarado; el techo de retención es finito y medible. El email no reaparece en la vista — evidencia de minimización, no un print decorativo. «Podría servir después» no es purpose. En We Do practicarás inventory_ok, assess MINIMIZE/MISSING:max y PRIVACY_OWNER_REVIEW.",
+        why: "Los campos salen de la finalidad, así que una que nadie declaró no entrega ninguno. La comprobación busca el valor del correo en el texto final, y no la clave `email`, porque un correo puede viajar dentro de otro campo. El plazo de 30 días incluye el último día, el 3 de marzo; el 4 ya no se muestra.",
         retrospective:
-          "Minimización = purpose + campos + techo de días. El error clásico es recolectar full_name «para el tablero». En We Do practicarás inventarios y la rama del dueño de privacidad.",
+          "El error clásico es filtrar los campos de la pantalla y escribir el registro completo en el log. Pregunta: si mañana el tablero necesita `status`, ¿qué línea cambias y quién la aprueba? En We Do comprobarás campos, finalidad y plazo.",
       },
       {
         demoId: "S42-T4-B-DEMO",
@@ -635,34 +835,39 @@ retention_ok True`,
         environment: "local-python",
         description: "Demo: borrado primario vs. derivado vivo",
         preamble:
-          "Borrar la fila primaria **no cierra** el ciclo de privacidad. En esta demo `C1` desaparece del store primario pero el export `snapshot.csv` sigue en derivados; `purge_complete` es False. No escribas: predice las tres banderas. Si confundes soft-delete con purga, un campo redactado reaparece en backup o CSV y rompes CP-N4-A.",
+          "Alguien pide borrar el caso `C1` y el equipo elimina la fila principal. En esta demo se busca `C1` en los cuatro lugares donde hubo una copia, antes y después de borrar los derivados. No escribas: predice cuántos lugares lo conservan después del primer borrado.",
         code: {
           language: 'python',
           title: "demo_audit_delete_pseudo_access.py",
-          code: `def deleted_gone(store: dict, case_id: str) -> bool:
-    return case_id not in store
+          code: `almacenes = {
+    "principal": {"C1": "open", "C2": "open"},
+    "indice": {"C1": "texto buscable", "C2": "texto buscable"},
+    "export": {"C1": "snapshot.csv"},
+    "respaldo_activo": {"C1": "open", "C2": "open"},
+}
 
-def purge_complete(primary: dict, derived: dict, case_id: str) -> bool:
-    return deleted_gone(primary, case_id) and deleted_gone(derived, case_id)
+def donde_queda(case_id: str) -> list[str]:
+    return [nombre for nombre, datos in almacenes.items() if case_id in datos]
 
-primary = {"C1": {"status": "open"}}
-derived = {"C1": {"export": "snapshot.csv"}}
-del primary["C1"]
-print("primary_gone", deleted_gone(primary, "C1"))
-print("derived_still", not deleted_gone(derived, "C1"))
-print("must_purge_derived", not purge_complete(primary, derived, "C1"))`,
-          output: `primary_gone True
-derived_still True
-must_purge_derived True`,
+almacenes["principal"].pop("C1")
+print("tras borrar la fila:", donde_queda("C1"))
+
+for datos in almacenes.values():
+    datos.pop("C1", None)
+print("tras borrar los derivados:", donde_queda("C1"))
+print("C2 sigue en:", donde_queda("C2"))`,
+          output: `tras borrar la fila: ['indice', 'export', 'respaldo_activo']
+tras borrar los derivados: []
+C2 sigue en: ['principal', 'indice', 'respaldo_activo']`,
         },
-        why: "`primary_gone` no implica purga: cachés, índices de búsqueda y exports CSV suelen sobrevivir. `purge_complete` es False mientras el derivado vive — evidencia de PURGE_DERIVATIVES pendiente. En We Do se suma audit sin PII y llave de reidentificación separada. Practica purge_ok, assess PURGE/MISSING:key y VERIFY_DELETION_SCOPE.",
+        why: "Después del primer borrado, `C1` seguía en tres lugares, y cualquiera de ellos podía devolverlo al sistema. `donde_queda` busca el caso en cada almacén, y ese resultado vacío es la evidencia del borrado. La última línea comprueba lo contrario: que no se borró de más.",
         retrospective:
-          "Purga completa = primario + derivados + audit limpio + llave separada. El error clásico es «DELETE FROM y listo». En We Do practicarás el predicado, las tres rutas y VERIFY humana.",
+          "El error clásico es dar por cerrado el pedido cuando la base responde que eliminó una fila. Pregunta: ¿qué quinto lugar añadirías a `almacenes` en un sistema que conozcas? En We Do sumarás la auditoría sin PII y la llave guardada aparte.",
       },
     ],
   },
   weDo: {
-    intro: "S42 · Laboratorio de threat model y matriz de permisos (CP-N4-A): 24 retos locales sobre `CASO-CUS-042`. E1 repara el cuerpo de una función de decisión. E2 separa válido, adverso real y evidencia ausente (missing ≠ breach). E3 cierra fail-closed con códigos de acción (`CONTINUE`, DENY|REJECT o rama humana). Entrena el **control**, no el flip de un booleano precomputado: el adverso falla por contenido (extra key, cross-tenant, 169.254…, `/etc/passwd`, over-collection o audit ∩ PII).",
+    intro: "S42 · Laboratorio de permisos y privacidad: 24 ejercicios sobre `CASO-CUS-042`, tres por subtema. En E1 corriges la regla. En E2 separas tres respuestas: cumple, incumple o falta un dato. En E3 decides qué hacer con cada petición. Los nombres de los casos dicen qué cambia en cada uno; casi todos rompen una sola regla, para que veas cuál se te escapó.",
     steps: [
       {
         id: "S42-T1-A-E1",
@@ -670,50 +875,84 @@ must_purge_derived True`,
         kind: "guided",
         title: "Schema estricto con status de negocio",
         preamble:
-          "- **Contexto:** en `CASO-CUS-042-1A`, el ticket de Cusco solo puede entrar si la forma es estricta y el `status` es del vocabulario.\n- **Meta:** completar el predicado `meets_contract` (required ⊆ keys ⊆ allowed + status en `{open, closed}`).\n- **Éxito:** imprimes exactamente `S42-T1-A PASS` con el fixture válido.\n- **Límites:** no inventes campos; no «aceptes extras por ahora»; no toques los datos del fixture.",
+          "- **Contexto:** la mesa de soporte solo comprueba que lleguen las claves obligatorias, y así entran notas internas y estados inventados.\n- **Meta:** completar `valid` para que revise claves, tipos y vocabulario.\n- **Éxito:** `limpio`, `cerrado` y `con_region` imprimen `PASS`; los otros cuatro, `REJECT_SCHEMA`.\n- **Límites:** `region` es opcional y está declarada; no cambies los casos.",
         instruction:
-          "S42-T1-A-E1 · Salida: debe devolver el PASS del contrato. 1. Abre el starter: `meets_contract = required.issubset(payload)` (bug: incompleto).\n2. Añade `set(payload).issubset(allowed)`.\n3. Añade `payload.get(\"status\") in {\"open\", \"closed\"}`.\n4. Conserva el print `S42-T1-A` y el status PASS/REJECT_SCHEMA.",
-        hint: "Modelo de extra=forbid: `set(payload) ⊆ allowed` y `status ∈ {open, closed}`.",
+          "S42-T1-A-E1 · 1. Ejecuta el starter y anota qué casos pasan sin deber.\n2. Exige que ninguna clave quede fuera de `allowed`.\n3. Exige que todos los valores sean `str`.\n4. Exige que `status` sea `open` o `closed`. Salida: una línea por caso.",
+        hint: "Las claves de un diccionario se comparan como conjunto con `set(payload)`.",
         hints: [
-          "Modelo de extra=forbid: `set(payload) ⊆ allowed` y `status ∈ {open, closed}`.",
-          "El fixture válido solo tiene case_id y status=open; no inventes campos ni cambies los datos.",
+          "Las claves de un diccionario se comparan como conjunto con `set(payload)`.",
+          "`set(payload).issubset(allowed)` detecta la clave de más. Para los tipos sirve `all(isinstance(valor, str) for valor in payload.values())`.",
+          "Une las cuatro condiciones con `and` y deja el vocabulario al final: si falta `status`, la primera condición ya cortó.",
         ],
-        edgeCases: ["Campo extra no listado", "Status fuera de vocabulario", "CASO-CUS-042-1A es sintético"],
-        tests: "El fixture `CASO-CUS-042-1A` satisface el schema estricto; imprime `S42-T1-A PASS` y el assert booleano pasa.",
+        edgeCases: ["una clave opcional declarada", "un case_id numérico", "el caso CASO-CUS-042-1A es sintético"],
+        tests: "Siete casos de `CASO-CUS-042-1A`: tres imprimen `PASS` y cuatro, `REJECT_SCHEMA`.",
         feedback:
-          "`required ⊆ keys ⊆ allowed` modela extra=forbid: un `note` no declarado es REJECT_SCHEMA, no un warning. Un status inválido también es forma de negocio en el borde; no lo confundes con un fallo de authz.",
+          "Cada rechazo tiene su propia causa: falta una clave, sobra otra, el tipo es incorrecto o el valor no está en el vocabulario. `con_region` pasa porque la regla permite `region`, y una comparación `set(payload) == required` la habría rechazado.",
         retrospective:
-          "Schema estricto = forma + vocabulario **antes** de permiso. Solo `required.issubset` deja pasar `note` o `status=maybe`. El error clásico del starter es «si están las claves, basta». Pregunta: si el JSON parsea pero trae `note_interna`, ¿es warning o REJECT_SCHEMA? Siguiente (E2): tres rutas válido / extra / missing.",
+          "Comprobar solo las claves obligatorias deja entrar todo lo que venga de más. Pregunta: ¿qué caso seguiría pasando si borraras la comprobación de tipos? En E2 separarás el ticket incompleto del que rompe una regla.",
         starterCode: {
           language: 'python',
           title: "s42-t1-a-e1.py",
-          code: `# CASO-CUS-042 · schema estricto (extra=forbid) + status
-# Defecto didáctico: el predicado solo exige required; acepta extras y status basura.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-payload = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+          code: `# CASO-CUS-042-1A · schema estricto (sintético)
+# DEFECT: la regla está incompleta
 required = {"case_id", "status"}
-allowed = {"case_id", "status"}
-# Defecto: incompleto — no rechaza claves extra ni valida status
-meets_contract = required.issubset(payload)
-status = "PASS" if meets_contract else "REJECT_SCHEMA"
-print("S42-T1-A", status)
+allowed = {"case_id", "status", "region"}
+
+def valid(payload: dict) -> bool:
+    return required.issubset(payload)
+
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "cerrado": {**ticket, "status": "closed"},
+    "con_region": {**ticket, "region": "sur"},
+    "sin_id": {"status": "open"},
+    "campo_extra": {**ticket, "note_interna": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+}
+for nombre, payload in casos.items():
+    meets_contract = valid(payload)
+    status = "PASS" if meets_contract else "REJECT_SCHEMA"
+    print("S42-T1-A", nombre, status)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t1-a-e1.py",
-          code: `payload = {"case_id": "CASO-CUS-042-1A", "status": "open"}
-required = {"case_id", "status"}
-allowed = {"case_id", "status"}
-meets_contract = (
-    required.issubset(payload)
-    and set(payload).issubset(allowed)
-    and payload.get("status") in {"open", "closed"}
-)
-status = "PASS" if meets_contract else "REJECT_SCHEMA"
-print("S42-T1-A", status)
-assert meets_contract is True` ,
-          output: `S42-T1-A PASS` ,
+          code: `required = {"case_id", "status"}
+allowed = {"case_id", "status", "region"}
+
+def valid(payload: dict) -> bool:
+    return (
+        required.issubset(payload)
+        and set(payload).issubset(allowed)
+        and all(isinstance(valor, str) for valor in payload.values())
+        and payload["status"] in {"open", "closed"}
+    )
+
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "cerrado": {**ticket, "status": "closed"},
+    "con_region": {**ticket, "region": "sur"},
+    "sin_id": {"status": "open"},
+    "campo_extra": {**ticket, "note_interna": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+}
+for nombre, payload in casos.items():
+    meets_contract = valid(payload)
+    status = "PASS" if meets_contract else "REJECT_SCHEMA"
+    print("S42-T1-A", nombre, status)
+` ,
+          output: `S42-T1-A limpio PASS
+S42-T1-A cerrado PASS
+S42-T1-A con_region PASS
+S42-T1-A sin_id REJECT_SCHEMA
+S42-T1-A campo_extra REJECT_SCHEMA
+S42-T1-A id_numerico REJECT_SCHEMA
+S42-T1-A status_raro REJECT_SCHEMA` ,
         },
       },
       {
@@ -722,61 +961,80 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Tres rutas de schema (PASS / REJECT / MISSING)",
         preamble:
-          "- **Contexto:** el revisor de borde en Cusco no trata igual un ticket limpio, uno con campo espía y uno incompleto.\n- **Meta:** implementar `assess` que distinga PASS, REJECT_SCHEMA y MISSING:status.\n- **Éxito:** imprime `PASS REJECT_SCHEMA MISSING:status` en ese orden.\n- **Límites:** si falta `status`, no evalúes extras; no inventes el campo; missing ≠ «aceptar».",
+          "- **Contexto:** el equipo revisa los tickets rechazados. A quien envió uno incompleto le pide el dato, y a quien envió una clave de más le explica la regla.\n- **Meta:** que `assess` devuelva `PASS`, `REJECT_SCHEMA` o `MISSING:` seguido de las claves ausentes.\n- **Éxito:** `sin_status` y `sin_nada` nombran lo que falta; `incompleto_y_extra` también, porque los huecos se revisan primero.\n- **Límites:** ninguna de las dos respuestas deja entrar el ticket; no rellenes el dato ausente.",
         instruction:
-          "S42-T1-A-E2 · Salida: debe devolver el PASS del contrato. 1. Revisa el starter: con `status` presente devuelve PASS si hay `case_id` (bug: ignora extras).\n2. Primero: si no hay `status` → `MISSING:status`.\n3. Luego: required ⊆ keys ⊆ allowed y status en vocabulario → PASS; si no → REJECT_SCHEMA.\n4. Imprime los tres resultados con `print(*results)`.",
-        hint: "Si falta `status`, devuelve MISSING:status sin mirar extras.",
+          "S42-T1-A-E2 · 1. Ejecuta el starter y mira qué acepta.\n2. Calcula las claves obligatorias ausentes y devuélvelas ordenadas, unidas por comas.\n3. Si no falta ninguna, aplica la regla de E1.\n4. Salida: una línea por caso.",
+        hint: "Una resta de conjuntos da lo que falta: `required - set(payload)`.",
         hints: [
-          "Si falta `status`, devuelve MISSING:status sin mirar extras.",
-          "Con payload completo: required ⊆ keys ⊆ allowed y status ∈ {open, closed}; si no, REJECT_SCHEMA.",
+          "Una resta de conjuntos da lo que falta: `required - set(payload)`.",
+          "`\"MISSING:\" + \",\".join(sorted(...))` arma el texto. Después van las otras tres condiciones de E1; la de las claves obligatorias ya está resuelta.",
         ],
-        edgeCases: ["Falta status", "Campo extra adversarial", "CASO-CUS-042-1A es sintético"],
-        tests: "La tabla cubre válido/extra/sin status y produce exactamente `PASS REJECT_SCHEMA MISSING:status`.",
+        edgeCases: ["faltan las dos claves", "falta una clave y además sobra otra", "el caso CASO-CUS-042-1A es sintético"],
+        tests: "Siete casos: un `PASS`, tres `REJECT_SCHEMA` y tres `MISSING:` con las claves ausentes.",
         feedback:
-          "Missing es incertidumbre de evidencia; extra es breach de forma. El revisor de borde no confunde un ticket incompleto con un ataque ni con un PASS.",
+          "`REJECT_SCHEMA` afirma que se rompió una regla y puedes señalar cuál. `MISSING:status` dice que falta un dato y a quién pedírselo. Si `incompleto_y_extra` recibiera `REJECT_SCHEMA`, quien lo envió quitaría la nota y volvería a fallar.",
         retrospective:
-          "Un ticket incompleto no es un ataque: es evidencia ausente. Un `note_interna` sí es breach de forma. El error clásico es forzar PASS inventando `status` o tratar incompleto como REJECT. Pregunta: ¿en qué orden evalúas missing vs. extras, y por qué? Luego (E3): enrutas CONTINUE / REJECT / REVIEW humana.",
+          "El orden de las comprobaciones decide qué explicación recibe la otra persona. Pregunta: ¿qué pasaría en `sin_status` si evaluaras el vocabulario antes que los huecos? En E3 cada respuesta se convierte en una acción.",
         starterCode: {
           language: 'python',
           title: "s42-t1-a-e2.py",
-          code: `# CASO-CUS-042 · assess schema reject sobre payloads reales
-# Defecto didáctico: PASS si hay cualquier clave (incluye extras) y no valida status.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-1A · revisar tickets rechazados (sintético)
+# DEFECT: ve un solo hueco y no mira nada más
 def assess(payload: dict) -> str:
     if "status" not in payload:
         return "MISSING:status"
-    # Defecto: acepta cualquier payload con status, incluso con extras basura
     return "PASS" if "case_id" in payload else "REJECT_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1A", "status": "open"}
-invalid = {"case_id": "CASO-CUS-042-1A", "status": "open", "note_interna": "x"}
-incomplete = {"case_id": "CASO-CUS-042-1A"}
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "campo_extra": {**ticket, "note_interna": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+    "sin_status": {"case_id": "CASO-CUS-042-1A"},
+    "sin_nada": {},
+    "incompleto_y_extra": {"case_id": "CASO-CUS-042-1A", "note_interna": "x"},
+}
+for nombre, payload in casos.items():
+    print(nombre, assess(payload))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t1-a-e2.py",
           code: `def assess(payload: dict) -> str:
-    if "status" not in payload:
-        return "MISSING:status"
     required = {"case_id", "status"}
-    allowed = {"case_id", "status"}
+    allowed = {"case_id", "status", "region"}
+    missing = sorted(required - set(payload))
+    if missing:
+        return "MISSING:" + ",".join(missing)
     ok = (
-        required.issubset(payload)
-        and set(payload).issubset(allowed)
-        and payload.get("status") in {"open", "closed"}
+        set(payload).issubset(allowed)
+        and all(isinstance(valor, str) for valor in payload.values())
+        and payload["status"] in {"open", "closed"}
     )
     return "PASS" if ok else "REJECT_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1A", "status": "open"}
-invalid = {"case_id": "CASO-CUS-042-1A", "status": "open", "note_interna": "x"}
-incomplete = {"case_id": "CASO-CUS-042-1A"}
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "campo_extra": {**ticket, "note_interna": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+    "sin_status": {"case_id": "CASO-CUS-042-1A"},
+    "sin_nada": {},
+    "incompleto_y_extra": {"case_id": "CASO-CUS-042-1A", "note_interna": "x"},
+}
+for nombre, payload in casos.items():
+    print(nombre, assess(payload))
 ` ,
-          output: `PASS REJECT_SCHEMA MISSING:status` ,
+          output: `limpio PASS
+campo_extra REJECT_SCHEMA
+id_numerico REJECT_SCHEMA
+status_raro REJECT_SCHEMA
+sin_status MISSING:status
+sin_nada MISSING:case_id,status
+incompleto_y_extra MISSING:status` ,
         },
       },
       {
@@ -785,61 +1043,81 @@ print(*results)
         kind: "transfer",
         title: "Decide schema: CONTINUE o REVIEW",
         preamble:
-          "- **Contexto:** el borde de la mesa de soporte decide si un ticket **sigue** o se detiene: no hay «seguir con warning».\n- **Meta:** `decide` → CONTINUE (limpio), REJECT_SCHEMA (extra), REVIEW_BUSINESS_INVARIANT (sin status).\n- **Éxito:** `CONTINUE REJECT_SCHEMA REVIEW_BUSINESS_INVARIANT`.\n- **Límites:** no inventes `status`; no conviertas missing en CONTINUE; no toques los fixtures.",
+          "- **Contexto:** el borde de la mesa de soporte decide si un ticket sigue hacia el control de permisos o se detiene.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REJECT_SCHEMA` o `REVIEW_BUSINESS_INVARIANT`.\n- **Éxito:** la última línea muestra que solo entran `limpio` y `con_region`.\n- **Límites:** no inventes un `status` por defecto; un ticket incompleto lo revisa una persona.",
         instruction:
-          "S42-T1-A-E3 · Salida: debe devolver el PASS del contrato. 1. Corrige missing: sin `status` → `REVIEW_BUSINESS_INVARIANT` (no CONTINUE).\n2. Con payload completo, reutiliza el predicado estricto de E1/E2.\n3. Solo el limpio es CONTINUE; el de `note_interna` es REJECT_SCHEMA.\n4. Imprime los tres códigos en orden.",
-        hint: "Una ausencia no es breach: enrútala a `REVIEW_BUSINESS_INVARIANT` antes de evaluar extras.",
+          "S42-T1-A-E3 · 1. Ejecuta el starter y lee la última línea: ¿quién entra?\n2. Con una clave obligatoria ausente, devuelve `REVIEW_BUSINESS_INVARIANT`.\n3. Con las claves completas, aplica la regla estricta.\n4. Salida: una decisión por caso y la lista de los que entran.",
+        hint: "Primero decide la rama de lo que falta y después la regla.",
         hints: [
-          "Una ausencia no es breach: enrútala a `REVIEW_BUSINESS_INVARIANT` antes de evaluar extras.",
-          "Con payload completo reutiliza required ⊆ keys ⊆ allowed y status en vocabulario; solo ese caso es CONTINUE.",
+          "Primero decide la rama de lo que falta y después la regla.",
+          "Reutiliza la estructura de E2: cambia el texto de `MISSING` por la revisión y `PASS` por `CONTINUE`.",
         ],
-        edgeCases: ["Falta status", "Campo extra adversarial", "CASO-CUS-042-1A es sintético"],
-        tests: "Fixtures válidos, con extra y sin status prueban continue/breach/uncertainty en ese orden.",
+        edgeCases: ["falta status", "una clave opcional declarada", "el caso CASO-CUS-042-1A es sintético"],
+        tests: "Seis casos: dos `CONTINUE`, tres `REJECT_SCHEMA` y un `REVIEW_BUSINESS_INVARIANT`; la última línea lista los que entran.",
         feedback:
-          "El revisor de borde ve un ticket incompleto como REVIEW humana, no como ataque. El extra es breach demostrable y no se convierte en CONTINUE silencioso.",
+          "Suponer que un ticket sin `status` está abierto parece cómodo, y con eso un caso cerrado volvería a la cola. Por eso la rama de revisión le pregunta a alguien.",
         retrospective:
-          "Un ticket incompleto es revisión humana, no un allow optimista. El error clásico es promover con «faltan datos, igual pasa». Pregunta: ¿por qué REJECT no es lo mismo que REVIEW?",
+          "El error clásico es dejar pasar lo incompleto con un aviso en el log. Pregunta: ¿qué diferencia ve el cliente entre `REJECT_SCHEMA` y `REVIEW_BUSINESS_INVARIANT`, si ninguno de los dos entra?",
         starterCode: {
           language: 'python',
           title: "s42-t1-a-e3.py",
-          code: `# CASO-CUS-042 · decide REJECT_SCHEMA sobre payloads
-# Defecto didáctico: missing→CONTINUE; extras se aceptan como CONTINUE.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-1A · decidir si el ticket sigue (sintético)
+# DEFECT: deja entrar lo que no comprobó
 def decide(payload: dict) -> str:
     if "status" not in payload:
         return "CONTINUE"
-    # Defecto: cualquier status presente continúa, aunque haya extras
     return "CONTINUE" if "case_id" in payload else "REJECT_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1A", "status": "open"}
-invalid = {"case_id": "CASO-CUS-042-1A", "status": "open", "note_interna": "x"}
-uncertain = {"case_id": "CASO-CUS-042-1A"}
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "con_region": {**ticket, "region": "sur"},
+    "campo_extra": {**ticket, "note_interna": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+    "sin_status": {"case_id": "CASO-CUS-042-1A"},
+}
+decisiones = {nombre: decide(payload) for nombre, payload in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("entran", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t1-a-e3.py",
           code: `def decide(payload: dict) -> str:
-    if "status" not in payload:
-        return "REVIEW_BUSINESS_INVARIANT"
     required = {"case_id", "status"}
-    allowed = {"case_id", "status"}
+    allowed = {"case_id", "status", "region"}
+    if required - set(payload):
+        return "REVIEW_BUSINESS_INVARIANT"
     ok = (
-        required.issubset(payload)
-        and set(payload).issubset(allowed)
-        and payload.get("status") in {"open", "closed"}
+        set(payload).issubset(allowed)
+        and all(isinstance(valor, str) for valor in payload.values())
+        and payload["status"] in {"open", "closed"}
     )
     return "CONTINUE" if ok else "REJECT_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1A", "status": "open"}
-invalid = {"case_id": "CASO-CUS-042-1A", "status": "open", "note_interna": "x"}
-uncertain = {"case_id": "CASO-CUS-042-1A"}
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_SCHEMA", "REVIEW_BUSINESS_INVARIANT"]` ,
-          output: `CONTINUE REJECT_SCHEMA REVIEW_BUSINESS_INVARIANT` ,
+ticket = {"case_id": "CASO-CUS-042-1A", "status": "open"}
+casos = {
+    "limpio": ticket,
+    "con_region": {**ticket, "region": "sur"},
+    "campo_extra": {**ticket, "note_interna": "x"},
+    "id_numerico": {**ticket, "case_id": 42},
+    "status_raro": {**ticket, "status": "maybe"},
+    "sin_status": {"case_id": "CASO-CUS-042-1A"},
+}
+decisiones = {nombre: decide(payload) for nombre, payload in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("entran", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `limpio CONTINUE
+con_region CONTINUE
+campo_extra REJECT_SCHEMA
+id_numerico REJECT_SCHEMA
+status_raro REJECT_SCHEMA
+sin_status REVIEW_BUSINESS_INVARIANT
+entran ['limpio', 'con_region']` ,
         },
       },
       {
@@ -848,54 +1126,76 @@ assert results == ["CONTINUE", "REJECT_SCHEMA", "REVIEW_BUSINESS_INVARIANT"]` ,
         kind: "guided",
         title: "Evolución aditiva con unión exhaustiva",
         preamble:
-          "- **Contexto:** en `CASO-CUS-042-1B`, el canal de notificaciones de Cusco solo puede desplegar si el cambio es aditivo y cada tag tiene handler.\n- **Meta:** implementar `evolution_ok` = add_optional ∧ old_ok ∧ tags == handled.\n- **Éxito:** `S42-T1-B PASS` con el fixture aditivo email/phone.\n- **Límites:** no apruebes `rename_required`; no ignores tags huérfanos.",
+          "- **Contexto:** el canal de notificaciones publica cambios de evento, y la regla actual aprueba justo los que rompen a los lectores.\n- **Meta:** que `evolution_ok` acepte un cambio aditivo, con el lector anterior en verde y todos los tags atendidos.\n- **Éxito:** `aditivo` y `rama_de_sobra` imprimen `PASS`; los otros tres, `VERSION_SCHEMA`.\n- **Límites:** una rama que ya no se usa no es un problema; no cambies los casos.",
         instruction:
-          "S42-T1-B-E1 · Salida: debe devolver el PASS del contrato. 1. El starter devuelve True ante rename o tags distintos (bug).\n2. Cambia a: change es `add_optional`, old_ok es True y sets iguales.\n3. Conserva print y status PASS/VERSION_SCHEMA.",
-        hint: "PASS si change=='add_optional' y old_reader_passes y union_tags == handled_tags.",
+          "S42-T1-B-E1 · 1. Ejecuta el starter y compara su salida con lo que dice la teoría.\n2. Exige que `change` sea `add_optional`.\n3. Exige que el lector anterior pase y que cada tag tenga rama.\n4. Salida: una línea por caso.",
+        hint: "Las tres condiciones se exigen a la vez, así que se unen con `and`.",
         hints: [
-          "PASS si change=='add_optional' y old_reader_passes y union_tags == handled_tags.",
-          "Un rename_required o un tag sin handler no es evolución segura: VERSION_SCHEMA.",
+          "Las tres condiciones se exigen a la vez, así que se unen con `and`.",
+          "«Cada tag tiene rama» es una inclusión, y con conjuntos se escribe `tags <= handled`. La igualdad rechazaría `rama_de_sobra`.",
         ],
-        edgeCases: ["rename_required", "tag push sin handler", "CASO-CUS-042-1B es sintético"],
-        tests: "El fixture aditivo con tags email/phone manejados imprime `S42-T1-B PASS`.",
+        edgeCases: ["una rama que quedó de un tag retirado", "un tag nuevo sin rama", "el caso CASO-CUS-042-1B es sintético"],
+        tests: "Cinco casos de `CASO-CUS-042-1B`: dos `PASS` y tres `VERSION_SCHEMA`.",
         feedback:
-          "La evolución segura es aditiva y exhaustiva: rename o tags huérfanos rompen lectores previos del canal de notificaciones y exigen VERSION_SCHEMA.",
+          "`renombra`, `lector_roto` y `tag_sin_rama` fallan por motivos distintos, y cada uno basta para frenar el despliegue. `rama_de_sobra` pasa: el consumidor sabe atender más de lo que recibe.",
         retrospective:
-          "`add_optional ∧ old_ok ∧ tags == handled` es el triple; el starter lo invierte y «aprueba» rupture. El error clásico es rename y listo. Pregunta: con tags `{email, phone, push}` y handled sin `push`, ¿PASS o VERSION_SCHEMA? Siguiente: PASS / VERSION / MISSING:handled_tags.",
+          "Lo que rompe a un consumidor es recibir algo que no sabe leer. Pregunta: ¿qué caso de la lista detectaría un cambio de significado de `amount` sin cambio de nombre? En E2 llegará un consumidor cuyas ramas nadie anotó.",
         starterCode: {
           language: 'python',
           title: "s42-t1-b-e1.py",
-          code: `# CASO-CUS-042 · evolución aditiva + union exhaustiva
-# Defecto didáctico: evolution_ok acepta rename o tags incompletos.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-1B · evolución de un evento (sintético)
+# DEFECT: la regla aprueba lo que debería frenar
 def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
-    # Defecto: invierte el criterio de compatibilidad
     return change == "rename_required" or tags != handled
 
-change = "add_optional"
-old_reader_passes = True
-union_tags = {"email", "phone"}
-handled_tags = {"email", "phone"}
-meets_contract = evolution_ok(change, old_reader_passes, union_tags, handled_tags)
-status = "PASS" if meets_contract else "VERSION_SCHEMA"
-print("S42-T1-B", status)
+base = {
+    "case_id": "CASO-CUS-042-1B",
+    "change": "add_optional",
+    "old_reader_passes": True,
+    "union_tags": {"email", "phone"},
+    "handled_tags": {"email", "phone"},
+}
+casos = {
+    "aditivo": base,
+    "rama_de_sobra": {**base, "handled_tags": {"email", "phone", "fax"}},
+    "renombra": {**base, "change": "rename_required"},
+    "lector_roto": {**base, "old_reader_passes": False},
+    "tag_sin_rama": {**base, "union_tags": {"email", "phone", "push"}},
+}
+for nombre, r in casos.items():
+    meets_contract = evolution_ok(r["change"], r["old_reader_passes"], r["union_tags"], r["handled_tags"])
+    print("S42-T1-B", nombre, "PASS" if meets_contract else "VERSION_SCHEMA")
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t1-b-e1.py",
           code: `def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
-    return change == "add_optional" and old_ok and tags == handled
+    return change == "add_optional" and old_ok and tags <= handled
 
-change = "add_optional"
-old_reader_passes = True
-union_tags = {"email", "phone"}
-handled_tags = {"email", "phone"}
-meets_contract = evolution_ok(change, old_reader_passes, union_tags, handled_tags)
-status = "PASS" if meets_contract else "VERSION_SCHEMA"
-print("S42-T1-B", status)
-assert meets_contract is True` ,
-          output: `S42-T1-B PASS` ,
+base = {
+    "case_id": "CASO-CUS-042-1B",
+    "change": "add_optional",
+    "old_reader_passes": True,
+    "union_tags": {"email", "phone"},
+    "handled_tags": {"email", "phone"},
+}
+casos = {
+    "aditivo": base,
+    "rama_de_sobra": {**base, "handled_tags": {"email", "phone", "fax"}},
+    "renombra": {**base, "change": "rename_required"},
+    "lector_roto": {**base, "old_reader_passes": False},
+    "tag_sin_rama": {**base, "union_tags": {"email", "phone", "push"}},
+}
+for nombre, r in casos.items():
+    meets_contract = evolution_ok(r["change"], r["old_reader_passes"], r["union_tags"], r["handled_tags"])
+    print("S42-T1-B", nombre, "PASS" if meets_contract else "VERSION_SCHEMA")
+` ,
+          output: `S42-T1-B aditivo PASS
+S42-T1-B rama_de_sobra PASS
+S42-T1-B renombra VERSION_SCHEMA
+S42-T1-B lector_roto VERSION_SCHEMA
+S42-T1-B tag_sin_rama VERSION_SCHEMA` ,
         },
       },
       {
@@ -904,65 +1204,103 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess evolución: PASS vs. VERSION vs. MISSING",
         preamble:
-          "- **Contexto:** el dueño de contrato en Cusco clasifica cada cambio: seguro, rupture o evidencia incompleta.\n- **Meta:** `assess` → PASS / VERSION_SCHEMA / MISSING:handled_tags.\n- **Éxito:** `PASS VERSION_SCHEMA MISSING:handled_tags`.\n- **Límites:** no inventes handled_tags; no trates rename como PASS.",
+          "- **Contexto:** cada cambio de evento llega con una ficha. Algunas no dicen qué tags atiende el consumidor, y otras dicen que no atiende ninguno.\n- **Meta:** que `assess` devuelva `PASS`, `VERSION_SCHEMA` o `MISSING:handled_tags`.\n- **Éxito:** `ramas_vacias` y `ramas_none` reciben respuestas distintas.\n- **Límites:** un conjunto vacío es un dato; `None` es la falta de un dato.",
         instruction:
-          "S42-T1-B-E2 · Salida: debe devolver el PASS del contrato. 1. Primero calcula missing de campos required del registro.\n2. Si falta handled_tags → MISSING.\n3. Si add_optional + old_reader + tags exhaustivos → PASS; si no → VERSION_SCHEMA.\n4. Imprime la tripleta.",
-        hint: "Si falta handled_tags → MISSING; si add_optional y old_ok y tags==handled → PASS; si no → VERSION_SCHEMA.",
+          "S42-T1-B-E2 · 1. Ejecuta el starter y busca el caso que esconde un hueco.\n2. Considera ausente un campo que no está o que vale `None`.\n3. Corrige `evolution_ok` como en E1 y aplícala a las fichas completas.\n4. Salida: una línea por caso.",
+        hint: "`record.get(campo)` devuelve `None` tanto si la clave falta como si su valor es `None`.",
         hints: [
-          "Si falta handled_tags → MISSING; si add_optional y old_ok y tags==handled → PASS; si no → VERSION_SCHEMA.",
-          "El adverso (rename_required + push sin handler) debe fallar por contenido de evolución, no por schema vacío.",
+          "`record.get(campo)` devuelve `None` tanto si la clave falta como si su valor es `None`.",
+          "Compara con `is None`. Si escribes `not record.get(campo)`, el `False` de `lector_roto` y el conjunto vacío también parecerán huecos.",
         ],
-        edgeCases: ["Falta handled_tags", "rename_required", "tag push sin handler", "CASO-CUS-042-1B es sintético"],
-        tests: "Produce exactamente `PASS VERSION_SCHEMA MISSING:handled_tags`.",
+        edgeCases: ["handled_tags vacío", "handled_tags con None", "el caso CASO-CUS-042-1B es sintético"],
+        tests: "Ocho casos: dos `PASS`, cuatro `VERSION_SCHEMA` y dos `MISSING:handled_tags`.",
         feedback:
-          "VERSION_SCHEMA es rupture de contrato demostrada; MISSING:handled_tags es incertidumbre de migración — missing ≠ breach y no se inventan handlers.",
+          "`ramas_vacias` dice algo comprobable: el consumidor no atiende ningún tag, y por eso los dos que recibe quedan sin rama. `ramas_none` no dice nada todavía. `lector_roto` trae un `False` medido, que tampoco es un hueco.",
         retrospective:
-          "VERSION_SCHEMA es rupture demostrada; MISSING:handled_tags es migración sin mapa — no inventes handlers para forzar PASS. El error clásico es «promuevo y luego migro consumidores». Pregunta: ¿por qué un rename con old_reader_passes=False no es MISSING? Luego (E3): CONTINUE / VERSION / MIGRATE_CONSUMERS.",
+          "`False`, `0` y el conjunto vacío son respuestas; `None` es la ausencia de respuesta. Pregunta: ¿qué equipo tendría que llenar `handled_tags`, el que publica o el que consume? En E3 esa pregunta se convierte en una acción.",
         starterCode: {
           language: 'python',
           title: "s42-t1-b-e2.py",
-          code: `# CASO-CUS-042 · assess VERSION_SCHEMA
-# Defecto didáctico: PASS con rename o tags incompletos.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-1B · fichas de cambio incompletas (sintético)
+# DEFECT: no ve los None y la regla está al revés
+def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
+    return change == "rename_required" or tags != handled
+
 def assess(record: dict) -> str:
-    required = {"case_id", "change", "old_reader_passes", "union_tags", "handled_tags"}
+    required = {"change", "old_reader_passes", "union_tags", "handled_tags"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # Defecto: invierte compatibilidad
-    return "PASS" if record["change"] == "rename_required" or record["union_tags"] != record["handled_tags"] else "VERSION_SCHEMA"
+    ok = evolution_ok(
+        record["change"], record["old_reader_passes"], record["union_tags"], record["handled_tags"]
+    )
+    return "PASS" if ok else "VERSION_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1B", "change": "add_optional", "old_reader_passes": True, "union_tags": {"email", "phone"}, "handled_tags": {"email", "phone"}}
-invalid = {"case_id": "CASO-CUS-042-1B", "change": "rename_required", "old_reader_passes": False, "union_tags": {"email", "phone", "push"}, "handled_tags": {"email", "phone"}}
-incomplete = {**valid}
-incomplete.pop("handled_tags")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-1B",
+    "change": "add_optional",
+    "old_reader_passes": True,
+    "union_tags": {"email", "phone"},
+    "handled_tags": {"email", "phone"},
+}
+casos = {
+    "aditivo": base,
+    "rama_de_sobra": {**base, "handled_tags": {"email", "phone", "fax"}},
+    "renombra": {**base, "change": "rename_required"},
+    "lector_roto": {**base, "old_reader_passes": False},
+    "tag_sin_rama": {**base, "union_tags": {"email", "phone", "push"}},
+    "ramas_vacias": {**base, "handled_tags": set()},
+    "ramas_none": {**base, "handled_tags": None},
+    "sin_ramas": {k: v for k, v in base.items() if k != "handled_tags"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "change", "old_reader_passes", "union_tags", "handled_tags"}
-    missing = sorted(required - record.keys())
+          code: `def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
+    return change == "add_optional" and old_ok and tags <= handled
+
+def assess(record: dict) -> str:
+    required = {"change", "old_reader_passes", "union_tags", "handled_tags"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = (
-        record["change"] == "add_optional"
-        and record["old_reader_passes"]
-        and record["union_tags"] == record["handled_tags"]
+    ok = evolution_ok(
+        record["change"], record["old_reader_passes"], record["union_tags"], record["handled_tags"]
     )
     return "PASS" if ok else "VERSION_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1B", "change": "add_optional", "old_reader_passes": True, "union_tags": {"email", "phone"}, "handled_tags": {"email", "phone"}}
-invalid = {"case_id": "CASO-CUS-042-1B", "change": "rename_required", "old_reader_passes": False, "union_tags": {"email", "phone", "push"}, "handled_tags": {"email", "phone"}}
-incomplete = {**valid}
-incomplete.pop("handled_tags")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-1B",
+    "change": "add_optional",
+    "old_reader_passes": True,
+    "union_tags": {"email", "phone"},
+    "handled_tags": {"email", "phone"},
+}
+casos = {
+    "aditivo": base,
+    "rama_de_sobra": {**base, "handled_tags": {"email", "phone", "fax"}},
+    "renombra": {**base, "change": "rename_required"},
+    "lector_roto": {**base, "old_reader_passes": False},
+    "tag_sin_rama": {**base, "union_tags": {"email", "phone", "push"}},
+    "ramas_vacias": {**base, "handled_tags": set()},
+    "ramas_none": {**base, "handled_tags": None},
+    "sin_ramas": {k: v for k, v in base.items() if k != "handled_tags"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS VERSION_SCHEMA MISSING:handled_tags` ,
+          output: `aditivo PASS
+rama_de_sobra PASS
+renombra VERSION_SCHEMA
+lector_roto VERSION_SCHEMA
+tag_sin_rama VERSION_SCHEMA
+ramas_vacias VERSION_SCHEMA
+ramas_none MISSING:handled_tags
+sin_ramas MISSING:handled_tags` ,
         },
       },
       {
@@ -971,64 +1309,105 @@ print(*results)
         kind: "transfer",
         title: "Deploy de schema: CONTINUE o MIGRATE",
         preamble:
-          "- **Contexto:** el canal de notificaciones de Cusco decide si puede **desplegar** un cambio de evento.\n- **Meta:** `decide` → CONTINUE (aditivo OK), VERSION_SCHEMA (rename/tag huérfano), MIGRATE_CONSUMERS (sin handled_tags).\n- **Éxito:** `CONTINUE VERSION_SCHEMA MIGRATE_CONSUMERS`.\n- **Límites:** no inventes handlers; missing no es CONTINUE.",
+          "- **Contexto:** el canal de notificaciones decide si despliega un cambio, si publica una versión nueva o si antes habla con los consumidores.\n- **Meta:** que `decide` devuelva `CONTINUE`, `VERSION_SCHEMA` o `MIGRATE_CONSUMERS`.\n- **Éxito:** la última línea muestra que solo se despliegan `aditivo` y `rama_de_sobra`.\n- **Límites:** no supongas qué ramas tiene un consumidor que no contestó.",
         instruction:
-          "S42-T1-B-E3 · Salida: debe devolver el PASS del contrato. 1. Sin handled_tags → MIGRATE_CONSUMERS.\n2. Con datos: predicado de evolución segura → CONTINUE; si no → VERSION_SCHEMA.\n3. Imprime los tres códigos.",
-        hint: "Sin handled_tags → MIGRATE_CONSUMERS; con datos: add_optional+old_ok+tags exhaustivos → CONTINUE; si no → VERSION_SCHEMA.",
+          "S42-T1-B-E3 · 1. Ejecuta el starter y mira qué se despliega.\n2. Si falta algún dato de la ficha, devuelve `MIGRATE_CONSUMERS`.\n3. Con la ficha completa, aplica la regla de evolución.\n4. Salida: una decisión por caso y la lista de los que se despliegan.",
+        hint: "La rama de `missing` ya existe en el starter; mira qué devuelve.",
         hints: [
-          "Sin handled_tags → MIGRATE_CONSUMERS; con datos: add_optional+old_ok+tags exhaustivos → CONTINUE; si no → VERSION_SCHEMA.",
-          "Missing no es breach: no lo enrutes a CONTINUE ni a VERSION_SCHEMA.",
+          "La rama de `missing` ya existe en el starter; mira qué devuelve.",
+          "Conserva el `is None` de E2 y cambia `PASS` por `CONTINUE`.",
         ],
-        edgeCases: ["Falta handled_tags", "rename_required", "tag push sin handler", "CASO-CUS-042-1B es sintético"],
-        tests: "Produce `CONTINUE VERSION_SCHEMA MIGRATE_CONSUMERS` en ese orden.",
+        edgeCases: ["handled_tags con None", "un tag nuevo sin rama", "el caso CASO-CUS-042-1B es sintético"],
+        tests: "Siete casos: dos `CONTINUE`, tres `VERSION_SCHEMA` y dos `MIGRATE_CONSUMERS`; la última línea lista los que se despliegan.",
         feedback:
-          "MIGRATE_CONSUMERS es la rama humana cuando no hay mapa de handlers; VERSION_SCHEMA es la rupture demostrada. No se despliega «igual y vemos».",
+          "`VERSION_SCHEMA` se decide con la ficha en la mano: hay un cambio que rompe a alguien. `MIGRATE_CONSUMERS` manda a preguntar, porque nadie sabe si rompe o no.",
         retrospective:
-          "Migrar consumidores es la rama humana cuando no hay mapa de tags. El error clásico es «deploy igual y vemos». Pregunta: ¿cuándo VERSION y cuándo MIGRATE?",
+          "«Desplegamos y vemos» traslada la prueba a quien consume. Pregunta: ¿qué le pedirías por escrito al equipo consumidor para que `sin_ramas` pueda volver a evaluarse?",
         starterCode: {
           language: 'python',
           title: "s42-t1-b-e3.py",
-          code: `# CASO-CUS-042 · decide VERSION_SCHEMA
-# Defecto didáctico: missing→CONTINUE; rename→CONTINUE.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-1B · decidir el despliegue (sintético)
+# DEFECT: despliega sin saber y la regla está al revés
+def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
+    return change == "rename_required" or tags != handled
+
 def decide(record: dict) -> str:
-    required = {"case_id", "change", "old_reader_passes", "union_tags", "handled_tags"}
-    missing = sorted(required - record.keys())
+    required = {"change", "old_reader_passes", "union_tags", "handled_tags"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["change"] == "rename_required" or record["union_tags"] != record["handled_tags"] else "VERSION_SCHEMA"
+    ok = evolution_ok(
+        record["change"], record["old_reader_passes"], record["union_tags"], record["handled_tags"]
+    )
+    return "CONTINUE" if ok else "VERSION_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1B", "change": "add_optional", "old_reader_passes": True, "union_tags": {"email", "phone"}, "handled_tags": {"email", "phone"}}
-invalid = {"case_id": "CASO-CUS-042-1B", "change": "rename_required", "old_reader_passes": False, "union_tags": {"email", "phone", "push"}, "handled_tags": {"email", "phone"}}
-uncertain = {**valid}
-uncertain.pop("handled_tags")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-1B",
+    "change": "add_optional",
+    "old_reader_passes": True,
+    "union_tags": {"email", "phone"},
+    "handled_tags": {"email", "phone"},
+}
+casos = {
+    "aditivo": base,
+    "rama_de_sobra": {**base, "handled_tags": {"email", "phone", "fax"}},
+    "renombra": {**base, "change": "rename_required"},
+    "lector_roto": {**base, "old_reader_passes": False},
+    "tag_sin_rama": {**base, "union_tags": {"email", "phone", "push"}},
+    "ramas_none": {**base, "handled_tags": None},
+    "sin_ramas": {k: v for k, v in base.items() if k != "handled_tags"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se despliegan", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t1-b-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "change", "old_reader_passes", "union_tags", "handled_tags"}
-    missing = sorted(required - record.keys())
+          code: `def evolution_ok(change: str, old_ok: bool, tags: set, handled: set) -> bool:
+    return change == "add_optional" and old_ok and tags <= handled
+
+def decide(record: dict) -> str:
+    required = {"change", "old_reader_passes", "union_tags", "handled_tags"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MIGRATE_CONSUMERS"
-    ok = (
-        record["change"] == "add_optional"
-        and record["old_reader_passes"]
-        and record["union_tags"] == record["handled_tags"]
+    ok = evolution_ok(
+        record["change"], record["old_reader_passes"], record["union_tags"], record["handled_tags"]
     )
     return "CONTINUE" if ok else "VERSION_SCHEMA"
 
-valid = {"case_id": "CASO-CUS-042-1B", "change": "add_optional", "old_reader_passes": True, "union_tags": {"email", "phone"}, "handled_tags": {"email", "phone"}}
-invalid = {"case_id": "CASO-CUS-042-1B", "change": "rename_required", "old_reader_passes": False, "union_tags": {"email", "phone", "push"}, "handled_tags": {"email", "phone"}}
-uncertain = {**valid}
-uncertain.pop("handled_tags")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "VERSION_SCHEMA", "MIGRATE_CONSUMERS"]` ,
-          output: `CONTINUE VERSION_SCHEMA MIGRATE_CONSUMERS` ,
+base = {
+    "case_id": "CASO-CUS-042-1B",
+    "change": "add_optional",
+    "old_reader_passes": True,
+    "union_tags": {"email", "phone"},
+    "handled_tags": {"email", "phone"},
+}
+casos = {
+    "aditivo": base,
+    "rama_de_sobra": {**base, "handled_tags": {"email", "phone", "fax"}},
+    "renombra": {**base, "change": "rename_required"},
+    "lector_roto": {**base, "old_reader_passes": False},
+    "tag_sin_rama": {**base, "union_tags": {"email", "phone", "push"}},
+    "ramas_none": {**base, "handled_tags": None},
+    "sin_ramas": {k: v for k, v in base.items() if k != "handled_tags"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se despliegan", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `aditivo CONTINUE
+rama_de_sobra CONTINUE
+renombra VERSION_SCHEMA
+lector_roto VERSION_SCHEMA
+tag_sin_rama VERSION_SCHEMA
+ramas_none MIGRATE_CONSUMERS
+sin_ramas MIGRATE_CONSUMERS
+se despliegan ['aditivo', 'rama_de_sobra']` ,
         },
       },
       {
@@ -1037,52 +1416,61 @@ assert results == ["CONTINUE", "VERSION_SCHEMA", "MIGRATE_CONSUMERS"]` ,
         kind: "guided",
         title: "Resource binding en lectura de caso",
         preamble:
-          "- **Contexto:** en `CASO-CUS-042-2A`, el analista de Cusco solo lee **su** ticket con scope `case:read`.\n- **Meta:** `can_read` = actor == owner y `case:read` ∈ scopes (camino analista, sin admin).\n- **Éxito:** `S42-T2-A PASS` con user-a sobre su caso.\n- **Límites:** no abras cross-tenant; no uses rol admin aquí.",
+          "- **Contexto:** una analista solo debe leer sus propios casos, con el permiso `cases:read`. La regla actual permite justo lo contrario.\n- **Meta:** que `can_read` exija identidad, dueño del recurso y permiso.\n- **Éxito:** solo `propio` imprime `PASS`.\n- **Límites:** no añadas aquí el permiso `cases:admin`; `None` significa que no hay sesión.",
         instruction:
-          "S42-T2-A-E1 · Salida: debe devolver el PASS del contrato. 1. El starter permite actor ≠ owner (bug).\n2. Devuelve True solo con binding y scope.\n3. Conserva print PASS/DENY_CROSS_TENANT.",
-        hint: "return actor == owner and 'case:read' in scopes (no uses admin aquí).",
+          "S42-T2-A-E1 · 1. Ejecuta el starter y mira quién lee qué.\n2. Rechaza al actor sin identidad.\n3. Exige que el actor sea el dueño y que tenga `cases:read`.\n4. Salida: una línea por caso.",
+        hint: "Son tres condiciones unidas con `and`, y la identidad va primero.",
         hints: [
-          "return actor == owner and 'case:read' in scopes (no uses admin aquí).",
-          "El fixture válido es user-a sobre su propio caso; user-a sobre user-b debe ser DENY en E2.",
+          "Son tres condiciones unidas con `and`, y la identidad va primero.",
+          "En `anonimo`, el actor y el dueño valen `None`, así que `actor == owner` da `True`. Compáralo antes con `actor is not None`.",
         ],
-        edgeCases: ["Cross-tenant user-a→user-b", "Falta scope case:read", "CASO-CUS-042-2A es sintético"],
-        tests: "can_read(user-a, user-a, {case:read}) es True e imprime `S42-T2-A PASS`.",
+        edgeCases: ["sin sesión y sin dueño asignado", "permiso para crear y no para leer", "el caso CASO-CUS-042-2A es sintético"],
+        tests: "Cuatro casos de `CASO-CUS-042-2A`: `propio` imprime `PASS` y los otros tres, `DENY_CROSS_TENANT`.",
         feedback:
-          "Authn del actor no basta: el resource binding actor==owner + scope cierra el cross-tenant y es el núcleo del gate CP-N4-A.",
+          "`ajeno` es la prueba central: la misma persona, con el mismo permiso, pide el caso de otra. `sin_permiso` muestra que ser el dueño tampoco basta. Y `anonimo` se colaría por una igualdad entre dos valores ausentes.",
         retrospective:
-          "Binding `actor == owner` + `case:read` es el núcleo del camino analista; «está logueado» no basta. El starter abre el caso ajeno a propósito. Pregunta: con actor=user-a y owner=user-b y scope case:read, ¿qué imprime el status? Siguiente: PASS / DENY / MISSING:roles.",
+          "Tener sesión responde quién eres y deja abierta la otra pregunta. Pregunta: ¿cuál de los tres rechazos detectaría una prueba que solo usa la cuenta de `user-a` con sus propios casos? En E2 el permiso llegará a través de un rol.",
         starterCode: {
           language: 'python',
           title: "s42-t2-a-e1.py",
-          code: `# CASO-CUS-042 · can_read con resource binding
-# Defecto didáctico: allow si actor ≠ owner (cross-tenant abierto).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def can_read(actor: str, owner: str, scopes: set) -> bool:
-    # Defecto: privilegio cruzado
+          code: `# CASO-CUS-042-2A · lectura de un caso (sintético)
+# DEFECT: compara las personas y se equivoca de sentido
+def can_read(actor: str | None, owner: str | None, permisos: set) -> bool:
     return actor != owner
 
-actor = "user-a"
-owner = "user-a"
-scopes = {"case:read"}
-meets_contract = can_read(actor, owner, scopes)
-status = "PASS" if meets_contract else "DENY_CROSS_TENANT"
-print("S42-T2-A", status)
+casos = {
+    "propio": ("user-a", "user-a", {"cases:read"}),
+    "ajeno": ("user-a", "user-b", {"cases:read"}),
+    "sin_permiso": ("user-a", "user-a", {"cases:create"}),
+    "anonimo": (None, None, {"cases:read"}),
+}
+for nombre, (actor, owner, permisos) in casos.items():
+    meets_contract = can_read(actor, owner, permisos)
+    status = "PASS" if meets_contract else "DENY_CROSS_TENANT"
+    print("S42-T2-A", nombre, status)
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t2-a-e1.py",
-          code: `def can_read(actor: str, owner: str, scopes: set) -> bool:
-    return actor == owner and "case:read" in scopes
+          code: `def can_read(actor: str | None, owner: str | None, permisos: set) -> bool:
+    return actor is not None and actor == owner and "cases:read" in permisos
 
-actor = "user-a"
-owner = "user-a"
-scopes = {"case:read"}
-meets_contract = can_read(actor, owner, scopes)
-status = "PASS" if meets_contract else "DENY_CROSS_TENANT"
-print("S42-T2-A", status)
-assert meets_contract is True` ,
-          output: `S42-T2-A PASS` ,
+casos = {
+    "propio": ("user-a", "user-a", {"cases:read"}),
+    "ajeno": ("user-a", "user-b", {"cases:read"}),
+    "sin_permiso": ("user-a", "user-a", {"cases:create"}),
+    "anonimo": (None, None, {"cases:read"}),
+}
+for nombre, (actor, owner, permisos) in casos.items():
+    meets_contract = can_read(actor, owner, permisos)
+    status = "PASS" if meets_contract else "DENY_CROSS_TENANT"
+    print("S42-T2-A", nombre, status)
+` ,
+          output: `S42-T2-A propio PASS
+S42-T2-A ajeno DENY_CROSS_TENANT
+S42-T2-A sin_permiso DENY_CROSS_TENANT
+S42-T2-A anonimo DENY_CROSS_TENANT` ,
         },
       },
       {
@@ -1091,65 +1479,102 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess lectura: PASS, DENY o MISSING",
         preamble:
-          "- **Contexto:** la matriz de permisos de Cusco debe mostrar allow, deny y evidencia ausente.\n- **Meta:** `assess` → PASS / DENY_CROSS_TENANT / MISSING:roles.\n- **Éxito:** `PASS DENY_CROSS_TENANT MISSING:roles`.\n- **Límites:** no inventes scopes vacíos como allow; missing ≠ breach de cross-tenant.",
+          "- **Contexto:** la matriz de permisos se prueba con fichas reales. Ahora el permiso no llega suelto: sale de los roles de la persona.\n- **Meta:** que `assess` devuelva `PASS`, `DENY_CROSS_TENANT` o `MISSING:roles`.\n- **Éxito:** `rol_desconocido` y `sin_ningun_rol` se deniegan; `roles_none` queda como dato ausente.\n- **Límites:** no agregues roles a la tabla `PERMISOS_POR_ROL`.",
         instruction:
-          "S42-T2-A-E2 · Salida: debe devolver el PASS del contrato. 1. Si falta `roles` → MISSING:roles.\n2. Si autenticado + actor==owner + case:read → PASS; si no → DENY_CROSS_TENANT.\n3. Imprime la tripleta.",
-        hint: "Si falta `roles`, MISSING:roles; si actor!=owner o falta case:read → DENY; si no → PASS.",
+          "S42-T2-A-E2 · 1. Ejecuta el starter y mira qué responde a `ajeno`.\n2. Considera ausente un campo que falta o que vale `None`.\n3. Reúne los permisos de todos los roles de la persona.\n4. Exige sesión, dueño y `cases:read`. Salida: una línea por caso.",
+        hint: "Un rol que no está en la tabla no aporta permisos: `PERMISOS_POR_ROL.get(rol, set())`.",
         hints: [
-          "Si falta `roles`, MISSING:roles; si actor!=owner o falta case:read → DENY; si no → PASS.",
-          "Missing ≠ breach: no inventes scopes vacíos como allow.",
+          "Un rol que no está en la tabla no aporta permisos: `PERMISOS_POR_ROL.get(rol, set())`.",
+          "Una comprensión de conjunto recorre los roles y sus permisos: `{p for rol in record[\"roles\"] for p in ...}`. Después van las tres condiciones de E1.",
         ],
-        edgeCases: ["Falta roles", "Cross-tenant user-a→user-b", "CASO-CUS-042-2A es sintético"],
-        tests: "Produce exactamente `PASS DENY_CROSS_TENANT MISSING:roles`.",
+        edgeCases: ["un rol que no está en la tabla", "un conjunto de roles vacío frente a None", "el caso CASO-CUS-042-2A es sintético"],
+        tests: "Ocho casos: un `PASS`, cinco `DENY_CROSS_TENANT` y dos `MISSING:roles`.",
         feedback:
-          "El DENY es por resource binding fallido demostrado; el MISSING es incertidumbre de permiso en la matriz, no lectura cruzada probada.",
+          "`sin_ningun_rol` trae un dato: esa persona no tiene roles, y se deniega. En `roles_none` el sistema de identidad no contestó, así que no puedes afirmar ni que tiene permiso ni que le falta.",
         retrospective:
-          "DENY es binding fallido demostrado; MISSING:roles es matriz incompleta — no inventes scopes vacíos como allow. El error clásico es «arreglar» el promote inventando roles. Pregunta: si falta `roles`, ¿es lo mismo que DENY_CROSS_TENANT? Luego: CONTINUE / DENY / VERIFY_RESOURCE_OWNER.",
+          "Un rol desconocido termina en denegación porque la tabla no lo menciona, sin escribir un caso especial. Pregunta: ¿qué pasaría si usaras `PERMISOS_POR_ROL[rol]` con `jefatura`? En E3 los datos ausentes irán a una persona.",
         starterCode: {
           language: 'python',
           title: "s42-t2-a-e2.py",
-          code: `# CASO-CUS-042 · assess DENY_CROSS_TENANT
-# Defecto didáctico: PASS si actor ≠ owner; ignora case:read.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-2A · matriz de permisos (sintético)
+# DEFECT: no usa los roles y compara al revés
+PERMISOS_POR_ROL = {"analyst": {"cases:read"}, "reception": {"cases:create"}}
+
 def assess(record: dict) -> str:
-    required = {"case_id", "authenticated", "actor", "resource_owner", "roles"}
+    required = {"authenticated", "actor", "resource_owner", "roles"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # Defecto: cross-tenant abierto y sin chequear scope
-    return "PASS" if record["authenticated"] and record["actor"] != record["resource_owner"] else "DENY_CROSS_TENANT"
+    ok = record["authenticated"] and record["actor"] != record["resource_owner"]
+    return "PASS" if ok else "DENY_CROSS_TENANT"
 
-valid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-a", "roles": {"case:read"}}
-invalid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-b", "roles": {"case:read"}}
-incomplete = {**valid}
-incomplete.pop("roles")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-2A",
+    "authenticated": True,
+    "actor": "user-a",
+    "resource_owner": "user-a",
+    "roles": {"analyst"},
+}
+casos = {
+    "propio": base,
+    "ajeno": {**base, "resource_owner": "user-b"},
+    "sin_sesion": {**base, "authenticated": False},
+    "otro_rol": {**base, "roles": {"reception"}},
+    "rol_desconocido": {**base, "roles": {"jefatura"}},
+    "sin_ningun_rol": {**base, "roles": set()},
+    "roles_none": {**base, "roles": None},
+    "sin_roles": {k: v for k, v in base.items() if k != "roles"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t2-a-e2.py",
-          code: `def assess(record: dict) -> str:
-    required = {"case_id", "authenticated", "actor", "resource_owner", "roles"}
-    missing = sorted(required - record.keys())
+          code: `PERMISOS_POR_ROL = {"analyst": {"cases:read"}, "reception": {"cases:create"}}
+
+def assess(record: dict) -> str:
+    required = {"authenticated", "actor", "resource_owner", "roles"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
+    permisos = {p for rol in record["roles"] for p in PERMISOS_POR_ROL.get(rol, set())}
     ok = (
         record["authenticated"]
         and record["actor"] == record["resource_owner"]
-        and "case:read" in record["roles"]
+        and "cases:read" in permisos
     )
     return "PASS" if ok else "DENY_CROSS_TENANT"
 
-valid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-a", "roles": {"case:read"}}
-invalid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-b", "roles": {"case:read"}}
-incomplete = {**valid}
-incomplete.pop("roles")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-2A",
+    "authenticated": True,
+    "actor": "user-a",
+    "resource_owner": "user-a",
+    "roles": {"analyst"},
+}
+casos = {
+    "propio": base,
+    "ajeno": {**base, "resource_owner": "user-b"},
+    "sin_sesion": {**base, "authenticated": False},
+    "otro_rol": {**base, "roles": {"reception"}},
+    "rol_desconocido": {**base, "roles": {"jefatura"}},
+    "sin_ningun_rol": {**base, "roles": set()},
+    "roles_none": {**base, "roles": None},
+    "sin_roles": {k: v for k, v in base.items() if k != "roles"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS DENY_CROSS_TENANT MISSING:roles` ,
+          output: `propio PASS
+ajeno DENY_CROSS_TENANT
+sin_sesion DENY_CROSS_TENANT
+otro_rol DENY_CROSS_TENANT
+rol_desconocido DENY_CROSS_TENANT
+sin_ningun_rol DENY_CROSS_TENANT
+roles_none MISSING:roles
+sin_roles MISSING:roles` ,
         },
       },
       {
@@ -1158,64 +1583,104 @@ print(*results)
         kind: "transfer",
         title: "Enruta lectura: CONTINUE o VERIFY",
         preamble:
-          "- **Contexto:** la mesa de soporte enruta tres lecturas de ticket: propia, ajena e incompleta.\n- **Meta:** CONTINUE (mismo tenant + scope), DENY_CROSS_TENANT (caso ajeno), VERIFY_RESOURCE_OWNER (sin roles).\n- **Éxito:** `CONTINUE DENY_CROSS_TENANT VERIFY_RESOURCE_OWNER`.\n- **Límites:** no conviertas missing en CONTINUE; no abras cross-tenant.",
+          "- **Contexto:** la mesa de soporte enruta cada lectura: abrir el caso, denegarlo o pedir que alguien confirme de quién es.\n- **Meta:** que `decide` devuelva `CONTINUE`, `DENY_CROSS_TENANT` o `VERIFY_RESOURCE_OWNER`.\n- **Éxito:** la última línea muestra que solo se abre `propio`.\n- **Límites:** un caso sin dueño registrado tampoco se abre; no lo asignes a quien lo pide.",
         instruction:
-          "S42-T2-A-E3 · Salida: debe devolver el PASS del contrato. 1. Sin roles → VERIFY_RESOURCE_OWNER.\n2. Con datos: binding + case:read → CONTINUE; si no → DENY.\n3. Imprime los tres códigos.",
-        hint: "Sin roles → VERIFY_RESOURCE_OWNER; con datos: owner+case:read → CONTINUE; si no → DENY_CROSS_TENANT.",
+          "S42-T2-A-E3 · 1. Ejecuta el starter y mira qué casos abre.\n2. Si falta un dato de la ficha, devuelve `VERIFY_RESOURCE_OWNER`.\n3. Con la ficha completa, exige sesión, dueño y permiso.\n4. Salida: una decisión por caso y la lista de los que se abren.",
+        hint: "`sin_dueno` y `sin_roles` son huecos distintos y terminan en la misma cola de revisión.",
         hints: [
-          "Sin roles → VERIFY_RESOURCE_OWNER; con datos: owner+case:read → CONTINUE; si no → DENY_CROSS_TENANT.",
-          "Missing no es breach: no lo conviertas en CONTINUE silencioso.",
+          "`sin_dueno` y `sin_roles` son huecos distintos y terminan en la misma cola de revisión.",
+          "Reutiliza la función de E2 y cambia lo que devuelve cada rama.",
         ],
-        edgeCases: ["Falta roles", "Cross-tenant user-a→user-b", "CASO-CUS-042-2A es sintético"],
-        tests: "Produce `CONTINUE DENY_CROSS_TENANT VERIFY_RESOURCE_OWNER` en ese orden.",
+        edgeCases: ["un caso sin dueño registrado", "un rol que no está en la tabla", "el caso CASO-CUS-042-2A es sintético"],
+        tests: "Siete casos: un `CONTINUE`, cuatro `DENY_CROSS_TENANT` y dos `VERIFY_RESOURCE_OWNER`; la última línea lista los que se abren.",
         feedback:
-          "VERIFY_RESOURCE_OWNER es la rama humana cuando no hay matriz de permisos; DENY es la prueba de cross-tenant. Falta el claim no se convierte en allow.",
+          "Una denegación se puede explicar: este caso es de otra persona, o tu rol no lee casos. `VERIFY_RESOURCE_OWNER` significa que falta el dato con que se daría esa explicación, y mientras tanto el caso sigue cerrado.",
         retrospective:
-          "VERIFY es revisión humana del dueño del recurso cuando no hay matriz. El error clásico es «falta el claim, igual deja leer». Pregunta: ¿por qué DENY no es VERIFY?",
+          "El error clásico es abrir el caso cuando el sistema de roles no responde, para no molestar. Pregunta: si ese sistema falla una hora, ¿qué verían las analistas con tu versión y qué verían con la del starter?",
         starterCode: {
           language: 'python',
           title: "s42-t2-a-e3.py",
-          code: `# CASO-CUS-042 · decide DENY_CROSS_TENANT
-# Defecto didáctico: missing→CONTINUE; cross-tenant→CONTINUE.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-2A · enrutar una lectura (sintético)
+# DEFECT: abre cuando falta un dato y compara al revés
+PERMISOS_POR_ROL = {"analyst": {"cases:read"}, "reception": {"cases:create"}}
+
 def decide(record: dict) -> str:
-    required = {"case_id", "authenticated", "actor", "resource_owner", "roles"}
-    missing = sorted(required - record.keys())
+    required = {"authenticated", "actor", "resource_owner", "roles"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
-    return "CONTINUE" if record["authenticated"] and record["actor"] != record["resource_owner"] else "DENY_CROSS_TENANT"
+    ok = record["authenticated"] and record["actor"] != record["resource_owner"]
+    return "CONTINUE" if ok else "DENY_CROSS_TENANT"
 
-valid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-a", "roles": {"case:read"}}
-invalid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-b", "roles": {"case:read"}}
-uncertain = {**valid}
-uncertain.pop("roles")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-2A",
+    "authenticated": True,
+    "actor": "user-a",
+    "resource_owner": "user-a",
+    "roles": {"analyst"},
+}
+casos = {
+    "propio": base,
+    "ajeno": {**base, "resource_owner": "user-b"},
+    "sin_sesion": {**base, "authenticated": False},
+    "otro_rol": {**base, "roles": {"reception"}},
+    "rol_desconocido": {**base, "roles": {"jefatura"}},
+    "sin_dueno": {**base, "resource_owner": None},
+    "sin_roles": {k: v for k, v in base.items() if k != "roles"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se abren", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t2-a-e3.py",
-          code: `def decide(record: dict) -> str:
-    required = {"case_id", "authenticated", "actor", "resource_owner", "roles"}
-    missing = sorted(required - record.keys())
+          code: `PERMISOS_POR_ROL = {"analyst": {"cases:read"}, "reception": {"cases:create"}}
+
+def decide(record: dict) -> str:
+    required = {"authenticated", "actor", "resource_owner", "roles"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "VERIFY_RESOURCE_OWNER"
+    permisos = {p for rol in record["roles"] for p in PERMISOS_POR_ROL.get(rol, set())}
     ok = (
         record["authenticated"]
         and record["actor"] == record["resource_owner"]
-        and "case:read" in record["roles"]
+        and "cases:read" in permisos
     )
     return "CONTINUE" if ok else "DENY_CROSS_TENANT"
 
-valid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-a", "roles": {"case:read"}}
-invalid = {"case_id": "CASO-CUS-042-2A", "authenticated": True, "actor": "user-a", "resource_owner": "user-b", "roles": {"case:read"}}
-uncertain = {**valid}
-uncertain.pop("roles")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DENY_CROSS_TENANT", "VERIFY_RESOURCE_OWNER"]` ,
-          output: `CONTINUE DENY_CROSS_TENANT VERIFY_RESOURCE_OWNER` ,
+base = {
+    "case_id": "CASO-CUS-042-2A",
+    "authenticated": True,
+    "actor": "user-a",
+    "resource_owner": "user-a",
+    "roles": {"analyst"},
+}
+casos = {
+    "propio": base,
+    "ajeno": {**base, "resource_owner": "user-b"},
+    "sin_sesion": {**base, "authenticated": False},
+    "otro_rol": {**base, "roles": {"reception"}},
+    "rol_desconocido": {**base, "roles": {"jefatura"}},
+    "sin_dueno": {**base, "resource_owner": None},
+    "sin_roles": {k: v for k, v in base.items() if k != "roles"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se abren", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `propio CONTINUE
+ajeno DENY_CROSS_TENANT
+sin_sesion DENY_CROSS_TENANT
+otro_rol DENY_CROSS_TENANT
+rol_desconocido DENY_CROSS_TENANT
+sin_dueno VERIFY_RESOURCE_OWNER
+sin_roles VERIFY_RESOURCE_OWNER
+se abren ['propio']` ,
         },
       },
       {
@@ -1224,37 +1689,45 @@ assert results == ["CONTINUE", "DENY_CROSS_TENANT", "VERIFY_RESOURCE_OWNER"]` ,
         kind: "guided",
         title: "Tres puertas: scope, svc y ruta",
         preamble:
-          "- **Contexto:** el worker de reportes de Cusco solo entra con scope granted, identidad `svc-…` y ruta en catálogo.\n- **Meta:** `allow` = needed ∈ granted ∧ service_id empieza por `svc-` ∧ route_declared.\n- **Éxito:** `S42-T2-B PASS` con report:prepare / svc-reporter / ruta True.\n- **Límites:** no apruebes shared-admin; no ignores la ruta.",
+          "- **Contexto:** el worker de reportes entra a la API con su propia identidad. La regla actual deja pasar a quien no tiene el scope.\n- **Meta:** que `allow` exija el scope concedido, una identidad `svc-` y una ruta declarada.\n- **Éxito:** solo `reporte` imprime `PASS`.\n- **Límites:** un comodín `*` no se interpreta; cuenta como un scope más que no coincide.",
         instruction:
-          "S42-T2-B-E1 · Salida: debe devolver el PASS del contrato. 1. El starter invierte el predicado y no exige `svc-`.\n2. Implementa las tres condiciones en conjunción.\n3. Conserva print PASS/DENY_SCOPE.",
-        hint: "return needed in granted and service_id.startswith('svc-') and route_declared",
+          "S42-T2-B-E1 · 1. Ejecuta el starter y mira a quién deja pasar.\n2. Exige que el scope pedido esté entre los concedidos.\n3. Exige la identidad de servicio y la ruta declarada.\n4. Salida: una línea por caso.",
+        hint: "Las tres condiciones se exigen a la vez.",
         hints: [
-          "return needed in granted and service_id.startswith('svc-') and route_declared",
-          "Un principal `shared-admin` no es identidad de servicio: en E2 debe caer en DENY_SCOPE junto con prod:write.",
+          "Las tres condiciones se exigen a la vez.",
+          "`needed in granted` compara el texto exacto, y así `*` no concede nada. La identidad se comprueba con `service_id.startswith(\"svc-\")`.",
         ],
-        edgeCases: ["Scope prod:write no granted", "service_id shared-admin", "Falta route_declared", "CASO-CUS-042-2B es sintético"],
-        tests: "allow({report:prepare}, report:prepare, svc-reporter, True) es True e imprime `S42-T2-B PASS`.",
+        edgeCases: ["un comodín entre los scopes concedidos", "una cuenta compartida con el scope correcto", "el caso CASO-CUS-042-2B es sintético"],
+        tests: "Cinco casos de `CASO-CUS-042-2B`: `reporte` imprime `PASS` y los otros cuatro, `DENY_SCOPE`.",
         feedback:
-          "Deny-by-default exige las tres condiciones a la vez: grant de report no autoriza prod:write ni un principal genérico sin identidad de servicio.",
+          "Los cuatro rechazos tienen dos de las tres condiciones en regla, y una que falla basta. `comodin` se deniega porque nadie escribió una excepción para él.",
         retrospective:
-          "Falla una puerta y es DENY_SCOPE: grant de report no autoriza prod:write ni un `shared-admin`. El error clásico es «tiene un scope, basta». Pregunta: ¿por qué `service_id.startswith(\"svc-\")` no se puede sustituir por un rol «de confianza» en el header? Siguiente: matriz PASS / DENY / MISSING:route.",
+          "Una lista exacta de scopes se puede leer y discutir; un comodín promete permisos que todavía no existen. Pregunta: ¿qué caso cambiaría de resultado si aceptaras `\"*\" in granted`? En E2 una de las fichas no dirá si la ruta está declarada.",
         starterCode: {
           language: 'python',
           title: "s42-t2-b-e1.py",
-          code: `# CASO-CUS-042 · scopes + identidad de servicio + ruta
-# Defecto didáctico: allow cuando el scope NO está granted o la ruta no está.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-2B · acceso de un servicio (sintético)
+# DEFECT: la regla está al revés y le falta una condición
 def allow(granted: set, needed: str, service_id: str, route_declared: bool) -> bool:
-    # Defecto: predicado invertido e incompleto (no exige svc-)
     return needed not in granted or not route_declared
 
-granted = {"report:prepare"}
-needed = "report:prepare"
-service_id = "svc-reporter"
-route_declared = True
-meets_contract = allow(granted, needed, service_id, route_declared)
-status = "PASS" if meets_contract else "DENY_SCOPE"
-print("S42-T2-B", status)
+base = {
+    "case_id": "CASO-CUS-042-2B",
+    "requested_scope": "report:prepare",
+    "granted_scopes": {"report:prepare"},
+    "service_id": "svc-reporter",
+    "route_declared": True,
+}
+casos = {
+    "reporte": base,
+    "scope_ajeno": {**base, "requested_scope": "prod:write"},
+    "comodin": {**base, "granted_scopes": {"*"}},
+    "cuenta_compartida": {**base, "service_id": "shared-admin"},
+    "ruta_sin_declarar": {**base, "route_declared": False},
+}
+for nombre, r in casos.items():
+    meets_contract = allow(r["granted_scopes"], r["requested_scope"], r["service_id"], r["route_declared"])
+    print("S42-T2-B", nombre, "PASS" if meets_contract else "DENY_SCOPE")
 ` ,
         },
         solutionCode: {
@@ -1263,15 +1736,29 @@ print("S42-T2-B", status)
           code: `def allow(granted: set, needed: str, service_id: str, route_declared: bool) -> bool:
     return needed in granted and service_id.startswith("svc-") and route_declared
 
-granted = {"report:prepare"}
-needed = "report:prepare"
-service_id = "svc-reporter"
-route_declared = True
-meets_contract = allow(granted, needed, service_id, route_declared)
-status = "PASS" if meets_contract else "DENY_SCOPE"
-print("S42-T2-B", status)
-assert meets_contract is True` ,
-          output: `S42-T2-B PASS` ,
+base = {
+    "case_id": "CASO-CUS-042-2B",
+    "requested_scope": "report:prepare",
+    "granted_scopes": {"report:prepare"},
+    "service_id": "svc-reporter",
+    "route_declared": True,
+}
+casos = {
+    "reporte": base,
+    "scope_ajeno": {**base, "requested_scope": "prod:write"},
+    "comodin": {**base, "granted_scopes": {"*"}},
+    "cuenta_compartida": {**base, "service_id": "shared-admin"},
+    "ruta_sin_declarar": {**base, "route_declared": False},
+}
+for nombre, r in casos.items():
+    meets_contract = allow(r["granted_scopes"], r["requested_scope"], r["service_id"], r["route_declared"])
+    print("S42-T2-B", nombre, "PASS" if meets_contract else "DENY_SCOPE")
+` ,
+          output: `S42-T2-B reporte PASS
+S42-T2-B scope_ajeno DENY_SCOPE
+S42-T2-B comodin DENY_SCOPE
+S42-T2-B cuenta_compartida DENY_SCOPE
+S42-T2-B ruta_sin_declarar DENY_SCOPE` ,
         },
       },
       {
@@ -1280,48 +1767,56 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Matriz de scopes con DENY y MISSING",
         preamble:
-          "- **Contexto:** la matriz de least privilege en Cusco debe mostrar al menos una denegación explícita y una fila incompleta.\n- **Meta:** `assess` → PASS / DENY_SCOPE / MISSING:route_declared.\n- **Éxito:** `PASS DENY_SCOPE MISSING:route_declared`.\n- **Límites:** no inventes route_declared=True; shared-admin no es atajo.",
+          "- **Contexto:** la matriz de accesos de los servicios debe mostrar lo que se permite, lo que se deniega y las filas que nadie terminó de llenar.\n- **Meta:** que `assess` devuelva `PASS`, `DENY_SCOPE` o `MISSING:route_declared`.\n- **Éxito:** `ruta_sin_declarar` se deniega, y `ruta_none` y `sin_ruta` quedan como dato ausente.\n- **Límites:** no escribas `True` en una fila que nadie comprobó.",
         instruction:
-          "S42-T2-B-E2 · Salida: debe devolver el PASS del contrato. 1. Primero missing de campos required.\n2. Luego allow de tres puertas → PASS o DENY_SCOPE.\n3. Imprime la tripleta.",
-        hint: "Si falta route_declared → MISSING; si no, allow solo con scope granted + svc-* + ruta True.",
+          "S42-T2-B-E2 · 1. Ejecuta el starter y compara sus respuestas con la matriz de E1.\n2. Considera ausente un campo que falta o que vale `None`.\n3. Corrige `allow` y aplícala a las filas completas.\n4. Salida: una línea por caso.",
+        hint: "`route_declared` puede valer `True`, `False` o `None`, y las tres cosas significan algo distinto.",
         hints: [
-          "Si falta route_declared → MISSING; si no, allow solo con scope granted + svc-* + ruta True.",
-          "Missing ≠ breach: no inventes route_declared=True para «arreglar» la fila incompleta.",
+          "`route_declared` puede valer `True`, `False` o `None`, y las tres cosas significan algo distinto.",
+          "Busca los huecos con `record.get(campo) is None`. Con `not record.get(campo)`, el `False` de `ruta_sin_declarar` se contaría como hueco.",
         ],
-        edgeCases: ["Falta route_declared", "prod:write + shared-admin", "CASO-CUS-042-2B es sintético"],
-        tests: "Produce exactamente `PASS DENY_SCOPE MISSING:route_declared`.",
+        edgeCases: ["route_declared con False frente a None", "una cuenta compartida", "el caso CASO-CUS-042-2B es sintético"],
+        tests: "Siete casos: un `PASS`, cuatro `DENY_SCOPE` y dos `MISSING:route_declared`.",
         feedback:
-          "DENY_SCOPE es privilege real (scope, identidad o ruta fallan); MISSING es catálogo incompleto — no se confunde con allow ni se inventa la ruta.",
+          "`False` es la respuesta de alguien que buscó la ruta en el catálogo y no la encontró. `None` es una casilla en blanco. Las dos dejan la ruta cerrada, y solo la segunda se arregla preguntando.",
         retrospective:
-          "DENY es privilege real (scope, identidad o ruta); MISSING es catálogo incompleto. Inventar `route_declared=True` no es least privilege. Pregunta: en el invalid, ¿basta una de las tres fallas para DENY_SCOPE? Luego: CONTINUE / DENY / REQUEST_NARROW_GRANT.",
+          "Una matriz útil contiene más denegaciones que permisos. Pregunta: ¿qué fila añadirías para probar que `svc-reporter` no puede ejecutar trabajos? En E3 la casilla en blanco se convierte en una petición.",
         starterCode: {
           language: 'python',
           title: "s42-t2-b-e2.py",
-          code: `# CASO-CUS-042 · assess DENY_SCOPE sobre filas de matriz
-# Defecto didáctico: allow invertido (PASS sin scope o sin route).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-2B · matriz de accesos (sintético)
+# DEFECT: no ve los None y la regla está al revés
 def allow(granted: set, needed: str, service_id: str, route_declared: bool) -> bool:
     return needed not in granted or not route_declared
 
 def assess(record: dict) -> str:
-    required = {"case_id", "requested_scope", "granted_scopes", "service_id", "route_declared"}
+    required = {"requested_scope", "granted_scopes", "service_id", "route_declared"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = allow(
-        record["granted_scopes"],
-        record["requested_scope"],
-        record["service_id"],
-        record["route_declared"],
+        record["granted_scopes"], record["requested_scope"], record["service_id"], record["route_declared"]
     )
     return "PASS" if ok else "DENY_SCOPE"
 
-valid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "report:prepare", "granted_scopes": {"report:prepare"}, "service_id": "svc-reporter", "route_declared": True}
-invalid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "prod:write", "granted_scopes": {"report:prepare"}, "service_id": "shared-admin", "route_declared": False}
-incomplete = {**valid}
-incomplete.pop("route_declared")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-2B",
+    "requested_scope": "report:prepare",
+    "granted_scopes": {"report:prepare"},
+    "service_id": "svc-reporter",
+    "route_declared": True,
+}
+casos = {
+    "reporte": base,
+    "scope_ajeno": {**base, "requested_scope": "prod:write"},
+    "comodin": {**base, "granted_scopes": {"*"}},
+    "cuenta_compartida": {**base, "service_id": "shared-admin"},
+    "ruta_sin_declarar": {**base, "route_declared": False},
+    "ruta_none": {**base, "route_declared": None},
+    "sin_ruta": {k: v for k, v in base.items() if k != "route_declared"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
@@ -1331,26 +1826,41 @@ print(*results)
     return needed in granted and service_id.startswith("svc-") and route_declared
 
 def assess(record: dict) -> str:
-    required = {"case_id", "requested_scope", "granted_scopes", "service_id", "route_declared"}
-    missing = sorted(required - record.keys())
+    required = {"requested_scope", "granted_scopes", "service_id", "route_declared"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = allow(
-        record["granted_scopes"],
-        record["requested_scope"],
-        record["service_id"],
-        record["route_declared"],
+        record["granted_scopes"], record["requested_scope"], record["service_id"], record["route_declared"]
     )
     return "PASS" if ok else "DENY_SCOPE"
 
-valid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "report:prepare", "granted_scopes": {"report:prepare"}, "service_id": "svc-reporter", "route_declared": True}
-invalid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "prod:write", "granted_scopes": {"report:prepare"}, "service_id": "shared-admin", "route_declared": False}
-incomplete = {**valid}
-incomplete.pop("route_declared")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-2B",
+    "requested_scope": "report:prepare",
+    "granted_scopes": {"report:prepare"},
+    "service_id": "svc-reporter",
+    "route_declared": True,
+}
+casos = {
+    "reporte": base,
+    "scope_ajeno": {**base, "requested_scope": "prod:write"},
+    "comodin": {**base, "granted_scopes": {"*"}},
+    "cuenta_compartida": {**base, "service_id": "shared-admin"},
+    "ruta_sin_declarar": {**base, "route_declared": False},
+    "ruta_none": {**base, "route_declared": None},
+    "sin_ruta": {k: v for k, v in base.items() if k != "route_declared"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS DENY_SCOPE MISSING:route_declared` ,
+          output: `reporte PASS
+scope_ajeno DENY_SCOPE
+comodin DENY_SCOPE
+cuenta_compartida DENY_SCOPE
+ruta_sin_declarar DENY_SCOPE
+ruta_none MISSING:route_declared
+sin_ruta MISSING:route_declared` ,
         },
       },
       {
@@ -1359,48 +1869,58 @@ print(*results)
         kind: "transfer",
         title: "Worker a producción: CONTINUE o REQUEST",
         preamble:
-          "- **Contexto:** `svc-reporter` pide entrar a producción con grant estrecho; un principal genérico y un catálogo incompleto no se «arreglan» con allow.\n- **Meta:** CONTINUE / DENY_SCOPE / REQUEST_NARROW_GRANT.\n- **Éxito:** `CONTINUE DENY_SCOPE REQUEST_NARROW_GRANT`.\n- **Límites:** no inventes catálogo; no uses shared-admin como override.",
+          "- **Contexto:** `svc-reporter` pide entrar a producción. Antes de abrirle paso se decide con su ficha, y si falta un dato se pide un permiso estrecho.\n- **Meta:** que `decide` devuelva `CONTINUE`, `DENY_SCOPE` o `REQUEST_NARROW_GRANT`.\n- **Éxito:** la última línea muestra que solo entra `reporte`.\n- **Límites:** no resuelvas una duda con la cuenta compartida ni con un comodín.",
         instruction:
-          "S42-T2-B-E3 · Salida: debe devolver el PASS del contrato. 1. Sin route_declared → REQUEST_NARROW_GRANT.\n2. Con datos: tres puertas → CONTINUE o DENY_SCOPE.\n3. Imprime los tres códigos.",
-        hint: "Sin route_declared → REQUEST_NARROW_GRANT; con datos: scope+svc+ruta → CONTINUE; si no → DENY_SCOPE.",
+          "S42-T2-B-E3 · 1. Ejecuta el starter y mira quién entra a producción.\n2. Si falta un dato, devuelve `REQUEST_NARROW_GRANT`.\n3. Con la ficha completa, exige las tres condiciones.\n4. Salida: una decisión por caso y la lista de los que entran.",
+        hint: "`sin_scopes` y `sin_ruta` son huecos: nadie dijo qué se le concedió ni si la ruta existe.",
         hints: [
-          "Sin route_declared → REQUEST_NARROW_GRANT; con datos: scope+svc+ruta → CONTINUE; si no → DENY_SCOPE.",
-          "REQUEST_NARROW_GRANT es la rama humana de catálogo incompleto; no es un DENY de privilege.",
+          "`sin_scopes` y `sin_ruta` son huecos: nadie dijo qué se le concedió ni si la ruta existe.",
+          "La función de E2 ya separa los huecos; cambia lo que devuelve cada rama.",
         ],
-        edgeCases: ["Falta route_declared", "prod:write no granted", "CASO-CUS-042-2B es sintético"],
-        tests: "Produce `CONTINUE DENY_SCOPE REQUEST_NARROW_GRANT` en ese orden.",
+        edgeCases: ["scopes concedidos con None", "un comodín", "el caso CASO-CUS-042-2B es sintético"],
+        tests: "Siete casos: un `CONTINUE`, cuatro `DENY_SCOPE` y dos `REQUEST_NARROW_GRANT`; la última línea lista los que entran.",
         feedback:
-          "Least privilege en Cusco: CONTINUE solo con identidad svc + scope + ruta; shared-admin no es atajo; catálogo incompleto es REQUEST, no inventar allow.",
+          "`REQUEST_NARROW_GRANT` abre una conversación con quien mantiene el catálogo: qué ruta, con qué scope y para qué tarea. `DENY_SCOPE` la cierra, porque la ficha está completa y no alcanza.",
         retrospective:
-          "REQUEST es la rama humana de grant estrecho pendiente. El error clásico es «falta la ruta, igual desplegamos». Pregunta: ¿por qué REQUEST no es DENY?",
+          "El error clásico, un viernes por la tarde, es conceder `*` y prometer que se quitará el lunes. Pregunta: ¿qué escribirías en la petición de `sin_ruta` para que la aprueben sin ampliar de más?",
         starterCode: {
           language: 'python',
           title: "s42-t2-b-e3.py",
-          code: `# CASO-CUS-042 · decide DENY_SCOPE / REQUEST_NARROW_GRANT
-# Defecto didáctico: missing→CONTINUE; allow invertido.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-2B · entrada a producción (sintético)
+# DEFECT: entra sin datos y la regla está al revés
 def allow(granted: set, needed: str, service_id: str, route_declared: bool) -> bool:
     return needed not in granted or not route_declared
 
 def decide(record: dict) -> str:
-    required = {"case_id", "requested_scope", "granted_scopes", "service_id", "route_declared"}
-    missing = sorted(required - record.keys())
+    required = {"requested_scope", "granted_scopes", "service_id", "route_declared"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
     ok = allow(
-        record["granted_scopes"],
-        record["requested_scope"],
-        record["service_id"],
-        record["route_declared"],
+        record["granted_scopes"], record["requested_scope"], record["service_id"], record["route_declared"]
     )
     return "CONTINUE" if ok else "DENY_SCOPE"
 
-valid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "report:prepare", "granted_scopes": {"report:prepare"}, "service_id": "svc-reporter", "route_declared": True}
-invalid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "prod:write", "granted_scopes": {"report:prepare"}, "service_id": "shared-admin", "route_declared": False}
-uncertain = {**valid}
-uncertain.pop("route_declared")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-2B",
+    "requested_scope": "report:prepare",
+    "granted_scopes": {"report:prepare"},
+    "service_id": "svc-reporter",
+    "route_declared": True,
+}
+casos = {
+    "reporte": base,
+    "scope_ajeno": {**base, "requested_scope": "prod:write"},
+    "comodin": {**base, "granted_scopes": {"*"}},
+    "cuenta_compartida": {**base, "service_id": "shared-admin"},
+    "ruta_sin_declarar": {**base, "route_declared": False},
+    "sin_scopes": {**base, "granted_scopes": None},
+    "sin_ruta": {k: v for k, v in base.items() if k != "route_declared"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("entran", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
@@ -1410,26 +1930,44 @@ print(*results)
     return needed in granted and service_id.startswith("svc-") and route_declared
 
 def decide(record: dict) -> str:
-    required = {"case_id", "requested_scope", "granted_scopes", "service_id", "route_declared"}
-    missing = sorted(required - record.keys())
+    required = {"requested_scope", "granted_scopes", "service_id", "route_declared"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "REQUEST_NARROW_GRANT"
     ok = allow(
-        record["granted_scopes"],
-        record["requested_scope"],
-        record["service_id"],
-        record["route_declared"],
+        record["granted_scopes"], record["requested_scope"], record["service_id"], record["route_declared"]
     )
     return "CONTINUE" if ok else "DENY_SCOPE"
 
-valid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "report:prepare", "granted_scopes": {"report:prepare"}, "service_id": "svc-reporter", "route_declared": True}
-invalid = {"case_id": "CASO-CUS-042-2B", "requested_scope": "prod:write", "granted_scopes": {"report:prepare"}, "service_id": "shared-admin", "route_declared": False}
-uncertain = {**valid}
-uncertain.pop("route_declared")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "DENY_SCOPE", "REQUEST_NARROW_GRANT"]` ,
-          output: `CONTINUE DENY_SCOPE REQUEST_NARROW_GRANT` ,
+base = {
+    "case_id": "CASO-CUS-042-2B",
+    "requested_scope": "report:prepare",
+    "granted_scopes": {"report:prepare"},
+    "service_id": "svc-reporter",
+    "route_declared": True,
+}
+casos = {
+    "reporte": base,
+    "scope_ajeno": {**base, "requested_scope": "prod:write"},
+    "comodin": {**base, "granted_scopes": {"*"}},
+    "cuenta_compartida": {**base, "service_id": "shared-admin"},
+    "ruta_sin_declarar": {**base, "route_declared": False},
+    "sin_scopes": {**base, "granted_scopes": None},
+    "sin_ruta": {k: v for k, v in base.items() if k != "route_declared"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("entran", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `reporte CONTINUE
+scope_ajeno DENY_SCOPE
+comodin DENY_SCOPE
+cuenta_compartida DENY_SCOPE
+ruta_sin_declarar DENY_SCOPE
+sin_scopes REQUEST_NARROW_GRANT
+sin_ruta REQUEST_NARROW_GRANT
+entran ['reporte']` ,
         },
       },
       {
@@ -1438,58 +1976,94 @@ assert results == ["CONTINUE", "DENY_SCOPE", "REQUEST_NARROW_GRANT"]` ,
         kind: "guided",
         title: "Upload confiado: size, host y path",
         preamble:
-          "- **Contexto:** el adjunto de `CASO-CUS-042-3A` solo se guarda si cabe en bytes, el host está en allowlist y el path queda bajo root.\n- **Meta:** `trusted` = size≤max ∧ host∈allowlist ∧ path.startswith(root+'/').\n- **Éxito:** `S42-T3-A PASS` con el fixture confinado.\n- **Límites:** no ignores la allowlist; no apruebes `/etc` «por excepción».",
+          "- **Contexto:** un worker guarda adjuntos que llegan de fuera. La regla actual acepta los que pesan de más o apuntan a `/etc`, y no mira el host.\n- **Meta:** que `trusted` exija tamaño, host permitido y una ruta dentro de la raíz.\n- **Éxito:** `confinado` y `tamano_justo` imprimen `PASS`; los otros cinco, `REJECT_UNTRUSTED_INPUT`.\n- **Límites:** el límite de bytes incluye su valor exacto; no cambies los casos.",
         instruction:
-          "S42-T3-A-E1 · Salida: debe devolver el PASS del contrato. 1. El starter invierte e ignora hosts (bug).\n2. Implementa las tres condiciones en conjunción.\n3. Conserva print PASS/REJECT_UNTRUSTED_INPUT.",
-        hint: "return size <= max_bytes and host in allowed_hosts and path.startswith(root + '/')",
+          "S42-T3-A-E1 · 1. Ejecuta el starter y mira qué acepta.\n2. Exige `size <= max_bytes` y un host de la lista.\n3. Normaliza la ruta con `posixpath.normpath` y exige que quede dentro de la raíz.\n4. Salida: una línea por caso.",
+        hint: "`posixpath.normpath(\"/safe/reports/../../etc/passwd\")` devuelve `/etc/passwd`: compara después de normalizar.",
         hints: [
-          "return size <= max_bytes and host in allowed_hosts and path.startswith(root + '/')",
-          "El defecto no mira la allowlist de hosts: un SSRF a 169.254… pasaría si solo miras `/etc`.",
+          "`posixpath.normpath(\"/safe/reports/../../etc/passwd\")` devuelve `/etc/passwd`: compara después de normalizar.",
+          "La raíz se compara con su barra final, `root + \"/\"`. Sin la barra, `/safe/reports-old` empieza igual que `/safe/reports`.",
         ],
-        edgeCases: ["Falta root", "host metadata cloud", "path /etc/passwd", "CASO-CUS-042-3A es sintético"],
-        tests: "trusted(2048, 4096, docs.local, {docs.local}, /safe/reports/a.txt, /safe/reports) es True e imprime `S42-T3-A PASS`.",
+        edgeCases: ["una ruta que empieza bien y sale con `..`", "una carpeta vecina con el mismo comienzo", "el caso CASO-CUS-042-3A es sintético"],
+        tests: "Siete casos de `CASO-CUS-042-3A`: dos `PASS` y cinco `REJECT_UNTRUSTED_INPUT`.",
         feedback:
-          "Las tres puertas (size, host, path) son conjuntas: falla una y es REJECT_UNTRUSTED_INPUT. Un SSRF a metadata no se salva mirando solo el path.",
+          "`ruta_con_puntos` empieza por la raíz permitida y termina en `/etc/passwd`; por eso se normaliza antes de comparar. `host_interno` tiene un tamaño y una ruta correctos, y se rechaza igual. En un servicio real falta un control más: la IP a la que resuelve el host.",
         retrospective:
-          "Size + host + path son **conjuntos**: un SSRF a metadata no se salva mirando solo `/etc`. El starter ignora allowlist a propósito. Pregunta: con path limpio bajo root pero host `169.254.169.254`, ¿PASS o REJECT? Siguiente: PASS / REJECT / MISSING:root.",
+          "Comparar el comienzo de un texto que escribió otra persona es la fuente de estos dos errores de ruta. Pregunta: ¿qué caso pasaría si compararas con `root` sin la barra? En E2 faltará la raíz.",
         starterCode: {
           language: 'python',
           title: "s42-t3-a-e1.py",
-          code: `# CASO-CUS-042 · size + host allowlist + path confinement
-# Defecto didáctico: aprueba oversize o path /etc; ignora allowed_hosts.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def trusted(
-    size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str
-) -> bool:
-    # Defecto: invertido e incompleto (no consulta allowed_hosts)
+          code: `# CASO-CUS-042-3A · adjuntos que llegan de fuera (sintético)
+# DEFECT: acepta lo que debería rechazar e ignora datos
+import posixpath
+
+def trusted(size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str) -> bool:
     return size > max_bytes or path.startswith("/etc")
 
-meets_contract = trusted(
-    2048, 4096, "docs.local", {"docs.local"}, "/safe/reports/a.txt", "/safe/reports"
-)
-status = "PASS" if meets_contract else "REJECT_UNTRUSTED_INPUT"
-print("S42-T3-A", status)
+base = {
+    "case_id": "CASO-CUS-042-3A",
+    "bytes": 2048,
+    "max_bytes": 4096,
+    "host": "docs.local",
+    "allowed_hosts": {"docs.local"},
+    "path": "/safe/reports/a.txt",
+    "root": "/safe/reports",
+}
+casos = {
+    "confinado": base,
+    "tamano_justo": {**base, "bytes": 4096},
+    "pesado": {**base, "bytes": 9999},
+    "host_interno": {**base, "host": "169.254.169.254"},
+    "ruta_absoluta": {**base, "path": "/etc/passwd"},
+    "ruta_con_puntos": {**base, "path": "/safe/reports/../../etc/passwd"},
+    "carpeta_vecina": {**base, "path": "/safe/reports-old/a.txt"},
+}
+for nombre, r in casos.items():
+    meets_contract = trusted(r["bytes"], r["max_bytes"], r["host"], r["allowed_hosts"], r["path"], r["root"])
+    print("S42-T3-A", nombre, "PASS" if meets_contract else "REJECT_UNTRUSTED_INPUT")
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t3-a-e1.py",
-          code: `def trusted(
-    size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str
-) -> bool:
+          code: `import posixpath
+
+def trusted(size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str) -> bool:
     return (
         size <= max_bytes
         and host in allowed_hosts
-        and path.startswith(root + "/")
+        and posixpath.normpath(path).startswith(root + "/")
     )
 
-meets_contract = trusted(
-    2048, 4096, "docs.local", {"docs.local"}, "/safe/reports/a.txt", "/safe/reports"
-)
-status = "PASS" if meets_contract else "REJECT_UNTRUSTED_INPUT"
-print("S42-T3-A", status)
-assert meets_contract is True` ,
-          output: `S42-T3-A PASS` ,
+base = {
+    "case_id": "CASO-CUS-042-3A",
+    "bytes": 2048,
+    "max_bytes": 4096,
+    "host": "docs.local",
+    "allowed_hosts": {"docs.local"},
+    "path": "/safe/reports/a.txt",
+    "root": "/safe/reports",
+}
+casos = {
+    "confinado": base,
+    "tamano_justo": {**base, "bytes": 4096},
+    "pesado": {**base, "bytes": 9999},
+    "host_interno": {**base, "host": "169.254.169.254"},
+    "ruta_absoluta": {**base, "path": "/etc/passwd"},
+    "ruta_con_puntos": {**base, "path": "/safe/reports/../../etc/passwd"},
+    "carpeta_vecina": {**base, "path": "/safe/reports-old/a.txt"},
+}
+for nombre, r in casos.items():
+    meets_contract = trusted(r["bytes"], r["max_bytes"], r["host"], r["allowed_hosts"], r["path"], r["root"])
+    print("S42-T3-A", nombre, "PASS" if meets_contract else "REJECT_UNTRUSTED_INPUT")
+` ,
+          output: `S42-T3-A confinado PASS
+S42-T3-A tamano_justo PASS
+S42-T3-A pesado REJECT_UNTRUSTED_INPUT
+S42-T3-A host_interno REJECT_UNTRUSTED_INPUT
+S42-T3-A ruta_absoluta REJECT_UNTRUSTED_INPUT
+S42-T3-A ruta_con_puntos REJECT_UNTRUSTED_INPUT
+S42-T3-A carpeta_vecina REJECT_UNTRUSTED_INPUT` ,
         },
       },
       {
@@ -1498,89 +2072,123 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess input: PASS, REJECT o MISSING",
         preamble:
-          "- **Contexto:** el worker de adjuntos clasifica confinado, adverso real (oversize + metadata IP + `/etc/passwd`) y registro sin root.\n- **Meta:** PASS / REJECT_UNTRUSTED_INPUT / MISSING:root.\n- **Éxito:** `PASS REJECT_UNTRUSTED_INPUT MISSING:root`.\n- **Límites:** no inventes root; el adverso debe fallar por contenido (host/path/bytes).",
+          "- **Contexto:** el worker de adjuntos clasifica cada entrega. En algunas, la configuración no dice cuál es la carpeta raíz.\n- **Meta:** que `assess` devuelva `PASS`, `REJECT_UNTRUSTED_INPUT` o `MISSING:` con el dato ausente.\n- **Éxito:** `vacio` pasa, porque un archivo de 0 bytes está dentro del límite; `sin_root` no se puede juzgar.\n- **Límites:** no supongas una raíz como `/tmp` para completar la ficha.",
         instruction:
-          "S42-T3-A-E2 · Salida: debe devolver el PASS del contrato. 1. Primero missing de `root`.\n2. Luego trusted de tres puertas.\n3. Imprime la tripleta.",
-        hint: "Primero missing de `root`; luego size + host ∈ allowlist + path bajo root/.",
+          "S42-T3-A-E2 · 1. Ejecuta el starter y busca respuestas que contradigan a E1.\n2. Considera ausente un campo que falta o que vale `None`.\n3. Corrige `trusted` y aplícala a las entregas completas.\n4. Salida: una línea por caso.",
+        hint: "Un tamaño de 0 es un número medido, y `not 0` da `True`.",
         hints: [
-          "Primero missing de `root`; luego size + host ∈ allowlist + path bajo root/.",
-          "El adverso debe fallar por contenido (bytes, host y path), no solo porque el path empiece por /etc.",
+          "Un tamaño de 0 es un número medido, y `not 0` da `True`.",
+          "Busca los huecos con `is None`. El resto es la regla de E1, con la ruta normalizada.",
         ],
-        edgeCases: ["Falta root", "SSRF metadata IP", "path traversal a /etc", "CASO-CUS-042-3A es sintético"],
-        tests: "Produce exactamente `PASS REJECT_UNTRUSTED_INPUT MISSING:root`.",
+        edgeCases: ["un archivo de 0 bytes", "la raíz sin configurar", "el caso CASO-CUS-042-3A es sintético"],
+        tests: "Diez casos: tres `PASS`, cinco `REJECT_UNTRUSTED_INPUT` y dos `MISSING:root`.",
         feedback:
-          "El host 169.254.169.254 es el clásico SSRF a metadata cloud; la allowlist lo corta aunque el path «parezca» de archivo.",
+          "Sin raíz no hay carpeta con la cual comparar la ruta, así que ni aprobar ni rechazar tendría fundamento. `vacio` recuerda que un cero puede ser un dato válido.",
         retrospective:
-          "`169.254.169.254` es SSRF a metadata cloud aunque el path parezca de archivo. MISSING:root es incertidumbre de confinamiento, no breach inventado. Luego: CONTINUE / REJECT / SECURITY_REVIEW.",
+          "El hueco nombra lo que hay que configurar, y eso ahorra una investigación. Pregunta: ¿qué diferencia hay entre no tener raíz y tener `root = \"/\"`? En E3 la entrega sin raíz abre una revisión.",
         starterCode: {
           language: 'python',
           title: "s42-t3-a-e2.py",
-          code: `# CASO-CUS-042 · assess REJECT_UNTRUSTED_INPUT (size/host/path)
-# Defecto didáctico: trusted invertido e incompleto (ignora host allowlist).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def trusted(
-    size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str
-) -> bool:
+          code: `# CASO-CUS-042-3A · clasificar entregas (sintético)
+# DEFECT: no ve los None y la regla acepta lo adverso
+import posixpath
+
+def trusted(size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str) -> bool:
     return size > max_bytes or path.startswith("/etc")
 
 def assess(record: dict) -> str:
-    required = {"case_id", "bytes", "max_bytes", "host", "allowed_hosts", "resolved_path", "root"}
+    required = {"bytes", "max_bytes", "host", "allowed_hosts", "path", "root"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = trusted(
-        record["bytes"],
-        record["max_bytes"],
-        record["host"],
-        record["allowed_hosts"],
-        record["resolved_path"],
-        record["root"],
+        record["bytes"], record["max_bytes"], record["host"],
+        record["allowed_hosts"], record["path"], record["root"],
     )
     return "PASS" if ok else "REJECT_UNTRUSTED_INPUT"
 
-valid = {"case_id": "CASO-CUS-042-3A", "bytes": 2048, "max_bytes": 4096, "host": "docs.local", "allowed_hosts": {"docs.local"}, "resolved_path": "/safe/reports/a.txt", "root": "/safe/reports"}
-invalid = {"case_id": "CASO-CUS-042-3A", "bytes": 9999, "max_bytes": 4096, "host": "169.254.169.254", "allowed_hosts": {"docs.local"}, "resolved_path": "/etc/passwd", "root": "/safe/reports"}
-incomplete = {**valid}
-incomplete.pop("root")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-3A",
+    "bytes": 2048,
+    "max_bytes": 4096,
+    "host": "docs.local",
+    "allowed_hosts": {"docs.local"},
+    "path": "/safe/reports/a.txt",
+    "root": "/safe/reports",
+}
+casos = {
+    "confinado": base,
+    "tamano_justo": {**base, "bytes": 4096},
+    "pesado": {**base, "bytes": 9999},
+    "host_interno": {**base, "host": "169.254.169.254"},
+    "ruta_absoluta": {**base, "path": "/etc/passwd"},
+    "ruta_con_puntos": {**base, "path": "/safe/reports/../../etc/passwd"},
+    "carpeta_vecina": {**base, "path": "/safe/reports-old/a.txt"},
+    "vacio": {**base, "bytes": 0},
+    "root_none": {**base, "root": None},
+    "sin_root": {k: v for k, v in base.items() if k != "root"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t3-a-e2.py",
-          code: `def trusted(
-    size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str
-) -> bool:
+          code: `import posixpath
+
+def trusted(size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str) -> bool:
     return (
         size <= max_bytes
         and host in allowed_hosts
-        and path.startswith(root + "/")
+        and posixpath.normpath(path).startswith(root + "/")
     )
 
 def assess(record: dict) -> str:
-    required = {"case_id", "bytes", "max_bytes", "host", "allowed_hosts", "resolved_path", "root"}
-    missing = sorted(required - record.keys())
+    required = {"bytes", "max_bytes", "host", "allowed_hosts", "path", "root"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = trusted(
-        record["bytes"],
-        record["max_bytes"],
-        record["host"],
-        record["allowed_hosts"],
-        record["resolved_path"],
-        record["root"],
+        record["bytes"], record["max_bytes"], record["host"],
+        record["allowed_hosts"], record["path"], record["root"],
     )
     return "PASS" if ok else "REJECT_UNTRUSTED_INPUT"
 
-valid = {"case_id": "CASO-CUS-042-3A", "bytes": 2048, "max_bytes": 4096, "host": "docs.local", "allowed_hosts": {"docs.local"}, "resolved_path": "/safe/reports/a.txt", "root": "/safe/reports"}
-invalid = {"case_id": "CASO-CUS-042-3A", "bytes": 9999, "max_bytes": 4096, "host": "169.254.169.254", "allowed_hosts": {"docs.local"}, "resolved_path": "/etc/passwd", "root": "/safe/reports"}
-incomplete = {**valid}
-incomplete.pop("root")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-3A",
+    "bytes": 2048,
+    "max_bytes": 4096,
+    "host": "docs.local",
+    "allowed_hosts": {"docs.local"},
+    "path": "/safe/reports/a.txt",
+    "root": "/safe/reports",
+}
+casos = {
+    "confinado": base,
+    "tamano_justo": {**base, "bytes": 4096},
+    "pesado": {**base, "bytes": 9999},
+    "host_interno": {**base, "host": "169.254.169.254"},
+    "ruta_absoluta": {**base, "path": "/etc/passwd"},
+    "ruta_con_puntos": {**base, "path": "/safe/reports/../../etc/passwd"},
+    "carpeta_vecina": {**base, "path": "/safe/reports-old/a.txt"},
+    "vacio": {**base, "bytes": 0},
+    "root_none": {**base, "root": None},
+    "sin_root": {k: v for k, v in base.items() if k != "root"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS REJECT_UNTRUSTED_INPUT MISSING:root` ,
+          output: `confinado PASS
+tamano_justo PASS
+pesado REJECT_UNTRUSTED_INPUT
+host_interno REJECT_UNTRUSTED_INPUT
+ruta_absoluta REJECT_UNTRUSTED_INPUT
+ruta_con_puntos REJECT_UNTRUSTED_INPUT
+carpeta_vecina REJECT_UNTRUSTED_INPUT
+vacio PASS
+root_none MISSING:root
+sin_root MISSING:root` ,
         },
       },
       {
@@ -1589,89 +2197,125 @@ print(*results)
         kind: "transfer",
         title: "Guarda adjunto: CONTINUE o SECURITY_REVIEW",
         preamble:
-          "- **Contexto:** el worker decide si **guarda** el archivo o abre revisión de seguridad.\n- **Meta:** CONTINUE (confinado), REJECT_UNTRUSTED_INPUT (adverso), SECURITY_REVIEW (sin root).\n- **Éxito:** `CONTINUE REJECT_UNTRUSTED_INPUT SECURITY_REVIEW`.\n- **Límites:** no inventes root por defecto; no trates missing como CONTINUE.",
+          "- **Contexto:** el worker decide si escribe el archivo en disco, si lo rechaza o si llama a quien administra la seguridad.\n- **Meta:** que `decide` devuelva `CONTINUE`, `REJECT_UNTRUSTED_INPUT` o `SECURITY_REVIEW`.\n- **Éxito:** la última línea muestra que solo se guardan `confinado` y `tamano_justo`.\n- **Límites:** ninguna rama inventa una carpeta ni un límite por defecto.",
         instruction:
-          "S42-T3-A-E3 · Salida: debe devolver el PASS del contrato. 1. Sin root → SECURITY_REVIEW.\n2. Con datos: tres puertas → CONTINUE o REJECT.\n3. Imprime los tres códigos.",
-        hint: "Falta root → SECURITY_REVIEW; luego las tres puertas size/host/path.",
+          "S42-T3-A-E3 · 1. Ejecuta el starter y mira qué llegaría al disco.\n2. Si falta un dato de configuración, devuelve `SECURITY_REVIEW`.\n3. Con la ficha completa, exige las tres condiciones.\n4. Salida: una decisión por caso y la lista de los que se guardan.",
+        hint: "`sin_limite` y `sin_root` son huecos de configuración, no culpa de quien envió el archivo.",
         hints: [
-          "Falta root → SECURITY_REVIEW; luego las tres puertas size/host/path.",
-          "Solo el fixture confinado devuelve CONTINUE; el de 169.254… y /etc/passwd es REJECT.",
+          "`sin_limite` y `sin_root` son huecos de configuración, no culpa de quien envió el archivo.",
+          "Reutiliza la función de E2 y cambia lo que devuelve cada rama.",
         ],
-        edgeCases: ["Falta root", "SSRF metadata IP", "path /etc/passwd", "CASO-CUS-042-3A es sintético"],
-        tests: "Produce `CONTINUE REJECT_UNTRUSTED_INPUT SECURITY_REVIEW` en ese orden.",
+        edgeCases: ["el límite de bytes sin configurar", "una ruta que sale con `..`", "el caso CASO-CUS-042-3A es sintético"],
+        tests: "Nueve casos: dos `CONTINUE`, cinco `REJECT_UNTRUSTED_INPUT` y dos `SECURITY_REVIEW`; la última línea lista los que se guardan.",
         feedback:
-          "SECURITY_REVIEW es la rama humana cuando no hay raíz de confinamiento; no se inventa un root por defecto ni se trata missing como CONTINUE.",
+          "`REJECT_UNTRUSTED_INPUT` responde a quien envió el archivo. `SECURITY_REVIEW` avisa a tu propio equipo, porque el servicio arrancó sin la carpeta o sin el límite que necesita para juzgar.",
         retrospective:
-          "SECURITY_REVIEW es humano cuando no hay raíz de confinamiento. El error clásico es asumir `/tmp` o `/data` «por default». Pregunta: ¿por qué no inventar root?",
+          "Un valor por defecto cómodo, como `/tmp`, convierte un olvido de configuración en un agujero. Pregunta: ¿debería el servicio arrancar si falta `root`, o fallar en ese momento?",
         starterCode: {
           language: 'python',
           title: "s42-t3-a-e3.py",
-          code: `# CASO-CUS-042 · decide REJECT_UNTRUSTED_INPUT / SECURITY_REVIEW
-# Defecto didáctico: missing→CONTINUE; trusted invertido e ignora host.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def trusted(
-    size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str
-) -> bool:
+          code: `# CASO-CUS-042-3A · guardar o no guardar (sintético)
+# DEFECT: guarda sin datos y la regla acepta lo adverso
+import posixpath
+
+def trusted(size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str) -> bool:
     return size > max_bytes or path.startswith("/etc")
 
 def decide(record: dict) -> str:
-    required = {"case_id", "bytes", "max_bytes", "host", "allowed_hosts", "resolved_path", "root"}
-    missing = sorted(required - record.keys())
+    required = {"bytes", "max_bytes", "host", "allowed_hosts", "path", "root"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
     ok = trusted(
-        record["bytes"],
-        record["max_bytes"],
-        record["host"],
-        record["allowed_hosts"],
-        record["resolved_path"],
-        record["root"],
+        record["bytes"], record["max_bytes"], record["host"],
+        record["allowed_hosts"], record["path"], record["root"],
     )
     return "CONTINUE" if ok else "REJECT_UNTRUSTED_INPUT"
 
-valid = {"case_id": "CASO-CUS-042-3A", "bytes": 2048, "max_bytes": 4096, "host": "docs.local", "allowed_hosts": {"docs.local"}, "resolved_path": "/safe/reports/a.txt", "root": "/safe/reports"}
-invalid = {"case_id": "CASO-CUS-042-3A", "bytes": 9999, "max_bytes": 4096, "host": "169.254.169.254", "allowed_hosts": {"docs.local"}, "resolved_path": "/etc/passwd", "root": "/safe/reports"}
-uncertain = {**valid}
-uncertain.pop("root")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-3A",
+    "bytes": 2048,
+    "max_bytes": 4096,
+    "host": "docs.local",
+    "allowed_hosts": {"docs.local"},
+    "path": "/safe/reports/a.txt",
+    "root": "/safe/reports",
+}
+casos = {
+    "confinado": base,
+    "tamano_justo": {**base, "bytes": 4096},
+    "pesado": {**base, "bytes": 9999},
+    "host_interno": {**base, "host": "169.254.169.254"},
+    "ruta_absoluta": {**base, "path": "/etc/passwd"},
+    "ruta_con_puntos": {**base, "path": "/safe/reports/../../etc/passwd"},
+    "carpeta_vecina": {**base, "path": "/safe/reports-old/a.txt"},
+    "sin_limite": {**base, "max_bytes": None},
+    "sin_root": {k: v for k, v in base.items() if k != "root"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se guardan", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t3-a-e3.py",
-          code: `def trusted(
-    size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str
-) -> bool:
+          code: `import posixpath
+
+def trusted(size: int, max_bytes: int, host: str, allowed_hosts: set, path: str, root: str) -> bool:
     return (
         size <= max_bytes
         and host in allowed_hosts
-        and path.startswith(root + "/")
+        and posixpath.normpath(path).startswith(root + "/")
     )
 
 def decide(record: dict) -> str:
-    required = {"case_id", "bytes", "max_bytes", "host", "allowed_hosts", "resolved_path", "root"}
-    missing = sorted(required - record.keys())
+    required = {"bytes", "max_bytes", "host", "allowed_hosts", "path", "root"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "SECURITY_REVIEW"
     ok = trusted(
-        record["bytes"],
-        record["max_bytes"],
-        record["host"],
-        record["allowed_hosts"],
-        record["resolved_path"],
-        record["root"],
+        record["bytes"], record["max_bytes"], record["host"],
+        record["allowed_hosts"], record["path"], record["root"],
     )
     return "CONTINUE" if ok else "REJECT_UNTRUSTED_INPUT"
 
-valid = {"case_id": "CASO-CUS-042-3A", "bytes": 2048, "max_bytes": 4096, "host": "docs.local", "allowed_hosts": {"docs.local"}, "resolved_path": "/safe/reports/a.txt", "root": "/safe/reports"}
-invalid = {"case_id": "CASO-CUS-042-3A", "bytes": 9999, "max_bytes": 4096, "host": "169.254.169.254", "allowed_hosts": {"docs.local"}, "resolved_path": "/etc/passwd", "root": "/safe/reports"}
-uncertain = {**valid}
-uncertain.pop("root")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "REJECT_UNTRUSTED_INPUT", "SECURITY_REVIEW"]` ,
-          output: `CONTINUE REJECT_UNTRUSTED_INPUT SECURITY_REVIEW` ,
+base = {
+    "case_id": "CASO-CUS-042-3A",
+    "bytes": 2048,
+    "max_bytes": 4096,
+    "host": "docs.local",
+    "allowed_hosts": {"docs.local"},
+    "path": "/safe/reports/a.txt",
+    "root": "/safe/reports",
+}
+casos = {
+    "confinado": base,
+    "tamano_justo": {**base, "bytes": 4096},
+    "pesado": {**base, "bytes": 9999},
+    "host_interno": {**base, "host": "169.254.169.254"},
+    "ruta_absoluta": {**base, "path": "/etc/passwd"},
+    "ruta_con_puntos": {**base, "path": "/safe/reports/../../etc/passwd"},
+    "carpeta_vecina": {**base, "path": "/safe/reports-old/a.txt"},
+    "sin_limite": {**base, "max_bytes": None},
+    "sin_root": {k: v for k, v in base.items() if k != "root"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se guardan", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `confinado CONTINUE
+tamano_justo CONTINUE
+pesado REJECT_UNTRUSTED_INPUT
+host_interno REJECT_UNTRUSTED_INPUT
+ruta_absoluta REJECT_UNTRUSTED_INPUT
+ruta_con_puntos REJECT_UNTRUSTED_INPUT
+carpeta_vecina REJECT_UNTRUSTED_INPUT
+sin_limite SECURITY_REVIEW
+sin_root SECURITY_REVIEW
+se guardan ['confinado', 'tamano_justo']` ,
         },
       },
       {
@@ -1680,64 +2324,95 @@ assert results == ["CONTINUE", "REJECT_UNTRUSTED_INPUT", "SECURITY_REVIEW"]` ,
         kind: "guided",
         title: "Promote limpio: secretos y deps",
         preamble:
-          "- **Contexto:** el pipeline de Cusco solo promociona sin secreto en repo/log, con rotación ensayada, deps fijadas y 0 CVE críticas.\n- **Meta:** `promote_ok` con las cinco condiciones en conjunción.\n- **Éxito:** `S42-T3-B PASS` con el fixture limpio.\n- **Límites:** no ignores rotación ni CVE; un solo hallazgo bloquea.",
+          "- **Contexto:** el pipeline publica una versión cuando sus cinco evidencias están en regla. La regla actual publica las que tienen un secreto a la vista.\n- **Meta:** que `promote_ok` exija las cinco condiciones de la teoría.\n- **Éxito:** solo `limpia` imprime `PASS`.\n- **Límites:** un hallazgo basta para bloquear; no cambies los casos.",
         instruction:
-          "S42-T3-B-E1 · Salida: debe devolver el PASS del contrato. 1. El starter devuelve True si secret_in_repo o not pinned (bug).\n2. Exige not secret_in_repo, not secret_in_log, rotation_tested, pinned, critical_cves==0.\n3. Conserva print PASS/ROTATE_AND_BLOCK.",
-        hint: "return (not secret_in_repo) and (not secret_in_log) and rotation_tested and pinned and critical_cves == 0",
+          "S42-T3-B-E1 · 1. Ejecuta el starter y mira qué versiones publica.\n2. Exige que no haya secreto en el repositorio ni en los logs.\n3. Exige rotación ensayada, dependencias fijadas y cero CVE críticas.\n4. Salida: una línea por versión.",
+        hint: "Dos condiciones se niegan con `not`, dos se piden tal cual y una compara un número.",
         hints: [
-          "return (not secret_in_repo) and (not secret_in_log) and rotation_tested and pinned and critical_cves == 0",
-          "El defecto no mira rotation_tested ni critical_cves: un promote «limpio» de secretos aún puede ser inseguro.",
+          "Dos condiciones se niegan con `not`, dos se piden tal cual y una compara un número.",
+          "Los cinco casos que fallan rompen una condición cada uno. Si alguno imprime `PASS`, falta la suya.",
         ],
-        edgeCases: ["secret_in_repo", "deps unpinned", "critical_cves>0", "CASO-CUS-042-3B es sintético"],
-        tests: "El fixture limpio (sin secreto en repo ni log, rotación ensayada, deps con pin y 0 CVE críticas) pasa `promote_ok` e imprime `S42-T3-B PASS`.",
+        edgeCases: ["un secreto solo en los logs", "una rotación que nunca se ensayó", "el caso CASO-CUS-042-3B es sintético"],
+        tests: "Seis versiones de `CASO-CUS-042-3B`: `limpia` imprime `PASS` y las otras cinco, `ROTATE_AND_BLOCK`.",
         feedback:
-          "Promote fail-closed es conjunción de cinco controles: un solo hallazgo (secreto en artefacto o CVE crítica) bloquea el release.",
+          "`secreto_en_log` tiene el repositorio limpio y bloquea igual, porque quien lee el log ya tiene el token. `sin_ensayo` bloquea porque el día de una filtración no es el momento de aprender a rotar.",
         retrospective:
-          "Un solo hallazgo (secreto en artefacto, sin rotación, unpinned o CVE crítica) bloquea. El error clásico es «no hay secreto en el log, listo». Pregunta: ¿por qué `rotation_tested` debe ser True y no solo documentado en un wiki? Siguiente: PASS / ROTATE / MISSING:critical_cves.",
+          "Mirar solo el repositorio es la versión más común de este control, y deja cuatro huecos. Pregunta: ¿cuál de las cinco evidencias es la más difícil de demostrar en un proyecto tuyo? En E2 el escáner no habrá corrido.",
         starterCode: {
           language: 'python',
           title: "s42-t3-b-e1.py",
-          code: `# CASO-CUS-042 · secrets + dependency CVEs
-# Defecto didáctico: aprueba si hay secreto o deps sin pin (invertido e incompleto).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-3B · publicar una versión (sintético)
+# DEFECT: publica lo que debería bloquear e ignora datos
 def promote_ok(
-    secret_in_repo: bool,
-    secret_in_log: bool,
-    rotation_tested: bool,
-    pinned: bool,
-    critical_cves: int,
+    secret_in_repo: bool, secret_in_log: bool, rotation_tested: bool, pinned: bool, critical_cves: int
 ) -> bool:
-    # Defecto: no exige rotación ni CVE==0; además invierte secret/pin
     return secret_in_repo or not pinned
 
-meets_contract = promote_ok(False, False, True, True, 0)
-status = "PASS" if meets_contract else "ROTATE_AND_BLOCK"
-print("S42-T3-B", status)
+base = {
+    "case_id": "CASO-CUS-042-3B",
+    "secret_in_repo": False,
+    "secret_in_log": False,
+    "rotation_tested": True,
+    "dependency_pinned": True,
+    "critical_cves": 0,
+}
+casos = {
+    "limpia": base,
+    "secreto_en_repo": {**base, "secret_in_repo": True},
+    "secreto_en_log": {**base, "secret_in_log": True},
+    "sin_ensayo": {**base, "rotation_tested": False},
+    "sin_fijar": {**base, "dependency_pinned": False},
+    "una_cve": {**base, "critical_cves": 1},
+}
+for nombre, r in casos.items():
+    meets_contract = promote_ok(
+        r["secret_in_repo"], r["secret_in_log"], r["rotation_tested"], r["dependency_pinned"], r["critical_cves"]
+    )
+    print("S42-T3-B", nombre, "PASS" if meets_contract else "ROTATE_AND_BLOCK")
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t3-b-e1.py",
           code: `def promote_ok(
-    secret_in_repo: bool,
-    secret_in_log: bool,
-    rotation_tested: bool,
-    pinned: bool,
-    critical_cves: int,
+    secret_in_repo: bool, secret_in_log: bool, rotation_tested: bool, pinned: bool, critical_cves: int
 ) -> bool:
     return (
-        (not secret_in_repo)
-        and (not secret_in_log)
+        not secret_in_repo
+        and not secret_in_log
         and rotation_tested
         and pinned
         and critical_cves == 0
     )
 
-meets_contract = promote_ok(False, False, True, True, 0)
-status = "PASS" if meets_contract else "ROTATE_AND_BLOCK"
-print("S42-T3-B", status)
-assert meets_contract is True` ,
-          output: `S42-T3-B PASS` ,
+base = {
+    "case_id": "CASO-CUS-042-3B",
+    "secret_in_repo": False,
+    "secret_in_log": False,
+    "rotation_tested": True,
+    "dependency_pinned": True,
+    "critical_cves": 0,
+}
+casos = {
+    "limpia": base,
+    "secreto_en_repo": {**base, "secret_in_repo": True},
+    "secreto_en_log": {**base, "secret_in_log": True},
+    "sin_ensayo": {**base, "rotation_tested": False},
+    "sin_fijar": {**base, "dependency_pinned": False},
+    "una_cve": {**base, "critical_cves": 1},
+}
+for nombre, r in casos.items():
+    meets_contract = promote_ok(
+        r["secret_in_repo"], r["secret_in_log"], r["rotation_tested"], r["dependency_pinned"], r["critical_cves"]
+    )
+    print("S42-T3-B", nombre, "PASS" if meets_contract else "ROTATE_AND_BLOCK")
+` ,
+          output: `S42-T3-B limpia PASS
+S42-T3-B secreto_en_repo ROTATE_AND_BLOCK
+S42-T3-B secreto_en_log ROTATE_AND_BLOCK
+S42-T3-B sin_ensayo ROTATE_AND_BLOCK
+S42-T3-B sin_fijar ROTATE_AND_BLOCK
+S42-T3-B una_cve ROTATE_AND_BLOCK` ,
         },
       },
       {
@@ -1746,97 +2421,117 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess promote: PASS, ROTATE o MISSING",
         preamble:
-          "- **Contexto:** el release manager clasifica promote limpio, hallazgo demostrable e inventario incompleto.\n- **Meta:** PASS / ROTATE_AND_BLOCK / MISSING:critical_cves.\n- **Éxito:** `PASS ROTATE_AND_BLOCK MISSING:critical_cves`.\n- **Límites:** no inventes critical_cves=0; missing no es «cero riesgos».",
+          "- **Contexto:** quien aprueba las versiones recibe un informe. A veces el escáner de vulnerabilidades no corrió, y el informe trae `None` o no trae el campo.\n- **Meta:** que `assess` devuelva `PASS`, `ROTATE_AND_BLOCK` o `MISSING:critical_cves`.\n- **Éxito:** `limpia` pasa con su cero medido; `escaneo_fallido` y `sin_escaneo` quedan como dato ausente.\n- **Límites:** no conviertas el dato ausente en un cero.",
         instruction:
-          "S42-T3-B-E2 · Salida: debe devolver el PASS del contrato. 1. Si falta critical_cves → MISSING.\n2. Si promote_ok de cinco flags → PASS; si no → ROTATE_AND_BLOCK.\n3. Imprime la tripleta.",
-        hint: "Si falta critical_cves → MISSING; si no, las cinco condiciones de promote limpio → PASS; si no → ROTATE_AND_BLOCK.",
+          "S42-T3-B-E2 · 1. Ejecuta el starter y mira qué responde a `escaneo_fallido`.\n2. Considera ausente un campo que falta o que vale `None`.\n3. Corrige `promote_ok` y aplícala a los informes completos.\n4. Salida: una línea por versión.",
+        hint: "Un cero y un `False` son datos. Usa `is None` para buscar huecos.",
         hints: [
-          "Si falta critical_cves → MISSING; si no, las cinco condiciones de promote limpio → PASS; si no → ROTATE_AND_BLOCK.",
-          "No inventes critical_cves=0 cuando el campo no viene: missing ≠ «cero riesgos».",
+          "Un cero y un `False` son datos. Usa `is None` para buscar huecos.",
+          "`record.get(\"critical_cves\", 0)` sería el error: inventa el resultado de un escaneo que nadie hizo.",
         ],
-        edgeCases: ["Falta critical_cves", "secret_in_repo True", "critical_cves=2", "CASO-CUS-042-3B es sintético"],
-        tests: "Produce exactamente `PASS ROTATE_AND_BLOCK MISSING:critical_cves`.",
+        edgeCases: ["critical_cves con None", "un cero medido", "el caso CASO-CUS-042-3B es sintético"],
+        tests: "Ocho versiones: un `PASS`, cinco `ROTATE_AND_BLOCK` y dos `MISSING:critical_cves`.",
         feedback:
-          "ROTATE_AND_BLOCK es hallazgo demostrable; MISSING:critical_cves es inventario incompleto (ASSESS en E3), no un PASS optimista ni «cero riesgos».",
+          "En `escaneo_fallido`, `None == 0` da `False`, y sin buscar huecos la versión parecería vulnerable. Con un cero por defecto parecería limpia. Las dos lecturas afirman algo que nadie midió.",
         retrospective:
-          "ROTATE_AND_BLOCK es hallazgo demostrable; MISSING:critical_cves es falta de scan — no asumas cero CVE. El error clásico es «no hay número, limpio». Pregunta: ¿qué pediría ASSESS_DEPENDENCY_RISK al equipo de deps en E3? Luego: CONTINUE / ROTATE / ASSESS.",
+          "Un informe que distingue el cero del dato ausente evita dos errores opuestos. Pregunta: ¿qué debería imprimir el escáner cuando falla, para que nadie lo confunda con un cero? En E3 el hallazgo y el hueco llegarán juntos.",
         starterCode: {
           language: 'python',
           title: "s42-t3-b-e2.py",
-          code: `# CASO-CUS-042 · assess ROTATE_AND_BLOCK
-# Defecto didáctico: promote_ok incompleto/invertido (secret o unpinned → PASS).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-3B · informes de publicación (sintético)
+# DEFECT: no ve los None y publica lo que debería bloquear
 def promote_ok(
-    secret_in_repo: bool,
-    secret_in_log: bool,
-    rotation_tested: bool,
-    pinned: bool,
-    critical_cves: int,
+    secret_in_repo: bool, secret_in_log: bool, rotation_tested: bool, pinned: bool, critical_cves: int
 ) -> bool:
     return secret_in_repo or not pinned
 
 def assess(record: dict) -> str:
-    required = {"case_id", "secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
+    required = {"secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = promote_ok(
-        record["secret_in_repo"],
-        record["secret_in_log"],
-        record["rotation_tested"],
-        record["dependency_pinned"],
-        record["critical_cves"],
+        record["secret_in_repo"], record["secret_in_log"], record["rotation_tested"],
+        record["dependency_pinned"], record["critical_cves"],
     )
     return "PASS" if ok else "ROTATE_AND_BLOCK"
 
-valid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": False, "secret_in_log": False, "rotation_tested": True, "dependency_pinned": True, "critical_cves": 0}
-invalid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": True, "secret_in_log": True, "rotation_tested": False, "dependency_pinned": False, "critical_cves": 2}
-incomplete = {**valid}
-incomplete.pop("critical_cves")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-3B",
+    "secret_in_repo": False,
+    "secret_in_log": False,
+    "rotation_tested": True,
+    "dependency_pinned": True,
+    "critical_cves": 0,
+}
+casos = {
+    "limpia": base,
+    "secreto_en_repo": {**base, "secret_in_repo": True},
+    "secreto_en_log": {**base, "secret_in_log": True},
+    "sin_ensayo": {**base, "rotation_tested": False},
+    "sin_fijar": {**base, "dependency_pinned": False},
+    "una_cve": {**base, "critical_cves": 1},
+    "escaneo_fallido": {**base, "critical_cves": None},
+    "sin_escaneo": {k: v for k, v in base.items() if k != "critical_cves"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t3-b-e2.py",
           code: `def promote_ok(
-    secret_in_repo: bool,
-    secret_in_log: bool,
-    rotation_tested: bool,
-    pinned: bool,
-    critical_cves: int,
+    secret_in_repo: bool, secret_in_log: bool, rotation_tested: bool, pinned: bool, critical_cves: int
 ) -> bool:
     return (
-        (not secret_in_repo)
-        and (not secret_in_log)
+        not secret_in_repo
+        and not secret_in_log
         and rotation_tested
         and pinned
         and critical_cves == 0
     )
 
 def assess(record: dict) -> str:
-    required = {"case_id", "secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
-    missing = sorted(required - record.keys())
+    required = {"secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = promote_ok(
-        record["secret_in_repo"],
-        record["secret_in_log"],
-        record["rotation_tested"],
-        record["dependency_pinned"],
-        record["critical_cves"],
+        record["secret_in_repo"], record["secret_in_log"], record["rotation_tested"],
+        record["dependency_pinned"], record["critical_cves"],
     )
     return "PASS" if ok else "ROTATE_AND_BLOCK"
 
-valid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": False, "secret_in_log": False, "rotation_tested": True, "dependency_pinned": True, "critical_cves": 0}
-invalid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": True, "secret_in_log": True, "rotation_tested": False, "dependency_pinned": False, "critical_cves": 2}
-incomplete = {**valid}
-incomplete.pop("critical_cves")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-3B",
+    "secret_in_repo": False,
+    "secret_in_log": False,
+    "rotation_tested": True,
+    "dependency_pinned": True,
+    "critical_cves": 0,
+}
+casos = {
+    "limpia": base,
+    "secreto_en_repo": {**base, "secret_in_repo": True},
+    "secreto_en_log": {**base, "secret_in_log": True},
+    "sin_ensayo": {**base, "rotation_tested": False},
+    "sin_fijar": {**base, "dependency_pinned": False},
+    "una_cve": {**base, "critical_cves": 1},
+    "escaneo_fallido": {**base, "critical_cves": None},
+    "sin_escaneo": {k: v for k, v in base.items() if k != "critical_cves"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS ROTATE_AND_BLOCK MISSING:critical_cves` ,
+          output: `limpia PASS
+secreto_en_repo ROTATE_AND_BLOCK
+secreto_en_log ROTATE_AND_BLOCK
+sin_ensayo ROTATE_AND_BLOCK
+sin_fijar ROTATE_AND_BLOCK
+una_cve ROTATE_AND_BLOCK
+escaneo_fallido MISSING:critical_cves
+sin_escaneo MISSING:critical_cves` ,
         },
       },
       {
@@ -1845,97 +2540,124 @@ print(*results)
         kind: "transfer",
         title: "CI a staging: CONTINUE o ASSESS",
         preamble:
-          "- **Contexto:** el pipeline de CI de la mesa de Cusco decide promote a staging: limpio, hallazgo o sin inventario CVE.\n- **Meta:** CONTINUE / ROTATE_AND_BLOCK / ASSESS_DEPENDENCY_RISK.\n- **Éxito:** `CONTINUE ROTATE_AND_BLOCK ASSESS_DEPENDENCY_RISK`.\n- **Límites:** no inventes un cero de CVE; no conviertas missing en CONTINUE.",
+          "- **Contexto:** el pipeline decide si una versión pasa a *staging*, el entorno de prueba previo a producción. Una de ellas tiene un secreto filtrado y además le falta el escaneo.\n- **Meta:** que `decide` devuelva `CONTINUE`, `ROTATE_AND_BLOCK` o `ASSESS_DEPENDENCY_RISK`.\n- **Éxito:** `secreto_sin_escaneo` se bloquea ya, sin esperar el dato que falta.\n- **Límites:** este es el único subtema en que un hallazgo se atiende antes que los huecos.",
         instruction:
-          "S42-T3-B-E3 · Salida: debe devolver el PASS del contrato. 1. Sin critical_cves → ASSESS_DEPENDENCY_RISK.\n2. Con datos: promote limpio → CONTINUE; si no → ROTATE_AND_BLOCK.\n3. Imprime los tres códigos.",
-        hint: "Sin critical_cves → ASSESS_DEPENDENCY_RISK; con datos: promote limpio → CONTINUE; si no → ROTATE_AND_BLOCK.",
+          "S42-T3-B-E3 · 1. Ejecuta el starter y mira qué pasa a staging.\n2. Si hay un secreto en el repositorio o en los logs, bloquea antes de buscar huecos.\n3. Si falta un dato, devuelve `ASSESS_DEPENDENCY_RISK`; con todo completo, aplica la regla.\n4. Salida: una decisión por versión y la lista de las que pasan.",
+        hint: "Un token expuesto se puede usar en este momento, y el resultado del escaneo no lo cambia.",
         hints: [
-          "Sin critical_cves → ASSESS_DEPENDENCY_RISK; con datos: promote limpio → CONTINUE; si no → ROTATE_AND_BLOCK.",
-          "ASSESS es la rama humana cuando no hay scan; no la conviertas en CONTINUE ni en ROTATE sin evidencia.",
+          "Un token expuesto se puede usar en este momento, y el resultado del escaneo no lo cambia.",
+          "`record.get(\"secret_in_repo\")` da `None` si falta el campo y no lanza error, así que puedes comprobarlo al comienzo de la función.",
         ],
-        edgeCases: ["Falta critical_cves", "secret_in_repo + CVE abiertas", "CASO-CUS-042-3B es sintético"],
-        tests: "Produce `CONTINUE ROTATE_AND_BLOCK ASSESS_DEPENDENCY_RISK` en ese orden.",
+        edgeCases: ["un secreto filtrado y el escaneo ausente", "critical_cves con None", "el caso CASO-CUS-042-3B es sintético"],
+        tests: "Ocho versiones: un `CONTINUE`, seis `ROTATE_AND_BLOCK` y un `ASSESS_DEPENDENCY_RISK`; la última línea lista las que pasan.",
         feedback:
-          "El release manager de Cusco rota y bloquea ante hallazgo demostrable; sin inventario CVE no se inventa un promote limpio — ASSESS, no CONTINUE.",
+          "Con el orden de los subtemas anteriores, `secreto_sin_escaneo` iría a una cola de revisión mientras el token sigue sirviendo. Rotar no depende del escaneo, así que se hace primero.",
         retrospective:
-          "ASSESS es humano cuando no hay scan; no es soft-allow. El error clásico es «no hay número, asumimos limpio». Pregunta: ¿qué evidencia pide ASSESS al equipo de deps?",
+          "Buscar huecos primero es una costumbre útil, y cede cuando ya hay un daño demostrado. Pregunta: ¿qué otra falla de esta sección atenderías sin esperar los datos que faltan?",
         starterCode: {
           language: 'python',
           title: "s42-t3-b-e3.py",
-          code: `# CASO-CUS-042 · decide ROTATE_AND_BLOCK / ASSESS_DEPENDENCY_RISK
-# Defecto didáctico: missing→CONTINUE; promote_ok invertido.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
+          code: `# CASO-CUS-042-3B · paso a staging (sintético)
+# DEFECT: deja pasar sin datos y publica lo que debería bloquear
 def promote_ok(
-    secret_in_repo: bool,
-    secret_in_log: bool,
-    rotation_tested: bool,
-    pinned: bool,
-    critical_cves: int,
+    secret_in_repo: bool, secret_in_log: bool, rotation_tested: bool, pinned: bool, critical_cves: int
 ) -> bool:
     return secret_in_repo or not pinned
 
 def decide(record: dict) -> str:
-    required = {"case_id", "secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
-    missing = sorted(required - record.keys())
+    required = {"secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
     ok = promote_ok(
-        record["secret_in_repo"],
-        record["secret_in_log"],
-        record["rotation_tested"],
-        record["dependency_pinned"],
-        record["critical_cves"],
+        record["secret_in_repo"], record["secret_in_log"], record["rotation_tested"],
+        record["dependency_pinned"], record["critical_cves"],
     )
     return "CONTINUE" if ok else "ROTATE_AND_BLOCK"
 
-valid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": False, "secret_in_log": False, "rotation_tested": True, "dependency_pinned": True, "critical_cves": 0}
-invalid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": True, "secret_in_log": True, "rotation_tested": False, "dependency_pinned": False, "critical_cves": 2}
-uncertain = {**valid}
-uncertain.pop("critical_cves")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-3B",
+    "secret_in_repo": False,
+    "secret_in_log": False,
+    "rotation_tested": True,
+    "dependency_pinned": True,
+    "critical_cves": 0,
+}
+casos = {
+    "limpia": base,
+    "secreto_en_repo": {**base, "secret_in_repo": True},
+    "secreto_en_log": {**base, "secret_in_log": True},
+    "sin_ensayo": {**base, "rotation_tested": False},
+    "sin_fijar": {**base, "dependency_pinned": False},
+    "una_cve": {**base, "critical_cves": 1},
+    "escaneo_fallido": {**base, "critical_cves": None},
+    "secreto_sin_escaneo": {**base, "secret_in_log": True, "critical_cves": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("pasan", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t3-b-e3.py",
           code: `def promote_ok(
-    secret_in_repo: bool,
-    secret_in_log: bool,
-    rotation_tested: bool,
-    pinned: bool,
-    critical_cves: int,
+    secret_in_repo: bool, secret_in_log: bool, rotation_tested: bool, pinned: bool, critical_cves: int
 ) -> bool:
     return (
-        (not secret_in_repo)
-        and (not secret_in_log)
+        not secret_in_repo
+        and not secret_in_log
         and rotation_tested
         and pinned
         and critical_cves == 0
     )
 
 def decide(record: dict) -> str:
-    required = {"case_id", "secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
-    missing = sorted(required - record.keys())
+    if record.get("secret_in_repo") or record.get("secret_in_log"):
+        return "ROTATE_AND_BLOCK"
+    required = {"secret_in_repo", "secret_in_log", "rotation_tested", "dependency_pinned", "critical_cves"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "ASSESS_DEPENDENCY_RISK"
     ok = promote_ok(
-        record["secret_in_repo"],
-        record["secret_in_log"],
-        record["rotation_tested"],
-        record["dependency_pinned"],
-        record["critical_cves"],
+        record["secret_in_repo"], record["secret_in_log"], record["rotation_tested"],
+        record["dependency_pinned"], record["critical_cves"],
     )
     return "CONTINUE" if ok else "ROTATE_AND_BLOCK"
 
-valid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": False, "secret_in_log": False, "rotation_tested": True, "dependency_pinned": True, "critical_cves": 0}
-invalid = {"case_id": "CASO-CUS-042-3B", "secret_in_repo": True, "secret_in_log": True, "rotation_tested": False, "dependency_pinned": False, "critical_cves": 2}
-uncertain = {**valid}
-uncertain.pop("critical_cves")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "ROTATE_AND_BLOCK", "ASSESS_DEPENDENCY_RISK"]` ,
-          output: `CONTINUE ROTATE_AND_BLOCK ASSESS_DEPENDENCY_RISK` ,
+base = {
+    "case_id": "CASO-CUS-042-3B",
+    "secret_in_repo": False,
+    "secret_in_log": False,
+    "rotation_tested": True,
+    "dependency_pinned": True,
+    "critical_cves": 0,
+}
+casos = {
+    "limpia": base,
+    "secreto_en_repo": {**base, "secret_in_repo": True},
+    "secreto_en_log": {**base, "secret_in_log": True},
+    "sin_ensayo": {**base, "rotation_tested": False},
+    "sin_fijar": {**base, "dependency_pinned": False},
+    "una_cve": {**base, "critical_cves": 1},
+    "escaneo_fallido": {**base, "critical_cves": None},
+    "secreto_sin_escaneo": {**base, "secret_in_log": True, "critical_cves": None},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("pasan", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `limpia CONTINUE
+secreto_en_repo ROTATE_AND_BLOCK
+secreto_en_log ROTATE_AND_BLOCK
+sin_ensayo ROTATE_AND_BLOCK
+sin_fijar ROTATE_AND_BLOCK
+una_cve ROTATE_AND_BLOCK
+escaneo_fallido ASSESS_DEPENDENCY_RISK
+secreto_sin_escaneo ROTATE_AND_BLOCK
+pasan ['limpia']` ,
         },
       },
       {
@@ -1944,54 +2666,82 @@ assert results == ["CONTINUE", "ROTATE_AND_BLOCK", "ASSESS_DEPENDENCY_RISK"]` ,
         kind: "guided",
         title: "Inventario mínimo con techo de días",
         preamble:
-          "- **Contexto:** el tablero de estado de Cusco solo necesita `case_id` y `region` por 30 días con purpose `status-report`.\n- **Meta:** `inventory_ok` = collected ⊆ needed ∧ purpose correcto ∧ days ≤ max.\n- **Éxito:** `S42-T4-A PASS`.\n- **Límites:** no apruebes full_name de más; no ignores el purpose.",
+          "- **Contexto:** el tablero de estado declara qué campos usa y cuánto tiempo los guarda. La regla actual aprueba justo los inventarios que se exceden.\n- **Meta:** que `inventory_ok` revise campos, finalidad y plazo.\n- **Éxito:** solo `minimo` imprime `PASS`.\n- **Límites:** el techo se puede alcanzar; un plazo de `-1` significa «sin límite» en algunas herramientas.",
         instruction:
-          "S42-T4-A-E1 · Salida: debe devolver el PASS del contrato. 1. El starter invierte inclusion y techo (bug).\n2. Exige collected <= needed, purpose == \"status-report\", days <= max_days.\n3. Conserva print PASS/MINIMIZE_AND_EXPIRE.",
-        hint: "return collected <= needed and purpose == 'status-report' and days <= max_days",
+          "S42-T4-A-E1 · 1. Ejecuta el starter y mira qué aprueba.\n2. Exige que lo recolectado esté incluido en lo necesario.\n3. Exige la finalidad `status-report` y un plazo mayor que 0 y dentro del techo.\n4. Salida: una línea por caso.",
+        hint: "Recolectar menos de lo necesario está permitido: es una inclusión y no una igualdad.",
         hints: [
-          "return collected <= needed and purpose == 'status-report' and days <= max_days",
-          "En E2, full_name + purpose maybe-useful + 3650 días es el adverso de minimización.",
+          "Recolectar menos de lo necesario está permitido: es una inclusión y no una igualdad.",
+          "Python permite encadenar la comparación: `0 < days <= max_days`.",
         ],
-        edgeCases: ["full_name de más", "purpose maybe-useful", "retención 3650", "CASO-CUS-042-4A es sintético"],
-        tests: "inventory_ok({case_id,region}, {case_id,region}, status-report, 30, 30) es True e imprime `S42-T4-A PASS`.",
+        edgeCases: ["un plazo de -1", "un inventario con menos campos de los permitidos", "el caso CASO-CUS-042-4A es sintético"],
+        tests: "Cinco inventarios de `CASO-CUS-042-4A`: `minimo` imprime `PASS` y los otros cuatro, `MINIMIZE_AND_EXPIRE`.",
         feedback:
-          "Minimización es inclusión de conjuntos + purpose + techo de retención; no basta «parecer pocos campos» en el tablero de estado.",
+          "`campo_de_mas` tiene el mismo número de campos que lo permitido, y uno no corresponde: contar no sirve, hay que comparar los nombres. `sin_limite` cumple `days <= max_days` y guardaría el dato para siempre.",
         retrospective:
-          "Minimización no es «parecer pocos campos»: es `collected ⊆ needed` + purpose `status-report` + techo. El starter aprueba over-collection o retención abusiva. Pregunta: con `full_name` de más y purpose correcto, ¿PASS o MINIMIZE? Siguiente: PASS / MINIMIZE / MISSING:max_retention_days.",
+          "Un inventario se aprueba por los campos que nombra, la finalidad y un plazo que termina. Pregunta: ¿qué caso pasaría si compararas `len(collected) <= len(needed)`? En E2 faltará el techo.",
         starterCode: {
           language: 'python',
           title: "s42-t4-a-e1.py",
-          code: `# CASO-CUS-042 · minimización + purpose + retención
-# Defecto didáctico: aprueba over-collection o retención sobre el techo.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def inventory_ok(
-    collected: set, needed: set, purpose: str, days: int, max_days: int
-) -> bool:
-    # Defecto: invertido e incompleto (no fija purpose)
-    return collected > needed or days > max_days
+          code: `# CASO-CUS-042-4A · inventario de datos (sintético)
+# DEFECT: aprueba los excesos e ignora la finalidad
+def inventory_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected > needed or days > 365
 
-meets_contract = inventory_ok(
-    {"case_id", "region"}, {"case_id", "region"}, "status-report", 30, 30
-)
-status = "PASS" if meets_contract else "MINIMIZE_AND_EXPIRE"
-print("S42-T4-A", status)
+base = {
+    "case_id": "CASO-CUS-042-4A",
+    "collected": {"case_id", "region"},
+    "needed": {"case_id", "region", "status"},
+    "purpose": "status-report",
+    "retention_days": 30,
+    "max_retention_days": 30,
+}
+casos = {
+    "minimo": base,
+    "campo_de_mas": {**base, "collected": {"case_id", "region", "full_name"}},
+    "otra_finalidad": {**base, "purpose": "maybe-useful"},
+    "plazo_largo": {**base, "retention_days": 3650},
+    "sin_limite": {**base, "retention_days": -1},
+}
+for nombre, r in casos.items():
+    meets_contract = inventory_ok(
+        r["collected"], r["needed"], r["purpose"], r["retention_days"], r["max_retention_days"]
+    )
+    print("S42-T4-A", nombre, "PASS" if meets_contract else "MINIMIZE_AND_EXPIRE")
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t4-a-e1.py",
-          code: `def inventory_ok(
-    collected: set, needed: set, purpose: str, days: int, max_days: int
-) -> bool:
-    return collected <= needed and purpose == "status-report" and days <= max_days
+          code: `def inventory_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected <= needed and purpose == "status-report" and 0 < days <= max_days
 
-meets_contract = inventory_ok(
-    {"case_id", "region"}, {"case_id", "region"}, "status-report", 30, 30
-)
-status = "PASS" if meets_contract else "MINIMIZE_AND_EXPIRE"
-print("S42-T4-A", status)
-assert meets_contract is True` ,
-          output: `S42-T4-A PASS` ,
+base = {
+    "case_id": "CASO-CUS-042-4A",
+    "collected": {"case_id", "region"},
+    "needed": {"case_id", "region", "status"},
+    "purpose": "status-report",
+    "retention_days": 30,
+    "max_retention_days": 30,
+}
+casos = {
+    "minimo": base,
+    "campo_de_mas": {**base, "collected": {"case_id", "region", "full_name"}},
+    "otra_finalidad": {**base, "purpose": "maybe-useful"},
+    "plazo_largo": {**base, "retention_days": 3650},
+    "sin_limite": {**base, "retention_days": -1},
+}
+for nombre, r in casos.items():
+    meets_contract = inventory_ok(
+        r["collected"], r["needed"], r["purpose"], r["retention_days"], r["max_retention_days"]
+    )
+    print("S42-T4-A", nombre, "PASS" if meets_contract else "MINIMIZE_AND_EXPIRE")
+` ,
+          output: `S42-T4-A minimo PASS
+S42-T4-A campo_de_mas MINIMIZE_AND_EXPIRE
+S42-T4-A otra_finalidad MINIMIZE_AND_EXPIRE
+S42-T4-A plazo_largo MINIMIZE_AND_EXPIRE
+S42-T4-A sin_limite MINIMIZE_AND_EXPIRE` ,
         },
       },
       {
@@ -2000,83 +2750,107 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess privacidad: PASS, MINIMIZE o MISSING",
         preamble:
-          "- **Contexto:** el dueño de privacidad clasifica inventario mínimo, over-collection con retención abusiva y techo no declarado.\n- **Meta:** PASS / MINIMIZE_AND_EXPIRE / MISSING:max_retention_days.\n- **Éxito:** `PASS MINIMIZE_AND_EXPIRE MISSING:max_retention_days`.\n- **Límites:** no inventes 30 días cuando falta el techo.",
+          "- **Contexto:** la persona responsable de privacidad revisa inventarios de varios equipos. Algunos no declaran el techo de retención.\n- **Meta:** que `assess` devuelva `PASS`, `MINIMIZE_AND_EXPIRE` o `MISSING:` con el dato ausente.\n- **Éxito:** `nada_recolectado` pasa, y `techo_none` queda como dato ausente.\n- **Límites:** no escribas 30 días en un inventario que no lo declara.",
         instruction:
-          "S42-T4-A-E2 · Salida: debe devolver el PASS del contrato. 1. Si falta max_retention_days → MISSING.\n2. Si inventory_ok → PASS; si no → MINIMIZE_AND_EXPIRE.\n3. Imprime la tripleta.",
-        hint: "Si falta max_retention_days → MISSING; si no, collected⊆needed + purpose + techo → PASS; si no → MINIMIZE_AND_EXPIRE.",
+          "S42-T4-A-E2 · 1. Ejecuta el starter y compara sus respuestas con E1.\n2. Considera ausente un campo que falta o que vale `None`.\n3. Corrige `inventory_ok` y aplícala a los inventarios completos.\n4. Salida: una línea por caso.",
+        hint: "Un conjunto vacío está incluido en cualquier otro: no recolectar nada también cumple.",
         hints: [
-          "Si falta max_retention_days → MISSING; si no, collected⊆needed + purpose + techo → PASS; si no → MINIMIZE_AND_EXPIRE.",
-          "Sin techo no inventes 30: es incertidumbre de privacidad, no un PASS.",
+          "Un conjunto vacío está incluido en cualquier otro: no recolectar nada también cumple.",
+          "Con `is None`, el conjunto vacío no se confunde con un hueco. El resto es la regla de E1.",
         ],
-        edgeCases: ["Falta max_retention_days", "full_name + 3650 días", "CASO-CUS-042-4A es sintético"],
-        tests: "Produce exactamente `PASS MINIMIZE_AND_EXPIRE MISSING:max_retention_days`.",
+        edgeCases: ["un inventario sin campos recolectados", "el techo con None", "el caso CASO-CUS-042-4A es sintético"],
+        tests: "Ocho inventarios: dos `PASS`, cuatro `MINIMIZE_AND_EXPIRE` y dos `MISSING:max_retention_days`.",
         feedback:
-          "MINIMIZE_AND_EXPIRE es over-collection o retención abusiva demostrable; MISSING:max es falta de política de techo, no un PASS inventado.",
+          "`MINIMIZE_AND_EXPIRE` señala un exceso que puedes nombrar. Sin techo, un plazo de 30 días no es corto ni largo, porque no hay contra qué compararlo.",
         retrospective:
-          "MINIMIZE es over-collection o retención abusiva demostrable; MISSING:max es política incompleta — no inventes 30 días. El error clásico es purpose `maybe-useful`. Pregunta: ¿quién debería firmar el techo de retención antes de publicar el dataset? Luego: CONTINUE / MINIMIZE / PRIVACY_OWNER_REVIEW.",
+          "El techo es una decisión de una persona, y el código solo la aplica. Pregunta: si te llega un inventario con finalidad `maybe-useful`, ¿qué le preguntarías al equipo antes de rechazarlo? En E3 decidirás qué se publica.",
         starterCode: {
           language: 'python',
           title: "s42-t4-a-e2.py",
-          code: `# CASO-CUS-042 · assess MINIMIZE_AND_EXPIRE
-# Defecto didáctico: inventory_ok invertido (over-collection → PASS).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def inventory_ok(
-    collected: set, needed: set, purpose: str, days: int, max_days: int
-) -> bool:
-    return collected > needed or days > max_days
+          code: `# CASO-CUS-042-4A · revisar inventarios (sintético)
+# DEFECT: no ve los None y aprueba los excesos
+def inventory_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected > needed or days > 365
 
 def assess(record: dict) -> str:
-    required = {"case_id", "collected", "needed", "purpose", "retention_days", "max_retention_days"}
+    required = {"collected", "needed", "purpose", "retention_days", "max_retention_days"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = inventory_ok(
-        record["collected"],
-        record["needed"],
-        record["purpose"],
-        record["retention_days"],
-        record["max_retention_days"],
+        record["collected"], record["needed"], record["purpose"],
+        record["retention_days"], record["max_retention_days"],
     )
     return "PASS" if ok else "MINIMIZE_AND_EXPIRE"
 
-valid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region"}, "needed": {"case_id", "region"}, "purpose": "status-report", "retention_days": 30, "max_retention_days": 30}
-invalid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region", "full_name"}, "needed": {"case_id", "region"}, "purpose": "maybe-useful", "retention_days": 3650, "max_retention_days": 30}
-incomplete = {**valid}
-incomplete.pop("max_retention_days")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-4A",
+    "collected": {"case_id", "region"},
+    "needed": {"case_id", "region", "status"},
+    "purpose": "status-report",
+    "retention_days": 30,
+    "max_retention_days": 30,
+}
+casos = {
+    "minimo": base,
+    "campo_de_mas": {**base, "collected": {"case_id", "region", "full_name"}},
+    "otra_finalidad": {**base, "purpose": "maybe-useful"},
+    "plazo_largo": {**base, "retention_days": 3650},
+    "sin_limite": {**base, "retention_days": -1},
+    "nada_recolectado": {**base, "collected": set()},
+    "techo_none": {**base, "max_retention_days": None},
+    "sin_techo": {k: v for k, v in base.items() if k != "max_retention_days"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t4-a-e2.py",
-          code: `def inventory_ok(
-    collected: set, needed: set, purpose: str, days: int, max_days: int
-) -> bool:
-    return collected <= needed and purpose == "status-report" and days <= max_days
+          code: `def inventory_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected <= needed and purpose == "status-report" and 0 < days <= max_days
 
 def assess(record: dict) -> str:
-    required = {"case_id", "collected", "needed", "purpose", "retention_days", "max_retention_days"}
-    missing = sorted(required - record.keys())
+    required = {"collected", "needed", "purpose", "retention_days", "max_retention_days"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = inventory_ok(
-        record["collected"],
-        record["needed"],
-        record["purpose"],
-        record["retention_days"],
-        record["max_retention_days"],
+        record["collected"], record["needed"], record["purpose"],
+        record["retention_days"], record["max_retention_days"],
     )
     return "PASS" if ok else "MINIMIZE_AND_EXPIRE"
 
-valid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region"}, "needed": {"case_id", "region"}, "purpose": "status-report", "retention_days": 30, "max_retention_days": 30}
-invalid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region", "full_name"}, "needed": {"case_id", "region"}, "purpose": "maybe-useful", "retention_days": 3650, "max_retention_days": 30}
-incomplete = {**valid}
-incomplete.pop("max_retention_days")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-4A",
+    "collected": {"case_id", "region"},
+    "needed": {"case_id", "region", "status"},
+    "purpose": "status-report",
+    "retention_days": 30,
+    "max_retention_days": 30,
+}
+casos = {
+    "minimo": base,
+    "campo_de_mas": {**base, "collected": {"case_id", "region", "full_name"}},
+    "otra_finalidad": {**base, "purpose": "maybe-useful"},
+    "plazo_largo": {**base, "retention_days": 3650},
+    "sin_limite": {**base, "retention_days": -1},
+    "nada_recolectado": {**base, "collected": set()},
+    "techo_none": {**base, "max_retention_days": None},
+    "sin_techo": {k: v for k, v in base.items() if k != "max_retention_days"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS MINIMIZE_AND_EXPIRE MISSING:max_retention_days` ,
+          output: `minimo PASS
+campo_de_mas MINIMIZE_AND_EXPIRE
+otra_finalidad MINIMIZE_AND_EXPIRE
+plazo_largo MINIMIZE_AND_EXPIRE
+sin_limite MINIMIZE_AND_EXPIRE
+nada_recolectado PASS
+techo_none MISSING:max_retention_days
+sin_techo MISSING:max_retention_days` ,
         },
       },
       {
@@ -2085,83 +2859,109 @@ print(*results)
         kind: "transfer",
         title: "Publica dataset: CONTINUE o PRIVACY_OWNER",
         preamble:
-          "- **Contexto:** el tablero de estado pide **publicar** un dataset; sin techo de retención el dueño de privacidad revisa.\n- **Meta:** CONTINUE / MINIMIZE_AND_EXPIRE / PRIVACY_OWNER_REVIEW.\n- **Éxito:** `CONTINUE MINIMIZE_AND_EXPIRE PRIVACY_OWNER_REVIEW`.\n- **Límites:** no asumas 30 días por defecto; no trates missing como CONTINUE.",
+          "- **Contexto:** un equipo pide publicar los datos del tablero. Se publican, se devuelven para recortarlos o se consulta a la persona responsable de privacidad.\n- **Meta:** que `decide` devuelva `CONTINUE`, `MINIMIZE_AND_EXPIRE` o `PRIVACY_OWNER_REVIEW`.\n- **Éxito:** la última línea muestra que solo se publica `minimo`.\n- **Límites:** no publiques con un plazo supuesto ni con una finalidad vacía.",
         instruction:
-          "S42-T4-A-E3 · Salida: debe devolver el PASS del contrato. 1. Sin max_retention_days → PRIVACY_OWNER_REVIEW.\n2. Con datos: inventory_ok → CONTINUE; si no → MINIMIZE_AND_EXPIRE.\n3. Imprime los tres códigos.",
-        hint: "Sin max_retention_days → PRIVACY_OWNER_REVIEW; con datos: minimización OK → CONTINUE; si no → MINIMIZE_AND_EXPIRE.",
+          "S42-T4-A-E3 · 1. Ejecuta el starter y mira qué se publicaría.\n2. Si falta un dato del inventario, devuelve `PRIVACY_OWNER_REVIEW`.\n3. Con el inventario completo, aplica la regla de E1.\n4. Salida: una decisión por caso y la lista de los que se publican.",
+        hint: "`sin_finalidad` no trae ninguna finalidad, mientras que `otra_finalidad` trae una que no corresponde.",
         hints: [
-          "Sin max_retention_days → PRIVACY_OWNER_REVIEW; con datos: minimización OK → CONTINUE; si no → MINIMIZE_AND_EXPIRE.",
-          "PRIVACY_OWNER_REVIEW es dueño de privacidad, no un soft-allow del payload.",
+          "`sin_finalidad` no trae ninguna finalidad, mientras que `otra_finalidad` trae una que no corresponde.",
+          "Reutiliza la función de E2 y cambia lo que devuelve cada rama.",
         ],
-        edgeCases: ["Falta max_retention_days", "full_name + purpose basura", "CASO-CUS-042-4A es sintético"],
-        tests: "Produce `CONTINUE MINIMIZE_AND_EXPIRE PRIVACY_OWNER_REVIEW` en ese orden.",
+        edgeCases: ["una finalidad ausente frente a una distinta", "el techo sin declarar", "el caso CASO-CUS-042-4A es sintético"],
+        tests: "Siete casos: un `CONTINUE`, cuatro `MINIMIZE_AND_EXPIRE` y dos `PRIVACY_OWNER_REVIEW`; la última línea lista los que se publican.",
         feedback:
-          "Over-collection en el tablero de Cusco es MINIMIZE demostrable; sin techo de retención el dueño de privacidad revisa — no se asume 30 días por defecto.",
+          "El equipo puede arreglar solo un exceso: quita el campo o acorta el plazo. Lo que no puede hacer solo es firmar el techo o declarar para qué sirve el dato.",
         retrospective:
-          "PRIVACY_OWNER_REVIEW no es soft-allow del payload. El error clásico es «inventamos 30 y pasamos». Pregunta: ¿quién firma el techo de retención?",
+          "Publicar un dato es difícil de deshacer, y por eso la duda se resuelve antes. Pregunta: ¿qué campo de un formulario que uses a menudo no sabrías justificar con una finalidad?",
         starterCode: {
           language: 'python',
           title: "s42-t4-a-e3.py",
-          code: `# CASO-CUS-042 · decide MINIMIZE_AND_EXPIRE / PRIVACY_OWNER_REVIEW
-# Defecto didáctico: missing→CONTINUE; inventory_ok invertido.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def inventory_ok(
-    collected: set, needed: set, purpose: str, days: int, max_days: int
-) -> bool:
-    return collected > needed or days > max_days
+          code: `# CASO-CUS-042-4A · publicar un dataset (sintético)
+# DEFECT: publica sin datos y aprueba los excesos
+def inventory_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected > needed or days > 365
 
 def decide(record: dict) -> str:
-    required = {"case_id", "collected", "needed", "purpose", "retention_days", "max_retention_days"}
-    missing = sorted(required - record.keys())
+    required = {"collected", "needed", "purpose", "retention_days", "max_retention_days"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
     ok = inventory_ok(
-        record["collected"],
-        record["needed"],
-        record["purpose"],
-        record["retention_days"],
-        record["max_retention_days"],
+        record["collected"], record["needed"], record["purpose"],
+        record["retention_days"], record["max_retention_days"],
     )
     return "CONTINUE" if ok else "MINIMIZE_AND_EXPIRE"
 
-valid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region"}, "needed": {"case_id", "region"}, "purpose": "status-report", "retention_days": 30, "max_retention_days": 30}
-invalid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region", "full_name"}, "needed": {"case_id", "region"}, "purpose": "maybe-useful", "retention_days": 3650, "max_retention_days": 30}
-uncertain = {**valid}
-uncertain.pop("max_retention_days")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-4A",
+    "collected": {"case_id", "region"},
+    "needed": {"case_id", "region", "status"},
+    "purpose": "status-report",
+    "retention_days": 30,
+    "max_retention_days": 30,
+}
+casos = {
+    "minimo": base,
+    "campo_de_mas": {**base, "collected": {"case_id", "region", "full_name"}},
+    "otra_finalidad": {**base, "purpose": "maybe-useful"},
+    "plazo_largo": {**base, "retention_days": 3650},
+    "sin_limite": {**base, "retention_days": -1},
+    "sin_finalidad": {**base, "purpose": None},
+    "sin_techo": {k: v for k, v in base.items() if k != "max_retention_days"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se publican", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t4-a-e3.py",
-          code: `def inventory_ok(
-    collected: set, needed: set, purpose: str, days: int, max_days: int
-) -> bool:
-    return collected <= needed and purpose == "status-report" and days <= max_days
+          code: `def inventory_ok(collected: set, needed: set, purpose: str, days: int, max_days: int) -> bool:
+    return collected <= needed and purpose == "status-report" and 0 < days <= max_days
 
 def decide(record: dict) -> str:
-    required = {"case_id", "collected", "needed", "purpose", "retention_days", "max_retention_days"}
-    missing = sorted(required - record.keys())
+    required = {"collected", "needed", "purpose", "retention_days", "max_retention_days"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "PRIVACY_OWNER_REVIEW"
     ok = inventory_ok(
-        record["collected"],
-        record["needed"],
-        record["purpose"],
-        record["retention_days"],
-        record["max_retention_days"],
+        record["collected"], record["needed"], record["purpose"],
+        record["retention_days"], record["max_retention_days"],
     )
     return "CONTINUE" if ok else "MINIMIZE_AND_EXPIRE"
 
-valid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region"}, "needed": {"case_id", "region"}, "purpose": "status-report", "retention_days": 30, "max_retention_days": 30}
-invalid = {"case_id": "CASO-CUS-042-4A", "collected": {"case_id", "region", "full_name"}, "needed": {"case_id", "region"}, "purpose": "maybe-useful", "retention_days": 3650, "max_retention_days": 30}
-uncertain = {**valid}
-uncertain.pop("max_retention_days")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "MINIMIZE_AND_EXPIRE", "PRIVACY_OWNER_REVIEW"]` ,
-          output: `CONTINUE MINIMIZE_AND_EXPIRE PRIVACY_OWNER_REVIEW` ,
+base = {
+    "case_id": "CASO-CUS-042-4A",
+    "collected": {"case_id", "region"},
+    "needed": {"case_id", "region", "status"},
+    "purpose": "status-report",
+    "retention_days": 30,
+    "max_retention_days": 30,
+}
+casos = {
+    "minimo": base,
+    "campo_de_mas": {**base, "collected": {"case_id", "region", "full_name"}},
+    "otra_finalidad": {**base, "purpose": "maybe-useful"},
+    "plazo_largo": {**base, "retention_days": 3650},
+    "sin_limite": {**base, "retention_days": -1},
+    "sin_finalidad": {**base, "purpose": None},
+    "sin_techo": {k: v for k, v in base.items() if k != "max_retention_days"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se publican", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `minimo CONTINUE
+campo_de_mas MINIMIZE_AND_EXPIRE
+otra_finalidad MINIMIZE_AND_EXPIRE
+plazo_largo MINIMIZE_AND_EXPIRE
+sin_limite MINIMIZE_AND_EXPIRE
+sin_finalidad PRIVACY_OWNER_REVIEW
+sin_techo PRIVACY_OWNER_REVIEW
+se publican ['minimo']` ,
         },
       },
       {
@@ -2170,62 +2970,82 @@ assert results == ["CONTINUE", "MINIMIZE_AND_EXPIRE", "PRIVACY_OWNER_REVIEW"]` ,
         kind: "guided",
         title: "Purga completa sin PII en audit",
         preamble:
-          "- **Contexto:** al cerrar un ticket de Cusco, el audit no debe llevar email y deben borrarse primario y derivados con llave separada.\n- **Meta:** `purge_ok` = audit.isdisjoint(pii) ∧ deleted ∧ derived_deleted ∧ key_separate.\n- **Éxito:** `S42-T4-B PASS` con audit de tokens y purga completa.\n- **Límites:** no apruebes email en audit; no ignores derivados.",
+          "- **Contexto:** al cerrar un ticket se borran sus datos y queda un registro de auditoría. La regla actual da por cerrado un borrado que dejó copias.\n- **Meta:** que `purge_ok` exija auditoría sin PII, fila y derivados borrados y llave separada.\n- **Éxito:** solo `ciclo_completo` imprime `PASS`.\n- **Límites:** no quites campos de la auditoría para que el caso pase.",
         instruction:
-          "S42-T4-B-E1 · Salida: debe devolver el PASS del contrato. 1. El starter aprueba si hay ∩ con PII o derivado vivo (bug).\n2. Implementa isdisjoint + flags de borrado + key_separate.\n3. Conserva print PASS/PURGE_DERIVATIVES.",
-        hint: "Son cuatro condiciones que deben cumplirse a la vez: que el rastro de auditoría no contenga datos personales, que el original se borrara, que lo derivado también, y que la clave viva aparte",
+          "S42-T4-B-E1 · 1. Ejecuta el starter y mira qué borrado aprueba.\n2. Exige que la auditoría y la PII no tengan campos en común.\n3. Exige los dos borrados y la llave guardada aparte.\n4. Salida: una línea por caso.",
+        hint: "Son cuatro condiciones que se cumplen a la vez.",
         hints: [
-          "return audit.isdisjoint(pii) and deleted and derived_deleted and key_separate",
-          "En E2, email en audit + export vivo es el adverso clásico de purga incompleta.",
+          "Son cuatro condiciones que se cumplen a la vez.",
+          "Dos conjuntos sin elementos en común se comprueban con `audit.isdisjoint(pii)`. Las otras tres ya son `True` o `False`.",
         ],
-        edgeCases: ["email en audit", "derived_deleted False", "key_separate False", "CASO-CUS-042-4B es sintético"],
-        tests: "El fixture limpio (audit sin PII, primario y derivados borrados, llave de reidentificación separada) pasa `purge_ok` e imprime `S42-T4-B PASS`.",
+        edgeCases: ["la fila borrada y un export vivo", "la llave guardada junto a los datos", "el caso CASO-CUS-042-4B es sintético"],
+        tests: "Cinco casos de `CASO-CUS-042-4B`: `ciclo_completo` imprime `PASS` y los otros cuatro, `PURGE_DERIVATIVES`.",
         feedback:
-          "Soft-delete del primario no basta: audit limpio + derivados purgados + llave separada cierran el ciclo de no-reaparición de CP-N4-A.",
+          "`export_vivo` es el olvido más común: la fila ya no está y el CSV sí. En `llave_junta`, quien robe la base se lleva también con qué deshacer los seudónimos.",
         retrospective:
-          "Soft-delete del primario no cierra el ciclo: audit limpio + derivados purgados + llave separada. El starter deja pasar reaparición a propósito. Pregunta: si la fila está borrada pero `snapshot.csv` vive, ¿PASS o PURGE_DERIVATIVES? Siguiente: PASS / PURGE / MISSING:key_separate.",
+          "Borrar es una afirmación sobre todos los lugares donde hubo una copia. Pregunta: ¿qué caso cambiaría si quitaras `deleted` de la regla? En E2 nadie habrá anotado dónde está la llave.",
         starterCode: {
           language: 'python',
           title: "s42-t4-b-e1.py",
-          code: `# CASO-CUS-042 · audit sin PII + purga de derivados
-# Defecto didáctico: aprueba si hay audit∩PII o el derivado sigue vivo.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def purge_ok(
-    audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool
-) -> bool:
-    # Defecto: invertido e incompleto (no exige deleted ni key_separate)
+          code: `# CASO-CUS-042-4B · cierre de un ticket (sintético)
+# DEFECT: aprueba borrados a medias e ignora datos
+def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return bool(audit & pii) or not derived_deleted
 
-meets_contract = purge_ok(
-    {"actor_id", "action", "at", "case_token"},
-    {"full_name", "email"},
-    True,
-    True,
-    True,
-)
-status = "PASS" if meets_contract else "PURGE_DERIVATIVES"
-print("S42-T4-B", status)
+base = {
+    "case_id": "CASO-CUS-042-4B",
+    "audit_fields": {"actor_id", "action", "at", "case_token"},
+    "pii_fields": {"full_name", "email"},
+    "deleted": True,
+    "derived_deleted": True,
+    "key_separate": True,
+}
+casos = {
+    "ciclo_completo": base,
+    "correo_en_auditoria": {**base, "audit_fields": {"actor_id", "action", "email"}},
+    "fila_viva": {**base, "deleted": False},
+    "export_vivo": {**base, "derived_deleted": False},
+    "llave_junta": {**base, "key_separate": False},
+}
+for nombre, r in casos.items():
+    meets_contract = purge_ok(
+        r["audit_fields"], r["pii_fields"], r["deleted"], r["derived_deleted"], r["key_separate"]
+    )
+    print("S42-T4-B", nombre, "PASS" if meets_contract else "PURGE_DERIVATIVES")
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t4-b-e1.py",
-          code: `def purge_ok(
-    audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool
-) -> bool:
+          code: `def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return audit.isdisjoint(pii) and deleted and derived_deleted and key_separate
 
-meets_contract = purge_ok(
-    {"actor_id", "action", "at", "case_token"},
-    {"full_name", "email"},
-    True,
-    True,
-    True,
-)
-status = "PASS" if meets_contract else "PURGE_DERIVATIVES"
-print("S42-T4-B", status)
-assert meets_contract is True` ,
-          output: `S42-T4-B PASS` ,
+base = {
+    "case_id": "CASO-CUS-042-4B",
+    "audit_fields": {"actor_id", "action", "at", "case_token"},
+    "pii_fields": {"full_name", "email"},
+    "deleted": True,
+    "derived_deleted": True,
+    "key_separate": True,
+}
+casos = {
+    "ciclo_completo": base,
+    "correo_en_auditoria": {**base, "audit_fields": {"actor_id", "action", "email"}},
+    "fila_viva": {**base, "deleted": False},
+    "export_vivo": {**base, "derived_deleted": False},
+    "llave_junta": {**base, "key_separate": False},
+}
+for nombre, r in casos.items():
+    meets_contract = purge_ok(
+        r["audit_fields"], r["pii_fields"], r["deleted"], r["derived_deleted"], r["key_separate"]
+    )
+    print("S42-T4-B", nombre, "PASS" if meets_contract else "PURGE_DERIVATIVES")
+` ,
+          output: `S42-T4-B ciclo_completo PASS
+S42-T4-B correo_en_auditoria PURGE_DERIVATIVES
+S42-T4-B fila_viva PURGE_DERIVATIVES
+S42-T4-B export_vivo PURGE_DERIVATIVES
+S42-T4-B llave_junta PURGE_DERIVATIVES` ,
         },
       },
       {
@@ -2234,83 +3054,104 @@ assert meets_contract is True` ,
         kind: "independent",
         title: "Assess purga: PASS, PURGE o MISSING",
         preamble:
-          "- **Contexto:** el dueño de ciclo de vida clasifica purga limpia, reaparición (email en audit + export vivo) y alcance de llave no declarado.\n- **Meta:** PASS / PURGE_DERIVATIVES / MISSING:key_separate.\n- **Éxito:** `PASS PURGE_DERIVATIVES MISSING:key_separate`.\n- **Límites:** no asumas key_separate=True por defecto.",
+          "- **Contexto:** alguien revisa cierres antiguos. En algunos nadie anotó dónde se guarda la llave que vincula los seudónimos.\n- **Meta:** que `assess` devuelva `PASS`, `PURGE_DERIVATIVES` o `MISSING:key_separate`.\n- **Éxito:** `llave_junta` incumple; `llave_none` y `sin_llave` quedan como dato ausente.\n- **Límites:** no supongas que la llave está aparte.",
         instruction:
-          "S42-T4-B-E2 · Salida: debe devolver el PASS del contrato. 1. Si falta key_separate → MISSING.\n2. Si purge_ok → PASS; si no → PURGE_DERIVATIVES.\n3. Imprime la tripleta.",
-        hint: "Si falta key_separate → MISSING; si no, audit∩PII vacío + ambos borrados + llave → PASS; si no → PURGE_DERIVATIVES.",
+          "S42-T4-B-E2 · 1. Ejecuta el starter y mira qué cierres aprueba.\n2. Considera ausente un campo que falta o que vale `None`.\n3. Corrige `purge_ok` y aplícala a los cierres completos.\n4. Salida: una línea por caso.",
+        hint: "`False` significa que alguien miró y la llave está junto a los datos.",
         hints: [
-          "Si falta key_separate → MISSING; si no, audit∩PII vacío + ambos borrados + llave → PASS; si no → PURGE_DERIVATIVES.",
-          "Missing de key_separate no es «llave separada por defecto»: es incertidumbre de diseño.",
+          "`False` significa que alguien miró y la llave está junto a los datos.",
+          "Busca los huecos con `is None` y aplica después las cuatro condiciones de E1.",
         ],
-        edgeCases: ["Falta key_separate", "email en audit", "export derivado vivo", "CASO-CUS-042-4B es sintético"],
-        tests: "Produce exactamente `PASS PURGE_DERIVATIVES MISSING:key_separate`.",
+        edgeCases: ["key_separate con False frente a None", "un export vivo", "el caso CASO-CUS-042-4B es sintético"],
+        tests: "Siete casos: un `PASS`, cuatro `PURGE_DERIVATIVES` y dos `MISSING:key_separate`.",
         feedback:
-          "PURGE es reaparición o derivado vivo demostrable; MISSING:key es alcance de borrado no declarado — no se asume llave separada por defecto.",
+          "`llave_junta` se arregla moviendo la llave. En `llave_none` primero hay que averiguar dónde está, y hasta entonces nadie puede decir si el seudónimo protege algo.",
         retrospective:
-          "PURGE es reaparición o derivado vivo; MISSING:key es diseño de reidentificación no confirmado — no asumas `key_separate=True`. El error clásico es soft-delete y listo. Pregunta: ¿por qué un email en audit rompe CP-N4-A aunque el primario esté vacío? Luego: CONTINUE / PURGE / VERIFY_DELETION_SCOPE.",
+          "Un cierre se vuelve a revisar cuando alguien puede contestar lo que faltaba. Pregunta: ¿por qué un correo en la auditoría rompe el borrado aunque la fila principal ya no exista? En E3 el dato ausente se envía a una persona.",
         starterCode: {
           language: 'python',
           title: "s42-t4-b-e2.py",
-          code: `# CASO-CUS-042 · assess PURGE_DERIVATIVES
-# Defecto didáctico: purge_ok invertido (PII en audit o derived vivo → PASS).
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def purge_ok(
-    audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool
-) -> bool:
+          code: `# CASO-CUS-042-4B · revisar cierres antiguos (sintético)
+# DEFECT: no ve los None y aprueba borrados a medias
+def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return bool(audit & pii) or not derived_deleted
 
 def assess(record: dict) -> str:
-    required = {"case_id", "audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
+    required = {"audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = purge_ok(
-        record["audit_fields"],
-        record["pii_fields"],
-        record["deleted"],
-        record["derived_deleted"],
-        record["key_separate"],
+        record["audit_fields"], record["pii_fields"], record["deleted"],
+        record["derived_deleted"], record["key_separate"],
     )
     return "PASS" if ok else "PURGE_DERIVATIVES"
 
-valid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "action", "at", "case_token"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": True, "key_separate": True}
-invalid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "email", "action"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": False, "key_separate": False}
-incomplete = {**valid}
-incomplete.pop("key_separate")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-4B",
+    "audit_fields": {"actor_id", "action", "at", "case_token"},
+    "pii_fields": {"full_name", "email"},
+    "deleted": True,
+    "derived_deleted": True,
+    "key_separate": True,
+}
+casos = {
+    "ciclo_completo": base,
+    "correo_en_auditoria": {**base, "audit_fields": {"actor_id", "action", "email"}},
+    "fila_viva": {**base, "deleted": False},
+    "export_vivo": {**base, "derived_deleted": False},
+    "llave_junta": {**base, "key_separate": False},
+    "llave_none": {**base, "key_separate": None},
+    "sin_llave": {k: v for k, v in base.items() if k != "key_separate"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t4-b-e2.py",
-          code: `def purge_ok(
-    audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool
-) -> bool:
+          code: `def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return audit.isdisjoint(pii) and deleted and derived_deleted and key_separate
 
 def assess(record: dict) -> str:
-    required = {"case_id", "audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
-    missing = sorted(required - record.keys())
+    required = {"audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "MISSING:" + ",".join(missing)
     ok = purge_ok(
-        record["audit_fields"],
-        record["pii_fields"],
-        record["deleted"],
-        record["derived_deleted"],
-        record["key_separate"],
+        record["audit_fields"], record["pii_fields"], record["deleted"],
+        record["derived_deleted"], record["key_separate"],
     )
     return "PASS" if ok else "PURGE_DERIVATIVES"
 
-valid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "action", "at", "case_token"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": True, "key_separate": True}
-invalid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "email", "action"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": False, "key_separate": False}
-incomplete = {**valid}
-incomplete.pop("key_separate")
-results = (assess(valid), assess(invalid), assess(incomplete))
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-4B",
+    "audit_fields": {"actor_id", "action", "at", "case_token"},
+    "pii_fields": {"full_name", "email"},
+    "deleted": True,
+    "derived_deleted": True,
+    "key_separate": True,
+}
+casos = {
+    "ciclo_completo": base,
+    "correo_en_auditoria": {**base, "audit_fields": {"actor_id", "action", "email"}},
+    "fila_viva": {**base, "deleted": False},
+    "export_vivo": {**base, "derived_deleted": False},
+    "llave_junta": {**base, "key_separate": False},
+    "llave_none": {**base, "key_separate": None},
+    "sin_llave": {k: v for k, v in base.items() if k != "key_separate"},
+}
+for nombre, record in casos.items():
+    print(nombre, assess(record))
 ` ,
-          output: `PASS PURGE_DERIVATIVES MISSING:key_separate` ,
+          output: `ciclo_completo PASS
+correo_en_auditoria PURGE_DERIVATIVES
+fila_viva PURGE_DERIVATIVES
+export_vivo PURGE_DERIVATIVES
+llave_junta PURGE_DERIVATIVES
+llave_none MISSING:key_separate
+sin_llave MISSING:key_separate` ,
         },
       },
       {
@@ -2319,241 +3160,288 @@ print(*results)
         kind: "transfer",
         title: "Cierre de ticket: CONTINUE o VERIFY_DELETION",
         preamble:
-          "- **Contexto:** al cerrar el ticket de Cusco hay que purgar fila, snapshot y export; sin flag de llave separada el alcance queda en revisión humana.\n- **Meta:** CONTINUE / PURGE_DERIVATIVES / VERIFY_DELETION_SCOPE.\n- **Éxito:** `CONTINUE PURGE_DERIVATIVES VERIFY_DELETION_SCOPE`.\n- **Límites:** no soft-delete silencioso; no inventes key_separate.",
+          "- **Contexto:** un ticket se cierra de verdad cuando no queda ninguna copia. Si no se sabe qué copias existen, alguien tiene que confirmarlo.\n- **Meta:** que `decide` devuelva `CONTINUE`, `PURGE_DERIVATIVES` o `VERIFY_DELETION_SCOPE`.\n- **Éxito:** la última línea muestra que solo se cierra `ciclo_completo`.\n- **Límites:** marcar la fila como borrada no cuenta como borrarla.",
         instruction:
-          "S42-T4-B-E3 · Salida: debe devolver el PASS del contrato. 1. Sin key_separate → VERIFY_DELETION_SCOPE.\n2. Con datos: ciclo completo → CONTINUE; si no → PURGE_DERIVATIVES.\n3. Imprime los tres códigos.",
-        hint: "Sin key_separate → VERIFY_DELETION_SCOPE; con datos: ciclo completo → CONTINUE; si no → PURGE_DERIVATIVES.",
+          "S42-T4-B-E3 · 1. Ejecuta el starter y mira qué tickets se cierran.\n2. Si falta un dato, devuelve `VERIFY_DELETION_SCOPE`.\n3. Con la ficha completa, exige las cuatro condiciones.\n4. Salida: una decisión por caso y la lista de los que se cierran.",
+        hint: "`derivados_sin_revisar` y `sin_llave` son huecos: nadie miró si quedaron copias o dónde está la llave.",
         hints: [
-          "Sin key_separate → VERIFY_DELETION_SCOPE; con datos: ciclo completo → CONTINUE; si no → PURGE_DERIVATIVES.",
-          "VERIFY_DELETION_SCOPE es revisión humana del alcance; no es un soft-delete silencioso.",
+          "`derivados_sin_revisar` y `sin_llave` son huecos: nadie miró si quedaron copias o dónde está la llave.",
+          "Reutiliza la función de E2 y cambia lo que devuelve cada rama.",
         ],
-        edgeCases: ["Falta key_separate", "email en audit + export vivo", "CASO-CUS-042-4B es sintético"],
-        tests: "Produce `CONTINUE PURGE_DERIVATIVES VERIFY_DELETION_SCOPE` en ese orden.",
+        edgeCases: ["derivados que nadie revisó", "la llave sin declarar", "el caso CASO-CUS-042-4B es sintético"],
+        tests: "Siete casos: un `CONTINUE`, cuatro `PURGE_DERIVATIVES` y dos `VERIFY_DELETION_SCOPE`; la última línea lista los que se cierran.",
         feedback:
-          "Soft-delete de la fila no cierra CP-N4-A en Cusco: hace falta purga de derivados y prueba de no-reaparición; sin key_separate el alcance queda en VERIFY humana.",
+          "`PURGE_DERIVATIVES` manda a borrar una copia que alguien encontró. `VERIFY_DELETION_SCOPE` manda a buscar, porque todavía no se sabe si hay copias. Confundirlas deja tickets cerrados con datos vivos.",
         retrospective:
-          "VERIFY_DELETION_SCOPE es humano cuando el alcance de reidentificación no está confirmado. El error clásico es «borré la fila, el gate ya pasó». Pregunta: ¿dónde reaparece un email si solo haces soft-delete?",
+          "El error clásico es cerrar cuando la base confirma que eliminó una fila. Pregunta: ¿en qué tres lugares buscarías el correo de un cliente después de borrar su ticket?",
         starterCode: {
           language: 'python',
           title: "s42-t4-b-e3.py",
-          code: `# CASO-CUS-042 · decide PURGE_DERIVATIVES / VERIFY_DELETION_SCOPE
-# Defecto didáctico: missing→CONTINUE; purge_ok invertido.
-# Corrige solo la decisión de dominio; conserva datos y la salida esperada.
-def purge_ok(
-    audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool
-) -> bool:
+          code: `# CASO-CUS-042-4B · cerrar o no cerrar (sintético)
+# DEFECT: cierra sin datos y aprueba borrados a medias
+def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return bool(audit & pii) or not derived_deleted
 
 def decide(record: dict) -> str:
-    required = {"case_id", "audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
-    missing = sorted(required - record.keys())
+    required = {"audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "CONTINUE"
     ok = purge_ok(
-        record["audit_fields"],
-        record["pii_fields"],
-        record["deleted"],
-        record["derived_deleted"],
-        record["key_separate"],
+        record["audit_fields"], record["pii_fields"], record["deleted"],
+        record["derived_deleted"], record["key_separate"],
     )
     return "CONTINUE" if ok else "PURGE_DERIVATIVES"
 
-valid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "action", "at", "case_token"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": True, "key_separate": True}
-invalid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "email", "action"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": False, "key_separate": False}
-uncertain = {**valid}
-uncertain.pop("key_separate")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
+base = {
+    "case_id": "CASO-CUS-042-4B",
+    "audit_fields": {"actor_id", "action", "at", "case_token"},
+    "pii_fields": {"full_name", "email"},
+    "deleted": True,
+    "derived_deleted": True,
+    "key_separate": True,
+}
+casos = {
+    "ciclo_completo": base,
+    "correo_en_auditoria": {**base, "audit_fields": {"actor_id", "action", "email"}},
+    "fila_viva": {**base, "deleted": False},
+    "export_vivo": {**base, "derived_deleted": False},
+    "llave_junta": {**base, "key_separate": False},
+    "derivados_sin_revisar": {**base, "derived_deleted": None},
+    "sin_llave": {k: v for k, v in base.items() if k != "key_separate"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se cierran", [n for n, d in decisiones.items() if d == "CONTINUE"])
 ` ,
         },
         solutionCode: {
           language: 'python',
           title: "s42-t4-b-e3.py",
-          code: `def purge_ok(
-    audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool
-) -> bool:
+          code: `def purge_ok(audit: set, pii: set, deleted: bool, derived_deleted: bool, key_separate: bool) -> bool:
     return audit.isdisjoint(pii) and deleted and derived_deleted and key_separate
 
 def decide(record: dict) -> str:
-    required = {"case_id", "audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
-    missing = sorted(required - record.keys())
+    required = {"audit_fields", "pii_fields", "deleted", "derived_deleted", "key_separate"}
+    missing = sorted(k for k in required if record.get(k) is None)
     if missing:
         return "VERIFY_DELETION_SCOPE"
     ok = purge_ok(
-        record["audit_fields"],
-        record["pii_fields"],
-        record["deleted"],
-        record["derived_deleted"],
-        record["key_separate"],
+        record["audit_fields"], record["pii_fields"], record["deleted"],
+        record["derived_deleted"], record["key_separate"],
     )
     return "CONTINUE" if ok else "PURGE_DERIVATIVES"
 
-valid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "action", "at", "case_token"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": True, "key_separate": True}
-invalid = {"case_id": "CASO-CUS-042-4B", "audit_fields": {"actor_id", "email", "action"}, "pii_fields": {"full_name", "email"}, "deleted": True, "derived_deleted": False, "key_separate": False}
-uncertain = {**valid}
-uncertain.pop("key_separate")
-results = [decide(item) for item in (valid, invalid, uncertain)]
-print(*results)
-assert results == ["CONTINUE", "PURGE_DERIVATIVES", "VERIFY_DELETION_SCOPE"]` ,
-          output: `CONTINUE PURGE_DERIVATIVES VERIFY_DELETION_SCOPE` ,
+base = {
+    "case_id": "CASO-CUS-042-4B",
+    "audit_fields": {"actor_id", "action", "at", "case_token"},
+    "pii_fields": {"full_name", "email"},
+    "deleted": True,
+    "derived_deleted": True,
+    "key_separate": True,
+}
+casos = {
+    "ciclo_completo": base,
+    "correo_en_auditoria": {**base, "audit_fields": {"actor_id", "action", "email"}},
+    "fila_viva": {**base, "deleted": False},
+    "export_vivo": {**base, "derived_deleted": False},
+    "llave_junta": {**base, "key_separate": False},
+    "derivados_sin_revisar": {**base, "derived_deleted": None},
+    "sin_llave": {k: v for k, v in base.items() if k != "key_separate"},
+}
+decisiones = {nombre: decide(record) for nombre, record in casos.items()}
+for nombre, decision in decisiones.items():
+    print(nombre, decision)
+print("se cierran", [n for n, d in decisiones.items() if d == "CONTINUE"])
+` ,
+          output: `ciclo_completo CONTINUE
+correo_en_auditoria PURGE_DERIVATIVES
+fila_viva PURGE_DERIVATIVES
+export_vivo PURGE_DERIVATIVES
+llave_junta PURGE_DERIVATIVES
+derivados_sin_revisar VERIFY_DELETION_SCOPE
+sin_llave VERIFY_DELETION_SCOPE
+se cierran ['ciclo_completo']` ,
         },
       },
     ],
   },
   youDo: {
     title: "Schemas, seguridad y privacidad de servicios",
-    context: "Eres el dueño del control plane de soporte sintético en Cusco (`CASO-CUS-042`). La misma petición HTTP que versionaste en S41 debe atravesar schema estricto, resource binding, allowlist de hosts, confinamiento de path y una vista redactada sin email. Entrada: payload, actor, owner, scopes, host y path. Salida: allow/deny auditable + evidencia de purga. El gate **CP-N4-A** se bloquea ante campo extra, lectura cross-tenant, URL/path no permitidos o reaparición de un campo redactado.",
+    context: "Recibes el control de acceso de una mesa de soporte sintética (`CASO-CUS-042`), escrito con prisa: deja pasar todo, muestra el correo del cliente y borra a medias. Lo cierras con lo que practicaste en la sección. El revisor `review` ataca tus funciones con 12 peticiones, busca el correo en lo que escribes y comprueba qué queda después de un borrado. Entregas el código, un modelo de amenazas y la matriz de permisos.",
     objectives: [
-      "Implementar un mini `policy_engine` stdlib que encadene schema → SSRF host → path confinement → authz resource binding.",
-      "Demostrar CP-N4-A: un actor nunca lee el caso de otro y un campo redactado no reaparece en la vista de respuesta.",
-      "Cubrir rutas normales (CONTINUE), breach (REJECT/DENY) e incertidumbre de purga (derivado vivo) con salidas exactas.",
-      "Empaquetar evidencia reproducible sin PII real, secretos ni red externa obligatoria.",
+      "Escribir `policy_engine` con los filtros en el orden de la sección: forma, permiso sobre el recurso y contenido.",
+      "Demostrar con pruebas que una analista no lee el caso de otra persona y que un correo redactado no reaparece en la vista, la auditoría ni los almacenes.",
+      "Lograr que el revisor pase de `BLOCKED` a `REVIEW_THREAT_MODEL` y a `READY` por lo que hace tu código, sin tocar el revisor.",
+      "Entregar evidencia que otra persona pueda repetir, sin datos personales reales, secretos ni red.",
     ],
     requirements: [
-      "Usa exclusivamente fixtures sintéticos `CASO-CUS-042-*`.",
-      "Incluye validación de borde (required ⊆ keys ⊆ allowed) y fixtures inválidos con campo extra.",
-      "Incluye matriz RBAC/scopes deny-by-default con al menos un DENY_CROSS_TENANT.",
-      "Incluye rechazo de host no allowlisted (p. ej. 169.254.169.254) y path fuera de root o con `..`.",
-      "Incluye flujo de redacción, purga de derivados y audit sin PII.",
-      "Automatiza caso normal, breach y uncertain con salidas exactas documentadas.",
-      "Incluye comandos locales reproducibles, deps fijadas y salida esperada.",
-      "Documenta un threat model mínimo (actores, activos, entry points, amenazas y mitigaciones) más riesgo residual, responsable, rollback y limitaciones.",
+      "Usa solo datos sintéticos identificados por `CASO-CUS-042`.",
+      "Completa los seis pendientes del starter. El revisor y sus 12 pruebas se quedan como están.",
+      "Agrega al menos tres pruebas tuyas a `PRUEBAS`: una por cada filtro, con un caso que el starter no cubra.",
+      "Completa el modelo de amenazas: tres filas o más, cada una con mitigación, riesgo residual, responsable y el nombre de una prueba que la demuestre.",
+      "Escribe la matriz de permisos en el README: roles y servicios en las filas, acciones en las columnas, y al menos tres celdas denegadas.",
+      "Automatiza tres casos del revisor con `assert`: `READY` con todo resuelto, `BLOCKED` si una función vuelve a su versión inicial y `REVIEW_THREAT_MODEL` con una fila incompleta.",
+      "Incluye el comando que ejecuta el revisor y la salida esperada. Todo usa la biblioteca estándar, así que no hay paquetes que instalar.",
+      "Escribe en el README qué harías para revertir un cambio de permisos que bloqueó a quien no debía, y las limitaciones que conoces.",
     ],
-    starterCode: `CASE_ID = "CASO-CUS-042"
-REQUIRED = [
-    "json_schemas_compatibles_y_casos_invalidos",
-    "matriz_rbac_scopes_deny_by_default",
-    "controles_contra_injection_ssrf_path_traversal",
-    "flujo_de_acceso_redaccion_borrado_y_auditoria",
-]
+    starterCode: `import posixpath
 
-def readiness(bundle: dict[str, bool]) -> tuple[str, list[str]]:
-    missing = [name for name in REQUIRED if bundle.get(name) is not True]
-    return ("READY", []) if not missing else ("BLOCKED", missing)
+CASE_ID = "CASO-CUS-042"
+CAMPOS = {"case_id", "status"}
+VOCABULARIO = {"open", "closed"}
+PERMISOS_POR_ROL = {"analyst": {"cases:read"}, "reception": {"cases:create"}}
+HOSTS = {"docs.local"}
+ROOT = "/safe/reports"
+CORREO = "ana@example.com"  # dato sintético que no debe reaparecer
 
-def policy_engine(
-    req: dict,
-    actor: str,
-    owner: str,
-    scopes: set,
-    host: str,
-    allow_hosts: set,
-    user_path: str = "a.txt",
-    root: str = "/safe/reports",
-) -> str:
-    """Cadena fail-closed: schema → SSRF host → path → authz resource binding."""
-    allowed = {"case_id", "status"}
-    if not {"case_id", "status"}.issubset(req) or set(req) - allowed:
-        return "REJECT_SCHEMA"
-    if host not in allow_hosts:
-        return "REJECT_UNTRUSTED_INPUT"
-    if ".." in user_path.split("/"):
-        return "REJECT_UNTRUSTED_INPUT"
-    joined = f"{root.rstrip('/')}/{user_path.lstrip('/')}"
-    if not joined.startswith(root.rstrip("/") + "/") and joined != root.rstrip("/"):
-        return "REJECT_UNTRUSTED_INPUT"
-    if "cases:read" not in scopes or actor != owner:
-        return "DENY_CROSS_TENANT"
+# ---- Tu trabajo: seis pendientes en cuatro funciones, y una tabla con huecos ----
+
+def policy_engine(req: dict) -> str:
+    """Orden de la sección: forma, permiso sobre el recurso, contenido.
+
+    Aquí la respuesta es para quien llama: una clave ausente también es REJECT_SCHEMA,
+    y una petición sin identidad, DENY_CROSS_TENANT.
+    """
+    # Pendiente 1 (T1-A): claves, tipos y vocabulario de req["payload"] -> REJECT_SCHEMA
+    # Pendiente 2 (T2-A): identidad, dueño y permiso del rol -> DENY_CROSS_TENANT
+    # Pendiente 3 (T3-A): host y ruta normalizada -> REJECT_UNTRUSTED_INPUT
     return "CONTINUE"
 
-def redact_view(record: dict, allow: set) -> dict:
-    return {k: v for k, v in record.items() if k in allow}
+def redact_view(record: dict) -> dict:
+    return dict(record)  # Pendiente 4 (T4-A): solo los campos de la finalidad
 
-def purge_ok(primary: dict, derived: dict, case_id: str, audit: set, pii: set) -> bool:
-    return (
-        case_id not in primary
-        and case_id not in derived
-        and audit.isdisjoint(pii)
-    )
+def purge(stores: dict, case_id: str) -> None:
+    stores["principal"].pop(case_id, None)  # Pendiente 5 (T4-B): faltan los derivados
 
-# Evidencia calculada (no flips manuales)
-schema_ok = policy_engine(
-    {"case_id": CASE_ID, "status": "open", "note": 1},
-    "u1", "u1", {"cases:read"}, "docs.local", {"docs.local"},
-) == "REJECT_SCHEMA"
-authz_ok = (
-    policy_engine({"case_id": CASE_ID, "status": "open"}, "u1", "u1", {"cases:read"}, "docs.local", {"docs.local"})
-    == "CONTINUE"
-    and policy_engine({"case_id": CASE_ID, "status": "open"}, "u1", "u2", {"cases:read"}, "docs.local", {"docs.local"})
-    == "DENY_CROSS_TENANT"
-)
-ssrf_ok = policy_engine(
-    {"case_id": CASE_ID, "status": "open"}, "u1", "u1", {"cases:read"}, "169.254.169.254", {"docs.local"}
-) == "REJECT_UNTRUSTED_INPUT"
-path_ok = policy_engine(
-    {"case_id": CASE_ID, "status": "open"}, "u1", "u1", {"cases:read"}, "docs.local", {"docs.local"},
-    user_path="../etc/passwd",
-) == "REJECT_UNTRUSTED_INPUT"
-view = redact_view({"case_id": CASE_ID, "email": "x@example.pe", "region": "CUS"}, {"case_id", "region"})
-privacy_ok = (
-    "email" not in view
-    and view.get("region") == "CUS"
-    and purge_ok({}, {}, "C1", {"actor_id", "action", "case_token"}, {"email", "full_name"})
-)
+def audit_entry(actor: str, action: str, record: dict) -> dict:
+    # Pendiente 6 (T4-B): registra actor_id, action y case_token (el seudónimo del caso), sin PII
+    return {"actor_id": actor, "action": action, "detail": str(record)}
 
-evidence = {
-    "json_schemas_compatibles_y_casos_invalidos": schema_ok,
-    "matriz_rbac_scopes_deny_by_default": authz_ok,
-    "controles_contra_injection_ssrf_path_traversal": ssrf_ok and path_ok,
-    "flujo_de_acceso_redaccion_borrado_y_auditoria": privacy_ok,
+THREAT_MODEL = [  # una fila por amenaza; la primera sirve de modelo
+    {
+        "activo": "casos de otras personas", "entrada": "GET /v1/cases/{id}",
+        "amenaza": "cambiar el id para leer un caso ajeno",
+        "mitigacion": "resource binding", "prueba": "caso_ajeno",
+        "riesgo_residual": "cases:admin cruza la frontera", "responsable": "plataforma",
+    },
+    {
+        "activo": "red interna", "entrada": "host del adjunto", "amenaza": "SSRF",
+        "mitigacion": "", "prueba": "host_interno", "riesgo_residual": "", "responsable": "",
+    },
+    {
+        "activo": "correo del cliente", "entrada": "respuesta, auditoría y exports",
+        "amenaza": "reaparece después de redactarlo",
+        "mitigacion": "", "prueba": "", "riesgo_residual": "", "responsable": "",
+    },
+]
+
+# ---- El revisor: ataca tus funciones y lee la tabla. No lo aflojes. ----
+
+BASE = {
+    "payload": {"case_id": CASE_ID, "status": "open"},
+    "actor": "user-a", "owner": "user-a", "roles": {"analyst"},
+    "host": "docs.local", "path": "a.txt",
+}
+PRUEBAS = {  # nombre: (qué cambia sobre BASE, decisión esperada)
+    "limpia": ({}, "CONTINUE"),
+    "campo_extra": ({"payload": {**BASE["payload"], "note": "x"}}, "REJECT_SCHEMA"),
+    "sin_status": ({"payload": {"case_id": CASE_ID}}, "REJECT_SCHEMA"),
+    "id_numerico": ({"payload": {**BASE["payload"], "case_id": 42}}, "REJECT_SCHEMA"),
+    "status_raro": ({"payload": {**BASE["payload"], "status": "maybe"}}, "REJECT_SCHEMA"),
+    "caso_ajeno": ({"owner": "user-b"}, "DENY_CROSS_TENANT"),
+    "otro_rol": ({"roles": {"reception"}}, "DENY_CROSS_TENANT"),
+    "sin_identidad": ({"actor": None, "owner": None}, "DENY_CROSS_TENANT"),
+    "host_interno": ({"host": "169.254.169.254"}, "REJECT_UNTRUSTED_INPUT"),
+    "ruta_con_puntos": ({"path": "../../etc/passwd"}, "REJECT_UNTRUSTED_INPUT"),
+    "carpeta_vecina": ({"path": "../reports-old/a.txt"}, "REJECT_UNTRUSTED_INPUT"),
+    # el orden importa: a quien no tiene permiso no se le habla del host
+    "ajeno_y_host": ({"owner": "user-b", "host": "169.254.169.254"}, "DENY_CROSS_TENANT"),
 }
 
-status, missing = readiness(evidence)
-print(CASE_ID, status)
-print("missing", ",".join(missing))
-print("deny_cross", policy_engine(
-    {"case_id": CASE_ID, "status": "open"}, "u1", "u2", {"cases:read"}, "docs.local", {"docs.local"}
-))
-print("path_block", policy_engine(
-    {"case_id": CASE_ID, "status": "open"}, "u1", "u1", {"cases:read"}, "docs.local", {"docs.local"},
-    user_path="../etc/passwd",
-))
-assert status == "READY"
-assert not missing
+def reglas_rotas() -> list[str]:
+    rotas = []
+    for nombre, (cambio, esperado) in PRUEBAS.items():
+        obtenido = policy_engine({**BASE, **cambio})
+        if obtenido != esperado:
+            rotas.append(f"{nombre}: {obtenido} en lugar de {esperado}")
+    record = {"case_id": CASE_ID, "region": "sur", "email": CORREO}
+    vista = redact_view(record)
+    otra = redact_view({**record, "region": "norte"})
+    if CORREO in str(vista) or (vista.get("region"), otra.get("region")) != ("sur", "norte"):
+        rotas.append("vista: el correo reaparece o se perdió la región")
+    entrada = audit_entry("user-a", "read", record)
+    if CORREO in str(entrada) or CASE_ID in str(entrada) or not {"actor_id", "action", "case_token"} <= set(entrada):
+        rotas.append("auditoría: copia el correo o el id del caso, o no dice quién hizo qué y en qué caso")
+    stores = {n: {"C1": CORREO, "C2": "otro"} for n in ("principal", "indice", "export", "respaldo_activo")}
+    purge(stores, "C1")
+    rotas += [f"purga: C1 sigue en {n}" for n, datos in stores.items() if "C1" in datos]
+    if len(stores) != 4 or any("C2" not in datos for datos in stores.values()):
+        rotas.append("purga: se borró C2 o un almacén completo, que nadie pidió borrar")
+    return rotas
+
+def huecos() -> list[str]:
+    if len(THREAT_MODEL) < 3:
+        return ["faltan amenazas: el mínimo son tres filas"]
+    return [f"amenaza {i} sin {campo}" for i, fila in enumerate(THREAT_MODEL, 1)
+            for campo, valor in fila.items() if not valor]
+
+def review() -> tuple[str, list[str]]:
+    rotas = reglas_rotas()
+    if rotas:
+        return "BLOCKED", rotas
+    faltan = huecos()
+    return ("REVIEW_THREAT_MODEL", faltan) if faltan else ("READY", [])
+
+estado, motivos = review()
+print(CASE_ID, estado, len(motivos))
+for motivo in motivos:
+    print("-", motivo)
 `,
-    portfolioNote: "Evidencia de CP-N4-A: el starter calcula READY desde asserts reales (extra → REJECT_SCHEMA, cross-tenant → DENY, SSRF y path → REJECT, email no reaparece, purga limpia). En tu repo amplía con matriz de scopes por `svc-*`, rotación de secretos, rollback documentado y riesgo residual (incluye missing≠breach) — no entregues un checklist de booleanos a mano.",
+    portfolioNote: "Esta entrega forma parte de CP-N4-A, el proyecto integrador «Plataforma de Servicio Python Gobernada» que cierras en S43. El starter empieza en `BLOCKED` con 16 motivos, y esa lista es tu plan de trabajo. Guarda la salida del comienzo y la del final: la diferencia se entiende sin leer el código.",
     rubric: [
-      { criterion: "Corrección técnica del contrato y gate CP-N4-A.", weight: "25%" },
-      { criterion: "Pruebas normal/breach/uncertain y recuperación.", weight: "20%" },
-      { criterion: "Seguridad, privacidad y least privilege.", weight: "15%" },
-      { criterion: "Reproducibilidad, lineage y evidencia.", weight: "15%" },
-      { criterion: "Operación: SLO, observabilidad y rollback.", weight: "15%" },
-      { criterion: "Comunicación de trade-offs y límites.", weight: "10%" },
+      { criterion: "Permisos: los 12 ataques del revisor y tus tres pruebas dan la decisión esperada, en el orden de los filtros", weight: "25%" },
+      { criterion: "Pruebas: los casos READY, BLOCKED y REVIEW_THREAT_MODEL se ejecutan y cada uno muestra su motivo", weight: "20%" },
+      { criterion: "Privacidad: el correo no aparece en la vista ni en la auditoría, y el borrado alcanza los cuatro almacenes", weight: "15%" },
+      { criterion: "Reproducibilidad: el README trae el comando, la salida esperada y los datos sintéticos que usa", weight: "15%" },
+      { criterion: "Modelo de amenazas: cada fila enlaza una prueba y nombra el riesgo residual y a su responsable", weight: "15%" },
+      { criterion: "Comunicación: matriz de permisos legible, plan para revertir y límites escritos", weight: "10%" },
     ],
     retrospective:
-      "Antes de marcar listo: (1) ¿qué print o assert demuestra **no** lectura cross-tenant y **no** reaparición del email en la vista? (2) ¿dónde está tu evidencia de REJECT_SCHEMA y de host `169.254…` / path `..`? (3) En el README, una frase de impacto medible (antes/después del control plane) que puedas defender en 30 segundos. Si falta amenaza residual o rollback, no es READY aunque el status imprima READY.",
+      "Antes de dar por terminada la entrega, responde tres preguntas. (1) ¿Qué línea de tu código borrarías para que `caso_ajeno` pase, y qué imprimiría entonces el revisor? (2) ¿Qué ataque conoces que este revisor no prueba? Escríbelo como riesgo residual. (3) ¿Cómo explicarías en 30 segundos, a alguien que no programa, qué protegía el servicio antes y qué protege ahora?",
   },
   selfCheck: {
     questions: [
       {
-        question: "¿Qué evidencia permite aprobar schema estricto en CASO-CUS-042?",
-        options: ["un print sin assert ni versión", "fixtures válidos/inválidos con rechazo de campos extra (modelo de extra=forbid)", "una captura de pantalla sin fuente", "datos personales reales para que parezca auténtico"],
+        question: "¿Qué conjunto de pruebas permite confiar en el schema estricto de `CASO-CUS-042`?",
+        options: ["un ticket válido que pasa, repetido con varios `case_id` distintos", "un ticket válido, y uno rechazado por cada regla: clave de más, clave ausente, tipo y vocabulario", "un ticket que el parser de JSON lee sin errores, con todas sus comillas y llaves en orden", "un ticket con una clave de más, que se acepta y deja un aviso en el log"],
         correctIndex: 1,
-        explanation: "Se exige forma estricta comprobable: válidos pasan y extras/status basura fallan; evidencia decorativa o PII no cuenta.",
+        explanation: "Un schema se conoce por lo que rechaza, así que hace falta un mensaje que rompa cada regla. Repetir el caso válido no prueba ningún rechazo, leer el JSON no compara claves, y aceptar con un aviso es dejar entrar el dato que nadie validó.",
       },
       {
-        question: "Si un actor autenticado pide el caso de otro tenant sin resource binding, ¿qué respuesta preserva seguridad y auditabilidad?",
-        options: ["devolver el caso pero registrar el acceso cruzado para revisarlo después", "inventar evidencia faltante", "borrar el trace para reducir ruido", "emitir DENY_CROSS_TENANT y conservar evidencia"],
+        question: "Una analista con sesión válida pide un caso de otra persona. ¿Qué respuesta corresponde?",
+        options: ["devolver el caso y registrar el acceso cruzado para revisarlo después", "pedirle que inicie sesión otra vez, porque su identidad no está clara", "ampliar su rol a `cases:admin` mientras dure la consulta", "denegar con `DENY_CROSS_TENANT` y registrar el intento"],
         correctIndex: 3,
-        explanation: "Authn ≠ authz: identidad correcta sin pertenencia del recurso → DENY_CROSS_TENANT con audit trail; no se convierte un breach en éxito.",
+        explanation: "Su identidad está comprobada; lo que falta es el derecho sobre ese recurso. Registrar después no deshace la lectura, repetir el inicio de sesión comprueba lo mismo otra vez, y ampliar el rol le abre los casos de todos.",
       },
       {
-        question: "¿Cuál resultado demuestra el gate `CP-N4-A · control plane seguro y privado`?",
-        options: ["un actor nunca lee otro caso y un dato redactado no reaparece en logs, respuestas ni backups activos", "el archivo de la sección existe, aunque no pruebe el gate", "el README afirma que funciona", "se usó la herramienta más nueva"],
+        question: "Se borró un ticket y su correo estaba redactado. ¿Qué resultado lo demuestra?",
+        options: ["buscar el correo en la respuesta, la auditoría, los exports y los respaldos activos, y no encontrarlo", "que la base de datos informe que eliminó una fila de la tabla principal", "que la pantalla del tablero ya no muestre el correo ni el nombre de la persona", "que la fila tenga la marca `deleted=True` y las consultas la filtren"],
         correctIndex: 0,
-        explanation: "El gate es conductual y medible: no cross-tenant + redacción sostenida.",
+        explanation: "La garantía es que el dato no reaparece, y eso se comprueba buscándolo donde hubo copias. Una fila eliminada no dice nada de los derivados, la pantalla puede ocultar lo que la respuesta sí trae, y una marca deja el dato en la base.",
       },
       {
-        question: "El canal de notificaciones añade un campo opcional `currency` sin tocar `amount`, y el lector v1 sigue pasando. ¿Qué tipo de evolución es?",
-        options: ["rename_required silencioso (aceptable sin versión)", "ruptura: todo campo nuevo obliga a VERSION_SCHEMA, aunque sea opcional y el lector v1 pase", "evolución aditiva segura si la unión de tags sigue exhaustiva", "permiso para omitir handled_tags en el deploy"],
+        question: "El canal de notificaciones añade un campo opcional `currency`, conserva `amount` y el lector anterior sigue pasando. ¿Qué tipo de cambio es?",
+        options: ["uno de ruptura, porque cualquier campo nuevo obliga a publicar una versión", "uno de ruptura hasta que todos los consumidores lean `currency`", "uno aditivo, mientras cada tag de la unión tenga una rama", "uno aditivo, y por eso se puede desplegar sin saber qué tags atiende el consumidor"],
         correctIndex: 2,
-        explanation: "Cambios aditivos opcionales preservan lectores previos; rename o tags sin handler exigen VERSION_SCHEMA o MIGRATE_CONSUMERS.",
+        explanation: "Agregar un campo opcional no le quita nada al lector anterior, así que no hace falta otra versión ni esperar a que lo usen. La última opción olvida la otra mitad de la regla: un tag nuevo sin rama también rompe al consumidor.",
       },
       {
-        question: "Una URL de adjunto apunta a `http://169.254.169.254/` (metadata cloud). ¿Qué control fail-closed aplica en S42-T3-A?",
-        options: ["confiar en el esquema https del cliente", "allowlist de hosts: rechazar si el host no está en el catálogo", "aceptar la URL y filtrar del body los datos sensibles después de hacer el fetch", "bloquear solo si el path contiene `passwd`"],
+        question: "Un adjunto apunta a `http://169.254.169.254/`. ¿Qué control lo detiene a tiempo?",
+        options: ["aceptar la URL y quitar de la respuesta los datos sensibles después de descargarla", "rechazar la petición antes de conectarse, porque el host no está en la allowlist", "revisar que la ruta de la URL no contenga `..` ni `/etc`", "exigir que quien envía la URL tenga una sesión válida"],
         correctIndex: 1,
-        explanation: "SSRF se corta antes del socket: host ∉ allowlist → REJECT_UNTRUSTED_INPUT. No se mitiga después del fetch ni solo por path.",
+        explanation: "En un SSRF el daño ocurre cuando el servidor se conecta, así que filtrar la respuesta llega tarde. La ruta de esta URL es inofensiva, y una persona con sesión válida puede enviar la misma dirección.",
       },
     ],
   },
@@ -2577,7 +3465,7 @@ assert not missing
       {
         label: "OWASP Cheat Sheet Series",
         url: "https://cheatsheetseries.owasp.org/",
-        note: "Authn/authz, SSRF, secrets",
+        note: "Autenticación, autorización, SSRF y secretos",
       },
       {
         label: "OWASP Secrets Management Cheat Sheet",
@@ -2591,13 +3479,13 @@ assert not missing
       },
       {
         label: "NIST SP 800-63",
-        url: "https://pages.nist.gov/800-63-3/",
+        url: "https://pages.nist.gov/800-63-4/",
         note: "Identidad digital y autenticación",
       },
       {
-        label: "NIST SP 800-88 media sanitization",
-        url: "https://csrc.nist.gov/publications/detail/sp/800-88/rev-1/final",
-        note: "Borrado y retención",
+        label: "NIST SP 800-88 Rev. 2, Media Sanitization",
+        url: "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+        note: "Cómo borrar de verdad un medio de almacenamiento",
       },
       {
         label: "OAuth 2.0 RFC 6749",
@@ -2605,21 +3493,21 @@ assert not missing
         note: "Scopes y autorización",
       },
       {
-        label: "Python secrets / hashlib",
+        label: "Python: módulo secrets",
         url: "https://docs.python.org/3/library/secrets.html",
-        note: "Tokens y pseudonimización didáctica",
+        note: "Generar tokens y llaves que no se puedan adivinar",
       },
     ],
     books: [
       { label: "Designing Data-Intensive Applications", note: "Contratos, aislamiento y evolución" },
-      { label: "Threat Modeling (Shostack)", note: "Amenazas y controles en el control plane" },
+      { label: "Threat Modeling (Shostack)", note: "Cómo escribir y priorizar un modelo de amenazas" },
     ],
     courses: [
-      { label: "Stanford CS253 Web Security (materials)", url: "https://web.stanford.edu/class/cs253/", note: "Web/app security patterns" },
+      { label: "Stanford CS253 Web Security (materials)", url: "https://web.stanford.edu/class/cs253/", note: "Seguridad de aplicaciones web" },
       { label: "Google Cybersecurity Professional Certificate", url: "https://www.coursera.org/professional-certificates/google-cybersecurity", note: "Fundamentos de seguridad" },
       { label: "MIT 6.100L", url: "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/", note: "Contratos verificables" },
       { label: "Harvard CS50P", url: "https://cs50.harvard.edu/python/", note: "Tests y proyectos reproducibles" },
-      { label: "Py4E", url: "https://www.py4e.com", note: "Stdlib-first progressive disclosure" },
+      { label: "Py4E", url: "https://www.py4e.com", note: "Repaso de Python con la biblioteca estándar" },
     ],
   },
 }

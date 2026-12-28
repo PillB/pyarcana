@@ -181,7 +181,9 @@ import exam_bank  # noqa: E402
 #: Combined, measured after S28, S29, S30, S31, S32 and S36 merged together (each line above is that
 #: section's own delta from 779): 779 - 15 - 17 - 18 - 16 - 16 - 17 = 680.
 #: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 680 -> 569, measured on the merged tree.
-LONGEST_IS_CORRECT_OWED = 569
+#: 2026-12-25, proposal 16 batch 3 (S41 to S46): 569 -> 485, measured on the merged tree.
+#: 2026-12-25, proposal 16 S47-S52: 485 -> 391, measured on the merged tree.
+LONGEST_IS_CORRECT_OWED = 391
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.
@@ -193,9 +195,7 @@ LONGEST_IS_CORRECT_OWED = 569
 #: 2026-11-25: proposal 12 S22 repaired rapidfuzz-entity (email and approval); it leaves the set.
 #: 2026-11-25: proposal 12 S24 repaired rpa-advanced (OCR and Document AI); it leaves the set.
 #: 2026-12-25: proposal 16 S30 repaired security-infra (probabilistic entity resolution); it leaves.
-PERFECT_CUE_BANKS_OWED = frozenset({
-    "career-strategy",
-})
+PERFECT_CUE_BANKS_OWED: frozenset[str] = frozenset()
 
 
 def is_longest(question: dict) -> bool:

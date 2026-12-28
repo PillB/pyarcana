@@ -250,6 +250,11 @@ test.describe('PyArcana public GitHub Pages edition', () => {
     await box.fill(solution!)
     await editor.getByRole('button', { name: 'Ejecutar' }).click()
     await expect(editor.getByText('¡Correcto! La salida coincide con la esperada.')).toBeVisible({ timeout: 60000 })
+    // Looking something up in the theory must not throw the code away: the tabs unmount their contents.
+    await page.getByTestId('tab-theory').click()
+    await expect(box).toHaveCount(0)
+    await page.getByTestId('tab-wedo').click()
+    await expect(box, 'the draft was lost on a tab change').toHaveValue(solution!)
   })
 
   test('Proyectos opens the projects of every level', async ({ page }) => {

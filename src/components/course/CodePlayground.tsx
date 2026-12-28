@@ -9,6 +9,7 @@ import { PYODIDE_CDN } from '@/lib/pyodide'
 import { PythonRunner, RUN_TIME_LIMIT_MS, type RunHandle, type RunResult, type WorkerLike } from '@/lib/python-runner'
 import { siteAsset } from '@/lib/runtime-mode'
 import { resolveEditorKey } from '@/components/course/code-playground-keys'
+import { readDraft, writeDraft } from '@/components/course/code-drafts'
 import { describeDifference, firstDifference } from '@/components/course/code-playground-diff'
 
 // Python runs in a Web Worker (public/python-worker.js) so a run that never ends cannot freeze the
@@ -36,6 +37,8 @@ interface CodePlaygroundProps {
   hint?: string
   title?: string
   className?: string
+  /** Keeps what the learner typed when the editor is unmounted and mounted again (code-drafts.ts). */
+  draftKey?: string
   /** Stable selector for Playwright max suite */
   testId?: string
 }
@@ -104,9 +107,10 @@ export function CodePlayground({
   hint,
   title = 'Editor interactivo',
   className,
+  draftKey,
   testId,
 }: CodePlaygroundProps) {
-  const [code, setCode] = useState(initialCode)
+  const [code, setCode] = useState(() => readDraft(draftKey) ?? initialCode)
   const [output, setOutput] = useState<OutputLine[]>([])
   const [loading, setLoading] = useState(false)
   const [pyodideReady, setPyodideReady] = useState(false)
@@ -119,6 +123,8 @@ export function CodePlayground({
   const escapeArmedRef = useRef(false)
   const keyboardHelpId = useId()
   const lineNumbersRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => writeDraft(draftKey, code, initialCode), [draftKey, code, initialCode])
 
   useEffect(() => {
     const runner = getPythonRunner()

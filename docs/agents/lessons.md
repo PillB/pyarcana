@@ -1707,3 +1707,163 @@ back. Read this list before a section round; every item cost at least one failed
   (`{**base, "observed_ms": 410}`), add the boundary (300 against 300), an empty value beside a missing
   one, and one case that fails in two ways, which pins the order of the checks. The guard is the
   `MUTATIONS` table in `tests/adversarial/test_proposal16_s40.py`: one dropped condition per row.
+## Proposal 16, S41: a reference solution that rejects the right design (25 Dec 2026)
+
+- **Test the reference with a good record of every kind, not only one.** S41's event-loop audit required
+  `work_kind == "io"` and every flag True, so CPU work correctly sent to another process failed; its 422
+  audit had no PASS for a valid input; its retry gate answered CONTINUE to a retry and REPLAY to a record with
+  no version. Each had one good fixture, copied from the condition itself. Root cause: the predicate described
+  the fixture, not the rule in the theory. Guard: `test_the_reference_no_longer_rejects_the_right_design` in
+  `tests/adversarial/test_proposal16_s41.py`, one legitimate case per kind.
+- **A keyset cursor compares values; `items.index(after_id)` is an offset in disguise.** When the cursor's row
+  is deleted, the old `page_keyset` returned an empty page and `next: None`, so the client stopped early. The
+  test deletes the cursor's row between two pages.
+- **`{"job_id": new, **body}` lets the client choose the id.** Write server fields after the spread, and send a
+  body that carries one of them.
+- **`concept_map.py` counts homonyms.** Removing the word `shape` (the form of an HTTP body) from S41 dropped
+  NumPy's `shape` under three sections and failed `test_concept_depth_ratchets.py`. Look for the word in the
+  other sense before you hunt for a lost lesson.
+## Proposal 16, S42: security code that looked right (25 Dec 2026)
+
+- **A path check that starts with the root accepts a traversal (S42-T3-A, P1).** The reference solution
+  compared `path.startswith(root + "/")` on a field called `resolved_path`, so
+  `/safe/reports/../../etc/passwd` passed; no fixture had `..`. Normalize first (`posixpath.normpath`, or
+  `Path.resolve()` on a real disk) and keep the final slash, or `/safe/reports-old` counts as a child.
+- **An unkeyed hash is not a pseudonym (S42-T4-B, P1).** `sha256("synth:user-1")` is reversed by hashing every
+  possible id ([ENISA 2019](https://www.enisa.europa.eu/sites/default/files/publications/Guidelines%20on%20shaping%20technology%20according%20to%20GDPR%20provisions.pdf),
+  5.1.3 and 5.1.4). Use HMAC and show the attack failing.
+- **Hand-written private ranges leave holes.** The prefix tuple had no `172.16.0.0/12` and no IPv6 local range.
+  `ipaddress.ip_address(ip).is_global` covers them. When a lesson shows a security control, probe it with the
+  attack list, not only with the case the author had in mind.
+- **The S40-S52 files answer to `test_master_curriculum_specificity.py`.** Each E1 solution assigns
+  `meets_contract = ...`, and the eight theory callouts start with one of its fixed openings.
+## Proposal 16, S43: text checks that match the wrong line (25 Dec 2026)
+
+- **A substring over a whole file reads evidence from the wrong place.** Four S43 reference solutions
+  approved bad files: `"retries" in compose` matched the healthcheck's retries instead of the
+  application's, `"ephemeral: db" not in runbook` passed `ephemeral: tmp, db`, the first `USER` line was
+  read where Docker uses the last, and `startswith("sha256:")` accepted a digest with no digits. Fix:
+  parse the unit that is judged (the service block, the list, the last instruction, the 64 hex digits)
+  and add one case where the word is present in the wrong place. Guard: `MUTATIONS` in
+  `tests/adversarial/test_proposal16_s43.py` plants each of the four.
+- **A file the lesson shows must pass the lesson's own reviewer.** The S43 test fills the placeholders of
+  the theory's Dockerfile and compose.yaml and expects `READY` from the You Do reviewer.
+- **Three contracts read a section's wording.** `test_master_curriculum_specificity` wants the eight
+  callouts to open with a fixed phrase and `meets_contract =` in the E1 exercises; the self-check keys
+  follow the cycle of `scripts/rebalance_selfcheck_positions.mjs`; a figure caption that stops naming a
+  concept (`commit`, `dependencias`) raises the figure debt in `test_concept_depth_ratchets`.
+## Proposal 16, S44: errors met and how they were closed (25 Dec 2026)
+
+- **A flag overwritten inside a loop checks only the last element (S44-T2-A).** The pin checker did
+  `for line in ...: pin_ok = ...`, so `setup-python@v5` followed by a pinned `checkout` printed `pinned True`.
+  Root cause: the fixture had a single action. Fix: collect the elements that fail and print them, and give
+  every "all of them" check two elements with the bad one first.
+- **A digest belongs to one file (S44-T2-B).** The records compared `sbom_digest` with the package digest, which
+  reads as the hash of the SBOM file; those two are never equal. Fix: `sbom_subject`, the digest the document
+  describes, plus a demo that prints both comparisons. Three equal values also need to be digests: `latest`
+  three times passed.
+- **"Missing data first" is wrong while damage is going on (S44 E3s).** With one fixture per route, no exercise
+  said what to do with an exposed secret and a pending review, or a canary at 8 % with no RTO. Asking for the
+  missing field first leaves the credential live and the users failing. Fix: each E3 checks what is already
+  known to be broken, then the holes, then the full rule, and one case has both.
+- **A review fixture that recomputes its evidence cannot be tampered with (You Do).** The first draft derived
+  the package digest and the provenance subject from the same variable, so changing the package changed both.
+  Fix: the provenance holds the recorded digest as text.
+
+## Proposal 16, S45: errors met and how they were closed (25 Dec 2026)
+
+- **A dedup key recorded before the effect loses the work.** S45 taught `seen.add(key)` on arrival: after a crash
+  the redelivery answers `dup` and nothing is done, against the section's own rule (effect first, ack last). In any
+  idempotency example, kill the worker between the two writes and count the effects.
+- **An ack only counts if it arrives in time.** The old function returned "not redelivered" for any ack, with 45 s of
+  work and a 30 s visibility timeout. A simulated queue needs the ack's time, not a flag.
+- **`CMD ['python', 'main.py']` is not the exec form.** Docker parses it as JSON; with single quotes it goes to the shell
+  and the container fails at start, not at build. Parse every exec-form line with `json.loads`.
+- **A callout opener is pinned for S40-S52.** `test_master_curriculum_specificity.py` counts eight callouts per section that
+  start with one of its fixed phrases («Evidencia mínima de», «La revisión de», …). The old text glued the phrase
+  to an unrelated sentence. Write a sentence that uses the phrase; do not paste it in front of one.
+## Proposal 16, S46: a simplification that changed what the word means (25 Dec 2026)
+
+- **`allowed_lateness` was measured from the event, not from the window (P1).** The lesson compared
+  `watermark - event_time` with the grace and said it simplified the engines. With the watermark at 110 and
+  a grace of 5, 105 was admitted and 100 was dropped, although both belong to `[100, 110)`. In Beam a window
+  expires when the watermark passes its maximum timestamp plus the allowed lateness
+  ([Beam basics](https://beam.apache.org/documentation/basics/)). Root cause: a disclaimer stood in for the
+  rule, and the wrong rule reached the theory, the figure, the demo, three exercises, the Autocheck and the
+  You Do. A lab may leave parts out; it may not give a named term another meaning. The probe that tells the
+  two rules apart is a pair of events of the same window that must get the same label.
+- **A process-local `set` is not deduplication.** The demo of "exactly-once" never restarted the worker.
+  Restart it inside the example (clear the memory, or a `json.dumps`/`json.loads` round trip) and pin both totals.
+- **A flag the record carries is not evidence.** `second_run_changes: 0`, `overlap: False` and `checkpoint == 2`
+  were typed into the fixture. Run the merge twice, compare the intervals, count the deliveries.
+## Proposal 16, S47: a verdict that orders the impossible (25 Dec 2026)
+
+- **One predicate, one verb, and the verb is wrong for half of the failures (P1).** T4-B joined "the previous version
+  can serve" and "the retirement is explained" in one condition and answered `ROLLBACK_TO_LAST_GOOD` when any clause
+  failed, so it ordered a rollback exactly when the target was incompatible or untested. T3-B activated a fallback
+  that nobody had tested. Root cause: the breach token was named after the topic and not after what the reader must do.
+  Ask two questions apart: is action needed, and is the action possible? The guard crosses both
+  (`TheRollbackNeedsSomewhereToGo` in `tests/adversarial/test_proposal16_s47.py`).
+- **"The same data and code" is not a fair comparison, it is no comparison.** Baseline and candidate must share the
+  holdout and the metric; their training data and code are the change under test and must only be recorded. The old
+  baseline was a bare number, so nothing could check how it was measured.
+- **A stopped canary is not a rollback.** During a canary the old version still serves the rest of the traffic. The
+  alias moves back only when the new version already serves everyone.
+- **Every "all of them" exercise needs a mixed collection.** `any` for `all` survived a list where every rerun was far;
+  one far rerun between two near ones catches it.
+
+## Proposal 16, S48: a check that never receives what it judges (25 Dec 2026)
+
+- **The section promised supported claims, and no function took the cited text (P1).** `claims <= cited` and an
+  allowed `evidence_id` passed a false number. Read the signature first: if the evidence is not among the
+  arguments, the function cannot judge it. The probe is a true id with a changed number.
+- **Reuse the paragraph's own warning on its code.** T2-A said why a hash of the text alone loses a document, and
+  the code below it hashed the text alone. Pin the warned case as `# Error` and vary one field at a time.
+- **S40-S52 rewrites must keep two shapes.** `test_master_curriculum_specificity.py` wants eight distinct
+  `meets_contract = …` first lines in the E1 solutions and eight callouts that open with «Para SNN…».
+
+## Proposal 16, S49: a rule that is right in the theory and inverted in the practice (25 Dec 2026)
+
+- **A subset check written the wrong way round passes a clean fixture.** The compaction exercises asked for
+  `facts_before <= facts_after`. The only valid record had both sets equal, so the pin was green, while every real
+  compaction would have failed and an invented fact would have passed. A rule about removing things needs a fixture
+  that removes something and is accepted, one that removes too much, and one that adds.
+- **A status word must mean what it says.** `PASS` meant "keep the workflow", so across three exercises no agent could
+  ever be accepted, although the outcome was to choose. For each outcome that says "choose", check that both answers appear in a pin.
+- **`**name` in a fixture's signature is a taught concept.** The first-use audit reports `args-y-kwargs` as never
+  defined when a starter uses it. Pass a dictionary parameter instead.
+## Proposal 16, S50: the text was right and every line of code was wrong (25 Dec 2026)
+
+- **A paragraph that corrects a rule does not correct the code beside it (P1).** The theory and the figure said that slices
+  overlap and that adding sizes breaks correct datasets; the code of the same block, the demo and three exercises asked for
+  `sum(sizes) == tasks`. When a rule changes, run the old rule and the new one on a pair of inputs that tells them apart, in
+  every place that computes it.
+- **"Missing first" can hide a proven breach.** Routers that return the missing-field answer before looking at the rest
+  turned a leak without a `severity` into "keep the trace". Put a case with both a breach and a hole in every three-way exercise.
+- **A token names a remedy.** A missing holdout asked to calibrate the rubric and a used one invalidated the judge. Read each
+  verdict as an instruction to someone and check that following it fixes that case.
+
+## Proposal 16, S51: a gap that hid a breach, and a name taken for permission (25 Dec 2026)
+
+- **Theory and exercise routed one record in two ways (P1, four families).** The theory sent an empty owner to triage
+  and the exercise opened an incident; an incomplete trace was "restore" in one and "quarantine" in the other. Root
+  cause: the only adverse record broke every rule, so nobody saw which rule chose the action. State the order once for
+  the section (known damage first, then what is missing) and pin a case of each and a case with both.
+- **A prefix or a suffix is not a permission.** `endswith("-read")` accepts `global-admin-read`, and
+  `startswith("copilot-")` accepts the version that just failed. Compare with the exact list or with the registry.
+- **"At least one field redacted" measures the wrong side.** Count what is left in the export; zero redacted fields may be
+  a clean record and one redacted field may leave three in view.
+- **Retrieved documents are already in `prompt_tokens`.** Adding them again counts them twice; the search has its own price.
+- **A Python comment that says "slice" counts as an example of slicing.** `concept_map.py` reads glossary aliases in
+  code comments: one comment about a data slice made `slicing` load-bearing and raised the figure debt by four.
+## Proposal 16, S52: errors met and how they were closed (25 Dec 2026)
+
+- **A fix in the theory does not reach the practice.** T3-B's theory was corrected to measure the RTO with
+  `recovery_min` and even explained why a fast rollback proves nothing; the demo, three exercises and the You Do still
+  compared `rollback_min`. After correcting a rule, search the whole section for the old variable name. Guard:
+  `test_the_rto_is_never_compared_with_the_rollback` in `test_proposal16_s52.py`.
+- **0 tests run and 0 failures look the same as a green suite.** The same shape appears as `all([])` over an empty risk
+  list, `not value` on exit code 0, and `False` against `None`. Give each check one case with 0, one empty and one missing.
+- **A final project must not take its own conclusion as an input.** The old You Do needed `cp_final_passed = True` and
+  `sections_complete = 52` before it said READY. Compute what can run, read the files from disk, and leave to another
+  person only what a program cannot check.

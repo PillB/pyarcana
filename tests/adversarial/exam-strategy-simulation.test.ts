@@ -92,11 +92,11 @@ const PASSABLE = 0.05
 // (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) rewrote their banks so the key sits
 // at every length rank (6/6/6/6), and all six leave the "longest" list. 31 -> 25.
 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 25 -> 18.
+// 2026-12-25, proposal 16 batch 3 (S41 to S46): 18 -> 12.
+// 2026-12-25, proposal 16 S47-S52: 12 -> 6.
 const BANKS_PASSABLE_BY_LONGEST_OWED: string[] = [
-  'ai-governance', 'career-strategy', 'collections', 'data-contracts', 'exceptions-logging',
-  'files-ingestion', 'gpu-computing', 'graph-rag', 'iac', 'integrator-final',
-  'iteration-summaries', 'llm-finetuning', 'llmops', 'multimodal', 'opensource', 'setup',
-  'tech-leadership', 'text-unicode-regex',
+  'collections', 'exceptions-logging', 'files-ingestion', 'iteration-summaries', 'setup',
+  'text-unicode-regex',
 ]
 // Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
 // line: advanced-models, architecture-ddd-decisions, dbt-bigquery, fastapi and wxpython-gui, at
@@ -140,6 +140,8 @@ const BANKS_PASSABLE_BY_LONGEST_OWED: string[] = [
 // after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
 // keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 7 -> 4.
+// 2026-12-25, proposal 16 batch 3 (S41 to S46): 4 -> 4.
+// 2026-12-25, proposal 16 S47-S52: 4 -> 4.
 const BANKS_PASSABLE_BY_CLANG_OWED: string[] = [
   'collections', 'iteration-summaries', 'setup', 'text-unicode-regex',
 ]
