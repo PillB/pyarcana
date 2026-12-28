@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/hooks/use-toast'
+import { COURSE_SECTIONS } from '@/lib/course'
 import { SUB_STEPS, useProgressStore } from '@/lib/progress-store'
 import {
   MIN_SECTIONS_FOR_PROGRESS_RECORD,
@@ -58,61 +59,13 @@ interface PdfReportProps {
   onClose: () => void
 }
 
-export const SECTION_NAMES: Record<string, string> = {
-  setup: '1. Entorno',
-  basics: '2. Valores y tipos',
-  "decisions-rules": '3. Reglas',
-  "iteration-summaries": '4. Iteración',
-  "functions-contracts": '5. Funciones',
-  collections: '6. Colecciones',
-  "text-unicode-regex": '7. Texto & Unicode',
-  "files-ingestion": '8. Archivos & ETL',
-  "exceptions-logging": '9. Excepciones',
-  "modules-packaging-cli": '10. Módulos & CLI',
-  "oop-domain": '11. OOP dominio',
-  "apis-sql-geo": '12. APIs · SQL · Geo',
-  "evidence-dashboard": '13. RPA',
-  security: '14. Security',
-  "stdlib-deep": '15. stdlib',
-  "wxpython-gui": '16. Calidad de datos',
-  packaging: '17. Packaging',
-  "data-engineering": '18. Data Eng',
-  "databases-orm": '19. DB/ORM',
-  rag: '20. RAG',
-  fastapi: '21. FastAPI',
-  "rapidfuzz-entity": '22. RapidFuzz',
-  "computer-vision": '23. CV',
-  "rpa-advanced": '24. RPA+',
-  "streamlit-dashboards": '25. Streamlit',
-  "integrator-phase1": '26. Capstone P1',
-  "async-concurrency": '27. Async',
-  "llm-agents": '28. LLM Agents',
-  mlops: '29. MLOps',
-  "security-infra": '30. ER probabilístico',
-  "streaming-data": '31. Streaming',
-  microservices: '32. Microsvc',
-  "advanced-models": '33. ML+',
-  "cv-ai-integration": '34. CV+AI',
-  "system-design": '35. SysDesign',
-  "ai-apis-advanced": '36. AI APIs',
-  "dbt-bigquery": '37. dbt/BQ',
-  "performance-extreme": '38. Concurrencia',
-  "integrator-phase2": '39. Capstone P2',
-  "architecture-ddd-decisions": '40. Arq/DDD',
-  "llm-finetuning": '41. API FastAPI',
-  "graph-rag": '42. Schemas y seguridad',
-  llmops: '43. LLMOps',
-  multimodal: '44. Multi-Modal',
-  iac: '45. IaC',
-  "gpu-computing": '46. GPU',
-  opensource: '47. OSS',
-  "ai-governance": '48. Governance',
-  "data-contracts": '49. Agents',
-  "tech-leadership": '50. Leadership',
-  "integrator-final": '51. Capstone F',
-  "career-strategy": '52. Career',
-
-}
+/**
+ * The label of each section in the document: its number and its short title, read from the course
+ * itself so a renamed or rewritten section cannot keep an old label here.
+ */
+export const SECTION_NAMES: Record<string, string> = Object.fromEntries(
+  COURSE_SECTIONS.map((s) => [s.id, `${s.index}. ${s.shortTitle}`]),
+)
 
 /** The course's section ids, in order: what every completion figure in this file counts against. */
 const SECTION_IDS = Object.keys(SECTION_NAMES)
@@ -444,7 +397,7 @@ function generateReportHTML(params: {
     const bestScore = attempts.length > 0 ? Math.max(...attempts.map((a) => a.score)) : null
     return `
       <tr>
-        <td>${name}</td>
+        <td>${escapeHtml(name)}</td>
         <td style="text-align: center">${steps.length}/${SUB_STEPS.length}</td>
         <td style="text-align: center">${completed ? '✓' : '—'}</td>
         <td style="text-align: center">${attempts.length}</td>

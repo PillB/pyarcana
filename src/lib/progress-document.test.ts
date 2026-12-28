@@ -175,6 +175,20 @@ test('the section list the document counts against is the course’s', () => {
   assert.deepEqual(Object.keys(SECTION_NAMES), COURSE_SECTIONS.map((s) => s.id))
 })
 
+/** The rule the document's labels must follow: the section's number and its current short title. */
+function staleLabels(names: Record<string, string>): string[] {
+  return COURSE_SECTIONS.filter((s) => names[s.id] !== `${s.index}. ${s.shortTitle}`).map(
+    (s) => `${s.id}: expected "${s.index}. ${s.shortTitle}", got "${names[s.id]}"`,
+  )
+}
+
+test('each section is labelled with its number and its current short title', () => {
+  assert.deepEqual(staleLabels(SECTION_NAMES), [], 'labels that do not match the section')
+  // The hand-typed labels this replaced named topics the sections no longer teach.
+  const old = { ...SECTION_NAMES, security: '14. Security', opensource: '47. OSS', 'tech-leadership': '50. Leadership' }
+  assert.equal(staleLabels(old).length, 3, 'the rule must reject the old labels')
+})
+
 // ── The same name everywhere ─────────────────────────────────────────────────
 
 const PRICING_MARKUP = renderToStaticMarkup(
