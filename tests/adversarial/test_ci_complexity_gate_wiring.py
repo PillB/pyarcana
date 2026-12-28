@@ -4,7 +4,8 @@ Adapted from the branch claude/complexity-gate-python-r4 when its Python gate wa
 (owner, 2026-12-25). Correct behaviour: CI's lint job runs the Python gate under Python 3.12 and
 diffs its baseline; package.json, AGENTS.md and CLAUDE.md name the Python gate under the TypeScript
 one. Defect this catches: a gate that exists but no CI step or done list runs, so it rots silently.
-Read as text: the job is the block from `  lint:` to `  typecheck:`.
+Read as text: the job is the block from `  quick-checks:` to `  adversarial-unit:`, since the
+lint job became steps of Quick checks (PR 232).
 """
 from __future__ import annotations
 
@@ -19,8 +20,9 @@ PY_STEP = "\n          python3 scripts/complexity_gate_py.py\n"
 
 
 def lint_job() -> str:
-    start = WORKFLOW.index("\n  lint:\n")
-    return WORKFLOW[start:WORKFLOW.index("\n  typecheck:\n", start)]
+    """The job that runs ESLint and the complexity ratchets: Quick checks since PR 232."""
+    start = WORKFLOW.index("\n  quick-checks:\n")
+    return WORKFLOW[start:WORKFLOW.index("\n  adversarial-unit:\n", start)]
 
 
 def fenced_after(path: str, heading: str) -> list[str]:

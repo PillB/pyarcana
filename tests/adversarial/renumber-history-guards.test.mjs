@@ -1053,17 +1053,19 @@ describe('freeze guard: closing the window needs the renumber sha', () => {
 })
 
 // ---------------------------------------------------------------------------------------------
-// CI: the guards run in the preservation-sentinel job, which is the only job with full history
+// CI: the guards run in the quick-checks job (the preservation sentinel's job until 11 Dec 2026,
+// when the six short jobs became one), which is the only job with full history
 // ---------------------------------------------------------------------------------------------
 
-describe('CI: the preservation-sentinel job runs both guards with full history', () => {
+describe('CI: the job that runs the preservation sentinel runs both guards with full history', () => {
   const workflow = readFileSync(join(ROOT, '.github/workflows/tests.yml'), 'utf8')
-  const start = workflow.indexOf('\n  preservation-sentinel:\n')
-  const end = workflow.indexOf('\n  lint:\n', start)
+  const start = workflow.indexOf('\n  quick-checks:\n')
+  const end = workflow.indexOf('\n  adversarial-unit:\n', start)
   const job = workflow.slice(start, end)
 
   it('finds the job in the workflow, so the checks below read the right block', () => {
-    assert.ok(start > 0 && end > start, 'preservation-sentinel job not found in tests.yml')
+    assert.ok(start > 0 && end > start, 'quick-checks job (preservation sentinel) not found in tests.yml')
+    assert.match(job, /node scripts\/preservation_sentinel\.mjs/, 'the sentinel is no longer in quick-checks: point this test at its job')
   })
 
   it('checks out with fetch-depth 0, because the guards read history', () => {
