@@ -2600,7 +2600,7 @@ if __name__ == "__main__":
       },
       {
         question: "Si en serve aparece una key que no está en el feature catalog:",
-        options: ["se descarta en silencio y se predice con las features conocidas", "se rechaza (REJECT_UNKNOWN_FEATURE) o se pide REQUEST_CATALOG al equipo", "se agrega al catálogo al vuelo", "se rellena con la mediana de train, como cualquier missing"],
+        options: ["se descarta en silencio y se predice con las features conocidas", "se rechaza (REJECT_UNKNOWN_FEATURE) o se pide REQUEST_CATALOG al equipo", "se agrega al catálogo al vuelo y se usa con un valor por defecto", "se rellena con la mediana de train, como cualquier missing"],
         correctIndex: 1,
         explanation:
           "Train≡serve exige keys ⊆ catálogo; una feature inventada en serve rompe el contrato.",
