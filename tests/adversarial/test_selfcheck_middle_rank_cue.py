@@ -29,7 +29,9 @@ def rank(k: int):
 
 #: 2026-12-28: S14's five distractors were lengthened (each keeping its wrong meaning) and the section
 #: left this gate. S28 and S32 are owned by the thread that rewrites the S15-S52 self-checks.
-SECOND_OWED: set[str] = {"s28-llm-agents", "s32-microservices"}
+#: 2026-12-28, PR 257: S28 and S32 were rebalanced (six distractors and two keys lengthened);
+#: "always second-longest" now scores 2/5 and 3/10, so the set is empty.
+SECOND_OWED: set[str] = set()
 THIRD_OWED: set[str] = set()
 
 
