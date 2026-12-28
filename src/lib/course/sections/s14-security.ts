@@ -1941,7 +1941,7 @@ if __name__ == "__main__":
       },
       {
         question: "Una máscara booleana a > 0.5 se usa principalmente para:",
-        options: ["Reordenar los elementos que cumplen la condición al inicio", "Contar cuántos elementos cumplen sin devolverlos", "Reemplazar por NaN los elementos que no cumplen", "Filtrar o seleccionar elementos que cumplen la condición"],
+        options: ["Reordenar los elementos que cumplen la condición al inicio", "Contar cuántos elementos cumplen la condición, sin devolverlos", "Reemplazar por NaN los elementos que no cumplen", "Filtrar o seleccionar elementos que cumplen la condición"],
         correctIndex: 3,
         explanation:
           "Las máscaras booleanas filtran/seleccionan de forma vectorizada.",
@@ -1962,7 +1962,7 @@ if __name__ == "__main__":
       },
       {
         question: "¿Por qué np.mean([1, np.nan]) no es lo mismo que np.nanmean([1, np.nan])?",
-        options: ["mean ignora nan; nanmean propaga nan", "mean propaga nan; nanmean omite nan", "Son idénticos siempre", "nanmean solo funciona con int"],
+        options: ["mean ignora nan; nanmean propaga nan", "mean propaga nan; nanmean omite nan", "Son idénticos siempre", "nanmean solo acepta arrays de enteros, no de floats"],
         correctIndex: 1,
         explanation:
           "np.mean propaga NaN (el resultado es nan). np.nanmean omite NaNs y promedia el resto. En calidad de datos usa isfinite/nanmean según la política.",
@@ -1976,7 +1976,7 @@ if __name__ == "__main__":
       },
       {
         question: "np.allclose(a, b, rtol=…, atol=…) sirve principalmente para:",
-        options: ["Comparar floats con tolerancia (p. ej. loop vs vectorizado)", "Comparar con == tras redondear ambos a seis decimales", "Comprobar que ambos arrays comparten el mismo dtype", "Comparar la suma de ambos arrays en vez de elemento a elemento"],
+        options: ["Comparar floats con tolerancia (p. ej. loop vs vectorizado)", "Comparar con == tras redondear ambos a seis decimales", "Comprobar que ambos arrays comparten el mismo dtype y la misma forma", "Comparar la suma de ambos arrays en vez de elemento a elemento"],
         correctIndex: 0,
         explanation:
           "allclose/assert_allclose validan equivalencia numérica con rtol (tolerancia relativa, escala con la magnitud) y atol (tolerancia absoluta, cubre cercanos a cero).",
@@ -1997,14 +1997,14 @@ if __name__ == "__main__":
       },
       {
         question: "Si marcas a.flags.writeable = False e intentas a[0] = 3.0, NumPy:",
-        options: ["Ignora la asignación en silencio", "Convierte el array a copy automáticamente", "Cambia el dtype a object", "Lanza ValueError (escritura bloqueada)"],
+        options: ["Ignora la asignación en silencio", "Convierte el array a copy automáticamente", "Cambia el dtype a object para aceptar el valor nuevo", "Lanza ValueError (escritura bloqueada)"],
         correctIndex: 3,
         explanation:
           "writeable=False protege entradas de solo lectura; la asignación lanza ValueError. Es una defensa útil cuando pasas arrays crudos a funciones de normalización.",
       },
       {
         question: "La tasa de unicidad de ids sintéticos se calcula de forma idiomática como:",
-        options: ["np.unique(ids).size / ids.size", "len(ids) / len(ids) (siempre 1.0)", "ids.mean()", "np.sum(ids) / ids.size"],
+        options: ["np.unique(ids).size / ids.size", "len(ids) / len(ids) (siempre 1.0)", "ids.mean() sobre los ids ya ordenados", "np.sum(ids) / ids.size"],
         correctIndex: 0,
         explanation:
           "np.unique devuelve los valores distintos; la tasa es n_únicos / n. len(ids)/len(ids) es un truco que siempre da 1.0 y no detecta duplicados (p. ej. dos C001).",
