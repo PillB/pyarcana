@@ -15,40 +15,40 @@ export const section39: CourseSection = {
   index: 39,
   title: "Responsible ML Case Triage y cierre de nivel",
   shortTitle: "Case Triage N3",
-  tagline: "Responsible ML Case Triage con baseline, calibración, abstención, monitoreo y revisión; promoción N3 con regresión S27–S39 y CF-3",
+  tagline: "Triaje responsable de casos con aprendizaje automático (Responsible ML Case Triage): baseline, calibración, abstención, monitoreo y revisión humana. Cierra el nivel 3 (N3) con la regresión de S27 a S39 y CF-3, el control de cierre",
   estimatedHours: 9,
   level: "Integración avanzada",
   phase: 2,
   icon: "Award",
   accentColor: "bg-gradient-to-br from-violet-500 to-fuchsia-900",
   jobRelevance:
-    "En operaciones de riesgo y calidad de datos en fintech, banca y retail en Perú, aquí integras un Responsible ML Case Triage completo: intake → entity resolution → relación → features → modelo → cola humana, con model cards, monitoreo y control humano. El score solo prioriza revisión; no declara fraude ni parentesco. Entregas evidencia reproducible lista para revisión externa, sin autodeclarar el cierre.",
+    "En un equipo de riesgo o de calidad de datos (fintech, banca o retail en Perú), un modelo sirve si alguien puede defender lo que prioriza. Aquí unes las piezas de S27 a S38 en un triaje completo: ingreso de registros, resolución de entidades (ER), grafo, features, modelo y cola humana. El score solo ordena la revisión y no declara fraude ni parentesco. Entregas evidencia que otra persona puede volver a correr, y es esa persona quien cierra el nivel.",
   learningOutcomes: [
-    { text: "Ensamblar el flujo canónico intake→ER→grafo→features→score→cola con contratos versionados" },
-    { text: "Registrar ownership, semver y política de compatibilidad por artefacto del triage" },
-    { text: "Armar cola, evidence packet y explicación en capas sin exponer solo un número" },
-    { text: "Operar decisión automática, override humano, feedback y apelación con audit log" },
-    { text: "Aplicar la lista de comprobación de privacidad, equidad por grupos y seguridad de las entradas del paquete" },
-    { text: "Monitorear drift, activar human_only, rollback de modelo/umbral y abstención" },
-    { text: "Definir criterios de aceptación, demo e2e sintético y smoke de regresión S27–S39" },
-    { text: "Publicar model/data/system cards, métricas de valor operativo y post mórtem blameless" },
-    { text: "Documentar el expediente CF-3 y los gates N3 con evidencia reproducible, sin autodeclarar la promoción de nivel" },
+    { text: "Ensamblar el flujo canónico intake → ER → grafo → features → score → cola, con un contrato de datos en cada frontera" },
+    { text: "Registrar el responsable, la versión semver y la política de compatibilidad de cada artefacto del triaje" },
+    { text: "Armar la cola y el paquete de evidencia con las cuatro capas de S35, sin mostrar solo un número" },
+    { text: "Operar la decisión automática, el override humano, el feedback y la apelación con un registro de auditoría" },
+    { text: "Aplicar la lista de comprobación de privacidad, equidad por grupos y seguridad antes de abrir la cola" },
+    { text: "Detectar drift, pasar a `human_only` ante un incidente y volver a la versión anterior del modelo y del umbral" },
+    { text: "Definir criterios de aceptación, una demo de tres caminos y la regresión de S27 a S39 con sus comandos" },
+    { text: "Publicar las fichas (*cards*) de modelo, datos y sistema, las métricas de valor y un post mórtem que busca causas de proceso" },
+    { text: "Dejar listo el expediente de CF-3, el control de cierre del nivel 3, sin autodeclarar la promoción" },
   ],
   theory: [
     {
             heading: "El día a día no es reentrenar el modelo: es decidir caso por caso",
       paragraphs: [
-        "En un equipo de riesgo, casi nadie pasa el día ajustando un ranker. Se pasa el día mirando casos concretos, decidiendo cuáles necesitan atención y dejando escrito por qué. Esta sección arma ese sistema completo y cierra el nivel: intake, resolución de entidades, grafo, features, score y cola humana, conectados de punta a punta.",
-        "La pieza que sostiene todo es el **paquete de evidencia**. No es el score: es el conjunto de hechos del caso, el camino en el grafo que lo conecta con otros, las features que pesaron, la incertidumbre asociada y el espacio donde la persona que revisa deja su decisión. Un número suelto obliga a confiar; un paquete permite juzgar.",
-        "Eso cambia el criterio de éxito del sistema. No es cuántos casos clasifica bien, sino si un revisor puede sostener su decisión frente a alguien que la cuestione — incluida la persona afectada. De ahí salen las tres cosas que suelen faltar: una vía de apelación, un registro de quién decidió qué, y casos marcados como exclusivamente humanos, donde el sistema prioriza pero no propone.",
-        "También cambia qué se vigila en operación. Un modelo que funcionaba puede degradarse porque el mundo cambió y no porque el código se rompiera; ese **drift** se detecta comparando lo que entra hoy con lo que entraba cuando se validó. Y la equidad no es una revisión de una sola vez: es una métrica que se sigue mirando por grupo mientras el sistema esté vivo.",
-        "La pregunta que cierra el nivel es la que hará quien evalúe tu trabajo: **¿puede un revisor defender esta decisión con lo que el sistema le entregó?** Tú dejas el expediente completo; el cierre del nivel lo declara una revisión externa, no tú.",
+        "En un equipo de riesgo, casi nadie pasa el día ajustando el **ranker**, el modelo que ordena los casos por prioridad. El día se va en mirar casos concretos, decidir cuáles necesitan atención y dejar escrito por qué. Esta sección arma ese sistema completo y cierra el nivel: ingreso de registros (intake), resolución de entidades (ER), grafo, features, score y cola humana.",
+        "La pieza central es el **paquete de evidencia** (`packet` en el código), es decir, la ficha de caso de S35 lista para la cola. Guarda sus cuatro capas: la evidencia, con los hechos y el camino en el grafo; la contribución del modelo; la incertidumbre; y el espacio donde la persona que revisa deja su decisión. Con un número suelto, esa persona solo puede confiar en el modelo; con el paquete puede juzgar el caso.",
+        "Por eso el sistema se mide también por algo que ninguna métrica de ranking recoge: si un revisor puede sostener su decisión frente a quien la cuestione, incluida la persona afectada. Para eso hacen falta una vía de apelación, un registro de quién decidió qué y un modo solo humano, en el que el sistema entrega el caso sin proponer una acción.",
+        "En operación se vigila el **drift**, la deriva entre lo que entra hoy y lo que entraba cuando validaste el modelo. Un modelo que funcionaba puede degradarse porque cambió el mundo, sin que nadie toque el código. La equidad se vigila igual: es una métrica por grupo que se mira mientras el sistema siga en uso, además de la revisión previa al lanzamiento.",
+        "La pregunta que cierra el nivel es la que hará quien evalúe tu trabajo: **¿puede un revisor defender esta decisión con lo que el sistema le entregó?** Tú dejas el expediente completo, y el cierre lo declara una revisión externa.",
       ],
       callout: {
         type: "info",
-        title: "Gate CP-N3-C + regresión",
+        title: "Cómo se cierra el nivel 3",
         content:
-          "Entregable de S39: triage responsable demoable. Promoción N3 = CP-N3-A/B/C + regresión S27–S39 + CF-3 con revisión externa. Tú dejas el expediente; no autodeclaras el cierre del nivel.",
+          "El nivel se cierra con tres proyectos (CP-N3-A, B y C), la regresión de S27 a S39 y **CF-3**. CF-3 es el control de cierre del Nivel 3, como CF-2 lo fue del Nivel 2 en S26. Comprueba que los contratos entre ER, grafo y triaje encajan, y lo firma un revisor externo, es decir, una persona que no escribió el código.",
       },
     },
     {
@@ -56,394 +56,497 @@ export const section39: CourseSection = {
       optional: true,
       paragraphs: [
         "Bloque de referencia. Entregable, orden de los subtemas y condiciones de promoción.",
-        "**Qué entregas.** Recibes CP-N3-A, CP-N3-B y CP-N3-C, más la regresión de S27 a S39 y el expediente CF-3. Entregas un bundle de extremo a extremo con paquetes de evidencia, auditoría, fichas y notas de gate.",
-        "**Orden de los subtemas.** T1 arma la arquitectura del flujo y define responsabilidades. T2 construye el banco de trabajo del revisor: paquete, decisión y apelación. T3 cubre riesgo y operación: privacidad, equidad, drift y casos exclusivamente humanos. T4 cierra con producto y aceptación.",
-        "**Promoción de nivel.** Requiere CP-N3-A, B y C, la regresión de S27 a S39 y CF-3 con revisión externa. No se autodeclara.",
+        "**Qué recibes y qué entregas.** Recibes CP-N3-A, el motor de entity resolution que cerraste en S30, y CP-N3-B, el grafo, las features y el umbral que cerraste en S34. Entregas CP-N3-C: un triaje que corre de punta a punta, con paquetes de evidencia, registro de auditoría y fichas.",
+        "**Orden de los subtemas.** T1 arma el flujo y reparte responsabilidades. T2 construye lo que ve el revisor: cola, paquete, decisión y apelación. T3 cubre riesgo y operación: privacidad, equidad, drift y modo solo humano. T4 cierra con aceptación, fichas y métricas de valor.",
+        "**Promoción de nivel.** Requiere CP-N3-A, B y C, la regresión de S27 a S39 y CF-3 con revisión externa. El código revisa un expediente y dice qué falta. Marcarse uno mismo como promovido no cambia el resultado, porque la firma externa es una de las piezas.",
       ],
       code: {
         language: 'python',
         title: "s39_map_contract.py",
-        code: `def section_contract():
-    return {
-        "case": "CASO-LIM-039",
-        "gates": ["CP-N3-C", "regression_S27_S39", "CF-3_external_review"],
-        "auto_fraud": False,
-        "self_declared_promotion": False,
-    }
+        code: `REQUISITOS = ("CP-N3-A", "CP-N3-B", "CP-N3-C", "regresion_S27_S39", "CF-3_revision_externa")
 
-c = section_contract()
-print("case", c["case"])
-print("auto_fraud", c["auto_fraud"])
-print("self_declared_promotion", c["self_declared_promotion"])
-`,
-        output: `case CASO-LIM-039
-auto_fraud False
-self_declared_promotion False`,
+def faltantes(expediente):
+    return [r for r in REQUISITOS if expediente.get(r) != "aprobado"]
+
+expediente = {
+    "CP-N3-A": "aprobado",
+    "CP-N3-B": "aprobado",
+    "CP-N3-C": "aprobado",
+    "regresion_S27_S39": "aprobado",
+    "CF-3_revision_externa": "pendiente",
+}
+print("faltan", faltantes(expediente))
+expediente["autodeclarado"] = "aprobado"
+print("tras autodeclararse, faltan", faltantes(expediente))`,
+        output: `faltan ['CF-3_revision_externa']
+tras autodeclararse, faltan ['CF-3_revision_externa']`,
       },
     },
     {
       heading: "Pipeline canónico: intake → ER → relación → features → modelo",
+      figure: {
+        id: "S39-triage-stages",
+        caption:
+          "Si una feature se calcula sobre la cola ya resuelta, el modelo entrena con su propio futuro.",
+        alt:
+          "Seis etapas: intake, ER, grafo, features, modelo y cola. La frontera va después del modelo, porque el score no es un veredicto y en la cola decide una persona.",
+      },
       subtopicId: "S39-T1-A",
       paragraphs: [
-        "El flujo canónico N3 es una cadena con fronteras claras entre etapas. **Intake** normaliza los registros sintéticos y **ER** decide si dos registros son la misma entidad (no familia ni culpa). El **grafo relacional** expone paths de co-ocurrencia y **features** se materializan sin leakage de labels futuros. El **modelo** emite un score de prioridad y la **cola** recibe el caso para revisión humana. Cada etapa tiene schema de entrada/salida y un dueño de contrato. El score **nunca** es veredicto de conducta indebida.",
-        "Por qué importa este orden: si ER se ejecuta después del grafo, los features pueden filtrar una identidad mal resuelta. Y la frontera entre features y modelo existe porque un feature solo puede mirar información disponible en el instante de decidir: si su ventana se materializa contra la cola ya resuelta, acaba resumiendo el desenlace que el modelo debía predecir, y el modelo entrena sobre su propio futuro. La cola al final fuerza **HITL** (human-in-the-loop: un revisor decide, no el score solo). Entrada: payload con `run_id`, registros de intake y umbral. Salida: stages ordenados, `label_space=needs_review` y `auto_fraud=False`. Error: reordenar etapas, saltar ER o mapear el score a veredicto legal. Éxito: las fallas se aíslan por frontera y el score solo ordena trabajo humano.",
-        "Aplicación al caso sintético `CASO-LIM-039-T1A` (cola de onboarding digital en Lima, fintech ficticia). Dos registros comparten un teléfono sintético; ER puede proponer la misma entidad; el grafo muestra un path de longitud 2; el score 0.66 sugiere prioridad media de cola. Nada de eso prueba fraude, parentesco ni intención: solo justifica que un revisor mire el evidence packet con sus citas y path.",
+        "El flujo canónico de N3 encadena seis etapas, y en cada frontera hay un contrato: qué entra, qué sale y quién responde. **Intake** normaliza los registros. **ER** decide si dos registros son la misma entidad, sin decir si son familia ni si alguien hizo algo malo. El **grafo** conecta entidades por lo que comparten, y las **features** resumen esas conexiones sin mirar etiquetas futuras. El **modelo** emite un score de prioridad y la **cola** entrega el caso a una persona, que decide: es el HITL (*human-in-the-loop*) de S22.",
+        "El orden importa porque cada etapa confía en la anterior. Si el grafo se arma antes que ER, dos fichas de la misma persona parecen dos personas que comparten un teléfono. La feature cuenta un vínculo de más y el score sube sin que haya un hecho nuevo. La frontera entre features y modelo protege otra cosa: una feature solo puede mirar lo que se sabía al momento de decidir. Si se calcula sobre la cola ya resuelta, resume el desenlace que el modelo debía predecir, y eso es el leakage de S32.",
+        "El código corre las etapas sobre tres registros sintéticos de `CASO-LIM-039-T1A`, la cola de alta de clientes de una fintech ficticia en Lima. Dos son de la misma persona, con el correo escrito distinto, y el tercero comparte el teléfono. Sin ER, la ficha principal tiene dos vínculos y score 0.97; con ER queda uno y el score baja a 0.66.",
+        "La salida lleva dos marcas. `label_space` nombra las etiquetas que el sistema puede emitir, y aquí solo hay una: `needs_review`, «necesita revisión». `auto_fraud=False` prohíbe convertir el score en acusación. Un 0.66 justifica que un revisor mire el paquete, y no prueba fraude, parentesco ni intención.",
       ],
       code: {
         language: 'python',
         title: "pipeline.py",
-        code: `def build_pipeline_payload(case_id: str, score: float) -> dict:
-    stages = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
-    return {
-        "stages": stages,
-        "run_id": "n3-reg-001",
-        "case_id": case_id,
-        "stage": "model_score",
-        "score": score,
-        "label_space": "needs_review",
-        "auto_fraud": False,
-    }
+        code: `STAGES = ("intake", "er", "relation_graph", "features", "model_score", "queue")
 
-payload = build_pipeline_payload("CASO-LIM-039-T1A", 0.66)
-print("pipeline", " > ".join(payload["stages"]))
-print("label_space", payload["label_space"])
-print("auto_fraud", payload["auto_fraud"])`,
-        output: `pipeline intake > er > relation_graph > features > model_score > queue
-label_space needs_review
-auto_fraud False`,
+def intake(rows):
+    return [{**r, "email": r["email"].strip().lower()} for r in rows]
+
+def er(rows):
+    # Misma entidad = mismo correo normalizado (el motor completo es el de S30)
+    return [{**r, "entity": "E:" + r["email"]} for r in rows]
+
+def relation_graph(rows, node):
+    links = {}
+    for r in rows:
+        links.setdefault(r["phone"], set()).add(r[node])
+    return links
+
+def features(links, me):
+    otros = {n for nodes in links.values() if me in nodes for n in nodes} - {me}
+    return {"n_vinculos": len(otros)}
+
+def model_score(feats):
+    # Regla de juguete: base 0.35 más 0.31 por vínculo
+    return round(min(1.0, 0.35 + 0.31 * feats["n_vinculos"]), 2)
+
+def queue(case_id, score):
+    return {"case_id": case_id, "score": score, "label_space": "needs_review", "auto_fraud": False}
+
+rows = intake([
+    {"record": "r1", "email": "titular1@example.pe", "phone": "ph:900"},
+    {"record": "r2", "email": " Titular1@Example.pe ", "phone": "ph:900"},
+    {"record": "r3", "email": "titular2@example.pe", "phone": "ph:900"},
+])
+print("etapas", " > ".join(STAGES))
+# Error: armar el grafo con registros, sin pasar por ER
+sin_er = features(relation_graph(rows, "record"), "r1")
+print("error: sin ER", sin_er["n_vinculos"], "vinculos, score", model_score(sin_er))
+# Corrección: primero ER, después el grafo
+con_er = features(relation_graph(er(rows), "entity"), "E:titular1@example.pe")
+caso = queue("CASO-LIM-039-T1A", model_score(con_er))
+print("correccion: con ER", con_er["n_vinculos"], "vinculo, score", caso["score"])
+print("label_space", caso["label_space"], "auto_fraud", caso["auto_fraud"])`,
+        output: `etapas intake > er > relation_graph > features > model_score > queue
+error: sin ER 2 vinculos, score 0.97
+correccion: con ER 1 vinculo, score 0.66
+label_space needs_review auto_fraud False`,
       },
       callout: {
         type: "tip",
         title: "Contratos por etapa",
         content:
-          "Schema in/out versionado por stage. Si ER falla, no inventes features ni score: falla cerrada en esa frontera y registra el error en el audit del run.",
+          "El esquema de entrada y de salida de cada etapa lleva versión. Si ER falla, el flujo se detiene en esa frontera y deja el error en el registro de la corrida. No inventa features ni un score para poder seguir (fail-closed).",
       },
     },
     {
       heading: "Contratos, versiones y ownership (SemVer)",
-      figure: {
-        id: "S39-triage-stages",
-        caption:
-          "Si un feature se materializa contra la cola ya resuelta, el modelo entrena sobre su propio futuro.",
-        alt:
-          "Cinco etapas —intake, ER, grafo, features, cola— con la frontera antes de la cola humana.",
-      },
       subtopicId: "S39-T1-B",
       paragraphs: [
-        "Cada artefacto del triage —motor de ER, `graph_schema`, `feature_set`, ranker, umbral y plantilla de packet— debe tener **`owner`**, **versión semver** y **política de compatibilidad**. Sin una persona responsable no hay guardia; sin versión no hay regresión. Sin una política para cambios incompatibles, el revisor recibe un packet que el modelo ya no entiende.",
-        "Semver no es adorno: un cambio incompatible en el schema del grafo invalida paths ya guardados en packets de cola. Entrada: registry con `ver`, `owner` y el indicador `breaking`. Salida: inventario, responsables distintos e incremento de versión principal o secundaria. Error: publicar un cambio incompatible como `patch` o dejar un artefacto sin responsable. Éxito: cada artefacto en producción tiene un responsable contactable y una versión principal documentada cuando el contrato se rompe.",
-        "En `CASO-LIM-039-T1B`, el equipo de plataforma en Lima versiona `er_engine 1.2.0` (data-quality), `graph_schema 3.0.0` (investigations), `feature_set 3.0.0` (ml-platform) y `ranker 2.1.0` (ml-risk). Si el schema del grafo elimina un tipo de nodo, el bump es major y la regresión S27–S39 debe revalidar paths antes de reabrir la cola automática.",
+        "Cada artefacto del triaje (motor de ER, `graph_schema`, `feature_set`, ranker, umbral y plantilla del paquete) lleva un **responsable** (`owner`), una **versión semver** (S10) y un aviso de compatibilidad (`breaking`). Sin responsable no hay a quién llamar cuando algo falla, y sin versión no se sabe qué volver a probar. Si falta el aviso, el revisor recibe un paquete que el resto del sistema ya no entiende.",
+        "En semver, escrito `MAJOR.MINOR.PATCH`, un cambio incompatible sube el primer número. Si `graph_schema` elimina un tipo de nodo, los caminos guardados en paquetes anteriores dejan de existir. Por eso pasa de 2.4.0 a 3.0.0, aunque el cambio parezca pequeño. El código calcula el salto entre la versión anterior y la nueva y lo compara con el aviso `breaking`.",
+        "En `CASO-LIM-039-T1B`, el inventario del equipo de Lima (`registry` en el código) tiene `er_engine` 1.2.1 (data-quality), `graph_schema` 3.0.0 (investigations), `feature_set` 3.1.0 (ml-platform) y `ranker` 2.1.0 (ml-risk). El id `fs-vN` de S32 lleva la versión principal: aquí, `fs-v3`. Publicar el cambio de `graph_schema` como 2.4.1 se rechaza. Con la versión correcta, la regresión de S27 a S39 vuelve a validar los caminos antes de reabrir la cola.",
       ],
       code: {
         language: 'python',
         title: "registry.py",
-        code: `def owner_count(registry: dict) -> int:
-    return len({v["owner"] for v in registry.values()})
+        code: `def bump(prev, new):
+    a, b = [tuple(int(x) for x in v.split(".")) for v in (prev, new)]
+    if b[0] > a[0]:
+        return "major"
+    return "minor" if b[1] > a[1] else "patch"
+
+def release_error(meta):
+    if not meta["owner"]:
+        return "sin responsable"
+    salto = bump(meta["prev"], meta["ver"])
+    if meta["breaking"] and salto != "major":
+        return "cambio incompatible publicado como " + salto
+    return "ninguno"
 
 registry = {
-    "er_engine": {"ver": "1.2.0", "owner": "data-quality"},
-    "graph_schema": {"ver": "3.0.0", "owner": "investigations"},
-    "feature_set": {"ver": "3.0.0", "owner": "ml-platform"},
-    "ranker": {"ver": "2.1.0", "owner": "ml-risk"},
+    "er_engine": {"prev": "1.2.0", "ver": "1.2.1", "owner": "data-quality", "breaking": False},
+    "graph_schema": {"prev": "2.4.0", "ver": "3.0.0", "owner": "investigations", "breaking": True},
+    "feature_set": {"prev": "3.0.0", "ver": "3.1.0", "owner": "ml-platform", "breaking": False},
+    "ranker": {"prev": "2.0.3", "ver": "2.1.0", "owner": "ml-risk", "breaking": False},
 }
-compat = "semver" if all("." in meta["ver"] for meta in registry.values()) else "unknown"
-print(sorted(registry))
-print("owners", owner_count(registry))
-print("compat", compat)`,
-        output: `['er_engine', 'feature_set', 'graph_schema', 'ranker']
-owners 4
-compat semver`,
+for name, meta in registry.items():
+    print(name, meta["ver"], bump(meta["prev"], meta["ver"]), meta["owner"])
+# Error: el esquema del grafo rompe caminos guardados y sale como 2.4.1
+print("error:", release_error({**registry["graph_schema"], "ver": "2.4.1"}))
+# Corrección: el mismo cambio, con versión principal nueva
+print("correccion: errores", release_error(registry["graph_schema"]))`,
+        output: `er_engine 1.2.1 patch data-quality
+graph_schema 3.0.0 major investigations
+feature_set 3.1.0 minor ml-platform
+ranker 2.1.0 minor ml-risk
+error: cambio incompatible publicado como patch
+correccion: errores ninguno`,
       },
       callout: {
         type: "warning",
-        title: "Sin owner",
+        title: "Sin responsable",
         content:
-          "Artefacto sin owner bloquea el lanzamiento del triage: no hay escalamiento de incidentes ni quien firme la lista de comprobación de riesgos.",
+          "Un artefacto sin `owner` bloquea el lanzamiento del triaje: nadie atiende el incidente ni firma la lista de comprobación de riesgos.",
       },
     },
     {
       heading: "Cola, evidence packet y explicación usable",
       subtopicId: "S39-T2-A",
       paragraphs: [
-        "La cola ordena casos por score calibrado y por capacidad del equipo. El **evidence packet** es lo que el revisor ve: hechos sintéticos, path de grafo, top features, incertidumbre (in/out of distribution) y contribuciones del modelo. Un número suelto no es un workbench: sin path ni evidencia, el caso no debe entrar a cola humana como «listo». El corte que decide qué entra a cola se llama aquí **umbral operativo**, y se elige en validación por capacidad del turno y coste de revisar de más o de menos. Deliberadamente no lo llamamos «umbral calibrado»: en S34 *calibración* nombra otra cosa —que el score se parezca a una probabilidad observada— y esa propiedad no te dice dónde cortar. Son dos decisiones separadas: primero calibras el score, después eliges el corte con el que tu equipo puede vivir. No es que el score sea probabilidad de fraude ni veredicto legal.",
-        "El packet mínimo no es un dump del modelo: es el set de hechos que un revisor puede citar. Entrada: case_id, score, evidence[], graph_path[], uncertainty y opcional model_contrib. Salida: packet auditable + capas de explicación (S35) + bucket de prioridad por umbrales. Error: score solo o path omitido cuando el modelo usó señales relacionales. Éxito: el revisor reconstruye por qué el caso llegó a cola sin magia del modelo.",
-        "Para `CASO-LIM-039-T2A`, el packet incluye score 0.81, evidencia `shared_phone_synth`, path `E1 → ph:900 → E2` e incertidumbre `in_distribution`. Con thr_hi=0.75 y thr_lo=0.40 el bucket es `queue_now`; 0.55 iría a `queue_batch` y 0.20 a `skip`. En un batch sintético de cinco scores, thr_hi=0.75 deja dos casos en cola inmediata: si la capacidad del turno es 3, el umbral es viable; si fuera 1, habría que subir thr o batchar más. La UI didáctica puede ser un dict en CLI: lo importante es la estructura. El revisor decide; el modelo solo prioriza.",
+        "La cola ordena los casos por score y por lo que el equipo alcanza a revisar. Lo que el revisor abre es el **paquete de evidencia** (*evidence packet*), con las cuatro capas de S35. La evidencia reúne los hechos y el camino en el grafo (`evidence`, `graph_path`). La del modelo trae el `score` y lo que aportó cada feature (`model_contrib`). Después vienen la incertidumbre (`uncertainty`) y el espacio de la decisión humana (`human`).",
+        "Los cortes que deciden qué entra a la cola se llaman aquí **umbrales operativos**. Se eligen en validación por el costo de equivocarse y por la capacidad del turno, como en S34. Es una decisión aparte de la calibración, que busca que el score se parezca a la frecuencia observada: primero calibras y después cortas.",
+        "Esta cola tiene dos cortes. Desde 0.75 el caso va a `queue_now`, y entre 0.40 y 0.75 va a `queue_batch`, el lote de revisión del día. Esa franja cumple el papel de la banda de abstención de S34: el modelo no resuelve el caso y lo mira una persona. Por debajo de 0.40 el resultado es `skip`, prioridad baja.",
+        "El paquete de `CASO-LIM-039-T2A` lleva score 0.81, evidencia `shared_phone_synth` y el camino `E1 → ph:900 → E2`, así que cae en `queue_now`. En un lote de cinco scores, el corte de 0.75 deja dos casos en cola inmediata. Con capacidad para tres, alcanza. Si la capacidad fuera uno, habría que subir el corte o pasar un caso al lote del día.",
+        "Un caso con score 0.99 y nada más no entra a la cola, porque el revisor no tendría qué citar. El chequeo compara cada campo con `None` y con la lista vacía, en vez de usar `bool`. Un score de 0.0 es válido, y `bool(0.0)` es `False`: con `bool`, ese paquete completo se rechazaría.",
       ],
       code: {
         language: 'python',
         title: "evidence_packet.py",
-        code: `def packet_ok(packet):
-    need = ("case_id", "score", "evidence", "graph_path")
-    return all(k in packet and packet[k] for k in need)
+        code: `LAYERS = {
+    "evidencia": ("evidence", "graph_path"),
+    "modelo": ("score", "model_contrib"),
+    "incertidumbre": ("uncertainty",),
+    "humano": ("human",),
+}
 
-def priority_bucket(score: float, thr_hi: float, thr_lo: float) -> str:
-    # Umbrales de validación (S34), no «a ojo»
+def layers_ok(packet):
+    # None o lista vacía = capa sin llenar; un score 0.0 sí cuenta
+    return [name for name, keys in LAYERS.items()
+            if all(packet.get(k) not in (None, []) for k in keys)]
+
+def priority_bucket(score, thr_hi, thr_lo):
     if score >= thr_hi:
         return "queue_now"
     if score >= thr_lo:
         return "queue_batch"
     return "skip"
 
-def queue_load(scores: list, thr_hi: float, capacity: int) -> dict:
-    # Micro-check de calibración operativa: tasa de cola frente a capacidad del turno
+def queue_load(scores, thr_hi, capacity):
     n_now = sum(1 for s in scores if s >= thr_hi)
     return {"n_queue_now": n_now, "within_capacity": n_now <= capacity}
 
 packet = {
     "case_id": "CASO-LIM-039-T2A",
-    "score": 0.81,
     "evidence": ["shared_phone_synth", "tx_path_len_2"],
     "graph_path": ["E1", "ph:900", "E2"],
-    "uncertainty": "in_distribution",
+    "score": 0.81,
     "model_contrib": {"shared_phone": 0.4},
+    "uncertainty": {"interval": [0.71, 0.91], "ood": False, "reason": None},
+    "human": {"decision": None, "by": None},  # lo llena el revisor
 }
-batch_scores = [0.81, 0.55, 0.20, 0.92, 0.40]
-layers = sum([
-    bool(packet.get("case_id")),
-    "score" in packet,
-    bool(packet.get("evidence")),
-    bool(packet.get("graph_path")),
-])
-load = queue_load(batch_scores, 0.75, capacity=3)
-print(packet["case_id"], packet["score"])
-print("path", packet["graph_path"])
-print("layers", layers if packet_ok(packet) else 0)
-print("bucket", priority_bucket(packet["score"], 0.75, 0.40))
-print("load", load)`,
-        output: `CASO-LIM-039-T2A 0.81
-path ['E1', 'ph:900', 'E2']
-layers 4
-bucket queue_now
-load {'n_queue_now': 2, 'within_capacity': True}`,
+print(packet["case_id"], packet["score"], priority_bucket(packet["score"], 0.75, 0.40))
+print("capas", layers_ok(packet))
+print("solo score 0.99, capas", layers_ok({"case_id": "x", "score": 0.99}))
+print("score 0.0, capas", len(layers_ok({**packet, "score": 0.0})))
+scores = [0.81, 0.55, 0.20, 0.92, 0.40]
+print("capacidad 3", queue_load(scores, 0.75, capacity=3))
+print("capacidad 1", queue_load(scores, 0.75, capacity=1))`,
+        output: `CASO-LIM-039-T2A 0.81 queue_now
+capas ['evidencia', 'modelo', 'incertidumbre', 'humano']
+solo score 0.99, capas []
+score 0.0, capas 4
+capacidad 3 {'n_queue_now': 2, 'within_capacity': True}
+capacidad 1 {'n_queue_now': 2, 'within_capacity': False}`,
       },
       callout: {
         type: "tip",
-        title: "Packet mínimo",
+        title: "Paquete mínimo",
         content:
-          "Mínimo: case_id, score, evidence, graph_path. Sin path/evidencia no hay workbench; deriva a REQUEST_PACKET_EVIDENCE en vez de auto-cerrar.",
+          "Para entrar a la cola hacen falta `case_id`, `score`, `evidence` y `graph_path`. Si la evidencia o el camino vienen vacíos, el caso vuelve con `REJECT_PACKET_INCOMPLETE`; el sistema no lo cierra solo.",
       },
     },
     {
       heading: "Decisión, override, feedback y apelación",
       subtopicId: "S39-T2-B",
       paragraphs: [
-        "Las acciones de cola típicas son **`queue`** (priorizar la revisión), **`skip`** (baja prioridad o ausencia de una señal que permita actuar) y **escalar**. La política automática sugiere; la **decisión humana prevalece** y debe quedar en el registro de auditoría con la persona que actuó, la razón y la marca de tiempo. Sin ese registro, la intervención humana es un riesgo de gobernanza, no un control.",
-        "El registro de auditoría no sirve para depurar: prueba que una persona prevaleció sobre la decisión automática. Entrada: `case_id`, score, umbral, decisión humana opcional y canal de apelación. Salida: acción final, indicador `override` y evento con persona, razón y marca de tiempo. Error: intervención humana sin registro o retroalimentación reinyectada al entrenamiento con leakage temporal. Éxito: cada cambio se puede reconstruir y la apelación reabre el caso con otro revisor.",
-        "En `CASO-LIM-039-T2B`, la decisión automática sugiere `queue` por un score de 0.9; un revisor en Lima elige `skip` por evidencia insuficiente y el registro marca `override`. Si el cliente apela, el caso reabre con otro revisor. La retroalimentación mejora reglas o conjuntos de datos si se respeta la ventana temporal: nunca uses la etiqueta de cola como feature del mismo score que la generó.",
+        "La política automática sugiere una acción: **`queue`**, revisar, o **`skip`**, dejar pasar. La persona puede confirmarla, cambiarla o escalar el caso, y su decisión prevalece. Un **override** es una decisión humana que cambia la automática. Si la persona confirma lo mismo, el evento se guarda como revisión y no cuenta como override, porque contarlo inflaría la tasa que mides en T4-B.",
+        "El registro de auditoría prueba que la decisión fue de una persona. Cada evento guarda el caso, la acción automática, la final, quién actuó (`by`), por qué (`reason`) y cuándo (`ts`), igual que en S35. Una decisión humana sin `by` o sin `reason` se rechaza, porque nadie podría reconstruirla después.",
+        "El **feedback** del revisor vuelve a los datos como etiqueta para entrenamientos futuros. Usarlo como feature del mismo score que originó la revisión es leakage: el modelo estaría leyendo la respuesta.",
+        "En `CASO-LIM-039-T2B`, un score de 0.9 sugiere `queue` y el revisor elige `skip` por evidencia insuficiente; el registro marca el override. Aquí hay un solo corte, 0.70, para ver la precedencia sin los dos umbrales de T2-A. Si el cliente apela, el caso se reabre con **otro** revisor, porque quien decidió la primera vez no puede evaluarse a sí mismo.",
       ],
       code: {
         language: 'python',
         title: "decisions.py",
         code: `log = []
-def decide(case_id, score, human=None):
-    auto = "queue" if score >= 0.7 else "skip"
-    final = human or auto
-    log.append({
-        "case_id": case_id,
-        "auto": auto,
-        "final": final,
-        "override": human is not None,
-    })
+
+def decide(case_id, score, ts, human=None, by=None, reason=None):
+    auto = "queue" if score >= 0.70 else "skip"
+    if human is not None and not (by and reason):
+        raise ValueError("decision humana sin by o sin reason")
+    final = human if human is not None else auto
+    log.append({"case_id": case_id, "auto": auto, "final": final,
+                "override": final != auto, "by": by, "reason": reason, "ts": ts})
     return final
-print(decide("CASO-LIM-039-T2B", 0.9))
-print(decide("CASO-LIM-039-T2B", 0.9, human="skip"))
-print("overrides", sum(1 for e in log if e["override"]))`,
-        output: `queue
-skip
-overrides 1`,
+
+caso = "CASO-LIM-039-T2B"
+print("automatica", decide(caso, 0.9, "2026-08-03T09:00"))
+# Error: la persona cambia la decisión y no queda quién ni por qué
+try:
+    decide(caso, 0.9, "2026-08-03T09:05", human="skip")
+except ValueError as e:
+    print("error:", e)
+# Corrección: la misma decisión, con autor y razón
+print("correccion:", decide(caso, 0.9, "2026-08-03T09:06", "skip", "analyst_7", "evidencia_insuficiente"))
+print("confirma", decide(caso, 0.9, "2026-08-03T09:09", "queue", "analyst_7", "camino_verificado"))
+print("eventos", len(log), "overrides", sum(e["override"] for e in log))`,
+        output: `automatica queue
+error: decision humana sin by o sin reason
+correccion: skip
+confirma queue
+eventos 3 overrides 1`,
       },
       callout: {
         type: "danger",
-        title: "Sin audit",
+        title: "Sin registro no hay control",
         content:
-          "Override sin log es riesgo de gobernanza. Apelación sin segundo par de ojos invalida el control humano del triage.",
+          "Un override sin registro deja la decisión sin autor. Una apelación que revisa la misma persona que decidió no corrige nada.",
       },
     },
     {
       heading: "Privacidad, fairness y seguridad",
       subtopicId: "S39-T3-A",
       paragraphs: [
-        "Antes de abrir el triage a revisores, aplica minimización de PII (solo los campos necesarios del packet), **RBAC** por rol (revisor frente a administrador) y prohíbe secretos o tokens en el repositorio. Equidad operativa: mide las tasas de envío a cola y de intervención humana por grupos sintéticos de producto o canal, no para afirmar la culpa de un grupo real.",
-        "Un AUC alto no «compensa» un secreto en el repositorio ni la falta de RBAC: ambos impiden el lanzamiento. Entrada: lista de comprobación con `pii_minimized`, `rbac`, `secrets_in_repo`, `slice_metrics` e `input_limits`. Salida: `release_ok` e impedimentos identificados. Error: `secrets_in_repo` con valor `True`, packet sin control de rol o sin métricas por grupo. Éxito: el responsable de riesgos firma la lista antes de la demostración de aceptación.",
-        "Para `CASO-LIM-039-T3A`, el lanzamiento de la cola en un entorno de laboratorio limeño exige tres controles. Primero, límites de tamaño en los adjuntos sintéticos del packet. Segundo, validación de URL (sin **SSRF**: el servidor no debe abrir URL arbitrarias de evidencia remota). Tercero, métricas por grupo de la tasa de envíos erróneos a cola. La lista de comprobación no declara «sistema justo para siempre»: solo aporta evidencia mínima para un lanzamiento responsable.",
+        "Antes de abrir el triaje a los revisores se revisan privacidad, equidad (*fairness*) y seguridad. **Minimizar** la PII es dejar en el paquete solo los campos que la decisión necesita. El **RBAC** (*role-based access control*, permisos por rol) separa lo que puede ver un revisor de lo que puede cambiar un administrador. Ningún secreto ni token va en el repositorio.",
+        "La equidad se mide por grupo sintético de producto o canal: cuántos casos que no lo merecían terminaron en la cola. Ese número habla del daño que causa la cola, y no dice nada sobre la conducta del grupo.",
+        "Estos controles no se compensan entre sí ni con la métrica del modelo. En el código, el primer paquete tiene AUC 0.97 y todo lo demás en regla, salvo un secreto en el repositorio, y aun así queda bloqueado. La función devuelve la lista de impedimentos, porque quien firma necesita saber qué corregir.",
+        "Para `CASO-LIM-039-T3A`, `input_limits` agrupa dos límites sobre lo que entra al paquete: el tamaño de los adjuntos y la validación de las URL de evidencia. Sin esa validación, un paquete podría pedirle al servidor que abra una dirección interna; ese ataque se llama **SSRF** (*server-side request forgery*). Una lista sin impedimentos es la evidencia mínima de este lanzamiento, y la tasa por grupo se vuelve a medir con cada versión.",
       ],
       code: {
         language: 'python',
         title: "risk_checklist.py",
-        code: `def release_ok(checklist: dict) -> bool:
-    return all([
-        checklist["pii_minimized"],
-        checklist["rbac"],
-        not checklist["secrets_in_repo"],
-        checklist["slice_metrics"],
-        checklist["input_limits"],
-    ])
+        code: `DEBE_ESTAR = ("pii_minimized", "rbac", "slice_metrics", "input_limits")
+DEBE_FALTAR = ("secrets_in_repo", "auto_fraud")
 
-checklist = {
+def impedimentos(checklist):
+    # Un control que nadie revisó (clave ausente) también bloquea
+    faltan = [k for k in DEBE_ESTAR if checklist.get(k) is not True]
+    sobran = [k for k in DEBE_FALTAR if checklist.get(k) is not False]
+    return faltan + sobran
+
+limpio = {
     "pii_minimized": True,
     "rbac": True,
-    "secrets_in_repo": False,
     "slice_metrics": True,
     "input_limits": True,
+    "secrets_in_repo": False,
     "auto_fraud": False,
 }
-print("release_ok", release_ok(checklist))
-print("items", len([k for k in checklist if k != "auto_fraud"]))
-print("fraud_auto", checklist["auto_fraud"])`,
-        output: `release_ok True
-items 5
-fraud_auto False`,
+con_secreto = {**limpio, "secrets_in_repo": True}
+auc = 0.97
+# Error: dejar que un AUC alto compense un secreto en el repositorio
+print("error: lanza", auc > 0.9)
+# Corrección: cada impedimento bloquea por sí solo
+print("correccion: lanza", impedimentos(con_secreto) == [], impedimentos(con_secreto))
+print("limpio: lanza", impedimentos(limpio) == [])`,
+        output: `error: lanza True
+correccion: lanza False ['secrets_in_repo']
+limpio: lanza True`,
       },
       callout: {
         type: "tip",
-        title: "Release gate",
+        title: "Impedimentos absolutos",
         content:
-          "El checklist queda firmado por el responsable: `secrets_in_repo` o la falta de RBAC son impedimentos absolutos; no se «compensan» con un AUC alto.",
+          "Un secreto en el repositorio, el fraude automático o la falta de RBAC detienen el lanzamiento. El responsable de riesgos firma cuando la lista de impedimentos está vacía.",
       },
     },
     {
       heading: "Drift, incidentes, rollback y control humano",
       subtopicId: "S39-T3-B",
       paragraphs: [
-        "En producción del triage monitoreas la distribución de scores, la prevalencia aproximada de la cola, la calibración, la latencia del packet y la tasa de intervenciones humanas. **Drift** no es un veredicto moral: es una señal de que el ordenamiento puede estar desalineado y hay que abstenerse más o recalibrar. El control humano no se optimiza fuera del sistema para «aumentar la capacidad de procesamiento».",
-        "Prioridad de modos: incident > drift > normal. Si hay incidente de política o seguridad, el throughput se sacrifica. Entrada: flags drift_high/incident, versión de modelo/umbral y runbook. Salida: `normal` | `abstain_more` | `human_only` + target de rollback versionado. Error: seguir en auto durante incidente. Éxito: interruptor human_only documentado y alertas accionables.",
-        "En `CASO-LIM-039-T3B`, un pico de score medio sin cambio de intake dispara alerta de calibración: el modo pasa a abstain_more. Si hay incidente T0 de exposición de campos, se fuerza human_only y rollback al ranker anterior. El score nunca se convierte en etiqueta masiva de fraude mientras se investiga.",
+        "Con la cola abierta vigilas la distribución de los scores, cuántos casos entran, la calibración, la latencia del paquete y la tasa de overrides. El **drift** avisa de que el ordenamiento puede estar desalineado, y la respuesta es abstenerse más y recalibrar. El código lo mide con una regla simple, la distancia entre la media del score en validación y la de hoy, como el skew de S32.",
+        "Un **incidente** es otra cosa: algo ya salió mal, como un campo sensible expuesto. Los modos tienen prioridad fija, incidente > drift > normal. En `normal` actúa la política automática, mientras que `abstain_more` ensancha la franja que va a revisión humana. `human_only` corta la acción automática: todo caso espera a una persona, aunque la cola avance más lento.",
+        "El **rollback** vuelve a un artefacto versionado. Modelo y umbral regresan juntos, porque el umbral se eligió para los scores de ese modelo (S34). Si el inventario no tiene una versión previa, la respuesta es pedirla con `REQUEST_PREV_MODEL`, sin adivinar un id.",
+        "En `CASO-LIM-039-T3B`, la media del score sube de 0.42 a 0.61 con la misma cantidad de casos por día, y el modo pasa a `abstain_more`. Si además se expone un campo, el modo es `human_only` y vuelven `ranker-2.0.3` y `thr-v1`. Mientras se investiga, ningún score se convierte en etiqueta de fraude.",
       ],
       code: {
         language: 'python',
         title: "ops_modes.py",
-        code: `def mode(drift_high, incident):
+        code: `from statistics import mean
+
+def drift_high(ref_scores, today_scores, tol=0.10):
+    return abs(mean(today_scores) - mean(ref_scores)) > tol
+
+def mode(drift, incident):
     if incident:
         return "human_only"
-    if drift_high:
+    if drift:
         return "abstain_more"
     return "normal"
 
-def rollback_target(prev_model_id):
-    return prev_model_id if prev_model_id else "REQUEST_PREV_MODEL"
+def rollback_target(prev):
+    if not (prev.get("model") and prev.get("thr")):
+        return "REQUEST_PREV_MODEL"
+    return prev["model"] + " + " + prev["thr"]
 
-print(mode(False, True))
-print(mode(True, False))
-print("rollback", rollback_target("model_previous"))`,
-        output: `human_only
-abstain_more
-rollback model_previous`,
+validacion = [0.30, 0.35, 0.42, 0.48, 0.55]
+hoy = [0.50, 0.55, 0.61, 0.66, 0.73]
+drift = drift_high(validacion, hoy)
+print("media", round(mean(validacion), 2), "->", round(mean(hoy), 2), "drift", drift)
+print("solo drift", mode(drift, incident=False))
+print("drift e incidente", mode(drift, incident=True))
+print("rollback", rollback_target({"model": "ranker-2.0.3", "thr": "thr-v1"}))
+print("sin version previa", rollback_target({"model": None, "thr": "thr-v1"}))`,
+        output: `media 0.42 -> 0.61 drift True
+solo drift abstain_more
+drift e incidente human_only
+rollback ranker-2.0.3 + thr-v1
+sin version previa REQUEST_PREV_MODEL`,
       },
       callout: {
         type: "warning",
-        title: "Human-only",
+        title: "Modo solo humano",
         content:
-          "Interruptor documentado en runbook. Prioridad: incident > drift > normal. Rollback apunta a artefacto versionado, no a «el último commit que funcionaba en mi laptop».",
+          "El runbook dice quién activa `human_only` y cómo se sale de ese modo. El rollback apunta a una versión del inventario, nunca a «el commit que funcionaba en mi laptop».",
       },
     },
     {
       heading: "Aceptación, demo e2e y regresión N3 (cierre)",
       subtopicId: "S39-T4-A",
       paragraphs: [
-        "La aceptación de CP-N3-C no es un screenshot: es una lista de criterios ejecutables sobre fixtures sintéticos. Mínimo: corrida e2e, baseline visible en métricas, camino de abstención, audit log de decisiones, prohibición de auto-label de fraude y smoke de regresión S27–S39 documentado.",
-        "Una demo creíble cubre tres caminos, no solo el feliz: happy, override y ood_abstain. Entrada: checklist de aceptación + rutas de demo. Salida: criterios en verde y expediente CF-3 listo para revisor externo. Error: demo solo happy o autodeclarar promoción. Éxito: un evaluador externo repite la demo sin secretos ni datos reales.",
-        "Para `CASO-LIM-039-T4A`, la demostración en laboratorio muestra: (1) un caso con packet completo y `queue`; (2) una decisión humana `skip` registrada en la auditoría; y (3) una entrada **OOD** (fuera de la distribución de validación) ante la cual el sistema se abstiene. La regresión N3 es una lista de comprobaciones de contratos, no un reentrenamiento completo. Dejas el expediente listo; no autodeclaras el cierre del nivel ni el resultado `PASS` de CF-3.",
+        "La aceptación de CP-N3-C es una lista de criterios que se ejecutan sobre casos sintéticos; una captura de pantalla no prueba ninguno. Son seis. Los tres primeros miran el flujo: una corrida de extremo a extremo (e2e), el baseline junto a la métrica del modelo y un camino de abstención. Los otros tres miran los controles: el registro de auditoría, cero etiquetas automáticas de fraude y la regresión de S27 a S39.",
+        "La demo recorre tres caminos. En el normal (`happy`), un paquete completo llega a `queue`; en `override`, una persona cambia la acción y el cambio queda en el registro. En `ood_abstain`, el caso está fuera de distribución (OOD, S35) y el sistema se abstiene con `reason=\"ood\"`. Una demo que solo muestra el primero no dice qué pasa cuando el modelo se equivoca o no sabe.",
+        "La **regresión de nivel** vuelve a correr las pruebas que ya escribiste. De S27 a S30 vienen las del motor de ER y su almacén. De S31 a S34, las del grafo, las features sin leakage, el baseline y el umbral por costo. De S35 a S38, las de la ficha, el backtest temporal, `same_result` y el resume idempotente.",
+        "Como en S26, cada comando deja su código de salida en un `regression_log`. El resultado es `pass` solo si hay comandos y todos salieron con 0; con el log vacío es `not_run`.",
+        "En `CASO-LIM-039-T4A`, escribir en el expediente que la regresión se hizo no basta: el criterio sigue en la lista de faltantes hasta que el log lo respalda. Cuando no falta ninguno, el expediente está listo para el revisor externo, que es quien confirma la promoción.",
       ],
       code: {
         language: 'python',
         title: "acceptance.py",
-        code: `def acceptance_bundle() -> dict:
-    criteria = [
-        "e2e_synthetic_run",
-        "baseline_in_metrics",
-        "abstention_path",
-        "audit_log",
-        "no_auto_fraud_label",
-        "regression_smoke_s27_s39",
-    ]
-    return {
-        "n_criteria": len(criteria),
-        "demo_paths": ["happy", "override", "ood_abstain"],
-        "cf3_review": "external",
-        "self_declared_promotion": False,
-    }
+        code: `CRITERIA = (
+    "e2e_synthetic_run",
+    "baseline_in_metrics",
+    "abstention_path",
+    "audit_log",
+    "no_auto_fraud_label",
+    "regression_smoke_s27_s39",
+)
 
-bundle = acceptance_bundle()
-print("n_criteria", bundle["n_criteria"])
-print("demo_paths", bundle["demo_paths"])
-print("cf3_review", bundle["cf3_review"])
-print("self_declared_promotion", bundle["self_declared_promotion"])`,
-        output: `n_criteria 6
-demo_paths ['happy', 'override', 'ood_abstain']
-cf3_review external
-self_declared_promotion False`,
+def regression_status(log):
+    if not log:
+        return "not_run"
+    return "pass" if all(rc == 0 for _, rc in log) else "fail"
+
+def missing_criteria(evidence, regression_log):
+    met = set(evidence) - {"regression_smoke_s27_s39"}
+    if regression_status(regression_log) == "pass":
+        met.add("regression_smoke_s27_s39")
+    return [c for c in CRITERIA if c not in met]
+
+# Error: declarar la regresión sin haberla corrido
+print("error:", regression_status([]), missing_criteria(CRITERIA, []))
+# Corrección: el log guarda cada comando y su código de salida
+log = [("python -m pytest s30_er/ -q", 0), ("python -m pytest s32_features/ -q", 1)]
+print("correccion, primera corrida:", regression_status(log), missing_criteria(CRITERIA, log))
+log = [(cmd, 0) for cmd, _ in log]  # tras arreglar s32 y repetir
+print("correccion, segunda corrida:", regression_status(log), missing_criteria(CRITERIA, log))`,
+        output: `error: not_run ['regression_smoke_s27_s39']
+correccion, primera corrida: fail ['regression_smoke_s27_s39']
+correccion, segunda corrida: pass []`,
       },
       callout: {
         type: "info",
-        title: "CF-3 / regresión",
+        title: "El expediente de CF-3",
         content:
-          "Documenta smoke S27–S39 y deja el expediente CF-3 listo. La promoción la confirma un revisor externo; tu script no autodeclara el cierre del nivel.",
+          "Reúne el log de regresión, los tres caminos de la demo, las fichas de T4-B y una prueba por cada contrato: ER → grafo y grafo → triaje. Lo aprueba un revisor externo, nunca el mismo script que lo genera.",
       },
     },
     {
       heading: "Model/data/system cards, métricas de valor y post mórtem",
       subtopicId: "S39-T4-B",
       paragraphs: [
-        "El cierre de nivel exige **cards** legibles. **Model card:** intended use, `label_space`, límites, no autofraude, oversight y métricas por slice. **Data card:** fuentes sintéticas, ventanas, minimización de PII y gaps conocidos. **System card:** modos ops, responsables, rollback y demo paths. Las métricas de valor del triage son operativas: precisión@k de la cola, tasa de overrides y tiempo mediano de revisión — no solo AUC offline.",
-        "Cards y post mórtem cierran el aprendizaje del sistema, no la cacería de culpables. Una card útil nombra al responsable del monitoreo y lo que no mide el score. Un post mórtem blameless separa timeline, root_cause de proceso y actions (p. ej. rollback frente a recalibrar). Entrada: métricas de valor + plantillas. Salida: tres cards publicables + post mórtem con acciones. Error: card de una línea, solo AUC offline, o root_cause con nombres de personas. Éxito: un stakeholder no-ML entiende el score y cuándo interviene un humano.",
-        "En `CASO-LIM-039-T4B`, precision_at_k=0.55, override_rate=0.12 y median_review_s=90 cuentan la historia de la cola limeña de laboratorio; por slice sintético, canal_app muestra false_queue≈0.08 y canal_web≈0.11. Tras un incidente de calibración, el post mórtem blameless lista rollback y recalibración — sin culpar al on-call. Con cards, métricas de valor y notas de regresión, el expediente queda listo para revisión CF-3; tú no autodeclaras la promoción.",
+        "Las **fichas** (*cards*) son lo que lee quien no abre el código. La **model card** de S35 declara el uso permitido (`use=\"queue_rank\"`), lo que queda fuera (`fraud_label`), el responsable y que el resultado se puede apelar (`contestability=True`). La **data card** describe las fuentes sintéticas, las ventanas de tiempo, qué PII se quitó y qué falta. La **system card** cuenta los modos de operación, los responsables y cómo se hace el rollback.",
+        "Las métricas de valor describen cómo trabaja la cola. `precision_at_k` es la fracción de casos que sí merecían revisión entre los k primeros; `override_rate`, la fracción de decisiones automáticas que una persona cambió; y `median_review_s`, el tiempo mediano de revisión. Se calculan desde las revisiones registradas. Un número escrito a mano en la ficha no se puede volver a comprobar, y un AUC solo no dice cuánto trabajo da la cola.",
+        "El **post mórtem** *blameless* analiza un incidente buscando la causa en el proceso, sin señalar culpables. Guarda la línea de tiempo, la causa (`root_cause`) y las acciones. «Se equivocó la persona de guardia» no sirve como causa, porque no dice qué cambiar para que no se repita.",
+        "En `CASO-LIM-039-T4B`, ocho revisiones dan `precision_at_k` 0.75 con k=4, `override_rate` 0.25 y mediana de 90 segundos. Con ocho casos esos valores ilustran el cálculo y no describen el rendimiento de una cola real. Tras un incidente de calibración, el post mórtem lista rollback y recalibración. Con eso el expediente queda completo para CF-3.",
       ],
       code: {
         language: 'python',
         title: "value_pm.py",
-        code: `def value_metrics(value):
-    keys = ("precision_at_k", "override_rate", "median_review_s")
-    return all(k in value for k in keys)
+        code: `from statistics import median
+
+# (score, merecía revisión, acción automática, acción final, segundos)
+reviews = [
+    (0.95, 1, "queue", "queue", 85),
+    (0.90, 1, "queue", "queue", 95),
+    (0.86, 0, "queue", "skip", 150),
+    (0.81, 1, "queue", "queue", 120),
+    (0.74, 0, "queue", "skip", 200),
+    (0.72, 1, "queue", "queue", 80),
+    (0.33, 0, "skip", "skip", 60),
+    (0.21, 0, "skip", "skip", 40),
+]
+
+def value_metrics(rows, k):
+    top = sorted(rows, reverse=True)[:k]
+    return {
+        "precision_at_k": sum(r[1] for r in top) / k,
+        "override_rate": sum(r[2] != r[3] for r in rows) / len(rows),
+        "median_review_s": median(r[4] for r in rows),
+    }
+
+def card_ok(card):
+    return (card.get("use") == "queue_rank" and "fraud_label" in card.get("out_of_scope", [])
+            and bool(card.get("owner")) and card.get("contestability") is True)
 
 def postmortem_ok(pm):
-    return (
-        pm.get("blameless") is True
-        and bool(pm.get("root_cause"))
-        and bool(pm.get("actions"))
-    )
+    return pm.get("blameless") is True and bool(pm.get("root_cause")) and bool(pm.get("actions"))
 
-value = {
-    "precision_at_k": 0.55,
-    "override_rate": 0.12,
-    "median_review_s": 90,
-}
-postmortem = {
-    "timeline": "T0-T3",
-    "root_cause": "calib_drift",
-    "actions": ["rollback", "recalibrate"],
-    "blameless": True,
-}
-card_types = sorted(["model", "data", "system"])
-print(value if value_metrics(value) else {})
-print(postmortem["root_cause"] if postmortem_ok(postmortem) else "missing")
-print("cards", card_types)`,
-        output: `{'precision_at_k': 0.55, 'override_rate': 0.12, 'median_review_s': 90}
-calib_drift
-cards ['data', 'model', 'system']`,
+model_card = {"use": "queue_rank", "out_of_scope": ["fraud_label"], "owner": "ml-risk", "contestability": True}
+postmortem = {"timeline": ["09:00 alerta", "09:10 human_only"], "root_cause": "calib_drift",
+              "actions": ["rollback", "recalibrate"], "blameless": True}
+print(value_metrics(reviews, k=4))
+print("model card", card_ok(model_card), "sin apelacion", card_ok({**model_card, "contestability": False}))
+print("post mortem", postmortem_ok(postmortem), "sin acciones", postmortem_ok({**postmortem, "actions": []}))`,
+        output: `{'precision_at_k': 0.75, 'override_rate': 0.25, 'median_review_s': 90.0}
+model card True sin apelacion False
+post mortem True sin acciones False`,
       },
       callout: {
         type: "tip",
-        title: "Valor",
+        title: "Qué lee el negocio",
         content:
-          "Negocio entiende overrides y tiempo de revisión, no solo AUC. Cards sin límites del label_space son incompletas.",
+          "Los overrides y el tiempo de revisión dicen cuánto trabajo da la cola; el AUC solo dice cómo ordena. Una model card que no nombra lo que el score no puede hacer está incompleta.",
       },
     },
   ],
   iDo: {
-    intro: "Te muestro el cierre del nivel N3 en ocho demos: pipeline canónico, registry con responsables, evidence packet, decisiones con override, checklist de riesgo, modos ops, aceptación/regresión y cards de valor. Todo con fixtures sintéticos; sin autodeclarar promoción ni CF-3.",
+    intro: "Te muestro el cierre del nivel 3 en ocho demos. Las cuatro primeras recorren el orden del flujo, el inventario de versiones, el paquete de evidencia y el override. Las otras cuatro cubren la lista de riesgos, los modos de operación, la aceptación con regresión y las métricas de valor. Todo corre sobre casos sintéticos, y ninguna demo declara la promoción ni aprueba CF-3.",
     steps: [
       {
         demoId: "S39-T1-A-DEMO",
         subtopicId: "S39-T1-A",
         environment: "local-python",
-        description: "Pipeline canónico N3: stages derivados del run, label_space needs_review y auto_fraud en false sobre CASO-LIM-039.",
+        description: "Orden de las etapas en CASO-LIM-039: el código encuentra la primera etapa que corre antes de tiempo.",
         preamble:
-          "Antes de ensamblar el workbench del revisor, el equipo de la fintech sintética en Lima fija el **orden de etapas** del triage N3. En esta demo `build_run` arma stages `intake → er → relation_graph → features → model_score → queue` sobre `CASO-LIM-039` con score 0.66. No escribas aún: predice las tres líneas de salida y fíjate en `label_space` y `auto_fraud`. Si reordenas ER después del grafo, o lees el score como culpa, rompes el contrato del nivel.",
+          "Antes de armar lo que ve el revisor, el equipo de la fintech sintética en Lima fija el **orden de etapas** del triaje. `first_break` recorre una lista de etapas y devuelve la primera que no está en su lugar. La demo la corre con el orden canónico y con una versión que se salta ER. No escribas aún: predice en qué etapa se rompe la segunda y qué dicen `label_space` y `auto_fraud`.",
         code: {
           language: 'python',
           title: "pipe_demo.py",
-          code: `def build_run(case_id: str, score: float) -> dict:
-    stages = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
+          code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
+
+def first_break(stages):
+    """Primera etapa fuera de su lugar; None si el orden es el canónico."""
+    for real, esperada in zip(stages, CANON):
+        if real != esperada:
+            return real
+    return None if len(stages) == len(CANON) else "faltan etapas"
+
+def build_run(case_id, score, stages):
     return {
         "case_id": case_id,
         "stages": stages,
@@ -452,263 +555,292 @@ cards ['data', 'model', 'system']`,
         "auto_fraud": False,
     }
 
-run = build_run("CASO-LIM-039", 0.66)
+run = build_run("CASO-LIM-039", 0.66, CANON)
+sin_er = build_run("CASO-LIM-039", 0.97, [s for s in CANON if s != "er"])
 print(" > ".join(run["stages"]))
-print("label_space", run["label_space"])
-print("auto_fraud", run["auto_fraud"])`,
+print("canonico se rompe en", first_break(run["stages"]))
+print("sin ER se rompe en", first_break(sin_er["stages"]))
+print("label_space", run["label_space"], "auto_fraud", run["auto_fraud"])`,
           output: `intake > er > relation_graph > features > model_score > queue
-label_space needs_review
-auto_fraud False`,
+canonico se rompe en None
+sin ER se rompe en relation_graph
+label_space needs_review auto_fraud False`,
         },
-        why: "Cada stage es una frontera de contrato: intake normaliza, ER resuelve identidad, el grafo expone paths, features materializan señales y el score solo ordena trabajo humano en cola. Los flags `label_space=needs_review` y `auto_fraud=False` evitan convertir el ordenamiento en un veredicto legal o de parentesco. Si saltas una frontera, los features o el packet mienten al revisor. En We Do repararás el predicado de orden y el alcance de ER.",
+        why: "Sin ER, `relation_graph` ocupa el lugar que le tocaba a la resolución de entidades, y el grafo se arma sobre registros repetidos. Es el caso de la teoría: el score subía de 0.66 a 0.97 sin un hecho nuevo. Las dos marcas del final viajan con el caso hasta la cola, para que nadie lea el score como un veredicto ni como prueba de parentesco. En We Do corriges el predicado de orden y el alcance de ER.",
         retrospective:
-          "Si puedes explicar por qué el pipeline termina en cola y no en «fraude detectado», ya tienes el hábito de fronteras. El error clásico es saltar ER o tratar el score como sanción. En We Do practicarás el predicado de orden y el rechazo de parentesco inventado.",
+          "Si puedes explicar por qué el flujo termina en una cola y no en «fraude detectado», ya sabes para qué sirve cada frontera. El error clásico es saltarse ER porque los datos «se ven limpios». Pregunta: ¿qué etapa devolvería `first_break` si alguien pone el modelo antes que las features?",
       },
       {
         demoId: "S39-T1-B-DEMO",
         subtopicId: "S39-T1-B",
         environment: "local-python",
-        description: "Registry mínimo: conteo de responsables y política semver derivados de los metadatos de los artefactos.",
+        description: "Inventario de versiones: el salto semver se calcula y un cambio incompatible exige versión principal.",
         preamble:
-          "Sin un responsable contactable no hay guardia del triage; sin semver no hay regresión confiable. Esta demostración arma un registry mínimo (`er_engine`, `ranker`) con responsables distintos y el indicador `breaking`, que exige incrementar la versión principal. Observa el conteo de responsables, la salida de `semver_policy` y `owner_required`. No escribas: predice si un artefacto sin `owner` pasaría `registry_ok`.",
+          "Antes de lanzar, cada artefacto del triaje necesita responsable y versión. La demo calcula el salto semver entre la versión anterior y la nueva. Después revisa tres casos: un cambio compatible del ranker, un cambio incompatible del grafo bien publicado y el mismo cambio publicado como patch. No escribas: predice cuál de los tres se rechaza.",
         code: {
           language: 'python',
           title: "reg_demo.py",
-          code: `def registry_ok(reg: dict) -> bool:
-    return all(meta.get("owner") for meta in reg.values()) and len(reg) >= 2
+          code: `def bump(prev, new):
+    a, b = [tuple(int(x) for x in v.split(".")) for v in (prev, new)]
+    if b[0] > a[0]:
+        return "major"
+    return "minor" if b[1] > a[1] else "patch"
 
-def semver_policy(breaking: bool) -> str:
-    return "major_on_breaking" if breaking else "patch_or_minor"
+def can_release(meta):
+    salto = bump(meta["prev"], meta["ver"])
+    return bool(meta["owner"]) and (not meta["breaking"] or salto == "major")
 
-reg = {
-    "er_engine": {"ver": "1.2.0", "owner": "dq", "breaking": False},
-    "ranker": {"ver": "2.1.0", "owner": "ml-risk", "breaking": True},
+ranker = {"prev": "2.0.3", "ver": "2.1.0", "owner": "ml-risk", "breaking": False}
+grafo = {"prev": "2.4.0", "ver": "3.0.0", "owner": "investigations", "breaking": True}
+casos = {
+    "ranker compatible": ranker,
+    "grafo incompatible": grafo,
+    "grafo como patch": {**grafo, "ver": "2.4.1"},
+    "ranker sin owner": {**ranker, "owner": ""},
 }
-print(len({m["owner"] for m in reg.values()}))
-print("semver_policy", semver_policy(any(m.get("breaking") for m in reg.values())))
-print("owner_required", registry_ok(reg))`,
-          output: `2
-semver_policy major_on_breaking
-owner_required True`,
+for nombre, meta in casos.items():
+    print(nombre, bump(meta["prev"], meta["ver"]), "lanza", can_release(meta))`,
+          output: `ranker compatible minor lanza True
+grafo incompatible major lanza True
+grafo como patch patch lanza False
+ranker sin owner minor lanza False`,
         },
-        why: "Asignar responsables y usar un bump major ante breaking evita packets de cola con paths de grafo obsoletos o rankers huérfanos. Un patch silencioso ante cambio de schema rompe la regresión S27–S39: el revisor sigue citando paths que ya no existen. Cada artefacto del triage necesita dueño y política de versión antes de liberar. En We Do practicarás major ante breaking y escalamiento si falta `owner`.",
+        why: "El cambio del grafo es el mismo en las dos líneas, y solo cambia lo que dice su versión. Publicado como 2.4.1, quien usa el esquema supone que nada se rompió y sigue citando caminos que ya no existen. El ranker sin responsable también se detiene, aunque su cambio sea compatible: si falla de madrugada, no hay a quién llamar. En We Do practicas las dos reglas por separado y después el inventario completo.",
         retrospective:
-          "`owner` + semver = contrato de evolución del triage. Confundir patch con major deja packets de cola con paths de grafo muertos. Pregunta: si `graph_schema` elimina un tipo de nodo, ¿qué bump firmas ante investigations? We Do: predicado major, tres rutas y registry de cuatro artefactos.",
+          "El responsable y la versión responden preguntas distintas: a quién llamo y qué tengo que volver a probar. El error clásico es publicar un cambio incompatible como patch porque «es solo un campo». Pregunta: si `graph_schema` elimina un tipo de nodo, ¿qué salto publicas y a qué equipo avisas?",
       },
       {
         demoId: "S39-T2-A-DEMO",
         subtopicId: "S39-T2-A",
         environment: "local-python",
-        description: "Evidence packet: claves mínimas, capas contadas, bucket por umbrales operativos y carga de cola frente a capacidad.",
+        description: "Paquete de evidencia: qué campos exige la cola, qué pasa con un score solo y cuántos casos caben en el turno.",
         preamble:
-          "El revisor de onboarding no puede trabajar con un número suelto. Esta demo ordena las claves del packet (`case_id`, `evidence`, `graph_path`, `score`), cuenta capas, marca que score solo no basta, calcula bucket con umbrales 0.75/0.40 y carga de cola frente a capacidad 3. Observa `score_alone_ok False` y `within_capacity True`. No escribas: predice bucket para score 0.81.",
+          "El revisor de altas de clientes no puede trabajar con un número suelto. La demo pasa por el mismo chequeo un paquete completo y otro que solo trae un score de 0.99. Después ubica el score 0.81 con los umbrales 0.75 y 0.40, y compara la cola inmediata con una capacidad de tres casos. No escribas: predice qué campos le faltan al segundo paquete.",
         code: {
           language: 'python',
           title: "pkt_demo.py",
-          code: `def packet_keys(keys):
-    return sorted(keys)
+          code: `NEED = ("case_id", "score", "evidence", "graph_path")
 
-def priority_bucket(score: float, thr_hi: float, thr_lo: float) -> str:
+def missing_fields(packet):
+    return [k for k in NEED if packet.get(k) in (None, [])]
+
+def priority_bucket(score, thr_hi, thr_lo):
     if score >= thr_hi:
         return "queue_now"
     if score >= thr_lo:
         return "queue_batch"
     return "skip"
 
-def queue_load(scores: list, thr_hi: float, capacity: int) -> dict:
-    n_now = sum(1 for s in scores if s >= thr_hi)
-    return {"n_queue_now": n_now, "within_capacity": n_now <= capacity}
-
-keys = packet_keys(["case_id", "score", "evidence", "graph_path"])
-layers = len(keys)
-score_alone_ok = keys == ["score"]
-load = queue_load([0.81, 0.55, 0.20, 0.92, 0.40], 0.75, capacity=3)
-print(keys)
-print("layers", layers)
-print("score_alone_ok", score_alone_ok)
-print("bucket", priority_bucket(0.81, 0.75, 0.40))
-print("load", load)`,
-          output: `['case_id', 'evidence', 'graph_path', 'score']
-layers 4
-score_alone_ok False
-bucket queue_now
-load {'n_queue_now': 2, 'within_capacity': True}`,
+completo = {
+    "case_id": "CASO-LIM-039-T2A",
+    "score": 0.81,
+    "evidence": ["shared_phone_synth"],
+    "graph_path": ["E1", "ph:900", "E2"],
+}
+solo_score = {"case_id": "CASO-LIM-039-T2A", "score": 0.99}
+scores = [0.81, 0.55, 0.20, 0.92, 0.40]
+n_now = sum(1 for s in scores if priority_bucket(s, 0.75, 0.40) == "queue_now")
+print("completo falta", missing_fields(completo))
+print("solo score falta", missing_fields(solo_score))
+print("destino de 0.81", priority_bucket(0.81, 0.75, 0.40))
+print("cola inmediata", n_now, "de capacidad 3, cabe", n_now <= 3)`,
+          output: `completo falta []
+solo score falta ['evidence', 'graph_path']
+destino de 0.81 queue_now
+cola inmediata 2 de capacidad 3, cabe True`,
         },
-        why: "El umbral operativo ordena capacidad de cola sin convertir el score en fraude; la calibración de S34 es un requisito previo distinto, no el corte mismo. Path y evidencia citables son el workbench del revisor: sin ellos el caso es un número huérfano. `score_alone_ok=False` es política del producto, no un detalle de UI. En We Do repararás el predicado «score > 0» y el fail-closed de gaps en el packet.",
+        why: "El segundo paquete tiene el score más alto y es el que no puede entrar: sin hechos ni camino, el revisor solo podría repetir lo que dijo el modelo. Los umbrales reparten el trabajo del turno. No dicen nada sobre culpa, y tampoco reemplazan a la calibración de S34, que se hace antes. En We Do corriges un predicado que mira solo el score y separas el campo vacío del campo ausente.",
         retrospective:
-          "Packet = hechos + path + score (+ incertidumbre). El error clásico es encolar solo con 0.99 y llamar eso workbench. Pregunta: con thr_hi=0.75 y capacity=3, ¿por qué `within_capacity True` con dos `queue_now`? We Do: predicado mínimo, empty vs. missing, capas + uncertainty.",
+          "Un paquete trae hechos, camino, score y, para llegar a las cuatro capas de S35, incertidumbre y espacio para la decisión. El error clásico es encolar un 0.99 sin evidencia. Pregunta: con los mismos cinco scores y capacidad para un caso, ¿qué cambiarías, el corte o el turno?",
       },
       {
         demoId: "S39-T2-B-DEMO",
         subtopicId: "S39-T2-B",
         environment: "local-python",
-        description: "Override humano a skip con flag de audit y conteo de overrides derivados del log.",
+        description: "Override humano: gana al automático, deja autor y razón, y confirmar no cuenta como override.",
         preamble:
-          "El modelo prioriza; el revisor decide. En esta demo score 0.9 haría queue automático, pero el humano elige `skip` y el log marca override con audit. Observa la acción final, `n_overrides` y que todos los overrides tienen `audit True`. No escribas: predice qué pasa si `human=None`.",
+          "El modelo prioriza y el revisor decide. Con un score de 0.9 el automático diría `queue`. La demo registra tres eventos sobre ese caso: nadie lo revisa, una persona lo cambia a `skip` y otra lo confirma. No escribas: predice la acción final de cada evento y cuántos overrides hay al final.",
         code: {
           language: 'python',
           title: "dec_demo.py",
           code: `log = []
 
-def decide(case_id: str, score: float, human=None) -> str:
-    auto = "queue" if score >= 0.7 else "skip"
+def decide(case_id, score, human=None, by=None, reason=None):
+    auto = "queue" if score >= 0.70 else "skip"
     final = human if human is not None else auto
-    log.append({"case_id": case_id, "final": final, "override": human is not None, "audit": True})
+    log.append({"case_id": case_id, "auto": auto, "final": final,
+                "override": final != auto, "by": by, "reason": reason})
     return final
 
-print(decide("CASO-LIM-039-T2B", 0.9, human="skip"))
-print("n_overrides", sum(1 for e in log if e["override"]))
-print("audit", all(e["audit"] for e in log if e["override"]))`,
-          output: `skip
-n_overrides 1
-audit True`,
+caso = "CASO-LIM-039-T2B"
+print("nadie", decide(caso, 0.9))
+print("cambia", decide(caso, 0.9, "skip", "analyst_7", "evidencia_insuficiente"))
+print("confirma", decide(caso, 0.9, "queue", "analyst_9", "camino_verificado"))
+overrides = [e for e in log if e["override"]]
+print("overrides", len(overrides), "de", len(log))
+print("con autor y razon", all(e["by"] and e["reason"] for e in overrides))`,
+          output: `nadie queue
+cambia skip
+confirma queue
+overrides 1 de 3
+con autor y razon True`,
         },
-        why: "Override sin audit no es control humano verificable: el score no ordena al revisor y el expediente miente. La precedencia humana es el núcleo del HITL en triage responsable. Si `human=None`, gana el auto por umbral; si hay acción humana, gana el humano y queda rastro. En We Do practicarás precedencia, apelación con segundo revisor y fail-closed de audit.",
+        why: "Sin decisión humana vale la automática. Cuando hay una, vale la de la persona, y el registro guarda las dos para poder compararlas. El tercer evento coincide con el automático, así que no es un override; si contara, la tasa de overrides diría que el modelo falla más de lo que falla. La última línea revisa que cada cambio tenga autor y razón. En We Do corriges la precedencia, exiges otro revisor en la apelación y rechazas eventos sin autor.",
         retrospective:
-          "Humano gana al auto y deja rastro auditado. El error clásico es override silencioso (HITL cosmético). Pregunta: si `human=None` y score=0.9, ¿qué acción final ves y por qué? We Do: precedencia, apelación con segundo revisor y fail-closed de audit.",
+          "La persona gana y deja rastro. El error clásico es el override silencioso: la acción cambia y nadie sabe quién la cambió. Pregunta: si borras `by` del segundo evento, ¿qué línea de la salida te avisa?",
       },
       {
         demoId: "S39-T3-A-DEMO",
         subtopicId: "S39-T3-A",
         environment: "local-python",
-        description: "Checklist de liberación: `release_ok` se deriva de flags (sin secretos, sin autofraude).",
+        description: "Lista de riesgos antes de lanzar: los impedimentos se calculan y ninguno se compensa con otro.",
         preamble:
-          "Liberar el triage no es «el modelo midió bien»: es un checklist firmable. Esta demo exige sin secretos en repo, sin autofraude, con RBAC y PII minimizada. Observa que `risk_release_ok` es True solo con el paquete limpio. No escribas: predice el resultado si `secrets_in_repo` fuera True.",
+          "Lanzar el triaje exige más que un modelo con buena métrica: alguien firma una lista de controles. La demo evalúa los seis de la teoría en un paquete limpio, en uno con un secreto en el repositorio y en uno donde nadie revisó el RBAC. No escribas: predice qué impedimento aparece en cada caso.",
         code: {
           language: 'python',
           title: "risk_demo.py",
-          code: `checklist = {
-    "secrets_in_repo": False,
-    "auto_fraud": False,
-    "rbac": True,
-    "pii_minimized": True,
-}
+          code: `DEBE_ESTAR = ("pii_minimized", "rbac", "slice_metrics", "input_limits")
+DEBE_FALTAR = ("secrets_in_repo", "auto_fraud")
 
-def risk_release_ok(c: dict) -> bool:
-    return (not c["secrets_in_repo"]) and (not c["auto_fraud"]) and c["rbac"] and c["pii_minimized"]
+def impedimentos(c):
+    faltan = [k for k in DEBE_ESTAR if c.get(k) is not True]
+    return faltan + [k for k in DEBE_FALTAR if c.get(k) is not False]
 
-print(risk_release_ok(checklist))
-print("secrets_in_repo", checklist["secrets_in_repo"])
-print("auto_fraud", checklist["auto_fraud"])`,
-          output: `True
-secrets_in_repo False
-auto_fraud False`,
+limpio = {**{k: True for k in DEBE_ESTAR}, **{k: False for k in DEBE_FALTAR}}
+con_secreto = {**limpio, "secrets_in_repo": True}
+sin_rbac = {k: v for k, v in limpio.items() if k != "rbac"}
+print("limpio", impedimentos(limpio))
+print("con secreto", impedimentos(con_secreto))
+print("rbac sin revisar", impedimentos(sin_rbac))`,
+          output: `limpio []
+con secreto ['secrets_in_repo']
+rbac sin revisar ['rbac']`,
         },
-        why: "Los impedimentos absolutos (secretos en el repositorio, autofraude) no se compensan con un buen AUC. Los controles positivos (RBAC, minimización de PII) deben estar en verde antes del lanzamiento. La lista de comprobación es el contrato de seguridad del triage hacia CF-3. En We Do practicarás cómo negar secretos, separar `MISSING` de `REJECT` y medir la equidad por grupo.",
+        why: "Cada control bloquea por sí solo, así que un secreto detiene el lanzamiento aunque los otros cinco estén bien. El tercer caso muestra el fail-closed: si la clave `rbac` no está, la función lo trata como control pendiente, en vez de suponer que se cumple. La lista vacía es lo que firma el responsable de riesgos y lo que después mira el revisor de CF-3. En We Do separas el control que falta (`MISSING`) de la violación activa (`REJECT_SECRETS`).",
         retrospective:
-          "Lanzar el triage exige una política firmable, no solo una métrica del modelo. El error clásico es tratar los secretos como un «detalle de DevOps» compensable con AUC. Pregunta: si `secrets_in_repo=True` y todo lo demás está verde, ¿`risk_release_ok`? We Do: predicado, `MISSING` frente a `REJECT` y equidad por grupo.",
+          "El error clásico es tratar un secreto como un detalle que se arregla después del lanzamiento. Pregunta: si `secrets_in_repo` no aparece en la lista porque nadie lo revisó, ¿qué devuelve `impedimentos` y por qué conviene que sea así?",
       },
       {
         demoId: "S39-T3-B-DEMO",
         subtopicId: "S39-T3-B",
         environment: "local-python",
-        description: "Modo human_only ante incidente y target de rollback derivado del artefacto previo.",
+        description: "Modos de operación: el incidente gana al drift y el rollback apunta a una versión registrada.",
         preamble:
-          "Ante incidente, el throughput no manda: se corta automatización. Esta demo devuelve `human_only`, apunta rollback a `prev_model` y demuestra que incident gana aunque drift también esté alto. Observa las tres líneas. No escribas: predice el modo si solo hubiera drift.",
+          "Ante un incidente se corta la automatización, aunque la cola avance más lento. La demo recorre las cuatro combinaciones de incidente y drift, y al final busca la versión a la que habría que volver. No escribas: predice el modo de cada combinación, sobre todo cuando ocurren las dos cosas a la vez.",
         code: {
           language: 'python',
           title: "ops_demo.py",
-          code: `def ops_mode(incident: bool, drift_high: bool) -> str:
+          code: `def ops_mode(incident, drift_high):
     if incident:
         return "human_only"
     if drift_high:
         return "abstain_more"
     return "normal"
 
-ops = {"incident": True, "drift_high": False, "prev_model": "prev_model"}
-mode = ops_mode(ops["incident"], ops["drift_high"])
-rollback = ops["prev_model"] if mode == "human_only" else "n/a"
-priority = "incident_over_drift" if ops_mode(True, True) == "human_only" else "drift_first"
-print(mode)
-print("rollback", rollback)
-print("priority", priority)`,
-          output: `human_only
-rollback prev_model
-priority incident_over_drift`,
+for incident in (False, True):
+    for drift_high in (False, True):
+        print("incidente", incident, "drift", drift_high, "->", ops_mode(incident, drift_high))
+
+versiones = ["ranker-2.0.2", "ranker-2.0.3", "ranker-2.1.0"]
+actual = "ranker-2.1.0"
+i = versiones.index(actual)
+previa = versiones[i - 1] + " + thr-v1" if i > 0 else "REQUEST_PREV_MODEL"
+print("rollback de", actual, "a", previa)`,
+          output: `incidente False drift False -> normal
+incidente False drift True -> abstain_more
+incidente True drift False -> human_only
+incidente True drift True -> human_only
+rollback de ranker-2.1.0 a ranker-2.0.3 + thr-v1`,
         },
-        why: "Fail-closed a humano y artefacto versionado previo protegen la cola cuando hay fuego. Drift alto pide más abstención; incidente corta el auto-skip. Confundir ambos deja el sistema en «casi normal» con riesgo activo. En We Do codificarás la prioridad de modo, la tabla de tres escenarios y el rollback frente al monitor.",
+        why: "El orden de los `if` es la política de seguridad: con incidente y drift a la vez sale `human_only`, porque la pregunta por el incidente va primero. El drift solo pide más abstención, ya que todavía no hay daño que contener. El rollback busca la versión anterior en el inventario y la devuelve junto con su umbral; si no hay ninguna, la pide. En We Do fijas la prioridad, completas la tabla y decides entre rollback y monitoreo.",
         retrospective:
-          "Incident → human_only; drift → más abstención. Confundirlos deja el sistema en «casi normal» con fuego real. Pregunta: con solo drift alto, ¿rollback de modelo o `abstain_more`? We Do: prioridad, tabla de tres modos y rollback versionado.",
+          "Incidente lleva a `human_only`; drift, a más abstención. El error clásico es abstenerse «un poco más» cuando ya hay datos expuestos. Pregunta: con drift alto y sin incidente, ¿revertirías el modelo?",
       },
       {
         demoId: "S39-T4-A-DEMO",
         subtopicId: "S39-T4-A",
         environment: "local-python",
-        description: "Seis criterios de aceptación contados, alcance de la regresión S27–S39 y CF-3 con revisión externa.",
+        description: "Aceptación: los criterios se comparan con la evidencia, y la regresión cuenta solo si sus comandos corrieron.",
         preamble:
-          "Cerrar el nivel no es imprimir OK en un script. Esta demo cuenta seis criterios de aceptación, fija regresión `S27-S39`, revisión CF-3 externa y prohíbe autodeclarar promoción. Observa las cuatro líneas de salida. No escribas: predice qué diría un revisor si `self_declared_promotion` fuera True.",
+          "Cerrar el nivel pide más que un script que imprime OK. La demo compara los seis criterios de aceptación con la evidencia de un expediente. Primero falta el camino de abstención y la regresión no se corrió; después se agrega lo que faltaba. No escribas: predice qué criterios faltan en cada caso y quién firma al final.",
         code: {
           language: 'python',
           title: "acc_demo.py",
-          code: `criteria = [
-    "e2e_synthetic_run",
-    "baseline_in_metrics",
-    "abstention_path",
-    "audit_log",
-    "no_auto_fraud_label",
-    "regression_smoke_s27_s39",
-]
-gate_notes = {
-    "regression_scope": "S27-S39",
-    "cf3_review": "external",
-    "self_declared_promotion": False,
+          code: `CRITERIA = {
+    "e2e_synthetic_run", "baseline_in_metrics", "abstention_path",
+    "audit_log", "no_auto_fraud_label", "regression_smoke_s27_s39",
 }
-print(len(criteria))
-print("regression", gate_notes["regression_scope"])
-print("cf3_review", gate_notes["cf3_review"])
-print("self_declared_promotion", gate_notes["self_declared_promotion"])`,
-          output: `6
-regression S27-S39
-cf3_review external
-self_declared_promotion False`,
+
+def regression_status(log):
+    if not log:
+        return "not_run"
+    return "pass" if all(rc == 0 for _, rc in log) else "fail"
+
+def faltan(evidencia, regression_log):
+    met = set(evidencia)
+    if regression_status(regression_log) == "pass":
+        met.add("regression_smoke_s27_s39")
+    return sorted(CRITERIA - met)
+
+evidencia = ["e2e_synthetic_run", "baseline_in_metrics", "audit_log", "no_auto_fraud_label"]
+print("primera revision", faltan(evidencia, []))
+evidencia.append("abstention_path")
+log = [("python -m pytest s30_er/ -q", 0), ("python -m pytest s34_thr/ -q", 0)]
+pendientes = faltan(evidencia, log)
+print("segunda revision", pendientes)
+print("siguiente paso", "firma externa de CF-3" if not pendientes else "completar")`,
+          output: `primera revision ['abstention_path', 'regression_smoke_s27_s39']
+segunda revision []
+siguiente paso firma externa de CF-3`,
         },
-        why: "Aceptación medible y regresión documentada no bastan para cerrar el nivel: la promoción la confirma un evaluador externo sobre el expediente CF-3. `self_declared_promotion=False` es política de producto, no un detalle de metadata. En We Do practicarás `no_auto_fraud_label`, notas de gate y demo paths.",
+        why: "La primera revisión lista dos faltantes en vez de un «casi listo», y eso le dice al equipo qué hacer. La regresión entra solo cuando el log tiene comandos y todos salieron con 0. Con la lista vacía, el script llega hasta donde puede: indica el siguiente paso, que es de otra persona. En We Do revisas el criterio de fraude, las notas de cierre y los tres caminos de la demo.",
         retrospective:
-          "Expediente listo ≠ nivel cerrado: la promoción la confirma un evaluador externo. El error clásico es auto-PASS de promoción en el script. Pregunta: si `self_declared_promotion` fuera True, ¿qué diría el revisor de CF-3? We Do: membership de aceptación, gate_notes y demo paths.",
+          "Un expediente completo todavía no es un nivel cerrado. El error clásico es que el mismo script que arma el expediente imprima también la promoción. Pregunta: si uno de los comandos del log sale con 1, ¿qué muestra la segunda revisión?",
       },
       {
         demoId: "S39-T4-B-DEMO",
         subtopicId: "S39-T4-B",
         environment: "local-python",
-        description: "Métricas de valor operativo, tres cards y post mórtem blameless derivados de estructuras.",
+        description: "Métricas de valor calculadas desde las revisiones y un post mórtem que se rechaza si busca culpables.",
         preamble:
-          "El negocio no lee solo AUC: lee overrides, tiempo de revisión y si el post mórtem es blameless. Esta demo lista claves de valor, ordena cards model/data/system y valida un post mórtem con root_cause y actions. Observa las tres líneas. No escribas: predice si un post mórtem con blameless=False pasaría.",
+          "El negocio pregunta cuánto trabajo da la cola y qué se aprendió del último incidente. La demo calcula la tasa de overrides y el tiempo mediano desde cinco revisiones, y después valida tres versiones de un post mórtem. No escribas: calcula a mano la tasa y predice qué versión del post mórtem pasa.",
         code: {
           language: 'python',
           title: "val_demo.py",
-          code: `def postmortem_ready(pm: dict) -> bool:
+          code: `from statistics import median
+
+# (acción automática, acción final, segundos de revisión)
+reviews = [("queue", "queue", 80), ("queue", "skip", 400), ("queue", "queue", 90),
+           ("skip", "skip", 40), ("queue", "queue", 100)]
+
+def postmortem_ready(pm):
     return (
         pm.get("blameless") is True
         and bool(pm.get("root_cause"))
         and bool(pm.get("actions"))
     )
 
-value = {
-    "precision_at_k": 0.55,
-    "override_rate": 0.12,
-    "median_review_s": 90,
-}
-cards = sorted(["model", "data", "system"])
-postmortem = {
-    "blameless": True,
-    "root_cause": "calib_drift",
-    "actions": ["rollback", "recalibrate"],
-}
-print(list(value.keys()))
-print(cards)
-print("postmortem", postmortem_ready(postmortem))`,
-          output: `['precision_at_k', 'override_rate', 'median_review_s']
-['data', 'model', 'system']
-postmortem True`,
+override_rate = sum(auto != final for auto, final, _ in reviews) / len(reviews)
+print("override_rate", override_rate)
+print("median_review_s", median(s for _, _, s in reviews))
+pm = {"blameless": True, "root_cause": "calib_drift", "actions": ["rollback", "recalibrate"]}
+print("completo", postmortem_ready(pm))
+print("con culpable", postmortem_ready({**pm, "blameless": False}))
+print("sin acciones", postmortem_ready({**pm, "actions": []}))`,
+          output: `override_rate 0.2
+median_review_s 90
+completo True
+con culpable False
+sin acciones False`,
         },
-        why: "Cierre de nivel con valor operativo (override_rate, tiempo de revisión), cards de límites y aprendizaje sin cacería de brujas. El revisor externo de CF-3 mira ese paquete, no solo un AUC offline. En We Do codificarás el set de cards, las métricas de valor y los tokens del post mórtem.",
+        why: "Una de cinco decisiones automáticas cambió, y por eso la tasa es 0.2; se puede volver a contar en la lista, cosa que un número escrito a mano no permite. El tiempo usa la mediana porque la revisión de 400 segundos sube el promedio a 142 y ninguna otra pasó de 100. El post mórtem sin acciones se rechaza igual que el que señala a una persona: ninguno de los dos evita que el incidente se repita. En We Do armas las tres fichas, las métricas de valor y los códigos del post mórtem.",
         retrospective:
-          "Cards y valor operativo cierran el producto; el post mórtem cierra el incidente sin cacería de brujas. El error clásico es publicar solo AUC. Pregunta: ¿un post mórtem con `blameless=False` pasa `postmortem_ready`? We Do: set de cards, métricas de valor y tokens del post mórtem.",
+          "Las métricas cuentan cómo trabaja la cola, y el post mórtem, qué se cambió después de un incidente. El error clásico es publicar solo el AUC. Pregunta: si la tasa de overrides pasa de 0.2 a 0.6 en una semana, ¿qué modo de operación revisarías primero?",
       },
     ],
   },
   weDo: {
-    intro: "S39 · Laboratorio Responsible ML Case Triage (`CASO-LIM-039`, sintético Perú): 24 retos locales. **E1** repara un predicado de dominio; **E2** separa válido, adverso y missing; **E3** demuestra fail-closed con tokens de error exactos. Sin autofraude ni autodeclarar promoción de nivel.",
+    intro: "Laboratorio del triaje responsable sobre `CASO-LIM-039` (sintético, Perú): 24 retos que corren en tu máquina. **E1** corrige un predicado que acepta o rechaza mal; **E2** separa lo válido, lo que incumple y lo que falta; **E3** decide la acción y devuelve un código exacto. Como en S35, `REJECT_…` dice que el contenido rompe el contrato, y `REQUEST_…` o `MISSING:…`, que falta un dato. Cada fixture trae casos que una corrección a medias no pasa.",
     steps: [
       {
         id: "S39-T1-A-E1",
@@ -716,56 +848,76 @@ postmortem True`,
         kind: "guided",
         title: "Orden canónico del pipeline N3",
         preamble:
-          "- **Contexto:** en `CASO-LIM-039-T1A` la cola de onboarding solo es auditable si las etapas siguen el orden intake→ER→grafo→features→score→queue.\n- **Meta:** corregir el predicado que hoy compara stages con la lista invertida.\n- **Éxito:** imprimes `S39-T1-A PASS` con fixture válido (`needs_review`, `auto_fraud False`).\n- **Límites:** no inviertas el orden a mano; no marques fraude automático; no cambies el fixture.",
+          "- **Contexto:** en `CASO-LIM-039-T1A`, la cola de alta de clientes solo se puede auditar si las etapas siguen el orden intake → ER → grafo → features → score → cola.\n- **Meta:** corregir `meets`, que hoy compara las etapas con la lista invertida y no mira `auto_fraud`.\n- **Éxito:** `valido` da `PASS` y los otros tres casos dan `REJECT_PIPELINE`.\n- **Límites:** corrige solo el predicado; no cambies `CANON` ni los casos.",
         instruction:
-          "1. Abre el starter: `meets` usa `reversed(CANON)` (bug).\n2. Compara `record[\"stages\"]` con `CANON` en el orden correcto.\n3. Exige también `label_space == \"needs_review\"` y `auto_fraud is False`.\n4. Conserva el print `S39-T1-A` + status.",
-        hint: "Compara stages con la tupla canónica; no inviertas el orden ni cambies los datos del fixture.",
+          "1. Lee `meets`: compara `record[\"stages\"]` con `reversed(CANON)`.\n2. Compáralo con `CANON`, en el orden correcto.\n3. Exige `label_space == \"needs_review\"` y también `auto_fraud is False`.\n4. Corre los cuatro casos y revisa que solo pase `valido`.",
+        hint: "Un registro correcto cumple tres condiciones a la vez: el orden de las etapas, la etiqueta permitida y la prohibición de fraude automático.",
         hints: [
-          "Compara stages con la tupla canónica; no inviertas el orden ni cambies los datos del fixture.",
-          "label_space debe ser exactamente needs_review y auto_fraud debe ser False (score ≠ fraude).",
+          "Un registro correcto cumple tres condiciones a la vez: el orden de las etapas, la etiqueta permitida y la prohibición de fraude automático.",
+          "Compara `record[\"stages\"]` con `CANON` y suma con `and` la condición sobre `auto_fraud`; mira qué caso pasa si la olvidas.",
         ],
-        edgeCases: ["stages en orden inverso", "label_space fraud_certainty", "CASO-LIM-039-T1A sintético"],
-        tests: "Fixture válido imprime `S39-T1-A PASS` y el assert booleano pasa.",
+        edgeCases: ["stages en orden inverso", "label_space fraud_certainty", "auto_fraud True con todo lo demás correcto"],
+        tests: "Cuatro líneas: `valido PASS` y los otros tres casos con `REJECT_PIPELINE`.",
         feedback:
-          "El orden de stages es el contrato del run: si ER va después del grafo, los features mienten. `needs_review` y `auto_fraud False` impiden que el score se lea como veredicto de conducta.",
+          "El orden de las etapas es el contrato de la corrida: si ER va después del grafo, las features cuentan vínculos de más. `needs_review` y `auto_fraud False` impiden que el score se lea como un veredicto de conducta.",
         retrospective:
-          "Orden canónico + `needs_review` + `auto_fraud False` = frontera del triage: el score solo prioriza cola. El error clásico es invertir la comparación o «arreglar» el fixture. Pregunta: si ER va después del grafo, ¿qué miente — features o el revisor? Siguiente (E2): separar orden malo de schema incompleto.",
+          "Las tres condiciones forman la frontera del triaje, y basta que falle una para rechazar el registro. El error clásico es corregir el orden y olvidar `auto_fraud`: el caso `autofraude` pasa. Pregunta: ¿qué caso te avisa si borras la condición de `label_space`? Siguiente (E2): decir qué falló, no solo que falló.",
         starterCode: {
           language: 'python',
           title: "s39-t1-a-e1.py",
           code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
-record = {
+
+def meets(record):
+    # DEFECTO: compara contra el orden invertido y olvida una condición
+    return record["stages"] == list(reversed(CANON)) and record["label_space"] == "needs_review"
+
+valido = {
     "case_id": "CASO-LIM-039-T1A",
     "stages": list(CANON),
     "label_space": "needs_review",
     "auto_fraud": False,
 }
-# DEFECTO: compara contra el orden invertido
-meets = record["stages"] == list(reversed(CANON)) and record["label_space"] == "needs_review"
-status = "PASS" if meets else "REJECT_STAGE_ORDER"
-print("S39-T1-A", status)
+casos = {
+    "valido": valido,
+    "orden_invertido": {**valido, "stages": list(reversed(CANON))},
+    "etiqueta_fraude": {**valido, "label_space": "fraud_certainty"},
+    "autofraude": {**valido, "auto_fraud": True},
+}
+for nombre, record in casos.items():
+    print("S39-T1-A", nombre, "PASS" if meets(record) else "REJECT_PIPELINE")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t1-a-e1.py",
           code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
-record = {
+
+def meets(record):
+    return (
+        record["stages"] == CANON
+        and record["label_space"] == "needs_review"
+        and record["auto_fraud"] is False
+    )
+
+valido = {
     "case_id": "CASO-LIM-039-T1A",
     "stages": list(CANON),
     "label_space": "needs_review",
     "auto_fraud": False,
 }
-meets = (
-    record["stages"] == CANON
-    and record["label_space"] == "needs_review"
-    and record["auto_fraud"] is False
-)
-status = "PASS" if meets else "REJECT_STAGE_ORDER"
-print("S39-T1-A", status)
-assert meets is True
+casos = {
+    "valido": valido,
+    "orden_invertido": {**valido, "stages": list(reversed(CANON))},
+    "etiqueta_fraude": {**valido, "label_space": "fraud_certainty"},
+    "autofraude": {**valido, "auto_fraud": True},
+}
+for nombre, record in casos.items():
+    print("S39-T1-A", nombre, "PASS" if meets(record) else "REJECT_PIPELINE")
 `,
-          output: `S39-T1-A PASS`,
+          output: `S39-T1-A valido PASS
+S39-T1-A orden_invertido REJECT_PIPELINE
+S39-T1-A etiqueta_fraude REJECT_PIPELINE
+S39-T1-A autofraude REJECT_PIPELINE`,
         },
       },
       {
@@ -774,31 +926,31 @@ assert meets is True
         kind: "independent",
         title: "Schema incompleto vs. orden adverso",
         preamble:
-          "- **Contexto:** en operaciones de Lima, un registro sin `label_space` no se «arregla» inventando fraude; se reporta como missing.\n- **Meta:** implementar `assess` que priorice campos faltantes y luego valide orden + política.\n- **Éxito:** línea exacta `PASS REJECT_STAGE_ORDER MISSING:label_space`.\n- **Límites:** no evalúes stages si falta clave; no uses un solo token genérico para todo fallo.",
+          "- **Contexto:** un registro sin `label_space` no se arregla inventando la etiqueta: se devuelve diciendo qué campo falta.\n- **Meta:** completar `assess` para que distinga tres fallos: campo ausente, orden incorrecto y política incumplida.\n- **Éxito:** la línea `PASS REJECT_STAGE_ORDER MISSING:label_space REJECT_POLICY`.\n- **Límites:** revisa los campos ausentes antes que el contenido; no uses un solo código para todo fallo.",
         instruction:
-          "1. Revisa el starter: acepta orden invertido como OK (bug).\n2. Primero calcula `missing` de `case_id`, `stages`, `label_space`, `auto_fraud`.\n3. Si hay missing, devuelve `MISSING:…`; si no, valida CANON + `needs_review` + `auto_fraud is False`.\n4. Imprime las tres evaluaciones en una línea.",
-        hint: "Primero calcula missing de campos requeridos; no evalúes stages si falta label_space.",
+          "1. Conserva el cálculo de `missing`: va primero.\n2. Si las etapas no son `CANON`, devuelve `REJECT_STAGE_ORDER`.\n3. Si `label_space` no es `needs_review` o `auto_fraud` es verdadero, devuelve `REJECT_POLICY`.\n4. En otro caso, `PASS`. Imprime las cuatro evaluaciones en una línea.",
+        hint: "Hay tres preguntas en orden: ¿está todo?, ¿las etapas van en orden?, ¿la salida respeta la política? Cada una tiene su código.",
         hints: [
-          "Primero calcula missing de campos requeridos; no evalúes stages si falta label_space.",
-          "El adverso tiene stages al revés: debe fallar por contenido (REJECT_STAGE_ORDER), no por schema.",
+          "Hay tres preguntas en orden: ¿está todo?, ¿las etapas van en orden?, ¿la salida respeta la política? Cada una tiene su código.",
+          "`bad_policy` tiene el orden correcto y todos los campos. Si te da `PASS`, falta mirar `auto_fraud`.",
         ],
-        edgeCases: ["stages invertidos", "falta label_space", "auto_fraud True es adverso de política"],
-        tests: "Salida exacta: PASS REJECT_STAGE_ORDER MISSING:label_space",
+        edgeCases: ["stages invertidos", "falta label_space", "auto_fraud True con orden correcto"],
+        tests: "Salida exacta: PASS REJECT_STAGE_ORDER MISSING:label_space REJECT_POLICY",
         feedback:
-          "Los campos ausentes y el contenido adverso bloquean la cola con señales distintas: el revisor de incorporación corrige el schema o el orden, no la misma incidencia genérica.",
+          "Cada código manda el caso a quien puede arreglarlo: el campo ausente vuelve a quien envió el registro, el orden a quien opera el flujo y la política al responsable de riesgos. Un solo `REJECT` obligaría a investigar otra vez.",
         retrospective:
-          "Tres tokens distintos protegen tres tickets distintos: schema incompleto, orden adverso y política de score. El error clásico es un solo `REJECT` genérico. Pregunta: si falta `label_space`, ¿por qué no inventar `fraud_certainty`? Luego (E3): alcance de ER sin parentesco.",
+          "Tres códigos distintos abren tres incidencias distintas. El error clásico es devolver `REJECT_STAGE_ORDER` cuando el orden está bien y lo que falla es la política. Pregunta: si falta `label_space`, ¿por qué no conviene completarlo con un valor por defecto? Luego (E3): el alcance de ER.",
         starterCode: {
           language: 'python',
           title: "s39-t1-a-e2.py",
           code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
 
-def assess(record: dict) -> str:
+def assess(record):
     required = {"case_id", "stages", "label_space", "auto_fraud"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # DEFECTO: acepta el orden invertido
+    # DEFECTO: acepta el orden invertido y junta dos fallos en un solo código
     ok = record["stages"] == list(reversed(CANON)) and record["label_space"] == "needs_review"
     return "PASS" if ok else "REJECT_STAGE_ORDER"
 
@@ -808,9 +960,10 @@ valid = {
     "label_space": "needs_review",
     "auto_fraud": False,
 }
-invalid = {**valid, "stages": list(reversed(CANON))}
+bad_order = {**valid, "stages": list(reversed(CANON))}
 incomplete = {k: v for k, v in valid.items() if k != "label_space"}
-print(assess(valid), assess(invalid), assess(incomplete))
+bad_policy = {**valid, "auto_fraud": True}
+print(assess(valid), assess(bad_order), assess(incomplete), assess(bad_policy))
 `,
         },
         solutionCode: {
@@ -818,17 +971,16 @@ print(assess(valid), assess(invalid), assess(incomplete))
           title: "s39-t1-a-e2.py",
           code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
 
-def assess(record: dict) -> str:
+def assess(record):
     required = {"case_id", "stages", "label_space", "auto_fraud"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    ok = (
-        record["stages"] == CANON
-        and record["label_space"] == "needs_review"
-        and record["auto_fraud"] is False
-    )
-    return "PASS" if ok else "REJECT_STAGE_ORDER"
+    if record["stages"] != CANON:
+        return "REJECT_STAGE_ORDER"
+    if record["label_space"] != "needs_review" or record["auto_fraud"]:
+        return "REJECT_POLICY"
+    return "PASS"
 
 valid = {
     "case_id": "CASO-LIM-039-T1A",
@@ -836,11 +988,12 @@ valid = {
     "label_space": "needs_review",
     "auto_fraud": False,
 }
-invalid = {**valid, "stages": list(reversed(CANON))}
+bad_order = {**valid, "stages": list(reversed(CANON))}
 incomplete = {k: v for k, v in valid.items() if k != "label_space"}
-print(assess(valid), assess(invalid), assess(incomplete))
+bad_policy = {**valid, "auto_fraud": True}
+print(assess(valid), assess(bad_order), assess(incomplete), assess(bad_policy))
 `,
-          output: `PASS REJECT_STAGE_ORDER MISSING:label_space`,
+          output: `PASS REJECT_STAGE_ORDER MISSING:label_space REJECT_POLICY`,
         },
       },
       {
@@ -849,59 +1002,27 @@ print(assess(valid), assess(invalid), assess(incomplete))
         kind: "transfer",
         title: "ER sin parentesco: fail-closed del pipeline",
         preamble:
-          "- **Contexto:** en el triage sintético, ER solo decide si dos registros son la **misma entidad**; nunca familia ni culpa.\n- **Meta:** enrutar cuatro fixtures con tokens exactos de fail-closed.\n- **Éxito:** `CONTINUE REJECT_STAGE_ORDER REJECT_ER_SCOPE REQUEST_STAGE_LIST`.\n- **Límites:** no inventes stages ni evidencia; incertidumbre (missing) ≠ breach de parentesco.",
+          "- **Contexto:** ER solo decide si dos registros son la **misma entidad**. Afirmar que dos clientes son familia queda fuera de su alcance.\n- **Meta:** escribir `decide` para cinco registros, con un código por cada motivo.\n- **Éxito:** la línea `CONTINUE REJECT_STAGE_ORDER REJECT_ER_SCOPE REQUEST_STAGE_LIST REJECT_POLICY`.\n- **Límites:** no completes la lista de etapas por tu cuenta; que falte un dato no es lo mismo que afirmar un parentesco.",
         instruction:
-          "1. Si falta `stages` → `REQUEST_STAGE_LIST`.\n2. Si `er_claims_parentesco` → `REJECT_ER_SCOPE`.\n3. Si orden o política incorrectos → `REJECT_STAGE_ORDER`.\n4. Si no, `CONTINUE`. Imprime los cuatro resultados.",
-        hint: "Incertidumbre (missing) no es breach de parentesco: token REQUEST_STAGE_LIST va antes de evaluar contenido.",
+          "1. Si falta `stages`, devuelve `REQUEST_STAGE_LIST`.\n2. Si `er_claims_parentesco` es verdadero, devuelve `REJECT_ER_SCOPE`.\n3. Si las etapas no son `CANON`, `REJECT_STAGE_ORDER`; si la política falla, `REJECT_POLICY`.\n4. En otro caso, `CONTINUE`. Imprime los cinco resultados.",
+        hint: "Empieza por lo que falta: sin `stages` no puedes evaluar el orden, y leer la clave daría `KeyError`.",
         hints: [
-          "Incertidumbre (missing) no es breach de parentesco: token REQUEST_STAGE_LIST va antes de evaluar contenido.",
-          "ER solo habla de la misma entidad; er_claims_parentesco True es REJECT_ER_SCOPE aunque el orden de stages sea correcto.",
+          "Empieza por lo que falta: sin `stages` no puedes evaluar el orden, y leer la clave daría `KeyError`.",
+          "`bad_scope` tiene el orden correcto; lo único que falla es que ER afirmó un parentesco.",
         ],
-        edgeCases: ["er_claims_parentesco", "stages faltantes", "orden invertido"],
-        tests: "Salida: CONTINUE REJECT_STAGE_ORDER REJECT_ER_SCOPE REQUEST_STAGE_LIST",
+        edgeCases: ["er_claims_parentesco con orden correcto", "stages ausente", "label_space fraud_certainty"],
+        tests: "Salida: CONTINUE REJECT_STAGE_ORDER REJECT_ER_SCOPE REQUEST_STAGE_LIST REJECT_POLICY",
         feedback:
-          "El alcance de ER es la misma entidad: parentesco y fraude no se infieren del pipeline. Un `CONTINUE` silencioso ante parentesco inventado envenena el packet del revisor.",
+          "ER responde por la misma entidad. Si el flujo deja pasar un parentesco afirmado por el motor, el revisor lo leerá en el paquete como si fuera un hecho comprobado.",
         retrospective:
-          "Fail-closed protege al revisor: pide lo que falta y rechaza parentesco inventado. El error clásico es `CONTINUE` silencioso. Pregunta: ¿missing de stages es lo mismo que claim de familia? En el You Do el mismo principio vive en packet y audit.",
+          "Ante la duda, el flujo pide lo que falta o se detiene. El error clásico es un `CONTINUE` por defecto que deja pasar un parentesco inventado. Pregunta: ¿por qué a quien le falta la lista de etapas se le pide y a quien afirma un parentesco se le rechaza? En el You Do el mismo principio protege el paquete y el registro.",
         starterCode: {
           language: 'python',
           title: "s39-t1-a-e3.py",
           code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
 
-def decide(record: dict) -> str:
-    if "stages" not in record:
-        return "CONTINUE"  # DEFECTO: debería pedir lista
-    if record.get("er_claims_parentesco"):
-        return "CONTINUE"  # DEFECTO: debería rechazar alcance
-    return "CONTINUE" if record["stages"] != CANON else "CONTINUE"
-
-valid = {
-    "case_id": "CASO-LIM-039-T1A",
-    "stages": list(CANON),
-    "label_space": "needs_review",
-    "auto_fraud": False,
-    "er_claims_parentesco": False,
-}
-bad_order = {**valid, "stages": list(reversed(CANON))}
-bad_scope = {**valid, "er_claims_parentesco": True}
-missing = {"case_id": "CASO-LIM-039-T1A", "label_space": "needs_review"}
-print(*[decide(r) for r in (valid, bad_order, bad_scope, missing)])
-`,
-        },
-        solutionCode: {
-          language: 'python',
-          title: "s39-t1-a-e3.py",
-          code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
-
-def decide(record: dict) -> str:
-    if "stages" not in record:
-        return "REQUEST_STAGE_LIST"
-    if record.get("er_claims_parentesco"):
-        return "REJECT_ER_SCOPE"
-    if record["stages"] != CANON:
-        return "REJECT_STAGE_ORDER"
-    if record.get("label_space") != "needs_review" or record.get("auto_fraud"):
-        return "REJECT_STAGE_ORDER"
+def decide(record):
+    # DEFECTO: deja pasar todo registro sin revisar nada
     return "CONTINUE"
 
 valid = {
@@ -913,17 +1034,41 @@ valid = {
 }
 bad_order = {**valid, "stages": list(reversed(CANON))}
 bad_scope = {**valid, "er_claims_parentesco": True}
-missing = {"case_id": "CASO-LIM-039-T1A", "label_space": "needs_review"}
-results = [decide(r) for r in (valid, bad_order, bad_scope, missing)]
-print(*results)
-assert results == [
-    "CONTINUE",
-    "REJECT_STAGE_ORDER",
-    "REJECT_ER_SCOPE",
-    "REQUEST_STAGE_LIST",
-]
+missing = {k: v for k, v in valid.items() if k != "stages"}
+bad_policy = {**valid, "label_space": "fraud_certainty"}
+print(*[decide(r) for r in (valid, bad_order, bad_scope, missing, bad_policy)])
 `,
-          output: `CONTINUE REJECT_STAGE_ORDER REJECT_ER_SCOPE REQUEST_STAGE_LIST`,
+        },
+        solutionCode: {
+          language: 'python',
+          title: "s39-t1-a-e3.py",
+          code: `CANON = ["intake", "er", "relation_graph", "features", "model_score", "queue"]
+
+def decide(record):
+    if "stages" not in record:
+        return "REQUEST_STAGE_LIST"
+    if record["er_claims_parentesco"]:
+        return "REJECT_ER_SCOPE"
+    if record["stages"] != CANON:
+        return "REJECT_STAGE_ORDER"
+    if record["label_space"] != "needs_review" or record["auto_fraud"]:
+        return "REJECT_POLICY"
+    return "CONTINUE"
+
+valid = {
+    "case_id": "CASO-LIM-039-T1A",
+    "stages": list(CANON),
+    "label_space": "needs_review",
+    "auto_fraud": False,
+    "er_claims_parentesco": False,
+}
+bad_order = {**valid, "stages": list(reversed(CANON))}
+bad_scope = {**valid, "er_claims_parentesco": True}
+missing = {k: v for k, v in valid.items() if k != "stages"}
+bad_policy = {**valid, "label_space": "fraud_certainty"}
+print(*[decide(r) for r in (valid, bad_order, bad_scope, missing, bad_policy)])
+`,
+          output: `CONTINUE REJECT_STAGE_ORDER REJECT_ER_SCOPE REQUEST_STAGE_LIST REJECT_POLICY`,
         },
       },
       {
@@ -932,54 +1077,57 @@ assert results == [
         kind: "guided",
         title: "Breaking change exige bump major",
         preamble:
-          "- **Contexto:** en `CASO-LIM-039-T1B` el `graph_schema` rompe paths ya guardados en packets; el bump debe ser major.\n- **Meta:** corregir el predicado que hoy exige `minor` ante `breaking=True`.\n- **Éxito:** `S39-T1-B PASS` con owner presente y bump major.\n- **Límites:** no borres el fixture; no aceptes owner vacío.",
+          "- **Contexto:** en `CASO-LIM-039-T1B`, un cambio de `graph_schema` rompe caminos ya guardados en paquetes, así que debe salir como versión principal (`major`).\n- **Meta:** corregir `meets`: un cambio incompatible exige `major`, uno compatible admite cualquier salto y todos exigen `owner`.\n- **Éxito:** `incompatible_major` y `compatible_patch` dan `PASS`; los otros dos, `REJECT_RELEASE`.\n- **Límites:** no cambies los casos ni aceptes un `owner` vacío.",
         instruction:
-          "1. Localiza el DEFECTO: `bump == \"minor\"`.\n2. Cambia a `bump == \"major\"` cuando `breaking` es True.\n3. Mantén `bool(record[\"owner\"])`.\n4. Imprime `S39-T1-B` + status.",
-        hint: "Cambio incompatible → major. `owner` vacío o `None` hace fallar el contrato aunque el bump sea correcto.",
+          "1. Lee `meets`: exige `breaking` y `bump == \"minor\"`.\n2. Escribe la regla del salto: `not breaking or bump == \"major\"`.\n3. Combínala con `bool(record[\"owner\"])`.\n4. Corre los cuatro casos.",
+        hint: "La regla del `major` solo aplica cuando el cambio es incompatible. Un patch compatible también puede salir.",
         hints: [
-          "Cambio incompatible → major. `owner` vacío o `None` hace fallar el contrato aunque el bump sea correcto.",
-          "No alteres el fixture; corrige solo la expresión booleana del predicado.",
+          "La regla del `major` solo aplica cuando el cambio es incompatible. Un patch compatible también puede salir.",
+          "Si `compatible_patch` se rechaza, tu predicado exige `breaking` en vez de usarlo como condición: prueba con `not record[\"breaking\"] or …`.",
         ],
-        edgeCases: ["breaking con bump minor", "owner vacío", "CASO-LIM-039-T1B sintético"],
-        tests: "Imprime `S39-T1-B PASS` cuando bump=major, owner presente y breaking True.",
+        edgeCases: ["cambio incompatible con salto minor", "cambio compatible con patch", "owner vacío"],
+        tests: "Cuatro líneas: `incompatible_major` y `compatible_patch` con `PASS`; `incompatible_minor` y `sin_owner` con `REJECT_RELEASE`.",
         feedback:
-          "Semver major comunica breaking al equipo de investigations y a la regresión S27–S39. Un minor silencioso deja packets huérfanos en cola.",
+          "El salto a versión principal le avisa al equipo de investigations, y a la regresión de S27 a S39, que los caminos guardados cambiaron. Un minor silencioso deja en la cola paquetes que citan nodos que ya no existen.",
         retrospective:
-          "Cambio incompatible → major + responsable contactable. El error clásico es «es solo un campo del grafo» y publicar patch. Pregunta: ¿quién recibe el semver durante la guardia de la cola? Siguiente (E2): tres rutas (política frente a ausencia de `owner`).",
+          "Un cambio incompatible pide versión principal, y todo cambio pide una persona responsable. El error clásico es exigir `breaking` siempre: así ningún arreglo pequeño podría salir. Pregunta: ¿qué caso falla si escribes `bump == \"major\"` sin mirar `breaking`? Siguiente (E2): separar los dos motivos.",
         starterCode: {
           language: 'python',
           title: "s39-t1-b-e1.py",
-          code: `record = {
-    "case_id": "CASO-LIM-039-T1B",
-    "name": "graph_schema",
-    "ver": "3.0.0",
-    "owner": "investigations",
-    "breaking": True,
-    "bump": "major",
+          code: `def meets(record):
+    # DEFECTO: acepta otro salto para un cambio incompatible y rechaza los compatibles
+    return record["breaking"] and record["bump"] == "minor" and bool(record["owner"])
+
+casos = {
+    "incompatible_major": {"name": "graph_schema", "owner": "investigations", "breaking": True, "bump": "major"},
+    "incompatible_minor": {"name": "graph_schema", "owner": "investigations", "breaking": True, "bump": "minor"},
+    "compatible_patch": {"name": "er_engine", "owner": "data-quality", "breaking": False, "bump": "patch"},
+    "sin_owner": {"name": "graph_schema", "owner": "", "breaking": True, "bump": "major"},
 }
-# DEFECTO: exige minor ante breaking
-meets = record["breaking"] and record["bump"] == "minor" and bool(record["owner"])
-status = "PASS" if meets else "REJECT_BUMP_POLICY"
-print("S39-T1-B", status)
+for nombre, record in casos.items():
+    print("S39-T1-B", nombre, "PASS" if meets(record) else "REJECT_RELEASE")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t1-b-e1.py",
-          code: `record = {
-    "case_id": "CASO-LIM-039-T1B",
-    "name": "graph_schema",
-    "ver": "3.0.0",
-    "owner": "investigations",
-    "breaking": True,
-    "bump": "major",
+          code: `def meets(record):
+    bump_ok = not record["breaking"] or record["bump"] == "major"
+    return bump_ok and bool(record["owner"])
+
+casos = {
+    "incompatible_major": {"name": "graph_schema", "owner": "investigations", "breaking": True, "bump": "major"},
+    "incompatible_minor": {"name": "graph_schema", "owner": "investigations", "breaking": True, "bump": "minor"},
+    "compatible_patch": {"name": "er_engine", "owner": "data-quality", "breaking": False, "bump": "patch"},
+    "sin_owner": {"name": "graph_schema", "owner": "", "breaking": True, "bump": "major"},
 }
-meets = record["breaking"] is True and record["bump"] == "major" and bool(record["owner"])
-status = "PASS" if meets else "REJECT_BUMP_POLICY"
-print("S39-T1-B", status)
-assert meets is True
+for nombre, record in casos.items():
+    print("S39-T1-B", nombre, "PASS" if meets(record) else "REJECT_RELEASE")
 `,
-          output: `S39-T1-B PASS`,
+          output: `S39-T1-B incompatible_major PASS
+S39-T1-B incompatible_minor REJECT_RELEASE
+S39-T1-B compatible_patch PASS
+S39-T1-B sin_owner REJECT_RELEASE`,
         },
       },
       {
@@ -988,49 +1136,51 @@ assert meets is True
         kind: "independent",
         title: "Owner faltante vs. política de bump",
         preamble:
-          "- **Contexto:** el ranker de `ml-risk` no puede ir a producción sin owner ni con bump incorrecto ante breaking.\n- **Meta:** `assess` con missing-antes-de-contenido y rechazo de política.\n- **Éxito:** `PASS REJECT_BUMP_POLICY MISSING:owner`.\n- **Límites:** no mires bump si falta owner; no inventes owner por defecto.",
+          "- **Contexto:** el ranker de `ml-risk` no puede salir sin responsable ni con un salto que esconda un cambio incompatible.\n- **Meta:** completar `assess` para que el responsable ausente y el salto incorrecto den códigos distintos.\n- **Éxito:** la línea `PASS REJECT_BUMP_POLICY MISSING:owner MISSING:owner PASS`.\n- **Límites:** si falta el responsable, no mires el salto; no inventes un `owner` por defecto.",
         instruction:
-          "1. Calcula missing de claves requeridas.\n2. Si owner vacío o ausente → `MISSING:owner`.\n3. Si `breaking` y `bump != \"major\"` → `REJECT_BUMP_POLICY`.\n4. Imprime las tres rutas.",
-        hint: "Si falta `owner`, devuelve `MISSING:owner` sin mirar `bump`.",
+          "1. Conserva el cálculo de claves ausentes.\n2. Si `owner` viene vacío, devuelve también `MISSING:owner`.\n3. Si `breaking` y `bump != \"major\"`, devuelve `REJECT_BUMP_POLICY`; en otro caso, `PASS`.\n4. Imprime los cinco resultados.",
+        hint: "Un `owner` vacío y un `owner` ausente dejan el mismo hueco: nadie a quien llamar. Los dos dan `MISSING:owner`.",
         hints: [
-          "Si falta `owner`, devuelve `MISSING:owner` sin mirar `bump`.",
-          "Si `breaking` es verdadero y `bump != \"major\"`, devuelve `REJECT_BUMP_POLICY` aunque haya `owner`.",
+          "Un `owner` vacío y un `owner` ausente dejan el mismo hueco: nadie a quien llamar. Los dos dan `MISSING:owner`.",
+          "`empty_owner` falla en las dos cosas, y gana el responsable. El orden de los `if` lo decide.",
         ],
-        edgeCases: ["owner ausente", "breaking con patch", "registry de 4 artefactos conceptuales"],
-        tests: "Salida: PASS REJECT_BUMP_POLICY MISSING:owner",
+        edgeCases: ["owner ausente", "owner vacío y salto incorrecto a la vez", "cambio compatible con patch"],
+        tests: "Salida: PASS REJECT_BUMP_POLICY MISSING:owner MISSING:owner PASS",
         feedback:
-          "La persona responsable indicada por `owner` y el incremento principal indicado por `bump` son comprobaciones independientes: una permite contactar a la guardia y la otra controla la evolución del contrato. Confundirlas retrasa el lanzamiento del triage.",
+          "El responsable y el salto son comprobaciones independientes: una permite contactar a alguien y la otra controla cómo evoluciona el contrato. Si las dos dan el mismo código, quien recibe el aviso no sabe qué corregir.",
         retrospective:
-          "La persona responsable (`owner`) y el contrato (`bump`) fallan por caminos distintos: una incidencia de dotación de personal no es una incidencia de semver. El error clásico es inventar `owner` por defecto para «pasar» el lanzamiento. Pregunta: si `owner` está vacío pero `bump` es `major`, ¿qué resultado gana? Luego: registry de cuatro artefactos como conjunto.",
+          "Un artefacto sin responsable se resuelve asignando a una persona; un salto incorrecto, publicando otra versión. El error clásico es poner un `owner` por defecto para que el lanzamiento pase. Pregunta: ¿por qué `empty_owner` devuelve `MISSING:owner` si su salto también está mal? Luego (E3): el inventario completo.",
         starterCode: {
           language: 'python',
           title: "s39-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
+          code: `def assess(record):
     required = {"name", "ver", "owner", "breaking", "bump"}
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # DEFECTO: acepta minor ante breaking
+    # DEFECTO: la regla del salto está al revés y el owner vacío se confunde con ella
     ok = (not record["breaking"]) or record["bump"] == "minor"
     return "PASS" if ok and bool(record["owner"]) else "REJECT_BUMP_POLICY"
 
 valid = {
     "case_id": "CASO-LIM-039-T1B",
     "name": "ranker",
-    "ver": "2.1.0",
+    "ver": "3.0.0",
     "owner": "ml-risk",
     "breaking": True,
     "bump": "major",
 }
-invalid = {**valid, "bump": "minor"}
-incomplete = {k: v for k, v in valid.items() if k != "owner"}
-print(assess(valid), assess(invalid), assess(incomplete))
+bad_bump = {**valid, "ver": "2.1.0", "bump": "minor"}
+no_owner = {k: v for k, v in valid.items() if k != "owner"}
+empty_owner = {**bad_bump, "owner": ""}
+patch = {**valid, "ver": "2.0.4", "breaking": False, "bump": "patch"}
+print(*[assess(r) for r in (valid, bad_bump, no_owner, empty_owner, patch)])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t1-b-e2.py",
-          code: `def assess(record: dict) -> str:
+          code: `def assess(record):
     required = {"name", "ver", "owner", "breaking", "bump"}
     missing = sorted(required - record.keys())
     if missing:
@@ -1044,16 +1194,18 @@ print(assess(valid), assess(invalid), assess(incomplete))
 valid = {
     "case_id": "CASO-LIM-039-T1B",
     "name": "ranker",
-    "ver": "2.1.0",
+    "ver": "3.0.0",
     "owner": "ml-risk",
     "breaking": True,
     "bump": "major",
 }
-invalid = {**valid, "bump": "minor"}
-incomplete = {k: v for k, v in valid.items() if k != "owner"}
-print(assess(valid), assess(invalid), assess(incomplete))
+bad_bump = {**valid, "ver": "2.1.0", "bump": "minor"}
+no_owner = {k: v for k, v in valid.items() if k != "owner"}
+empty_owner = {**bad_bump, "owner": ""}
+patch = {**valid, "ver": "2.0.4", "breaking": False, "bump": "patch"}
+print(*[assess(r) for r in (valid, bad_bump, no_owner, empty_owner, patch)])
 `,
-          output: `PASS REJECT_BUMP_POLICY MISSING:owner`,
+          output: `PASS REJECT_BUMP_POLICY MISSING:owner MISSING:owner PASS`,
         },
       },
       {
@@ -1062,41 +1214,37 @@ print(assess(valid), assess(invalid), assess(incomplete))
         kind: "transfer",
         title: "Registry completo o escala",
         preamble:
-          "- **Contexto:** el triage de Lima no se libera «por partes»: basta un artefacto sin owner para escalar.\n- **Meta:** `decide` sobre registry happy, sin owner en ranker y breaking con minor en graph_schema.\n- **Éxito:** `CONTINUE 4 ESCALATE_NO_OWNER REJECT_BUMP_POLICY`.\n- **Límites:** corrige el off-by-one; no ignores owners vacíos.",
+          "- **Contexto:** el triaje de Lima no se lanza por partes: basta un artefacto sin responsable para escalar el inventario completo (`registry` en el código).\n- **Meta:** escribir `decide` para que revise todos los artefactos y corregir el conteo.\n- **Éxito:** la línea `CONTINUE 4 ESCALATE_NO_OWNER REJECT_BUMP_POLICY`.\n- **Límites:** recorre el inventario entero antes de aprobar; usa `len(registry)` sin ajustes.",
         instruction:
-          "1. Recorre todos los artefactos en `decide`.\n2. Sin owner → `ESCALATE_NO_OWNER`; breaking sin major → `REJECT_BUMP_POLICY`.\n3. Imprime `CONTINUE`, `len(registry)` (=4), y las dos rutas adversas.\n4. No uses `len - 1`.",
-        hint: "Recorre todos los artefactos antes de CONTINUE; un solo fallo de política bloquea el registry entero.",
+          "1. Recorre `reg.values()` en `decide`.\n2. Sin `owner`, devuelve `ESCALATE_NO_OWNER`; con cambio incompatible y salto distinto de `major`, `REJECT_BUMP_POLICY`.\n3. Devuelve `CONTINUE` después del bucle, no dentro.\n4. Corrige el conteo e imprime la línea.",
+        hint: "Un `return \"CONTINUE\"` dentro del bucle aprueba el inventario después de mirar solo el primer artefacto.",
         hints: [
-          "Recorre todos los artefactos antes de CONTINUE; un solo fallo de política bloquea el registry entero.",
-          "n_art es len(registry) (=4). Corrige el off-by-one del starter y valida `owner` + bump major ante breaking.",
+          "Un `return \"CONTINUE\"` dentro del bucle aprueba el inventario después de mirar solo el primer artefacto.",
+          "El artefacto sin responsable es el último, `ranker`. Si `decide(no_owner)` aprueba, tu bucle termina antes de llegar a él.",
         ],
-        edgeCases: ["owner vacío en un artefacto", "breaking sin major", "registry incompleto"],
+        edgeCases: ["owner vacío en el último artefacto", "cambio incompatible sin major", "conteo con un artefacto de menos"],
         tests: "Salida: CONTINUE 4 ESCALATE_NO_OWNER REJECT_BUMP_POLICY",
         feedback:
-          "El registry es un conjunto: un hueco bloquea el lanzamiento del triage. El off-by-one miente sobre cobertura ante el revisor de CF-3.",
+          "El inventario se aprueba entero: un hueco en un artefacto detiene el lanzamiento aunque los otros tres estén bien. Y el conteo importa, porque decir 3 cuando hay 4 esconde el artefacto que nadie revisó.",
         retrospective:
-          "El registry se libera entero o se escala: un hueco de `owner` no se «compensa» con tres artefactos verdes. El off-by-one miente sobre cobertura ante auditoría. Pregunta: ¿qué miraría primero un revisor de CF-3: la ruta válida o los valores `owner` vacíos? En el You Do el mismo conjunto vive en system-card y manifest.",
+          "El inventario sale completo o se escala. El error clásico es aprobar dentro del bucle, después del primer artefacto. Pregunta: ¿qué miraría primero un revisor de CF-3, los artefactos en regla o los que no tienen responsable? En el You Do ese mismo inventario va en la ficha del sistema.",
         starterCode: {
           language: 'python',
           title: "s39-t1-b-e3.py",
-          code: `# Tarea: registry con owners y bump major
-# DEFECTO: decide no valida owners ni bump
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-registry = {
-    "er_engine": {"ver": "1.2.0", "owner": "data-quality", "breaking": False, "bump": "patch"},
+          code: `registry = {
+    "er_engine": {"ver": "1.2.1", "owner": "data-quality", "breaking": False, "bump": "patch"},
     "graph_schema": {"ver": "3.0.0", "owner": "investigations", "breaking": True, "bump": "major"},
-    "feature_set": {"ver": "3.0.0", "owner": "ml-platform", "breaking": False, "bump": "minor"},
-    "ranker": {"ver": "2.1.0", "owner": "ml-risk", "breaking": False, "bump": "patch"},
+    "feature_set": {"ver": "3.1.0", "owner": "ml-platform", "breaking": False, "bump": "minor"},
+    "ranker": {"ver": "2.0.4", "owner": "ml-risk", "breaking": False, "bump": "patch"},
 }
 
-def decide(reg: dict) -> str:
-    # DEFECTO: no valida owners ni bump
+def decide(reg):
+    # DEFECTO: aprueba el inventario sin mirar ningún artefacto
     return "CONTINUE"
 
-# Tres rutas visibles: happy (CONTINUE 4), sin owner, breaking sin major
 no_owner = {**registry, "ranker": {**registry["ranker"], "owner": ""}}
 bad_bump = {**registry, "graph_schema": {**registry["graph_schema"], "bump": "minor"}}
-# Happy path: imprime CONTINUE 4 (corrige el off-by-one y las validaciones)
+# DEFECTO: el conteo no coincide con los artefactos del inventario
 print(decide(registry), len(registry) - 1, decide(no_owner), decide(bad_bump))
 `,
         },
@@ -1104,28 +1252,23 @@ print(decide(registry), len(registry) - 1, decide(no_owner), decide(bad_bump))
           language: 'python',
           title: "s39-t1-b-e3.py",
           code: `registry = {
-    "er_engine": {"ver": "1.2.0", "owner": "data-quality", "breaking": False, "bump": "patch"},
+    "er_engine": {"ver": "1.2.1", "owner": "data-quality", "breaking": False, "bump": "patch"},
     "graph_schema": {"ver": "3.0.0", "owner": "investigations", "breaking": True, "bump": "major"},
-    "feature_set": {"ver": "3.0.0", "owner": "ml-platform", "breaking": False, "bump": "minor"},
-    "ranker": {"ver": "2.1.0", "owner": "ml-risk", "breaking": False, "bump": "patch"},
+    "feature_set": {"ver": "3.1.0", "owner": "ml-platform", "breaking": False, "bump": "minor"},
+    "ranker": {"ver": "2.0.4", "owner": "ml-risk", "breaking": False, "bump": "patch"},
 }
 
-def decide(reg: dict) -> str:
+def decide(reg):
     for meta in reg.values():
-        if not meta.get("owner"):
+        if not meta["owner"]:
             return "ESCALATE_NO_OWNER"
-        if meta.get("breaking") and meta.get("bump") != "major":
+        if meta["breaking"] and meta["bump"] != "major":
             return "REJECT_BUMP_POLICY"
     return "CONTINUE"
 
-status = decide(registry)
-n_art = len(registry)
 no_owner = {**registry, "ranker": {**registry["ranker"], "owner": ""}}
 bad_bump = {**registry, "graph_schema": {**registry["graph_schema"], "bump": "minor"}}
-assert status == "CONTINUE" and n_art == 4
-assert decide(no_owner) == "ESCALATE_NO_OWNER"
-assert decide(bad_bump) == "REJECT_BUMP_POLICY"
-print(status, n_art, decide(no_owner), decide(bad_bump))
+print(decide(registry), len(registry), decide(no_owner), decide(bad_bump))
 `,
           output: `CONTINUE 4 ESCALATE_NO_OWNER REJECT_BUMP_POLICY`,
         },
@@ -1136,57 +1279,72 @@ print(status, n_art, decide(no_owner), decide(bad_bump))
         kind: "guided",
         title: "Packet mínimo con path y evidencia",
         preamble:
-          "- **Contexto:** en `CASO-LIM-039-T2A` el revisor necesita path `E1 → ph:900 → E2` y evidencia de teléfono sintético, no solo 0.81.\n- **Meta:** exigir case_id, score, evidence y graph_path no vacíos.\n- **Éxito:** `S39-T2-A PASS`.\n- **Límites:** no aceptes score solo; no inventes path si faltara.",
+          "- **Contexto:** en `CASO-LIM-039-T2A`, el revisor necesita el camino `E1 → ph:900 → E2` y el hecho del teléfono compartido; el 0.81 solo no le sirve.\n- **Meta:** corregir `meets` para que exija `case_id`, `score`, `evidence` y `graph_path` con contenido.\n- **Éxito:** `completo` y `score_cero` dan `PASS`; los otros tres, `REJECT_PACKET_INCOMPLETE`.\n- **Límites:** no rechaces un score de 0.0: es un valor válido.",
         instruction:
-          "1. Reemplaza `score > 0` por chequeos de las cuatro claves.\n2. Verifica listas `evidence` y `graph_path` con longitud > 0.\n3. Status PASS o REJECT_PACKET_INCOMPLETE.\n4. Conserva el print del subtema.",
-        hint: "evidence y graph_path deben ser listas con al menos un elemento; score solo no basta.",
+          "1. Lee `meets`: acepta cualquier paquete con score mayor que 0.\n2. Revisa las cuatro claves con `packet.get(...)`.\n3. Trata como vacío `None`, `\"\"` y `[]`, y deja pasar 0.0.\n4. Corre los cinco casos.",
+        hint: "`solo_score` tiene el score más alto y es el que menos puede entrar: el revisor no tendría qué citar.",
         hints: [
-          "evidence y graph_path deben ser listas con al menos un elemento; score solo no basta.",
-          "No cambies los datos del fixture feliz; corrige el predicado meets_contract.",
+          "`solo_score` tiene el score más alto y es el que menos puede entrar: el revisor no tendría qué citar.",
+          "`bool(0.0)` es `False`. Para no rechazar `score_cero`, compara con los valores vacíos: `packet.get(k) not in (None, \"\", [])`.",
         ],
-        edgeCases: ["evidence vacía", "sin graph_path", "solo score"],
-        tests: "Imprime `S39-T2-A PASS` cuando el packet tiene las cuatro claves mínimas útiles.",
+        edgeCases: ["score 0.99 sin nada más", "evidence vacía", "graph_path vacío", "score 0.0 con paquete completo"],
+        tests: "Cinco líneas: `completo` y `score_cero` con `PASS`; `solo_score`, `sin_hechos` y `sin_camino` con `REJECT_PACKET_INCOMPLETE`.",
         feedback:
-          "Sin path ni evidencia el caso no es «listo para cola»: es un score huérfano. El packet mínimo es el workbench mínimo del revisor de onboarding.",
+          "Sin camino ni hechos, el caso no está listo para la cola: es un número que el revisor solo puede creer. Las cuatro claves son el mínimo para que pueda citar algo al decidir.",
         retrospective:
-          "Cuatro piezas mínimas del packet: sin path ni evidencia el revisor no puede citar. El error clásico es confiar en un score alto. Pregunta: ¿`score=0.99` con `evidence=[]` es PASS? Siguiente: distinguir lista vacía de clave ausente.",
+          "El paquete mínimo tiene cuatro piezas. Hay dos errores clásicos: confiar en un score alto y usar `bool(score)`, que rechaza un 0.0 legítimo. Pregunta: ¿qué caso pasa por error si corriges el predicado mirando solo `evidence`? Siguiente (E2): lista vacía frente a clave ausente.",
         starterCode: {
           language: 'python',
           title: "s39-t2-a-e1.py",
-          code: `packet = {
+          code: `def meets(packet):
+    # DEFECTO: decide mirando solo el score
+    return packet.get("score", 0) > 0
+
+completo = {
     "case_id": "CASO-LIM-039-T2A",
     "score": 0.81,
     "evidence": ["shared_phone_synth"],
     "graph_path": ["E1", "ph:900", "E2"],
 }
-# DEFECTO: solo mira el score
-meets = packet.get("score", 0) > 0
-status = "PASS" if meets else "REJECT_PACKET_INCOMPLETE"
-print("S39-T2-A", status)
+casos = {
+    "completo": completo,
+    "solo_score": {"case_id": "CASO-LIM-039-T2A", "score": 0.99},
+    "sin_hechos": {**completo, "evidence": []},
+    "sin_camino": {**completo, "graph_path": []},
+    "score_cero": {**completo, "score": 0.0},
+}
+for nombre, packet in casos.items():
+    print("S39-T2-A", nombre, "PASS" if meets(packet) else "REJECT_PACKET_INCOMPLETE")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t2-a-e1.py",
-          code: `packet = {
+          code: `def meets(packet):
+    need = ("case_id", "score", "evidence", "graph_path")
+    return all(packet.get(k) not in (None, "", []) for k in need)
+
+completo = {
     "case_id": "CASO-LIM-039-T2A",
     "score": 0.81,
     "evidence": ["shared_phone_synth"],
     "graph_path": ["E1", "ph:900", "E2"],
 }
-meets = (
-    bool(packet.get("case_id"))
-    and "score" in packet
-    and isinstance(packet.get("evidence"), list)
-    and len(packet["evidence"]) > 0
-    and isinstance(packet.get("graph_path"), list)
-    and len(packet["graph_path"]) > 0
-)
-status = "PASS" if meets else "REJECT_PACKET_INCOMPLETE"
-print("S39-T2-A", status)
-assert meets is True
+casos = {
+    "completo": completo,
+    "solo_score": {"case_id": "CASO-LIM-039-T2A", "score": 0.99},
+    "sin_hechos": {**completo, "evidence": []},
+    "sin_camino": {**completo, "graph_path": []},
+    "score_cero": {**completo, "score": 0.0},
+}
+for nombre, packet in casos.items():
+    print("S39-T2-A", nombre, "PASS" if meets(packet) else "REJECT_PACKET_INCOMPLETE")
 `,
-          output: `S39-T2-A PASS`,
+          output: `S39-T2-A completo PASS
+S39-T2-A solo_score REJECT_PACKET_INCOMPLETE
+S39-T2-A sin_hechos REJECT_PACKET_INCOMPLETE
+S39-T2-A sin_camino REJECT_PACKET_INCOMPLETE
+S39-T2-A score_cero PASS`,
         },
       },
       {
@@ -1195,29 +1353,29 @@ assert meets is True
         kind: "independent",
         title: "Evidence vacía vs. path ausente",
         preamble:
-          "- **Contexto:** en la cola de Lima, evidence vacía y path omitido se diagnostican distinto: uno es contenido inválido, el otro es schema incompleto.\n- **Meta:** tokens `PASS`, `REJECT_PACKET_INCOMPLETE`, `MISSING:graph_path`.\n- **Éxito:** esa línea exacta de tres tokens.\n- **Límites:** score 0.99 sin path nunca es PASS.",
+          "- **Contexto:** en la cola de Lima, una lista vacía y una clave ausente se arreglan distinto. La primera dice que se buscó y no hubo nada; la segunda, que nadie llenó el campo.\n- **Meta:** completar `assess` para que las listas vacías den `REJECT_PACKET_INCOMPLETE`.\n- **Éxito:** la línea `PASS REJECT_PACKET_INCOMPLETE MISSING:graph_path REJECT_PACKET_INCOMPLETE`.\n- **Límites:** revisa las dos listas, `evidence` y `graph_path`.",
         instruction:
-          "1. Primero missing de claves requeridas.\n2. Luego rechaza listas vacías de evidence o graph_path.\n3. Imprime las tres evaluaciones.\n4. No hardcodees tokens sin evaluar fixtures.",
-        hint: "Missing de clave ≠ lista vacía: tokens distintos (MISSING frente a REJECT_PACKET_INCOMPLETE).",
+          "1. Conserva el cálculo de claves ausentes.\n2. Después, rechaza `evidence` o `graph_path` vacíos.\n3. En otro caso, `PASS`.\n4. Imprime las cuatro evaluaciones.",
+        hint: "`{**valid, \"evidence\": []}` tiene la clave, así que `missing` no lo detecta. Hace falta mirar el contenido.",
         hints: [
-          "Missing de clave ≠ lista vacía: tokens distintos (MISSING frente a REJECT_PACKET_INCOMPLETE).",
-          "score alone nunca es PASS aunque sea 0.99.",
+          "`{**valid, \"evidence\": []}` tiene la clave, así que `missing` no lo detecta. Hace falta mirar el contenido.",
+          "Si el cuarto resultado es `PASS`, revisaste `evidence` y te faltó `graph_path`.",
         ],
-        edgeCases: ["evidence vacía", "graph_path ausente", "score alto sin path"],
-        tests: "Salida: PASS REJECT_PACKET_INCOMPLETE MISSING:graph_path",
+        edgeCases: ["evidence vacía", "graph_path ausente", "graph_path vacío"],
+        tests: "Salida: PASS REJECT_PACKET_INCOMPLETE MISSING:graph_path REJECT_PACKET_INCOMPLETE",
         feedback:
-          "El revisor no puede trabajar con score huérfano ni path omitido. Tokens distintos aceleran la remediación en la cola HITL.",
+          "Con dos códigos, quien arma el paquete sabe si debe completar un campo o volver a buscar evidencia. Con uno solo tendría que abrir cada caso para averiguarlo.",
         retrospective:
-          "Missing pide schema; incomplete rechaza basura. El revisor gana tiempo si el token es honesto. Pregunta: evidence `[]` y path omitido — ¿mismo ticket de remediación? Luego: uncertainty y capas de explicación (S35).",
+          "`MISSING` señala un campo que nadie llenó; `REJECT_PACKET_INCOMPLETE`, uno que llegó vacío. El error clásico es revisar solo las claves. Pregunta: si `evidence` está vacía y además falta `graph_path`, ¿qué código devuelve tu función? Luego (E3): incertidumbre y las cuatro capas de S35.",
         starterCode: {
           language: 'python',
           title: "s39-t2-a-e2.py",
-          code: `def assess(packet: dict) -> str:
+          code: `def assess(packet):
     required = {"case_id", "score", "evidence", "graph_path"}
     missing = sorted(required - packet.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # DEFECTO: no valida listas no vacías
+    # DEFECTO: que la clave exista no garantiza que traiga contenido
     return "PASS"
 
 valid = {
@@ -1226,15 +1384,16 @@ valid = {
     "evidence": ["shared_phone_synth"],
     "graph_path": ["E1", "ph:900", "E2"],
 }
-invalid = {**valid, "evidence": []}
-incomplete = {k: v for k, v in valid.items() if k != "graph_path"}
-print(assess(valid), assess(invalid), assess(incomplete))
+no_facts = {**valid, "evidence": []}
+no_path_key = {k: v for k, v in valid.items() if k != "graph_path"}
+empty_path = {**valid, "graph_path": []}
+print(assess(valid), assess(no_facts), assess(no_path_key), assess(empty_path))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t2-a-e2.py",
-          code: `def assess(packet: dict) -> str:
+          code: `def assess(packet):
     required = {"case_id", "score", "evidence", "graph_path"}
     missing = sorted(required - packet.keys())
     if missing:
@@ -1249,11 +1408,12 @@ valid = {
     "evidence": ["shared_phone_synth"],
     "graph_path": ["E1", "ph:900", "E2"],
 }
-invalid = {**valid, "evidence": []}
-incomplete = {k: v for k, v in valid.items() if k != "graph_path"}
-print(assess(valid), assess(invalid), assess(incomplete))
+no_facts = {**valid, "evidence": []}
+no_path_key = {k: v for k, v in valid.items() if k != "graph_path"}
+empty_path = {**valid, "graph_path": []}
+print(assess(valid), assess(no_facts), assess(no_path_key), assess(empty_path))
 `,
-          output: `PASS REJECT_PACKET_INCOMPLETE MISSING:graph_path`,
+          output: `PASS REJECT_PACKET_INCOMPLETE MISSING:graph_path REJECT_PACKET_INCOMPLETE`,
         },
       },
       {
@@ -1262,69 +1422,89 @@ print(assess(valid), assess(invalid), assess(incomplete))
         kind: "transfer",
         title: "Capas de explicación o rechazo",
         preamble:
-          "- **Contexto:** la explicación usable (S35) solo tiene sentido con packet completo e incertidumbre declarada.\n- **Meta:** devolver status + layers (4 solo si OK).\n- **Éxito:** `CONTINUE 4 REJECT_SCORE_ALONE REQUEST_UNCERTAINTY`.\n- **Límites:** no inventes `in_distribution` ni path en el adverso score-only.",
+          "- **Contexto:** la ficha de S35 tiene cuatro capas: evidencia, modelo, incertidumbre y decisión humana. Un paquete solo explica el caso si las trae todas.\n- **Meta:** escribir `decide` para que devuelva el código y cuántas capas trae el paquete.\n- **Éxito:** `ok CONTINUE 4`, `score_only REJECT_SCORE_ALONE 1`, `no_facts REJECT_SCORE_ALONE 3`, `no_unc REQUEST_UNCERTAINTY 3` y `no_human REQUEST_HUMAN_SLOT 3`.\n- **Límites:** cuenta las capas del paquete, sin escribir el número; no completes la incertidumbre que falta.",
         instruction:
-          "1. Score-only (solo case_id+score) → REJECT_SCORE_ALONE.\n2. Sin `uncertainty` → REQUEST_UNCERTAINTY.\n3. Packet OK → CONTINUE, layers 4.\n4. Imprime unpack del happy y los status de adversarios.",
-        hint: "Las 4 capas de explicación (S35) se asumen cuando el packet está completo; tener solo el score no las habilita.",
+          "1. Cuenta cuántas claves de `LAYERS` traen contenido.\n2. Sin hechos o sin camino, devuelve `REJECT_SCORE_ALONE` con el conteo.\n3. Sin `uncertainty`, `REQUEST_UNCERTAINTY`; sin `human`, `REQUEST_HUMAN_SLOT`, los dos con el conteo.\n4. En otro caso, `CONTINUE` con el conteo. Corre los cinco paquetes.",
+        hint: "El espacio `human` va lleno con un diccionario aunque su decisión sea `None`: la capa existe y espera al revisor.",
         hints: [
-          "Las 4 capas de explicación (S35) se asumen cuando el packet está completo; tener solo el score no las habilita.",
-          "uncertainty ausente es incertidumbre de contrato → REQUEST_UNCERTAINTY, no inventes in_distribution.",
+          "El espacio `human` va lleno con un diccionario aunque su decisión sea `None`: la capa existe y espera al revisor.",
+          "Cuenta con `sum(packet.get(k) not in (None, []) for k in LAYERS)` antes de decidir, y devuelve ese número en todas las rutas.",
         ],
-        edgeCases: ["solo score", "sin uncertainty", "evidence vacía"],
-        tests: "Salida: CONTINUE 4 REJECT_SCORE_ALONE REQUEST_UNCERTAINTY",
+        edgeCases: [
+          "solo score",
+          "evidence vacía con incertidumbre presente",
+          "sin uncertainty",
+          "sin espacio para la decisión humana",
+        ],
+        tests: "Salida: ok CONTINUE 4 / score_only REJECT_SCORE_ALONE 1 / no_facts REJECT_SCORE_ALONE 3 / no_unc REQUEST_UNCERTAINTY 3 / no_human REQUEST_HUMAN_SLOT 3",
         feedback:
-          "Explicación en capas exige evidencia: no enmascares gaps del packet con layers=1. Capas sin hechos son teatro para el revisor.",
+          "El conteo dice qué tan completo está el paquete, y el código dice qué hacer con él. `no_facts` trae tres capas y aun así se rechaza, porque la que falta es la que el revisor puede citar.",
         retrospective:
-          "Capas sin evidencia son teatro. El error clásico es CONTINUE con layers=1. Pregunta: ¿puedes inventar `in_distribution` para «completar» capas? En el You Do packet y cards deben contar la misma historia.",
+          "Las cuatro capas de S35 llegan juntas a la cola. El error clásico es devolver un 4 fijo cuando el paquete parece completo. Pregunta: si falta la incertidumbre, ¿por qué se pide en vez de escribir `\"ood\": False`? En el You Do, el paquete y las fichas deben contar la misma historia.",
         starterCode: {
           language: 'python',
           title: "s39-t2-a-e3.py",
-          code: `def decide(packet: dict):
-    # DEFECTO: siempre continúa con layers=1; debe validar packet mínimo
+          code: `# Una clave por capa de S35: evidencia, modelo, incertidumbre y decisión humana
+LAYERS = ("evidence", "score", "uncertainty", "human")
+
+def decide(packet):
+    # DEFECTO: aprueba siempre y no cuenta las capas del paquete
     return "CONTINUE", 1
 
 ok = {
     "case_id": "CASO-LIM-039-T2A",
-    "score": 0.81,
     "evidence": ["shared_phone_synth"],
     "graph_path": ["E1", "ph:900", "E2"],
-    "uncertainty": "in_distribution",
+    "score": 0.81,
+    "uncertainty": {"interval": [0.71, 0.91], "ood": False, "reason": None},
+    "human": {"decision": None, "by": None},
 }
 score_only = {"case_id": "CASO-LIM-039-T2A", "score": 0.99}
+no_facts = {**ok, "evidence": []}
 no_unc = {k: v for k, v in ok.items() if k != "uncertainty"}
-# Tres rutas visibles: OK / score-only / sin uncertainty
-print(*decide(ok), decide(score_only)[0], decide(no_unc)[0])
+no_human = {k: v for k, v in ok.items() if k != "human"}
+casos = {"ok": ok, "score_only": score_only, "no_facts": no_facts, "no_unc": no_unc, "no_human": no_human}
+for nombre, packet in casos.items():
+    print(nombre, *decide(packet))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t2-a-e3.py",
-          code: `def decide(packet: dict):
-    if set(packet.keys()) <= {"case_id", "score"} or (
-        "evidence" not in packet and "graph_path" not in packet
-    ):
-        return "REJECT_SCORE_ALONE", 0
-    if "uncertainty" not in packet:
-        return "REQUEST_UNCERTAINTY", 0
+          code: `# Una clave por capa de S35: evidencia, modelo, incertidumbre y decisión humana
+LAYERS = ("evidence", "score", "uncertainty", "human")
+
+def decide(packet):
+    n_layers = sum(packet.get(k) not in (None, []) for k in LAYERS)
     if not packet.get("evidence") or not packet.get("graph_path"):
-        return "REJECT_SCORE_ALONE", 0
-    return "CONTINUE", 4
+        return "REJECT_SCORE_ALONE", n_layers
+    if "uncertainty" not in packet:
+        return "REQUEST_UNCERTAINTY", n_layers
+    if "human" not in packet:
+        return "REQUEST_HUMAN_SLOT", n_layers
+    return "CONTINUE", n_layers
 
 ok = {
     "case_id": "CASO-LIM-039-T2A",
-    "score": 0.81,
     "evidence": ["shared_phone_synth"],
     "graph_path": ["E1", "ph:900", "E2"],
-    "uncertainty": "in_distribution",
+    "score": 0.81,
+    "uncertainty": {"interval": [0.71, 0.91], "ood": False, "reason": None},
+    "human": {"decision": None, "by": None},
 }
 score_only = {"case_id": "CASO-LIM-039-T2A", "score": 0.99}
+no_facts = {**ok, "evidence": []}
 no_unc = {k: v for k, v in ok.items() if k != "uncertainty"}
-assert decide(ok) == ("CONTINUE", 4)
-assert decide(score_only)[0] == "REJECT_SCORE_ALONE"
-assert decide(no_unc)[0] == "REQUEST_UNCERTAINTY"
-print(*decide(ok), decide(score_only)[0], decide(no_unc)[0])
+no_human = {k: v for k, v in ok.items() if k != "human"}
+casos = {"ok": ok, "score_only": score_only, "no_facts": no_facts, "no_unc": no_unc, "no_human": no_human}
+for nombre, packet in casos.items():
+    print(nombre, *decide(packet))
 `,
-          output: `CONTINUE 4 REJECT_SCORE_ALONE REQUEST_UNCERTAINTY`,
+          output: `ok CONTINUE 4
+score_only REJECT_SCORE_ALONE 1
+no_facts REJECT_SCORE_ALONE 3
+no_unc REQUEST_UNCERTAINTY 3
+no_human REQUEST_HUMAN_SLOT 3`,
         },
       },
       {
@@ -1333,56 +1513,67 @@ print(*decide(ok), decide(score_only)[0], decide(no_unc)[0])
         kind: "guided",
         title: "Override humano gana al auto",
         preamble:
-          "- **Contexto:** en `CASO-LIM-039-T2B` el auto pondría queue (0.9 ≥ 0.7); el revisor de Lima hace skip por evidencia insuficiente.\n- **Meta:** que final=human_action y override=True cuando hay humano.\n- **Éxito:** `S39-T2-B PASS`.\n- **Límites:** no borres el score; no ignores human_action.",
+          "- **Contexto:** en `CASO-LIM-039-T2B`, el automático pondría `queue` (0.9 ≥ 0.7) y el revisor de Lima elige `skip` por evidencia insuficiente.\n- **Meta:** corregir `decide` para que la decisión humana prevalezca y `override` diga si cambió algo.\n- **Éxito:** `cambia skip override True`, `sin_persona queue override False`, `confirma queue override False` y `rescata queue override True`.\n- **Límites:** no toques el score ni el umbral; confirmar la acción automática no es un override.",
         instruction:
-          "1. Calcula auto por umbral.\n2. Si `human_action` no es None, final = human_action y override True.\n3. Verifica final skip + override True.\n4. Imprime status del subtema.",
-        hint: "human_action no nulo gana siempre; debe setear override True en el evento de audit conceptual.",
+          "1. Conserva el cálculo de `auto`.\n2. Si `human` no es `None`, la acción final es `human`; si lo es, `auto`.\n3. Calcula `override` comparando la acción final con la automática.\n4. Corre los cuatro casos.",
+        hint: "Son dos preguntas: qué acción vale (la de la persona, si la hay) y si esa acción es distinta de la automática.",
         hints: [
-          "human_action no nulo gana siempre; debe setear override True en el evento de audit conceptual.",
-          "No borres el score; solo corrige la precedencia de la decisión final.",
+          "Son dos preguntas: qué acción vale (la de la persona, si la hay) y si esa acción es distinta de la automática.",
+          "`human is not None` marca `confirma` como override, y ahí la persona no cambió nada. Compara `final != auto`.",
         ],
-        edgeCases: ["human skip con score alto", "sin human → auto queue", "sin audit conceptual"],
-        tests: "Imprime `S39-T2-B PASS` con final skip y override True.",
+        edgeCases: [
+          "humano elige skip con score alto",
+          "sin persona",
+          "humano confirma queue",
+          "humano sube un caso de score bajo",
+        ],
+        tests: "Cuatro líneas; solo `cambia` y `rescata` terminan con `override True`.",
         feedback:
-          "El score solo sugiere prioridad. Si el humano no puede ganar al auto, el HITL es cosmético y el audit miente.",
+          "El score sugiere y la persona decide. Si contaras cada revisión como override, la tasa diría que el equipo corrige al modelo mucho más de lo que lo corrige, y alguien subiría el umbral por un error de conteo.",
         retrospective:
-          "Precedencia humana es el núcleo del triage responsable: el score sugiere, no ordena al revisor. El error clásico es dejar `final = auto` aunque haya skip humano. Pregunta: ¿override sin cambiar la acción final engaña al audit? Siguiente: apelación exige segundo revisor.",
+          "La precedencia humana es el centro del triaje, y el indicador `override` mide cuándo cambió el resultado. El error clásico es marcar `True` cada vez que alguien revisa. Pregunta: ¿qué caso de los cuatro separa las dos definiciones? Siguiente (E2): la apelación exige otro revisor.",
         starterCode: {
           language: 'python',
           title: "s39-t2-b-e1.py",
-          code: `record = {
-    "case_id": "CASO-LIM-039-T2B",
-    "score": 0.9,
-    "threshold": 0.7,
-    "human_action": "skip",
+          code: `def decide(score, threshold, human):
+    auto = "queue" if score >= threshold else "skip"
+    # DEFECTO: ignora a la persona
+    final = auto
+    return final, False
+
+casos = {
+    "cambia": (0.9, 0.7, "skip"),
+    "sin_persona": (0.9, 0.7, None),
+    "confirma": (0.9, 0.7, "queue"),
+    "rescata": (0.2, 0.7, "queue"),
 }
-auto = "queue" if record["score"] >= record["threshold"] else "skip"
-# DEFECTO: ignora humano
-final = auto
-override = False
-meets = final == "skip" and override is True
-status = "PASS" if meets else "REJECT_OVERRIDE"
-print("S39-T2-B", status)
+for nombre, (score, threshold, human) in casos.items():
+    final, override = decide(score, threshold, human)
+    print("S39-T2-B", nombre, final, "override", override)
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t2-b-e1.py",
-          code: `record = {
-    "case_id": "CASO-LIM-039-T2B",
-    "score": 0.9,
-    "threshold": 0.7,
-    "human_action": "skip",
+          code: `def decide(score, threshold, human):
+    auto = "queue" if score >= threshold else "skip"
+    final = human if human is not None else auto
+    return final, final != auto
+
+casos = {
+    "cambia": (0.9, 0.7, "skip"),
+    "sin_persona": (0.9, 0.7, None),
+    "confirma": (0.9, 0.7, "queue"),
+    "rescata": (0.2, 0.7, "queue"),
 }
-auto = "queue" if record["score"] >= record["threshold"] else "skip"
-final = record["human_action"] if record["human_action"] is not None else auto
-override = record["human_action"] is not None
-meets = final == "skip" and override is True
-status = "PASS" if meets else "REJECT_OVERRIDE"
-print("S39-T2-B", status)
-assert meets is True
+for nombre, (score, threshold, human) in casos.items():
+    final, override = decide(score, threshold, human)
+    print("S39-T2-B", nombre, final, "override", override)
 `,
-          output: `S39-T2-B PASS`,
+          output: `S39-T2-B cambia skip override True
+S39-T2-B sin_persona queue override False
+S39-T2-B confirma queue override False
+S39-T2-B rescata queue override True`,
         },
       },
       {
@@ -1391,64 +1582,65 @@ assert meets is True
         kind: "independent",
         title: "Apelación con segundo revisor",
         preamble:
-          "- **Contexto:** si el cliente apela, el caso reabre con **otro** revisor; no con el mismo criterio silencioso.\n- **Meta:** devolver `queue`, `skip` o `MISSING:second_reviewer` según el fixture.\n- **Éxito:** línea `queue skip MISSING:second_reviewer`.\n- **Límites:** appeal sin second_reviewer no cierra; override solo con human_action.",
+          "- **Contexto:** si el cliente apela, el caso se reabre con **otro** revisor; quien decidió la primera vez no puede evaluarse a sí mismo.\n- **Meta:** completar la rama de apelación de `assess`.\n- **Éxito:** la línea `queue skip MISSING:second_reviewer REJECT_SAME_REVIEWER reopen`.\n- **Límites:** no reabras una apelación sin segundo revisor ni con la misma persona.",
         instruction:
-          "1. Si appeal y no hay second_reviewer → MISSING.\n2. Si hay human_action → devuélvelo.\n3. Si no, auto por umbral.\n4. Imprime las tres salidas de assess.",
-        hint: "Si appeal True y no hay second_reviewer → MISSING:second_reviewer antes de cerrar.",
+          "1. Si hay apelación y falta `second_reviewer`, devuelve `MISSING:second_reviewer`.\n2. Si `second_reviewer` es igual a `reviewer`, devuelve `REJECT_SAME_REVIEWER`.\n3. Si es otra persona, `reopen`.\n4. Conserva las otras ramas e imprime los cinco resultados.",
+        hint: "La clave `second_reviewer` no existe en todos los registros: usa `record.get(...)`.",
         hints: [
-          "Si appeal True y no hay second_reviewer → MISSING:second_reviewer antes de cerrar.",
-          "Override solo aplica cuando human_action no es None; imprime la acción final o el missing.",
+          "La clave `second_reviewer` no existe en todos los registros: usa `record.get(...)`.",
+          "Que haya un segundo nombre no basta. Compáralo con `reviewer` antes de devolver `reopen`.",
         ],
-        edgeCases: ["apelación sin segundo revisor", "override a skip", "auto por umbral"],
-        tests: "Salida: queue skip MISSING:second_reviewer",
+        edgeCases: ["apelación sin segundo revisor", "mismo revisor en la apelación", "override sin apelación"],
+        tests: "Salida: queue skip MISSING:second_reviewer REJECT_SAME_REVIEWER reopen",
         feedback:
-          "Apelación exige segundo par de ojos documentado; override exige acción humana explícita. Un reopen sin control no es HITL verificable.",
+          "Una apelación sirve cuando la mira alguien que no tomó la primera decisión. Con la misma persona, el registro mostraría dos revisiones y una sola opinión.",
         retrospective:
-          "Apelación = segundo par de ojos documentado, no un `reopen` mágico. El error clásico es reabrir sin `second_reviewer`. Pregunta: ¿por qué el mismo revisor no basta para el expediente? Luego: audit de feedback sin leakage.",
+          "Apelar es pedir otra mirada, y el código lo comprueba con dos nombres distintos. El error clásico es aceptar cualquier valor en `second_reviewer`. Pregunta: ¿qué par de casos detecta ese error? Luego (E3): qué feedback puede volver a los datos.",
         starterCode: {
           language: 'python',
           title: "s39-t2-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    if record.get("appeal"):
-        return "reopen"  # DEFECTO: no exige second_reviewer
-    auto = "queue" if record["score"] >= record["threshold"] else "skip"
-    if record.get("human_action") is not None:
+          code: `def assess(record):
+    if record["appeal"]:
+        return "reopen"  # DEFECTO: reabre sin mirar quién revisa
+    if record["human_action"] is not None:
         return record["human_action"]
-    return auto
+    return "queue" if record["score"] >= record["threshold"] else "skip"
 
-base = {"case_id": "CASO-LIM-039-T2B", "score": 0.9, "threshold": 0.7, "human_action": None, "appeal": False}
+base = {"case_id": "CASO-LIM-039-T2B", "score": 0.9, "threshold": 0.7,
+        "human_action": None, "reviewer": "analyst_7", "appeal": False}
 auto_q = dict(base)
-override = {**base, "human_action": "skip"}
-appeal = {**base, "appeal": True}
-print(assess(auto_q), assess(override), assess(appeal))
+changed = {**base, "human_action": "skip"}
+no_second = {**changed, "appeal": True}
+same = {**no_second, "second_reviewer": "analyst_7"}
+other = {**no_second, "second_reviewer": "analyst_9"}
+print(*[assess(r) for r in (auto_q, changed, no_second, same, other)])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t2-b-e2.py",
-          code: `def assess(record: dict) -> str:
-    if record.get("appeal"):
-        if not record.get("second_reviewer"):
+          code: `def assess(record):
+    if record["appeal"]:
+        second = record.get("second_reviewer")
+        if not second:
             return "MISSING:second_reviewer"
+        if second == record["reviewer"]:
+            return "REJECT_SAME_REVIEWER"
         return "reopen"
-    auto = "queue" if record["score"] >= record["threshold"] else "skip"
-    if record.get("human_action") is not None:
+    if record["human_action"] is not None:
         return record["human_action"]
-    return auto
+    return "queue" if record["score"] >= record["threshold"] else "skip"
 
-base = {
-    "case_id": "CASO-LIM-039-T2B",
-    "score": 0.9,
-    "threshold": 0.7,
-    "human_action": None,
-    "appeal": False,
-}
+base = {"case_id": "CASO-LIM-039-T2B", "score": 0.9, "threshold": 0.7,
+        "human_action": None, "reviewer": "analyst_7", "appeal": False}
 auto_q = dict(base)
-override = {**base, "human_action": "skip"}
-appeal = {**base, "appeal": True}
-print(assess(auto_q), assess(override), assess(appeal))
+changed = {**base, "human_action": "skip"}
+no_second = {**changed, "appeal": True}
+same = {**no_second, "second_reviewer": "analyst_7"}
+other = {**no_second, "second_reviewer": "analyst_9"}
+print(*[assess(r) for r in (auto_q, changed, no_second, same, other)])
 `,
-          output: `queue skip MISSING:second_reviewer`,
+          output: `queue skip MISSING:second_reviewer REJECT_SAME_REVIEWER reopen`,
         },
       },
       {
@@ -1457,69 +1649,69 @@ print(assess(auto_q), assess(override), assess(appeal))
         kind: "transfer",
         title: "Feedback solo con audit completo",
         preamble:
-          "- **Contexto:** el feedback del revisor puede mejorar reglas o datasets, pero sin audit ni id se reinyecta basura o se pierde la cadena de custodia.\n- **Meta:** fail-closed en tres eventos de log.\n- **Éxito:** `LOGGED True REJECT_NO_AUDIT REQUEST_FEEDBACK_ID`.\n- **Límites:** sin audit_entry no hay override válido; feedback sin id no se loguea; cuida leakage temporal.",
+          "- **Contexto:** el feedback del revisor mejora los datos del siguiente entrenamiento, siempre que se sepa quién lo dio y para qué se va a usar.\n- **Meta:** escribir `decide` para cinco eventos del registro.\n- **Éxito:** la línea `LOGGED REJECT_NO_AUDIT REJECT_NO_AUDIT REQUEST_FEEDBACK_ID REJECT_LEAKAGE`.\n- **Límites:** el feedback puede volver como etiqueta (`label`) y nunca como feature del mismo score.",
         instruction:
-          "1. Override sin audit_entry → REJECT_NO_AUDIT.\n2. Feedback sin feedback_id → REQUEST_FEEDBACK_ID.\n3. Happy con leakage_care → LOGGED True.\n4. Imprime unpack del happy + tokens adversarios.",
-        hint: "Fail-closed: sin audit_entry no hay override válido; feedback sin id no se reinyecta.",
+          "1. Un override sin `by` o sin `reason` devuelve `REJECT_NO_AUDIT`.\n2. Sin `feedback_id`, devuelve `REQUEST_FEEDBACK_ID`.\n3. Si `feedback_use` es `\"feature\"`, hay leakage: devuelve `REJECT_LEAKAGE`.\n4. En otro caso, `LOGGED`. Imprime los cinco resultados.",
+        hint: "Autor y razón son dos condiciones: `no_author` y `no_reason` deben fallar por separado.",
         hints: [
-          "Fail-closed: sin audit_entry no hay override válido; feedback sin id no se reinyecta.",
-          "leakage_care True es obligatorio al loguear feedback hacia datasets o reglas.",
+          "Autor y razón son dos condiciones: `no_author` y `no_reason` deben fallar por separado.",
+          "Usar la decisión del revisor como feature le entrega al modelo la respuesta. Es el `REJECT_LEAKAGE` de S32.",
         ],
-        edgeCases: ["override sin audit", "feedback sin id", "leakage_care False"],
-        tests: "Salida: LOGGED True REJECT_NO_AUDIT REQUEST_FEEDBACK_ID",
+        edgeCases: ["override sin autor", "override sin razón", "feedback sin id", "feedback usado como feature"],
+        tests: "Salida: LOGGED REJECT_NO_AUDIT REJECT_NO_AUDIT REQUEST_FEEDBACK_ID REJECT_LEAKAGE",
         feedback:
-          "Feedback y override solo cuentan si el audit es completo y sin leakage. «LOGGED siempre» envenena el train set y el expediente CF-3.",
+          "El autor y la razón permiten reconstruir la decisión, y el id permite encontrar el feedback después. El uso como etiqueta evita el leakage, es decir, que el modelo se entrene leyendo la respuesta.",
         retrospective:
-          "Audit y feedback_id hacen al feedback reutilizable sin leakage. El error clásico es «LOGGED siempre». En el You Do el audit.jsonl es la prueba del HITL.",
+          "Cada fallo tiene su código porque se corrige en un lugar distinto. El error clásico es guardar todo y revisar después, cuando ya nadie recuerda quién decidió. Pregunta: ¿por qué el mismo feedback vale como etiqueta y causa leakage como feature? En el You Do, `audit.jsonl` guarda estos eventos.",
         starterCode: {
           language: 'python',
           title: "s39-t2-b-e3.py",
-          code: `def decide(event: dict):
-    # DEFECTO: siempre loguea; debe exigir audit_entry y feedback_id
-    return "LOGGED", True
+          code: `def decide(event):
+    # DEFECTO: guarda todo evento, venga como venga
+    return "LOGGED"
 
 happy = {
     "case_id": "CASO-LIM-039-T2B",
     "override": True,
-    "audit_entry": True,
-    "feedback": True,
+    "by": "analyst_7",
+    "reason": "evidencia_insuficiente",
     "feedback_id": "fb-01",
-    "leakage_care": True,
+    "feedback_use": "label",
 }
-no_audit = {**happy, "audit_entry": False}
+no_author = {**happy, "by": None}
+no_reason = {**happy, "reason": ""}
 no_fb_id = {**happy, "feedback_id": None}
-# Tres rutas visibles: happy / sin audit / sin feedback_id
-print(*decide(happy), decide(no_audit)[0], decide(no_fb_id)[0])
+as_feature = {**happy, "feedback_use": "feature"}
+print(*[decide(e) for e in (happy, no_author, no_reason, no_fb_id, as_feature)])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t2-b-e3.py",
-          code: `def decide(event: dict):
-    if event.get("override") and not event.get("audit_entry"):
-        return "REJECT_NO_AUDIT", False
-    if event.get("feedback") and not event.get("feedback_id"):
-        return "REQUEST_FEEDBACK_ID", False
-    if event.get("feedback") and not event.get("leakage_care"):
-        return "REJECT_NO_AUDIT", False
-    return "LOGGED", True
+          code: `def decide(event):
+    if event["override"] and not (event["by"] and event["reason"]):
+        return "REJECT_NO_AUDIT"
+    if not event["feedback_id"]:
+        return "REQUEST_FEEDBACK_ID"
+    if event["feedback_use"] == "feature":
+        return "REJECT_LEAKAGE"
+    return "LOGGED"
 
 happy = {
     "case_id": "CASO-LIM-039-T2B",
     "override": True,
-    "audit_entry": True,
-    "feedback": True,
+    "by": "analyst_7",
+    "reason": "evidencia_insuficiente",
     "feedback_id": "fb-01",
-    "leakage_care": True,
+    "feedback_use": "label",
 }
-no_audit = {**happy, "audit_entry": False}
+no_author = {**happy, "by": None}
+no_reason = {**happy, "reason": ""}
 no_fb_id = {**happy, "feedback_id": None}
-assert decide(happy) == ("LOGGED", True)
-assert decide(no_audit)[0] == "REJECT_NO_AUDIT"
-assert decide(no_fb_id)[0] == "REQUEST_FEEDBACK_ID"
-print(*decide(happy), decide(no_audit)[0], decide(no_fb_id)[0])
+as_feature = {**happy, "feedback_use": "feature"}
+print(*[decide(e) for e in (happy, no_author, no_reason, no_fb_id, as_feature)])
 `,
-          output: `LOGGED True REJECT_NO_AUDIT REQUEST_FEEDBACK_ID`,
+          output: `LOGGED REJECT_NO_AUDIT REJECT_NO_AUDIT REQUEST_FEEDBACK_ID REJECT_LEAKAGE`,
         },
       },
       {
@@ -1528,66 +1720,67 @@ print(*decide(happy), decide(no_audit)[0], decide(no_fb_id)[0])
         kind: "guided",
         title: "Secretos bloquean el release",
         preamble:
-          "- **Contexto:** en el release de `CASO-LIM-039-T3A`, un secreto en el repo es blocker duro aunque el resto del checklist esté verde.\n- **Meta:** `release_ok` con `not secrets_in_repo` y demás flags True.\n- **Éxito:** `S39-T3-A PASS` en el fixture limpio.\n- **Límites:** no borres campos; no trates True de secrets como «OK».",
+          "- **Contexto:** en el lanzamiento de `CASO-LIM-039-T3A`, un secreto en el repositorio bloquea aunque el resto de la lista esté en regla.\n- **Meta:** corregir `release_ok`, que hoy aprueba solo cuando **hay** un secreto.\n- **Éxito:** `limpio PASS`, `con_secreto REJECT_RELEASE` y `sin_rbac REJECT_RELEASE`.\n- **Límites:** no borres controles de la lista: cambia cómo se lee uno.",
         instruction:
-          "1. Abre el DEFECTO: incluye `checklist[\"secrets_in_repo\"]` en el `all` sin negar.\n2. Usa `not checklist[\"secrets_in_repo\"]`.\n3. Mantén pii, rbac, slice_metrics, input_limits.\n4. Imprime status del subtema.",
-        hint: "`not secrets_in_repo` es obligatorio; un `True` bloquea aunque el resto esté verde.",
+          "1. Mira qué significa `True` en cada indicador.\n2. En `secrets_in_repo`, `True` es la mala noticia: niégalo con `not`.\n3. Conserva los otros cuatro controles.\n4. Corre los tres casos.",
+        hint: "Cuatro indicadores dicen «el control está»; uno dice «el problema está».",
         hints: [
-          "`not secrets_in_repo` es obligatorio; un `True` bloquea aunque el resto esté verde.",
-          "No borres campos del checklist; corrige solo el predicado all(...).",
+          "Cuatro indicadores dicen «el control está»; uno dice «el problema está».",
+          "Si borras `secrets_in_repo` del `all`, `limpio` pasa y `con_secreto` también. El segundo caso te avisa.",
         ],
-        edgeCases: ["secrets_in_repo True", "rbac False", "sin slice_metrics"],
-        tests: "Imprime `S39-T3-A PASS` cuando el checklist limpio cumple el contrato.",
+        edgeCases: ["secrets_in_repo True", "rbac False", "todos los controles en regla"],
+        tests: "Tres líneas: `limpio PASS`, `con_secreto REJECT_RELEASE` y `sin_rbac REJECT_RELEASE`.",
         feedback:
-          "Secretos en repo invalidan el expediente de seguridad del triage. No se «compensan» con un buen AUC ni con RBAC verde.",
+          "El defecto hacía lo contrario de lo que se pedía: con un secreto en el repositorio aprobaba y sin él rechazaba. Un AUC alto o un RBAC en regla no compensan ese impedimento.",
         retrospective:
-          "`not secrets_in_repo` es un requisito para lanzar: un `True` bloquea aunque RBAC y PII estén verdes. El error clásico es leer el indicador «en positivo» dentro de `all`. Pregunta: ¿un buen AUC limpia un secreto en el repositorio? Siguiente: secretos activos frente a controles ausentes.",
+          "Antes de meter un indicador en un `all`, mira qué significa `True`. El error clásico es quitar `secrets_in_repo` para que el caso limpio pase. Pregunta: ¿qué nombre le pondrías al indicador para que `True` fuera la buena noticia? Siguiente (E2): control ausente frente a violación.",
         starterCode: {
           language: 'python',
           title: "s39-t3-a-e1.py",
-          code: `checklist = {
-    "case_id": "CASO-LIM-039-T3A",
+          code: `def release_ok(c):
+    # DEFECTO: lee todos los indicadores como si True fuera bueno
+    return all([c["pii_minimized"], c["rbac"], c["secrets_in_repo"], c["slice_metrics"], c["input_limits"]])
+
+limpio = {
     "pii_minimized": True,
     "rbac": True,
     "secrets_in_repo": False,
     "slice_metrics": True,
     "input_limits": True,
 }
-# DEFECTO: no niega secrets_in_repo
-meets = all([
-    checklist["pii_minimized"],
-    checklist["rbac"],
-    checklist["secrets_in_repo"],
-    checklist["slice_metrics"],
-    checklist["input_limits"],
-])
-status = "PASS" if meets else "REJECT_RELEASE"
-print("S39-T3-A", status)
+casos = {
+    "limpio": limpio,
+    "con_secreto": {**limpio, "secrets_in_repo": True},
+    "sin_rbac": {**limpio, "rbac": False},
+}
+for nombre, checklist in casos.items():
+    print("S39-T3-A", nombre, "PASS" if release_ok(checklist) else "REJECT_RELEASE")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t3-a-e1.py",
-          code: `checklist = {
-    "case_id": "CASO-LIM-039-T3A",
+          code: `def release_ok(c):
+    return all([c["pii_minimized"], c["rbac"], not c["secrets_in_repo"], c["slice_metrics"], c["input_limits"]])
+
+limpio = {
     "pii_minimized": True,
     "rbac": True,
     "secrets_in_repo": False,
     "slice_metrics": True,
     "input_limits": True,
 }
-meets = all([
-    checklist["pii_minimized"],
-    checklist["rbac"],
-    not checklist["secrets_in_repo"],
-    checklist["slice_metrics"],
-    checklist["input_limits"],
-])
-status = "PASS" if meets else "REJECT_RELEASE"
-print("S39-T3-A", status)
-assert meets is True
+casos = {
+    "limpio": limpio,
+    "con_secreto": {**limpio, "secrets_in_repo": True},
+    "sin_rbac": {**limpio, "rbac": False},
+}
+for nombre, checklist in casos.items():
+    print("S39-T3-A", nombre, "PASS" if release_ok(checklist) else "REJECT_RELEASE")
 `,
-          output: `S39-T3-A PASS`,
+          output: `S39-T3-A limpio PASS
+S39-T3-A con_secreto REJECT_RELEASE
+S39-T3-A sin_rbac REJECT_RELEASE`,
         },
       },
       {
@@ -1596,32 +1789,29 @@ assert meets is True
         kind: "independent",
         title: "Missing de control vs. secrets activos",
         preamble:
-          "- **Contexto:** falta de RBAC y secrets en repo no se arreglan igual: uno pide el control, el otro rechaza la violación.\n- **Meta:** tres tokens exactos en una línea.\n- **Éxito:** `PASS REJECT_SECRETS MISSING:rbac`.\n- **Límites:** no confundes missing con reject genérico.",
+          "- **Contexto:** un control que nadie revisó, un secreto en el repositorio y un control que falló se corrigen de tres maneras distintas.\n- **Meta:** completar `assess` con un código para cada situación.\n- **Éxito:** la línea `PASS REJECT_SECRETS MISSING:rbac REJECT_RELEASE`.\n- **Límites:** no confundas la clave ausente con un control en `False`.",
         instruction:
-          "1. Missing de claves requeridas primero.\n2. Si secrets_in_repo True → REJECT_SECRETS.\n3. Si no, valida resto y PASS/REJECT_RELEASE.\n4. Imprime las tres rutas.",
-        hint: "Missing de rbac se detecta por claves; secrets True es breach de contenido.",
+          "1. Conserva el cálculo de claves ausentes.\n2. Si `secrets_in_repo` es verdadero, devuelve `REJECT_SECRETS`.\n3. Si algún otro control está en `False`, `REJECT_RELEASE`.\n4. En otro caso, `PASS`. Imprime las cuatro evaluaciones.",
+        hint: "`no_rbac_key` no trae la clave; `raw_pii` la trae con `False`. El primero es `MISSING` y el segundo, un rechazo.",
         hints: [
-          "Missing de rbac se detecta por claves; secrets True es breach de contenido.",
-          "min_role conceptual del packet es reviewer; aquí solo validas flags del checklist.",
+          "`no_rbac_key` no trae la clave; `raw_pii` la trae con `False`. El primero es `MISSING` y el segundo, un rechazo.",
+          "Al revisar los otros controles, saca `secrets_in_repo` del grupo: ahí `False` es lo correcto.",
         ],
-        edgeCases: ["secrets en repo", "rbac ausente", "pii no minimizada"],
-        tests: "Salida: PASS REJECT_SECRETS MISSING:rbac",
+        edgeCases: ["secreto en el repositorio", "rbac ausente", "PII sin minimizar"],
+        tests: "Salida: PASS REJECT_SECRETS MISSING:rbac REJECT_RELEASE",
         feedback:
-          "Separa la ausencia de control (`MISSING`) de una violación activa (`REJECT_SECRETS`): el ticket de remediación y el bloqueo del lanzamiento no son lo mismo.",
+          "`REJECT_SECRETS` tiene su propio código porque es urgente: hay que revocar la credencial antes de cualquier otra cosa. `MISSING` pide que alguien revise, y `REJECT_RELEASE`, que alguien corrija.",
         retrospective:
-          "Tokens distintos aceleran remediación: missing pide el control; secrets rechaza la violación. El error clásico es un `REJECT_RELEASE` genérico para ambos. Pregunta: ¿falta de RBAC se arregla igual que una API key en el repo? Luego: fairness de cola por slice, no culpa grupal.",
+          "Tres códigos, tres respuestas: revisar, revocar o corregir. El error clásico es dar `PASS` en cuanto no hay secretos y olvidar los otros controles. Pregunta: ¿qué caso te avisa de ese olvido? Luego (E3): la tasa de envíos erróneos por canal.",
         starterCode: {
           language: 'python',
           title: "s39-t3-a-e2.py",
-          code: `# Tarea: bloquear secrets_in_repo en el release
-# DEFECTO: assess PASS sin bloquear secrets_in_repo
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-def assess(c: dict) -> str:
+          code: `def assess(c):
     required = {"pii_minimized", "rbac", "secrets_in_repo", "slice_metrics", "input_limits"}
     missing = sorted(required - c.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # DEFECTO: no bloquea secrets
+    # DEFECTO: con las claves presentes ya aprueba
     return "PASS"
 
 valid = {
@@ -1631,28 +1821,24 @@ valid = {
     "slice_metrics": True,
     "input_limits": True,
 }
-invalid = {**valid, "secrets_in_repo": True}
-incomplete = {k: v for k, v in valid.items() if k != "rbac"}
-print(assess(valid), assess(invalid), assess(incomplete))
+leak = {**valid, "secrets_in_repo": True}
+no_rbac_key = {k: v for k, v in valid.items() if k != "rbac"}
+raw_pii = {**valid, "pii_minimized": False}
+print(assess(valid), assess(leak), assess(no_rbac_key), assess(raw_pii))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t3-a-e2.py",
-          code: `def assess(c: dict) -> str:
+          code: `def assess(c):
     required = {"pii_minimized", "rbac", "secrets_in_repo", "slice_metrics", "input_limits"}
     missing = sorted(required - c.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
     if c["secrets_in_repo"]:
         return "REJECT_SECRETS"
-    ok = all([
-        c["pii_minimized"],
-        c["rbac"],
-        c["slice_metrics"],
-        c["input_limits"],
-    ])
-    return "PASS" if ok else "REJECT_RELEASE"
+    controls = required - {"secrets_in_repo"}
+    return "PASS" if all(c[k] for k in controls) else "REJECT_RELEASE"
 
 valid = {
     "pii_minimized": True,
@@ -1661,11 +1847,12 @@ valid = {
     "slice_metrics": True,
     "input_limits": True,
 }
-invalid = {**valid, "secrets_in_repo": True}
-incomplete = {k: v for k, v in valid.items() if k != "rbac"}
-print(assess(valid), assess(invalid), assess(incomplete))
+leak = {**valid, "secrets_in_repo": True}
+no_rbac_key = {k: v for k, v in valid.items() if k != "rbac"}
+raw_pii = {**valid, "pii_minimized": False}
+print(assess(valid), assess(leak), assess(no_rbac_key), assess(raw_pii))
 `,
-          output: `PASS REJECT_SECRETS MISSING:rbac`,
+          output: `PASS REJECT_SECRETS MISSING:rbac REJECT_RELEASE`,
         },
       },
       {
@@ -1674,64 +1861,74 @@ print(assess(valid), assess(invalid), assess(incomplete))
         kind: "transfer",
         title: "Fairness de cola por slice, no culpa",
         preamble:
-          "- **Contexto:** en el batch sintético, un `fp_rate` alto en `canal_app` significa **demasiado daño de revisión** en ese canal, no «ese canal es culpable».\n- **Meta:** CONTINUE con métrica `fp_rate`, o REQUEST/REJECT según slices.\n- **Éxito:** `CONTINUE fp_rate REQUEST_SLICE_METRICS REJECT_SLICE_FP`.\n- **Límites:** no uses el score para afirmar fraude en un slice; no inventes slices.",
+          "- **Contexto:** en el lote sintético, `fp_rate` es la fracción de casos que no merecían revisión y aun así entraron a la cola. Un valor alto en un canal mide el daño que causa la cola ahí, y no dice que ese canal sea culpable de algo.\n- **Meta:** corregir `decide` para que calcule la tasa de cada canal y responda según el peor.\n- **Éxito:** la línea `CONTINUE canal_web REQUEST_SLICE_METRICS None REJECT_SLICE_FP canal_web`.\n- **Límites:** sin canales no hay tasa que evaluar: pide las métricas.",
         instruction:
-          "1. Slices vacíos o ausentes → REQUEST_SLICE_METRICS.\n2. Si algún fp_rate > umbral → REJECT_SLICE_FP.\n3. Si no → CONTINUE, métrica `fp_rate` (no auc).\n4. Imprime las tres rutas.",
-        hint: "Los slices son sintéticos de canal/producto; un fp_rate alto reabre el lanzamiento, no etiqueta personas.",
+          "1. Si `slices` está vacío, devuelve `REQUEST_SLICE_METRICS` y `None`.\n2. Calcula `queued_wrong / negatives` para cada canal.\n3. Busca el canal con la tasa más alta.\n4. Si supera `fp_threshold`, `REJECT_SLICE_FP`; si no, `CONTINUE`. Devuelve también el nombre del canal.",
+        hint: "En `high_fp` la tasa global es 24/250 = 0.096, por debajo del límite de 0.15. La de `canal_web` es 20/50 = 0.40.",
         hints: [
-          "Los slices son sintéticos de canal/producto; un fp_rate alto reabre el lanzamiento, no etiqueta personas.",
-          "REQUEST_SLICE_METRICS cuando la clave slices no existe o está vacía.",
+          "En `high_fp` la tasa global es 24/250 = 0.096, por debajo del límite de 0.15. La de `canal_web` es 20/50 = 0.40.",
+          "Con un diccionario `rates` de canal a tasa, `max(rates, key=rates.get)` devuelve el nombre del canal con la tasa más alta.",
         ],
-        edgeCases: ["sin slices", "fp_rate sobre umbral", "metric nombre fp_rate"],
-        tests: "Salida: CONTINUE fp_rate REQUEST_SLICE_METRICS REJECT_SLICE_FP",
+        edgeCases: ["slices vacío", "tasa global baja con un canal alto", "peor canal en segunda posición"],
+        tests: "Salida: CONTINUE canal_web REQUEST_SLICE_METRICS None REJECT_SLICE_FP canal_web",
         feedback:
-          "Fairness operativa mide daño de revisión por slice, no culpa grupal. Un AUC global verde no limpia un canal con cola injusta.",
+          "El promedio global se ve bien porque `canal_app` tiene muchos más casos. En `canal_web`, cuatro de cada diez casos que no merecían revisión entran a la cola, y eso solo aparece al mirar canal por canal.",
         retrospective:
-          "Fairness operativa protege a usuarios de revisión injusta por canal. El error clásico es mirar solo AUC global. En cards del You Do documentas slices sintéticos sin PII real.",
+          "La equidad se mira por grupo y por el peor grupo, como en los slices de S35. El error clásico es aprobar con la tasa global. Pregunta: con solo 5 casos negativos en un canal, ¿confiarías en su tasa? En el You Do, la ficha del modelo lleva esta tabla por canal.",
         starterCode: {
           language: 'python',
           title: "s39-t3-a-e3.py",
-          code: `def decide(payload: dict):
-    # DEFECTO: ignora slices y devuelve auc; debe validar fp_rate por slice
-    return "CONTINUE", "auc"
+          code: `def decide(payload):
+    slices = payload["slices"]
+    total = sum(s["negatives"] for s in slices) or 1
+    # DEFECTO: una sola tasa global esconde al canal que va peor
+    fp_rate = sum(s["queued_wrong"] for s in slices) / total
+    return "CONTINUE" if fp_rate <= payload["fp_threshold"] else "REJECT_SLICE_FP", "global"
 
 happy = {
     "case_id": "CASO-LIM-039-T3A",
-    "slices": [{"name": "canal_app", "fp_rate": 0.08}],
     "fp_threshold": 0.15,
+    "slices": [
+        {"name": "canal_app", "queued_wrong": 16, "negatives": 200},
+        {"name": "canal_web", "queued_wrong": 11, "negatives": 100},
+    ],
 }
 empty = {**happy, "slices": []}
-high_fp = {**happy, "slices": [{"name": "canal_app", "fp_rate": 0.4}]}
-# Tres rutas visibles: OK / slices vacíos / fp_rate alto
-print(*decide(happy), decide(empty)[0], decide(high_fp)[0])
+high_fp = {**happy, "slices": [
+    {"name": "canal_app", "queued_wrong": 4, "negatives": 200},
+    {"name": "canal_web", "queued_wrong": 20, "negatives": 50},
+]}
+print(*decide(happy), *decide(empty), *decide(high_fp))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t3-a-e3.py",
-          code: `def decide(payload: dict):
-    slices = payload.get("slices")
+          code: `def decide(payload):
+    slices = payload["slices"]
     if not slices:
         return "REQUEST_SLICE_METRICS", None
-    thr = payload.get("fp_threshold", 0.15)
-    for s in slices:
-        if s.get("fp_rate", 0) > thr:
-            return "REJECT_SLICE_FP", "fp_rate"
-    return "CONTINUE", "fp_rate"
+    rates = {s["name"]: s["queued_wrong"] / s["negatives"] for s in slices}
+    worst = max(rates, key=rates.get)
+    status = "REJECT_SLICE_FP" if rates[worst] > payload["fp_threshold"] else "CONTINUE"
+    return status, worst
 
 happy = {
     "case_id": "CASO-LIM-039-T3A",
-    "slices": [{"name": "canal_app", "fp_rate": 0.08}],
     "fp_threshold": 0.15,
+    "slices": [
+        {"name": "canal_app", "queued_wrong": 16, "negatives": 200},
+        {"name": "canal_web", "queued_wrong": 11, "negatives": 100},
+    ],
 }
 empty = {**happy, "slices": []}
-high_fp = {**happy, "slices": [{"name": "canal_app", "fp_rate": 0.4}]}
-assert decide(happy) == ("CONTINUE", "fp_rate")
-assert decide(empty)[0] == "REQUEST_SLICE_METRICS"
-assert decide(high_fp)[0] == "REJECT_SLICE_FP"
-print(*decide(happy), decide(empty)[0], decide(high_fp)[0])
+high_fp = {**happy, "slices": [
+    {"name": "canal_app", "queued_wrong": 4, "negatives": 200},
+    {"name": "canal_web", "queued_wrong": 20, "negatives": 50},
+]}
+print(*decide(happy), *decide(empty), *decide(high_fp))
 `,
-          output: `CONTINUE fp_rate REQUEST_SLICE_METRICS REJECT_SLICE_FP`,
+          output: `CONTINUE canal_web REQUEST_SLICE_METRICS None REJECT_SLICE_FP canal_web`,
         },
       },
       {
@@ -1740,25 +1937,25 @@ print(*decide(happy), decide(empty)[0], decide(high_fp)[0])
         kind: "guided",
         title: "Incidente manda sobre drift",
         preamble:
-          "- **Contexto:** en `CASO-LIM-039-T3B` hay incidente y drift a la vez; el modo seguro es human_only, no «abstener un poco más».\n- **Meta:** corregir la prioridad de `mode(drift_high, incident)`.\n- **Éxito:** `S39-T3-B PASS`.\n- **Límites:** no devuelvas abstain_more si incident es True.",
+          "- **Contexto:** en `CASO-LIM-039-T3B` hay incidente y drift a la vez. Con datos ya expuestos, abstenerse un poco más no alcanza.\n- **Meta:** corregir la prioridad de `mode(drift_high, incident)`.\n- **Éxito:** `ambos human_only`, `solo_drift abstain_more` y `estable normal`.\n- **Límites:** con incidente nunca devuelvas `abstain_more`; sin incidente, el drift conserva su modo.",
         instruction:
-          "1. Primero `if incident: return \"human_only\"`.\n2. Luego drift → abstain_more.\n3. Si no, normal.\n4. Imprime status del assert del fixture.",
-        hint: "incident gana siempre sobre drift; no devuelvas abstain_more si incident es True.",
+          "1. Pregunta primero por `incident`.\n2. Después, por `drift_high`.\n3. Si no hay ninguno, `normal`.\n4. Corre los tres casos.",
+        hint: "Gana el primer `if` que se cumple. Con las dos condiciones en `True`, ¿cuál debería ganar?",
         hints: [
-          "incident gana siempre sobre drift; no devuelvas abstain_more si incident es True.",
-          "Corrige solo la función mode; el fixture de assert usa incident=True.",
+          "Gana el primer `if` que se cumple. Con las dos condiciones en `True`, ¿cuál debería ganar?",
+          "Si `solo_drift` te da `normal`, borraste la rama del drift en vez de moverla.",
         ],
-        edgeCases: ["incident y drift simultáneos", "solo drift", "normal"],
-        tests: "Imprime `S39-T3-B PASS` si mode(incident=True)=human_only.",
+        edgeCases: ["incidente y drift a la vez", "solo drift", "sin ninguno"],
+        tests: "Tres líneas: `ambos human_only`, `solo_drift abstain_more` y `estable normal`.",
         feedback:
-          "human_only es fail-closed de incidente: el revisor manda y el modelo deja de auto-saltar casos. El throughput espera.",
+          "En `human_only` el automático deja de saltarse casos y todo espera a una persona. La cola avanza más lento, y es la respuesta correcta mientras se contiene el daño.",
         retrospective:
-          "Orden de `if`s = política de seguridad: incident gana aunque drift también esté alto. El error clásico es «abstener un poco más» en pleno incidente. Pregunta: ¿por qué el throughput espera en human_only? Siguiente: tabla completa normal / drift / incident.",
+          "El orden de los `if` es la política. El error clásico es escribir las dos reglas bien y ponerlas en el orden equivocado; solo el caso con las dos condiciones lo muestra. Pregunta: ¿qué harías si apareciera un tercer modo entre los dos? Siguiente (E2): la tabla completa.",
         starterCode: {
           language: 'python',
           title: "s39-t3-b-e1.py",
           code: `def mode(drift_high, incident):
-    # DEFECTO: prioriza drift
+    # DEFECTO: el orden de los if no respeta la prioridad del runbook
     if drift_high:
         return "abstain_more"
     if incident:
@@ -1766,10 +1963,10 @@ print(*decide(happy), decide(empty)[0], decide(high_fp)[0])
     return "normal"
 
 record = {"case_id": "CASO-LIM-039-T3B", "drift_high": True, "incident": True}
-m = mode(record["drift_high"], record["incident"])
-meets = m == "human_only"
-status = "PASS" if meets else "REJECT_MODE"
-print("S39-T3-B", status)
+solo_drift = {**record, "incident": False}
+estable = {**solo_drift, "drift_high": False}
+for nombre, r in (("ambos", record), ("solo_drift", solo_drift), ("estable", estable)):
+    print("S39-T3-B", nombre, mode(r["drift_high"], r["incident"]))
 `,
         },
         solutionCode: {
@@ -1783,13 +1980,14 @@ print("S39-T3-B", status)
     return "normal"
 
 record = {"case_id": "CASO-LIM-039-T3B", "drift_high": True, "incident": True}
-m = mode(record["drift_high"], record["incident"])
-meets = m == "human_only"
-status = "PASS" if meets else "REJECT_MODE"
-print("S39-T3-B", status)
-assert meets is True
+solo_drift = {**record, "incident": False}
+estable = {**solo_drift, "drift_high": False}
+for nombre, r in (("ambos", record), ("solo_drift", solo_drift), ("estable", estable)):
+    print("S39-T3-B", nombre, mode(r["drift_high"], r["incident"]))
 `,
-          output: `S39-T3-B PASS`,
+          output: `S39-T3-B ambos human_only
+S39-T3-B solo_drift abstain_more
+S39-T3-B estable normal`,
         },
       },
       {
@@ -1798,35 +1996,32 @@ assert meets is True
         kind: "independent",
         title: "Tabla de modos ops del triage",
         preamble:
-          "- **Contexto:** el runbook de ops de la fintech sintética necesita la tabla completa, no solo el caso de incidente.\n- **Meta:** (F,F)→normal, (T,F)→abstain_more, (F,T)→human_only.\n- **Éxito:** `normal abstain_more human_only`.\n- **Límites:** no inventes labels de fraude al subir abstención; no intercambies ramas.",
+          "- **Contexto:** el runbook de la fintech sintética necesita la tabla con las cuatro combinaciones, porque quien está de guardia la lee a las tres de la mañana.\n- **Meta:** corregir `mode` para que cada combinación dé el modo del runbook.\n- **Éxito:** la línea `normal abstain_more human_only human_only`.\n- **Límites:** los argumentos van en el orden `(drift_high, incident)`; no imprimas la línea sin llamar a `mode`.",
         instruction:
-          "1. Corrige las ramas invertidas del starter.\n2. Prioriza incident sobre drift.\n3. Imprime las tres combinaciones del enunciado.\n4. No hardcodees la línea sin llamar a `mode`.",
-        hint: "Tabla de verdad simple: (F, F) = normal; (T, F) = abstain_more; (F, T) = human_only.",
+          "1. Escribe a mano la tabla de las cuatro combinaciones.\n2. Compara tu tabla con lo que imprime el starter: hay dos filas cambiadas.\n3. Corrige qué modo devuelve cada condición y en qué orden se pregunta.\n4. Corre las cuatro llamadas.",
+        hint: "Sin nada, `normal`; solo drift, `abstain_more`; con incidente, `human_only`, haya drift o no.",
         hints: [
-          "Tabla de verdad simple: (F, F) = normal; (T, F) = abstain_more; (F, T) = human_only.",
-          "Si ambos True, human_only (cubierto por la prioridad de incident).",
+          "Sin nada, `normal`; solo drift, `abstain_more`; con incidente, `human_only`, haya drift o no.",
+          "El starter acierta la cuarta combinación por casualidad: pregunta por el drift primero y devuelve el modo del incidente.",
         ],
-        edgeCases: ["ambos True", "flags ausentes conceptualmente", "rollback target aparte"],
-        tests: "Salida: normal abstain_more human_only",
+        edgeCases: ["las dos condiciones en True", "solo drift", "solo incidente"],
+        tests: "Salida: normal abstain_more human_only human_only",
         feedback:
-          "Drift reduce automatización; incident la corta. Invertir los modos deja el runbook mentiroso cuando hay fuego real.",
+          "Con los modos cambiados, un drift leve cortaba la automatización y un incidente la dejaba andando. La tabla completa lo hace visible; una sola prueba no.",
         retrospective:
-          "La tabla del runbook es el contrato de ops: (F,F) normal, drift abstain_more, incident human_only. El error clásico es intercambiar ramas y mentir cuando hay fuego. Pregunta: con ambos True, ¿qué fila gana y por qué no basta «solo drift»? Luego: rollback versionado vs. monitor de drift.",
+          "Con dos condiciones hay cuatro filas, y conviene probarlas todas. El error clásico es revisar solo la fila donde el código ya acertaba. Pregunta: ¿qué filas daban bien antes de corregir el código? Luego (E3): a qué versión volver.",
         starterCode: {
           language: 'python',
           title: "s39-t3-b-e2.py",
-          code: `# Tarea: modos drift e incidente
-# DEFECTO: ramas invertidas human_only/abstain
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-def mode(drift_high, incident):
-    # DEFECTO: ramas invertidas
+          code: `def mode(drift_high, incident):
+    # DEFECTO: los modos están cambiados entre sí
     if drift_high:
         return "human_only"
     if incident:
         return "abstain_more"
     return "normal"
 
-print(mode(False, False), mode(True, False), mode(False, True))
+print(mode(False, False), mode(True, False), mode(False, True), mode(True, True))
 `,
         },
         solutionCode: {
@@ -1839,9 +2034,9 @@ print(mode(False, False), mode(True, False), mode(False, True))
         return "abstain_more"
     return "normal"
 
-print(mode(False, False), mode(True, False), mode(False, True))
+print(mode(False, False), mode(True, False), mode(False, True), mode(True, True))
 `,
-          output: `normal abstain_more human_only`,
+          output: `normal abstain_more human_only human_only`,
         },
       },
       {
@@ -1850,67 +2045,82 @@ print(mode(False, False), mode(True, False), mode(False, True))
         kind: "transfer",
         title: "Rollback versionado o monitor de drift",
         preamble:
-          "- **Contexto:** rollback no es «reiniciar la laptop»: apunta a `prev_model_id` versionado. Drift sin incidente no revierte el modelo a ciegas.\n- **Meta:** tres respuestas ops exactas.\n- **Éxito:** `ROLLBACK previous_model REQUEST_PREV_MODEL MONITOR abstain_more`.\n- **Límites:** sin prev no inventes id; no mezcles STAY con human_only.",
+          "- **Contexto:** el rollback vuelve al modelo y al umbral anteriores, los dos con versión. El umbral `thr-v1` se eligió para los scores de `ranker-2.0.3`, así que viajan juntos.\n- **Meta:** escribir `decide` para seis situaciones de operación.\n- **Éxito:** `incidente` y `ambos` dan `ROLLBACK ranker-2.0.3 thr-v1`; los dos casos sin versión previa, `REQUEST_PREV_MODEL`; `solo_drift`, `MONITOR abstain_more`; y `estable`, `STAY current_model`.\n- **Límites:** si falta una versión previa, pídela; el drift sin incidente no revierte el modelo.",
         instruction:
-          "1. Incident con prev → ROLLBACK + id.\n2. Incident sin prev → REQUEST_PREV_MODEL.\n3. Solo drift → MONITOR abstain_more.\n4. Imprime las tres rutas.",
-        hint: "Rollback apunta a artefacto versionado previo, no al working tree local.",
+          "1. Con incidente y las dos versiones previas, devuelve `ROLLBACK`, el modelo y el umbral.\n2. Con incidente y alguna versión ausente, `REQUEST_PREV_MODEL`.\n3. Solo con drift, `MONITOR abstain_more`.\n4. Sin nada, `STAY current_model`. Corre los seis casos.",
+        hint: "Decide primero si hay incidente. Dentro de esa rama, comprueba que tienes las dos versiones antes de volver a ellas.",
         hints: [
-          "Rollback apunta a artefacto versionado previo, no al working tree local.",
-          "Sin prev_model_id no inventes un id; pide REQUEST_PREV_MODEL.",
+          "Decide primero si hay incidente. Dentro de esa rama, comprueba que tienes las dos versiones antes de volver a ellas.",
+          "`sin_umbral_previo` tiene modelo y no tiene umbral: volver a medias dejaría un corte elegido para otros scores.",
         ],
-        edgeCases: ["sin prev_model_id", "solo drift", "incident con prev"],
-        tests: "Salida: ROLLBACK previous_model REQUEST_PREV_MODEL MONITOR abstain_more",
+        edgeCases: ["incidente sin modelo previo", "incidente sin umbral previo", "incidente y drift a la vez", "solo drift"],
+        tests: "Seis líneas: ROLLBACK ranker-2.0.3 thr-v1 en `incidente` y `ambos`; REQUEST_PREV_MODEL en los dos casos sin versión previa; MONITOR abstain_more en `solo_drift`; STAY current_model en `estable`.",
         feedback:
-          "Rollback y abstención son controles distintos: no te quedes en current_model en pleno incidente ni reviertas el modelo por un drift leve.",
+          "Revertir y abstenerse son controles distintos. Seguir con el modelo actual durante un incidente prolonga el daño, y revertir por un drift leve descarta un modelo que quizá solo hay que recalibrar.",
         retrospective:
-          "Rollback apunta a `prev_model_id` versionado; drift sin incidente no revierte a ciegas. El error clásico es `STAY` en `current_model` durante un incidente. Pregunta: sin modelo previo, ¿inventas un id o devuelves `REQUEST_PREV_MODEL`? En el You Do `force_failure` empuja a `human_only` con audit.",
+          "El rollback necesita saber a dónde vuelve, y por eso las versiones se guardan antes de necesitarlas. El error clásico es volver al modelo anterior con el umbral nuevo. Pregunta: ¿por qué es mejor pedir la versión que adivinar un id? En el You Do, un incidente lleva el bundle a `human_only` y lo deja en el registro.",
         starterCode: {
           language: 'python',
           title: "s39-t3-b-e3.py",
-          code: `def decide(ops: dict):
-    # DEFECTO: siempre STAY; debe ROLLBACK en incident y MONITOR en drift
-    return "STAY", "current_model"
+          code: `def decide(ops):
+    # DEFECTO: se queda siempre con la versión actual
+    return "STAY current_model"
 
-happy = {
+incidente = {
     "case_id": "CASO-LIM-039-T3B",
     "incident": True,
     "drift_high": False,
-    "prev_model_id": "previous_model",
-    "prev_thr": "previous",
+    "prev_model_id": "ranker-2.0.3",
+    "prev_thr_id": "thr-v1",
 }
-missing = {**happy, "prev_model_id": None}
-drift_only = {"incident": False, "drift_high": True}
-# Tres rutas visibles: incident con prev / sin prev / solo drift
-print(*decide(happy), decide(missing)[0], *decide(drift_only))
+casos = {
+    "incidente": incidente,
+    "sin_modelo_previo": {**incidente, "prev_model_id": None},
+    "sin_umbral_previo": {**incidente, "prev_thr_id": None},
+    "ambos": {**incidente, "drift_high": True},
+    "solo_drift": {**incidente, "incident": False, "drift_high": True},
+    "estable": {**incidente, "incident": False},
+}
+for nombre, ops in casos.items():
+    print(nombre, decide(ops))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t3-b-e3.py",
-          code: `def decide(ops: dict):
-    if ops.get("incident"):
-        if not ops.get("prev_model_id"):
-            return "REQUEST_PREV_MODEL", None
-        return "ROLLBACK", ops["prev_model_id"]
-    if ops.get("drift_high"):
-        return "MONITOR", "abstain_more"
-    return "STAY", "current_model"
+          code: `def decide(ops):
+    if ops["incident"]:
+        if not (ops["prev_model_id"] and ops["prev_thr_id"]):
+            return "REQUEST_PREV_MODEL"
+        return "ROLLBACK " + ops["prev_model_id"] + " " + ops["prev_thr_id"]
+    if ops["drift_high"]:
+        return "MONITOR abstain_more"
+    return "STAY current_model"
 
-happy = {
+incidente = {
     "case_id": "CASO-LIM-039-T3B",
     "incident": True,
     "drift_high": False,
-    "prev_model_id": "previous_model",
-    "prev_thr": "previous",
+    "prev_model_id": "ranker-2.0.3",
+    "prev_thr_id": "thr-v1",
 }
-missing = {**happy, "prev_model_id": None}
-drift_only = {"incident": False, "drift_high": True}
-assert decide(happy) == ("ROLLBACK", "previous_model")
-assert decide(missing)[0] == "REQUEST_PREV_MODEL"
-assert decide(drift_only) == ("MONITOR", "abstain_more")
-print(*decide(happy), decide(missing)[0], *decide(drift_only))
+casos = {
+    "incidente": incidente,
+    "sin_modelo_previo": {**incidente, "prev_model_id": None},
+    "sin_umbral_previo": {**incidente, "prev_thr_id": None},
+    "ambos": {**incidente, "drift_high": True},
+    "solo_drift": {**incidente, "incident": False, "drift_high": True},
+    "estable": {**incidente, "incident": False},
+}
+for nombre, ops in casos.items():
+    print(nombre, decide(ops))
 `,
-          output: `ROLLBACK previous_model REQUEST_PREV_MODEL MONITOR abstain_more`,
+          output: `incidente ROLLBACK ranker-2.0.3 thr-v1
+sin_modelo_previo REQUEST_PREV_MODEL
+sin_umbral_previo REQUEST_PREV_MODEL
+ambos ROLLBACK ranker-2.0.3 thr-v1
+solo_drift MONITOR abstain_more
+estable STAY current_model`,
         },
       },
       {
@@ -1919,27 +2129,30 @@ print(*decide(happy), decide(missing)[0], *decide(drift_only))
         kind: "guided",
         title: "Aceptación sin auto-label de fraude",
         preamble:
-          "- **Contexto:** el checklist de `CASO-LIM-039-T4A` debe incluir el string exacto `no_auto_fraud_label`: el score no etiqueta fraude.\n- **Meta:** membership correcto en la lista de aceptación.\n- **Éxito:** `S39-T4-A PASS`.\n- **Límites:** no inventes alias `auto_fraud_ok`; no reescribas la lista.",
+          "- **Contexto:** la lista de aceptación de `CASO-LIM-039-T4A` debe traer el criterio `no_auto_fraud_label`, que prohíbe convertir el score en etiqueta de fraude.\n- **Meta:** corregir `meets` para que exija los tres criterios de `ESENCIALES`.\n- **Éxito:** `completa` da `PASS`; `con_alias`, `sin_registro` y `sin_corrida`, `REJECT_ACCEPTANCE`.\n- **Límites:** no aceptes nombres parecidos ni cambies las listas.",
         instruction:
-          "1. Reemplaza `\"auto_fraud_ok\" in acceptance` por `\"no_auto_fraud_label\"`.\n2. Exige también e2e_synthetic_run y audit_log.\n3. Imprime status del subtema.\n4. No hardcodees PASS sin membership.",
-        hint: "Busca el string exacto no_auto_fraud_label dentro de la lista acceptance.",
+          "1. Lee `meets`: busca `auto_fraud_ok`, que no es un criterio del contrato.\n2. Comprueba que los tres nombres de `ESENCIALES` estén en la lista.\n3. Conserva los nombres exactos.\n4. Corre los cuatro casos.",
+        hint: "`con_alias` trae un nombre que suena a lo mismo y dice lo contrario: `auto_fraud_ok` se lee como permiso.",
         hints: [
-          "Busca el string exacto no_auto_fraud_label dentro de la lista acceptance.",
-          "No reescribas la lista; corrige la condición membership.",
+          "`con_alias` trae un nombre que suena a lo mismo y dice lo contrario: `auto_fraud_ok` se lee como permiso.",
+          "Un conjunto está contenido en otro con `<=`: `ESENCIALES <= set(acceptance)`.",
         ],
-        edgeCases: ["falta no_auto_fraud_label", "lista vacía", "typo fraud_auto"],
-        tests: "Imprime `S39-T4-A PASS` si el checklist de aceptación es completo en lo esencial.",
+        edgeCases: ["alias en lugar del criterio", "falta audit_log", "falta e2e_synthetic_run"],
+        tests: "Cuatro líneas: `completa` con `PASS`; `con_alias`, `sin_registro` y `sin_corrida` con `REJECT_ACCEPTANCE`.",
         feedback:
-          "Sin la prohibición explícita de auto-label, el e2e puede «pasar» y aun así declarar fraude. El string del criterio es el contrato del producto.",
+          "Sin la prohibición escrita, la corrida de extremo a extremo puede terminar bien y aun así etiquetar fraude. El nombre exacto es lo que permite que otra persona, o un script, compruebe el criterio.",
         retrospective:
-          "Aceptación = criterios citables con el string exacto del producto, no alias «casi iguales». El error clásico es un e2e verde que aún declara fraude. Pregunta: ¿por qué no basta `auto_fraud_ok` como sinónimo? Siguiente: regresión y CF-3 sin autodeclarar promoción.",
+          "Los criterios se citan por su nombre exacto. El error clásico es cambiar el nombre buscado y olvidar los otros dos criterios. Pregunta: ¿qué casos pasan por error si tu función solo mira `no_auto_fraud_label`? Siguiente (E2): la regresión y la firma externa.",
         starterCode: {
           language: 'python',
           title: "s39-t4-a-e1.py",
-          code: `# Tarea: aceptación sin etiqueta auto_fraud
-# DEFECTO: clave auto_fraud_ok incorrecta
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-acceptance = [
+          code: `ESENCIALES = {"e2e_synthetic_run", "audit_log", "no_auto_fraud_label"}
+
+def meets(acceptance):
+    # DEFECTO: busca un nombre que no está en el contrato
+    return "auto_fraud_ok" in acceptance and "audit_log" in acceptance
+
+completa = [
     "e2e_synthetic_run",
     "baseline_in_metrics",
     "abstention_path",
@@ -1947,16 +2160,25 @@ acceptance = [
     "no_auto_fraud_label",
     "regression_smoke_s27_s39",
 ]
-# DEFECTO: clave incorrecta
-meets = "auto_fraud_ok" in acceptance and "audit_log" in acceptance
-status = "PASS" if meets else "REJECT_ACCEPTANCE"
-print("S39-T4-A", status)
+casos = {
+    "completa": completa,
+    "con_alias": [c.replace("no_auto_fraud_label", "auto_fraud_ok") for c in completa],
+    "sin_registro": [c for c in completa if c != "audit_log"],
+    "sin_corrida": [c for c in completa if c != "e2e_synthetic_run"],
+}
+for nombre, acceptance in casos.items():
+    print("S39-T4-A", nombre, "PASS" if meets(acceptance) else "REJECT_ACCEPTANCE")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t4-a-e1.py",
-          code: `acceptance = [
+          code: `ESENCIALES = {"e2e_synthetic_run", "audit_log", "no_auto_fraud_label"}
+
+def meets(acceptance):
+    return ESENCIALES <= set(acceptance)
+
+completa = [
     "e2e_synthetic_run",
     "baseline_in_metrics",
     "abstention_path",
@@ -1964,16 +2186,19 @@ print("S39-T4-A", status)
     "no_auto_fraud_label",
     "regression_smoke_s27_s39",
 ]
-meets = (
-    "no_auto_fraud_label" in acceptance
-    and "e2e_synthetic_run" in acceptance
-    and "audit_log" in acceptance
-)
-status = "PASS" if meets else "REJECT_ACCEPTANCE"
-print("S39-T4-A", status)
-assert meets is True
+casos = {
+    "completa": completa,
+    "con_alias": [c.replace("no_auto_fraud_label", "auto_fraud_ok") for c in completa],
+    "sin_registro": [c for c in completa if c != "audit_log"],
+    "sin_corrida": [c for c in completa if c != "e2e_synthetic_run"],
+}
+for nombre, acceptance in casos.items():
+    print("S39-T4-A", nombre, "PASS" if meets(acceptance) else "REJECT_ACCEPTANCE")
 `,
-          output: `S39-T4-A PASS`,
+          output: `S39-T4-A completa PASS
+S39-T4-A con_alias REJECT_ACCEPTANCE
+S39-T4-A sin_registro REJECT_ACCEPTANCE
+S39-T4-A sin_corrida REJECT_ACCEPTANCE`,
         },
       },
       {
@@ -1982,68 +2207,109 @@ assert meets is True
         kind: "independent",
         title: "CF-3 externo, sin auto-promoción",
         preamble:
-          "- **Contexto:** documentas smoke S27–S39 y CF-3; un revisor externo confirma. Autodeclarar promoción es rechazo de política.\n- **Meta:** assess de gate_notes con tres rutas.\n- **Éxito:** `PASS REJECT_AUTO_PASS MISSING:regression_scope`.\n- **Límites:** self_declared_promotion True nunca es PASS; scope debe ser exacto `S27-S39`.",
+          "- **Contexto:** las notas de cierre dicen qué tramo cubrió la regresión, qué comandos corrieron y quién revisa CF-3. Declararse promovido uno mismo es motivo de rechazo.\n- **Meta:** completar `assess` con un código por cada problema de las notas.\n- **Éxito:** `completas PASS`, `autopromovidas REJECT_AUTO_PASS` y `sin_tramo MISSING:regression_scope`. `tramo_parcial` y `revision_propia` dan `REJECT_GATE_NOTES`; `sin_correr` y `un_fallo`, `REJECT_REGRESSION`.\n- **Límites:** el tramo es exactamente `S27-S39`; un log vacío o con un comando fallido no cuenta como regresión.",
         instruction:
-          "1. Missing de claves primero.\n2. Si self_declared_promotion True → REJECT_AUTO_PASS.\n3. Valida scope y cf3_review external.\n4. Imprime las tres rutas.",
-        hint: "No autodeclares promoción: self_declared_promotion True es rechazo de política. CF-3 se confirma con revisión externa.",
+          "1. Conserva el cálculo de claves ausentes.\n2. Con `self_declared_promotion` verdadero, devuelve `REJECT_AUTO_PASS`.\n3. Si el tramo no es `S27-S39` o `cf3_review` no es `external`, `REJECT_GATE_NOTES`.\n4. Si `regression_status` no da `pass`, `REJECT_REGRESSION`; en otro caso, `PASS`.",
+        hint: "`regression_status` ya está escrita. Úsala con `notes[\"regression_log\"]` y compara el resultado con `\"pass\"`.",
         hints: [
-          "No autodeclares promoción: self_declared_promotion True es rechazo de política. CF-3 se confirma con revisión externa.",
-          "cf3_review external recuerda que un evaluador externo cierra el gate.",
+          "`regression_status` ya está escrita. Úsala con `notes[\"regression_log\"]` y compara el resultado con `\"pass\"`.",
+          "`sin_correr` trae la clave `regression_log`, pero vacía. `all([])` es `True`, y por eso la función pregunta primero si hay comandos.",
         ],
-        edgeCases: ["self_declared_promotion True", "scope incompleto", "cf3_review no external"],
-        tests: "Salida: PASS REJECT_AUTO_PASS MISSING:regression_scope",
+        edgeCases: [
+          "self_declared_promotion True",
+          "tramo incompleto",
+          "revisión que no es externa",
+          "log vacío",
+          "un comando que salió con 1",
+        ],
+        tests: "Siete líneas, una por caso: PASS, REJECT_AUTO_PASS, MISSING:regression_scope, REJECT_GATE_NOTES dos veces y REJECT_REGRESSION dos veces.",
         feedback:
-          "Regresión y expediente se documentan; la promoción la confirma un revisor externo. Un auto-PASS en el manifest no cierra el nivel.",
+          "Las notas sirven si otra persona puede repetir lo que dicen. Un tramo recortado o un log vacío parecen una regresión y no lo son, y la promoción autodeclarada quita del medio al revisor externo.",
         retrospective:
-          "Tú dejas evidencia; otro cierra el nivel. El error clásico es `promotion=True` en el manifest. En el You Do el manifest ya trae `self_declared_promotion: false`.",
+          "Tú dejas la evidencia y otra persona cierra el nivel. El error clásico es escribir «regresión hecha» sin comandos detrás. Pregunta: ¿qué caso pasaría por error si solo comprobaras que el log no está vacío? En el You Do, el manifest guarda `self_declared_promotion: false` y el log completo.",
         starterCode: {
           language: 'python',
           title: "s39-t4-a-e2.py",
-          code: `# Tarea: notas de regresión y CF-3
-# DEFECTO: acepta self_declared_promotion True (auto pass)
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-def assess(notes: dict) -> str:
-    required = {"regression_scope", "cf3_review", "self_declared_promotion"}
+          code: `def regression_status(log):
+    # La misma función de S26
+    if not log:
+        return "not_run"
+    return "pass" if all(rc == 0 for _, rc in log) else "fail"
+
+def assess(notes):
+    required = {"regression_scope", "regression_log", "cf3_review", "self_declared_promotion"}
     missing = sorted(required - notes.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    # DEFECTO: acepta autodeclarar promoción
+    # DEFECTO: con las claves presentes ya aprueba
     return "PASS"
 
 valid = {
     "regression_scope": "S27-S39",
+    "regression_log": [("python -m pytest s30_er/ -q", 0), ("python -m pytest s34_thr/ -q", 0)],
     "cf3_review": "external",
     "self_declared_promotion": False,
 }
-invalid = {**valid, "self_declared_promotion": True}
-incomplete = {k: v for k, v in valid.items() if k != "regression_scope"}
-print(assess(valid), assess(invalid), assess(incomplete))
+casos = {
+    "completas": valid,
+    "autopromovidas": {**valid, "self_declared_promotion": True},
+    "sin_tramo": {k: v for k, v in valid.items() if k != "regression_scope"},
+    "tramo_parcial": {**valid, "regression_scope": "S30-S39"},
+    "revision_propia": {**valid, "cf3_review": "self"},
+    "sin_correr": {**valid, "regression_log": []},
+    "un_fallo": {**valid, "regression_log": [("python -m pytest s30_er/ -q", 0), ("python -m pytest s34_thr/ -q", 1)]},
+}
+for nombre, notes in casos.items():
+    print(nombre, assess(notes))
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t4-a-e2.py",
-          code: `def assess(notes: dict) -> str:
-    required = {"regression_scope", "cf3_review", "self_declared_promotion"}
+          code: `def regression_status(log):
+    # La misma función de S26
+    if not log:
+        return "not_run"
+    return "pass" if all(rc == 0 for _, rc in log) else "fail"
+
+def assess(notes):
+    required = {"regression_scope", "regression_log", "cf3_review", "self_declared_promotion"}
     missing = sorted(required - notes.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    if notes["self_declared_promotion"] is True:
+    if notes["self_declared_promotion"]:
         return "REJECT_AUTO_PASS"
     if notes["regression_scope"] != "S27-S39" or notes["cf3_review"] != "external":
-        return "REJECT_AUTO_PASS"
+        return "REJECT_GATE_NOTES"
+    if regression_status(notes["regression_log"]) != "pass":
+        return "REJECT_REGRESSION"
     return "PASS"
 
 valid = {
     "regression_scope": "S27-S39",
+    "regression_log": [("python -m pytest s30_er/ -q", 0), ("python -m pytest s34_thr/ -q", 0)],
     "cf3_review": "external",
     "self_declared_promotion": False,
 }
-invalid = {**valid, "self_declared_promotion": True}
-incomplete = {k: v for k, v in valid.items() if k != "regression_scope"}
-print(assess(valid), assess(invalid), assess(incomplete))
+casos = {
+    "completas": valid,
+    "autopromovidas": {**valid, "self_declared_promotion": True},
+    "sin_tramo": {k: v for k, v in valid.items() if k != "regression_scope"},
+    "tramo_parcial": {**valid, "regression_scope": "S30-S39"},
+    "revision_propia": {**valid, "cf3_review": "self"},
+    "sin_correr": {**valid, "regression_log": []},
+    "un_fallo": {**valid, "regression_log": [("python -m pytest s30_er/ -q", 0), ("python -m pytest s34_thr/ -q", 1)]},
+}
+for nombre, notes in casos.items():
+    print(nombre, assess(notes))
 `,
-          output: `PASS REJECT_AUTO_PASS MISSING:regression_scope`,
+          output: `completas PASS
+autopromovidas REJECT_AUTO_PASS
+sin_tramo MISSING:regression_scope
+tramo_parcial REJECT_GATE_NOTES
+revision_propia REJECT_GATE_NOTES
+sin_correr REJECT_REGRESSION
+un_fallo REJECT_REGRESSION`,
         },
       },
       {
@@ -2052,35 +2318,34 @@ print(assess(valid), assess(invalid), assess(incomplete))
         kind: "transfer",
         title: "Demo e2e: happy, override y abstención",
         preamble:
-          "- **Contexto:** la demo de aceptación del triage debe mostrar override humano y abstención OOD, no solo el caso feliz.\n- **Meta:** conjunto canónico de tres paths.\n- **Éxito:** `CONTINUE 3 REJECT_HAPPY_ONLY REQUEST_DEMO_PATH`.\n- **Límites:** usa el token `ood_abstain` (no un alias vago); no inventes paths.",
+          "- **Contexto:** la demo de aceptación debe mostrar el camino normal (`happy`), una decisión humana que cambia el resultado (`override`) y una abstención fuera de distribución (`ood_abstain`).\n- **Meta:** escribir `decide` para que compruebe qué caminos cubre la demo.\n- **Éxito:** la línea `CONTINUE 3 REJECT_HAPPY_ONLY REQUEST_DEMO_PATH REQUEST_DEMO_PATH`.\n- **Límites:** usa los nombres de `CANON`; `ood` no es `ood_abstain`.",
         instruction:
-          "1. Conjunto vacío o incompleto (sin ood_abstain) → REQUEST_DEMO_PATH.\n2. Solo happy → REJECT_HAPPY_ONLY.\n3. Happy+override+ood_abstain → CONTINUE 3.\n4. Imprime las tres rutas.",
-        hint: "Compara como conjunto los nombres canónicos; el orden de la lista no importa.",
+          "1. Calcula qué caminos de `CANON` están en la lista.\n2. Si están los tres, devuelve `CONTINUE` y cuántos son.\n3. Si solo está `happy`, `REJECT_HAPPY_ONLY`.\n4. En otro caso, `REQUEST_DEMO_PATH`. Imprime los cuatro resultados.",
+        hint: "Trabaja con conjuntos: `CANON & set(paths)` da los caminos cubiertos, sin importar el orden.",
         hints: [
-          "Compara como conjunto los nombres canónicos; el orden de la lista no importa.",
-          "ood_abstain es distinto de ood; usa el token canónico del theory block.",
+          "Trabaja con conjuntos: `CANON & set(paths)` da los caminos cubiertos, sin importar el orden.",
+          "`with_alias` tiene tres elementos y cubre dos caminos. Si te da `CONTINUE`, estás contando la lista.",
         ],
-        edgeCases: ["solo happy", "path mal nombrado", "lista vacía"],
-        tests: "Salida: CONTINUE 3 REJECT_HAPPY_ONLY REQUEST_DEMO_PATH",
+        edgeCases: ["solo happy", "falta ood_abstain", "tres nombres con un alias"],
+        tests: "Salida: CONTINUE 3 REJECT_HAPPY_ONLY REQUEST_DEMO_PATH REQUEST_DEMO_PATH",
         feedback:
-          "La demo de triage debe cubrir override y abstención, no solo el caso feliz. Una demo de marketing no es demo de aceptación del HITL.",
+          "La demo prueba el control humano y la abstención, que son las partes que nadie ve cuando todo sale bien. Tres archivos en la carpeta no garantizan tres caminos.",
         retrospective:
-          "La demo demuestra control humano y abstención OOD, no solo que el score «funciona». Pregunta: ¿por qué `ood_abstain` y no un alias vago `ood`? En el You Do los tres `demo_cases` son ese contrato.",
+          "Se compara qué caminos hay, no cuántos nombres hay. El error clásico es aprobar con `len(paths) == 3`. Pregunta: ¿por qué `ood` a secas no basta? No dice qué hizo el sistema con ese caso. En el You Do, los `demo_path` del registro cumplen este contrato.",
         starterCode: {
           language: 'python',
           title: "s39-t4-a-e3.py",
-          code: `# Tarea: matriz de caminos e2e
-# DEFECTO: decide CONTINUE sin validar paths
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-def decide(paths: list):
-    # DEFECTO: acepta cualquier lista; debe exigir happy+override+ood_abstain
+          code: `CANON = {"happy", "override", "ood_abstain"}
+
+def decide(paths):
+    # DEFECTO: cuenta los caminos sin mirar cuáles son
     return "CONTINUE", len(paths)
 
 full = ["happy", "override", "ood_abstain"]
 happy_only = ["happy"]
 partial = ["happy", "override"]
-# Tres rutas visibles: completo / solo happy / sin ood_abstain
-print(*decide(full), decide(happy_only)[0], decide(partial)[0])
+with_alias = ["happy", "override", "ood"]
+print(*decide(full), decide(happy_only)[0], decide(partial)[0], decide(with_alias)[0])
 `,
         },
         solutionCode: {
@@ -2088,25 +2353,21 @@ print(*decide(full), decide(happy_only)[0], decide(partial)[0])
           title: "s39-t4-a-e3.py",
           code: `CANON = {"happy", "override", "ood_abstain"}
 
-def decide(paths: list):
-    s = set(paths)
-    if not s:
-        return "REQUEST_DEMO_PATH", 0
-    if s == {"happy"}:
-        return "REJECT_HAPPY_ONLY", 1
-    if not CANON.issubset(s):
-        return "REQUEST_DEMO_PATH", len(s)
-    return "CONTINUE", 3
+def decide(paths):
+    covered = CANON & set(paths)
+    if covered == CANON:
+        return "CONTINUE", len(covered)
+    if covered == {"happy"}:
+        return "REJECT_HAPPY_ONLY", len(covered)
+    return "REQUEST_DEMO_PATH", len(covered)
 
 full = ["happy", "override", "ood_abstain"]
 happy_only = ["happy"]
 partial = ["happy", "override"]
-assert decide(full) == ("CONTINUE", 3)
-assert decide(happy_only)[0] == "REJECT_HAPPY_ONLY"
-assert decide(partial)[0] == "REQUEST_DEMO_PATH"
-print(*decide(full), decide(happy_only)[0], decide(partial)[0])
+with_alias = ["happy", "override", "ood"]
+print(*decide(full), decide(happy_only)[0], decide(partial)[0], decide(with_alias)[0])
 `,
-          output: `CONTINUE 3 REJECT_HAPPY_ONLY REQUEST_DEMO_PATH`,
+          output: `CONTINUE 3 REJECT_HAPPY_ONLY REQUEST_DEMO_PATH REQUEST_DEMO_PATH`,
         },
       },
       {
@@ -2115,43 +2376,56 @@ print(*decide(full), decide(happy_only)[0], decide(partial)[0])
         kind: "guided",
         title: "Tres cards: model, data, system",
         preamble:
-          "- **Contexto:** el paquete mínimo de cierre de `CASO-LIM-039-T4B` son model, data y system cards — límites y ownership publicados.\n- **Meta:** igualdad de sets con esas tres.\n- **Éxito:** `S39-T4-B PASS`.\n- **Límites:** no exijas `ops`; no omitas `system`.",
+          "- **Contexto:** el cierre de `CASO-LIM-039-T4B` necesita tres fichas: del modelo, de los datos y del sistema.\n- **Meta:** corregir `meets` para que exija esas tres y acepte que haya más.\n- **Éxito:** `completas` y `con_extra` dan `PASS`; `sin_system` y `ops_por_system`, `REJECT_CARDS`.\n- **Límites:** una ficha extra no reemplaza a una que falta.",
         instruction:
-          "1. Corrige el set que incluye `\"ops\"`.\n2. `set(cards) == {\"model\", \"data\", \"system\"}`.\n3. Imprime status.\n4. No rellenes una cuarta card para «compensar».",
-        hint: "Conjunto {model, data, system}; ni de más ni de menos para el contrato mínimo de S39.",
+          "1. Saca `\"ops\"` del conjunto exigido.\n2. Comprueba que las tres fichas mínimas estén contenidas en `cards`.\n3. No exijas igualdad: una cuarta ficha no estorba.\n4. Corre los cuatro casos.",
+        hint: "El mínimo es `{\"model\", \"data\", \"system\"}`. Pregúntate si está contenido, no si es igual.",
         hints: [
-          "Conjunto {model, data, system}; ni de más ni de menos para el contrato mínimo de S39.",
-          "Orden de impresión puede ser sorted; el predicado usa igualdad de sets.",
+          "El mínimo es `{\"model\", \"data\", \"system\"}`. Pregúntate si está contenido, no si es igual.",
+          "Contar tampoco sirve: `ops_por_system` tiene tres fichas y le falta la del sistema.",
         ],
-        edgeCases: ["falta system", "card extra no compensa falta", "lista vacía"],
-        tests: "Imprime `S39-T4-B PASS` cuando las tres cards mínimas están presentes.",
+        edgeCases: ["falta system", "ops en lugar de system", "ficha extra"],
+        tests: "Cuatro líneas: `completas` y `con_extra` con `PASS`; `sin_system` y `ops_por_system` con `REJECT_CARDS`.",
         feedback:
-          "Las tres cards son el mínimo legible para un revisor externo de CF-3. Una card inventada no sustituye system.",
+          "La ficha del sistema es la que dice cómo se pasa a `human_only` y a qué versión se vuelve. Sin ella, el revisor externo sabe qué hace el modelo y no sabe qué pasa cuando falla.",
         retrospective:
-          "model/data/system = paquete mínimo de límites y ownership. El error clásico es inventar una card `ops` o omitir `system` «porque sobra». Pregunta: ¿una card extra compensa la falta de system ante CF-3? Siguiente: métricas de valor que negocio sí lee.",
+          "Tres fichas responden tres preguntas: qué puede hacer el modelo, de dónde salen los datos y cómo se opera el sistema. El error clásico es comprobar solo cuántas hay. Pregunta: ¿qué caso falla si usas `==` en lugar de `<=`? Siguiente (E2): qué métricas llevan.",
         starterCode: {
           language: 'python',
           title: "s39-t4-b-e1.py",
-          code: `# Tarea: model/data/system cards
-# DEFECTO: exige ops extra innecesariamente
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-cards = ["model", "data", "system"]
-# DEFECTO: exige ops
-meets = set(cards) == {"model", "data", "system", "ops"}
-status = "PASS" if meets else "REJECT_CARDS"
-print("S39-T4-B", status)
+          code: `def meets(cards):
+    # DEFECTO: pide una ficha que no está en el mínimo
+    return set(cards) == {"model", "data", "system", "ops"}
+
+casos = {
+    "completas": ["model", "data", "system"],
+    "sin_system": ["model", "data"],
+    "ops_por_system": ["model", "data", "ops"],
+    "con_extra": ["model", "data", "system", "ops"],
+}
+for nombre, cards in casos.items():
+    print("S39-T4-B", nombre, "PASS" if meets(cards) else "REJECT_CARDS")
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t4-b-e1.py",
-          code: `cards = ["model", "data", "system"]
-meets = set(cards) == {"model", "data", "system"}
-status = "PASS" if meets else "REJECT_CARDS"
-print("S39-T4-B", status)
-assert meets is True
+          code: `def meets(cards):
+    return {"model", "data", "system"} <= set(cards)
+
+casos = {
+    "completas": ["model", "data", "system"],
+    "sin_system": ["model", "data"],
+    "ops_por_system": ["model", "data", "ops"],
+    "con_extra": ["model", "data", "system", "ops"],
+}
+for nombre, cards in casos.items():
+    print("S39-T4-B", nombre, "PASS" if meets(cards) else "REJECT_CARDS")
 `,
-          output: `S39-T4-B PASS`,
+          output: `S39-T4-B completas PASS
+S39-T4-B sin_system REJECT_CARDS
+S39-T4-B ops_por_system REJECT_CARDS
+S39-T4-B con_extra PASS`,
         },
       },
       {
@@ -2160,55 +2434,58 @@ assert meets is True
         kind: "independent",
         title: "Valor operativo, no solo AUC",
         preamble:
-          "- **Contexto:** en la cola de onboarding, override_rate y tiempo de review cuentan más para el cierre que un AUC offline suelto.\n- **Meta:** exigir clave `value` con al menos `override_rate`.\n- **Éxito:** `PASS REJECT_VALUE_METRICS MISSING:value`.\n- **Límites:** auc solo → REJECT; sin dict value → MISSING.",
+          "- **Contexto:** en la cola de altas de clientes, el cierre necesita las tres métricas de valor de la teoría. Un AUC suelto no dice cuánto trabajo da la cola.\n- **Meta:** corregir `assess` para que exija las tres claves de `KEYS`.\n- **Éxito:** la línea `PASS REJECT_VALUE_METRICS MISSING:value REJECT_VALUE_METRICS PASS`.\n- **Límites:** una tasa de overrides de 0.0 es un valor válido, no una métrica ausente.",
         instruction:
-          "1. Si falta clave value → MISSING:value.\n2. Si no hay override_rate → REJECT_VALUE_METRICS.\n3. Si no → PASS.\n4. Imprime las tres rutas.",
-        hint: "Valor operativo del triage ≠ solo AUC; override_rate es la métrica canónica de este ejercicio.",
+          "1. Conserva la rama `MISSING:value`.\n2. Quita `auc` de la condición.\n3. Comprueba que las tres claves de `KEYS` estén en `payload[\"value\"]`.\n4. Imprime los cinco resultados.",
+        hint: "`no_time` trae dos métricas de valor y un AUC, y le falta el tiempo de revisión.",
         hints: [
-          "Valor operativo del triage ≠ solo AUC; override_rate es la métrica canónica de este ejercicio.",
-          "MISSING:value cuando el payload no trae la clave value.",
+          "`no_time` trae dos métricas de valor y un AUC, y le falta el tiempo de revisión.",
+          "Compara claves, no valores: `KEYS <= payload[\"value\"].keys()`. Si revisas con `all(value.get(k) ...)`, `zero_rate` falla porque 0.0 cuenta como falso.",
         ],
-        edgeCases: ["solo auc", "value ausente", "override_rate 0.12 válido"],
-        tests: "Salida: PASS REJECT_VALUE_METRICS MISSING:value",
+        edgeCases: ["solo auc", "falta median_review_s", "override_rate 0.0"],
+        tests: "Salida: PASS REJECT_VALUE_METRICS MISSING:value REJECT_VALUE_METRICS PASS",
         feedback:
-          "Negocio lee overrides y tiempo de revisión; AUC no basta para el cierre del triage. Valor = cómo opera la cola, no solo cómo ordena casos fuera de producción.",
+          "`precision_at_k` dice si la cola acierta, `override_rate` cuánto la corrigen y `median_review_s` cuánto tiempo cuesta. Con una sola, el equipo no puede decidir si agranda el turno o recalibra el modelo.",
         retrospective:
-          "Valor operativo del triage = cómo opera la cola (override_rate, tiempo de revisión), no un AUC offline suelto. El error clásico es enorgullecerse de cómo ordena casos y omitir overrides. Pregunta: con solo `auc=0.91`, ¿qué token devuelves? Luego: post mórtem blameless con root_cause y actions.",
+          "El valor de la cola se ve en cómo trabaja. El error clásico es aceptar un AUC de 0.91 como métrica de valor. Pregunta: ¿qué código devuelve un `value` vacío, `{}`? Luego (E3): el post mórtem.",
         starterCode: {
           language: 'python',
           title: "s39-t4-b-e2.py",
-          code: `# Tarea: métricas de valor (no solo AUC)
-# DEFECTO: acepta auc solo como value
-# Corrige el defecto del predicado; la salida debe coincidir con el enunciado
-def assess(payload: dict) -> str:
+          code: `KEYS = {"precision_at_k", "override_rate", "median_review_s"}
+
+def assess(payload):
     if "value" not in payload:
         return "MISSING:value"
-    # DEFECTO: acepta solo auc
-    return "PASS" if "auc" in payload["value"] or "override_rate" in payload["value"] else "REJECT_VALUE_METRICS"
+    # DEFECTO: se conforma con cualquier métrica conocida
+    ok = "auc" in payload["value"] or "override_rate" in payload["value"]
+    return "PASS" if ok else "REJECT_VALUE_METRICS"
 
-valid = {"value": {"precision_at_k": 0.55, "override_rate": 0.12, "median_review_s": 90}}
-invalid = {"value": {"auc": 0.91}}
-incomplete = {"cards": ["model"]}
-print(assess(valid), assess(invalid), assess(incomplete))
+complete = {"value": {"precision_at_k": 0.75, "override_rate": 0.25, "median_review_s": 90}}
+only_auc = {"value": {"auc": 0.91}}
+no_value = {"cards": ["model"]}
+no_time = {"value": {"precision_at_k": 0.75, "override_rate": 0.25, "auc": 0.91}}
+zero_rate = {"value": {"precision_at_k": 0.75, "override_rate": 0.0, "median_review_s": 90}}
+print(*[assess(p) for p in (complete, only_auc, no_value, no_time, zero_rate)])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t4-b-e2.py",
-          code: `def assess(payload: dict) -> str:
+          code: `KEYS = {"precision_at_k", "override_rate", "median_review_s"}
+
+def assess(payload):
     if "value" not in payload:
         return "MISSING:value"
-    v = payload["value"]
-    if "override_rate" not in v:
-        return "REJECT_VALUE_METRICS"
-    return "PASS"
+    return "PASS" if KEYS <= payload["value"].keys() else "REJECT_VALUE_METRICS"
 
-valid = {"value": {"precision_at_k": 0.55, "override_rate": 0.12, "median_review_s": 90}}
-invalid = {"value": {"auc": 0.91}}
-incomplete = {"cards": ["model"]}
-print(assess(valid), assess(invalid), assess(incomplete))
+complete = {"value": {"precision_at_k": 0.75, "override_rate": 0.25, "median_review_s": 90}}
+only_auc = {"value": {"auc": 0.91}}
+no_value = {"cards": ["model"]}
+no_time = {"value": {"precision_at_k": 0.75, "override_rate": 0.25, "auc": 0.91}}
+zero_rate = {"value": {"precision_at_k": 0.75, "override_rate": 0.0, "median_review_s": 90}}
+print(*[assess(p) for p in (complete, only_auc, no_value, no_time, zero_rate)])
 `,
-          output: `PASS REJECT_VALUE_METRICS MISSING:value`,
+          output: `PASS REJECT_VALUE_METRICS MISSING:value REJECT_VALUE_METRICS PASS`,
         },
       },
       {
@@ -2217,25 +2494,25 @@ print(assess(valid), assess(invalid), assess(incomplete))
         kind: "transfer",
         title: "Post mórtem blameless con acciones",
         preamble:
-          "- **Contexto:** el aprendizaje del incidente del triage es de sistemas y procesos, no de cacería de brujas.\n- **Meta:** validar blameless, root_cause no vacío y actions no vacía.\n- **Éxito:** `CONTINUE True REJECT_BLAMEFUL REQUEST_ROOT_CAUSE REQUEST_ACTIONS`.\n- **Límites:** no uses nombres de personas como root_cause; no dejes actions=[].",
+          "- **Contexto:** el post mórtem *blameless* de un incidente del triaje busca la causa en el proceso y termina con acciones.\n- **Meta:** escribir `decide` para que revise `blameless`, `root_cause` y `actions`.\n- **Éxito:** la línea `CONTINUE True REJECT_BLAMEFUL REQUEST_ROOT_CAUSE REQUEST_ACTIONS`.\n- **Límites:** cada fallo tiene su código; el segundo valor dice si el documento se puede publicar.",
         instruction:
-          "1. blameless no True → REJECT_BLAMEFUL.\n2. root_cause vacío → REQUEST_ROOT_CAUSE.\n3. actions vacía → REQUEST_ACTIONS.\n4. Happy → CONTINUE True. Imprime las cuatro rutas.",
-        hint: "Blameless mira procesos y sistemas; no nombres de personas como root_cause. Actions vacía tiene token propio (REQUEST_ACTIONS).",
+          "1. Si `blameless` no es `True`, devuelve `REJECT_BLAMEFUL` y `False`.\n2. Si `root_cause` está vacío, `REQUEST_ROOT_CAUSE` y `False`.\n3. Si `actions` está vacía, `REQUEST_ACTIONS` y `False`.\n4. En otro caso, `CONTINUE` y `True`. Imprime las cuatro rutas.",
+        hint: "Señalar culpables rompe el contrato, y por eso se rechaza. Una causa o una acción que faltan se piden.",
         hints: [
-          "Blameless mira procesos y sistemas; no nombres de personas como root_cause.",
-          "actions debe ser lista con al menos un ítem (rollback, recalibrate, etc.); si falta → REQUEST_ACTIONS.",
+          "Señalar culpables rompe el contrato, y por eso se rechaza. Una causa o una acción que faltan se piden.",
+          "Una cadena vacía y una lista vacía cuentan como falso: `if not pm[\"actions\"]` detecta `[]`.",
         ],
-        edgeCases: ["blameless False", "root_cause vacío", "actions []"],
+        edgeCases: ["blameless False", "root_cause vacío", "actions vacía"],
         tests: "Salida: CONTINUE True REJECT_BLAMEFUL REQUEST_ROOT_CAUSE REQUEST_ACTIONS",
         feedback:
-          "El post mórtem cierra el aprendizaje del incidente sin cacería de brujas; root_cause y actions no se confunden ni se dejan vacíos.",
+          "Si el documento señala a una persona, la próxima vez nadie contará qué pasó. Y si no trae acciones, el incidente se repite con el mismo proceso.",
         retrospective:
-          "Post mórtem cierra el ciclo: causa + acciones + sin culpa personal. El error clásico es CONTINUE con lista vacía. En el You Do documenta un post mórtem sintético alineado a este contrato.",
+          "Un post mórtem útil tiene causa y acciones, y no tiene culpables. El error clásico es publicarlo con la lista de acciones vacía «para completarla después». Pregunta: ¿qué escribirías como causa si alguien publicó el umbral equivocado? En el You Do escribes uno sobre el incidente de tu bundle.",
         starterCode: {
           language: 'python',
           title: "s39-t4-b-e3.py",
-          code: `def decide(pm: dict):
-    # DEFECTO: siempre CONTINUE; debe separar blame / root_cause / actions
+          code: `def decide(pm):
+    # DEFECTO: acepta cualquier post mórtem
     return "CONTINUE", True
 
 happy = {
@@ -2247,19 +2524,18 @@ happy = {
 blameful = {**happy, "blameless": False}
 no_rc = {**happy, "root_cause": ""}
 no_actions = {**happy, "actions": []}
-# Cuatro rutas visibles: OK / blameful / sin root_cause / sin actions
 print(*decide(happy), decide(blameful)[0], decide(no_rc)[0], decide(no_actions)[0])
 `,
         },
         solutionCode: {
           language: 'python',
           title: "s39-t4-b-e3.py",
-          code: `def decide(pm: dict):
-    if pm.get("blameless") is not True:
+          code: `def decide(pm):
+    if pm["blameless"] is not True:
         return "REJECT_BLAMEFUL", False
-    if not pm.get("root_cause"):
+    if not pm["root_cause"]:
         return "REQUEST_ROOT_CAUSE", False
-    if not pm.get("actions"):
+    if not pm["actions"]:
         return "REQUEST_ACTIONS", False
     return "CONTINUE", True
 
@@ -2272,10 +2548,6 @@ happy = {
 blameful = {**happy, "blameless": False}
 no_rc = {**happy, "root_cause": ""}
 no_actions = {**happy, "actions": []}
-assert decide(happy) == ("CONTINUE", True)
-assert decide(blameful)[0] == "REJECT_BLAMEFUL"
-assert decide(no_rc)[0] == "REQUEST_ROOT_CAUSE"
-assert decide(no_actions)[0] == "REQUEST_ACTIONS"
 print(*decide(happy), decide(blameful)[0], decide(no_rc)[0], decide(no_actions)[0])
 `,
           output: `CONTINUE True REJECT_BLAMEFUL REQUEST_ROOT_CAUSE REQUEST_ACTIONS`,
@@ -2286,263 +2558,293 @@ print(*decide(happy), decide(blameful)[0], decide(no_rc)[0], decide(no_actions)[
   youDo: {
     title: "Responsible ML Case Triage (cierre CP-N3-C) + notas regresión N3/CF-3",
     context:
-      "Entrega el sistema e2e sintético de triage para `CASO-LIM-039`. El bundle incluye: contratos versionados, evidence packet, decisiones/overrides auditados, checklist de riesgo, modos `human_only`, demo de aceptación, cards y post mórtem. Incluye **checklist de regresión S27–S39** y referencia a **CF-3**. Sin autofraude ni parentesco automático. Deja evidencia para revisión externa; no autodeclares la promoción de nivel.",
+      "Arma el bundle (la carpeta con todo el expediente) de CP-N3-C: un triaje sintético que corre de extremo a extremo sobre `CASO-LIM-039`. El starter ya tiene el flujo, los paquetes de evidencia, el registro de auditoría y las tres fichas. Le faltan seis piezas, marcadas `TODO 1` a `TODO 6`, y por eso `aceptacion` imprime varios `False`. El modelo es de juguete: reemplázalo por el de tu proyecto de S33 si quieres, sin cambiar los contratos. El capstone CP-N3-C pide esta misma información como `triage.score(case) -> TriageDecision`: score, umbral, decisión de apoyo, abstención, calibración y tasas por canal. Todo eso ya sale de `build_bundle`. Al final corres la regresión de S27 a S39 y dejas el expediente de **CF-3** para un revisor externo.",
     objectives: [
-      "Pipeline intake→queue con label_space needs_review y auto_fraud False",
-      "Registry de versiones con `owner`, semver y bump major en breaking",
-      "Evidence packet mínimo + explicación usable por revisor",
-      "Overrides y apelaciones con audit log y cuidado de leakage en feedback",
-      "Checklist de privacidad/fairness/seguridad firmable",
-      "Modos drift/incident + rollback versionado",
-      "Aceptación, tres demo paths, cards, métricas de valor y post mórtem blameless",
-      "Notas de regresión N3 y CF-3 sin autodeclarar promoción",
+      "Correr el flujo intake → cola con `label_space=\"needs_review\"` y `auto_fraud=False`",
+      "Elegir el umbral por costo y capacidad, y compararlo con el baseline (TODO 1)",
+      "Fijar la prioridad incidente > drift > normal, con rollback del modelo y del umbral (TODO 2)",
+      "Rechazar overrides sin autor o razón y apelaciones con el mismo revisor (TODO 3)",
+      "Calcular las métricas de valor desde el registro de auditoría (TODO 4)",
+      "Completar el inventario de versiones, la lista de riesgos y el post mórtem (TODO 5)",
+      "Correr la regresión de S27 a S39 y guardar cada comando con su código de salida (TODO 6)",
+      "Entregar el expediente de CF-3 sin autodeclarar la promoción",
     ],
     requirements: [
-      "E2e sintético reproducible en local-python",
-      "Cero auto-label de fraude o parentesco",
-      "Audit log de decisiones y overrides (incluyendo queue frente a skip por umbral)",
-      "Checklist regresión S27–S39 documentado",
-      "es-PE en prosa; sin secretos ni PII real",
-      "manifest declara self_declared_promotion=false hasta revisión externa",
+      "La corrida usa solo datos sintéticos y la biblioteca estándar, y se repite con un comando",
+      "`aceptacion` imprime `True` en sus diez criterios",
+      "Ninguna salida etiqueta fraude ni parentesco",
+      "Cada decisión queda en `audit.jsonl` con la acción automática, la final, `by`, `reason` y `ts`; la demo incluye un `queue`, un `skip` por umbral, un override y una abstención",
+      "Las cifras de las fichas se calculan en la corrida; ninguna se escribe a mano",
+      "La regresión tiene al menos trece comandos, uno por sección de S27 a S39, y todos salieron con 0",
+      "Dos pruebas de contrato para CF-3: el grafo lee lo que entrega ER, y el triaje lee lo que entrega el grafo",
+      "El README explica en español profesional cómo repetir la corrida, los límites de los datos y qué queda pendiente",
+      "El manifest declara `self_declared_promotion=false` hasta la revisión externa, sin secretos ni PII real",
     ],
-    starterCode: `# CP-N3-C — bundle local de Responsible ML Case Triage (CASO-LIM-039)
-from dataclasses import asdict, dataclass
+    starterCode: `# CP-N3-C: triaje de extremo a extremo sobre CASO-LIM-039 (sintético, solo biblioteca estándar)
+# Corre desde el inicio, pero \`aceptacion\` imprime varios False. Completa los TODO 1 a 6.
 from hashlib import sha256
 from pathlib import Path
-from typing import Optional, Tuple
+from statistics import median
 import json
 import shutil
 
 STAGES = ("intake", "er", "relation_graph", "features", "model_score", "queue")
+CANALES_TRAIN = {"canal_app", "canal_web"}  # un canal nuevo está fuera de distribución (S35)
+CAPACITY = 5          # casos que el turno alcanza a revisar
+C_FP, C_FN = 2, 10    # costo de una revisión de más y de un caso perdido (S34)
+PREV = {"model": "ranker-2.0.3", "thr": "thr-v1"}
 
-@dataclass(frozen=True)
-class EvidencePacket:
-    case_id: str
-    score: Optional[float]
-    graph_path: list
-    evidence: list
-    label_space: str = "needs_review"
-    auto_fraud: bool = False
+# Validación, aparte del entrenamiento: (score del modelo, regla del baseline, merecía revisión, canal)
+VALIDATION = [
+    (0.92, 1, 1, "canal_app"), (0.88, 1, 1, "canal_web"), (0.81, 0, 1, "canal_app"),
+    (0.74, 1, 0, "canal_web"), (0.70, 1, 1, "canal_app"), (0.62, 0, 0, "canal_web"),
+    (0.55, 1, 0, "canal_app"), (0.48, 0, 0, "canal_web"), (0.40, 0, 0, "canal_app"),
+    (0.33, 0, 0, "canal_web"), (0.21, 0, 0, "canal_app"), (0.10, 0, 0, "canal_web"),
+]
+LABELS = [row[2] for row in VALIDATION]
 
-def triage(
-    case: dict,
-    *,
-    threshold: float,
-    human_only: bool = False,
-    human_action: Optional[str] = None,
-) -> Tuple:
-    """Prioriza cola. Score ≠ fraude. human_only nunca hace skip automático."""
-    required = {"case_id", "shared_signal", "graph_path"}
-    missing = required - case.keys()
-    if missing:
-        raise ValueError(f"missing fields: {sorted(missing)}")
-    # Camino OOD: abstener sin declarar fraude
-    if case.get("ood"):
-        packet = EvidencePacket(
-            case_id=case["case_id"],
-            score=None,
-            graph_path=list(case["graph_path"]),
-            evidence=["ood_flag"],
-        )
-        return packet, "ood_abstain", False
-    if human_only:
-        # Modo seguro: score no decide; el caso entra a revisión humana
-        packet = EvidencePacket(
-            case_id=case["case_id"],
-            score=None,
-            graph_path=list(case["graph_path"]),
-            evidence=["shared_signal"] if case["shared_signal"] else ["manual_review"],
-        )
-        action = human_action or "queued_for_human"
-        return packet, action, human_action is not None
-    score = min(1.0, 0.35 + 0.45 * bool(case["shared_signal"]))
-    packet = EvidencePacket(
-        case_id=case["case_id"],
-        score=score,
-        graph_path=list(case["graph_path"]),
-        evidence=["shared_signal"] if case["shared_signal"] else [],
-    )
-    if human_action is not None:
-        return packet, human_action, True
-    action = "queued_for_review" if score >= threshold else "skip_low_priority"
-    return packet, action, False
+# TODO 5: completa responsables, controles y post mórtem (T1-B, T3-A y T4-B)
+REGISTRY = {
+    "graph_schema": {"ver": "3.0.0", "owner": "investigations"},
+    "feature_set": {"ver": "3.1.0", "owner": ""},
+    "ranker": {"ver": "2.1.0", "owner": ""},
+}
+CHECKLIST = {"pii_minimized": True, "rbac": None, "slice_metrics": None,
+             "input_limits": None, "secrets_in_repo": None}
+POSTMORTEM = {"blameless": True, "timeline": [], "root_cause": "", "actions": []}
 
-def append_audit(path: Path, event: dict) -> None:
-    with path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(event, sort_keys=True) + "\\n")
+# TODO 6: un par (comando, código de salida) por sección, de S27 a S39 (13 como mínimo), con
+# subprocess.run([sys.executable, "-m", "pytest", "s30_er/", "-q"]).returncode
+REGRESSION_LOG = []
 
-def file_digest(path: Path) -> str:
-    return sha256(path.read_bytes()).hexdigest()
 
-def build_bundle(out: Path, *, force_failure: bool = False, run_id: str = "run-001") -> dict:
-    # Idempotencia de corrida: directorio limpio por run (no mezcla artefactos viejos)
+# --- Umbral y métricas de validación ---
+def cost_and_load(scores, labels, thr):
+    pred = [s >= thr for s in scores]
+    fp = sum(p and not y for p, y in zip(pred, labels))
+    fn = sum(not p and bool(y) for p, y in zip(pred, labels))
+    return fp * C_FP + fn * C_FN, sum(pred)
+
+def choose_threshold(scores, labels, capacity):
+    # TODO 1: entre los scores observados, el de menor costo que no pase la capacidad (S34)
+    return 0.5
+
+def brier(scores, labels):
+    return round(sum((s - y) ** 2 for s, y in zip(scores, labels)) / len(labels), 3)
+
+def false_queue_by_slice(thr):
+    rates = {}
+    for canal in sorted(CANALES_TRAIN):
+        negatives = [row[0] >= thr for row in VALIDATION if row[3] == canal and row[2] == 0]
+        rates[canal] = {"false_queue": round(sum(negatives) / len(negatives), 2), "n": len(negatives)}
+    return rates
+
+
+# --- Paquete y decisión ---
+def build_packet(case):
+    ood = case["canal"] not in CANALES_TRAIN
+    contrib = round(0.31 * min(case["n_vinculos"], 2), 2)
+    score = None if ood else round(0.35 + contrib, 2)
+    return {
+        "case_id": case["case_id"],
+        "evidence": case["evidence"],
+        "graph_path": case["graph_path"],
+        "score": score,
+        "model_contrib": {} if ood else {"n_vinculos": contrib},
+        "uncertainty": {
+            "interval": None if ood else [round(score - 0.1, 2), round(min(1.0, score + 0.1), 2)],
+            "ood": ood,
+            "reason": "ood" if ood else None,
+        },
+        "human": {"decision": None, "by": None},
+        "label_space": "needs_review",
+        "auto_fraud": False,
+    }
+
+def ops_mode(incident, drift_high):
+    # TODO 2: incidente > drift > normal (T3-B)
+    return "normal"
+
+def auto_action(packet, thr, mode):
+    if packet["uncertainty"]["ood"]:
+        return "ood_abstain"
+    near = abs(packet["score"] - thr) < 0.10
+    if mode == "human_only" or (mode == "abstain_more" and near):
+        return "queued_for_human"
+    return "queue" if packet["score"] >= thr else "skip"
+
+def record_decision(audit, case_id, path, auto, ts, human=None, by=None, reason=None, review_s=None):
+    # TODO 3a: rechaza con ValueError una decisión humana sin by o sin reason (T2-B)
+    final = human if human is not None else auto
+    event = {"case_id": case_id, "demo_path": path, "auto": auto, "final": final,
+             "override": final != auto, "by": by, "reason": reason, "ts": ts, "review_s": review_s}
+    audit.append(event)
+    return event
+
+def appeal(event, second_reviewer):
+    # TODO 3b: exige un revisor distinto del que decidió (T2-B-E2)
+    return "reopen"
+
+def value_metrics(audit, k):
+    # TODO 4: precision_at_k desde VALIDATION; override_rate y median_review_s desde audit (T4-B)
+    return {}
+
+
+# --- Fichas y expediente ---
+def regression_status(log):
+    if not log:
+        return "not_run"
+    return "pass" if all(rc == 0 for _, rc in log) else "fail"
+
+def write_card(path, title, fields):
+    lines = ["# " + title] + ["- **" + k + ":** " + json.dumps(v, ensure_ascii=False) for k, v in fields.items()]
+    path.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+
+DEMO_CASES = [
+    {"case_id": "CASO-LIM-039-c001", "path": "happy", "canal": "canal_app", "n_vinculos": 2,
+     "evidence": ["shared_phone_synth"], "graph_path": ["E1", "ph:900", "E2"],
+     "human": {"human": "queue", "by": "analyst_7", "reason": "camino_verificado", "review_s": 90}},
+    {"case_id": "CASO-LIM-039-c002", "path": "override", "canal": "canal_web", "n_vinculos": 2,
+     "evidence": ["shared_phone_synth"], "graph_path": ["E3", "ph:901", "E4"],
+     "human": {"human": "skip", "by": "analyst_7", "reason": "telefono_de_la_oficina", "review_s": 140}},
+    {"case_id": "CASO-LIM-039-c003", "path": "ood_abstain", "canal": "billetera_qr", "n_vinculos": 1,
+     "evidence": ["canal_nuevo"], "graph_path": ["E5", "ph:902", "E6"], "human": {}},
+    {"case_id": "CASO-LIM-039-c004", "path": "bajo_umbral", "canal": "canal_app", "n_vinculos": 0,
+     "evidence": ["alta_sin_vinculos"], "graph_path": ["E7"], "human": {}},
+]
+
+def fresh_dir(out):
+    # Solo borra una carpeta que esta misma función generó antes (tiene manifest.json)
     if out.exists():
+        if not (out / "manifest.json").exists():
+            raise FileExistsError(str(out) + " existe y no es un bundle: elige otra carpeta")
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    audit = out / "audit.jsonl"
-    thr = 0.70
-    # Tres caminos de demo: happy, override, ood_abstain
-    demo_cases = [
-        {
-            "case_id": "CASO-LIM-039-c001",
-            "shared_signal": True,
-            "graph_path": ["entity:a", "phone:x", "entity:b"],
-            "path": "happy",
-        },
-        {
-            "case_id": "CASO-LIM-039-c002",
-            "shared_signal": True,
-            "graph_path": ["entity:d"],
-            "path": "override",
-            "human_action": "skip",
-        },
-        {
-            "case_id": "CASO-LIM-039-c003",
-            "shared_signal": False,
-            "graph_path": ["entity:e"],
-            "path": "ood_abstain",
-            "ood": True,
-        },
-    ]
-    packets = []
-    try:
-        human_only = force_failure
-        for case in demo_cases:
-            human_action = case.get("human_action")
-            packet, action, override = triage(
-                case,
-                threshold=thr,
-                human_only=human_only,
-                human_action=human_action,
-            )
-            packets.append(asdict(packet))
-            append_audit(
-                audit,
-                {
-                    "run_id": run_id,
-                    "case_id": packet.case_id,
-                    "demo_path": case["path"],
-                    "action": action,
-                    "score": packet.score,
-                    "override": override,
-                    "human_only": human_only,
-                },
-            )
-        if force_failure:
-            raise RuntimeError("forced regression failure")
-        (out / "packets.json").write_text(json.dumps(packets, indent=2), encoding="utf-8")
-        (out / "model-card.md").write_text(
-            "# Model card\\n"
-            "Intended use: priorizar cola de revisión (label_space=needs_review).\\n"
-            "Out of scope: declarar fraude, parentesco o culpabilidad.\\n"
-            "Limitations: score ≠ probabilidad de fraude; umbral thr=0.70 de validación (S34).\\n"
-            "Human oversight: override + audit + apelación con segundo revisor.\\n"
-            "Metrics by slice (sintético): canal_app false_queue=0.08 override=0.10; "
-            "canal_web false_queue=0.11 override=0.14.\\n"
-            "Operational value: precision_at_k≈0.55; median_review_s≈90.\\n"
-            "Monitoring owner: ml-risk; alertas de drift de score y calibración.\\n",
-            encoding="utf-8",
-        )
-        (out / "data-card.md").write_text(
-            "# Data card\\n"
-            "Sources: fixtures sintéticos CASO-LIM-039 (sin PII real).\\n"
-            "Windows: batch de laboratorio; no reutilizar labels de cola como features.\\n"
-            "Minimización: solo shared_signal + graph_path en packet.\\n"
-            "Known gaps: cobertura de canales sintéticos incompleta; OOD → abstener.\\n",
-            encoding="utf-8",
-        )
-        (out / "system-card.md").write_text(
-            "# System card\\n"
-            "Modes: normal | abstain_more | human_only (incident > drift).\\n"
-            "Owners: ml-risk (ranker), data-quality (ER), investigations (graph).\\n"
-            "Rollback: prev_model versionado; force_failure → human_only (sin skip auto).\\n"
-            "Acceptance demo paths: happy, override, ood_abstain.\\n",
-            encoding="utf-8",
-        )
-        status = "ready_for_human_acceptance"
-    except Exception as exc:
-        append_audit(
-            audit,
-            {"run_id": run_id, "action": "rollback", "reason": type(exc).__name__, "mode": "human_only"},
-        )
-        status = "human_only"
-    artifact_names = [
-        "packets.json",
-        "audit.jsonl",
-        "model-card.md",
-        "data-card.md",
-        "system-card.md",
-    ]
-    digests = {
-        name: file_digest(out / name)
-        for name in artifact_names
-        if (out / name).exists()
-    }
-    files = sorted(p.name for p in out.iterdir() if p.name != "manifest.json")
-    manifest = {
-        "run_id": run_id,
-        "status": status,
-        "files": files,
-        "stages": list(STAGES),
-        "demo_paths": ["happy", "override", "ood_abstain"],
-        "regression_scope": "S27-S39",
-        "cf3_review": "external",
-        "self_declared_promotion": False,
-        "threshold": thr,
-        "artifact_sha256": digests,
-    }
-    # Digest del mapa de artefactos (no solo metadata del wrapper)
-    manifest["bundle_sha256"] = sha256(
-        json.dumps(digests, sort_keys=True).encode()
-    ).hexdigest()
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    return manifest
 
-# Aceptación: corre camino normal y force_failure; inspecciona manifest, packets,
-# audit y model/data/system cards. Deja el expediente listo; no autodeclares promoción
-# — un revisor externo evalúa la evidencia.
-# Ejemplo:
-#   build_bundle(Path("out/normal"), run_id="demo-ok")
-#   build_bundle(Path("out/incident"), force_failure=True, run_id="demo-incident")
+def build_bundle(out, *, incident=False, drift_high=False, run_id="run-001"):
+    fresh_dir(out)
+    scores = [row[0] for row in VALIDATION]
+    thr = choose_threshold(scores, LABELS, CAPACITY)
+    mode = ops_mode(incident, drift_high)
+    audit, packets = [], []
+    for i, case in enumerate(DEMO_CASES):
+        packet = build_packet(case)
+        ts = "2026-08-03T09:0" + str(i)
+        event = record_decision(audit, case["case_id"], case["path"], auto_action(packet, thr, mode), ts, **case["human"])
+        packet["human"] = {"decision": event["final"] if event["by"] else None, "by": event["by"]}
+        packets.append(packet)
+    cost_model, n_review = cost_and_load(scores, LABELS, thr)
+    cost_base, _ = cost_and_load([row[1] for row in VALIDATION], LABELS, 1)
+    validation = {"thr": thr, "n_review": n_review, "cost_model": cost_model, "cost_baseline": cost_base,
+                  "brier": brier(scores, LABELS), "slices": false_queue_by_slice(thr)}
+    model_card = {"use": "queue_rank", "out_of_scope": ["fraud_label", "parentesco"],
+                  "owner": REGISTRY["ranker"]["owner"], "contestability": True,
+                  "validacion": validation, "valor": value_metrics(audit, k=CAPACITY)}
+    write_card(out / "model-card.md", "Ficha del modelo", model_card)
+    write_card(out / "data-card.md", "Ficha de los datos", {
+        "fuentes": "casos sintéticos CASO-LIM-039, sin PII real",
+        "validacion": str(len(VALIDATION)) + " casos etiquetados, aparte del entrenamiento",
+        "limites": "muestra mínima por canal: las tasas ilustran el cálculo"})
+    write_card(out / "system-card.md", "Ficha del sistema", {
+        "modo": mode, "prioridad": "incidente > drift > normal", "rollback": PREV,
+        "inventario": REGISTRY, "controles": CHECKLIST})
+    (out / "packets.json").write_text(json.dumps(packets, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / "audit.jsonl").write_text("".join(json.dumps(e, sort_keys=True) + "\\n" for e in audit), encoding="utf-8")
+    (out / "postmortem.json").write_text(json.dumps(POSTMORTEM, indent=2, ensure_ascii=False), encoding="utf-8")
+    files = sorted(p.name for p in out.iterdir())
+    manifest = {
+        "run_id": run_id, "mode": mode, "stages": list(STAGES),
+        "regression_scope": "S27-S39", "regression_log": REGRESSION_LOG,
+        "regression": regression_status(REGRESSION_LOG),
+        "cf3_review": "external", "self_declared_promotion": False,
+        "artifact_sha256": {name: sha256((out / name).read_bytes()).hexdigest() for name in files},
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return {"manifest": manifest, "packets": packets, "audit": audit, "model_card": model_card}
+
+
+# --- Aceptación: mira lo que el código hizo, no lo que el manifest declara ---
+def rejects_silent_override():
+    try:
+        record_decision([], "x", "prueba", "queue", "2026-08-03T10:00", human="skip")
+    except ValueError:
+        return True
+    return False
+
+def aceptacion(normal, incidente):
+    val, audit = normal["model_card"]["validacion"], normal["audit"]
+    scores = [row[0] for row in VALIDATION]
+    costs = [cost_and_load(scores, LABELS, t) for t in scores]
+    best = min(cost for cost, load in costs if load <= CAPACITY)
+    top = sorted(VALIDATION, reverse=True)[:CAPACITY]
+    decided = {"by": "analyst_7"}
+    valor = normal["model_card"]["valor"]
+    reviewed = [e["review_s"] for e in audit if e["review_s"] is not None]
+    return {
+        "umbral_por_costo": val["n_review"] <= CAPACITY and val["cost_model"] == best < val["cost_baseline"],
+        "modos": (ops_mode(True, True), ops_mode(False, True), ops_mode(False, False))
+        == ("human_only", "abstain_more", "normal"),
+        "incidente_corta_automatico": all(e["auto"] not in ("queue", "skip") for e in incidente["audit"]),
+        "override_con_autor": rejects_silent_override(),
+        "apelacion_con_otro_revisor": appeal(decided, "analyst_7") != "reopen" and appeal(decided, "analyst_9") == "reopen",
+        "metricas_desde_el_registro": valor.get("median_review_s") == median(reviewed)
+        and valor.get("override_rate") == sum(e["override"] for e in audit) / len(audit)
+        and valor.get("precision_at_k") == sum(row[2] for row in top) / CAPACITY,
+        "caminos_de_la_demo": {"happy", "override", "ood_abstain"} <= {e["demo_path"] for e in audit}
+        and [e["final"] for e in audit] == ["queue", "skip", "ood_abstain", "skip"],
+        "sin_fraude_automatico": all(p["auto_fraud"] is False and p["label_space"] == "needs_review" for p in normal["packets"]),
+        "inventario_controles_postmortem": all(m["owner"] for m in REGISTRY.values())
+        and all(v is (k != "secrets_in_repo") for k, v in CHECKLIST.items())
+        and POSTMORTEM["blameless"] is True and all(POSTMORTEM[k] for k in ("timeline", "root_cause", "actions")),
+        "regresion_s27_s39": normal["manifest"]["regression"] == "pass" and len(REGRESSION_LOG) >= 13,
+    }
+
+if __name__ == "__main__":
+    normal = build_bundle(Path("out/normal"), run_id="demo-normal")
+    incidente = build_bundle(Path("out/incidente"), incident=True, run_id="demo-incidente")
+    criterios = aceptacion(normal, incidente)
+    for nombre, ok in criterios.items():
+        print(nombre, ok)
+    print("faltan", [n for n, ok in criterios.items() if not ok])
+    print("promocion: la decide el revisor externo de CF-3")
 `,
     portfolioNote:
-      "Cierre CP-N3-C + artefactos para regresión N3/CF-3. El expediente queda listo para revisión externa; no autodeclares promoción.",
+      "Este bundle cierra CP-N3-C y alimenta CF-3. Publica el código, las fichas y el log de regresión; en el README, separa lo que comprobaste de lo que todavía depende del revisor externo.",
     retrospective:
-      "Antes de marcar listo: (1) ¿qué invariante demuestras con el audit (override, ood_abstain o human_only) y un digest del bundle? (2) ¿dónde queda escrito `auto_fraud=False` y `self_declared_promotion=false` para un revisor externo de CF-3? (3) Escribe en el README una frase de impacto medible (p. ej. paths de demo + tasa de override sintética) defendible en 30 segundos. No autodeclares la promoción de nivel.",
+      "Antes de entregar: (1) ¿Qué archivo le muestras a quien pregunte por qué el caso `c002` terminó en `skip`? (2) Cambia una etiqueta de `VALIDATION` y corre otra vez: ¿se movió el umbral?, ¿cambiaron las cifras de la ficha sin que la editaras? (3) Escribe en el README una frase de impacto con una métrica calculada y el número de casos que la respalda. La promoción de nivel la decide el revisor de CF-3.",
     rubric: [
-      { criterion: "Alineación al entregable CP-N3-C (triage e2e responsable)", weight: "25%" },
-      { criterion: "Correctitud técnica en entorno local-python", weight: "20%" },
-      { criterion: "Privacidad / sin PII real / sin secretos / sin autofraude ni parentesco", weight: "20%" },
-      { criterion: "Pruebas o casos de borde documentados (override, OOD, incident)", weight: "15%" },
-      { criterion: "Código legible y límites claros por etapa", weight: "10%" },
-      { criterion: "Documentación en español profesional (es-PE)", weight: "10%" },
-      { criterion: "E2e triage + evidence packet + audit overrides", weight: "bonus checklist" },
-      { criterion: "Regresión N3/CF-3 documentada sin autodeclarar promoción", weight: "gate process" },
-      { criterion: "Sin fraude/parentesco automático; ER=la misma entidad", weight: "gate privacy" },
+      { criterion: "Triaje de extremo a extremo de CP-N3-C: paquete, registro de auditoría y los tres caminos de la demo", weight: "25%" },
+      { criterion: "Los diez criterios de `aceptacion` dan True por lo que hace el código, y la corrida se repite", weight: "20%" },
+      { criterion: "Privacidad y límites: sin PII real, sin secretos y con las tasas por canal en la ficha", weight: "20%" },
+      { criterion: "Pruebas de los casos difíciles: override sin autor, caso fuera de distribución, incidente y apelación", weight: "15%" },
+      { criterion: "Código legible, con una frontera clara por etapa", weight: "10%" },
+      { criterion: "README en español profesional, con límites y pasos para repetir la corrida", weight: "10%" },
+      { criterion: "Requisito eliminatorio: la regresión de S27 a S39 trae sus comandos y códigos de salida, y nadie autodeclara la promoción", weight: "gate" },
+      { criterion: "Requisito eliminatorio: ninguna salida etiqueta fraude ni parentesco; ER solo afirma la misma entidad", weight: "gate" },
     ],
   },
   selfCheck: {
     questions: [
       {
         question: "El label_space del triage N3 es preferentemente:",
-        options: ["fraud_certainty", "parentesco", "needs_review / prioridad de cola", "culpable"],
+        options: ["fraud_certainty / probabilidad de fraude", "same_family / parentesco probable", "needs_review / prioridad de cola", "confirmed / caso ya resuelto"],
         correctIndex: 2,
         explanation:
           "El score ordena trabajo humano en la cola; needs_review (o prioridad de cola) es el espacio de etiquetas correcto. No declares fraude, parentesco ni culpabilidad automática a partir de ese ordenamiento.",
       },
       {
         question: "Sobre regresión S27–S39 y CF-3 en tu entrega de S39:",
-        options: ["Documentas smoke y expediente; la promoción la confirma un revisor externo", "Tu script marca promoción automáticamente si el e2e imprime OK", "Borras el checklist al exportar el bundle", "Solo aplican a la sección 01"],
+        options: ["Documentas la regresión y el expediente; la promoción la confirma un revisor externo", "Tu script marca promoción automáticamente si el e2e imprime OK", "Entregas solo el expediente, porque el smoke ya corrió en cada sección", "Repites el smoke de S39; las secciones anteriores ya quedaron aprobadas"],
         correctIndex: 0,
         explanation:
           "Dejas smoke de regresión y el expediente CF-3 listos. La confirmación de promoción es una revisión externa sobre esa evidencia, no un auto-PASS del script.",
       },
       {
         question: "Evidence packet debe incluir:",
-        options: ["Solo el score del modelo", "Evidencia y path además del score", "Solo la persona responsable del repositorio de ML", "Claves de API de producción"],
+        options: ["Solo el score del modelo", "Evidencia y path además del score", "Solo la persona responsable del repositorio de ML", "Evidencia y path, sin el score, para no influir en el revisor"],
         correctIndex: 1,
         explanation:
-          "Sin evidence y graph_path el revisor no tiene workbench. El score solo es insuficiente y las claves de API no pertenecen al packet.",
+          "Sin evidence y graph_path el revisor no puede comprobar nada. El score solo es insuficiente, y ocultarlo tampoco sirve: el revisor lo contrasta con la evidencia.",
       },
       {
         question: "Ante incidente grave el modo seguro es:",
@@ -2553,7 +2855,7 @@ def build_bundle(out: Path, *, force_failure: bool = False, run_id: str = "run-0
       },
       {
         question: "Un breaking change en graph_schema del triage exige:",
-        options: ["Bump patch, porque el schema nuevo sigue aceptando los mismos tipos de nodo", "Borrar el registry", "Bump major, responsable contactable y revalidación de paths", "Desactivar el audit log"],
+        options: ["Bump patch, porque el schema nuevo sigue aceptando los mismos tipos de nodo", "Bump minor, porque solo cambia un archivo", "Bump major, responsable contactable y revalidación de paths", "Reescribir los packets ya firmados con el schema nuevo"],
         correctIndex: 2,
         explanation:
           "Semver major + responsable + regresión de contratos (incluyendo paths del grafo) evitan packets incompatibles en cola humana.",

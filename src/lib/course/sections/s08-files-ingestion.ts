@@ -966,7 +966,7 @@ broken = [
     {"name": "clients.csv", "sha256": "abc", "n_in": 6,
      "n_clean": 4, "n_quarantine": 1}
 ]
-# build_manifest(broken) terminaría con:
+# build_manifest(broken, run_id) terminaría con:
 # ValueError: reconcile fallo en ['clients.csv']`,
         output: `32 True
 {"n_clean": 7, "n_in": 8, "n_quarantine": 1, "reconcile_ok": true, "run_id": "{run_id}", "sources": [{"n_clean": 5, "n_in": 6, "n_quarantine": 1, "name": "clients.csv", "reconcile_ok": true, "sha256": "abc"}, {"n_clean": 2, "n_in": 2, "n_quarantine": 0, "name": "transactions.json", "reconcile_ok": true, "sha256": "def"}]}`,

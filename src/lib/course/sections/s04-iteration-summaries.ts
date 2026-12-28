@@ -238,8 +238,8 @@ desalineado: 4 ids y 3 estados; no se calcula la tasa`,
       subtopicId: "S04-T2-A",
       paragraphs: [
         "Elige **`while`** cuando conoces la condición de salida, pero no el número de vueltas: leer hasta `END`, reintentar hasta éxito o consumir un flujo mientras haya trabajo. Su pregunta central no es «¿cuántos elementos hay?», sino «¿qué debe cambiar para que esto termine?».",
-        "Un **centinela** es un valor especial que marca el fin (p. ej. `\"\"`, `None`, `\"END\"`). Todo bucle necesita una salida alcanzable. En este primer patrón, el estado cambia en cada vuelta hasta que la condición se vuelve falsa. En el subtema siguiente verás otra salida: `break` puede terminar el bucle antes.",
-        "En las demostraciones del navegador no usamos `input()` de forma interactiva; empleamos una **lista que simula las líneas pendientes de leer**. El patrón es el mismo: leer siguiente → chequear centinela (`\"END\"` / `\"\"`) → procesar → actualizar estado. Si olvidas avanzar el índice, el while es **infinito**.",
+        "Un **centinela** es un valor especial que marca el fin (p. ej. `\"\"`, `None`, `\"END\"`). Todo bucle necesita una salida alcanzable. En el ejemplo, el índice avanza en cada vuelta, y la condición `i < len(lineas)` dejaría de cumplirse al acabar la lista. Antes llega el centinela `\"\"`, y `break`, la orden que sale del bucle de inmediato, lo termina ahí. El subtema siguiente estudia `break` y `continue` con más casos.",
+        "En las demostraciones del navegador no usamos `input()` de forma interactiva; empleamos una **lista que simula las líneas pendientes de leer**. El patrón es el mismo: leer la siguiente línea → avanzar el índice → comprobar el centinela (`\"END\"` / `\"\"`) → procesar. Si olvidas avanzar el índice, el while es **infinito**.",
       ],
       code: {
         language: 'python',

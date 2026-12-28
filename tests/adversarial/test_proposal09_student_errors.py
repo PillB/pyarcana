@@ -184,7 +184,9 @@ class S07(unittest.TestCase):
         assert_pinned_output(self, d)
 
     def test_review_counts_as_no_match_is_said(self) -> None:
-        self.assertIn("un par que iría a `review` cuenta como `no_match`", text(self.F))
+        # Proposal 13 A10 (2026-12-25): the rule is stated as the code runs it, score == 1.0.
+        self.assertIn("que iría a `review`, cuenta como `no_match`", text(self.F))
+        self.assertIn("la predicción es `match` solo cuando el score vale `1.0`", text(self.F))
 
 
 class S08(unittest.TestCase):

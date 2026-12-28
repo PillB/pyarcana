@@ -22,16 +22,16 @@ export const section35: CourseSection = {
   icon: "Scale",
   accentColor: "bg-gradient-to-br from-violet-400 to-purple-800",
   jobRelevance:
-    "En un workbench de riesgo operativo (cola de fraude en Lima, datos sintéticos) el analista no solo mira un score: arma una ficha de caso que separa evidencia observada, contribución del modelo, incertidumbre y decisión humana. Aquí aprendes a explicar un score sin acusar de fraude ni de parentesco, y a dejar un audit trail (rastro de quién decidió qué). Sin ese rastro, el override (decisión humana que reemplaza al modelo) no es gobernanza, es opacidad.",
+    "En un workbench de riesgo operativo (cola de fraude en Lima, datos sintéticos), el analista no mira solo un score. Arma una ficha de caso que separa evidencia observada, contribución del modelo, incertidumbre y decisión humana. Aquí aprendes a explicar un score sin acusar de fraude ni de parentesco, y a dejar un audit trail (rastro de quién decidió qué). Sin ese rastro, el override (decisión humana que reemplaza al modelo) no es gobernanza, es opacidad.",
   learningOutcomes: [
-    { text: "Calcular ranking de importancia por permutación (drop de métrica) con means_fraud=False" },
-    { text: "Construir explicación local value×weight y ficha de 4 capas con causal=False" },
-    { text: "Comparar métricas por cohorte/slice reportando siempre n y low_n" },
-    { text: "Listar proxies high-risk y proponer mitigate/review sin auto-label de fraude" },
-    { text: "Comunicar incertidumbre con banda p±q (conformal solo a nivel conceptual)" },
-    { text: "Detectar OOD y aplicar abstención fail-closed hacia humano" },
-    { text: "Completar model card (use, out_of_scope, contestability) y validar scope" },
-    { text: "Registrar override/aprobación/retiro con case, human y by reconstruibles" }
+    { text: "Calcular la importancia por permutación, es decir, cuánto cae una métrica al barajar una feature, y leerla como sensibilidad del modelo y nunca como prueba de fraude" },
+    { text: "Explicar el score de un caso sumando valor por peso en cada feature y guardarlo en una ficha de cuatro capas que no afirma causa" },
+    { text: "Comparar una métrica entre subgrupos de casos (por región o canal) mostrando siempre cuántos casos respaldan cada número" },
+    { text: "Detectar variables que delatan un dato sensible de la persona, como el distrito, y mandarlas a revisión en vez de convertirlas en etiqueta de fraude" },
+    { text: "Comunicar la incertidumbre del score con una banda alrededor del punto, sin prometer una cobertura que el lab no calcula" },
+    { text: "Detectar casos fuera de distribución (OOD, out-of-distribution: distintos de lo visto en entrenamiento) y escalarlos a una persona en vez de puntuarlos" },
+    { text: "Completar una model card, la ficha que dice para qué sirve un modelo y para qué no, y rechazar un uso fuera de su alcance" },
+    { text: "Registrar cada override, aprobación o retiro con el caso, la acción tomada y la persona que la tomó" }
   ],
   theory: [
     {
@@ -40,14 +40,14 @@ export const section35: CourseSection = {
         "Un caso llega a la cola con un score alto. El revisor abre la ficha y encuentra un número, una lista de features y nada más. Con eso no puede decidir bien: no distingue qué es un hecho comprobado del expediente, qué es una inferencia del modelo y qué tan seguro está el modelo de su propia inferencia. Esta sección construye la ficha que sí permite decidir.",
         "La estructura tiene cuatro capas que no deben mezclarse. La **evidencia** son hechos del caso: esta cuenta existe, esta transferencia ocurrió en esta fecha. La **contribución del modelo** es qué features empujaron el score y en qué dirección — una explicación de la aritmética, no una acusación. La **incertidumbre** dice cuánta confianza cabe en eso. Y la **decisión humana** es de una persona con nombre, registrada como tal.",
         "Confundir la segunda capa con la primera es el error que esta sección existe para prevenir. Que una feature contribuya al score significa que el modelo la pesó, no que sea la causa de nada. Escribir «el sistema detectó que el cliente…» convierte una contribución numérica en una afirmación sobre una persona, y es exactamente el paso que no se puede dar.",
-        "Después está la pregunta de a quién le va peor. Un modelo puede tener buena métrica global y comportarse notablemente peor con un grupo concreto; el promedio lo esconde. Y hay que vigilar las **proxies** — una variable que no es el atributo sensible pero lo predice bien, como un distrito, y que reintroduce por la ventana lo que se sacó por la puerta.",
+        "Después está la pregunta de a quién le va peor. Un modelo puede tener buena métrica global y comportarse notablemente peor con un grupo concreto; el promedio lo esconde. Un **atributo sensible** es un dato de la persona por el que no se la debe tratar distinto, como el sexo, la edad o el origen étnico. Por eso hay que vigilar los **proxies**: variables que no son ese atributo pero lo predicen bien, como el distrito. Un proxy reintroduce por la ventana lo que se sacó por la puerta.",
         "Falta la salida honesta. Cuando un caso no se parece a nada de lo que el modelo vio, la respuesta correcta no es un score con dos decimales, es abstenerse. La pregunta que atraviesa la sección junta las cuatro capas: **¿qué parte de esto es evidencia, qué parte es el modelo, cuánta duda hay y quién firma la decisión?**",
       ],
       callout: {
         type: "info",
-        title: "Gate CP-N3-C",
+        title: "Proyecto integrador CP-N3-C",
         content:
-          "Inicio CP-N3-C: la ficha distingue las cuatro capas; explicar no es acusar. No des por cerrada la sección si falta evidencia, banda de incertidumbre o audit trail del override.",
+          "Esta sección inicia CP-N3-C, el proyecto integrador «Triaje responsable de casos con aprendizaje automático» que entregas en S39. Su ficha distingue las cuatro capas, porque explicar un score no es acusar a nadie. No des por cerrada la sección si falta evidencia, banda de incertidumbre o rastro de auditoría (audit trail) del override.",
       },
     },
     {
@@ -57,36 +57,76 @@ export const section35: CourseSection = {
         "Bloque de referencia. Entregable, orden de los subtemas y códigos de política.",
         "**Producto incremental.** Una ficha de caso que separa evidencia observada, contribución del modelo, incertidumbre y decisión humana. Recibe score, features y cohorte; entrega una plantilla auditable sin auto-etiquetado.",
         "**Orden de los subtemas.** T1 cubre la explicación global y local. T2 pasa a equidad, slices y proxies. T3 trata la incertidumbre y la abstención ante casos fuera de distribución. T4 cierra con la ficha de modelo, la contestabilidad y el override.",
-        "**Cierre.** No des la sección por cerrada si falta evidencia, banda de incertidumbre o rastro de auditoría del override.",
+        "**Códigos de política.** Cada subtema enruta un caso con dos códigos: uno `REJECT_…` cuando el contenido rompe el contrato y uno `REQUEST_…` cuando falta un dato para decidir. En T1-A, por ejemplo, leer la importancia como fraude da `REJECT_CAUSAL_CLAIM`, y no tener drops da `REQUEST_METRIC_DROP`. El recuadro «Contrato local» al final de cada bloque nombra su pareja.",
       ],
     },
     {
       heading: "Coeficientes e importancia por permutación",
       subtopicId: "S35-T1-A",
       paragraphs: [
-        "Los **coeficientes** de un modelo lineal y la **importancia por permutación** no miden lo mismo. Un coeficiente es el peso de la feature en la combinación lineal: cuánto se mueve la salida del modelo si esa variable sube una unidad, con las demás fijas. La importancia por permutación mide otra cosa: cuánto cae una métrica de negocio al barajar una feature (en sklearn real: `permutation_importance` reevalúa la métrica tras shuffle; aquí trabajas con **drops ya medidos** para enfocarte en el contrato de la ficha). Son mapas **globales del modelo**, **no** veredictos sobre una persona real ni prueba de fraude. Pregunta crítica (Molnar / FairML): ¿cómo podría un modelo sesgado «inventar» importancia alta en un proxy (p. ej. `district_code`) si ese proxy correlaciona con un grupo y el train lo recompensa? Por eso el ranking se documenta con `means_fraud=False` y se cruza después con slices (T2).",
+        "Los **coeficientes** de un modelo lineal y la **importancia por permutación** no miden lo mismo. Un coeficiente es el peso de la feature en la combinación lineal: cuánto se mueve la salida del modelo si esa variable sube una unidad, con las demás fijas. La importancia por permutación mide cuánto cae una métrica de negocio cuando barajas los valores de una feature entre los casos. Barajada, la feature ya no dice nada de cada caso, así que la caída mide cuánto dependía el modelo de ella.",
+        "El código lo hace a mano sobre diez casos sintéticos. Calcula `precision_at_k`, la fracción de fraudes entre los k casos con score más alto; luego baraja una columna, la vuelve a calcular y resta. Repite el barajado 20 veces y promedia, porque un solo barajado puede dejar por azar casi el mismo orden; `permutation_importance` de scikit-learn hace lo mismo con su parámetro `n_repeats`. Las demos y los ejercicios parten de drops ya medidos sobre la cola completa (`shared_phone` 0.10, `amount_7d` 0.03).",
+        "Son mapas **globales del modelo**, no veredictos sobre una persona real ni prueba de fraude. Molnar la define, en *Interpretable Machine Learning* (capítulo «Permutation Feature Importance»), como el aumento del error del modelo al permutar la feature. Mide cuánto depende el modelo de ella, no si la feature causa algo. Un modelo entrenado con datos sesgados puede dar importancia alta a un proxy como `district_code` si ese proxy se asocia con un grupo. Por eso el ranking se documenta con `means_fraud=False` y se cruza después con los slices de T2.",
         "Contrato: entrada dict de drops por feature y nombre de métrica de cola; salida ranking `top_feature` con drop numérico, métrica usada y flag `means_fraud=False`. Error: afirmar causalidad legal o fraude a partir del drop. Criterio: **misma métrica** de negocio en baseline y en permutación (p. ej. `precision_at_k`). Comparación rápida: coeficientes asumen modelo lineal; permutación aplica a cajas negras, pero **depende** de la métrica y de colinealidad (no es «la verdad» de la feature).",
-        "Aplicación a `CASO-LIM-035`: `shared_phone` cae más que `amount_7d` en precision@k sintético; documentas sensibilidad sobre datos ficticios y **nunca** emites label de fraude/parentesco. El mapa global orienta la cola; **no** decide el caso individual. Por eso en T1-B pasas de mapa global a explicación **local** del caso en cola."
+        "Aplicación a `CASO-LIM-035`: `shared_phone` cae más que `amount_7d` en precision@k sintético; documentas sensibilidad sobre datos ficticios y **nunca** emites label de fraude/parentesco. Las dos últimas partes del código muestran por qué. `# Error` marca a los cuatro casos con `shared_phone=1`, y uno de ellos no era fraude. `# Corrección` solo los ordena para que una persona los revise. El mapa global orienta la cola y no decide el caso individual; por eso en T1-B pasas a la explicación **local** del caso en cola."
       ],
       code: {
         language: 'python',
         title: "perm_imp.py",
-        code: `def rank_by_drop(drops, metric):
-    ranked = sorted(drops.items(), key=lambda kv: kv[1], reverse=True)
-    top_feat, top_drop = ranked[0]
-    return {
-        "metric": metric,
-        "top_feature": top_feat,
-        "drop": top_drop,
-        "means_fraud": False,
-    }
+        code: `import random
 
-report = rank_by_drop(
-    {"shared_phone": 0.10, "amount_7d": 0.03, "region": 0.01},
-    "precision_at_k",
-)
-print(report)`,
-        output: `{'metric': 'precision_at_k', 'top_feature': 'shared_phone', 'drop': 0.1, 'means_fraud': False}`,
+def score(r):
+    return 0.5 * r["shared_phone"] + 0.6 * r["amount_7d"] + 0.1 * r["region"]
+
+def precision_at_k(rows, k=4):
+    top = sorted(rows, key=score, reverse=True)[:k]
+    return sum(r["fraud"] for r in top) / k
+
+rows = [  # 10 casos sintéticos; fraud es la etiqueta que ya puso una persona
+    {"shared_phone": 1, "amount_7d": 0.9, "region": 1, "fraud": 1},
+    {"shared_phone": 1, "amount_7d": 0.2, "region": 0, "fraud": 1},
+    {"shared_phone": 1, "amount_7d": 0.5, "region": 1, "fraud": 1},
+    {"shared_phone": 0, "amount_7d": 0.8, "region": 0, "fraud": 0},
+    {"shared_phone": 0, "amount_7d": 0.1, "region": 1, "fraud": 0},
+    {"shared_phone": 1, "amount_7d": 0.4, "region": 0, "fraud": 0},
+    {"shared_phone": 0, "amount_7d": 0.3, "region": 0, "fraud": 0},
+    {"shared_phone": 0, "amount_7d": 0.7, "region": 1, "fraud": 1},
+    {"shared_phone": 0, "amount_7d": 0.2, "region": 0, "fraud": 0},
+    {"shared_phone": 0, "amount_7d": 0.6, "region": 1, "fraud": 0},
+]
+
+def permutation_drop(rows, feature, repeats=20, seed=0):
+    rng = random.Random(seed)
+    base = precision_at_k(rows)
+    total = 0.0
+    for _ in range(repeats):
+        column = [r[feature] for r in rows]
+        rng.shuffle(column)  # baraja solo esta columna entre los casos
+        shuffled = [{**r, feature: v} for r, v in zip(rows, column)]
+        total += base - precision_at_k(shuffled)
+    return round(total / repeats, 2)
+
+def rank_by_drop(drops, metric):
+    top_feat, top_drop = sorted(drops.items(), key=lambda kv: kv[1], reverse=True)[0]
+    return {"metric": metric, "top_feature": top_feat, "drop": top_drop, "means_fraud": False}
+
+print("baseline", precision_at_k(rows))
+drops = {f: permutation_drop(rows, f) for f in ("shared_phone", "amount_7d", "region")}
+print("drops", drops)
+report = rank_by_drop(drops, "precision_at_k")
+print(report)
+
+# Error: leer el top como etiqueta y marcar a todos los casos que lo tienen
+marcados = [r for r in rows if r["shared_phone"] == 1]
+print("error: marcados", len(marcados), "sin_fraude", sum(1 for r in marcados if r["fraud"] == 0))
+# Corrección: el ranking solo ordena la cola; la etiqueta la pone una persona
+cola = sorted(range(len(rows)), key=lambda i: score(rows[i]), reverse=True)[:4]
+print("correccion: a_revision", cola, "means_fraud", report["means_fraud"])`,
+        output: `baseline 0.75
+drops {'shared_phone': 0.3, 'amount_7d': 0.01, 'region': 0.0}
+{'metric': 'precision_at_k', 'top_feature': 'shared_phone', 'drop': 0.3, 'means_fraud': False}
+error: marcados 4 sin_fraude 1
+correccion: a_revision [0, 2, 5, 1] means_fraud False`,
       },
       callout: {
         type: "tip",
@@ -100,14 +140,15 @@ print(report)`,
       figure: {
         id: "S35-card-layers",
         caption:
-          "Estar fuera de distribución no añade una quinta capa: se registra dentro de la incertidumbre, como su razón.",
+          "Las cuatro capas de la ficha, en orden: lo que pasó, lo que pesó el modelo, cuánta duda hay y quién decide.",
         alt:
           "Grafo de cuatro nodos en fila: evidencia, contribución del modelo, incertidumbre y decisión humana.",
       },
       subtopicId: "S35-T1-B",
       paragraphs: [
-        "Después del mapa global, la **explicación local** asigna contribución de features al score de **este** caso. En literatura, **SHAP** (aditividad con *baseline*/valor esperado) y **LIME** (modelo local lineal) son familias distintas con trade-offs de costo y estabilidad. Aquí el lab usa un aditivo mínimo `contrib = valor × peso` en espacio lineal, con **baseline = 0** solo como andamiaje: **no** es SHAP ni LIME, y no asume escala de probabilidad. En un modelo real conviene documentar dominio de salida (p. ej. log-odds) y verificar `baseline + Σ contrib ≈ salida del modelo`. **Correlación ≠ causalidad**: la contribución no es causa del comportamiento humano ni prueba legal.",
-        "Contrato: entrada pares (valor, peso) por feature; salida contribuciones, suma y plantilla de **4 capas** (evidencia|modelo|incertidumbre|humano). Error: omitir límites o declarar `causal=True`. Criterio: cada capa tiene flag explícito y el modelo no se confunde con la decisión humana. Si solo miras el top local, es fácil «acusar» al feature dominante: por eso `causal=False` es obligatorio en la capa modelo.",
+        "Después del mapa global, la **explicación local** reparte el score de **este** caso entre sus features. En la literatura hay dos familias. **SHAP** reparte la diferencia entre el score del caso y el score promedio entre las features, y esas partes suman la diferencia; el nombre viene de SHapley Additive exPlanations. **LIME** (Local Interpretable Model-agnostic Explanations) ajusta un modelo lineal simple solo alrededor de este caso.",
+        "Aquí el lab usa un aditivo mínimo, `contrib = valor × peso`, con **baseline = 0** (el punto de partida antes de sumar contribuciones) solo como andamiaje. **No** es SHAP ni LIME, y no asume escala de probabilidad. En un modelo real conviene documentar en qué escala está la salida y verificar que `baseline + Σ contrib` da la salida del modelo. **Correlación ≠ causalidad**: la contribución no es causa del comportamiento humano ni prueba legal.",
+        "Contrato: entrada pares (valor, peso) por feature; salida contribuciones, suma y una ficha de **4 capas** (`evidence`, `model`, `uncertainty`, `human`). Error: omitir límites o declarar `causal=True`. Criterio: `causal=False` vive dentro de la capa `model`, de modo que el modelo no se confunde con la decisión humana. Si solo miras el top local, es fácil «acusar» a la feature dominante, y por eso ese flag es obligatorio.",
         "Aplicación a `CASO-LIM-035`: `shared_phone` aporta 0.9 al score de cola; la ficha marca `causal=False` y deja la decisión al analista con **override auditable**. Con la explicación local en la mano, T2 pregunta si la cola daña de forma desigual por cohorte (métrica + n, no solo el feature del caso)."
       ],
       code: {
@@ -115,17 +156,21 @@ print(report)`,
         title: "local_exp.py",
         code: `def local_contrib(feats, baseline=0.0):
     """Aditivo de lab en espacio lineal; no es SHAP. baseline + Σcontrib = linear_score."""
-    contrib = {k: v * w for k, (v, w) in feats.items()}
-    linear_score = baseline + sum(contrib.values())
+    contrib = {k: round(v * w, 3) for k, (v, w) in feats.items()}
+    linear_score = round(baseline + sum(contrib.values()), 3)
     return contrib, linear_score
 
-contrib, score = local_contrib({"shared_phone": (1.0, 0.9), "amount_z": (0.5, 0.2)}, baseline=0.0)
-print("contrib", {k: round(v, 3) for k, v in contrib.items()})
-print("linear_score", round(score, 3))
-print("causal", False)`,
-        output: `contrib {'shared_phone': 0.9, 'amount_z': 0.1}
-linear_score 1.0
-causal False`,
+contrib, score = local_contrib({"shared_phone": (1.0, 0.9), "amount_z": (0.5, 0.2)})
+ficha = {
+    "evidence": ["teléfono compartido con otra cuenta", "monto alto en 7 días"],
+    "model": {"contrib": contrib, "linear_score": score, "causal": False},
+    "uncertainty": None,  # T3 la llena con la banda y el motivo
+    "human": None,        # T4 la llena con la decisión y quién la tomó
+}
+print("capas", list(ficha))
+print("model", ficha["model"])`,
+        output: `capas ['evidence', 'model', 'uncertainty', 'human']
+model {'contrib': {'shared_phone': 0.9, 'amount_z': 0.1}, 'linear_score': 1.0, 'causal': False}`,
       },
       callout: {
         type: "tip",
@@ -138,9 +183,10 @@ causal False`,
       heading: "Cohortes y métricas por slice",
       subtopicId: "S35-T2-A",
       paragraphs: [
-        "Cortar por **región, canal o tipo de enlace** revela si la cola de revisión daña de forma desigual. En fairness group-aware se miran gaps de grupo: p. ej. **TPR gap** (diferencia de true positive rate entre grupos) o **precision@slice**. El contrato mínimo del lab exige **métrica + n** por slice antes de cualquier afirmación fuerte: sin n no hay reporte de equidad defendible. Compara precision/recall o tasa de queue reportando siempre el **tamaño muestral n** del slice.",
-        "Contrato: entrada dict `slice→{n, precision}`; salida flag `low_n` si `n < min_n` (en este lab, `min_n=30` es **política del ejercicio**, no un estándar estadístico universal). Error: afirmar inequidad con n=3 o **esconder n**. Criterio: n visible junto a cada métrica; `low_n` **no** prueba inequidad por sí solo (tampoco «paridad a favor» del slice chico). En producción la suficiencia de n depende de prevalencia, denominadores y tamaño del efecto.",
-        "Aplicación a `CASO-LIM-035`: LIM n=100 precision=0.6 (`ok_n`) vs. AQP n=8 precision=0.9 (`low_n`). **No** se afirma paridad de fraude ni se grita inequidad con n=8; solo se documenta daño diferencial **potencial** en revisión. Si la afirmación es fuerte con n bajo → `REJECT_LOW_N_CLAIM`; si falta n → `REQUEST_SLICE_N`. Con n a la vista, T2-B pregunta qué **proxies** pueden empujar ese daño."
+        "Cortar por **región, canal o tipo de enlace** revela si la cola de revisión daña de forma desigual. Cada corte es un **slice**, un subgrupo de casos que comparten ese valor. La equidad por grupos compara métricas entre slices, como la precisión por slice o la brecha de recall entre grupos. En la literatura esa brecha se llama *TPR gap*: la diferencia de tasa de verdaderos positivos, que es el recall de S34. El contrato mínimo del lab exige **métrica + n** por slice antes de cualquier afirmación fuerte, porque sin el **tamaño muestral n** no hay reporte de equidad defendible.",
+        "Contrato: entrada dict `slice→{n, aciertos}`; salida flag `low_n` si `n < min_n` (en este lab, `min_n=30` es **política del ejercicio**, no un estándar estadístico universal). Error: afirmar inequidad con n=3 o **esconder n**. Criterio: n visible junto a cada métrica; `low_n` **no** prueba inequidad por sí solo, y tampoco prueba que el slice chico funcione mejor. En producción la suficiencia de n depende de prevalencia, denominadores y tamaño del efecto.",
+        "Aplicación a `CASO-LIM-035`: LIM tiene n=100 alertas y precisión 0.6 (`ok_n`); AQP tiene n=8 y precisión 0.875, es decir, 7 aciertos de 8 (`low_n`). Con 8 alertas, una sola alerta más o menos mueve la precisión 0.125, así que su intervalo de confianza (S18) es ancho. Por eso con n=8 no puedes afirmar que AQP tenga mejor precisión que LIM: la diferencia puede deberse al azar.",
+        "Si la afirmación es fuerte con n bajo, el caso va a `REJECT_LOW_N_CLAIM`; si falta n, a `REQUEST_SLICE_N`. Con n a la vista, T2-B pregunta qué **proxies** pueden empujar ese daño."
       ],
       code: {
         language: 'python',
@@ -149,15 +195,15 @@ causal False`,
     return "low_n" if n < min_n else "ok_n"
 
 slices = {
-    "LIM": {"n": 100, "precision": 0.6},
-    "AQP": {"n": 8, "precision": 0.9},
+    "LIM": {"n": 100, "aciertos": 60},
+    "AQP": {"n": 8, "aciertos": 7},
 }
 for s, m in slices.items():
-    print(s, m["precision"], slice_flag(m["n"]))
-print("compared", True)`,
-        output: `LIM 0.6 ok_n
-AQP 0.9 low_n
-compared True`,
+    precision = m["aciertos"] / m["n"]
+    un_caso = 1 / m["n"]  # cuánto mueve la precisión una sola alerta
+    print(s, "n", m["n"], "precision", round(precision, 3), "un_caso", round(un_caso, 3), slice_flag(m["n"]))`,
+        output: `LIM n 100 precision 0.6 un_caso 0.01 ok_n
+AQP n 8 precision 0.875 un_caso 0.125 low_n`,
       },
       callout: {
         type: "tip",
@@ -170,33 +216,43 @@ compared True`,
       heading: "Proxies, tamaño muestral y daño diferencial",
       subtopicId: "S35-T2-B",
       paragraphs: [
-        "Un **proxy** es una variable que correlaciona con atributos sensibles (distrito, canal, idioma de nota). Su uso puede elevar **falsos positivos** en un grupo y generar fricción injustificada en la cola, sin ser prueba de culpa. Tras ver slices con n, T2-B pregunta *qué features* pueden empujar el daño y **con qué evidencia** (no solo una etiqueta mágica).",
-        "Contrato: entrada features con evidencia de riesgo (p. ej. `association_gap`, `fp_rate_gap`, `n_by_group`); salida lista high-risk y acción `mitigate|review`. En We Do, un helper filtra tags `high|med|low` **después** de esa lectura. Error: silenciar proxy o convertirlo en **label de fraude** (`action=auto_label`). Criterio: daño como delta de FP entre grupos sintéticos, no acusación individual.",
-        "Aplicación a `CASO-LIM-035`: `district_code` muestra gaps de asociación y de FP con n por grupo; se marca high, se **retira** del ranking y se documenta n bajo en AQP antes de cualquier afirmación de paridad. Con proxies mitigados, T3 comunica qué tan estable es el score restante."
+        "Un **proxy** es una variable que se asocia con un atributo sensible, el dato de la persona por el que no se la debe tratar distinto. El distrito, el canal o el idioma de una nota pueden serlo. Su uso puede elevar los **falsos positivos** en un grupo y generar fricción injustificada en la cola, sin ser prueba de culpa. Tras ver slices con n, T2-B pregunta *qué features* pueden empujar el daño y **con qué evidencia**.",
+        "Contrato: entrada features con evidencia de riesgo; salida lista high-risk y acción `review|mitigate|drop`. La evidencia tiene dos medidas. `association_gap` es cuánto cambia la proporción de un grupo entre los valores de la feature (0.31 son 31 puntos porcentuales). `fp_rate_gap` es la diferencia de tasa de falsos positivos entre grupos, y `n_by_group` dice cuántos casos respaldan cada gap. En We Do, un helper filtra tags `high|med|low` **después** de esa lectura.",
+        "Error: silenciar el proxy o convertirlo en **label de fraude** (`action=auto_label`). Criterio: daño como delta de FP entre grupos sintéticos, no acusación individual.",
+        "Aplicación a `CASO-LIM-035`: `district_code` supera 0.15 en los dos gaps, así que el código lo marca high y su acción pasa a `review`. Con esa acción, una persona revisa cómo se usa la feature antes de seguir. AQP tiene solo 8 casos en `n_by_group`, por eso el reporte la anota como `low_n` antes de cualquier afirmación sobre ese grupo. Con los proxies en revisión, T3 comunica qué tan estable es el score restante."
       ],
       code: {
         language: 'python',
         title: "proxies.py",
         code: `def tag_from_evidence(ev, min_gap=0.15):
-    """Deriva risk tag desde evidencia de gap — no inventes 'high' sin datos."""
+    """Deriva el tag de riesgo desde la evidencia de gap: no inventes 'high' sin datos."""
     if ev.get("fp_rate_gap", 0) >= min_gap or ev.get("association_gap", 0) >= min_gap:
         return "high"
     if ev.get("fp_rate_gap", 0) >= min_gap / 2:
         return "med"
     return "low"
 
+def slice_flag(n, min_n=30):
+    return "low_n" if n < min_n else "ok_n"
+
+n_by_group = {"LIM": 100, "AQP": 8}  # el mismo corte que T2-A
 evidence = {
-    "shared_phone": {"association_gap": 0.08, "fp_rate_gap": 0.04, "n_by_group": {"LIM": 100, "AQP": 40}},
-    "district_code": {"association_gap": 0.31, "fp_rate_gap": 0.18, "n_by_group": {"LIM": 100, "AQP": 40}},
-    "amount_7d": {"association_gap": 0.02, "fp_rate_gap": 0.01, "n_by_group": {"LIM": 100, "AQP": 40}},
+    "shared_phone": {"association_gap": 0.08, "fp_rate_gap": 0.04},
+    "district_code": {"association_gap": 0.31, "fp_rate_gap": 0.18},
+    "amount_7d": {"association_gap": 0.02, "fp_rate_gap": 0.01},
 }
 tags = {k: tag_from_evidence(v) for k, v in evidence.items()}
-high_risk = [k for k, t in tags.items() if t == "high"]
-print(high_risk)
-print("action", "review")
-print("means_fraud", False)`,
-        output: `['district_code']
-action review
+audit = {
+    "high_risk": [k for k, t in tags.items() if t == "high"],
+    "action": {k: "review" for k, t in tags.items() if t == "high"},
+    "n_flags": {g: slice_flag(n) for g, n in n_by_group.items()},
+    "means_fraud": False,
+}
+for key, value in audit.items():
+    print(key, value)`,
+        output: `high_risk ['district_code']
+action {'district_code': 'review'}
+n_flags {'LIM': 'ok_n', 'AQP': 'low_n'}
 means_fraud False`,
       },
       callout: {
@@ -210,33 +266,39 @@ means_fraud False`,
       heading: "Calibración e intervalos (conformal a alto nivel)",
       subtopicId: "S35-T3-A",
       paragraphs: [
-        "Un **score puntual engaña**; comunicar un **intervalo** deja claro qué tan estable es la señal de cola. En producción, la **predicción conformal** (p. ej. MAPIE) usa un **set de calibración** y busca **cobertura** empírica: que el resultado verdadero caiga dentro de lo predicho con la frecuencia prometida (p. ej. 90 %). Conviene saber qué forma toma «lo predicho» según la tarea, porque no siempre es una banda: en regresión sí es un intervalo alrededor del valor, pero en clasificación —que es el caso de esta sección— el objeto conformal es un **conjunto de etiquetas**, que puede traer una, varias o ninguna, y decir «ninguna» es precisamente la abstención honesta. El lab **no** implementa calibración: practicas una **banda ilustrativa** `p±q` con `level=\"toy\"` y `coverage_claim=False`. El hábito de **no publicar solo el punto** es el gate de la ficha; el algoritmo conformal queda en recursos.",
-        "Contrato: entrada `p`, `q` y (en portfolio) `q_source`; salida `(lo, hi)`, label de nivel y flag de no-cobertura. Error: publicar solo `p` **sin** ancho (`q==0` o `level=point`) o afirmar cobertura real con banda toy. Criterio: todo score de ficha lleva banda o flag de no-cobertura. Brier y las bandas son **complementarios**, no rivales — y Brier no es exactamente un score de calibración: es el error cuadrático medio entre la probabilidad predicha y el 0/1 observado, así que mezcla dos cosas, si tus probabilidades están bien calibradas y si además discriminan. Un modelo perfectamente calibrado que siempre dice 0.5 tiene mal Brier.",
-        "Aplicación a `CASO-LIM-035`: `p=0.6` con `q=0.1` produce `[0.5, 0.7]` nivel toy **sin** claim de cobertura; el analista ve incertidumbre **antes** de override. Si el caso sale del soporte de train, la banda *dentro* del dominio no basta: T3-B fuerza abstención por OOD."
+        "Un **score puntual engaña**; comunicar un **intervalo** deja claro qué tan estable es la señal de cola. En producción, la **predicción conformal** (por ejemplo con la librería MAPIE) usa un **set de calibración** y busca **cobertura** empírica. Cobertura significa que el resultado verdadero cae dentro de lo predicho con la frecuencia prometida, por ejemplo el 90 % de las veces.",
+        "Lo predicho no siempre es una banda: en regresión sí es un intervalo alrededor del valor. En clasificación, que es el caso de esta sección, es un **conjunto de etiquetas** que normalmente trae una o las dos. Traer las dos es la forma conformal de decir «no sé», y lleva el caso a revisión humana.",
+        "El lab **no** implementa calibración. Su **banda ilustrativa** `p±q`, con `level=\"toy\"` y `coverage_claim=False`, es más simple: un recordatorio de que el score tiene ancho, sin promesa de cobertura. El ancho `q=0.1` está elegido a mano para ilustrar, mientras que en producción lo da la calibración. Lo que la ficha exige es el hábito de **no publicar solo el punto**; el algoritmo conformal queda en recursos.",
+        "Contrato: entrada `p`, `q` y (en portfolio) `q_source`; salida `(lo, hi)` recortada a [0, 1], label de nivel y flag de no-cobertura. Error: publicar solo `p` **sin** ancho (`q==0` o `level=point`) o afirmar cobertura real con banda toy. Criterio: todo score de ficha lleva banda o flag de no-cobertura.",
+        "Brier y las bandas se complementan. El Brier de S34 es el error cuadrático medio entre la probabilidad predicha y el 0/1 observado. Por eso mezcla dos cosas: si las probabilidades están bien calibradas y si además separan los casos. Un modelo que siempre dice la prevalencia (0.5 si la mitad son positivos) está calibrado pero no separa ningún caso: su Brier es p(1−p), el de no saber nada.",
+        "Aplicación a `CASO-LIM-035`: `p=0.6` con `q=0.1` produce `[0.5, 0.7]` nivel toy **sin** claim de cobertura, y el analista ve la incertidumbre **antes** del override. Con `p=0.95`, la banda sin recortar terminaría en 1.05, una probabilidad imposible; por eso el código recorta a 1.0. Si el caso no se parece a lo visto en train, la banda no basta: T3-B fuerza la abstención."
       ],
       code: {
         language: 'python',
         title: "interval.py",
         code: `def score_interval(p, q, q_source="illustrative"):
-    """Banda ilustrativa p±q. Conformal real: calibración + cobertura (MAPIE)."""
+    """Banda ilustrativa p±q recortada a [0, 1]. Conformal real: calibración + cobertura (MAPIE)."""
     return {
-        "lo": round(p - q, 2),
-        "hi": round(p + q, 2),
+        "lo": round(max(0.0, p - q), 2),
+        "hi": round(min(1.0, p + q), 2),
         "level": "toy",
         "point_only": q <= 0,
         "coverage_claim": False,
         "q_source": q_source,
     }
 
+# Error: publicar solo el punto (q=0); la ficha no muestra ninguna duda
+solo_punto = score_interval(0.6, 0.0)
+print("error:", solo_punto["lo"], solo_punto["hi"], "point_only", solo_punto["point_only"])
+# Corrección: la misma p con su ancho
 band = score_interval(0.6, 0.1)
-print(band["lo"], band["hi"])
-print("level", band["level"])
-print("coverage_claim", band["coverage_claim"])
-print("point_only", band["point_only"])`,
-        output: `0.5 0.7
-level toy
-coverage_claim False
-point_only False`,
+print("correccion:", band["lo"], band["hi"], "point_only", band["point_only"])
+print("level", band["level"], "coverage_claim", band["coverage_claim"])
+print("p=0.95 hi", score_interval(0.95, 0.1)["hi"])`,
+        output: `error: 0.6 0.6 point_only True
+correccion: 0.5 0.7 point_only False
+level toy coverage_claim False
+p=0.95 hi 1.0`,
       },
       callout: {
         type: "tip",
@@ -249,27 +311,43 @@ point_only False`,
       heading: "Out-of-distribution y abstención",
       subtopicId: "S35-T3-B",
       paragraphs: [
-        "Aunque la banda esté bien comunicada, si un caso se sale del soporte visto en train (**canal nuevo**, z-score extremo), la política correcta es **abstener y escalar**, no forzar `pred=1` ni inventar fraude. La banda describe incertidumbre *dentro* del dominio; estar fuera de distribución es otra cosa. Y conviene separar dos casos que la frase «se sale del soporte» junta: un z-score extremo sigue siendo el mismo dominio, solo que en su cola —un cliente inusualmente grande, no un mundo nuevo—, mientras que un canal que no existía en train sí es un cambio de dominio. Ninguno de los dos añade una quinta capa a la ficha: la ficha tiene cuatro, y esto se registra dentro de la de **incertidumbre**, como el `reason` que la acompaña. Lo que cambia no es la estructura, es el verbo de política: abstenerse y escalar en lugar de decidir.",
-        "Contrato: entrada vector z, umbral y **procedencia del escalado** (`reference_split=train`); salida `ood` bool y action `abstain|score`. El lab usa una heurística univariante `max(|z|) > thr`: **no** es un detector OOD general ni captura novedad multivariante. Error: **auto-label en OOD** (`action=auto_fraud`). Criterio: fail-closed (ante la duda, escalar a humano) con razón en `uncertainty.reason` (p. ej. `ood`).",
-        "Aplicación a `CASO-LIM-035`: z estandarizados con media/desvío de train; `z=[1,2,3.5]` dispara ood; `action=abstain` y la ficha registra `uncertainty.reason=ood` **sin** label de fraude. Con incertidumbre gobernada, T4 documenta usos permitidos (model card) y el rastro del override: sin card y audit, la abstención no cierra el caso."
+        "Aunque la banda esté bien comunicada, un caso que no se parece a lo visto en train pide **abstenerse y escalar** a una persona, sin forzar `pred=1` ni inventar fraude. La banda describe la incertidumbre entre casos parecidos a los de entrenamiento. Un caso **fuera de distribución** (OOD, *out-of-distribution*) es otra cosa: el modelo no vio nada así y su score no tiene respaldo.",
+        "El lab mira dos señales distintas. Un valor fuera del **rango** visto en train, como un z-score por encima de 3, describe un caso más extremo que casi todos los de entrenamiento. Ese caso lo detecta la regla `max(|z|) > thr`, que mira un número por feature. Un **canal nuevo**, que no existía en train, es un cambio de dominio que ninguna regla de z ve. Se detecta comparando la categoría con las vistas en train (`canal not in canales_train`).",
+        "Ninguna de las dos señales añade una quinta capa a la ficha: se registran dentro de la de **incertidumbre**, como el `reason` que la acompaña. La ficha mantiene su forma, y lo que cambia es la acción: abstenerse y escalar.",
+        "Contrato: entrada vector z, canal, umbral y **procedencia del escalado** (`reference_split=\"train\"`); salida la señal que saltó y action `abstain|score`. La regla de z es una heurística univariante: no es un detector OOD general, no capta combinaciones raras de varias features y también salta en algunos casos normales. Error: **auto-label en OOD** (`action=auto_fraud`). Criterio: fail-closed (ante la duda, escalar a humano) con razón en `uncertainty.reason` (`ood`).",
+        "Aplicación a `CASO-LIM-035`: los z se calculan con media y desvío de train, y `z=[1, 2, 3.5]` se sale del rango. Por eso `action=abstain`, y la ficha registra `uncertainty.reason=ood` **sin** label de fraude. Con incertidumbre gobernada, T4 documenta usos permitidos (model card) y el rastro del override: sin card y audit, la abstención no cierra el caso."
       ],
       code: {
         language: 'python',
         title: "ood.py",
-        code: `def is_ood(zs, thr=3, reference_split="train"):
-    """Heurística de rango univariante; z debe venir de scaler fit solo en train."""
-    assert reference_split == "train", "no reuses stats de test/producción"
-    return max(abs(x) for x in zs) > thr
+        code: `def ood_signal(zs, canal, canales_train, thr=3, reference_split="train"):
+    """Devuelve la señal OOD que salta, o None. Los z vienen de media y desvío de train."""
+    if reference_split != "train":
+        raise ValueError("no reuses media ni desvío de test o producción")
+    if canal not in canales_train:
+        return "new_channel"
+    if max(abs(x) for x in zs) > thr:
+        return "out_of_range"
+    return None
 
-ood = is_ood([1, 2, 3.5], thr=3, reference_split="train")
-print(ood)
-print("action", "abstain" if ood else "score")
-print("auto_fraud", False)
-print("detector", "univariate_z_range")`,
-        output: `True
-action abstain
-auto_fraud False
-detector univariate_z_range`,
+canales_train = {"agencia", "app"}
+casos = {
+    "CASO-LIM-035": ([1, 2, 3.5], "app"),
+    "CASO-LIM-036": ([0.4, 1.1, 0.2], "billetera_qr"),
+    "CASO-LIM-037": ([0.4, 1.1, 0.2], "app"),
+}
+score = 0.91  # score alto de CASO-LIM-035
+# Error: etiquetar por score aunque el caso esté fuera de distribución
+print("error: action", "auto_fraud" if score > 0.8 else "score")
+# Corrección: si salta una señal OOD, abstenerse y escalar con su motivo
+for case_id, (zs, canal) in casos.items():
+    signal = ood_signal(zs, canal, canales_train)
+    action = "abstain" if signal else "score"
+    print(case_id, "signal", signal, "action", action, "reason", "ood" if signal else None)`,
+        output: `error: action auto_fraud
+CASO-LIM-035 signal out_of_range action abstain reason ood
+CASO-LIM-036 signal new_channel action abstain reason ood
+CASO-LIM-037 signal None action score reason None`,
       },
       callout: {
         type: "tip",
@@ -282,16 +360,21 @@ detector univariate_z_range`,
       heading: "Model card y contestabilidad",
       subtopicId: "S35-T4-A",
       paragraphs: [
-        "La **model card** (Mitchell et al.) documenta, como mínimo, **uso permitido**, **out_of_scope**, métricas de evaluación y **dueño**. **Contestabilidad** exige un canal para que un humano impugne el ranking **sin** borrar el audit trail. Tras T1–T3, la card es el contrato de producto que dice qué *no* puede hacer el score (p. ej. convertirse en `fraud_label` automático).",
-        "Contrato: entrada keys mínimas de card; salida card válida con `out_of_scope` que incluye `fraud_label`. Error: card vacía, `use=fraud_label` o `contestability=False`. Criterio: `contestability=True` y scope explícito en ficha. Sin card, la ficha de caso flota: no hay límite de producto escrito.",
-        "Aplicación a `CASO-LIM-035`: `use=queue_rank`, `out_of_scope` incluye `fraud_label`, `owner=risk_ops`; el caso puede **apelar** sin reescribir score histórico. T4-B cierra el ciclo: override y retiro con rastro reconstruible (`case`, `human`, `by`)."
+        "La **model card** (Mitchell et al., 2019) es la ficha de un modelo: documenta **uso permitido**, **out_of_scope** (usos prohibidos), métricas de evaluación y **dueño**. El validador de este lab revisa solo uso, alcance, dueño y contestabilidad, y las métricas quedan en la card escrita. **Contestabilidad** exige un canal para que una persona impugne el ranking **sin** borrar el audit trail. Tras T1–T3, la card es el contrato de producto que dice qué *no* puede hacer el score, por ejemplo convertirse en `fraud_label` automático.",
+        "Contrato: entrada keys mínimas de card; salida card válida con `use=queue_rank`, `out_of_scope` que incluye `fraud_label` y `contestability=True`. Error: card vacía, `use=fraud_label` o `contestability=False`, y el código rechaza los tres. Criterio: scope explícito en la ficha. Sin card, la ficha de caso flota: no hay límite de producto escrito.",
+        "Aplicación a `CASO-LIM-035`: `use=queue_rank`, `out_of_scope` incluye `fraud_label` y `owner=risk_ops`; la persona del caso puede **apelar** sin que se reescriba el score histórico. T4-B cierra el ciclo: override y retiro con rastro reconstruible (`case`, `human`, `by`)."
       ],
       code: {
         language: 'python',
         title: "model_card.py",
         code: `def card_ok(card):
     need = {"use", "out_of_scope", "owner", "contestability"}
-    return need.issubset(card) and "fraud_label" in card.get("out_of_scope", [])
+    return (
+        need.issubset(card)
+        and card["use"] == "queue_rank"
+        and "fraud_label" in card["out_of_scope"]
+        and card["contestability"] is True
+    )
 
 card = {
     "use": "queue_rank",
@@ -299,12 +382,14 @@ card = {
     "owner": "risk_ops",
     "contestability": True,
 }
-print("out_of_scope", card["out_of_scope"][0])
-print("use", card["use"])
-print("card", card_ok(card))`,
-        output: `out_of_scope fraud_label
-use queue_rank
-card True`,
+print("card", card_ok(card))
+print("use=fraud_label", card_ok({**card, "use": "fraud_label"}))
+print("contestability=False", card_ok({**card, "contestability": False}))
+print("sin_out_of_scope", card_ok({k: v for k, v in card.items() if k != "out_of_scope"}))`,
+        output: `card True
+use=fraud_label False
+contestability=False False
+sin_out_of_scope False`,
       },
       callout: {
         type: "tip",
@@ -317,20 +402,24 @@ card True`,
       heading: "Aprobación, override, apelación y retiro",
       subtopicId: "S35-T4-B",
       paragraphs: [
-        "El ciclo de vida del modelo (`proposed→approved→production→retired`) y los **overrides humanos** deben dejar rastro. El demo mínimo exige `case`, `human` y `by` no vacío (quién actuó y sobre qué caso). Eso **no** basta para reconstrucción forense completa: en portfolio añade `ts`, `reason`, `model_version` y estados previo/nuevo. **Sin audit no hay gobernanza**.",
-        "Contrato: entrada evento de override o retiro; salida log con case, human action, by (lab) y campos de reconstrucción (portfolio). Error: override **silencioso** (`by` vacío) o retiro sin flag de drift. Criterio del lab: actor y acción presentes; criterio de portfolio: evento ordenable en el tiempo y justificable.",
+        "El ciclo de vida del modelo (`proposed→approved→production→retired`) y los **overrides humanos** deben dejar rastro. En cada evento, `human` guarda la acción humana (por ejemplo `override_skip`) y `by`, quién la tomó. El mínimo del lab exige `case`, `human` y `by` no vacíos. Eso **no** basta para una reconstrucción forense completa, así que en portfolio el evento lleva además `ts`, `reason` y `model_version`, y el código los exige con `portfolio=True`.",
+        "Contrato: entrada evento de override o retiro; salida log con caso, acción y actor (lab) y campos de reconstrucción (portfolio). Error: override **silencioso** (`by` vacío) o retiro sin flag de drift. El retiro también es un evento: lleva `drift_flag=True` y pasa el modelo a `retired` sin borrar el histórico. Criterio del lab: actor y acción presentes; criterio de portfolio: evento ordenable en el tiempo y justificable.",
         "Aplicación a `CASO-LIM-035`: `analyst_7` hace `override_skip` con razón documentada; el log guarda by, case y ts; retiro por `drift_flag=True` mueve a retired **sin** borrar histórico. Con card + audit, la ficha CP-N3-C queda lista para el portfolio."
       ],
       code: {
         language: 'python',
         title: "governance.py",
-        code: `def audit_event(event, require_ts=False):
-    base = ("case", "human", "by")
-    if not (all(k in event for k in base) and bool(event.get("by"))):
+        code: `PORTFOLIO = ("ts", "reason", "model_version")
+
+def audit_event(event, portfolio=False):
+    if not all(event.get(k) for k in ("case", "human", "by")):
         return False
-    if require_ts and not event.get("ts"):
+    if portfolio and not all(event.get(k) for k in PORTFOLIO):
         return False
     return True
+
+def retire_ok(event):
+    return audit_event(event) and event["human"] == "retire" and event.get("drift_flag") is True
 
 states = ["proposed", "approved", "production", "retired"]
 event = {
@@ -343,19 +432,25 @@ event = {
     "ts": "2026-07-24T12:00:00Z",
 }
 print("lifecycle", " > ".join(states))
-print("override", event["human"])
+print("override", event["human"], "by", event["by"])
 print("audit_min", audit_event(event))
-print("audit_portfolio", audit_event(event, require_ts=True))`,
+print("audit_portfolio", audit_event(event, portfolio=True))
+sin_version = {k: v for k, v in event.items() if k != "model_version"}
+print("portfolio_sin_model_version", audit_event(sin_version, portfolio=True))
+retiro = {"case": "ranker-v3.2", "human": "retire", "by": "risk_ops", "drift_flag": True}
+print("retiro", retire_ok(retiro), "sin_drift_flag", retire_ok({**retiro, "drift_flag": False}))`,
         output: `lifecycle proposed > approved > production > retired
-override override_skip
+override override_skip by analyst_7
 audit_min True
-audit_portfolio True`,
+audit_portfolio True
+portfolio_sin_model_version False
+retiro True sin_drift_flag False`,
       },
       callout: {
         type: "tip",
         title: "Contrato local",
         content:
-          "S35-T4-B: audit mínimo con case, human y by no vacío. Breach → REJECT_SILENT_OVERRIDE; falta fields → REQUEST_AUDIT_FIELDS. Portfolio: añade ts, reason y model_version para reconstrucción real.",
+          "S35-T4-B: audit mínimo con case, human y by no vacíos. Breach → REJECT_SILENT_OVERRIDE; falta fields → REQUEST_AUDIT_FIELDS. Portfolio: añade ts, reason y model_version para reconstrucción real.",
       },
     }
   ],
@@ -376,15 +471,16 @@ audit_portfolio True`,
     top = max(drops, key=drops.get)
     return {"metric": metric, "top_feature": top, "drop": drops[top], "means_fraud": False}
 
-report = rank_by_drop({"shared_phone": 0.10, "amount_7d": 0.03, "region": 0.01}, "precision_at_k")
+drops = {"shared_phone": 0.10, "amount_7d": 0.03, "region": 0.01}
+report = rank_by_drop(drops, "precision_at_k")
 print(report["top_feature"], report["drop"])
 print("means_fraud", report["means_fraud"])
-print("ok", True)`,
+print("es_el_mayor_drop", report["drop"] == max(drops.values()))`,
           output: `shared_phone 0.1
 means_fraud False
-ok True`,
+es_el_mayor_drop True`,
         },
-        why: "`max(drops, key=drops.get)` elige la feature cuya permutación daña más la métrica de cola; la misma métrica debe usarse en baseline y en drop. `means_fraud=False` es contrato ético del lab, no un booleano decorativo: un drop alto mide sensibilidad, no culpa. En We Do corregirás `min` invertido y el assert que exige `means_fraud=True`.",
+        why: "`max(drops, key=drops.get)` elige la feature cuya permutación daña más la métrica de cola. La misma métrica debe usarse en el cálculo base y tras barajar, como en el bloque de teoría. `means_fraud=False` es contrato ético del lab, no un booleano decorativo: un drop alto mide sensibilidad, no culpa. En We Do corregirás `min` invertido y el predicado que exige `means_fraud=True`.",
         retrospective:
           "Si puedes explicar por qué `shared_phone` gana el ranking *sin* decir «es fraude», ya separas sensibilidad del modelo de la decisión humana. El error clásico es traducir top_feature a label. En We Do repararás dirección del ranking y el flag ético.",
       },
@@ -399,17 +495,23 @@ ok True`,
           language: 'python',
           title: "loc_demo.py",
           code: `def local_contrib(feats):
-    return {k: v * w for k, (v, w) in feats.items()}
+    return {k: round(v * w, 3) for k, (v, w) in feats.items()}
 
 contrib = local_contrib({"shared_phone": (1.0, 0.9), "amount_z": (0.5, 0.2)})
+ficha = {
+    "evidence": ["shared_phone"],
+    "model": {"contrib": contrib, "causal": False},
+    "uncertainty": None,
+    "human": None,
+}
 print("sum", round(sum(contrib.values()), 3))
-print("causal", False)
-print("ok", True)`,
+print("capas", list(ficha))
+print("model", ficha["model"])`,
           output: `sum 1.0
-causal False
-ok True`,
+capas ['evidence', 'model', 'uncertainty', 'human']
+model {'contrib': {'shared_phone': 0.9, 'amount_z': 0.1}, 'causal': False}`,
         },
-        why: "El aditivo `v*w` con baseline 0 es andamiaje de lab; correlación o contribución no demuestran causalidad legal ni equivalen a SHAP. Las 4 capas de la ficha (evidencia|modelo|incertidumbre|humano) se preparan aquí con el flag ético. En We Do reescribirás `local_contrib` y el predicado de capas.",
+        why: "El aditivo `v*w` con baseline 0 es andamiaje de lab; correlación o contribución no demuestran causalidad legal ni equivalen a SHAP. La ficha ya tiene sus cuatro capas, y `causal=False` vive dentro de la capa `model`, que es donde un lector buscaría la causa. En We Do reescribirás `local_contrib` y el predicado de capas.",
         retrospective:
           "Explicar el score no es acusar a la persona. El error clásico es leer el top local como fraude. Pregunta: si `shared_phone` aporta 0.9, ¿qué frase de la ficha sigue siendo falsa si escribes «causó el riesgo»? We Do: calcular contrib, armar capas y rechazar `causal=True`.",
       },
@@ -419,24 +521,24 @@ ok True`,
         environment: "local-python",
         description: "Flag low_n en slice AQP (n=8) frente a LIM (n=100) para no afirmar inequidad con muestra chica.",
         preamble:
-          "Cortar por región revela daño diferencial potencial, pero sin n el reporte de equidad miente. En esta demo LIM (n=100) y AQP (n=8) se marcan con `ok_n` / `low_n` bajo `min_n=30` (política del lab). No escribas: predice los flags y explica por qué un precision 0.9 en AQP no autoriza gritar paridad. Si omites n, el slice es marketing, no auditoría.",
+          "Cortar por región revela daño diferencial potencial, pero sin n el reporte de equidad miente. En esta demo LIM (n=100) y AQP (n=8) se marcan con `ok_n` / `low_n` bajo `min_n=30` (política del lab). No escribas: predice los flags y explica por qué una precisión de 0.875 en AQP (7 aciertos de 8) no autoriza afirmar que AQP funciona mejor que LIM. Si omites n, el slice es marketing, no auditoría.",
         code: {
           language: 'python',
           title: "slice_demo.py",
           code: `def slice_flag(n, min_n=30):
     return "low_n" if n < min_n else "ok_n"
 
-slices = {"LIM": 100, "AQP": 8}
-for name, n in slices.items():
-    print(name, n, slice_flag(n))
-print("ok", True)`,
-          output: `LIM 100 ok_n
-AQP 8 low_n
-ok True`,
+slices = {"LIM": (100, 60), "AQP": (8, 7)}  # (alertas, aciertos)
+for name, (n, hits) in slices.items():
+    print(name, n, round(hits / n, 3), slice_flag(n))
+print("borde_30", slice_flag(30))`,
+          output: `LIM 100 0.6 ok_n
+AQP 8 0.875 low_n
+borde_30 ok_n`,
         },
-        why: "Reportar n por cohorte evita afirmaciones vacías; `low_n` no prueba inequidad ni paridad a favor del slice chico. `min_n=30` es política del ejercicio, no un estándar universal. En We Do invertirás el umbral del flag y rechazarás claims con n bajo.",
+        why: "Reportar n por cohorte evita afirmaciones vacías; `low_n` no prueba inequidad, y tampoco prueba que el slice chico funcione mejor. `min_n=30` es política del ejercicio, no un estándar universal. En We Do invertirás el umbral del flag y rechazarás claims con n bajo.",
         retrospective:
-          "Métrica sin n no es equidad defendible. El error clásico es celebrar precision alta en muestra chica. Pregunta: con AQP n=8 y precision 0.9, ¿qué puedes afirmar y qué no? We Do: flag desde n, tri-ruta y reporte de slice.",
+          "Métrica sin n no es equidad defendible. El error clásico es celebrar precision alta en muestra chica. Pregunta: con AQP n=8 y precisión 0.875, ¿qué puedes afirmar y qué no? We Do: flag desde n, tri-ruta y reporte de slice.",
       },
       {
         demoId: "S35-T2-B-DEMO",
@@ -444,7 +546,7 @@ ok True`,
         environment: "local-python",
         description: "Deriva tag high desde gaps de evidencia (district_code) y acción review sin emitir fraud label.",
         preamble:
-          "Un proxy (p. ej. `district_code`) puede correlacionar con grupos y elevar FP en la cola sin ser prueba de culpa. En esta demo se deriva tag high desde gaps sintéticos y se elige `action=review` con `means_fraud=False`. No escribas: predice la lista high y por qué no aparece `auto_label`. Si conviertes proxy en etiqueta, rompes el contrato de daño diferencial.",
+          "Un proxy (p. ej. `district_code`) puede correlacionar con grupos y elevar FP en la cola sin ser prueba de culpa. En esta demo el tag high sale de gaps sintéticos y la acción `review` sale del tag, con `means_fraud=False`. No escribas: predice la lista high y por qué no aparece `auto_label`. Si conviertes proxy en etiqueta, rompes el contrato de daño diferencial.",
         code: {
           language: 'python',
           title: "proxy_demo.py",
@@ -457,17 +559,16 @@ ev = {
     "district_code": {"association_gap": 0.31, "fp_rate_gap": 0.18},
     "amount_7d": {"association_gap": 0.02, "fp_rate_gap": 0.01},
 }
-high = [k for k, e in ev.items() if tag_from_evidence(e) == "high"]
-print(high)
-print("action", "review")
-print("means_fraud", False)
-print("ok", True)`,
+tags = {k: tag_from_evidence(e) for k, e in ev.items()}
+actions = {k: ("review" if t == "high" else "none") for k, t in tags.items()}
+print([k for k, t in tags.items() if t == "high"])
+print("actions", actions)
+print("auto_label_usado", "auto_label" in actions.values())`,
           output: `['district_code']
-action review
-means_fraud False
-ok True`,
+actions {'district_code': 'review', 'amount_7d': 'none'}
+auto_label_usado False`,
         },
-        why: "El tag high se justifica con evidencia de gap (asociación o FP entre grupos sintéticos); mitigar es review, mitigate o drop — nunca auto_label. `means_fraud=False` cierra el contrato ético: el proxy documenta daño diferencial potencial, no culpa individual. En We Do filtrarás high bien y prohibirás auto_label.",
+        why: "El tag high se justifica con evidencia de gap (asociación o FP entre grupos sintéticos). Las acciones válidas son review (revisión humana), mitigate (reducir su peso) o drop (sacarla del modelo); auto_label nunca. `means_fraud=False` cierra el contrato ético: el proxy documenta daño diferencial potencial, no culpa individual. En We Do filtrarás high bien y prohibirás auto_label.",
         retrospective:
           "Mitigar proxy documenta daño potencial; no acusa al individuo. Pregunta: ¿por qué `district_code` high + review es compatible con `means_fraud=False`? We Do: lista high, gate de action y audit desde tags crudos.",
       },
@@ -482,19 +583,17 @@ ok True`,
           language: 'python',
           title: "int_demo.py",
           code: `def score_interval(p, q):
-    return round(p - q, 2), round(p + q, 2), "toy", False
+    return round(max(0.0, p - q), 2), round(min(1.0, p + q), 2), "toy", False
 
 lo, hi, level, coverage_claim = score_interval(0.6, 0.1)
 print(lo, hi)
-print("level", level)
-print("coverage_claim", coverage_claim)
-print("ok", True)`,
+print("level", level, "coverage_claim", coverage_claim)
+print("p=0.95", score_interval(0.95, 0.1)[:2])`,
           output: `0.5 0.7
-level toy
-coverage_claim False
-ok True`,
+level toy coverage_claim False
+p=0.95 (0.85, 1.0)`,
         },
-        why: "La banda toy entrena el hábito de no publicar solo p; conformal real (MAPIE/cobertura empírica) queda en recursos y **no** se afirma con `level=toy`. `q==0` o `level=point` es REJECT_POINT_ONLY. En We Do calcularás lo/hi de verdad, no inventarás el punto.",
+        why: "La banda toy entrena el hábito de no publicar solo p; conformal real (MAPIE/cobertura empírica) queda en recursos y **no** se afirma con `level=toy`. El ancho `q=0.1` es ilustrativo y elegido a mano, mientras que en producción lo da la calibración; la banda se recorta a [0, 1] porque es una probabilidad. `q==0` o `level=point` es REJECT_POINT_ONLY. En We Do calcularás lo/hi de verdad, no inventarás el punto.",
         retrospective:
           "Intervalo honesto (aunque toy) prepara abstención y override. El error clásico es vender «conformal calibrado» con banda ilustrativa. Pregunta: si q=0.1 y level=toy, ¿qué puedes decir al analista y qué no? We Do: score_band y fail-closed por q.",
       },
@@ -502,31 +601,26 @@ ok True`,
         demoId: "S35-T3-B-DEMO",
         subtopicId: "S35-T3-B",
         environment: "local-python",
-        description: "Heurística OOD univariante (max |z|>3, scaler de train) y abstención fail-closed.",
+        description: "Regla de rango univariante (max |z|>3, escala de train) como señal OOD y abstención fail-closed.",
         preamble:
           "Aunque la banda esté bien, un z extremo o canal nuevo puede salir del soporte de train. En esta demo `z=[1,2,3.5]` con thr=3 dispara OOD; la acción es `abstain`, nunca `auto_fraud`. No escribas: predice ood y action, y nota que el detector es univariante de lab (no OOD multivariante de producción). Si fuerzas label en OOD, la ficha miente.",
         code: {
           language: 'python',
           title: "ood_demo.py",
-          code: `def is_ood(zs, thr=3, reference_split="train"):
-    assert reference_split == "train"
+          code: `def is_out_of_range(zs, thr=3, reference_split="train"):
+    if reference_split != "train":
+        raise ValueError("los z deben venir de media y desvío de train")
     return max(abs(x) for x in zs) > thr
 
-ood = is_ood([1.0, 2.0, 3.5], reference_split="train")
-print(ood)
-print("action", "abstain" if ood else "score")
-print("auto_fraud", False)
-print("detector", "univariate_z_range")
-print("ok", True)`,
-          output: `True
-action abstain
-auto_fraud False
-detector univariate_z_range
-ok True`,
+for zs in ([1.0, 2.0, 3.5], [1.0, 2.0, 2.5]):
+    ood = is_out_of_range(zs)
+    print(zs, "ood", ood, "action", "abstain" if ood else "score")`,
+          output: `[1.0, 2.0, 3.5] ood True action abstain
+[1.0, 2.0, 2.5] ood False action score`,
         },
-        why: "Fail-closed hacia humano con `reason=ood`; z debe venir de scaler fit en train. `auto_fraud` en OOD es REJECT_AUTO_LABEL. La banda *dentro* del dominio no basta si el caso cambió de soporte. En We Do detectarás OOD y corregirás la política de acción.",
+        why: "Fail-closed hacia humano con `reason=ood`; los z deben venir de la media y el desvío de train. El chequeo de `reference_split` lanza `ValueError` en vez de usar `assert`, porque Python borra los `assert` cuando corre con `-O`. `auto_fraud` en OOD es REJECT_AUTO_LABEL. En We Do detectarás OOD y corregirás la política de acción.",
         retrospective:
-          "OOD cambia de dominio; no se «arregla» con más confianza en el score. Pregunta: si z max=3.5 y thr=3, ¿por qué `auto_fraud` miente aunque el score «se vea seguro»? We Do: abstain obligatorio y capa uncertainty ensamblada.",
+          "Esta regla detecta casos fuera del rango visto en train, una de las formas de estar fuera de distribución; un canal nuevo necesitaría otra comprobación. Ninguna de las dos se «arregla» con más confianza en el score. Pregunta: si z max=3.5 y thr=3, ¿por qué `auto_fraud` miente aunque el score «se vea seguro»? We Do: abstain obligatorio y capa uncertainty ensamblada.",
       },
       {
         demoId: "S35-T4-A-DEMO",
@@ -540,7 +634,12 @@ ok True`,
           title: "card_demo.py",
           code: `def card_ok(card):
     need = {"use", "out_of_scope", "owner", "contestability"}
-    return need.issubset(card) and "fraud_label" in card["out_of_scope"]
+    return (
+        need.issubset(card)
+        and card["use"] == "queue_rank"
+        and "fraud_label" in card["out_of_scope"]
+        and card["contestability"] is True
+    )
 
 card = {
     "use": "queue_rank",
@@ -548,16 +647,14 @@ card = {
     "owner": "risk_ops",
     "contestability": True,
 }
-print("out_of_scope", card["out_of_scope"][0])
-print("use", card["use"])
-print("card", card_ok(card))`,
-          output: `out_of_scope fraud_label
-use queue_rank
-card True`,
+print("card", card_ok(card))
+print("use=fraud_label", card_ok({**card, "use": "fraud_label"}))`,
+          output: `card True
+use=fraud_label False`,
         },
-        why: "Keys mínimas + fraud_label fuera de scope + contestability habilitan apelación sin borrar histórico. `use=queue_rank` es el único uso permitido del ranker de cola en este lab: si use fuera fraud_label, el score se cuela como etiqueta automática. En We Do validarás la card y la construirás desde `prohibited` crudo.",
+        why: "La card exige las cuatro keys, `fraud_label` dentro de `out_of_scope` y `contestability=True`, que es lo que permite a la persona del caso apelar sin borrar el histórico. `use=queue_rank` es el único uso permitido del ranker de cola en este lab. Si `use` fuera `fraud_label`, el score se colaría como etiqueta automática, y por eso `card_ok` devuelve False. En We Do validarás la card y la construirás desde `prohibited` crudo.",
         retrospective:
-          "La card es contrato de producto, no un README decorativo. Pregunta: si `contestability=False`, ¿qué derecho del caso se pierde aunque out_of_scope esté bien? We Do: card_ok, gate de scope y build_card.",
+          "La card es contrato de producto, no un README decorativo. Pregunta: si `contestability=False`, ¿qué derecho pierde la persona del caso aunque out_of_scope esté bien? We Do: card_ok, gate de scope y build_card.",
       },
       {
         demoId: "S35-T4-B-DEMO",
@@ -565,14 +662,16 @@ card True`,
         environment: "local-python",
         description: "Override audit mínimo (case/human/by) más ts y reason de portfolio.",
         preamble:
-          "Un override sin actor no se puede reconstruir: no hay gobernanza. En esta demo `analyst_7` hace `override_skip` con case, human, by, reason y ts; `audit_min` y `audit_portfolio` deben ser True. No escribas: predice por qué by vacío rompería el lab y por qué ts/reason importan al portfolio. Si omites by, la decisión humana desaparece del audit trail.",
+          "Un override sin actor no se puede reconstruir: no hay gobernanza. En esta demo `analyst_7` hace `override_skip` con case, human, by, reason, ts y model_version; `audit_min` y `audit_portfolio` deben ser True. No escribas: predice por qué by vacío rompería el lab y por qué ts/reason importan al portfolio. Si omites by, la decisión humana desaparece del audit trail.",
         code: {
           language: 'python',
           title: "gov_demo.py",
-          code: `def audit_event(event, require_ts=False):
-    ok = all(k in event for k in ("case", "human", "by")) and bool(event["by"])
-    if require_ts:
-        ok = ok and bool(event.get("ts"))
+          code: `PORTFOLIO = ("ts", "reason", "model_version")
+
+def audit_event(event, portfolio=False):
+    ok = all(event.get(k) for k in ("case", "human", "by"))
+    if portfolio:
+        ok = ok and all(event.get(k) for k in PORTFOLIO)
     return ok
 
 event = {
@@ -581,13 +680,14 @@ event = {
     "by": "analyst_7",
     "reason": "evidence_mismatch",
     "ts": "2026-07-24T12:00:00Z",
+    "model_version": "ranker-v3.2",
 }
 print("audit_min", audit_event(event))
-print("audit_portfolio", audit_event(event, require_ts=True))
-print("ok", True)`,
+print("audit_portfolio", audit_event(event, portfolio=True))
+print("by_vacio", audit_event({**event, "by": ""}))`,
           output: `audit_min True
 audit_portfolio True
-ok True`,
+by_vacio False`,
         },
         why: "Mínimo case/human/by no vacío; portfolio añade ts, reason y model_version para reconstrucción forense. Sin by el override es silencioso aunque el score se vea «correcto»: no hay gobernanza reconstruible. En We Do corregirás el validador que acepta by vacío.",
         retrospective:
@@ -604,16 +704,16 @@ ok True`,
         kind: "guided",
         title: "Ranking por drop, no por min",
         preamble:
-          "- **Contexto:** en `CASO-LIM-035-1A` el workbench publica drops de permutación; el ranking debe elegir la feature más sensible a `precision_at_k`.\n- **Meta:** calcular `top_feature` con argmax de drops y dejar `means_fraud=False`.\n- **Éxito:** una línea `S35-T1-A PASS` (assert del contrato).\n- **Límites:** no uses `min`; no trates importancia como prueba de fraude; solo datos sintéticos.",
+          "- **Contexto:** en `CASO-LIM-035-1A` el workbench publica drops de permutación; el ranking debe elegir la feature más sensible a `precision_at_k`.\n- **Meta:** calcular `top_feature` con argmax de drops y dejar `means_fraud=False`.\n- **Éxito:** una línea `S35-T1-A PASS means_fraud False` (assert del contrato).\n- **Límites:** no uses `min`; no trates importancia como prueba de fraude; solo datos sintéticos.",
         instruction:
-          "1. Abre el starter: `top_feature` usa `min` y el predicado exige `means_fraud is True` (doble DEFECT).\n2. Cambia a `max(drops, key=drops.get)`.\n3. Exige `top == \"shared_phone\"`, drop 0.1, métrica `precision_at_k` y `means_fraud is False`.\n4. Imprime `S35-T1-A` y el status; el assert debe pasar.",
+          "1. Abre el starter: `top_feature` usa `min` y el predicado exige `means_fraud is True` (doble DEFECT).\n2. Cambia a `max(drops, key=drops.get)`.\n3. Exige `top == \"shared_phone\"`, drop 0.1, métrica `precision_at_k` y `means_fraud is False`.\n4. Imprime `S35-T1-A`, el status y el `means_fraud` del record; el assert debe pasar.",
         hint: "top_feature = max(drops, key=drops.get); shared_phone debe ganar a amount_7d; means_fraud debe quedar False.",
         hints: [
           "top_feature = max(drops, key=drops.get); shared_phone debe ganar a amount_7d; means_fraud debe quedar False.",
           "Un drop alto mide sensibilidad de la métrica de cola, no prueba de fraude. Si usas min() o means_fraud=True, el contrato falla.",
         ],
         edgeCases: ["falta drops", "fixture adverso: means_fraud=True (interpreta importancia como fraude)", "CASO-LIM-035-1A es sintético"],
-        tests: "El fixture `CASO-LIM-035-1A` satisface ranking real + flags éticos; imprime `S35-T1-A PASS` y el assert booleano pasa.",
+        tests: "El fixture `CASO-LIM-035-1A` satisface ranking real + flags éticos; imprime `S35-T1-A PASS means_fraud False` y el assert booleano pasa. Cambiar el record a `means_fraud=True` cambia la línea, así que no hace pasar el ejercicio.",
         feedback:
           "El ranking se calcula (argmax), no se inventa. Un drop alto mide sensibilidad de la métrica de cola; marcarlo como fraude convierte el mapa global en acusación y rompe la ficha CP-N3-C.",
         retrospective:
@@ -640,7 +740,7 @@ meets_contract = (
     and record["means_fraud"] is True
 )
 status = "PASS" if meets_contract else "REJECT_CAUSAL_CLAIM"
-print("S35-T1-A", status)
+print("S35-T1-A", status, "means_fraud", record["means_fraud"])
 ` ,
         },
         solutionCode: {
@@ -663,10 +763,10 @@ meets_contract = (
     and record["means_fraud"] is False
 )
 status = "PASS" if meets_contract else "REJECT_CAUSAL_CLAIM"
-print("S35-T1-A", status)
+print("S35-T1-A", status, "means_fraud", record["means_fraud"])
 assert meets_contract is True
 ` ,
-          output: `S35-T1-A PASS` ,
+          output: `S35-T1-A PASS means_fraud False` ,
         },
       },
       {
@@ -675,16 +775,16 @@ assert meets_contract is True
         kind: "independent",
         title: "Tres rutas de importancia ética",
         preamble:
-          "- **Contexto:** el gate de T1-A debe rechazar importancia leída como fraude y pedir drops si faltan, sin confundir schema con breach de contenido.\n- **Meta:** implementar `assess` con missing primero, luego ranking usable y `means_fraud is False`.\n- **Éxito:** una línea `PASS REJECT_CAUSAL_CLAIM MISSING:drops`.\n- **Límites:** no des PASS al adverso; no evalúes ranking sin `drops`.",
+          "- **Contexto:** el gate de T1-A debe rechazar importancia leída como fraude y pedir drops si faltan, sin confundir schema con breach de contenido.\n- **Meta:** implementar `assess` con missing primero, luego ranking usable y `means_fraud is False`.\n- **Éxito:** una línea `PASS REJECT_CAUSAL_CLAIM MISSING:drops REJECT_CAUSAL_CLAIM`.\n- **Límites:** no des PASS al adverso; no evalúes ranking sin `drops`.",
         instruction:
-          "1. Revisa el starter: PASS si `means_fraud is True` (bug de contenido).\n2. Si faltan keys → `MISSING:…`.\n3. Con datos: top calculable, métrica de cola y `means_fraud is False` → PASS; si no → `REJECT_CAUSAL_CLAIM`.\n4. Imprime las tres rutas en una línea.",
+          "1. Revisa el starter: PASS si `means_fraud is True` (bug de contenido).\n2. Si faltan keys → `MISSING:…`.\n3. Con datos: top calculable, métrica de cola (`precision_at_k`) y `means_fraud is False` → PASS; si no → `REJECT_CAUSAL_CLAIM`.\n4. Imprime las cuatro rutas en una línea: la cuarta tiene `means_fraud=False` pero mide `accuracy`.",
         hint: "Primero `missing`; solo con drops presentes calcula top = max(drops, key=drops.get) y exige means_fraud is False.",
         hints: [
           "Primero `missing`; solo con drops presentes calcula top = max(drops, key=drops.get) y exige means_fraud is False.",
           "El adverso falla por means_fraud=True (contenido), no por schema. Sin drops → MISSING:drops antes de tocar el ranking.",
         ],
         edgeCases: ["falta drops", "fixture adverso: means_fraud=True (interpreta importancia como fraude)", "CASO-LIM-035-1A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `drops` ausente y produce exactamente `PASS REJECT_CAUSAL_CLAIM MISSING:drops`.",
+        tests: "La tabla cubre válido/adverso/campo `drops` ausente/métrica `accuracy` y produce exactamente `PASS REJECT_CAUSAL_CLAIM MISSING:drops REJECT_CAUSAL_CLAIM`.",
         feedback:
           "Schema primero, ética después: en la cola de Lima, `means_fraud=True` es breach de contenido que convierte el mapa en acusación; faltar drops es otro código.",
         retrospective:
@@ -716,7 +816,8 @@ invalid = {
 }
 incomplete = {**valid}
 incomplete.pop("drops")
-results = (assess(valid), assess(invalid), assess(incomplete))
+wrong_metric = {**valid, "metric": "accuracy"}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(wrong_metric))
 print(*results)
 ` ,
         },
@@ -750,10 +851,11 @@ invalid = {
 }
 incomplete = {**valid}
 incomplete.pop("drops")
-results = (assess(valid), assess(invalid), assess(incomplete))
+wrong_metric = {**valid, "metric": "accuracy"}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(wrong_metric))
 print(*results)
 ` ,
-          output: `PASS REJECT_CAUSAL_CLAIM MISSING:drops` ,
+          output: `PASS REJECT_CAUSAL_CLAIM MISSING:drops REJECT_CAUSAL_CLAIM` ,
         },
       },
       {
@@ -826,7 +928,7 @@ assert results == ["CONTINUE", "REJECT_CAUSAL_CLAIM", "REQUEST_METRIC_DROP"]
         preamble:
           "- **Contexto:** en `CASO-LIM-035-1B` el analista arma la capa modelo con contribuciones value×weight y cuatro capas de ficha.\n- **Meta:** implementar `local_contrib`, exigir capas completas y `causal is False`.\n- **Éxito:** `S35-T1-B PASS`.\n- **Límites:** no hardcodees contrib; no marques causal=True; no inventes fraude.",
         instruction:
-          "1. Abre el starter: `local_contrib` devuelve ceros y el predicado exige `causal is True`.\n2. Calcula `{k: v * w for k, (v, w) in feats.items()}`.\n3. Exige set de 4 capas, `shared_phone==0.9` y suma ≈ 1.0.\n4. Imprime `S35-T1-B` y el status.",
+          "1. Abre el starter: `local_contrib` devuelve ceros y el predicado exige `causal is True` (además de `shared_phone==0.9`, que con ceros nunca se cumple).\n2. Calcula `{k: v * w for k, (v, w) in feats.items()}`.\n3. Exige set de 4 capas, `shared_phone==0.9` y suma ≈ 1.0.\n4. Imprime `S35-T1-B` y el status.",
         hint: "local_contrib: {k: v*w for k, (v, w) in feats.items()}. layers debe ser el set de 4 capas; causal is False.",
         hints: [
           "local_contrib: {k: v*w for k, (v, w) in feats.items()}. layers debe ser el set de 4 capas; causal is False.",
@@ -855,7 +957,7 @@ record = {
     "layers": ["evidence", "model", "uncertainty", "human"],
     "causal": False,
 }
-meets_contract = record["causal"] is True
+meets_contract = record["causal"] is True and contrib.get("shared_phone") == 0.9
 status = "PASS" if meets_contract else "REJECT_CAUSAL_CLAIM"
 print("S35-T1-B", status)
 ` ,
@@ -893,16 +995,16 @@ assert meets_contract is True
         kind: "independent",
         title: "Gate local: capas y no-causal",
         preamble:
-          "- **Contexto:** el gate de explicación local debe aceptar ficha completa con `causal=False`, rechazar claim causal y reportar layers ausentes.\n- **Meta:** `assess` con missing primero y predicado de 4 capas + causal.\n- **Éxito:** `PASS REJECT_CAUSAL_CLAIM MISSING:layers`.\n- **Límites:** no des PASS si `causal=True` o layers incompletas.",
+          "- **Contexto:** el gate de explicación local debe aceptar ficha completa con `causal=False`, rechazar claim causal y reportar layers ausentes.\n- **Meta:** `assess` con missing primero y predicado de 4 capas + causal.\n- **Éxito:** `PASS REJECT_CAUSAL_CLAIM MISSING:layers REJECT_CAUSAL_CLAIM`.\n- **Límites:** no des PASS si `causal=True` o layers incompletas.",
         instruction:
-          "1. Starter da PASS con `causal is True`.\n2. Campo ausente → `MISSING:…`.\n3. PASS solo si `causal is False` y set(layers) es el de 4 capas.\n4. Imprime las tres rutas.",
+          "1. Starter da PASS con `causal is True`.\n2. Campo ausente → `MISSING:…`.\n3. PASS solo si `causal is False` y set(layers) es el de 4 capas.\n4. Imprime las cuatro rutas: la cuarta tiene `causal=False` pero solo dos capas.",
         hint: "Primero se calcula `missing`; ningún acceso a layers debe ocurrir antes de esa rama.",
         hints: [
           "Primero se calcula `missing`; ningún acceso a layers debe ocurrir antes de esa rama.",
           "Después aplica la regla de S35-T1-B: cuatro capas y causal=False en la ficha. El fixture adverso debe fallar por contenido, no por schema.",
         ],
         edgeCases: ["falta layers", "fixture adverso: causal=True o layers incompletas", "CASO-LIM-035-1B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `layers` ausente y produce exactamente `PASS REJECT_CAUSAL_CLAIM MISSING:layers`.",
+        tests: "La tabla cubre válido/adverso/campo `layers` ausente/capas incompletas con `causal=False` y produce exactamente `PASS REJECT_CAUSAL_CLAIM MISSING:layers REJECT_CAUSAL_CLAIM`.",
         feedback:
           "Capas incompletas o `causal=True` son breach de la ficha CP-N3-C: el adverso falla por contenido, no por keys ausentes.",
         retrospective:
@@ -924,7 +1026,8 @@ valid = {"case_id": "CASO-LIM-035-1B", **{'contrib': {'shared_phone': 0.9, 'amou
 invalid = {"case_id": "CASO-LIM-035-1B", **{'contrib': {'shared_phone': 0.9}, 'layers': ['evidence', 'model'], 'causal': True}}
 incomplete = {**valid}
 incomplete.pop("layers")
-results = (assess(valid), assess(invalid), assess(incomplete))
+partial = {**valid, "layers": ["evidence", "model"]}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(partial))
 print(*results)
 ` ,
         },
@@ -942,10 +1045,11 @@ valid = {"case_id": "CASO-LIM-035-1B", **{'contrib': {'shared_phone': 0.9, 'amou
 invalid = {"case_id": "CASO-LIM-035-1B", **{'contrib': {'shared_phone': 0.9}, 'layers': ['evidence', 'model'], 'causal': True}}
 incomplete = {**valid}
 incomplete.pop("layers")
-results = (assess(valid), assess(invalid), assess(incomplete))
+partial = {**valid, "layers": ["evidence", "model"]}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(partial))
 print(*results)
 ` ,
-          output: `PASS REJECT_CAUSAL_CLAIM MISSING:layers` ,
+          output: `PASS REJECT_CAUSAL_CLAIM MISSING:layers REJECT_CAUSAL_CLAIM` ,
         },
       },
       {
@@ -954,16 +1058,16 @@ print(*results)
         kind: "transfer",
         title: "Armar ficha de 4 capas",
         preamble:
-          "- **Contexto:** el portfolio no recibe un record ya armado: llegan campos crudos del caso y debes montar la ficha.\n- **Meta:** `build_ficha` con evidence|model|uncertainty|human; `decide` con CONTINUE / REJECT_CAUSAL_CLAIM / REQUEST_LAYER_FIELDS.\n- **Éxito:** `CONTINUE REJECT_CAUSAL_CLAIM REQUEST_LAYER_FIELDS`.\n- **Límites:** no rellenes evidence inventada; no dejes causal=True en CONTINUE.",
+          "- **Contexto:** el portfolio no recibe un record ya armado: llegan campos crudos del caso y debes montar la ficha.\n- **Meta:** `build_ficha` con evidence|model|uncertainty|human; `decide` con CONTINUE / REJECT_CAUSAL_CLAIM / REQUEST_LAYER_FIELDS.\n- **Éxito:** `CONTINUE REJECT_CAUSAL_CLAIM REQUEST_LAYER_FIELDS` y, en una segunda línea, las capas de la ficha válida.\n- **Límites:** no rellenes evidence inventada; no dejes causal=True en CONTINUE.",
         instruction:
-          "1. Si falta evidence → ficha None → `REQUEST_LAYER_FIELDS`.\n2. Monta las 4 claves; model lleva contrib y causal.\n3. Si causal no es False → `REJECT_CAUSAL_CLAIM`.\n4. Si no, `CONTINUE`. Imprime las tres rutas.",
+          "1. Si falta evidence → ficha None → `REQUEST_LAYER_FIELDS`.\n2. Monta las 4 claves; model lleva contrib y causal.\n3. Si causal no es False → `REJECT_CAUSAL_CLAIM`.\n4. Si no, `CONTINUE`. Imprime las tres rutas y luego `capas` con `sorted(build_ficha(valid))`.",
         hint: "Primero monta la ficha con las cuatro claves; después evalúa causal y presencia de capas — no inviertas el orden.",
         hints: [
           "Primero monta la ficha con las cuatro claves; después evalúa causal y presencia de capas — no inviertas el orden.",
           "model debe llevar contrib y causal=False; uncertainty puede ser un dict vacío o con interval/ood; human lleva decision y by. CONTINUE solo si set(ficha.keys()) tiene las 4 capas y causal es False.",
         ],
         edgeCases: ["falta layers", "fixture adverso: causal=True o layers incompletas", "CASO-LIM-035-1B es sintético"],
-        tests: "Tres entradas crudas: válida → CONTINUE; causal=True → REJECT_CAUSAL_CLAIM; sin evidence → REQUEST_LAYER_FIELDS.",
+        tests: "Tres entradas crudas: válida → CONTINUE; causal=True → REJECT_CAUSAL_CLAIM; sin evidence → REQUEST_LAYER_FIELDS. La segunda línea muestra las cuatro capas que armó `build_ficha`.",
         feedback:
           "Transferir es ensamblar el producto y luego aplicar el gate: la ficha de Red Andina no se «aprueba» con un flip de booleano sobre un dict ya listo.",
         retrospective:
@@ -1000,6 +1104,7 @@ invalid = {**valid, "causal": True}
 uncertain = {k: v for k, v in valid.items() if k != "evidence"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+print("capas", sorted(build_ficha(valid)))
 ` ,
         },
         solutionCode: {
@@ -1037,9 +1142,11 @@ invalid = {**valid, "causal": True}
 uncertain = {k: v for k, v in valid.items() if k != "evidence"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+print("capas", sorted(build_ficha(valid)))
 assert results == ["CONTINUE", "REJECT_CAUSAL_CLAIM", "REQUEST_LAYER_FIELDS"]
 ` ,
-          output: `CONTINUE REJECT_CAUSAL_CLAIM REQUEST_LAYER_FIELDS` ,
+          output: `CONTINUE REJECT_CAUSAL_CLAIM REQUEST_LAYER_FIELDS
+capas ['evidence', 'human', 'model', 'uncertainty']` ,
         },
       },
       {
@@ -1048,20 +1155,20 @@ assert results == ["CONTINUE", "REJECT_CAUSAL_CLAIM", "REQUEST_LAYER_FIELDS"]
         kind: "guided",
         title: "Flag low_n desde n y min_n",
         preamble:
-          "- **Contexto:** en `CASO-LIM-035-2A` (LIM n=100, precision=0.6) el reporte de slice debe marcar si la muestra basta para hablar.\n- **Meta:** implementar `slice_flag` y PASS solo con `ok_n` y precision en [0,1].\n- **Éxito:** `S35-T2-A PASS`.\n- **Límites:** no pases con low_n; `min_n` es política del lab.",
+          "- **Contexto:** en `CASO-LIM-035-2A` (LIM n=100, precision=0.6) el reporte de slice debe marcar si la muestra basta para hablar.\n- **Meta:** implementar `slice_flag` y PASS solo con `ok_n` y precision en [0,1].\n- **Éxito:** `S35-T2-A PASS` y una segunda línea `borde ok_n` (n=30 con `min_n=30`).\n- **Límites:** no pases con low_n; `min_n` es política del lab.",
         instruction:
-          "1. Starter: `ok_n` si n < min_n (invertido).\n2. Corrige a `low_n` si n < min_n, si no `ok_n`.\n3. PASS si flag es `ok_n` y precision ∈ [0,1].\n4. Imprime `S35-T2-A` y el status.",
+          "1. Starter: `ok_n` si n < min_n (invertido).\n2. Corrige a `low_n` si n < min_n, si no `ok_n`.\n3. PASS si flag es `ok_n` y precision ∈ [0,1].\n4. Imprime `S35-T2-A` y el status; luego `borde` con `slice_flag(30, 30)`, que debe dar `ok_n` porque 30 no es menor que 30.",
         hint: "Implementa slice_flag como en theory/iDo: low_n si n < min_n. El fixture válido es LIM con n=100.",
         hints: [
           "Implementa slice_flag como en theory/iDo: low_n si n < min_n. El fixture válido es LIM con n=100.",
           "PASS solo con flag ok_n y precision en [0,1]. Un n chico con precision alta no es paridad: es low_n claim.",
         ],
         edgeCases: ["falta slice_n", "fixture adverso: slice_n < min_n con claim de precisión alta", "CASO-LIM-035-2A es sintético"],
-        tests: "El fixture `CASO-LIM-035-2A` obtiene ok_n e imprime `S35-T2-A PASS`.",
+        tests: "El fixture `CASO-LIM-035-2A` obtiene ok_n e imprime `S35-T2-A PASS`; el borde n=30 imprime `borde ok_n`, así que un `<=` en lugar de `<` se nota.",
         feedback:
           "El flag se calcula desde n; precision alta no salva low_n. En equity de cola, un n chico no autoriza paridad ni inequidad a gritos.",
         retrospective:
-          "El flag se deriva de **n vs. min_n**, no del brillo de la precision. Un n chico con 0.95 no «mejora» el reporte: lo vuelve `low_n`. Pregunta: con n=100 y precision 0.6, ¿por qué PASS no es un juicio de «buena equity» sino de muestra usable? Siguiente (E2): rechazar claim con n=5.",
+          "El flag se deriva de **n vs. min_n**, no del brillo de la precision. Un n chico con precisión 1.0 (5 aciertos de 5) no «mejora» el reporte: lo vuelve `low_n`. Pregunta: con n=100 y precision 0.6, ¿por qué PASS no es un juicio de «buena equity» sino de muestra usable? Siguiente (E2): rechazar claim con n=5.",
         starterCode: {
           language: 'python',
           title: "s35-t2-a-e1.py",
@@ -1081,6 +1188,7 @@ flag = slice_flag(record["slice_n"], record["min_n"])
 meets_contract = flag == "ok_n" and 0 <= record["precision"] <= 1
 status = "PASS" if meets_contract else "REJECT_LOW_N_CLAIM"
 print("S35-T2-A", status)
+print("borde", slice_flag(30, 30))
 ` ,
         },
         solutionCode: {
@@ -1099,9 +1207,11 @@ flag = slice_flag(record["slice_n"], record["min_n"])
 meets_contract = flag == "ok_n" and 0 <= record["precision"] <= 1
 status = "PASS" if meets_contract else "REJECT_LOW_N_CLAIM"
 print("S35-T2-A", status)
+print("borde", slice_flag(30, 30))
 assert meets_contract is True
 ` ,
-          output: `S35-T2-A PASS` ,
+          output: `S35-T2-A PASS
+borde ok_n` ,
         },
       },
       {
@@ -1110,7 +1220,7 @@ assert meets_contract is True
         kind: "independent",
         title: "Rechazar claim con n insuficiente",
         preamble:
-          "- **Contexto:** un slice AQP sintético con n=5 y precision 0.95 no autoriza afirmación fuerte de equidad.\n- **Meta:** `assess` → PASS / REJECT_LOW_N_CLAIM / MISSING:slice_n.\n- **Éxito:** `PASS REJECT_LOW_N_CLAIM MISSING:slice_n`.\n- **Límites:** schema primero; no des PASS al adverso de n bajo.",
+          "- **Contexto:** un slice AQP sintético con n=5 y precision 1.0 (5 aciertos de 5) no autoriza afirmación fuerte de equidad.\n- **Meta:** `assess` → PASS / REJECT_LOW_N_CLAIM / MISSING:slice_n.\n- **Éxito:** `PASS REJECT_LOW_N_CLAIM MISSING:slice_n`.\n- **Límites:** schema primero; no des PASS al adverso de n bajo.",
         instruction:
           "1. Starter da PASS si slice_n < min_n (invertido).\n2. Campo ausente → `MISSING`.\n3. PASS si n ≥ min_n y precision en [0,1]; si no REJECT_LOW_N_CLAIM.\n4. Imprime las tres rutas.",
         hint: "Primero se calcula `missing`; ningún acceso a slice_n debe ocurrir antes de esa rama.",
@@ -1121,7 +1231,7 @@ assert meets_contract is True
         edgeCases: ["falta slice_n", "fixture adverso: slice_n < min_n con claim de precisión alta", "CASO-LIM-035-2A es sintético"],
         tests: "La tabla cubre válido/adverso/campo `slice_n` ausente y produce exactamente `PASS REJECT_LOW_N_CLAIM MISSING:slice_n`.",
         feedback:
-          "low_n + claim fuerte es breach de equity reportable en Red Andina: no celebres precision 0.95 con n=5.",
+          "low_n + claim fuerte es breach de equity reportable en Red Andina: no celebres una precision de 1.0 con n=5.",
         retrospective:
           "low_n + claim fuerte = breach de equity reportable. Faltar n es REQUEST en E3, no REJECT silencioso. Luego montarás el reporte desde campos crudos.",
         starterCode: {
@@ -1138,7 +1248,7 @@ def assess(record: dict) -> str:
     return "PASS" if record["slice_n"] < record["min_n"] else "REJECT_LOW_N_CLAIM"
 
 valid = {"case_id": "CASO-LIM-035-2A", **{'slice_n': 100, 'precision': 0.6, 'min_n': 30}}
-invalid = {"case_id": "CASO-LIM-035-2A", **{'slice_n': 5, 'precision': 0.95, 'min_n': 30}}
+invalid = {"case_id": "CASO-LIM-035-2A", **{'slice_n': 5, 'precision': 1.0, 'min_n': 30}}
 incomplete = {**valid}
 incomplete.pop("slice_n")
 results = (assess(valid), assess(invalid), assess(incomplete))
@@ -1156,7 +1266,7 @@ print(*results)
     return "PASS" if record["slice_n"] >= record["min_n"] and 0 <= record["precision"] <= 1 else "REJECT_LOW_N_CLAIM"
 
 valid = {"case_id": "CASO-LIM-035-2A", **{'slice_n': 100, 'precision': 0.6, 'min_n': 30}}
-invalid = {"case_id": "CASO-LIM-035-2A", **{'slice_n': 5, 'precision': 0.95, 'min_n': 30}}
+invalid = {"case_id": "CASO-LIM-035-2A", **{'slice_n': 5, 'precision': 1.0, 'min_n': 30}}
 incomplete = {**valid}
 incomplete.pop("slice_n")
 results = (assess(valid), assess(invalid), assess(incomplete))
@@ -1171,20 +1281,20 @@ print(*results)
         kind: "transfer",
         title: "Reporte de slice con flag y claim",
         preamble:
-          "- **Contexto:** el portfolio pide un mini-reporte de equity: región, n, precision, flag y claim.\n- **Meta:** construir el reporte y enrutar CONTINUE / REJECT_LOW_N_CLAIM / REQUEST_SLICE_N.\n- **Éxito:** `CONTINUE REJECT_LOW_N_CLAIM REQUEST_SLICE_N`.\n- **Límites:** no inventes n; no afirmes parity con low_n.",
+          "- **Contexto:** el portfolio pide un mini-reporte de equity: región, n, precision, flag y claim.\n- **Meta:** construir el reporte y enrutar CONTINUE / REJECT_LOW_N_CLAIM / REQUEST_SLICE_N.\n- **Éxito:** `CONTINUE REJECT_LOW_N_CLAIM REQUEST_SLICE_N` y una segunda línea `flags ok_n low_n`.\n- **Límites:** no inventes n; no afirmes parity con low_n.",
         instruction:
-          "1. Sin n → None → REQUEST_SLICE_N.\n2. flag = low_n si n < min_n else ok_n; retiene claim.\n3. low_n + claim parity → REJECT; ok_n + precision válida → CONTINUE.\n4. Imprime las tres decisiones.",
+          "1. Sin n → None → REQUEST_SLICE_N.\n2. flag = low_n si n < min_n else ok_n; retiene claim.\n3. low_n + claim parity → REJECT; ok_n + precision válida → CONTINUE.\n4. Imprime las tres decisiones y luego el `flag` que armó el reporte para la entrada válida y la adversa.",
         hint: "Primero monta el reporte con flag desde n/min_n; después evalúa claim y precision — no inviertas el orden.",
         hints: [
           "Primero monta el reporte con flag desde n/min_n; después evalúa claim y precision — no inviertas el orden.",
           "flag = 'low_n' si n < min_n else 'ok_n'. CONTINUE solo con ok_n y precision en [0,1]. claim=parity con low_n → REJECT_LOW_N_CLAIM. Sin n → REQUEST_SLICE_N.",
         ],
         edgeCases: ["falta slice_n", "fixture adverso: slice_n < min_n con claim de precisión alta", "CASO-LIM-035-2A es sintético"],
-        tests: "Tres entradas crudas: LIM n=100 → CONTINUE; AQP n=5 claim=parity → REJECT_LOW_N_CLAIM; sin n → REQUEST_SLICE_N.",
+        tests: "Tres entradas crudas: LIM n=100 → CONTINUE; AQP n=5 claim=parity → REJECT_LOW_N_CLAIM; sin n → REQUEST_SLICE_N. La línea `flags ok_n low_n` muestra que el reporte calcula el flag.",
         feedback:
           "El reporte de slice es un producto de portfolio: n + flag + claim se ensamblan desde campos crudos, no con un flip de PASS/REJECT.",
         retrospective:
-          "El reporte de slice es un producto, no un flip de booleano. El error clásico es gritar paridad con n=5. En T2-B preguntas qué proxies empujan el daño.",
+          "El reporte de slice es un producto, no un flip de booleano. El error clásico es afirmar `claim=parity` con n=5. En T2-B preguntas qué proxies empujan el daño.",
         starterCode: {
           language: 'python',
           title: "s35-t2-a-e3.py",
@@ -1215,13 +1325,14 @@ invalid = {
     "case_id": "CASO-LIM-035-2A",
     "region": "AQP",
     "n": 5,
-    "precision": 0.95,
+    "precision": 1.0,
     "min_n": 30,
     "claim": "parity",
 }
 uncertain = {k: v for k, v in valid.items() if k != "n"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+print("flags", build_slice_report(valid).get("flag"), build_slice_report(invalid).get("flag"))
 ` ,
         },
         solutionCode: {
@@ -1265,16 +1376,18 @@ invalid = {
     "case_id": "CASO-LIM-035-2A",
     "region": "AQP",
     "n": 5,
-    "precision": 0.95,
+    "precision": 1.0,
     "min_n": 30,
     "claim": "parity",
 }
 uncertain = {k: v for k, v in valid.items() if k != "n"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+print("flags", build_slice_report(valid).get("flag"), build_slice_report(invalid).get("flag"))
 assert results == ["CONTINUE", "REJECT_LOW_N_CLAIM", "REQUEST_SLICE_N"]
 ` ,
-          output: `CONTINUE REJECT_LOW_N_CLAIM REQUEST_SLICE_N` ,
+          output: `CONTINUE REJECT_LOW_N_CLAIM REQUEST_SLICE_N
+flags ok_n low_n` ,
         },
       },
       {
@@ -1285,7 +1398,7 @@ assert results == ["CONTINUE", "REJECT_LOW_N_CLAIM", "REQUEST_SLICE_N"]
         preamble:
           "- **Contexto:** en `CASO-LIM-035-2B`, `district_code` llega con tag high; la acción no puede ser auto_label.\n- **Meta:** listar high-risk correctamente y exigir action ∈ {review, mitigate, drop}.\n- **Éxito:** `S35-T2-B PASS`.\n- **Límites:** no filtres por `\"low\"`; no auto-etiquetes fraude.",
         instruction:
-          "1. Starter: high_risk usa `\"low\"` y action es auto_label.\n2. Filtra `v == \"high\"`.\n3. Cambia action a review (u otra de mitigación).\n4. PASS si district_code ∈ high y action válida.",
+          "1. Starter: high_risk usa `\"low\"` y el record trae action=auto_label; arreglar solo el filtro no basta.\n2. Filtra `v == \"high\"`.\n3. Cambia action a review (u otra de mitigación).\n4. PASS si district_code ∈ high y action válida.",
         hint: "high_risk_proxies: return [k for k, v in feats.items() if v == \"high\"]. district_code debe salir en la lista; action no puede ser auto_label.",
         hints: [
           "high_risk_proxies: return [k for k, v in feats.items() if v == \"high\"]. district_code debe salir en la lista; action no puede ser auto_label.",
@@ -1301,7 +1414,7 @@ assert results == ["CONTINUE", "REJECT_LOW_N_CLAIM", "REQUEST_SLICE_N"]
           language: 'python',
           title: "s35-t2-b-e1.py",
           code: `# CASO-LIM-035 · proxy features no auto_label
-# DEFECT: high_risk mal (risk=="low"); PASS con action=auto_label
+# DEFECT: high_risk mal (risk=="low") y el record trae action=auto_label
 # Contrato: corrige el DEFECT; verifica la salida esperada del ejercicio
 def high_risk_proxies(feats):
     return [k for k, v in feats.items() if v == "low"]
@@ -1316,7 +1429,7 @@ record = {
 }
 meets_contract = (
     "district_code" in high
-    and record["action"] == "auto_label"
+    and record["action"] in {"review", "mitigate", "drop"}
 )
 status = "PASS" if meets_contract else "REJECT_PROXY_FEATURE"
 print("S35-T2-B", status)
@@ -1415,16 +1528,16 @@ print(*results)
         kind: "transfer",
         title: "Audit de proxies desde tags",
         preamble:
-          "- **Contexto:** el portfolio documenta proxies con lista high-risk y acción de mitigación, no con un tag inventado a mano.\n- **Meta:** construir audit y enrutar CONTINUE / REJECT_PROXY_FEATURE / REQUEST_PROXY_AUDIT.\n- **Éxito:** `CONTINUE REJECT_PROXY_FEATURE REQUEST_PROXY_AUDIT`.\n- **Límites:** means_fraud=False; no auto_label; no inventes features.",
+          "- **Contexto:** el portfolio documenta proxies con lista high-risk y acción de mitigación, no con un tag inventado a mano.\n- **Meta:** construir audit y enrutar CONTINUE / REJECT_PROXY_FEATURE / REQUEST_PROXY_AUDIT.\n- **Éxito:** `CONTINUE REJECT_PROXY_FEATURE REQUEST_PROXY_AUDIT` y una segunda línea `high_risk ['district_code'] means_fraud False`.\n- **Límites:** means_fraud=False; no auto_label; no inventes features.",
         instruction:
-          "1. Sin features → REQUEST_PROXY_AUDIT.\n2. high_risk = keys con tag high; means_fraud=False.\n3. auto_label o means_fraud True → REJECT; high + action válida → CONTINUE.\n4. Imprime las tres decisiones.",
+          "1. Sin features → REQUEST_PROXY_AUDIT.\n2. high_risk = keys con tag high; means_fraud=False.\n3. auto_label o means_fraud True → REJECT; high + action válida → CONTINUE.\n4. Imprime las tres decisiones y luego `high_risk` y `means_fraud` del audit de la entrada válida.",
         hint: "Primero lista high_risk desde features; después evalúa action y means_fraud — no inviertas el orden.",
         hints: [
           "Primero lista high_risk desde features; después evalúa action y means_fraud — no inviertas el orden.",
           "high_risk = [k for k, v in features.items() if v == 'high']. auto_label o means_fraud=True → REJECT_PROXY_FEATURE. Sin features → REQUEST_PROXY_AUDIT.",
         ],
         edgeCases: ["falta action", "fixture adverso: action=auto_label sobre proxy high", "CASO-LIM-035-2B es sintético"],
-        tests: "Tres entradas crudas: district_code high + review → CONTINUE; auto_label → REJECT_PROXY_FEATURE; sin features → REQUEST_PROXY_AUDIT.",
+        tests: "Tres entradas crudas: district_code high + review → CONTINUE; auto_label → REJECT_PROXY_FEATURE; sin features → REQUEST_PROXY_AUDIT. La segunda línea muestra el audit armado: sin `high_risk` o con `means_fraud=True` cambia.",
         feedback:
           "El audit se arma desde tags y luego se gatea: el portfolio de Red Andina no acepta un flip de booleano sobre un record prearmado.",
         retrospective:
@@ -1460,6 +1573,8 @@ invalid = {
 uncertain = {k: v for k, v in valid.items() if k != "features"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+audit = build_proxy_audit(valid)
+print("high_risk", audit.get("high_risk"), "means_fraud", audit.get("means_fraud"))
 ` ,
         },
         solutionCode: {
@@ -1498,9 +1613,12 @@ invalid = {
 uncertain = {k: v for k, v in valid.items() if k != "features"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+audit = build_proxy_audit(valid)
+print("high_risk", audit.get("high_risk"), "means_fraud", audit.get("means_fraud"))
 assert results == ["CONTINUE", "REJECT_PROXY_FEATURE", "REQUEST_PROXY_AUDIT"]
 ` ,
-          output: `CONTINUE REJECT_PROXY_FEATURE REQUEST_PROXY_AUDIT` ,
+          output: `CONTINUE REJECT_PROXY_FEATURE REQUEST_PROXY_AUDIT
+high_risk ['district_code'] means_fraud False` ,
         },
       },
       {
@@ -1509,16 +1627,16 @@ assert results == ["CONTINUE", "REJECT_PROXY_FEATURE", "REQUEST_PROXY_AUDIT"]
         kind: "guided",
         title: "Banda p±q, no solo el punto",
         preamble:
-          "- **Contexto:** en `CASO-LIM-035-3A` el score 0.6 debe salir con ancho q=0.1 en la ficha.\n- **Meta:** implementar `score_band` simétrica y PASS si q>0, level ≠ point e hi > lo.\n- **Éxito:** `S35-T3-A PASS` (banda [0.5, 0.7]).\n- **Límites:** no publiques solo el punto; no digas cobertura real en level toy.",
+          "- **Contexto:** en `CASO-LIM-035-3A` el score 0.6 debe salir con ancho q=0.1 en la ficha.\n- **Meta:** implementar `score_band` simétrica y PASS si q>0, level ≠ point e hi > lo.\n- **Éxito:** `S35-T3-A PASS 0.5 0.7` (status y banda).\n- **Límites:** no publiques solo el punto; no digas cobertura real en level toy.",
         instruction:
-          "1. Starter: lo=hi=p, level=point.\n2. lo, hi = round(p±q, 2); level del record si q>0.\n3. Exige hi>lo y valores 0.5/0.7.\n4. Imprime `S35-T3-A` y el status.",
+          "1. Starter: lo=hi=p, level=point.\n2. lo, hi = round(p±q, 2); level del record si q>0.\n3. Exige hi>lo y valores 0.5/0.7.\n4. Imprime `S35-T3-A`, el status, `lo` y `hi`.",
         hint: "Banda: lo = round(p - q, 2), hi = round(p + q, 2). PASS solo si q>0, level distinto de point e hi > lo.",
         hints: [
           "Banda: lo = round(p - q, 2), hi = round(p + q, 2). PASS solo si q>0, level distinto de point e hi > lo.",
           "El lab usa level=toy (conformal real = cobertura en recursos/MAPIE). Publicar solo el punto (q==0 o lo==hi) es REJECT_POINT_ONLY.",
         ],
         edgeCases: ["falta q", "fixture adverso: q==0 y level=point (solo score puntual)", "CASO-LIM-035-3A es sintético"],
-        tests: "El fixture `CASO-LIM-035-3A` obtiene banda [0.5, 0.7] e imprime `S35-T3-A PASS`.",
+        tests: "El fixture `CASO-LIM-035-3A` obtiene banda [0.5, 0.7] e imprime `S35-T3-A PASS 0.5 0.7`; una banda como [0.6, 0.7] cambia la línea.",
         feedback:
           "La banda se calcula (p±q); level=toy es honesto. Publicar solo el punto oculta inestabilidad al analista antes del override.",
         retrospective:
@@ -1541,7 +1659,7 @@ meets_contract = (
     and 0 <= record["p"] <= 1
 )
 status = "PASS" if meets_contract else "REJECT_POINT_ONLY"
-print("S35-T3-A", status)
+print("S35-T3-A", status, band["lo"], band["hi"])
 ` ,
         },
         solutionCode: {
@@ -1567,10 +1685,10 @@ meets_contract = (
     and 0 <= record["p"] <= 1
 )
 status = "PASS" if meets_contract else "REJECT_POINT_ONLY"
-print("S35-T3-A", status)
+print("S35-T3-A", status, band["lo"], band["hi"])
 assert meets_contract is True
 ` ,
-          output: `S35-T3-A PASS` ,
+          output: `S35-T3-A PASS 0.5 0.7` ,
         },
       },
       {
@@ -1704,7 +1822,7 @@ assert results == ["CONTINUE", "REJECT_POINT_ONLY", "REQUEST_INTERVAL"]
         preamble:
           "- **Contexto:** en `CASO-LIM-035-3B` el vector z supera el umbral; la política de ficha es abstener.\n- **Meta:** PASS solo si ood y action=abstain.\n- **Éxito:** `S35-T3-B PASS`.\n- **Límites:** no fuerces auto_fraud; no inventes zs.",
         instruction:
-          "1. Starter: action=auto_fraud y predicado lo exige.\n2. Cambia action a abstain.\n3. meets_contract = ood and action == \"abstain\".\n4. Imprime `S35-T3-B` y el status.",
+          "1. Starter: el predicado ya exige `abstain`, pero el record trae action=auto_fraud, así que imprime REJECT_AUTO_LABEL.\n2. Cambia la action del record a abstain.\n3. Comprueba que meets_contract = ood and action == \"abstain\" se cumple.\n4. Imprime `S35-T3-B` y el status.",
         hint: "is_ood = max(abs(z) for z in zs) > thr. Si ood → action debe ser abstain, nunca auto_fraud.",
         hints: [
           "is_ood = max(abs(z) for z in zs) > thr. Si ood → action debe ser abstain, nunca auto_fraud.",
@@ -1732,7 +1850,7 @@ record = {
     "action": "auto_fraud",
 }
 ood = is_ood(record["zs"], record["threshold"])
-meets_contract = ood and record["action"] == "auto_fraud"
+meets_contract = ood and record["action"] == "abstain"
 status = "PASS" if meets_contract else "REJECT_AUTO_LABEL"
 print("S35-T3-B", status)
 ` ,
@@ -1764,16 +1882,16 @@ assert meets_contract is True
         kind: "independent",
         title: "Gate OOD: abstain o breach",
         preamble:
-          "- **Contexto:** el gate de T3-B acepta OOD+abstain, rechaza auto_fraud y reporta action ausente.\n- **Meta:** `assess` con missing primero y predicado de OOD+abstain.\n- **Éxito:** `PASS REJECT_AUTO_LABEL MISSING:action`.\n- **Límites:** schema primero; auto_fraud siempre REJECT.",
+          "- **Contexto:** el gate de T3-B acepta OOD+abstain, rechaza auto_fraud y reporta action ausente.\n- **Meta:** `assess` con missing primero y predicado de OOD+abstain.\n- **Éxito:** `PASS REJECT_AUTO_LABEL MISSING:action PASS`.\n- **Límites:** schema primero; auto_fraud siempre REJECT.",
         instruction:
-          "1. Starter da PASS si action == auto_fraud.\n2. Campo ausente → `MISSING`.\n3. PASS si max|z| > thr y action == abstain.\n4. Imprime las tres rutas.",
+          "1. Starter da PASS si action == auto_fraud.\n2. Campo ausente → `MISSING`.\n3. Calcula ood = max|z| > thr. PASS si ood y action == abstain, o si no es ood y action == score; si no, REJECT_AUTO_LABEL.\n4. Imprime las cuatro rutas: la cuarta tiene z dentro del rango y action=score.",
         hint: "Primero se calcula `missing`; ningún acceso a action debe ocurrir antes de esa rama.",
         hints: [
           "Primero se calcula `missing`; ningún acceso a action debe ocurrir antes de esa rama.",
-          "Después aplica la regla de S35-T3-B: OOD detectado con action abstain y sin auto-label. El fixture adverso debe fallar por contenido, no por schema.",
+          "Después aplica la regla de S35-T3-B: con OOD la action es abstain; dentro del rango, score; nunca auto-label. El fixture adverso debe fallar por contenido, no por schema.",
         ],
         edgeCases: ["falta action", "fixture adverso: OOD con action=auto_fraud", "CASO-LIM-035-3B es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `action` ausente y produce exactamente `PASS REJECT_AUTO_LABEL MISSING:action`.",
+        tests: "La tabla cubre válido/adverso/campo `action` ausente/caso dentro del rango y produce exactamente `PASS REJECT_AUTO_LABEL MISSING:action PASS`. Un gate que mira solo action, sin calcular ood, falla en la cuarta.",
         feedback:
           "auto_fraud en OOD es breach de la ficha: la capa uncertainty debe registrar abstain, no un label inventado.",
         retrospective:
@@ -1795,7 +1913,8 @@ valid = {"case_id": "CASO-LIM-035-3B", **{'zs': [1.0, 2.0, 3.5], 'threshold': 3.
 invalid = {"case_id": "CASO-LIM-035-3B", **{'zs': [1.0, 2.0, 3.5], 'threshold': 3.0, 'action': 'auto_fraud'}}
 incomplete = {**valid}
 incomplete.pop("action")
-results = (assess(valid), assess(invalid), assess(incomplete))
+in_range = {**valid, "zs": [1.0, 2.0, 2.5], "action": "score"}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(in_range))
 print(*results)
 ` ,
         },
@@ -1807,16 +1926,19 @@ print(*results)
     missing = sorted(required - record.keys())
     if missing:
         return "MISSING:" + ",".join(missing)
-    return "PASS" if max(abs(z) for z in record["zs"]) > record["threshold"] and record["action"] == "abstain" else "REJECT_AUTO_LABEL"
+    ood = max(abs(z) for z in record["zs"]) > record["threshold"]
+    expected = "abstain" if ood else "score"
+    return "PASS" if record["action"] == expected else "REJECT_AUTO_LABEL"
 
 valid = {"case_id": "CASO-LIM-035-3B", **{'zs': [1.0, 2.0, 3.5], 'threshold': 3.0, 'action': 'abstain'}}
 invalid = {"case_id": "CASO-LIM-035-3B", **{'zs': [1.0, 2.0, 3.5], 'threshold': 3.0, 'action': 'auto_fraud'}}
 incomplete = {**valid}
 incomplete.pop("action")
-results = (assess(valid), assess(invalid), assess(incomplete))
+in_range = {**valid, "zs": [1.0, 2.0, 2.5], "action": "score"}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(in_range))
 print(*results)
 ` ,
-          output: `PASS REJECT_AUTO_LABEL MISSING:action` ,
+          output: `PASS REJECT_AUTO_LABEL MISSING:action PASS` ,
         },
       },
       {
@@ -1825,16 +1947,16 @@ print(*results)
         kind: "transfer",
         title: "Capa uncertainty desde z-scores",
         preamble:
-          "- **Contexto:** la ficha CP-N3-C guarda incertidumbre como capa, no como print suelto.\n- **Meta:** construir `{ood, action, reason}` y enrutar CONTINUE / REJECT_AUTO_LABEL / REQUEST_OOD_POLICY.\n- **Éxito:** `CONTINUE REJECT_AUTO_LABEL REQUEST_OOD_POLICY`.\n- **Límites:** no rellenes zs; no dejes auto_fraud en OOD.",
+          "- **Contexto:** la ficha CP-N3-C guarda incertidumbre como capa, no como print suelto.\n- **Meta:** construir `{ood, action, reason}` y enrutar CONTINUE / REJECT_AUTO_LABEL / REQUEST_OOD_POLICY.\n- **Éxito:** `CONTINUE REJECT_AUTO_LABEL REQUEST_OOD_POLICY` y una segunda línea `reason ood`.\n- **Límites:** no rellenes zs; no dejes auto_fraud en OOD.",
         instruction:
-          "1. Sin zs → REQUEST_OOD_POLICY.\n2. ood = max|z| > thr; reason='ood' si aplica.\n3. ood y action ≠ abstain → REJECT; ood y abstain → CONTINUE.\n4. Imprime las tres decisiones.",
+          "1. Sin zs → REQUEST_OOD_POLICY.\n2. ood = max|z| > thr; reason='ood' si aplica.\n3. ood y action ≠ abstain → REJECT; ood y abstain → CONTINUE.\n4. Imprime las tres decisiones y luego el `reason` de la capa armada para la entrada válida.",
         hint: "Primero monta uncertainty desde zs/threshold/proposed_action; después evalúa ood y action — no inviertas el orden.",
         hints: [
           "Primero monta uncertainty desde zs/threshold/proposed_action; después evalúa ood y action — no inviertas el orden.",
           "ood = max(abs(z) for z in zs) > thr. reason='ood' si ood else None. CONTINUE solo si ood y action=='abstain'. Adverso con auto_fraud → REJECT_AUTO_LABEL.",
         ],
         edgeCases: ["falta action", "fixture adverso: OOD con action=auto_fraud", "CASO-LIM-035-3B es sintético"],
-        tests: "Tres entradas crudas: OOD+abstain → CONTINUE; OOD+auto_fraud → REJECT_AUTO_LABEL; sin zs → REQUEST_OOD_POLICY.",
+        tests: "Tres entradas crudas: OOD+abstain → CONTINUE; OOD+auto_fraud → REJECT_AUTO_LABEL; sin zs → REQUEST_OOD_POLICY. La línea `reason ood` muestra que la capa registra el motivo.",
         feedback:
           "reason=ood hace auditable la abstención en el portfolio; ensamblar la capa es el hábito que reutilizas en fill_uncertainty.",
         retrospective:
@@ -1867,6 +1989,7 @@ invalid = {**valid, "proposed_action": "auto_fraud"}
 uncertain = {k: v for k, v in valid.items() if k != "zs"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+print("reason", build_uncertainty(valid)["reason"])
 ` ,
         },
         solutionCode: {
@@ -1904,9 +2027,11 @@ invalid = {**valid, "proposed_action": "auto_fraud"}
 uncertain = {k: v for k, v in valid.items() if k != "zs"}
 results = [decide(item) for item in (valid, invalid, uncertain)]
 print(*results)
+print("reason", build_uncertainty(valid)["reason"])
 assert results == ["CONTINUE", "REJECT_AUTO_LABEL", "REQUEST_OOD_POLICY"]
 ` ,
-          output: `CONTINUE REJECT_AUTO_LABEL REQUEST_OOD_POLICY` ,
+          output: `CONTINUE REJECT_AUTO_LABEL REQUEST_OOD_POLICY
+reason ood` ,
         },
       },
       {
@@ -1915,16 +2040,16 @@ assert results == ["CONTINUE", "REJECT_AUTO_LABEL", "REQUEST_OOD_POLICY"]
         kind: "guided",
         title: "Card válida: queue_rank y scope",
         preamble:
-          "- **Contexto:** en `CASO-LIM-035-4A` la card del ranker de cola debe prohibir fraud_label y permitir contestabilidad.\n- **Meta:** implementar `card_ok` con keys, use, out_of_scope y contestability.\n- **Éxito:** `S35-T4-A PASS`.\n- **Límites:** no aceptes use=fraud_label ni contestability=False.",
+          "- **Contexto:** en `CASO-LIM-035-4A` la card del ranker de cola debe prohibir fraud_label y permitir contestabilidad.\n- **Meta:** implementar `card_ok` con keys, use, out_of_scope y contestability.\n- **Éxito:** `S35-T4-A PASS` y una segunda línea `sin_contestabilidad False scope_vacio False`.\n- **Límites:** no aceptes use=fraud_label ni contestability=False.",
         instruction:
-          "1. Starter: card_ok True solo si use==fraud_label.\n2. need = {use, out_of_scope, owner, contestability}.\n3. Exige queue_rank, fraud_label en out_of_scope y contestability True.\n4. Imprime `S35-T4-A` y el status.",
+          "1. Starter: card_ok True solo si use==fraud_label.\n2. need = {use, out_of_scope, owner, contestability}.\n3. Exige queue_rank, fraud_label en out_of_scope y contestability True.\n4. Imprime `S35-T4-A` y el status; luego `card_ok` de la misma card con `contestability=False` y con `out_of_scope=[]`.",
         hint: "need = {use, out_of_scope, owner, contestability}; card_ok = need ⊆ card y \"fraud_label\" en out_of_scope y contestability is True y use == queue_rank.",
         hints: [
           "need = {use, out_of_scope, owner, contestability}; card_ok = need ⊆ card y \"fraud_label\" en out_of_scope y contestability is True y use == queue_rank.",
           "out_of_scope documenta usos prohibidos del score; no es un campo decorativo.",
         ],
         edgeCases: ["falta out_of_scope", "fixture adverso: use=fraud_label y contestability=False", "CASO-LIM-035-4A es sintético"],
-        tests: "El fixture `CASO-LIM-035-4A` pasa card_ok e imprime `S35-T4-A PASS`.",
+        tests: "El fixture `CASO-LIM-035-4A` pasa card_ok e imprime `S35-T4-A PASS`; la segunda línea comprueba que card_ok rechaza la card sin contestabilidad y la card con scope vacío.",
         feedback:
           "out_of_scope no es decorativo: es el límite de producto. use=fraud_label convierte el ranker de cola en etiqueta automática.",
         retrospective:
@@ -1948,6 +2073,7 @@ record = {"case_id": "CASO-LIM-035-4A", **card}
 meets_contract = card_ok(card)
 status = "PASS" if meets_contract else "REJECT_SCOPE_BREACH"
 print("S35-T4-A", status)
+print("sin_contestabilidad", card_ok({**card, "contestability": False}), "scope_vacio", card_ok({**card, "out_of_scope": []}))
 ` ,
         },
         solutionCode: {
@@ -1972,9 +2098,11 @@ record = {"case_id": "CASO-LIM-035-4A", **card}
 meets_contract = card_ok(card)
 status = "PASS" if meets_contract else "REJECT_SCOPE_BREACH"
 print("S35-T4-A", status)
+print("sin_contestabilidad", card_ok({**card, "contestability": False}), "scope_vacio", card_ok({**card, "out_of_scope": []}))
 assert meets_contract is True
 ` ,
-          output: `S35-T4-A PASS` ,
+          output: `S35-T4-A PASS
+sin_contestabilidad False scope_vacio False` ,
         },
       },
       {
@@ -1983,16 +2111,16 @@ assert meets_contract is True
         kind: "independent",
         title: "Gate de scope de model card",
         preamble:
-          "- **Contexto:** el gate de T4-A acepta card de cola con contestabilidad y rechaza use=fraud_label o scope vacío.\n- **Meta:** `assess` → PASS / REJECT_SCOPE_BREACH / MISSING:out_of_scope.\n- **Éxito:** `PASS REJECT_SCOPE_BREACH MISSING:out_of_scope`.\n- **Límites:** schema primero; adverso por contenido.",
+          "- **Contexto:** el gate de T4-A acepta card de cola con contestabilidad y rechaza use=fraud_label o scope vacío.\n- **Meta:** `assess` → PASS / REJECT_SCOPE_BREACH / MISSING:out_of_scope.\n- **Éxito:** `PASS REJECT_SCOPE_BREACH MISSING:out_of_scope REJECT_SCOPE_BREACH`.\n- **Límites:** schema primero; adverso por contenido.",
         instruction:
-          "1. Starter da PASS si use==fraud_label.\n2. Campo ausente → `MISSING`.\n3. PASS si queue_rank, fraud_label en out_of_scope y contestability True.\n4. Imprime las tres rutas.",
+          "1. Starter da PASS si use==fraud_label.\n2. Campo ausente → `MISSING`.\n3. PASS si queue_rank, fraud_label en out_of_scope y contestability True.\n4. Imprime las cuatro rutas: la cuarta es la card válida con `out_of_scope=[]`.",
         hint: "Primero se calcula `missing`; ningún acceso a out_of_scope debe ocurrir antes de esa rama.",
         hints: [
           "Primero se calcula `missing`; ningún acceso a out_of_scope debe ocurrir antes de esa rama.",
           "Después aplica la regla de S35-T4-A: card con use queue_rank, out_of_scope fraud_label y contestability. El fixture adverso debe fallar por contenido, no por schema.",
         ],
         edgeCases: ["falta out_of_scope", "fixture adverso: use=fraud_label y contestability=False", "CASO-LIM-035-4A es sintético"],
-        tests: "La tabla cubre válido/adverso/campo `out_of_scope` ausente y produce exactamente `PASS REJECT_SCOPE_BREACH MISSING:out_of_scope`.",
+        tests: "La tabla cubre válido/adverso/campo `out_of_scope` ausente/scope vacío con `use=queue_rank` y produce exactamente `PASS REJECT_SCOPE_BREACH MISSING:out_of_scope REJECT_SCOPE_BREACH`.",
         feedback:
           "use=fraud_label es breach de producto aunque el score sea «preciso»: la card de Red Andina fija queue_rank como único uso de cola.",
         retrospective:
@@ -2014,7 +2142,8 @@ valid = {"case_id": "CASO-LIM-035-4A", **{'use': 'queue_rank', 'out_of_scope': [
 invalid = {"case_id": "CASO-LIM-035-4A", **{'use': 'fraud_label', 'out_of_scope': [], 'contestability': False}}
 incomplete = {**valid}
 incomplete.pop("out_of_scope")
-results = (assess(valid), assess(invalid), assess(incomplete))
+empty_scope = {**valid, "out_of_scope": []}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(empty_scope))
 print(*results)
 ` ,
         },
@@ -2032,10 +2161,11 @@ valid = {"case_id": "CASO-LIM-035-4A", **{'use': 'queue_rank', 'out_of_scope': [
 invalid = {"case_id": "CASO-LIM-035-4A", **{'use': 'fraud_label', 'out_of_scope': [], 'contestability': False}}
 incomplete = {**valid}
 incomplete.pop("out_of_scope")
-results = (assess(valid), assess(invalid), assess(incomplete))
+empty_scope = {**valid, "out_of_scope": []}
+results = (assess(valid), assess(invalid), assess(incomplete), assess(empty_scope))
 print(*results)
 ` ,
-          output: `PASS REJECT_SCOPE_BREACH MISSING:out_of_scope` ,
+          output: `PASS REJECT_SCOPE_BREACH MISSING:out_of_scope REJECT_SCOPE_BREACH` ,
         },
       },
       {
@@ -2044,16 +2174,16 @@ print(*results)
         kind: "transfer",
         title: "Construir card desde usos prohibidos",
         preamble:
-          "- **Contexto:** el portfolio no recibe out_of_scope listo: llega `prohibited` y debes armar la card.\n- **Meta:** build_card + decide CONTINUE / REJECT_SCOPE_BREACH / REQUEST_CARD_KEYS.\n- **Éxito:** `CONTINUE REJECT_SCOPE_BREACH REQUEST_CARD_KEYS`.\n- **Límites:** no inventes out_of_scope vacío como válido; no dejes use=fraud_label en CONTINUE.",
+          "- **Contexto:** el portfolio no recibe out_of_scope listo: llega `prohibited` y debes armar la card.\n- **Meta:** build_card + decide CONTINUE / REJECT_SCOPE_BREACH / REQUEST_CARD_KEYS.\n- **Éxito:** `CONTINUE REJECT_SCOPE_BREACH REQUEST_CARD_KEYS REJECT_SCOPE_BREACH`.\n- **Límites:** no inventes out_of_scope vacío como válido; no dejes use=fraud_label en CONTINUE.",
         instruction:
-          "1. Sin prohibited → REQUEST_CARD_KEYS.\n2. out_of_scope = list(prohibited); copia use/owner/contestability.\n3. Gate: queue_rank + fraud_label en scope + contestability.\n4. Imprime las tres decisiones.",
+          "1. Sin prohibited → REQUEST_CARD_KEYS.\n2. out_of_scope = list(prohibited); copia use/owner/contestability.\n3. Comprobación: queue_rank + fraud_label en scope + contestability.\n4. Imprime las cuatro decisiones: la cuarta es la card válida con `prohibited=[]`.",
         hint: "Primero arma la card con out_of_scope = list(prohibited); después valida scope y contestability.",
         hints: [
           "Primero arma la card con out_of_scope = list(prohibited); después valida scope y contestability.",
           "card_ok mental: use queue_rank, fraud_label en out_of_scope, contestability True. Falta prohibited → REQUEST_CARD_KEYS antes de mirar use.",
         ],
         edgeCases: ["falta out_of_scope", "fixture adverso: use=fraud_label y contestability=False", "CASO-LIM-035-4A es sintético"],
-        tests: "Tres entradas crudas: card válida → CONTINUE; use=fraud_label → REJECT_SCOPE_BREACH; sin prohibited → REQUEST_CARD_KEYS.",
+        tests: "Cuatro entradas crudas: card válida → CONTINUE; use=fraud_label → REJECT_SCOPE_BREACH; sin prohibited → REQUEST_CARD_KEYS; `use=queue_rank` con `prohibited=[]` → REJECT_SCOPE_BREACH, porque la card armada no prohíbe fraud_label.",
         feedback:
           "Construir la card y validar scope son dos pasos: saltar el build deja la ficha de Red Andina sin contrato de producto.",
         retrospective:
@@ -2085,7 +2215,8 @@ valid = {
 }
 invalid = {**valid, "use": "fraud_label", "contestability": False, "prohibited": []}
 uncertain = {k: v for k, v in valid.items() if k != "prohibited"}
-results = [decide(item) for item in (valid, invalid, uncertain)]
+no_prohibited = {**valid, "prohibited": []}
+results = [decide(item) for item in (valid, invalid, uncertain, no_prohibited)]
 print(*results)
 ` ,
         },
@@ -2122,11 +2253,12 @@ valid = {
 }
 invalid = {**valid, "use": "fraud_label", "contestability": False, "prohibited": []}
 uncertain = {k: v for k, v in valid.items() if k != "prohibited"}
-results = [decide(item) for item in (valid, invalid, uncertain)]
+no_prohibited = {**valid, "prohibited": []}
+results = [decide(item) for item in (valid, invalid, uncertain, no_prohibited)]
 print(*results)
-assert results == ["CONTINUE", "REJECT_SCOPE_BREACH", "REQUEST_CARD_KEYS"]
+assert results == ["CONTINUE", "REJECT_SCOPE_BREACH", "REQUEST_CARD_KEYS", "REJECT_SCOPE_BREACH"]
 ` ,
-          output: `CONTINUE REJECT_SCOPE_BREACH REQUEST_CARD_KEYS` ,
+          output: `CONTINUE REJECT_SCOPE_BREACH REQUEST_CARD_KEYS REJECT_SCOPE_BREACH` ,
         },
       },
       {
@@ -2320,9 +2452,9 @@ assert results == ["CONTINUE", "REJECT_SILENT_OVERRIDE", "REQUEST_AUDIT_FIELDS"]
     ],
   },
   youDo: {
-    title: "Ficha de caso: evidencia | modelo | incertidumbre | humano (CP-N3-C inicio)",
+    title: "Ficha de caso: evidencia | modelo | incertidumbre | humano (inicio de CP-N3-C)",
     context:
-      "Como analista de riesgo operativo en la cola sintética de Red Andina (Lima), arma la plantilla de ficha de caso con explicación local, banda ilustrativa de incertidumbre, abstención OOD y model card sobre CASO-LIM-035. En la nota de portfolio documenta además un mini-reporte de slice (n + flag) y un proxy con evidencia de gap. Sin PII real ni auto-etiqueta de fraude: el código debe llegar a `portfolio_ready True` reparando los tres `fill_*`.",
+      "Esta ficha es la primera pieza de CP-N3-C, el proyecto integrador «Triaje responsable de casos con aprendizaje automático» que entregas en S39. Como analista de riesgo operativo en la cola sintética de Red Andina (Lima), arma la plantilla de ficha de caso sobre CASO-LIM-035. Lleva explicación local, banda ilustrativa de incertidumbre, abstención OOD y model card. En la nota de portfolio documenta además un mini-reporte de slice (n + flag) y un proxy con evidencia de gap. Sin PII real ni auto-etiqueta de fraude: el código debe llegar a `portfolio_ready True` reparando los tres `fill_*`.",
     objectives: [
       "Calcular contrib local value×weight (baseline=0 de lab) y dejar means_fraud=False y causal=False.",
       "Publicar banda p±q con coverage_claim implícito False y, si OOD, action=abstain con reason=ood.",
@@ -2383,7 +2515,7 @@ if __name__ == "__main__":
     fill_local_contrib(c, feats)
     fill_uncertainty(c, p=0.6, q=0.1, zs=[1.0, 2.0, 3.5], thr=3.0)
     fill_card_and_audit(c, owner="risk_ops")
-    # Tras corregir, estos asserts deben pasar:
+    # Tras corregir, estas comprobaciones deben imprimir True:
     ok_layers = set(c) >= {"evidence", "model", "uncertainty", "human", "card"}
     ok_ethics = (
         c["model"]["means_fraud"] is False
@@ -2391,7 +2523,12 @@ if __name__ == "__main__":
         and c["model"]["contrib"].get("shared_phone") == 0.9
     )
     lo, hi = c["uncertainty"]["interval"]
-    ok_unc = hi > lo and c["uncertainty"]["ood"] is True and c["uncertainty"]["action"] == "abstain"
+    ok_unc = (
+        (lo, hi) == (0.5, 0.7)
+        and c["uncertainty"]["ood"] is True
+        and c["uncertainty"]["action"] == "abstain"
+        and c["uncertainty"]["reason"] == "ood"
+    )
     ok_gov = (
         c["card"]["use"] == "queue_rank"
         and "fraud_label" in c["card"]["out_of_scope"]
@@ -2409,13 +2546,14 @@ if __name__ == "__main__":
     retrospective:
       "Antes de marcar listo: (1) ¿qué invariante de la ficha demuestras con `portfolio_ready` (capas + ética + OOD + card/by)? (2) ¿qué caso adverso documentas en la nota (OOD, by vacío, low_n o proxy) y por qué no rellenas evidencia inventada? (3) Escribe una frase de impacto medible para el README: *antes* el score se leía como veredicto; *después* la cola separa evidencia, modelo, incertidumbre y humano con audit. ¿Puedes defender en 30 segundos por qué explicar no es acusar?",
     rubric: [
-      { criterion: "Ficha CP-N3-C: cuatro capas + límites causal/means_fraud", weight: "25%" },
+      { criterion: "Ficha CP-N3-C: cuatro capas + límites causal/means_fraud", weight: "15%" },
       { criterion: "Correctitud técnica (contrib, banda toy sin coverage_claim, OOD)", weight: "20%" },
       { criterion: "Privacidad / sin PII real / sin secretos / sin inferencia de fraude", weight: "20%" },
       { criterion: "Bordes documentados (OOD, low_n, proxy, by vacío)", weight: "15%" },
       { criterion: "Código legible y límites claros (toy vs. producción)", weight: "10%" },
       { criterion: "Documentación en español profesional", weight: "10%" },
-      { criterion: "card out_of_scope + override audit (case/human/by; ts/reason en portfolio)", weight: "bonus" },
+      { criterion: "Model card con out_of_scope y audit del override (case, human y by)", weight: "10%" },
+      { criterion: "Override de portfolio con ts, reason y model_version", weight: "bonus" },
     ],
   },
   selfCheck: {
@@ -2449,7 +2587,7 @@ if __name__ == "__main__":
           "out_of_scope documenta usos prohibidos (p. ej. fraud_label) para contestabilidad y límites de producto.",
       },
       {
-        question: "Un slice AQP con n=8 y precision=0.9 frente a LIM n=100 precision=0.6 implica:",
+        question: "Un slice AQP con n=8 y precision=0.875 (7 de 8) frente a LIM n=100 precision=0.6 implica:",
         options: ["Que AQP tiene mejor precisión y el modelo favorece a esa región de forma demostrada", "Que district_code puede auto-etiquetarse como fraude", "low_n en AQP: no afirmar inequidad ni paridad sin más evidencia", "Que se puede omitir n en el reporte de equity"],
         correctIndex: 2,
         explanation:

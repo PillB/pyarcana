@@ -40,7 +40,8 @@ class AssertionsSayWhatFailed(unittest.TestCase):
                          "the checker flagged an assertion that carries a message")
 
     def test_proposal12_section_tests_have_no_weak_assertion(self) -> None:
-        files = sorted(HERE.glob("test_proposal12_*.py"))
+        # Proposal 16 (S28 to S52) follows the same rule as proposal 12.
+        files = sorted(HERE.glob("test_proposal12_*.py")) + sorted(HERE.glob("test_proposal16_*.py"))
         self.assertGreater(len(files), 0, f"no test_proposal12_*.py found next to {HERE}; the scan checked nothing")
         offenders = [f"{f.name}:{line} {call}" for f in files
                      for line, call in weak_assertions(f.read_text(encoding="utf-8"))]
