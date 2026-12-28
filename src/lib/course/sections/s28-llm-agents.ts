@@ -1962,7 +1962,7 @@ if __name__ == "__main__":
       },
       {
         question: "Actualizar un golden con drift sin revisión es:",
-        options: ["Buena práctica de velocidad en CI porque el job vuelve a verde", "Riesgo de ocultar regresiones de matching al reescribir el contrato", "Obligatorio en cada merge del matcher", "Irrelevante si el job sale verde la mayoría de las veces durante la semana"],
+        options: ["Buena práctica de velocidad en CI, porque el job vuelve a verde enseguida", "Riesgo de ocultar regresiones de matching al reescribir el contrato", "Obligatorio en cada merge del matcher", "Irrelevante si el job sale verde la mayoría de las veces durante la semana"],
         correctIndex: 1,
         explanation:
           "La reconciliación debe ser aprobada por un humano con nota de cambio: sin revisión, el golden deja de proteger el contrato y esconde bugs de matching.",
@@ -1976,7 +1976,7 @@ if __name__ == "__main__":
       },
       {
         question: "Flakes en la suite que bloquea merge del ER se manejan:",
-        options: ["Con determinismo (seed/reloj/sort) y fallo de job si persisten", "Reintentando el job hasta que pase y marcando el test como inestable en el tablero", "Subiendo reintentos a 100 sin root-cause", "Borrando el test que molesta al pipeline"],
+        options: ["Con determinismo (seed/reloj/sort) y fallo de job si persisten", "Reintentando el job hasta que pase y marcando el test como inestable en el tablero", "Subiendo reintentos a 100 sin root-cause", "Borrando el test que molesta al pipeline hasta que alguien lo reescriba"],
         correctIndex: 0,
         explanation:
           "Un CI determinista es el resultado de S28: seed fija, reloj inyectado, orden estable. Reintentar sin root-cause o borrar el test no es fix; la cuarentena documentada es el último recurso.",
