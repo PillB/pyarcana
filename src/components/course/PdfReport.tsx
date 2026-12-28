@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/hooks/use-toast'
-import { COURSE_SECTIONS } from '@/lib/course'
 import { SUB_STEPS, useProgressStore } from '@/lib/progress-store'
 import {
   MIN_SECTIONS_FOR_PROGRESS_RECORD,
@@ -59,13 +58,61 @@ interface PdfReportProps {
   onClose: () => void
 }
 
-/**
- * The label of each section in the document: its number and its short title, read from the course
- * itself so a renamed or rewritten section cannot keep an old label here.
- */
-export const SECTION_NAMES: Record<string, string> = Object.fromEntries(
-  COURSE_SECTIONS.map((s) => [s.id, `${s.index}. ${s.shortTitle}`]),
-)
+export const SECTION_NAMES: Record<string, string> = {
+  setup: '1. Entorno',
+  basics: '2. Valores y tipos',
+  "decisions-rules": '3. Reglas',
+  "iteration-summaries": '4. Iteración',
+  "functions-contracts": '5. Funciones',
+  collections: '6. Colecciones',
+  "text-unicode-regex": '7. Texto & Unicode',
+  "files-ingestion": '8. Archivos & ETL',
+  "exceptions-logging": '9. Excepciones',
+  "modules-packaging-cli": '10. Módulos & CLI',
+  "oop-domain": '11. OOP dominio',
+  "apis-sql-geo": '12. APIs · SQL · Geo',
+  "evidence-dashboard": '13. Evidence Dashboard',
+  security: '14. NumPy vectorizado',
+  "stdlib-deep": '15. Pandas ingesta',
+  "wxpython-gui": '16. Calidad de datos',
+  packaging: '17. Joins · groupby · cierre',
+  "data-engineering": '18. EDA e incertidumbre',
+  "databases-orm": '19. Viz accesible',
+  rag: '20. Excel factory',
+  fastapi: '21. Reportes trazables',
+  "rapidfuzz-entity": '22. Email y aprobación',
+  "computer-vision": '23. Playwright RPA',
+  "rpa-advanced": '24. OCR Document AI',
+  "streamlit-dashboards": '25. IA endpoints y prompts',
+  "integrator-phase1": '26. VP RPA + AI Analyst',
+  "async-concurrency": '27. Pytest y contratos',
+  "llm-agents": '28. Propiedades e integración',
+  mlops: '29. SQL almacén ER',
+  "security-infra": '30. ER probabilístico',
+  "streaming-data": '31. Grafos y evidencia',
+  microservices: '32. Features sin leakage',
+  "advanced-models": '33. Baselines ML responsables',
+  "cv-ai-integration": '34. Métricas y umbrales',
+  "system-design": '35. Explicabilidad y equidad',
+  "ai-apis-advanced": '36. Clustering y anomalías',
+  "dbt-bigquery": '37. Profiling y rendimiento',
+  "performance-extreme": '38. Concurrencia y resiliencia',
+  "integrator-phase2": '39. Case Triage N3',
+  "architecture-ddd-decisions": '40. Arquitectura y DDD',
+  "llm-finetuning": '41. API FastAPI',
+  "graph-rag": '42. Schemas y seguridad',
+  llmops: '43. Contenedores',
+  multimodal: '44. CI/CD supply chain',
+  iac: '45. Cloud y colas',
+  "gpu-computing": '46. Data eng producción',
+  opensource: '47. MLOps serving',
+  "ai-governance": '48. RAG con evidencia',
+  "data-contracts": '49. Agentes y tools',
+  "tech-leadership": '50. Evals y red team',
+  "integrator-final": '51. Obs y UX copiloto',
+  "career-strategy": '52. Capstone FINAL',
+
+}
 
 /** The course's section ids, in order: what every completion figure in this file counts against. */
 const SECTION_IDS = Object.keys(SECTION_NAMES)
