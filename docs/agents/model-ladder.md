@@ -36,8 +36,14 @@ fixed cascade (Bouchard, 2026). The ladder below therefore learns by task class.
    of frozen.
 2. **What counts as a failure, and so hands the task up.**
    - An independent verifier's own run fails: tests, `tsc`, a mutation it re-runs, or an empty
-     diff where work was required.
-   - A reviewer's blocker or major finding survives a second agent's attempt to refute it.
+     diff where work was required. A verdict passes only when it says `ok` and names no failure
+     kind; a contradictory verdict, such as `ok` with `empty_diff`, counts as the failure it
+     names, so an inconsistent answer can never pass the work as done.
+   - A reviewer's blocker or major finding survives a second agent's attempt to refute it. Only
+     a refuter that answers "not real" dismisses a finding, and only one that answers at all
+     confirms it. A refuter that returns nothing or fails has not judged the finding either way,
+     so the review counts as a check that could not run (below): the finding is never dismissed,
+     and an outage is never read as a content failure that re-runs the drafter.
    - The structured output fails after the harness has used up its own retries.
    - The agent breaks an explicit stop condition of its task.
 3. **What never hands the task up.**
@@ -48,10 +54,21 @@ fixed cascade (Bouchard, 2026). The ladder below therefore learns by task class.
      model would hit the same wall. On 2026-10-18 a weekly usage limit was read as a capability
      failure, and every queued task climbed to Opus for nothing; the ladder now stops on the first
      such failure.
-   - A worktree-budget refusal, or an infrastructure stall, resumes on the same model, because a
-     bigger model would hit the same missing directory.
+   - A worktree-budget refusal, an infrastructure stall, or a transport failure of the agent
+     call itself (a timeout, a reset connection, a 5xx) gets one more try on the same model, and
+     then the run stops, because a bigger model would hit the same missing directory or the same
+     outage. The retry belongs to that failure: once a call comes back, a later timeout gets its
+     own retry. An error the ladder does not recognise stops the run too, rather than buying a
+     bigger model on a guess: only an output that cannot satisfy its schema counts as a
+     capability signature.
    - A question that only the owner can answer goes to the owner.
-   - A minor finding is fixed on the same model.
+   - A minor finding goes back to the drafter once, on the same model; minors still left after
+     that pass are returned with the result, never dropped.
+   - A verifier, reviewer or refuter that fails on a transport error or an unusable output is
+     retried once against the same report; the drafter never runs again because a check had an
+     outage, since its work (a Codex run, a commit) may not be safe to repeat. If the check still
+     cannot run, the run stops, and a check that hits a limit, is aborted or returns nothing
+     stops it at once, as the first point of this list says.
 4. **How many tries each model gets.** A model gets two tries when its first failure is about the
    content, meaning a wrong fix that the failure text can correct. It gets one try when the failure
    is a capability signature: a schema failure, returning while its own long process still runs, or
@@ -60,11 +77,14 @@ fixed cascade (Bouchard, 2026). The ladder below therefore learns by task class.
 5. **Effort before the owner, at the top only.** Opus runs at its default effort and retries at
    `xhigh` before the task goes to the owner with its evidence. Below Opus, a hand-up is a model
    change.
-6. **The verifier is one level up, and independent.** A Haiku drafter gets a Sonnet verifier and
-   reviewer, a Sonnet drafter an Opus one, and an Opus drafter another Opus. The verifier works in
-   its own small worktree and re-runs at least one of the drafter's claimed mutations.
-7. **Every hand-up carries the evidence.** The next model receives the verified failure text and
-   the branch the last attempt left, and continues from there instead of starting over.
+6. **The verifier is one level up, independent, and required.** A Haiku drafter gets a Sonnet
+   verifier and reviewer, a Sonnet drafter an Opus one, and an Opus drafter another Opus. The
+   verifier works in its own small worktree and re-runs at least one of the drafter's claimed
+   mutations. A task given without verifier checks is refused before any work: the ladder never
+   passes work on the drafter's word.
+7. **Every hand-up carries the evidence.** Each attempt's record keeps the branch, commits and
+   evidence file its report named, and the next model's prompt lists them with the verified
+   failure text, so it continues from that work instead of starting over.
 8. **Every attempt is recorded.** One ledger line per attempt holds the class, model, attempt,
    verdict and cause, and the ledger decides class promotions. Each pull request body names the
    model and attempt that produced its work.
@@ -100,13 +120,22 @@ run and reproduce them:
   directory and the starting model the ledger gives that class. It is a workflow-runtime script,
   not application code, which is why it sits under `docs/` (outside ESLint and `tsc`) and is not
   run by CI.
-- **`model-ladder/recreation-tests.json`** holds the four recreation tests as `args` objects, each
-  with its expected outcome. Two must hand up: an agent call whose output cannot satisfy its schema
-  (`schemaThrowOn`), and an agent that reports done without doing the work, which the verifier
-  answers with `empty_diff` (`skipWorkOn`). Two must stop after one attempt, with no hand-up: an
-  agent call that fails on a usage limit (`throwOn`), and a harness that returns nothing
-  (`nullOn`). Replace `<EVIDENCE_DIR>` with a scratch directory, run each one, and compare the
-  returned `outcome` and `attempts` with `expect`. The last two call no agent, so they cost nothing.
+- **`model-ladder/recreation-tests.json`** holds the fourteen recreation tests as `args` objects,
+  each with its expected outcome. Three must hand up: an agent call whose output cannot satisfy
+  its schema (`schemaThrowOn`), an agent that reports done without doing the work, which the
+  verifier answers with `empty_diff` (`skipWorkOn`), and a verifier whose verdict says `ok` while
+  it names `empty_diff`. Three must stop without a hand-up: an agent call that fails on a usage
+  limit (`throwOn`), a harness that returns nothing (`nullOn`), and an unrecognised error. One
+  must retry the same model once and then stop: a transport failure; and one must give a second
+  transport failure, after a call that came back, its own retry (`throwOnAttempt`). Two must stop
+  rather than re-draft when a serious finding's refuters cannot answer: one returns nothing
+  (`refuteOn: "null"`) and one times out (`refuteOn` with the error text). One must carry each
+  attempt's branch and commits into the next attempt's record (`reportOn`, `verifyOn`), one must
+  refuse a task that has no verifier, one must send minor findings back for one same-model repair
+  pass and return what is left, and one must retry a verifier that timed out without running the
+  drafter again (`verifyThrowOnce`). Replace `<EVIDENCE_DIR>` with a scratch directory, run each
+  one, and compare the returned `outcome` and `attempts` with `expect`. All but the first two
+  call no agent, so they cost nothing.
 - **`model-ladder/ledger.jsonl`** is the ledger, one line per attempt. A session appends its lines
   and commits them with the pull request whose work they record; the promotions table above is
   read from it.
