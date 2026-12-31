@@ -443,6 +443,52 @@ const MIGRATION_9 = [
   "CREATE INDEX IF NOT EXISTS idx_qa_sessions_last_active ON qa_sessions (last_active_at)"
 ];
 
+/**
+ * Tester verifications (report-verify.mjs, owner request 2026-11-19): whether one tester could
+ * reproduce a report, or found it fixed on a retest, on which build. One row per (report, account), so checking again replaces
+ * the caller's answer. Deleted with the report (retention.mjs) and with the verifier (privacy.mjs).
+ */
+const MIGRATION_10 = [
+  `CREATE TABLE IF NOT EXISTS report_verifications (
+     report_id TEXT NOT NULL REFERENCES reports (id),
+     account_id TEXT NOT NULL REFERENCES accounts (id),
+     result TEXT NOT NULL CHECK (result IN ('reproduced', 'not_reproduced', 'fixed')),
+     note TEXT,
+     deployment_sha TEXT,
+     created_at INTEGER NOT NULL,
+     updated_at INTEGER NOT NULL,
+     PRIMARY KEY (report_id, account_id)
+   ) WITHOUT ROWID`,
+  "CREATE INDEX IF NOT EXISTS idx_report_verifications_account ON report_verifications (account_id)"
+];
+
+/**
+ * Optimistic lock on a subscription (2026-11-25, state-machine audit): every ledger write
+ * moves `version` from the value it read to the next one in a compare-and-set that writes NULL
+ * when the row moved on, and the NOT NULL constraint aborts the whole D1 batch. Two webhooks
+ * for one subscription can no longer both apply from the same read: without it a cancel and an
+ * older past_due racing left the row past_due (a cancelled subscription brought back) with its
+ * provider time moved backwards (ledger.mjs applyChange, tests/ledger-concurrency.test.mjs).
+ * A constraint, not a trigger: D1 documents that a failing statement rolls back the batch,
+ * and a constraint is the one abort the docs and SQLite both guarantee.
+ */
+const MIGRATION_11 = ["ALTER TABLE subscriptions ADD COLUMN version INTEGER NOT NULL DEFAULT 0"];
+
+/**
+ * Migration 12 (Workers/D1 audit 2026-12-08): reconciliation records what happened, not just that
+ * it tried. reconciled_at now means "the provider last gave a definitive answer"; the new
+ * reconcile_attempted_at orders the queue (so a row that keeps failing still takes turns with the
+ * others instead of starving them) and reconcile_failures counts failed attempts in a row, so a
+ * row that fails RECONCILE_POISON_AFTER times goes to the back and is named in the log
+ * (reconcile.mjs). Additive columns with defaults: old code ignores them.
+ */
+const MIGRATION_12 = [
+  "ALTER TABLE checkouts ADD COLUMN reconcile_attempted_at INTEGER",
+  "ALTER TABLE checkouts ADD COLUMN reconcile_failures INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE subscriptions ADD COLUMN reconcile_attempted_at INTEGER",
+  "ALTER TABLE subscriptions ADD COLUMN reconcile_failures INTEGER NOT NULL DEFAULT 0"
+];
+
 /** Every migration, in order. Append only; never edit a shipped one. */
 export const MIGRATIONS = [
   { version: 1, statements: MIGRATION_1 },
@@ -453,7 +499,10 @@ export const MIGRATIONS = [
   { version: 6, statements: MIGRATION_6 },
   { version: 7, statements: MIGRATION_7 },
   { version: 8, statements: MIGRATION_8 },
-  { version: 9, statements: MIGRATION_9 }
+  { version: 9, statements: MIGRATION_9 },
+  { version: 10, statements: MIGRATION_10 },
+  { version: 11, statements: MIGRATION_11 },
+  { version: 12, statements: MIGRATION_12 }
 ];
 
 /** The version a fully migrated database reports. */

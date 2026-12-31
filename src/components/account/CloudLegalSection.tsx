@@ -4,13 +4,14 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { CLOUD_CONFIG, normalizeOrigin, type CloudConfig, type LaunchStage } from '@/lib/cloud/config'
 import { supportContact } from '@/lib/cloud/billing-ui'
-import { adNetwork, controllerOf, legalBlocks, processors, type LegalBlock, type LegalKind } from '@/lib/cloud/legal-content'
+import { adNetwork, controllerOf, holderIsCompany, legalBlocks, processors, type LegalBlock, type LegalKind } from '@/lib/cloud/legal-content'
 import { useCloudStage } from '@/lib/cloud/hooks'
 import { CLOUD_SESSION_KEY } from '@/lib/cloud/session'
 import { CONSENT_KEY, MEASUREMENT_ID_KEY } from '@/lib/cloud/consent'
 import { QA_MODE_KEY } from '@/lib/cloud/qa-mode'
 import { QA_SESSION_KEY } from '@/lib/qa-session-stats'
 import { CHANGES_KEY } from '@/lib/cloud/progress-merge'
+import { THEORY_CHECKPOINTS_KEY } from '@/lib/theory-checkpoints'
 import { ARCHIVE_PREFIX } from '@/lib/cloud/progress-sync'
 import { MS_PENDING_KEY } from '@/lib/cloud/oidc'
 import { INTENT_KEY } from '@/lib/cloud/intent'
@@ -18,7 +19,7 @@ import { CONSENT_SENT_KEY } from '@/lib/cloud/consent-sync'
 import { GRANDFATHER_KEY } from '@/lib/cloud/gate'
 import { SURVEY_CAP_KEY } from '@/lib/cloud/surveys'
 import { SEEN_KEY } from '@/lib/cloud/experiments'
-import { ACCOUNT_ARMS_KEY, BOUND_KEY } from '@/lib/cloud/measurement'
+import { ACCOUNT_ARMS_KEY, BOUND_KEY, EXPERIMENTS_CACHE_KEY } from '@/lib/cloud/measurement'
 import { ADSENSE_OPTIN_KEY } from '@/lib/cloud/ad-slot'
 import { NUDGE_KEY, PERSIST_KEY } from '@/lib/cloud/storage-resilience'
 import { TRIAL_CARD_DISMISSED_KEY } from './TrialSoftCard'
@@ -46,10 +47,13 @@ export function storageDisclosure(cfg: CloudConfig): StorageGroup[] {
       group: 'necessary',
       items: [
         { key: CLOUD_SESSION_KEY, text: 'legalc.key.session' },
+        { key: THEORY_CHECKPOINTS_KEY, text: 'legalc.key.theoryParts' },
         { key: CHANGES_KEY, text: 'legalc.key.changes' },
         { key: `${ARCHIVE_PREFIX}*`, text: 'legalc.key.archive' },
         { key: MS_PENDING_KEY, text: 'legalc.key.msPending', tabOnly: true },
         { key: INTENT_KEY, text: 'legalc.key.intent', tabOnly: true },
+        // Public: the list carries no id and is kept before any consent, like the request it saves.
+        { key: EXPERIMENTS_CACHE_KEY, text: 'legalc.key.expList', tabOnly: true },
         { key: CONSENT_KEY, text: 'legalc.key.consent' },
         { key: CONSENT_SENT_KEY, text: 'legalc.key.consentSent' },
         { key: GRANDFATHER_KEY, text: 'legalc.key.grandfather' },
@@ -83,7 +87,9 @@ export function storageDisclosure(cfg: CloudConfig): StorageGroup[] {
 function Controller({ cfg, tr }: { cfg: CloudConfig; tr: Tr }) {
   const c = controllerOf(cfg)
   if (!c) return <p>{tr('legalc.controller.pending', { email: cfg.legal.supportEmail || '—' })}</p>
-  return <p>{tr('legalc.controller.body', { name: c.name, ruc: c.ruc ?? '—', address: c.address ?? '—', email: c.email ?? '—' })}</p>
+  const vars = { name: c.name, ruc: c.ruc ?? '', address: c.address ?? '—', email: c.email ?? '—' }
+  const body = tr(c.ruc ? 'legalc.controller.body' : 'legalc.controller.bodyNoRuc', vars)
+  return <p>{holderIsCompany(c) ? body : `${body} ${tr('legalc.controller.interim')}`}</p>
 }
 
 function Processors({ cfg, tr }: { cfg: CloudConfig; tr: Tr }) {

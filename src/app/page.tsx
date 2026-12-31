@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, Moon, Sun, Github, ArrowLeft, ShieldCheck, BookOpen, FileText, Network, CreditCard, Boxes, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,9 @@ import { LanguageToggle } from '@/components/course/LanguageToggle'
 import { PricingPage } from '@/components/course/PricingPage'
 import { FamiliarityDashboard } from '@/components/course/FamiliarityDashboard'
 import { CapstonesPage } from '@/components/course/CapstonesPage'
+import { SetupIntro } from '@/components/setup/SetupIntro'
+import { WebTrackView } from '@/components/tracks/WebTrackView'
+import { followCourseProgressInOtherTabs } from '@/lib/progress-cross-tab'
 import { InteractiveTour, PYARCANA_TOUR_STORAGE_KEY } from '@/components/course/InteractiveTour'
 import { AccountButton } from '@/components/account/AccountButton'
 import { AccountDialog } from '@/components/account/AccountDialog'
@@ -29,12 +33,27 @@ import { MovedBanner } from '@/components/account/MovedBanner'
 import { SurveyPrompt } from '@/components/account/SurveyPrompt'
 import { TrialSoftCard } from '@/components/account/TrialSoftCard'
 import { openCloudAccount } from '@/components/account/runtime'
-import { useServerProgressSync, SUB_STEPS, type SubStep } from '@/lib/progress-store'
+import { useServerProgressSync, type SubStep } from '@/lib/progress-store'
 import { COURSE_META, COURSE_SECTIONS } from '@/lib/course'
 import { IS_STATIC_SITE } from '@/lib/runtime-mode'
-import { renameSectionId } from '@/lib/section-id-migrations'
+import {
+  coursePathFor,
+  courseRootPath,
+  findCourseSection,
+  isSessionZeroPath,
+  isSubStep,
+  parseCourseHash,
+  resolveCourseSectionId as resolveId,
+  sessionZeroRoute,
+  type CourseView,
+  WEB_TRACK_HASH,
+} from '@/lib/course/hash-route'
+import { SETUP_PARTS } from '@/lib/setup/content'
+
+const SETUP_PART_IDS = SETUP_PARTS.map((p) => p.id)
 import { t, useI18n } from '@/lib/i18n'
 import { riseIn } from '@/lib/entrance'
+import { useDrawerKeyboard } from '@/hooks/use-drawer-keyboard'
 
 // The old Firebase sign-in (AuthModal, UserMenu) belongs to the server edition only. On the static
 // site it can never run: UserMenu renders nothing without Firebase settings, and every path that
@@ -48,29 +67,36 @@ const firebaseAuthUi: FirebaseAuthUi | null =
 const AuthModal = firebaseAuthUi?.AuthModal ?? null
 const UserMenu = firebaseAuthUi?.UserMenu ?? null
 
-type View = 'home' | 'section' | 'resources' | 'admin' | 'familiarity' | 'pricing' | 'capstones'
+type View = CourseView
 
-function isSubStep(value: unknown): value is SubStep {
-  return typeof value === 'string' && (SUB_STEPS as readonly string[]).includes(value)
+/**
+ * The hash for a section and tab: `#basics` for Teoría (the links people already have), and
+ * `#basics/ido` for the others, so a reload or a shared link reopens the same tab. syncFromHash
+ * already reads this form; nothing wrote it, so a reload on Yo hago fell back to Teoría.
+ */
+function stepHash(id: string, step: SubStep): string {
+  return step === 'theory' ? id : `${id}/${step}`
 }
 
 function resolveCourseSectionId(id: string): string {
-  const sMatch = /^S(\d{2})$/i.exec(id)
-  if (!sMatch) {
-    // The section id is also the URL hash, so a link someone bookmarked before the slugs were
-    // renamed must still land on the right section instead of silently falling back to home.
-    return renameSectionId(id)
-  }
-  const idx = parseInt(sMatch[1], 10)
-  const found = COURSE_SECTIONS.find((s) => s.index === idx)
-  return found ? found.id : id
+  return resolveId(id, COURSE_SECTIONS)
 }
 
+/**
+ * The course shell: sidebar, both top bars, the view, the footer. src/app/empezar/page.tsx renders
+ * this same component, so Sesión 0 opens inside the shell like every section instead of as a bare
+ * page with no header or menu (Pablo, 25 Nov 2026). The path picks the first view, which keeps the
+ * prerendered /empezar HTML on Sesión 0 for readers without JavaScript and for search engines.
+ */
 export default function Home() {
-  const [view, setView] = useState<View>('home')
+  const pathname = usePathname() ?? '/'
+  const [view, setView] = useState<View>(() => (isSessionZeroPath(pathname) ? 'session0' : 'home'))
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null)
   const [activeSubStep, setActiveSubStep] = useState<SubStep>('theory')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const drawerRef = useRef<HTMLElement | null>(null)
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null)
+  useDrawerKeyboard(sidebarOpen, () => setSidebarOpen(false), drawerRef, menuButtonRef)
   const [authOpen, setAuthOpen] = useState(false)
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login')
   const [glossaryOpen, setGlossaryOpen] = useState(false)
@@ -86,62 +112,70 @@ export default function Home() {
 
   // Sync progress from server when user is logged in
   useServerProgressSync()
+  // Another tab completed a section: show it here too (src/lib/progress-cross-tab.ts).
+  useEffect(() => followCourseProgressInOtherTabs(window), [])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true)
 
-    // Show the first-visit interactive tour for new users.
-    let tourTimer: number | undefined
-    try {
-      if (localStorage.getItem(PYARCANA_TOUR_STORAGE_KEY) !== '1') {
-        // Defer slightly so layout settles and tour targets are present.
-        tourTimer = window.setTimeout(() => setTourOpen(true), 400)
-      }
-    } catch {
-      // localStorage unavailable — skip the tour.
-    }
 
     // Sync with URL hash for shareable links (also on hashchange for SPA navigations)
     const syncFromHash = () => {
-      const hash = window.location.hash.slice(1)
-      if (hash === 'resources') {
-        setView('resources')
-        setActiveSectionId(null)
-      } else if (hash === 'admin' && !IS_STATIC_SITE) {
-        setView('admin')
-        setActiveSectionId(null)
-      } else if (hash === 'familiarity') {
-        setView('familiarity')
-        setActiveSectionId(null)
-      } else if (hash === 'capstones') {
-        setView('capstones')
-        setActiveSectionId(null)
-      } else if (hash === 'pricing' && !IS_STATIC_SITE) {
-        setView('pricing')
-        setActiveSectionId(null)
-      } else if (hash === 'home' || hash === '') {
-        setView('home')
-        setActiveSectionId(null)
-      } else {
-        const [rawId, rawStep] = hash.split('/')
-        const resolvedId = resolveCourseSectionId(rawId)
-        const section = COURSE_SECTIONS.find((s) => s.id === resolvedId)
-        if (section) {
-          setActiveSectionId(section.id)
-          setActiveSubStep(isSubStep(rawStep) ? rawStep : 'theory')
-          setView('section')
-        }
+      // On /empezar an empty hash or a part anchor (#python) is Sesión 0 itself; any other hash is
+      // a course route. This is parseCourseLocation (hash-route.ts), where both halves are tested.
+      const route =
+        sessionZeroRoute(window.location.pathname, window.location.hash, SETUP_PART_IDS) ??
+        parseCourseHash(window.location.hash, COURSE_SECTIONS, IS_STATIC_SITE)
+      if (!route) {
+        // Keep the current view rather than guess; say why, for whoever reads the console.
+        console.warn(`[pyarcana] the link ${JSON.stringify(window.location.hash)} names no view or section; staying on the current view`)
+        return
       }
+      if (route.view === 'section') {
+        setActiveSectionId(route.sectionId)
+        setActiveSubStep(route.step)
+      } else {
+        setActiveSectionId(null)
+      }
+      setView(route.view)
     }
 
     syncFromHash()
     window.addEventListener('hashchange', syncFromHash)
     return () => {
-      if (tourTimer !== undefined) window.clearTimeout(tourTimer)
       window.removeEventListener('hashchange', syncFromHash)
     }
   }, [])
+
+  // Show the first-visit interactive tour for new users, once per page load.
+  // Not over Sesión 0: whoever opens /empezar is installing programs, and the tour walks the
+  // course they cannot use yet. It is offered on the first view that is not Sesión 0, so a learner
+  // who starts at /empezar gets it when «Ir a la Sección 1» or the menu takes them into the course
+  // in place, without a reload (Codex review on PR 190).
+  // The timer outlives view changes (the hash router switches view right after mount); only
+  // unmounting cancels it.
+  const tourOffered = useRef(false)
+  const tourTimer = useRef<number | undefined>(undefined)
+  useEffect(
+    () => () => {
+      window.clearTimeout(tourTimer.current)
+      tourOffered.current = false
+    },
+    [],
+  )
+  useEffect(() => {
+    if (tourOffered.current || view === 'session0') return
+    tourOffered.current = true
+    try {
+      if (localStorage.getItem(PYARCANA_TOUR_STORAGE_KEY) !== '1') {
+        // Defer slightly so layout settles and tour targets are present.
+        tourTimer.current = window.setTimeout(() => setTourOpen(true), 400)
+      }
+    } catch {
+      // localStorage unavailable — skip the tour.
+    }
+  }, [view])
 
   // Armed one commit after the effect above, so the view it restores from the
   // hash (#capstones, #S05) is shown as it loads instead of fading in from 0.
@@ -152,10 +186,41 @@ export default function Home() {
 
   const updateUrl = (id: string | null, newView: View) => {
     if (typeof window === 'undefined') return
-    const hash = newView === 'home' ? '' : newView === 'resources' ? 'resources' : newView === 'admin' ? 'admin' : newView === 'familiarity' ? 'familiarity' : newView === 'capstones' ? 'capstones' : id || ''
-    const newUrl = hash ? `${window.location.pathname}#${hash}` : window.location.pathname
+    const hash = newView === 'home' ? '' : newView === 'resources' ? 'resources' : newView === 'admin' ? 'admin' : newView === 'familiarity' ? 'familiarity' : newView === 'capstones' ? 'capstones' : newView === 'webtrack' ? WEB_TRACK_HASH : id || ''
+    // The path follows the view too: /empezar for Sesión 0, the course root for the rest.
+    const path = coursePathFor(newView, window.location.pathname)
+    const newUrl = hash ? `${path}#${hash}` : path
     window.history.replaceState(null, '', newUrl)
   }
+
+  // Keep the open tab in the URL (#basics/ido), however it was chosen: tab, sidebar, ← →.
+  // A link to /empezar from inside the shell (the dashboard card, the Section 1 banner) is a Next.js
+  // navigation. When the URL was rewritten from /empezar to the course root by a view change, Next
+  // still holds the /empezar page, so it keeps this component mounted and only the path changes:
+  // without this the click left the old view on screen under the /empezar address.
+  const lastPathname = useRef(pathname)
+  useEffect(() => {
+    if (lastPathname.current === pathname) return
+    lastPathname.current = pathname
+    if (isSessionZeroPath(pathname)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setActiveSectionId(null)
+      setView('session0')
+    }
+  }, [pathname])
+
+  useEffect(() => {
+    if (view !== 'section' || !activeSectionId || typeof window === 'undefined') return
+    // Keep the section as the link spelled it (#S05 stays #S05): only the tab part changes.
+    // Rewriting it to the slug changed the location a QA report captures (static_first_paint).
+    const [written] = window.location.hash.slice(1).split('/')
+    const base = written && resolveCourseSectionId(written) === activeSectionId ? written : activeSectionId
+    const want = `#${stepHash(base, activeSubStep)}`
+    // /empezar#basics opens Section 2; the address moves to the course root, where a section lives.
+    if (window.location.hash !== want || isSessionZeroPath(window.location.pathname)) {
+      window.history.replaceState(null, '', `${courseRootPath(window.location.pathname)}${window.location.search}${want}`)
+    }
+  }, [view, activeSectionId, activeSubStep])
 
   const handleSelectSection = (id: string, subStep?: SubStep) => {
     // Snapshot scroll of the section we are leaving so return can resume.
@@ -179,7 +244,15 @@ export default function Home() {
     } else {
       // Accept both slug IDs ("setup") and S## IDs ("S04") from the capstones
       // catalog gateSection field. Map S## to the section with matching index.
-      const resolvedId = resolveCourseSectionId(id)
+      const target = findCourseSection(id, COURSE_SECTIONS)
+      if (!target) {
+        // A section id no section has (a drifted capstone gateSection, tour step or glossary
+        // link) used to set view 'section' with nothing to render: a blank page. Stay put.
+        console.error(`[pyarcana] no section has the id ${JSON.stringify(id)}; staying on the current view`)
+        setSidebarOpen(false)
+        return
+      }
+      const resolvedId = target.id
       const nextStep: SubStep = isSubStep(subStep) ? subStep : 'theory'
       setActiveSectionId(resolvedId)
       setActiveSubStep(nextStep)
@@ -211,6 +284,30 @@ export default function Home() {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
+  }
+
+  // Sesión 0 opens in place, like a section: the shell stays, only the view and the URL change.
+  const handleOpenSessionZero = () => {
+    if (typeof window !== 'undefined' && activeSectionId) {
+      sessionStorage.setItem(`pyarcana:sectionScroll:${activeSectionId}`, String(window.scrollY || 0))
+    }
+    setView('session0')
+    setActiveSectionId(null)
+    updateUrl(null, 'session0')
+    setSidebarOpen(false)
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // The web track opens in place too, from the menu entry beside Sesión 0.
+  const handleOpenWebTrack = () => {
+    if (typeof window !== 'undefined' && activeSectionId) {
+      sessionStorage.setItem(`pyarcana:sectionScroll:${activeSectionId}`, String(window.scrollY || 0))
+    }
+    setView('webtrack')
+    setActiveSectionId(null)
+    updateUrl(null, 'webtrack')
+    setSidebarOpen(false)
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleOpenAuth = (tab: 'login' | 'register' = 'login') => {
@@ -274,6 +371,8 @@ export default function Home() {
           activeSectionId={activeSectionId}
           onSelectSection={handleSelectSection}
           onHome={handleHome}
+          onOpenSessionZero={handleOpenSessionZero}
+          onOpenWebTrack={handleOpenWebTrack}
           view={view}
         />
       </aside>
@@ -290,6 +389,7 @@ export default function Home() {
               className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
+              ref={drawerRef}
               initial={{ x: -320 }}
               animate={{ x: 0 }}
               exit={{ x: -320 }}
@@ -301,6 +401,8 @@ export default function Home() {
                 activeSectionId={activeSectionId}
                 onSelectSection={handleSelectSection}
                 onHome={handleHome}
+                onOpenSessionZero={handleOpenSessionZero}
+          onOpenWebTrack={handleOpenWebTrack}
                 view={view}
               />
             </motion.aside>
@@ -316,6 +418,7 @@ export default function Home() {
           <Button
             variant="ghost"
             size="icon"
+            ref={menuButtonRef}
             onClick={() => setSidebarOpen(true)}
             className="shrink-0 lg:hidden"
             aria-label={tr('nav.menu')}
@@ -390,6 +493,9 @@ export default function Home() {
             <div className="min-w-0 truncate text-sm text-muted-foreground">
               {view === 'home' && tr('nav.home')}
               {view === 'resources' && tr('nav.resources')}
+              {/* Every view names itself here; #familiarity used to leave the crumb empty. */}
+              {view === 'familiarity' && 'Familiarity'}
+              {view === 'webtrack' && tr('nav.webTrack')}
               {view === 'capstones' && (
                 <span className="flex items-center gap-1">
                   <Boxes className="h-3.5 w-3.5 text-primary" />
@@ -400,6 +506,11 @@ export default function Home() {
                 <span className="flex items-center gap-1">
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                   <span className="text-primary font-medium">{tr('admin.title')}</span>
+                </span>
+              )}
+              {view === 'session0' && (
+                <span>
+                  {tr('sidebar.session0.title')} · <span className="text-foreground">{tr('sidebar.session0.tagline')}</span>
                 </span>
               )}
               {view === 'section' && activeSection && (
@@ -549,6 +660,8 @@ export default function Home() {
               />
             )}
             {!IS_STATIC_SITE && view === 'admin' && <AdminDashboard />}
+            {view === 'session0' && <SetupIntro onContinue={() => handleSelectSection('S01')} />}
+            {view === 'webtrack' && <WebTrackView />}
             {view === 'familiarity' && <FamiliarityDashboard animateEntrance={animateViewChanges} />}
             {view === 'capstones' && (
               <CapstonesPage animateEntrance={animateViewChanges} onOpenSection={handleSelectSection} />
@@ -583,13 +696,9 @@ export default function Home() {
                     section={activeSection}
                     activeSubStep={activeSubStep}
                     onActiveSubStepChange={setActiveSubStep}
-                    hasPrev={activeIndex > 0}
-                    hasNext={activeIndex < COURSE_SECTIONS.length - 1}
-                    onPrev={() => activeIndex > 0 && handleSelectSection(COURSE_SECTIONS[activeIndex - 1].id)}
-                    onNext={() =>
-                      activeIndex < COURSE_SECTIONS.length - 1 &&
-                      handleSelectSection(COURSE_SECTIONS[activeIndex + 1].id)
-                    }
+                    sections={COURSE_SECTIONS}
+                    position={activeIndex}
+                    onSelectSection={handleSelectSection}
                     onOpenAuth={() => handleOpenAuth('login')}
                   />
                 </EntitlementGate>

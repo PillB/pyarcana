@@ -65,6 +65,8 @@ export type EvidenceTier =
 
 /** Tier minimums per credential type (per §5 of the assessment validity report). */
 export const TIER_MIN_FOR_COMPETENCY = TIER_YOU_DO
+// Not read by the engine: a capstone's activities are checked at You Do tier (evidenceTierMinimum), and the defense
+// through its own `defense` component floor (proposal 12, BADGE types.ts TIER_MIN_FOR_CAPSTONE).
 export const TIER_MIN_FOR_CAPSTONE = TIER_DEFENSE
 
 // ---------------------------------------------------------------------------

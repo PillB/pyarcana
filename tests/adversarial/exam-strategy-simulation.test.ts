@@ -79,29 +79,71 @@ const PASSABLE = 0.05
 //
 // Every bank: the key is the longest option in 1165 of 1248 questions, and every bank passes all
 // 1000 learners. The fix is distractors as long and as specific as the key, never a trimmed key.
-const BANKS_PASSABLE_BY_LONGEST_OWED = [
-  'advanced-models', 'ai-apis-advanced', 'ai-governance',
-  'architecture-ddd-decisions', 'async-concurrency', 'basics', 'career-strategy', 'collections',
-  'computer-vision', 'cv-ai-integration', 'data-contracts', 'data-engineering', 'databases-orm',
-  'dbt-bigquery', 'decisions-rules', 'exceptions-logging', 'fastapi',
-  'files-ingestion', 'functions-contracts', 'gpu-computing', 'graph-rag', 'iac',
-  'integrator-final', 'integrator-phase1', 'integrator-phase2', 'iteration-summaries',
-  'llm-agents', 'llm-finetuning', 'llmops', 'microservices', 'mlops',
-  'multimodal', 'oop-domain', 'opensource', 'packaging', 'performance-extreme', 'rag',
-  'rapidfuzz-entity', 'rpa-advanced', 'security', 'security-infra', 'setup', 'stdlib-deep',
-  'streaming-data', 'streamlit-dashboards', 'system-design', 'tech-leadership',
-  'text-unicode-regex', 'wxpython-gui',
+//
+// Paid 2026-11-17 by proposal 10 S02: nine basics items got distractors at least as long as the
+// key, and basics leaves the "longest" list. 48 -> 47.
+//
+// Paid 2026-11-17 by proposal 10 S05: the boundaries item in functions-contracts got distractors
+// longer than the key, and functions-contracts leaves the "longest" list. 47 -> 46.
+//
+// Paid 2026-11-18 by proposal 10 S11: the oop-domain keys now sit at every length rank (4, 6, 7
+// and 7 of 24, longest to shortest), and oop-domain leaves the "longest" list. 46 -> 45.
+// Paid 2026-12-25 by proposal 16: S28 (llm-agents), S29 (mlops), S30 (security-infra), S31
+// (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) rewrote their banks so the key sits
+// at every length rank (6/6/6/6), and all six leave the "longest" list. 31 -> 25.
+// 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 25 -> 18.
+// 2026-12-25, proposal 16 batch 3 (S41 to S46): 18 -> 12.
+// 2026-12-25, proposal 16 S47-S52: 12 -> 6.
+const BANKS_PASSABLE_BY_LONGEST_OWED: string[] = [
+  'collections', 'exceptions-logging', 'files-ingestion', 'iteration-summaries', 'setup',
+  'text-unicode-regex',
 ]
-// Five of these sit within about two standard errors (0.7 points each at 1000 learners) of the 5%
+// Five of these sat within about two standard errors (0.7 points each at 1000 learners) of the 5%
 // line: advanced-models, architecture-ddd-decisions, dbt-bigquery, fastapi and wxpython-gui, at
-// 5.8-6.5%. A change to how the draw consumes randomness can move one across it; that is a
+// 5.8-6.5%; wxpython-gui and fastapi have since left (proposal 12 S16, S21). A change to how the draw consumes randomness can move one across it; that is a
 // re-measurement, not a regression, and the commit that updates the list should say so. The test
 // prints the banks near the line on every run.
-const BANKS_PASSABLE_BY_CLANG_OWED = [
-  'advanced-models', 'architecture-ddd-decisions', 'async-concurrency',
-  'collections', 'databases-orm', 'dbt-bigquery', 'decisions-rules',
-  'fastapi', 'iteration-summaries', 'oop-domain', 'rag', 'setup',
-  'streamlit-dashboards', 'text-unicode-regex', 'wxpython-gui',
+// 2026-11-18, proposal 10 S11: oop-domain leaves (4.1%, near the line) after its distractors were
+// rewritten. 14 -> 13.
+// 2026-11-21, proposal 12 S14: security (NumPy) leaves "longest" after all 72 distractors were
+// rewritten as misconceptions; its keys sit at each length rank on 6 of 24. 45 -> 44.
+// 2026-11-21, proposal 12 S15: stdlib-deep (pandas) leaves "longest" the same way; its key was
+// longest on 23 of 24 and now sits at each length rank on 6 of 24. 44 -> 43.
+// 2026-11-21, proposal 12 S16: wxpython-gui (data quality) leaves "longest" and "clang" after all
+// 72 distractors were rewritten as misconceptions; its keys sit at each length rank on 6 of 24.
+// 43 -> 42 longest, 13 -> 12 clang.
+// 2026-11-25, proposal 12 S17: packaging (joins, reshape, groupby) leaves "longest"; its key was
+// longest on 24 of 24 and now sits at each length rank on 6 of 24. 42 -> 41.
+// 2026-11-25, proposal 12 S18: data-engineering (EDA and uncertainty) leaves "longest" the same way.
+// 41 -> 40.
+// 2026-11-25, proposal 12 S19: databases-orm (visualization and accessibility) leaves "longest"
+// and "clang" after all 24 items were rewritten; its keys sit at each length rank on 6 of 24.
+// 40 -> 39 longest, 12 -> 11 clang.
+// 2026-11-25, proposal 12 S20: rag (Excel automation) leaves "longest" and "clang" the same way.
+// 39 -> 38 longest, 11 -> 10 clang.
+// 2026-11-25, proposal 12 S21: fastapi (documents and traceable reports) leaves "longest" and
+// "clang" after all 24 items were rewritten; its keys sit at each length rank on 6 of 24.
+// 38 -> 37 longest, 10 -> 9 clang.
+// 2026-11-25, proposal 12 S22: rapidfuzz-entity (email and human approval) leaves "longest" the same
+// way. 37 -> 36.
+// 2026-11-25, proposal 12 S23: computer-vision (browser RPA with Playwright) leaves "longest" the
+// same way; a first draft of its bank joined "clang" (8.0%) until four distractors took the stem
+// word the key shared. 36 -> 35.
+// 2026-11-25, proposal 12 S24: rpa-advanced (OCR and Document AI) leaves "longest" the same
+// way, with no clang cue after one distractor took the stem word the key shared. 35 -> 34.
+// 2026-11-25, proposal 12 S25: streamlit-dashboards (AI assistant) leaves "longest" and "clang"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and three draft
+// keys that shared the most stem words were reworded. 34 -> 33 longest, 9 -> 8 clang.
+// 2026-11-25, proposal 12 S26: integrator-phase1 (orchestration and the VP) leaves "longest" the
+// same way, after one distractor took the stem word the key shared. 33 -> 32.
+// 2026-11-25, proposal 12 S27: async-concurrency (pytest strategy) leaves "longest" and "clang"
+// after all 24 items were rewritten; its keys sit at each length rank on 6 of 24, and two draft
+// keys that shared a stem word were reworded. 32 -> 31 longest, 8 -> 7 clang.
+// 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 7 -> 4.
+// 2026-12-25, proposal 16 batch 3 (S41 to S46): 4 -> 4.
+// 2026-12-25, proposal 16 S47-S52: 4 -> 4.
+const BANKS_PASSABLE_BY_CLANG_OWED: string[] = [
+  'collections', 'iteration-summaries', 'setup', 'text-unicode-regex',
 ]
 // Every key in these two banks contains its concept's slug.
 const BANKS_PASSABLE_BY_SLUG_OWED: string[] = []
@@ -114,7 +156,11 @@ const BANKS_PASSABLE_BY_SHORTEST_OWED: string[] = []
 // apis-sql-geo (6.1%) until four keys moved. modules-packaging-cli (S10) passes it at 5.5%, from
 // the S10 round's rebalancing; it is owed here, not fixed in plan PR 9.
 const BANKS_PASSABLE_BY_SECOND_SHORTEST_OWED: string[] = []
-const BANKS_PASSABLE_BY_SECOND_LONGEST_OWED = ['modules-packaging-cli']
+// 2026-11-18, proposal 10 S11 round: modules-packaging-cli leaves. The S10 round (#165) had
+// lengthened one distractor past the key on every item, which made the key second-longest in 17
+// of 24 and let "second-longest" pass 100% of learners; this list hid that because the bank was
+// already on it. The keys now sit at every rank (3, 7, 7 and 7 of 24). 1 -> 0.
+const BANKS_PASSABLE_BY_SECOND_LONGEST_OWED: string[] = []
 
 // ---------------------------------------------------------------------------------------------
 // The learner

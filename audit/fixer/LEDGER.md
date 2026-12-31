@@ -8,7 +8,7 @@ Every box is computed from an artifact, never hand-ticked. Regenerate with
 | `findings` | codex round applied, registry findings closed | 5/52 |
 | `redaction` | grammar and redaction pass applied | 8/52 |
 | `concepts` | load-bearing concepts have their own subtopic (D3) | 0/52 |
-| `figures` | at least two figures carrying real teaching (D4) | 44/52 |
+| `figures` | at least two figures carrying real teaching (D4) | 45/52 |
 | `vocab` | no term used before it is defined | 52/52 |
 | `ids` | no identifier-shaped synthetic value (D2) | 52/52 |
 | `runtime` | every snippet executes under .venv-content | 52/52 |
@@ -18,17 +18,17 @@ Every box is computed from an artifact, never hand-ticked. Regenerate with
 | sec | findings | figs | run-ons | findings | redaction | concepts | figures | vocab | ids | runtime |
 |---|---|---:|---:|---|---|---|---|---|---|---|
 | **S01** setup | 19/21 | 2 | 3 | [ ] | [x] | [ ] | [x] | [x] | [x] | [x] |
-| **S02** basics | 21/21 | 2 | 0 | [x] | [ ] | [ ] | [x] | [x] | [x] | [x] |
+| **S02** basics | 21/21 | 4 | 0 | [x] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S03** decisions-rules | 12/17 | 3 | 1 | [ ] | [x] | [ ] | [x] | [x] | [x] | [x] |
 | **S04** iteration-summaries | 18/18 | 2 | 0 | [x] | [x] | [ ] | [x] | [x] | [x] | [x] |
 | **S05** functions-contracts | 22/22 | 2 | 0 | [x] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S06** collections | 20/20 | 3 | 0 | [x] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S07** text-unicode-regex | 19/19 | 2 | 0 | [x] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S08** files-ingestion | 26/27 | 2 | 2 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
-| **S09** exceptions-logging | 0/22 | 2 | 1 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
+| **S09** exceptions-logging | 0/22 | 3 | 1 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S10** modules-packaging-cli | 0/22 | 2 | 3 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
-| **S11** oop-domain | 0/22 | 1 | 6 | [ ] | [ ] | [ ] | [ ] | [x] | [x] | [x] |
-| **S12** apis-sql-geo | 0/23 | 2 | 2 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
+| **S11** oop-domain | 0/22 | 2 | 6 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
+| **S12** apis-sql-geo | 0/23 | 3 | 2 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S13** evidence-dashboard | 0/27 | 2 | 5 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S14** security | 0/23 | 4 | 0 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
 | **S15** stdlib-deep | 0/18 | 2 | 3 | [ ] | [ ] | [ ] | [x] | [x] | [x] | [x] |
@@ -1094,3 +1094,25 @@ Three things the later drafts taught:
   content fixed and the wording free. When two drafts each got half a sentence right, ask for the
   join. A connective that claims a cause («Por eso», «Como») is where a false *why* hid, in four
   of the drafts.
+
+## A figure's cause must be the cause the probe observed (2026-12-04, from S01)
+- The S01 case-A visual drew the reproducibility failure as *pip wrote into the global Python*:
+  install, then the import test errors. A first-time reader cannot tell that this sequence cannot
+  happen — `python -m pip` and the later `python -c` name the same interpreter, so the package the
+  figure just installed is found by the same `python` that raises. The picture taught a false
+  *why* with confident mono type.
+- The executed probe (`audit/beginner-comprehension/s01-runtime-probe-output.txt`) shows the real
+  one: the environment is created **and activated**, the test runs **before any install**, and the
+  error is `ModuleNotFoundError` from an environment that exists but is empty. The repair is
+  *installing the list inside it*, not recreating it. The figure now follows the transcript: same
+  clone → activate → test → (Nairobi installs first) `2.32.3` ✓ / (Berlín skipped the install) ✗ →
+  install inside → `2.32.3` ✓ en las dos.
+- **Failure class:** a visual asserts a causal chain the author never ran. The prose can be right
+  while the picture is wrong, and the picture is what a novice imitates. A figure that shows a
+  command and its output is a claim about behavior.
+- **Now caught by:** every command line and output string in an S01 figure is taken from the pinned
+  probe transcript, and the anchor gate pins each figure to the exact quotation it illustrates
+  (`tests/adversarial/s01-inline-figures.test.ts`); the render probe measures it painted, light and
+  dark, at 320px. **Apply to every section:** before drawing a failure, run the failure; the
+  figure's ✗ must be the line the interpreter actually printed, and its repair the command that
+  actually fixed it — never a plausible invention.

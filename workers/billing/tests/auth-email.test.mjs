@@ -136,6 +136,7 @@ test("verify with the emailed code signs in: cookie, verified account, identity,
   const res = await h.verify(h.lastCode());
   assert.equal(res.status, 200);
   assert.match(res.setCookie, /^__Host-pa_session=[A-Za-z0-9_-]{43}; Max-Age=2592000; Path=\/; Secure; HttpOnly; SameSite=Lax$/);
+  assert.equal(res.hintCookie, "__Host-pa_signed_in=1; Max-Age=2592000; Path=/; Secure; SameSite=Lax", "the signed-in hint lives as long as the session");
   assert.equal(res.body.ok, true);
   assert.equal(res.body.account.email, EMAIL);
   assert.equal(res.body.account.emailVerified, true);

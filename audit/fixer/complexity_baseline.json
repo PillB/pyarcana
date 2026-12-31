@@ -1,17 +1,22 @@
 {
- "ceiling": 15,
- "over_ceiling": 32,
+ "ceiling": 10,
+ "over_ceiling": 92,
  "worst": 78,
- "worst_offenders": [
+ "offenders": [
   {
    "score": 78,
    "file": "src/components/course/Dashboard.tsx",
    "line": 78
   },
   {
+   "score": 46,
+   "file": "src/app/page.tsx",
+   "line": 90
+  },
+  {
    "score": 43,
    "file": "src/lib/eligibility/engine.ts",
-   "line": 112
+   "line": 173
   },
   {
    "score": 42,
@@ -19,14 +24,9 @@
    "line": 169
   },
   {
-   "score": 40,
-   "file": "src/app/page.tsx",
-   "line": 69
-  },
-  {
    "score": 33,
    "file": "src/components/course/RichText.tsx",
-   "line": 167
+   "line": 175
   },
   {
    "score": 29,
@@ -36,7 +36,7 @@
   {
    "score": 26,
    "file": "src/components/course/ExamView.tsx",
-   "line": 82
+   "line": 81
   },
   {
    "score": 26,
@@ -52,6 +52,416 @@
    "score": 24,
    "file": "src/app/api/feedback/route.ts",
    "line": 29
+  },
+  {
+   "score": 24,
+   "file": "src/components/course/AuthModal.tsx",
+   "line": 573
+  },
+  {
+   "score": 23,
+   "file": "src/app/api/cohorts/[id]/invite/route.ts",
+   "line": 7
+  },
+  {
+   "score": 23,
+   "file": "src/lib/element-selector.ts",
+   "line": 121
+  },
+  {
+   "score": 22,
+   "file": "src/components/course/PricingPage.tsx",
+   "line": 126
+  },
+  {
+   "score": 21,
+   "file": "src/components/course/CodeBlock.tsx",
+   "line": 31
+  },
+  {
+   "score": 21,
+   "file": "src/components/course/CodePlayground.tsx",
+   "line": 86
+  },
+  {
+   "score": 21,
+   "file": "src/components/course/Sidebar.tsx",
+   "line": 146
+  },
+  {
+   "score": 21,
+   "file": "src/lib/familiarity.ts",
+   "line": 279
+  },
+  {
+   "score": 20,
+   "file": "src/components/course/Dashboard.tsx",
+   "line": 689
+  },
+  {
+   "score": 20,
+   "file": "src/components/course/FamiliarityDashboard.tsx",
+   "line": 505
+  },
+  {
+   "score": 20,
+   "file": "src/components/course/SectionView.tsx",
+   "line": 635
+  },
+  {
+   "score": 20,
+   "file": "src/components/ui/chart.tsx",
+   "line": 182
+  },
+  {
+   "score": 20,
+   "file": "src/lib/qa-session.ts",
+   "line": 178
+  },
+  {
+   "score": 18,
+   "file": "src/app/api/subscription/checkout/route.ts",
+   "line": 16
+  },
+  {
+   "score": 17,
+   "file": "src/app/verify/page.tsx",
+   "line": 38
+  },
+  {
+   "score": 17,
+   "file": "src/components/course/InteractiveTour.tsx",
+   "line": 327
+  },
+  {
+   "score": 17,
+   "file": "src/components/course/ResourcesPage.tsx",
+   "line": 1748
+  },
+  {
+   "score": 17,
+   "file": "src/lib/subscription-plans.ts",
+   "line": 124
+  },
+  {
+   "score": 16,
+   "file": "src/app/api/invitations/[id]/route.ts",
+   "line": 35
+  },
+  {
+   "score": 16,
+   "file": "src/components/course/AuthModal.tsx",
+   "line": 89
+  },
+  {
+   "score": 16,
+   "file": "src/components/ui/chart.tsx",
+   "line": 131
+  },
+  {
+   "score": 16,
+   "file": "src/lib/qa-session.ts",
+   "line": 151
+  },
+  {
+   "score": 15,
+   "file": "src/app/api/cohorts/route.ts",
+   "line": 6
+  },
+  {
+   "score": 15,
+   "file": "src/components/course/SteppedCode.tsx",
+   "line": 103
+  },
+  {
+   "score": 15,
+   "file": "src/lib/admin-analytics.ts",
+   "line": 422
+  },
+  {
+   "score": 15,
+   "file": "src/lib/cloud/__tests__/web-track.test.ts",
+   "line": 324
+  },
+  {
+   "score": 15,
+   "file": "src/lib/familiarity.ts",
+   "line": 95
+  },
+  {
+   "score": 14,
+   "file": "src/app/api/exam/submit/route.ts",
+   "line": 92
+  },
+  {
+   "score": 14,
+   "file": "src/app/api/progress/route.ts",
+   "line": 10
+  },
+  {
+   "score": 14,
+   "file": "src/app/api/supervisor/request/route.ts",
+   "line": 6
+  },
+  {
+   "score": 14,
+   "file": "src/components/account/admin/AdminAds.tsx",
+   "line": 32
+  },
+  {
+   "score": 14,
+   "file": "src/components/course/Dashboard.tsx",
+   "line": 360
+  },
+  {
+   "score": 14,
+   "file": "src/components/course/PdfReport.tsx",
+   "line": 126
+  },
+  {
+   "score": 14,
+   "file": "src/components/course/ResourcesPage.tsx",
+   "line": 1699
+  },
+  {
+   "score": 14,
+   "file": "src/lib/cloud/ms-callback.ts",
+   "line": 54
+  },
+  {
+   "score": 14,
+   "file": "src/lib/element-selector.ts",
+   "line": 178
+  },
+  {
+   "score": 14,
+   "file": "src/lib/feedback-guards.ts",
+   "line": 23
+  },
+  {
+   "score": 14,
+   "file": "src/lib/registration-security.ts",
+   "line": 80
+  },
+  {
+   "score": 13,
+   "file": "src/app/api/credentials/verify/route.ts",
+   "line": 41
+  },
+  {
+   "score": 13,
+   "file": "src/components/account/ProgressStorageNotice.tsx",
+   "line": 59
+  },
+  {
+   "score": 13,
+   "file": "src/components/account/ReportBrowser.tsx",
+   "line": 120
+  },
+  {
+   "score": 13,
+   "file": "src/components/course/figures/archetypes/TimelineFigure.tsx",
+   "line": 15
+  },
+  {
+   "score": 13,
+   "file": "src/components/course/QATour.tsx",
+   "line": 163
+  },
+  {
+   "score": 13,
+   "file": "src/components/course/RichText.tsx",
+   "line": 88
+  },
+  {
+   "score": 13,
+   "file": "src/components/course/SectionView.tsx",
+   "line": 992
+  },
+  {
+   "score": 13,
+   "file": "src/lib/auth.ts",
+   "line": 18
+  },
+  {
+   "score": 13,
+   "file": "src/lib/cloud/admin-api.ts",
+   "line": 740
+  },
+  {
+   "score": 13,
+   "file": "src/lib/cloud/experiments.ts",
+   "line": 79
+  },
+  {
+   "score": 13,
+   "file": "src/lib/progress-sanitize.ts",
+   "line": 74
+  },
+  {
+   "score": 12,
+   "file": "src/app/api/credentials/issue/route.ts",
+   "line": 71
+  },
+  {
+   "score": 12,
+   "file": "src/app/page.tsx",
+   "line": 221
+  },
+  {
+   "score": 12,
+   "file": "src/components/course/CapstonesPage.tsx",
+   "line": 660
+  },
+  {
+   "score": 12,
+   "file": "src/components/course/Sidebar.tsx",
+   "line": 353
+  },
+  {
+   "score": 12,
+   "file": "src/components/course/StepNavButtons.tsx",
+   "line": 57
+  },
+  {
+   "score": 12,
+   "file": "src/components/setup/SetupStepView.tsx",
+   "line": 21
+  },
+  {
+   "score": 12,
+   "file": "src/components/ui/chart.tsx",
+   "line": 308
+  },
+  {
+   "score": 12,
+   "file": "src/components/ui/sidebar.tsx",
+   "line": 154
+  },
+  {
+   "score": 12,
+   "file": "src/lib/cloud/admin-api.ts",
+   "line": 251
+  },
+  {
+   "score": 12,
+   "file": "src/lib/cloud/oidc.ts",
+   "line": 142
+  },
+  {
+   "score": 12,
+   "file": "src/lib/cloud/progress-merge.ts",
+   "line": 285
+  },
+  {
+   "score": 12,
+   "file": "src/lib/locale/regional-reference.ts",
+   "line": 205
+  },
+  {
+   "score": 11,
+   "file": "src/components/account/admin/AdminTesters.tsx",
+   "line": 70
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/AdminDashboard.tsx",
+   "line": 360
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/ExamView.tsx",
+   "line": 151
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/ExamView.tsx",
+   "line": 447
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/FamiliarityDashboard.tsx",
+   "line": 565
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/figures/archetypes/FoldsFigure.tsx",
+   "line": 19
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/figures/archetypes/index.tsx",
+   "line": 37
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/QAFooterBridge.tsx",
+   "line": 26
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/ResourcesPage.tsx",
+   "line": 1635
+  },
+  {
+   "score": 11,
+   "file": "src/components/course/ResourcesPage.tsx",
+   "line": 2138
+  },
+  {
+   "score": 11,
+   "file": "src/components/tracks/TrackStepView.tsx",
+   "line": 90
+  },
+  {
+   "score": 11,
+   "file": "src/lib/cloud/__tests__/client-fixes.test.ts",
+   "line": 264
+  },
+  {
+   "score": 11,
+   "file": "src/lib/cloud/ads.ts",
+   "line": 92
+  },
+  {
+   "score": 11,
+   "file": "src/lib/cloud/force-sync.ts",
+   "line": 81
+  },
+  {
+   "score": 11,
+   "file": "src/lib/cloud/progress-merge.ts",
+   "line": 100
+  },
+  {
+   "score": 11,
+   "file": "src/lib/cloud/progress-merge.ts",
+   "line": 214
+  },
+  {
+   "score": 11,
+   "file": "src/lib/element-selector.ts",
+   "line": 43
+  },
+  {
+   "score": 11,
+   "file": "src/lib/familiarity.ts",
+   "line": 467
+  },
+  {
+   "score": 11,
+   "file": "src/lib/qa-session-stats.ts",
+   "line": 60
+  },
+  {
+   "score": 11,
+   "file": "src/lib/qa-session.ts",
+   "line": 341
+  },
+  {
+   "score": 11,
+   "file": "src/lib/setup/screenshots.ts",
+   "line": 137
   }
  ]
 }

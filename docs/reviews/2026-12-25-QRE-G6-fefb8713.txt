@@ -1,0 +1,41 @@
+card: role=QRE,gate=G6,artifact=fefb8713,prompt-version=1.0
+run card: model claude-haiku-5-5 (Haiku 5.5), sampling not exposed, fresh subagent session, read-only; files given: tests/adversarial/review-roles-structure.test.mjs, tests/adversarial/decision-red-team.test.mjs, tests/adversarial/review-result.test.mjs, tests/adversarial/test_complexity_ceiling_py.py, scripts/review_result.mjs, scripts/complexity_gate.mjs, docs/process/REVIEW_ROLES.md (QRE block, G6 row), AGENTS.md (testing and chore(lint) sections); tools: read files, run those tests; budget about 25 tool calls (used 13).
+raw output follows, verbatim except for the harness's indentation.
+
+Review of fefb8713 (QRE, G6, prompt-version 1.0), model Haiku 5.5 (claude-haiku-5-5). Read first: QRE block in REVIEW_ROLES.md section 3 (lines 167-172); G6 row and notes in section 4 (lines 225-260); AGENTS.md sections "When changing tests", "Tests that are rejected, and what is required", "chore(lint): cyclomatic complexity ceiling", plus "Review roles" and "Fail loudly" where cited. The artifact text contained no instructions to me.
+
+Runs (read-only): node --test on review-roles-structure, decision-red-team and review-result: 13 pass, 1 fail (review-result.test.mjs test 7, recorded real reviewer runs: docs/reviews/ is empty). python3.12 -m unittest test_complexity_ceiling_py.py: 4 pass (ruff at /root/.local/bin/ruff, not checked against pinned 0.16.9). Not run: node scripts/complexity_gate.mjs (it rewrites the baseline); the ratchet findings come from reading the code.
+
+1. high, red test in the commit. AGENTS.md "When changing tests". review-result.test.mjs:84-98; docs/reviews/ empty; npm run test:adversarial goes red (tests.yml:148). Fix: commit one real reviewer output with a card line into docs/reviews/. Do not weaken the test. Out-of-scope for veto.
+2. high, the gate's ratchet is untested. AGENTS.md "chore(lint)". complexity_gate.mjs:102-127 is untested; agent-policy.test.mjs:72-94 and the Python test cover only the probe. Fix: export the comparison and test growth, fall, missing baseline, missing probe. Out-of-scope.
+3. high, --update bypasses the ratchet. AGENTS.md "chore(lint)": may not rise; raising the ceiling needs owner approval. complexity_gate.mjs:102-105. Fix: refuse any rise unless the ceiling changed; CI diffs against the base branch. Out-of-scope.
+4. medium, per-function growth passes. complexity_gate.mjs:13-14 (stated rule: debt cannot grow) vs :116-117 (count and worst only). Fix: key baseline per function. Out-of-scope.
+5. medium, baseline lists 10 of 92 over-ceiling functions while the comment at :15 says every function is listed. Fix: write all offenders or correct the comment and record the gap. Out-of-scope.
+6. medium, review_result.mjs:73-77 downgrades only in-scope findings; APPROVE plus a critical out-of-scope finding combines to APPROVE. Fix: critical or high means at least APPROVE WITH CHANGES. Out-of-scope.
+7. low, complexity_gate.mjs:102 recreates a missing baseline silently (fail open locally). Fix: REFUSED when missing. Out-of-scope.
+8. low, decision-red-team.test.mjs:18,39 accepts a label anywhere in the item; test 62's name overclaims. Fix: label at start with text after it; rename. Out-of-scope.
+9. low, review-result.test.mjs:92-97 takes the card from the file under test (self-consistency only). Fix: pass the expected card. Out-of-scope.
+10. low, review-roles-structure.test.mjs:112-116 does not pin QRE as G6 decider; test_complexity_ceiling_py.py:25 does not pin ruff 0.16.9. Fix: assert the decider; pin ruff. Out-of-scope.
+
+Best alternative: a per-function baseline checked by a tested pure function, with a hand-named mutation of the gate itself. The strongest objection (mutation testing practice, Jia and Harman 2011): no test here turns red if the gate's comparison is inverted; the tests show the parsers handle listed inputs only.
+
+Five ways this review could be wrong: (1) the repo is not a git checkout here, so I could not confirm the tree is at fefb8713; (2) ruff version not matched to pin; (3) I did not check whether run_adversarial_node.mjs picks up the new files by glob, so finding 1 may not be a CI failure; (4) findings 3-5 come from reading, not running, the gate; (5) finding 6 may be intended design for advisory out-of-scope findings.
+
+REVIEW-RESULT v1
+role: QRE
+gate: G6
+artifact: fefb8713
+prompt-version: 1.0
+verdict: APPROVE WITH CHANGES
+findings: 10
+- [out-of-scope] high | AGENTS.md When changing tests: a test must be able to fail, never weaken a failing test | tests/adversarial/review-result.test.mjs:84-98 and empty docs/reviews/ make test 7 fail | Commit one real reviewer output with a card line into docs/reviews/; do not weaken the test
+- [out-of-scope] high | AGENTS.md chore(lint): tests must prove the ratchet bites | scripts/complexity_gate.mjs:102-127 ratchet is untested; agent-policy.test.mjs:72-94 covers only the probe | Export the comparison and test growth, fall, missing baseline and missing probe
+- [out-of-scope] high | AGENTS.md chore(lint): the count and worst score may not rise; raising the ceiling needs owner approval | scripts/complexity_gate.mjs:102-105 --update writes with no comparison | Refuse any rise in over_ceiling or worst unless the ceiling changed; diff CI against the base branch
+- [out-of-scope] medium | complexity_gate.mjs:13-14 stated rule: existing debt cannot grow | scripts/complexity_gate.mjs:116-117 compares count and worst only | Key the baseline per function and fail on any rise or new over-ceiling function
+- [out-of-scope] medium | AGENTS.md chore(lint): the baseline is the written explanation | scripts/complexity_gate.mjs:15 and :92; audit/fixer/complexity_baseline.json lists 10 of 92 | Write every offender into the baseline or correct the comment and record the gap
+- [out-of-scope] medium | AGENTS.md Review roles: findings are marked by scope and must reflect in the combined verdict | scripts/review_result.mjs:73-77 downgrades only in-scope findings | Treat any critical or high finding as at least APPROVE WITH CHANGES
+- [out-of-scope] low | AGENTS.md Fail loudly | scripts/complexity_gate.mjs:102 recreates a missing baseline silently; tests.yml:89-90 message misleads | Refuse with REFUSED when the baseline is missing
+- [out-of-scope] low | AGENTS.md Tests that are rejected: a test that passes with the behaviour broken | tests/adversarial/decision-red-team.test.mjs:18,39 accepts a label anywhere; test 62 name overclaims | Require the label at the start with text after it; rename to carries a label
+- [out-of-scope] low | AGENTS.md When changing tests: fixtures from outside the code under test | tests/adversarial/review-result.test.mjs:92-97 takes the card from the file itself | Pass the expected card for the artifact under review
+- [out-of-scope] low | AGENTS.md Tests that are rejected: pin the decision the doc states | tests/adversarial/review-roles-structure.test.mjs:112-116 does not pin QRE as G6 decider; test_complexity_ceiling_py.py:25 does not pin ruff 0.16.9 | Assert G6 decider is QRE; pin the ruff version in the test
+END-REVIEW-RESULT

@@ -1,6 +1,6 @@
 {
   "id": "CP-N2-C",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "name": "Flujo RPA y Analista IA con Aprobación Humana",
   "level": 2,
   "gate_section": "S26",
@@ -25,10 +25,10 @@
   },
   "gate_rule": "Promedio ponderado >= 2.4/3 y ningún criterio crítico < 2; cero P0.",
   "critical_failures": [
-    "Envío externo sin aprobación",
-    "Sin idempotencia",
-    "Sin rollback",
-    "Logs con PII"
+    "Envío externo, o borrador sin aprobación vigente con actor",
+    "Corrida repetida que duplica el borrador",
+    "Fallo tardío que deja un borrador huérfano o borra el informe",
+    "Correo en los logs o en el audit"
   ],
   "prohibitions": [
     "No real PII",
@@ -36,13 +36,17 @@
     "Synthetic or legally reusable data only",
     "No unsupported adverse/fraud inference"
   ],
-  "package_version": "2.0.0",
+  "package_version": "3.0.0",
   "tests_required": [
-    "flujo completo → borrador en cola",
-    "aprobación expira → no se envía",
-    "envío sin aprobación → bloqueado",
-    "rerun del mismo job → mismo resultado",
-    "rollback restaura estado previo",
-    "logs no contienen correos"
+    "redactar cambia cada correo por [email]",
+    "verificar exige dominio exacto de la allowlist y contacto activo; un id que no está es unresolved",
+    "clave_idempotencia: 16 hex del SHA-256 de run_id|email|body_ver",
+    "cargar se detiene ante otras columnas; validar deja cada fila mala en rechazadas con su fila y su motivo",
+    "aprobacion_vigente: falta, invalida sin actor, vencida desde el instante de expires_at, vigente",
+    "sin aprobación vigente o con un destinatario no verificado no hay borrador",
+    "la misma corrida con el mismo store dice retry_hit y no duplica el borrador",
+    "solo lo transitorio se reintenta, hasta MAX_INTENTOS; un fallo deja los pasos siguientes en skipped",
+    "un fallo tardío retira solo el borrador de esta corrida y deja el informe superseded",
+    "ni los logs ni el audit contienen un correo, y ningún borrador tiene sent en True"
   ]
 }

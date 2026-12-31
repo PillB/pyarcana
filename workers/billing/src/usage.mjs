@@ -79,6 +79,26 @@ export function secondsUntilReset(now) {
 }
 
 /**
+ * D1's own refusal once the account's free daily rows are spent (developers.cloudflare.com
+ * changelog 2026-09-01: "Your account has exceeded D1's free tier daily row read limit." / "... row
+ * write limit.", until midnight UTC). Matched on those documented words only, any apostrophe and
+ * case, wherever D1 puts them in the message (it may prefix "D1_ERROR: "). Anything else is not
+ * this, so it stays a 500.
+ */
+const D1_DAILY_LIMIT_RE = /exceeded D1['’]s free tier daily row (read|write) limit/i;
+
+/**
+ * Which daily limit an error says was hit.
+ * @param {unknown} error Thrown value.
+ * @returns {"read"|"write"|null} The limit, or null when the error is something else.
+ */
+export function d1DailyLimit(error) {
+  const message = error && typeof error === "object" && "message" in error ? String(error.message) : String(error || "");
+  const match = D1_DAILY_LIMIT_RE.exec(message);
+  return match ? match[1].toLowerCase() : null;
+}
+
+/**
  * The level for a day's totals.
  * @param {{rowsRead: number, rowsWritten: number}} totals Totals.
  * @returns {"green"|"amber"|"red"} Level.

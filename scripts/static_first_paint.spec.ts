@@ -126,7 +126,7 @@ async function passSectionQuiz(page: Page, sectionId: string) {
     await page.getByTestId(`sc-q-${i}-opt-${q.correctIndex === 0 ? 1 : 0}`).click()
   }
   await page.getByTestId('sc-submit').click()
-  await expect(page.getByTestId('sc-result')).toContainText('Casi, vuelve a intentarlo')
+  await expect(page.getByTestId('sc-result')).toContainText('Aún no llegas al 70%, vuelve a intentarlo')
   await expect(page.getByTestId('sc-below-pass')).toBeVisible()
   await expect(page.getByText('✓ Correcto.')).toHaveCount(0)
   await expect(page.getByText('✗ Incorrecto.')).toHaveCount(0)
@@ -135,7 +135,7 @@ async function passSectionQuiz(page: Page, sectionId: string) {
     await page.getByTestId(`sc-q-${i}-opt-${q.correctIndex}`).click()
   }
   await page.getByTestId('sc-submit').click()
-  await expect(page.getByTestId('sc-result').getByText('Sección completada')).toBeVisible()
+  await expect(page.getByTestId('sc-result').getByText('Aprobaste el Autocheck')).toBeVisible()
   await expect(page.getByText('✓ Correcto.').first()).toBeVisible()
 }
 

@@ -8,8 +8,11 @@
  * limit of 10 (tests/ratelimit.test.mjs).
  *
  * Bucket keys are HMAC(pepper, window:name), so emails and IPs never sit in
- * the table in clear. Refused hits still count, which is what an attacker
- * hammering a bucket should see.
+ * the table in clear. A refused hit writes nothing (the upsert's DO UPDATE is
+ * guarded, as in spendBudget): the bucket is already full until its window
+ * ends, so counting refusals changes no decision, but on D1 every counted
+ * refusal was a billable row write that a flood of 429s could spend from the
+ * free plan's 100,000 daily writes (Workers/D1 audit 2026-12-08, P0).
  *
  * Fixed windows can admit up to 2x the limit across a boundary; these limits
  * stop code guessing and email bombing, they do not meter a paid API.
@@ -44,23 +47,28 @@ function windowStartOf(now, windowSeconds) {
  * @param {string} name Logical bucket name.
  * @param {number} limit Hits allowed per window.
  * @param {number} windowSeconds Window length.
- * @returns {Promise<{ok: boolean, count: number, retryAfter: number}>} Decision.
+ * @returns {Promise<{ok: boolean, count: number, retryAfter: number}>} Decision; a refusal
+ *   reports count as limit + 1 ("over"), because the refused hit was not stored.
  */
 export async function hitRateLimit(ctx, name, limit, windowSeconds) {
   const windowStart = windowStartOf(ctx.now, windowSeconds);
+  const refused = { ok: false, count: limit + 1, retryAfter: windowStart + windowSeconds - ctx.now };
+  if (!(limit >= 1)) {
+    return refused;
+  }
   const bucket = await bucketKey(ctx.pepper, name, windowSeconds);
+  const next = "CASE WHEN rate_limits.window_start = excluded.window_start THEN rate_limits.count + 1 ELSE 1 END";
   const count = await ctx.db
     .prepare(
       `INSERT INTO rate_limits (bucket, count, window_start) VALUES (?1, 1, ?2)
-       ON CONFLICT (bucket) DO UPDATE SET
-         count = CASE WHEN rate_limits.window_start = excluded.window_start THEN rate_limits.count + 1 ELSE 1 END,
-         window_start = excluded.window_start
+       ON CONFLICT (bucket) DO UPDATE SET count = ${next}, window_start = excluded.window_start
+       WHERE ${next} <= ?3
        RETURNING count`
     )
-    .bind(bucket, windowStart)
+    .bind(bucket, windowStart, limit)
     .first("count");
-  if (count > limit) {
-    return { ok: false, count, retryAfter: windowStart + windowSeconds - ctx.now };
+  if (count === null || count === undefined) {
+    return refused;
   }
   return { ok: true, count, retryAfter: 0 };
 }
@@ -84,7 +92,7 @@ export async function peekRateLimit(ctx, name, windowSeconds) {
 /**
  * Spend `amount` units (e.g. bytes) from a budget, all or nothing: the
  * upsert only applies when the new total stays within `limit`, in ONE
- * statement, so concurrent spenders cannot overshoot it. Unlike
+ * statement, so concurrent spenders cannot overshoot it. Like
  * hitRateLimit, a refused spend costs nothing.
  * @param {{db: Object, pepper: Uint8Array, now: number}} ctx Request context.
  * @param {string} name Logical budget name.

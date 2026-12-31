@@ -1,72 +1,41 @@
 #!/usr/bin/env python3
-"""CP-N2-B — Accessible Insights Dashboard & Reporting Factory (synthetic)."""
-from __future__ import annotations
+"""CP-N2-B: ejecuta la SOLUCIÓN DE REFERENCIA (reference/cp_n2_b.py) sobre data/.
+
+Escribe el paquete en una carpeta temporal que borra al terminar, e imprime una línea METRICS_JSON
+con el manifiesto y el texto extraído del PDF. La checklist visual va en False: ningún script la
+marca solo. Tu propio código va en STARTER/cp_n2_b.py; para probarlo, corre las pruebas (RUN.md).
+"""
 import json
+import os
 import sys
-from textwrap import dedent
+import tempfile
+from pathlib import Path
 
-CAPSTONE_ID = "CP-N2-B"
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, os.path.join(HERE, "reference"))
+sys.path.insert(1, os.path.join(HERE, "data"))
 
-TEMPLATE_SECTIONS = ["summary", "quality", "segments", "limitations", "a11y_notes"]
-
-
-def build_report(metrics: dict) -> str:
-    return dedent(f"""
-    # Insights Report (synthetic)
-    ## summary
-    Filas: {metrics['n_rows']} | Completitud: {metrics['completeness']:.1%}
-    ## quality
-    Null rate: {metrics['null_rate']:.1%} | Fuente: {metrics['source']}
-    ## segments
-    {json.dumps(metrics['segments'], ensure_ascii=False)}
-    ## limitations
-    Datos sintéticos; no usar para decisiones de crédito o fraude.
-    ## a11y_notes
-    - Títulos de sección en texto (no solo color)
-    - Tablas con encabezados semánticos
-    - Contraste conceptual: valores + etiquetas
-    - Evitar significado solo por color en gráficos
-    """).strip()
+import cp_n2_b as ref  # noqa: E402  (the reference, not the learner's STARTER/cp_n2_b.py)
+import generate  # noqa: E402
 
 
-def a11y_checklist() -> dict:
-    return {
-        "section_headings": True,
-        "text_not_color_only": True,
-        "table_headers": True,
-        "limitations_visible": True,
-        "lang_hint": "es-PE",
-    }
-
-
-def main() -> int:
-    data = {
-        "n_rows": 100,
-        "completeness": 0.92,
-        "null_rate": 0.08,
-        "source": "synthetic_pipeline_v1",
-        "segments": {"retail": 40, "sme": 35, "corp": 25},
-    }
-    report = build_report(data)
-    checks = a11y_checklist()
-    sections_present = sum(1 for s in TEMPLATE_SECTIONS if f"## {s}" in report or s in report)
-    # headings use ## name
-    sections_present = sum(1 for s in TEMPLATE_SECTIONS if f"## {s}" in report)
-    assert sections_present == len(TEMPLATE_SECTIONS)
-    assert all(checks.values())
+def main():
+    checklist = {"dashboard": False, "xlsx": False, "doc": False}
+    with tempfile.TemporaryDirectory(prefix="cp_n2_b_") as tmp:
+        out = Path(tmp)
+        code = ref.run(HERE / "data", out, generate.RUN_ID, list(generate.REGIONES),
+                       generate.KPI_REGION, checklist)
+        pack = json.loads((out / "manifest.json").read_text(encoding="utf-8")) if code == 0 else None
+        texto = ref.extract_and_render(out / "informe.pdf", out)[0] if code == 0 else ""
     metrics = {
-        "capstone_id": CAPSTONE_ID,
-        "status": "pass",
-        "sections_total": len(TEMPLATE_SECTIONS),
-        "sections_rendered": sections_present,
-        "rows_referenced": data["n_rows"],
-        "a11y_pass": True,
-        "a11y_checklist": checks,
-        "report_chars": len(report),
+        "capstone_id": ref.CAPSTONE_ID,
+        "status": "pass" if code == 0 and not pack["needs_ocr"] else "fail",
+        "exit_code": code,
+        "manifest": pack,
     }
-    print(f"METRICS_JSON: {json.dumps(metrics, ensure_ascii=False)}")
-    print(f"{CAPSTONE_ID} Reporting OK — sections={sections_present}/{len(TEMPLATE_SECTIONS)}")
-    return 0
+    print("METRICS_JSON: " + json.dumps(metrics, ensure_ascii=False, sort_keys=True))
+    print(texto)
+    return code
 
 
 if __name__ == "__main__":

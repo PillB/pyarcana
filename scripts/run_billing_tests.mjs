@@ -56,8 +56,8 @@ const WORKER_SUITES = [
   ["crypto", 12],
   ["http", 15],
   ["qa", 7],
-  ["schema", 18],
-  ["ratelimit", 6],
+  ["schema", 19],
+  ["ratelimit", 12],
   ["address", 5],
   ["config", 9],
   ["email", 18],
@@ -70,21 +70,21 @@ const WORKER_SUITES = [
   ["google", 29],
   ["microsoft", 26],
   ["session-routes", 5],
-  ["retention", 8],
-  ["usage", 14],
+  ["retention", 17],
+  ["usage", 17],
   ["wrangler", 10],
   ["audit", 3],
   ["runner", 6],
   // Stage 1b: entitlement, trial, admin, progress, reports, privacy.
   ["access", 35],
-  ["me", 6],
+  ["me", 8],
   ["trial", 12],
   ["admin-auth", 10],
   ["admin-grants", 9],
   ["admin-roles", 5],
   ["admin-accounts", 4],
   ["progress", 9],
-  ["reports", 22],
+  ["reports", 24],
   ["privacy", 8],
   // Review round 1.
   ["identities", 6],
@@ -97,8 +97,9 @@ const WORKER_SUITES = [
   ["checkout", 14],
   ["webhook-mp", 23],
   ["webhook-creem", 16],
+  ["ledger-concurrency", 5],
   ["subscription", 10],
-  ["reconcile", 6],
+  ["reconcile", 15],
   // Stage 2c: the licence (DESIGN-v3-delta D-ORCH-03), events and experiments (DESIGN-v3 §F),
   // surveys and consents (§G), and their export/delete/retention.
   ["license", 9],
@@ -109,8 +110,16 @@ const WORKER_SUITES = [
   ["measurement-privacy", 3],
   // Stage 2d: the owner's operator scripts (setup.sh, deploy.sh) and their helper; the second
   // runs both scripts under a real pty (util-linux `script`) against a fake wrangler.
-  ["ops", 7],
-  ["operator-scripts", 15]
+  ["ops", 10],
+  ["operator-scripts", 28],
+  // Which browser the e2e suites launch (7 Oct 2026: they hard-coded the sandbox path).
+  ["e2e-launch", 3],
+  // Retest checks and the QA supervisor (owner request 2026-11-19).
+  ["report-verify", 11],
+  // How a tester gets in while sign-up is closed (red-team round on PR #168, 2026-11-20).
+  ["tester-onboarding", 4],
+  // REDEPLOY.md, the owner's click-by-click runbook, against the scripts it quotes (2026-11-23).
+  ["redeploy-runbook", 8]
 ].map(([name, floor]) => ({ group: "worker", file: `${WORKER_TESTS}/${name}.test.mjs`, floor }));
 
 /**
@@ -134,17 +143,25 @@ const CLIENT_SUITES = [
   ["billing-ui", 11],
   ["client-fixes", 22],
   ["cloud-i18n", 3],
-  ["config", 14],
+  ["config", 16],
   ["consent-qa", 7],
   ["experiments", 10],
   ["force-sync", 12],
   ["gate", 16],
+  // Glossary search folds accents: «interprete» finds «Intérprete» (2026-12-25).
+  ["glossary-search", 5],
+  // Recursos search folds accents the same way (src/lib/search-fold.ts, 2026-12-25).
+  ["search-fold", 5],
   ["handoff", 8],
   ["handoff-import", 6],
-  ["headers", 11],
+  ["headers", 23],
   ["hotkeys", 2],
   ["import-boundary", 2],
+  // Inline markdown fields (caption, alt, explanation, definition) are rendered, never printed raw (2026-12-25).
+  ["inline-fields", 6],
   ["legal-content", 9],
+  // Landing button, tour welcome and the line under a passed Autocheck (growth plan, 2026-12-14).
+  ["learner-moments", 6],
   ["licence", 15],
   ["me-extras", 1],
   ["ms-callback", 10],
@@ -154,22 +171,35 @@ const CLIENT_SUITES = [
   ["prerender", 14],
   ["pricing-view", 5],
   ["primitives", 10],
-  ["privacy-notice", 5],
+  ["privacy-notice", 9],
   ["progress-merge", 17],
+  ["progress-partial-blob", 14],
+  ["chunk-retry", 3],
   ["progress-sync", 27],
   ["progress-sync-efficiency", 7],
   ["qa-report", 21],
   ["qa-session-stats", 4],
   ["qa-tour-layout", 6],
+  // Retest checks and the QA supervisor (owner request 2026-11-19).
+  ["qa-review", 9],
+  ["section-completion", 8],
+  ["sync-session-machines", 6],
+  ["site-icons", 8],
   ["remote-apply", 4],
   ["review-r3", 11],
+  // Worker request budget: no GET /v1/me without the signed-in hint, one experiments list per tab (2026-12-12).
+  ["request-budget", 10],
   ["review-r4", 12],
   ["runtime", 13],
   ["session-access", 20],
   // Sesión 0 (/empezar): OS detection, ticks, screenshot records, content rules (2026-10-05).
   ["setup-intro", 36],
   ["storage-resilience", 4],
-  ["ui-state", 12]
+  // Theory parts read, synced through the progress document (2026-11-20).
+  ["theory-parts-sync", 15],
+  ["ui-state", 12],
+  // The applied web track (#ruta-web): placement by slug and phase, own ticks, every snippet run (2026-11-25).
+  ["web-track", 55]
 ].map(([name, floor]) => ({ group: "client", file: `${CLIENT_TESTS}/${name}.test.ts`, floor, execArgv: TSX }));
 
 /** Every suite: group, file (repo-relative), floor and, for TypeScript, execArgv. */

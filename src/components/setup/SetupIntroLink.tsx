@@ -20,7 +20,9 @@ export function SetupIntroLink({ className = '', when = true }: { className?: st
       data-testid="setup-intro-link"
     >
       <Wrench className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
+      {/* Basis 15rem, not flex-1's 0: with a zero basis the text shrank to one or two words a
+          line beside the button at 390px instead of letting the button wrap below it. */}
+      <div className="min-w-0 flex-[1_1_15rem]">
         <p className="font-semibold">{tr('setup.link.title')}</p>
         <p className="text-muted-foreground">{tr('setup.link.body')}</p>
       </div>

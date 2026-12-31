@@ -337,6 +337,113 @@
       "allow": [],
       "found": {"date": "2026-10-16", "locations": ["src/lib/course/sections/s12-apis-sql-geo.ts:314 (S12-T3-B, paragraphs[0])"]},
       "decision": "Owner request 2026-10-16: the S12-T3-B correction; the Codex fix lowers OWED to 0"
+    },
+    {
+      "id": "KFC-012",
+      "title": "A freshly created virtual environment presented as empty",
+      "scope": ["sections", "glossary", "exam-bank", "capstones"],
+      "patterns": [
+        "(?:entorno|venv){W40}(?<!\\bno )(?<!\\bnunca )\\b(?:llega|esta|viene|nace|empieza|queda)\\w* (?:completamente |totalmente )?vaci[oa]"
+      ],
+      "correct_statement": "`python -m venv` bootstraps pip into the new environment by default (ensurepip), so a fresh environment holds pip and nothing the project needs. `--without-pip` is the only way to get one without it.",
+      "citation": {
+        "source": "Python 3.12 documentation, venv - Creation of virtual environments",
+        "url": "https://docs.python.org/3.12/library/venv.html",
+        "quote": "Unless the --without-pip option is given, ensurepip will be invoked to bootstrap pip into the virtual environment."
+      },
+      "verified_by": "tests/adversarial/test_taught_claims_hold.py::TaughtClaimsHold::test_a_new_venv_already_holds_pip",
+      "examples": {
+        "positive": [
+          "Un entorno recién creado llega vacío; la lista instalada dentro de él es lo que lo llena.",
+          "Un venv nuevo viene vacío, sin ningún paquete."
+        ],
+        "negative": [
+          "Un entorno recién creado solo trae `pip`, la herramienta que instala paquetes.",
+          "Un entorno recién creado no llega vacío: trae `pip`.",
+          "Crea una carpeta vacía y abre ahí la terminal."
+        ]
+      },
+      "allow": [],
+      "found": {
+        "date": "2026-12-12",
+        "locations": [
+          "src/lib/course/sections/s01-setup.ts:62 (S01 theory[0], figure S01-repro-two-machines caption)"
+        ]
+      },
+      "decision": "Owner approved the corrected caption 2026-12-12 (atlas V5 text finding, S01)"
+    },
+    {
+      "id": "KFC-013",
+      "title": "`git reset --hard` presented as resetting every file, or as always keeping untracked files",
+      "scope": ["sections", "glossary", "exam-bank", "capstones"],
+      "patterns": [
+        "reset --hard{W30}\\b(?:devuelve|restaura|regresa|vuelve)\\w*{W15}\\btodos los archivos(?! que git (?:ya )?sigue)",
+        "reset --hard{W160}\\b(?:no rastread[oa]s?|que git no sigue)\\w*{W15}\\b(?:se quedan|permanecen|quedan|siguen)\\b(?!{W60}\\bsalvo\\b)",
+        "\\bque git no sigue\\b{W5}\\bse quedan donde estaban\\b(?!{W60}\\bsalvo\\b)"
+      ],
+      "correct_statement": "`git reset --hard` puts the files Git tracks back to the commit and discards their uncommitted changes. An untracked file stays in the folder, unless the commit has a tracked file at the same path, which then overwrites it.",
+      "citation": {
+        "source": "Git documentation, git-reset",
+        "url": "https://git-scm.com/docs/git-reset",
+        "quote": "Overwrite all files and directories with the version from <commit>, and may overwrite untracked files. Tracked files not in <commit> are removed so that the working tree matches <commit>."
+      },
+      "verified_by": "tests/adversarial/test_taught_claims_hold.py::TaughtClaimsHold::test_reset_hard_leaves_an_untracked_file_in_place",
+      "examples": {
+        "positive": [
+          "`git reset --hard` devuelve todos los archivos al último commit y borra lo no confirmado sin dejar copia.",
+          "Con git reset --hard, Git restaura todos los archivos de la carpeta.",
+          "`git reset --hard` devuelve al último commit los archivos que Git sigue y borra sus cambios sin dejar copia; los archivos nuevos que Git no sigue se quedan donde estaban.",
+          "Los archivos nuevos que Git no sigue se quedan donde estaban."
+        ],
+        "negative": [
+          "`git reset --hard` devuelve al último commit los archivos que Git sigue y borra sus cambios sin dejar copia. Los archivos nuevos que Git no sigue se quedan donde estaban, salvo uno que ocupe la ruta de un archivo del commit, porque Git lo borra para restaurar ese archivo.",
+          "`git reset --hard` devuelve todos los archivos que Git sigue al último commit.",
+          "`git stash` guarda por omisión las modificaciones de archivos que Git ya sigue; los archivos nuevos no rastreados permanecen.",
+          "`git restore .` devuelve todos los archivos modificados a su versión confirmada."
+        ]
+      },
+      "allow": [],
+      "found": {
+        "date": "2026-12-12",
+        "locations": [
+          "src/lib/course/sections/s01-setup.ts:697 (S01, Ramas, Pull Requests y recuperación segura, paragraph 5)"
+        ]
+      },
+      "decision": "Owner approved the correction 2026-12-12 (atlas V5 text finding, S01)"
+    },
+    {
+      "id": "KFC-014",
+      "title": "An empty SQL join presented as happening only when the wrong id is used",
+      "scope": ["sections", "glossary", "exam-bank", "capstones"],
+      "patterns": [
+        "join{W40}\\bfalla\\w*{W25}\\bsolo (?:si|cuando)\\b"
+      ],
+      "correct_statement": "A JOIN returns an empty list, with no error, whenever no pair of rows matches: a wrong id, an id that differs by case or a trailing space (TEXT columns compare with BINARY collation by default), or an empty table on either side.",
+      "citation": {
+        "source": "SQLite documentation, Datatypes In SQLite, Collating Sequences",
+        "url": "https://www.sqlite.org/datatype3.html",
+        "quote": "If no collating function is explicitly defined, then the collating function defaults to BINARY."
+      },
+      "verified_by": "tests/adversarial/test_taught_claims_hold.py::TaughtClaimsHold::test_a_join_comes_back_empty_without_error_for_several_causes",
+      "examples": {
+        "positive": [
+          "el join falla en silencio solo si olvidaste el `entity_id` correcto.",
+          "Un JOIN falla silenciosamente solo cuando el id es incorrecto."
+        ],
+        "negative": [
+          "El join devuelve una lista vacía sin avisar cuando los `entity_id` de las dos tablas no coinciden (basta una mayúscula o un espacio de más) o cuando la tabla `evidence` está vacía.",
+          "El JOIN une evidencias a entidades por `entity_id`.",
+          "Si la consulta falla, revisa solo el nombre de la tabla."
+        ]
+      },
+      "allow": [],
+      "found": {
+        "date": "2026-12-12",
+        "locations": [
+          "src/lib/course/sections/s12-apis-sql-geo.ts:375 (S12-T3-A, paragraph 2)"
+        ]
+      },
+      "decision": "Owner approved the correction 2026-12-12 (atlas V5 text finding, S12)"
     }
   ]
 }

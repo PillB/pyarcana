@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { followProgressReset } from '@/lib/theory-checkpoints'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
@@ -17,6 +18,7 @@ import { ownerChoiceOpen } from '@/lib/cloud/ui-state'
 import { startTrial, type UiError } from '@/lib/cloud/account-api'
 import { errorMessage } from '@/lib/cloud/billing-ui'
 import { safeSessionStorage, safeStorage } from '@/lib/cloud/storage'
+import { shouldAskForSession } from '@/lib/cloud/session-hint'
 import { applyMe, cloudApi, getHandoffImporter, getMeasurement, getProgressSync, getSyncController, inMicrosoftCallback, isLeavingPage, track, useAccountUi, useSyncUi } from './runtime'
 import { useText } from './text'
 import { useForceSyncHotkey } from './useForceSync'
@@ -33,9 +35,25 @@ function takeGrandfatherSnapshot(stage: LaunchStage): () => void {
   })
 }
 
-function usePageLifecycle(stage: LaunchStage) {
+/**
+ * GET /v1/me only when this browser may be signed in (session-hint.ts): a visitor who never signed
+ * in costs no Worker request for it. Everyone else is signed out without asking.
+ */
+function askWhoIsSignedIn(alwaysAsk: boolean) {
+  const ask = shouldAskForSession({
+    alwaysAsk,
+    cookieString: document.cookie,
+    cachedSignedIn: useCloudSession.getState().me !== null,
+    apiBaseUrl: CLOUD_CONFIG.apiBaseUrl,
+    pageOrigin: window.location.origin,
+  })
+  if (ask) void refreshMe()
+  else useCloudRuntime.setState({ meStatus: 'signed_out', licence: { state: 'unchecked' } })
+}
+
+function usePageLifecycle(stage: LaunchStage, alwaysAsk: boolean) {
   useEffect(() => {
-    if (!inMicrosoftCallback()) void refreshMe()
+    if (!inMicrosoftCallback()) askWhoIsSignedIn(alwaysAsk)
     const unmountSync = getSyncController().mount()
     const unsnapshot = takeGrandfatherSnapshot(stage)
     track({ name: 'session_start' })
@@ -51,7 +69,7 @@ function usePageLifecycle(stage: LaunchStage) {
       document.removeEventListener('visibilitychange', onHidden)
       window.removeEventListener('pagehide', flush)
     }
-  }, [stage])
+  }, [stage, alwaysAsk])
 }
 
 /** Sync follows the live session; a trial the learner asked for before signing in starts now. */
@@ -108,23 +126,26 @@ function OwnerChoiceDialog() {
   )
 }
 
-function CloudSyncActive({ stage }: { stage: LaunchStage }) {
-  usePageLifecycle(stage)
+function CloudSyncActive({ stage, alwaysAsk }: { stage: LaunchStage; alwaysAsk: boolean }) {
+  usePageLifecycle(stage, alwaysAsk)
   useSessionFollowers()
+  // "Usar solo mi cuenta" with an empty account wipes progress on this page, not in a lesson.
+  useEffect(() => followProgressReset(useProgressStore), [])
   // Ctrl/⌘ + Alt + S: a guarded forced sync, only while signed in (useForceSync.ts, force-sync.ts).
   useForceSyncHotkey(useCloudRuntime((s) => s.meStatus) === 'ok')
   return <OwnerChoiceDialog />
 }
 
 /**
- * Headless account runtime for the course page: GET /v1/me once per load, progress sync
+ * Headless account runtime for the course page: GET /v1/me once per load when this browser may be
+ * signed in (session-hint.ts), progress sync
  * (record, pull, debounced push, flush on hide), the grandfather snapshot on the first gated
  * load, the pending-trial resume, and the experiments/events flush on page hide. Renders only
  * the owner-choice dialog when a device holds another account's progress. Nothing at all with
  * the stage off.
  */
-export function CloudSync() {
+export function CloudSync({ alwaysAsk = false }: { alwaysAsk?: boolean } = {}) {
   const stage = useCloudStage()
   if (stage === 'off') return null
-  return <CloudSyncActive stage={stage} />
+  return <CloudSyncActive stage={stage} alwaysAsk={alwaysAsk} />
 }

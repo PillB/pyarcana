@@ -1,6 +1,6 @@
 {
   "id": "CP-N2-C",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "name": "Flujo RPA y Analista IA con Aprobación Humana",
   "level": 2,
   "gateSection": "S26",
@@ -24,10 +24,10 @@
   "badgeId": "capstone_independent",
   "finalIntegrationInterface": "rpa.run(job) -> RpaAudit",
   "criticalFailures": [
-    "Envío externo sin aprobación",
-    "Sin idempotencia",
-    "Sin rollback",
-    "Logs con PII"
+    "Envío externo, o borrador sin aprobación vigente con actor",
+    "Corrida repetida que duplica el borrador",
+    "Fallo tardío que deja un borrador huérfano o borra el informe",
+    "Correo en los logs o en el audit"
   ],
   "isFinal": false,
   "datasetPath": "course-state/capstones/CP-N2-C/data/generate.py",

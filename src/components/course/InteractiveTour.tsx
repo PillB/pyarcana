@@ -75,7 +75,8 @@ interface TourStep {
   subStep?: 'theory' | 'ido' | 'wedo' | 'youdo' | 'quiz'
 }
 
-const STEPS: TourStep[] = [
+/** Exported for the test that holds the welcome text to what the tour does (learner-moments.test.ts). */
+export const STEPS: TourStep[] = [
   {
     titleKey: 'tour.welcome.title',
     bodyKey: 'tour.welcome.body',

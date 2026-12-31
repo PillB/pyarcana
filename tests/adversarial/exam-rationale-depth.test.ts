@@ -80,10 +80,46 @@ const STOP_WORDS = new Set(`
  * repaired 8 thin explanations in S10 and 5 in S11. 2026-10-13: 557, the O20 S10 round rewrote
  * S11 question 22 (oop-domain), whose explanation was the bank's last thin one. 2026-10-14: 509 and
  * 21 thin banks - plan PR 9 replaced the S12 and S13 stand-ins (24 thin each) with real banks.
+ * 2026-11-18: 508 - proposal 10 S10 gave the flag-versus-file item (modules-packaging-cli) the
+ * reason the flag wins, not just the rule.
+ * 2026-11-21: 506 - proposal 12 S14 rewrote most security (NumPy) explanations to say why the
+ * distractors are wrong; the bank's 2 thin ones (one was the 36-character nbytes item) are gone.
+ * 2026-11-21: 502 - proposal 12 S15 rewrote all 24 stdlib-deep (pandas) explanations to say why
+ * each distractor is wrong; its 4 thin ones are gone.
+ * 2026-11-21: 493 - proposal 12 S16 rewrote all 24 wxpython-gui (data quality) explanations to say
+ * why each distractor is wrong; its 9 thin ones are gone.
+ * 2026-11-25: 477 - proposal 12 S17 rewrote all 24 packaging (joins, reshape, groupby) explanations
+ * to say why each distractor is wrong; its 16 thin ones are gone, and it is no longer a mostly-thin
+ * bank (21 -> 20).
+ * 2026-11-25: 475 - proposal 12 S18 rewrote all 24 data-engineering (EDA and uncertainty) explanations;
+ * its 2 thin ones are gone.
+ * 2026-11-25: 473 - proposal 12 S19 rewrote all 24 databases-orm (visualization and accessibility)
+ * explanations to say why each distractor is wrong; its 2 thin ones are gone.
+ * 2026-11-25: 472 - proposal 12 S20 rewrote all 24 rag (Excel automation) explanations; its 1 thin
+ * one is gone.
+ * 2026-11-25: 468 - proposal 12 S21 rewrote all 24 fastapi (documents and traceable reports)
+ * explanations; its 4 thin ones are gone.
+ * 2026-11-25: 467 - proposal 12 S22 rewrote all 24 rapidfuzz-entity (email and human approval)
+ * explanations; its 1 thin one is gone.
+ * 2026-11-25: 461 - proposal 12 S23 rewrote all 24 computer-vision (browser RPA with Playwright)
+ * explanations; its 6 thin ones are gone.
+ * 2026-11-25: 450 - proposal 12 S24 rewrote all 24 rpa-advanced (OCR and Document AI)
+ * explanations; its 11 thin ones are gone.
+ * 2026-11-25: 438 - proposal 12 S25 rewrote all 24 streamlit-dashboards (AI assistant)
+ * explanations; its 12 thin ones are gone.
+ * 2026-11-25: 423 - proposal 12 S26 rewrote all 24 integrator-phase1 (orchestration and the VP)
+ * explanations; its 15 thin ones are gone.
+ * 2026-11-25: 419 - proposal 12 S27 rewrote all 24 async-concurrency (pytest strategy) explanations;
+ * its 4 thin ones are gone.
+ * 2026-12-25: proposal 16 rewrote the S28 (llm-agents), S29 (mlops), S30 (security-infra), S31
+ * (streaming-data), S32 (microservices) and S36 (ai-apis-advanced) banks, explanations included, and
+ * nine wrong-key questions in the S42-S50 banks. Measured on the merged tree.
  */
-const THIN_RATIONALES_OWED = 509
-/** Banks where at least half the explanations (12 of 24) are thin. */
-const THIN_BANKS_OWED = 21
+const THIN_RATIONALES_OWED = 2 // 2026-12-25, proposal 16 S47-S52: 119 -> 2 // 2026-12-25, proposal 16 batch 3 (S41 to S46): 247 -> 119 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 345 -> 247
+/** Banks where at least half the explanations (12 of 24) are thin. 2026-11-25: 20 -> 19, proposal 12 S25
+ * (streamlit-dashboards was at 12 of 24). 19 -> 18, proposal 12 S26 (integrator-phase1 was at 15 of 24).
+ * 18 -> 15, proposal 16 (mlops, microservices and ai-apis-advanced rewritten). */
+const THIN_BANKS_OWED = 0 // 2026-12-25, proposal 16 S47-S52: 5 -> 0 // 2026-12-25, proposal 16 batch 3 (S41 to S46): 11 -> 5 // 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 -> 11
 /**
  * The same debt by bank, so a failure can name the bank that grew and list its thin items. Every
  * bank is listed, the clean ones at 0, so a bank that stops being read is noticed: losing a bank
@@ -91,16 +127,16 @@ const THIN_BANKS_OWED = 21
  */
 const THIN_BY_BANK_OWED: Record<string, number> = {
   setup: 0, basics: 0, 'decisions-rules': 0, 'iteration-summaries': 0, 'functions-contracts': 0,
-  collections: 0, 'files-ingestion': 0, 'exceptions-logging': 0, 'modules-packaging-cli': 2,
-  'oop-domain': 0, 'text-unicode-regex': 1, 'apis-sql-geo': 0, 'evidence-dashboard': 0, security: 2, 'stdlib-deep': 4, 'wxpython-gui': 9, packaging: 16,
-  'data-engineering': 2, 'databases-orm': 2, rag: 1, fastapi: 4, 'rapidfuzz-entity': 1,
-  'computer-vision': 6, 'rpa-advanced': 11, 'streamlit-dashboards': 12, 'integrator-phase1': 15,
-  'async-concurrency': 4, 'llm-agents': 5, mlops: 13, 'security-infra': 4, 'streaming-data': 7,
-  microservices: 18, 'advanced-models': 20, 'cv-ai-integration': 11, 'system-design': 3,
-  'ai-apis-advanced': 19, 'dbt-bigquery': 22, 'performance-extreme': 18, 'integrator-phase2': 18,
-  'architecture-ddd-decisions': 6, 'llm-finetuning': 18, 'graph-rag': 22, llmops: 23, multimodal: 23,
-  iac: 24, 'gpu-computing': 24, opensource: 24, 'ai-governance': 23, 'data-contracts': 1,
-  'tech-leadership': 23, 'integrator-final': 24, 'career-strategy': 24,
+  collections: 0, 'files-ingestion': 0, 'exceptions-logging': 0, 'modules-packaging-cli': 1,
+  'oop-domain': 0, 'text-unicode-regex': 1, 'apis-sql-geo': 0, 'evidence-dashboard': 0, security: 0, 'stdlib-deep': 0, 'wxpython-gui': 0, packaging: 0,
+  'data-engineering': 0, 'databases-orm': 0, rag: 0, fastapi: 0, 'rapidfuzz-entity': 0,
+  'computer-vision': 0, 'rpa-advanced': 0, 'streamlit-dashboards': 0, 'integrator-phase1': 0,
+  'async-concurrency': 0, 'llm-agents': 0, mlops: 0, 'security-infra': 0, 'streaming-data': 0,
+  microservices: 0, 'advanced-models': 0, 'cv-ai-integration': 0, 'system-design': 0,
+  'ai-apis-advanced': 0, 'dbt-bigquery': 0, 'performance-extreme': 0, 'integrator-phase2': 0,
+  'architecture-ddd-decisions': 0, 'llm-finetuning': 0, 'graph-rag': 0, llmops: 0, multimodal: 0,
+  iac: 0, 'gpu-computing': 0, opensource: 0, 'ai-governance': 0, 'data-contracts': 0,
+  'tech-leadership': 0, 'integrator-final': 0, 'career-strategy': 0,
 }
 
 type Item = Pick<BankQuestion, 'question' | 'options' | 'correctIndex' | 'explanation'>

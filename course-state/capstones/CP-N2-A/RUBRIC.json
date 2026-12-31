@@ -1,6 +1,6 @@
 {
   "id": "CP-N2-A",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "name": "Portafolio Ejecutivo de Calidad de Datos y EDA",
   "level": 2,
   "gate_section": "S17",
@@ -36,12 +36,15 @@
     "Synthetic or legally reusable data only",
     "No unsupported adverse/fraud inference"
   ],
-  "package_version": "2.0.0",
+  "package_version": "3.0.0",
   "tests_required": [
-    "profiling produce diccionario + distribuciones",
-    "missingness reportado por columna",
-    "no hay interpretación causal sin soporte",
-    "mismo seed → mismo reporte",
-    "memo tiene 5 categorías"
+    "ids normalizados antes de unir, en las dos tablas",
+    "un archivo con otras columnas, una fecha o un monto inválidos detiene la corrida",
+    "el left merge conserva y cuenta a los clientes sin transacciones",
+    "total_pre_cutoff usa fecha <= cutoff y leakage_delta es el resto",
+    "un maestro con un id repetido no reconcilia y no publica nada",
+    "la tabla por mes suma, conserva cada mes pedido y no pierde meses en silencio",
+    "el memo muestra cifras y límites y no afirma causas",
+    "repetir la corrida da los mismos tres archivos"
   ]
 }

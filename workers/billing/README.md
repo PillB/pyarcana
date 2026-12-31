@@ -15,11 +15,19 @@ PyArcana's domain, never a person's mailbox.
 ## Setup order
 
 Everything runs on the owner's machine (Node >= 22, which wrangler 4 requires; bun; a PyArcana checkout); the Cloudflare
-API is not reachable from the build sandbox. Once the zone and the identity providers exist:
+API is not reachable from the build sandbox. The click-by-click version of a redeploy, with the
+site, account, menu path and expected result of every step, is [`REDEPLOY.md`](REDEPLOY.md)
+(`tests/redeploy-runbook.test.mjs` keeps it in step with these scripts). Once the zone and the
+identity providers exist:
 
 ```bash
 workers/billing/scripts/redeploy.sh
 ```
+
+**Deploy from `main`.** GitHub Pages builds `main` as the live preview; pyarcana.dev is production
+and is deployed from the same `main`, so a release is: merge to `main`, check the Pages preview, then
+run `redeploy.sh` on a checkout of `main`. The old deploy branch `claude/gifted-lamport-8ddc84` was
+merged into `main` (PR #121, 9 Nov 2026) and is retired; `redeploy.sh` refuses it.
 
 That is the whole redeploy, from the deploy checkout: it checks the branch and local changes,
 pulls, runs `bun install`, then `setup.sh`, which asks for the token (hidden) and the account id
@@ -37,7 +45,9 @@ workers/billing/scripts/setup.sh --rotate-key k2
 `setup.sh` is the first run and every later run (idempotent); `deploy.sh` deploys again without
 touching secrets; `--rotate-key k2` only replaces the licence key.
 
-The token needs two account permissions, both Edit: Workers Scripts and D1. With
+The token needs the Workers **Editor** role on the Workers product (deploy, secrets and rollback
+of the existing Worker; Cloudflare's Workers roles page) and **D1** Write/Edit. The legacy
+`Workers Scripts` Edit/Write permission still works but is being replaced by Editor. With
 `CLOUDFLARE_ACCOUNT_ID` set it needs no Account Settings:Read. Make a fresh token for the run and
 revoke it afterwards.
 
@@ -69,7 +79,8 @@ revoke it afterwards.
 `scripts/deploy.sh`:
 
 1. Refuses while a `TODO_` placeholder is in `wrangler.toml`.
-2. Runs `NEXT_PUBLIC_BASE_PATH= bun run build:static` at the repository root, then refuses unless
+2. Runs `NEXT_PUBLIC_BASE_PATH= node scripts/build_static_export.mjs` (what `bun run build:static`
+   runs, without bun's walk over the parent folders) at the repository root, then refuses unless
    `out/deployment.json` records base path `""`. `scripts/static_base_path.mjs` makes an empty
    value mean the root; the check guards against any build that would still land under `/pyarcana`.
 3. Runs `node scripts/cloud-headers.mjs out` (`out/_headers`, `out/ads.txt`) when the script
@@ -105,7 +116,7 @@ with `wrangler secret put` (by `setup.sh`, or by hand for the payment keys), nev
 | var | `CREEM_API_BASE`, `CREEM_PRODUCT_PRO_MONTHLY`, `CREEM_PRODUCT_PRO_YEARLY`, `MP_API_BASE` | live API bases; product ids filled by the owner |
 | var | `LICENSE_KEY_ID`, `LICENSE_TTL_SECONDS`, `LICENSE_PREV_PUBLIC_JWK` | `k1`, `259200`, `""` (the old PUBLIC JWK during a rotation) |
 | var | `EXPERIMENTS_ENABLED`, `EVENTS_ENABLED` | `""`, `"true"` |
-| var | `CONTROLLER_NAME` | `""` = sign-up closed to all but `ADMIN_EMAILS`; the legal entity's name opens it (Owner steps 14) |
+| var | `CONTROLLER_NAME` | `""` in `wrangler.toml` = sign-up closed to all but `ADMIN_EMAILS`. `deploy.sh` sets it with `--var` from the holder file, which opens sign-up (Owner steps 14) |
 | var | `USAGE_FLUSH_SECONDS`, `USAGE_LEVEL` | unset: `300` and the measured level (drills and the e2e run only; see "Progress and the free tier") |
 | binding | `DB` (D1), `EMAIL` (`send_email`), `ASSETS` (static assets) | `wrangler.toml`; the D1 id is written locally by `setup.sh` |
 | secret | `SERVER_PEPPER` | `setup.sh` (generated, piped) |
@@ -175,9 +186,12 @@ allowed `Origin` (403 `bad_origin`). Answers are JSON `{ok, ...}` or `{ok: false
 | `PUT /v1/me/progress` | session | Compare-and-swap on `rev`; 256 KiB. |
 | `POST /v1/reports` | optional session | A bug report with up to 3 screenshots (see "Stated deviations" for the byte budgets). |
 | `GET /v1/me/reports` | session | The caller's reports and their status. |
-| `GET /v1/qa/reports` | tester or admin | All reports without reporter identity; filters and a keyset cursor. |
-| `GET /v1/qa/reports/:id` | tester or admin | One report and its attachment metadata. |
+| `GET /v1/qa/reports` | tester, QA supervisor or admin | All reports without reporter identity, each with its retest counts; filters (including `awaiting=review`: a retest says fixed and the report is still open) and a keyset cursor. |
+| `GET /v1/qa/reports/:id` | tester, QA supervisor or admin | One report, its attachment metadata and its retest checks (`mine`, `byReporter`; never the verifier's identity). |
 | `GET /v1/qa/reports/:id/attachments/:aid` | tester or admin | The image bytes, sniff-checked, `nosniff`, sandbox CSP. |
+| `POST /v1/qa/reports/:id/verifications` | tester, QA supervisor or admin | Records or replaces the caller's own retest check: `reproduced`, `not_reproduced` or `fixed`, with an optional note and build. Never changes the report's status. 120 writes per hour. |
+| `DELETE /v1/qa/reports/:id/verifications` | tester, QA supervisor or admin | Withdraws the caller's own retest check; idempotent. |
+| `PATCH /v1/qa/reports/:id` | QA supervisor or admin | `{status?, duplicateOf?}` only (no admin note): closes a report a retest says is fixed, or reopens it. Audited as `qa.reports.update` in the same batch. 120 per hour. |
 | `POST /v1/qa/sessions` | tester or admin | A QA session summary (time, seconds per section, issues created and sent), upserted per session; only signed-in testers send it. Kept 1 year after its last activity. |
 | `POST /v1/me/link/google` | session, recent auth | Adds Google; audited and notified to the proven address. |
 | `POST /v1/me/link/microsoft` | session, recent auth | Adds Microsoft; audited and notified. |
@@ -213,10 +227,19 @@ Scheduled: daily at 09:17 UTC the retention sweep (login codes; sessions 2 years
 rate limits; stale open checkouts; spent nonces; report screenshots; report text 1 year after
 closing or 2 years after filing; audit rows after 2 years; usage rows after 60 days; QA session
 summaries 1 year after their last activity) and the measurement sweep (events, arms and
-bindings after 180 days, survey answers after 2 years), then reconciliation of every pending, active or
+bindings after 180 days, survey answers after 2 years), deleting in chunks of at most 1,000 rows
+and together writing at most 20,000 rows a day (`SWEEP_ROWS_WRITTEN_MAX`, counting index rows; each
+round is sized to what is left, so the cap holds inside a round; the rest goes next run, logged),
+then reconciliation of every pending, active or
 past_due subscription. Hourly at :07, reconciliation of recent rows (open checkouts and pending
 subscriptions younger than 7 days). Each set is capped at 50 rows a run, least recently
-reconciled first (`reconciled_at`, migration 5).
+attempted first, and the whole run at the invocation's subrequest budget (`src/budget.mjs`: every
+fetch and D1 call counts; 45 of the Free plan's 50, or `SUBREQUEST_LIMIT` minus 5 on Paid).
+Outcomes are written in one batch at the end: `reconciled_at` only when the provider answered,
+`reconcile_attempted_at` and `reconcile_failures` on every attempt (migration 12); a row failing 5
+runs in a row goes to the back and is counted in the log. A Mercado Pago subscription costs about
+10 + 7 subrequests per charge it lists, so on Free one with 5 or more charges is cut short every run
+(logged) until the per-charge cost is reduced or the plan is Paid.
 
 ## Payments
 
@@ -432,6 +455,58 @@ only real Google and Microsoft tokens. Real Google and Microsoft sign-in is ther
 here. Setup: `cd e2e && npm install --prefix . --no-save wrangler@4 playwright@1.63.0` (`--prefix` keeps npm out of `workers/billing/package.json`), then `./run.sh`; Chromium comes from
 `CHROMIUM` (default `/opt/pw-browsers/chromium`).
 
+## Backup and restore (D1)
+
+Round of 19 Oct 2026, S18. Two layers, both Cloudflare's own:
+
+1. **Time Travel** (on by default, nothing to set up): D1 can return the database to any minute of
+   the last 7 days on Workers Free, 30 on Paid. This is the first choice after a bad migration or
+   a mass deletion, because it is exact and needs no file.
+
+   ```bash
+   npx wrangler d1 time-travel info pyarcana-accounts
+   npx wrangler d1 time-travel restore pyarcana-accounts --timestamp=2026-10-19T12:00:00Z
+   ```
+
+   The restore replaces the whole database. `info` prints the bookmark to return to if the
+   restore itself was the mistake.
+
+2. **A monthly export**, for anything older than Time Travel and for the case where the Cloudflare
+   account itself is lost. Run it from `workers/billing` with the deploy token loaded, as for
+   `redeploy.sh`:
+
+   ```bash
+   npx wrangler d1 export pyarcana-accounts --remote --output="$HOME/pyarcana-backups/d1-$(date -u +%Y-%m-%d).sql"
+   chmod 600 "$HOME/pyarcana-backups/"d1-*.sql
+   ```
+
+   The file holds personal data (email addresses, progress, reports). Keep it outside the
+   repository, on an encrypted disk, and delete files older than 3 months. Cloudflare warns that
+   an export blocks other requests to the database while it runs, so run it at night (Lima).
+
+**Restore drill** (once after the first export, then every few months): load the file into a
+local D1, never the live one, and count the rows.
+
+```bash
+mkdir -p /tmp/d1-drill && cp wrangler.toml /tmp/d1-drill/
+cd /tmp/d1-drill
+npx wrangler d1 execute pyarcana-accounts --local --file="$HOME/pyarcana-backups/d1-2026-10-19.sql" --yes
+npx wrangler d1 execute pyarcana-accounts --local --command "SELECT count(*) FROM accounts"
+```
+
+To restore the live database from a file, run the same `execute --file` with `--remote` into a
+new, empty database (`npx wrangler d1 create`), point `database_id` at it and redeploy. Never
+load an export over the live database: its `CREATE TABLE` statements fail on existing tables.
+
+Checked on 19 Oct 2026 with wrangler 4.145.0: a local export and its load into an empty local D1
+gave back the same rows. The `--remote` commands were not run (no deploy token here).
+
+Not built (stated, not absorbed): an account deleted after an export comes back if that export
+is restored. Before reopening a restored database, list the deletions made since the export in
+the old database (`SELECT target_account_id, created_at FROM audit_log WHERE action =
+'account.delete'`) and repeat them. There is no script for this yet. The privacy page does not
+mention backups; it should before the first export is kept.
+
 ## Not built yet
 
 Named undone work; nothing below exists in the code today.
@@ -523,8 +598,10 @@ Only the owner can do these; nothing here is deployed.
 7. Microsoft Entra: an app registration ("Any Entra ID Tenant + Personal Microsoft accounts",
    authority `common`, D-USER-05), SPA platform, redirect URI `https://pyarcana.dev/cuenta`
    exactly.
-8. After the first deploy, open one Workers Logs entry and confirm which request fields it keeps
-   (not verifiable from here).
+8. Workers Logs keep only the lines the worker writes (errors and the D1-limit 503):
+   `invocation_logs = false` in `wrangler.toml` drops the automatic per-request record, because
+   the Free plan's 0.5 GB a day of log ingestion ran out on 2026-12-11. Request counts, errors and
+   CPU time per request are in Workers & Pages > pyarcana-billing > Metrics.
 9. Payments, Mercado Pago (Peru): create the application in "Tus integraciones", set
    `MP_ACCESS_TOKEN` (`npx wrangler secret put MP_ACCESS_TOKEN`), configure the webhook URL
    `https://pyarcana.dev/api/v1/webhooks/mercadopago` for the topics Payments and Subscriptions
@@ -545,7 +622,7 @@ Only the owner can do these; nothing here is deployed.
     fetches per invocation). The beta without payments fits Workers Free: D1 calls count against
     the free plan's 1,000 internal subrequests, the two crons fit its five, the static build is
     263 files (largest 6.4 MiB) against 20,000 and 25 MiB, and CPU is 10 ms per request on Free:
-    watch Workers Logs for `exceededCpu` during the beta (sign-in verifies an RS256 token and
+    watch Metrics (errors and CPU time) for requests over the limit during the beta (sign-in verifies an RS256 token and
     /v1/me signs an ES256 licence; neither was measured on Cloudflare).
 12. Licence key: `setup.sh` generates it and pipes the private half into the secret. Put the
     public JWK it prints into the site config `licence.publicKeys`, and after deploy check that
@@ -558,13 +635,31 @@ Only the owner can do these; nothing here is deployed.
     run `aa_2026_q4` first and read its SRM before trusting any other result. The consent text
     and `consent.mode` are a legal decision (DESIGN-v3 §F keeps `everywhere` until a lawyer says
     otherwise).
-14. Opening sign-up (D4 audit, 4 Oct 2026). Until the privacy notice names the holder of the data
-    bank and its address (Ley 29733 art. 18), only `ADMIN_EMAILS` may create an account; anyone
-    else gets 403 `signup_closed` and existing accounts sign in as usual. Microsoft never proves an
-    address, so a backup owner signs up with Google first and links Microsoft afterwards. Once the
-    legal entity exists, set `CLOUD_CONFIG.legal.sellerName`, `address` and `ruc` on the site and
-    `CONTROLLER_NAME` (the same name) in `wrangler.toml`, then redeploy: a test keeps the two equal.
-    Put the RNPD number in `CLOUD_CONFIG.legal.rnpd` when it arrives.
+14. Opening sign-up (D4 audit, 4 Oct 2026; holder file, 19 Oct 2026). Until the privacy notice
+    names the holder of the data bank and its address (Ley 29733 art. 18; DS 016-2024-JUS art.
+    6.1.1), only `ADMIN_EMAILS` may create an account; anyone else gets 403 `signup_closed` and
+    existing accounts sign in as usual. Microsoft never proves an address, so a backup owner signs
+    up with Google first and links Microsoft afterwards.
+    - The holder lives in a file on the deploying computer, never in the repository (it is public:
+      a name or address committed once stays in its history, forks and code search):
+      `~/.config/pyarcana/holder` (or `$PYARCANA_HOLDER_FILE`), plain `KEY=VALUE` lines:
+      ```
+      NAME=Titular de prueba
+      ADDRESS=Av. Ejemplo 123, Lima
+      RUC=
+      ```
+      `NAME` and `ADDRESS` are required together; `RUC` is optional (11 digits). A RUC starting with
+      20 (a company) drops the notice's "interim holder" sentence; without one, or with a 10 (a
+      natural person), the notice says the holder is interim until the company exists.
+    - `deploy.sh` prints `Sign-up: OPEN` or `Sign-up: CLOSED` before building. Open: the build gets
+      `NEXT_PUBLIC_HOLDER_*`, `out/privacy.html` must contain the name and the address and not
+      "no abrimos cuentas nuevas", and the Worker is deployed with `--var CONTROLLER_NAME:<name>`.
+      Closed (no file): the page must say sign-up is closed, and the deploy is plain. A
+      half-filled file stops the deploy before the build.
+    - Trade-offs: a new computer without the file deploys closed (safe, but sign-up closes until the
+      file exists; /admin → Uso shows `controller`). A `--var` lasts for that deploy only: editing
+      `CONTROLLER_NAME` in the Cloudflare dashboard opens sign-up only until the next deploy.
+    - Put the RNPD number in `CLOUD_CONFIG.legal.rnpd` when it arrives.
 15. `/.well-known/security.txt` is written by `scripts/cloud-headers.mjs` at deploy with `Expires`
     300 days ahead. Redeploy at least every 300 days, or it expires; the release checklist carries
     this.

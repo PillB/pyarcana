@@ -296,6 +296,7 @@ export function ExamView({ sectionId, sectionTitle, onAuthRequired }: ExamViewPr
                       <button
                         key={oIdx}
                         onClick={() => setAnswers((a) => ({ ...a, [q.id]: oIdx }))}
+                        aria-pressed={isSelected}
                         data-testid={`exam-q-${q.id}-opt-${oIdx}`}
                         className={cn(
                           'flex w-full items-center gap-3 rounded-lg border p-3 text-left text-sm transition-all',

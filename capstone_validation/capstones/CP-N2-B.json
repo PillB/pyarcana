@@ -1,7 +1,7 @@
 {
   "id": "CP-N2-B",
-  "version": "2.0.0",
-  "name": "Fábrica de Reportes y Tablero Accesible",
+  "version": "3.0.0",
+  "name": "Fábrica de Reportes Trazables",
   "level": 2,
   "gateSection": "S21",
   "contributingSections": [
@@ -18,14 +18,15 @@
     "S19",
     "S20"
   ],
-  "summary": "Fábrica de Reportes y Tablero Accesible",
+  "summary": "Fábrica de Reportes Trazables",
   "badgeId": "capstone_independent",
-  "finalIntegrationInterface": "reports.render(spec) -> ReportBundle",
+  "finalIntegrationInterface": "cp_n2_b.run(data_dir, out_dir, run_id, regiones, kpi_region, checklist) -> int",
   "criticalFailures": [
-    "Ejes engañosos",
-    "Codificación solo por color",
-    "Denominadores ocultos",
-    "Claims ejecutivos no soportados"
+    "Missing escrito como 0",
+    "Denominadores ocultos: mediana sin n",
+    "Claims ejecutivos no soportados o con decisión",
+    "Aprobación escrita por el script",
+    "Paridad rota publicada"
   ],
   "isFinal": false,
   "datasetPath": "course-state/capstones/CP-N2-B/data/generate.py",

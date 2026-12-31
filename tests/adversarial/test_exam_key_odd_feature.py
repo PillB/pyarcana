@@ -37,14 +37,22 @@ FEATURES = {"code": CODE, "an absolute": ABSOLUTE}
 
 #: Questions whose key is the odd one out, per bank, measured 2026-10-14. Lower a bank's count as its
 #: questions are repaired; delete the entry at zero.
+#: 2026-11-25, proposal 12 S25: streamlit-dashboards leaves (its bank was rewritten without absolutes
+#: or code spans in any option).
+#: 2026-11-25, proposal 12 S26: integrator-phase1 leaves the same way.
+#: 2026-11-25, proposal 12 S27: async-concurrency leaves the same way.
+#: 2026-12-25, proposal 16 keys: llmops 2 -> 1 (a wrong-key question rewritten with plausible
+#: distractors, so the key no longer stands apart).
+#: 2026-12-25, proposal 16 S30: security-infra leaves the same way (2 -> 0).
+#: 2026-12-25, proposal 16 S32: microservices leaves the same way.
+#: 2026-12-25, proposal 16 S36: ai-apis-advanced leaves the same way.
+#: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 15 banks -> 12.
+#: 2026-12-25, proposal 16 batch 3 (S41 to S46): 12 banks -> 10.
+#: 2026-12-25, proposal 16 S47-S52: 10 banks -> 9.
 KEY_ODD_FEATURE_OWED = {
-    "advanced-models": 1, "ai-apis-advanced": 1, "async-concurrency": 3, "collections": 1,
-    "data-engineering": 2, "databases-orm": 1, "decisions-rules": 1, "exceptions-logging": 2,
-    "fastapi": 2, "files-ingestion": 3, "functions-contracts": 3, "gpu-computing": 1,
-    "integrator-phase1": 1, "integrator-phase2": 1, "iteration-summaries": 4, "llmops": 2,
-    "microservices": 1, "modules-packaging-cli": 3, "packaging": 1, "performance-extreme": 1,
-    "rapidfuzz-entity": 1, "security-infra": 2, "setup": 6, "stdlib-deep": 1,
-    "streamlit-dashboards": 1, "system-design": 1, "tech-leadership": 1, "text-unicode-regex": 3,
+    "collections": 1, "exceptions-logging": 2, "files-ingestion": 3, "functions-contracts": 2,
+    "integrator-phase2": 1, "iteration-summaries": 4, "modules-packaging-cli": 3, "setup": 6,
+    "text-unicode-regex": 3,
 }
 
 

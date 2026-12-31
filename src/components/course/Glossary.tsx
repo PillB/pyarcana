@@ -14,7 +14,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { InlineField } from './RichText'
 import { GLOSSARY_TERMS, type GlossaryCategory } from '@/lib/glossary'
+import { matchesGlossaryQuery } from '@/lib/glossary/search'
 
 interface GlossaryEntry {
   term: string
@@ -69,13 +71,8 @@ export function Glossary({ open, onClose }: GlossaryProps) {
   }, [open])
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim()
     return GLOSSARY.filter((entry) => {
-      const matchesQuery =
-        !q ||
-        entry.term.toLowerCase().includes(q) ||
-        entry.definition.toLowerCase().includes(q) ||
-        entry.category.toLowerCase().includes(q)
+      const matchesQuery = matchesGlossaryQuery(entry, query)
       const matchesCategory = activeCategory === 'all' || entry.category === activeCategory
       return matchesQuery && matchesCategory
     }).sort((a, b) => a.term.localeCompare(b.term))
@@ -182,7 +179,7 @@ export function Glossary({ open, onClose }: GlossaryProps) {
                             </span>
                           </div>
                           <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                            {entry.definition}
+                            <InlineField text={entry.definition} />
                           </p>
                         </div>
                         <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -235,7 +232,7 @@ export function Glossary({ open, onClose }: GlossaryProps) {
                 </div>
 
                 <p className="mt-4 text-sm leading-relaxed text-foreground/90">
-                  {selectedTerm.definition}
+                  <InlineField text={selectedTerm.definition} />
                 </p>
 
                 {selectedTerm.example && (

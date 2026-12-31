@@ -25,7 +25,9 @@ const src = readFileSync(
 
 test('code spans are stashed before emphasis is parsed', () => {
   const stash = src.indexOf('codeSpans.push(inner)')
-  const bold = src.indexOf("'<strong>$1</strong>'")
+  // The bold pass: `applyEmphasis(out, …, 'strong')` since the flanking fix of 16 Dec 2026
+  // (richtext-emphasis-flanking.test.ts); the order this test guards is unchanged.
+  const bold = src.indexOf("applyEmphasis(out, /\\*\\*([^*]+)\\*\\*/g, 'strong')")
   const restore = src.indexOf('<code>${codeSpans[Number(i)]}</code>')
   assert.ok(stash > -1, 'code spans must be captured into a placeholder list')
   assert.ok(bold > -1, 'bold pass must exist')

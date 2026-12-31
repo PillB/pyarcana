@@ -48,7 +48,7 @@ test.describe('Internal QA testing harness', () => {
     await expect(page.getByTestId('qa-location-breadcrumb')).toContainText('S01')
     await expect(page.getByTestId('qa-screenshot-preview')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
     await page.reload()
     await page.waitForLoadState('domcontentloaded')
     await expect(page.locator('body')).not.toContainText('Application error')

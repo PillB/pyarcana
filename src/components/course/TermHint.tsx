@@ -8,6 +8,8 @@ import {
 import { findGlossaryTerm, sectionTitle } from '@/lib/glossary'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { plainInline } from '@/lib/inline-plain'
+import { InlineField } from './RichText'
 
 interface TermHintProps {
   termIdOrAlias: string
@@ -43,7 +45,7 @@ export function TermHint({ termIdOrAlias, children, className }: TermHintProps) 
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
             className
           )}
-          aria-label={`${term.term}: ${definition}`}
+          aria-label={`${term.term}: ${plainInline(definition)}`}
         >
           {children}
         </button>
@@ -70,7 +72,7 @@ export function TermHint({ termIdOrAlias, children, className }: TermHintProps) 
           className="text-xs leading-relaxed text-popover-foreground"
           data-term-hint-role="body"
         >
-          {definition}
+          <InlineField text={definition} />
         </p>
         <p
           className="text-[11px] leading-snug text-muted-foreground"

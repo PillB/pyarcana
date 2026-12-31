@@ -16,6 +16,9 @@
  *   node ops.mjs licence-key <kid> <jwkFile> -> base64 PKCS#8 on stdout (for a pipe), public JWK written to <jwkFile>
  *   node ops.mjs token-check                 -> asks Cloudflare whether $CLOUDFLARE_API_TOKEN is active
  *                                               (exit 0 active, 1 refused, 2 Cloudflare unreachable)
+ *   node ops.mjs live-sha <built.json> <site> -> after a deploy, waits until <site>/deployment.json names
+ *                                               the commit in <built.json> (exit 0 same, 1 another commit,
+ *                                               2 unreachable or unreadable)
  *
  * The generated secrets are written to stdout only so the calling script can pipe them straight
  * into `wrangler secret put`; the scripts never let them reach a terminal or a file.
@@ -25,7 +28,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { generateLicenceKeys } from "./generate-keys.mjs";
@@ -216,6 +219,121 @@ export function parseAdminEmails(input) {
   return unique.join(",");
 }
 
+// --- the interim holder of the data bank (round of 19 Oct 2026, item 3; S7) --------------------
+// The holder's identity lives in a file on the owner's computer, never in the repository: the repo
+// is public, and a name or address committed once stays in history, forks and code search.
+// File: KEY=VALUE lines, NAME and ADDRESS required together, RUC optional (11 digits); # comments.
+const HOLDER_KEYS = new Set(["NAME", "ADDRESS", "RUC"]);
+const RUC_RE = /^(10|15|17|20)\d{9}$/;
+/** In the account notice only while sign-up is closed (AccountEditionPrivacy.tsx). */
+export const CLOSED_PHRASE = "no abrimos cuentas nuevas";
+
+/**
+ * Parse the holder file.
+ * @param {string} text File contents.
+ * @returns {{name: string, address: string, ruc: string}|null} The holder, or null when empty.
+ */
+export function parseHolder(text) {
+  const values = {};
+  for (const raw of String(text).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    const key = eq > 0 ? line.slice(0, eq).trim().toUpperCase() : "";
+    if (!HOLDER_KEYS.has(key)) throw new Error(`holder file: unknown line "${line.slice(0, 40)}" (keys: NAME, ADDRESS, RUC)`);
+    values[key] = line.slice(eq + 1).trim().replace(/^"(.*)"$/, "$1").trim();
+  }
+  return holderFrom(values);
+}
+
+/**
+ * All-or-nothing on NAME and ADDRESS: the notice names a holder only with its address (art. 6.1.1).
+ * @param {{NAME?: string, ADDRESS?: string, RUC?: string}} v Parsed values.
+ * @returns {{name: string, address: string, ruc: string}|null} Holder or null.
+ */
+function holderFrom(v) {
+  const name = v.NAME || "";
+  const address = v.ADDRESS || "";
+  const ruc = v.RUC || "";
+  if (!name && !address && !ruc) return null;
+  if (!name || !address) throw new Error("holder file is half-filled: NAME and ADDRESS are both required (RUC is optional)");
+  if (ruc && !RUC_RE.test(ruc)) throw new Error("holder file: RUC must be 11 digits");
+  if (/[\u0000-\u001f]/.test(name + address)) throw new Error("holder file: control characters are not allowed");
+  return { name, address, ruc };
+}
+
+/**
+ * Read the holder file; a missing file is "closed", not an error.
+ * @param {string} file Path.
+ * @returns {{name: string, address: string, ruc: string}|null} Holder or null.
+ */
+export function readHolder(file) {
+  return existsSync(file) ? parseHolder(readFileSync(file, "utf8")) : null;
+}
+
+/**
+ * How React writes text into HTML (react-dom escapeTextForBrowser).
+ * @param {string} s Text.
+ * @returns {string} Escaped.
+ */
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+}
+
+/**
+ * What is wrong with the built privacy page for this holder (empty when it matches the mode).
+ * Name and address are matched separately: React may insert comment nodes between text nodes.
+ * @param {string} html out/privacy.html.
+ * @param {{name: string, address: string}|null} holder Holder, or null for closed mode.
+ * @returns {string[]} Problems.
+ */
+export function privacyHtmlProblems(html, holder) {
+  const closed = html.includes(CLOSED_PHRASE);
+  if (!holder) return closed ? [] : [`the closed-mode notice is missing ("${CLOSED_PHRASE}")`];
+  const problems = [];
+  if (!html.includes(escapeHtml(holder.name))) problems.push("the holder's name is not in the page");
+  if (!html.includes(escapeHtml(holder.address))) problems.push("the holder's address is not in the page");
+  if (closed) problems.push(`the page still says "${CLOSED_PHRASE}"`);
+  return problems;
+}
+
+/**
+ * ops holder <file> <mode|name|address|ruc>: one field, "open"/"closed" for mode; exit 1 when the
+ * file is half-filled or malformed.
+ * @param {string} file Path.
+ * @param {string} field Field.
+ * @returns {number} Exit code.
+ */
+function cmdHolder(file, field) {
+  try {
+    const holder = readHolder(file);
+    if (field === "mode") process.stdout.write(holder ? "open" : "closed");
+    else if (["name", "address", "ruc"].includes(field)) process.stdout.write(holder ? holder[field] : "");
+    else throw new Error(`holder: unknown field ${field}`);
+    return 0;
+  } catch (error) {
+    console.error(error.message);
+    return 1;
+  }
+}
+
+/**
+ * ops holder-html <privacy.html> <file>: exit 1, printing each problem, when the built page does
+ * not match the holder file's mode.
+ * @param {string} htmlFile Path.
+ * @param {string} file Holder file.
+ * @returns {number} Exit code.
+ */
+function cmdHolderHtml(htmlFile, file) {
+  if (!existsSync(htmlFile)) {
+    console.error(`${htmlFile} is missing`);
+    return 1;
+  }
+  const problems = privacyHtmlProblems(readFileSync(htmlFile, "utf8"), readHolder(file));
+  problems.forEach((p) => console.error(p));
+  return problems.length ? 1 : 0;
+}
+
 /**
  * Read stdin to EOF.
  * @returns {string} Text.
@@ -343,6 +461,102 @@ async function cmdTokenCheck() {
   return 1;
 }
 
+/**
+ * Compare the commit a deploy built with the commit the site says it serves.
+ * Both are deployment.json texts (scripts/build_static_export.mjs writes `git_sha`).
+ * @param {string} builtText out/deployment.json as built.
+ * @param {string} liveText The site's /deployment.json, or "" when it could not be read.
+ * @returns {{kind: "same"|"other"|"unreadable", built: string, live: string}} Verdict.
+ */
+export function liveShaVerdict(builtText, liveText) {
+  const sha = (text) => {
+    try {
+      const value = JSON.parse(text)?.git_sha;
+      return typeof value === "string" && /^[0-9a-f]{40}$/.test(value) ? value : "";
+    } catch {
+      return "";
+    }
+  };
+  const built = sha(builtText);
+  const live = sha(liveText);
+  if (!built || !live) return { kind: "unreadable", built, live };
+  return { kind: built === live ? "same" : "other", built, live };
+}
+
+/**
+ * Read the site's deployment.json once, bypassing caches.
+ * @param {string} url Its URL.
+ * @returns {Promise<{text: string, reason: string}>} Body ("" when unreadable) and why not.
+ */
+async function readLive(url) {
+  // One deadline for the request and the body: a site that accepts the connection and then stalls,
+  // or trickles a body, must not hold the deploy script (Codex review on PR 193).
+  const signal = AbortSignal.timeout(Math.max(1, Number(process.env.PYARCANA_LIVE_TIMEOUT_MS || 10000)));
+  try {
+    const res = await fetch(`${url}?deploy-check=${Date.now()}`, { headers: { "cache-control": "no-cache" }, signal });
+    return res.ok ? { text: await res.text(), reason: "" } : { text: "", reason: `HTTP ${res.status}` };
+  } catch (error) {
+    return { text: "", reason: error?.name === "TimeoutError" ? "timed out" : error?.cause?.code || error?.message || "unreachable" };
+  }
+}
+
+/**
+ * Say why the live check failed, with the next step.
+ * @param {{kind: string, built: string, live: string}} verdict Last verdict.
+ * @param {{url: string, tries: number, reason: string, builtFile: string}} ctx Context.
+ * @returns {number} Exit code: 1 another commit, 2 unknown.
+ */
+function liveFailure(verdict, { url, tries, reason, builtFile }) {
+  if (!verdict.built) {
+    console.error(`REFUSED: ${builtFile} has no git_sha, so the commit this deploy built is unknown.`);
+    return 2;
+  }
+  if (verdict.kind === "other") {
+    console.error(
+      `FAILED: after ${tries} tries ${url} still names ${verdict.live.slice(0, 8)}, not ${verdict.built.slice(0, 8)}, the commit this deploy built.\n` +
+        "Likely causes: the deploy went to another Worker or account, or the CDN is still serving the old files.\n" +
+        `Check again with: curl -s "${url}?t=$(date +%s)"`
+    );
+    return 1;
+  }
+  console.error(`FAILED: could not read the commit from ${url} after ${tries} tries (${reason || "no git_sha in the answer"}). The deploy itself ran; check the site by hand.`);
+  return 2;
+}
+
+/**
+ * After `wrangler deploy`: wait until the site serves the commit this deploy built, and say so.
+ * 25 Nov 2026: pyarcana.dev kept serving a8a2c2b2 after a redeploy, while main and GitHub Pages
+ * were at the merge of PR 190; nothing said so until a person looked at the page.
+ * Tries PYARCANA_LIVE_TRIES times (default 12), PYARCANA_LIVE_WAIT_MS apart (default 5000), each
+ * bounded by PYARCANA_LIVE_TIMEOUT_MS (default 10000) for the request and its body together.
+ * @param {string} builtFile out/deployment.json.
+ * @param {string} site Origin, such as https://pyarcana.dev.
+ * @returns {Promise<number>} 0 same commit, 1 another commit, 2 unreachable or unreadable.
+ */
+async function cmdLiveSha(builtFile, site) {
+  if (!builtFile || !existsSync(builtFile)) {
+    console.error(`REFUSED: ${builtFile || "(no file)"} does not exist, so the commit this deploy built is unknown.`);
+    return 2;
+  }
+  const builtText = readFileSync(builtFile, "utf8");
+  const tries = Math.max(1, Number(process.env.PYARCANA_LIVE_TRIES || 12));
+  const wait = Math.max(0, Number(process.env.PYARCANA_LIVE_WAIT_MS ?? 5000));
+  const url = `${String(site || "").replace(/\/+$/, "")}/deployment.json`;
+  let verdict = liveShaVerdict(builtText, "");
+  let reason = "";
+  for (let i = 1; i <= tries; i += 1) {
+    const live = await readLive(url);
+    reason = live.reason;
+    verdict = liveShaVerdict(builtText, live.text);
+    if (verdict.kind === "same") {
+      process.stdout.write(`${url} serves ${verdict.live.slice(0, 8)}, the commit this deploy built.\n`);
+      return 0;
+    }
+    if (i < tries) await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  return liveFailure(verdict, { url, tries, reason, builtFile });
+}
+
 const COMMANDS = {
   "d1-id-from-list": ([name]) => (process.stdout.write(d1IdFromList(stdin(), name)), 0),
   "d1-id-from-create": () => (process.stdout.write(d1IdFromCreate(stdin())), 0),
@@ -354,7 +568,10 @@ const COMMANDS = {
   "kid-ok": ([kid]) => (KID_RE.test(String(kid || "")) ? 0 : 1),
   pepper: () => (process.stdout.write(randomBytes(32).toString("base64")), 0),
   "licence-key": ([kid, jwkFile]) => cmdLicenceKey(kid, jwkFile),
-  "token-check": () => cmdTokenCheck()
+  "token-check": () => cmdTokenCheck(),
+  holder: ([file, field]) => cmdHolder(file, field),
+  "holder-html": ([htmlFile, file]) => cmdHolderHtml(htmlFile, file),
+  "live-sha": ([builtFile, site]) => cmdLiveSha(builtFile, site)
 };
 
 /**

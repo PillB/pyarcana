@@ -1,23 +1,25 @@
-# Data card — EDA portfolio sintético N2-A
+# Ficha de datos: portafolio sintético CP-N2-A
+
+Una ficha de datos dice de dónde vienen los datos, para qué sirven y para qué no.
 
 | Campo | Valor |
 |---|---|
-| Capstone | CP-N2-A — Executive Data Quality & EDA Portfolio |
-| Gate | S17 |
-| Tipo | Data card (sintético) |
-| Fuente | Generada en `demo.py` con seed fija |
-| PII real | **Ninguna** |
-| Uso previsto | Enseñanza, demo de portafolio, gate formal |
-| Uso no previsto | Decisiones legales, crédito, fraude, HR real |
-| Retención | Ephemeral / local del estudiante |
-| Calidad | Controlada por asserts del demo |
-| Limitaciones | No representa distribución poblacional real del Perú ni de ningún mercado |
-| Contacto de ownership | Learner + PyArcana formal lane |
+| Capstone | CP-N2-A, portafolio de calidad y análisis de clientes y transacciones |
+| Cierra | S17 |
+| Fuente | `data/clientes.csv` y `data/tx.csv`, escritos por `data/generate.py` con valores fijos |
+| Datos de personas reales | **Ninguno** |
+| Uso previsto | Aprender, mostrar en un portafolio, evaluar el cierre de S17 |
+| Uso no previsto | Decisiones comerciales, de crédito o de personal |
+| Retención | Viven en tu equipo; no se envían a ningún lado |
+| Calidad | Las pruebas 04 a 06 comprueban cada total con valores calculados a mano |
+| Limitaciones | 5 clientes y 8 transacciones; no representa a ningún mercado real |
+| Responsable | La persona que hace el curso |
 
-## Campos típicos (sintéticos)
-IDs (`C001`…), montos inventados, códigos de estado, scores de calidad. Nombres como `Ana Demo`, `Cliente Sintetico 3`.
+## Campos
+`clientes.csv`: `cliente_id`, `region`. `tx.csv`: `tx_id`, `cliente_id`, `fecha` (AAAA-MM-DD) y
+`monto` (punto decimal).
 
 ## Controles
-- No logging de secretos.
-- No envío a APIs externas en el demo formal.
-- Reproducibilidad vía seed.
+- No se registran claves.
+- No se llama a servicios externos.
+- Repetir la corrida da los mismos tres archivos, byte por byte.

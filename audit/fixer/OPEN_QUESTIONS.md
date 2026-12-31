@@ -639,3 +639,24 @@ The question offered three routes: keep the first version; give the passage anot
 or take it into the S12 fixer round. **Decided 2026-10-16/17 by the owner: another Codex round**,
 run on `gpt-6-luna` at `medium` until a version had no slip. The owner chose V15, which shipped in
 PR #108.
+
+## Two figure-contrast defects found while verifying the S01 visual pilot (2026-12-04)
+
+Not regressions from this work, not hypothetical, and not suppressed for a green report: the
+full-course render probe —
+run to verify the S01 anchored figures, with the final tree frozen — measures all 125 figure
+views, not the stale committed report's 11 (2026-08-25). It found, outside S01–S15:
+
+- `S17-wide-long`: the table-header row (`region`, `ene`, `feb`) sits on a tinted band at
+  `fillOpacity 0.7` and paints with `--muted-foreground`: measured 4.06:1 light, **2.57:1 dark**
+  — below WCAG AA for small text in both themes, worse in dark.
+- `S32-leakage`: the label `ya leyó el futuro` paints `--fig-5` text **on a `--fig-5` box** at
+  `fillOpacity 0.7`: measured 1.94:1 light / 1.81:1 dark — unreadable in both themes.
+  `S46-event-time` reuses `--fig-5` as a node tint; the same probe measured it clean, so the
+  defect is specifically text-on-its-own-tint, not the token.
+
+Route: a focused accessibility PR fixes both (text over tinted fills moves to `--foreground`
+or a stroke-separated plate, whichever measures ≥ 4.5:1 in both themes at all three viewports),
+and regenerates `course-state/figure_render_report.json` from the full probe as its evidence —
+the regeneration stays out of the S01 pilot PR because a shared artifact should ship green,
+not as an 11k-line side effect of someone else's verification.

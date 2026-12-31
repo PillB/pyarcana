@@ -10,6 +10,7 @@
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
     "lint:complexity": "node scripts/complexity_gate.mjs",
+    "lint:complexity:py": "python3.12 scripts/complexity_gate_py.py",
     "db:push": "prisma db push && node scripts/apply_section_id_renames.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -21,11 +22,13 @@
     "test:v3-invariant": "python3 scripts/v3_invariant_validator.py",
     "test:v3": "npm run test:v3-counts && npm run test:v3-structure && npm run test:v3-invariant",
     "test:layout": "python3 scripts/layout_bounds_check.py --self-test",
+    "test:static-journeys": "bash scripts/run_static_journeys.sh",
     "test:layout:playwright": "npx playwright test scripts/v3_regression.spec.ts --reporter=line",
     "test:course-complete": "python3 scripts/course_complete_gate.py",
     "test:all-gates": "npm run test:v3 && npm run test:layout && npm run test:course-complete && npx playwright test scripts/v3_regression.spec.ts --reporter=line",
     "test:e2e-max:catalog": "node scripts/export_interaction_catalog.mjs",
     "test:e2e-max": "npm run test:e2e-max:catalog && npx playwright test -c scripts/e2e_max/playwright.max.config.ts",
+    "test:lesson-e2e": "npm run test:e2e-max:catalog && E2E_STATIC=1 npx playwright test -c scripts/e2e_max/playwright.max.config.ts scripts/e2e_max/01_chrome_pages.spec.ts scripts/e2e_max/02_sections_tabs_52.spec.ts scripts/e2e_max/07_glossary_i18n_a11y.spec.ts scripts/e2e_max/13_mouse_keyboard_lesson_flow.spec.ts",
     "test:e2e-max:shard": "npx playwright test -c scripts/e2e_max/playwright.max.config.ts",
     "test:e2e-max:smoke": "npm run test:e2e-max:catalog && npx playwright test -c scripts/e2e_max/playwright.max.config.ts scripts/e2e_max/01_chrome_pages.spec.ts scripts/e2e_max/06_student_admin_flows.spec.ts scripts/e2e_max/11_admin_analytics.spec.ts",
     "test:glossary-intro": "python3 scripts/glossary_intro_audit.py",
@@ -55,7 +58,9 @@
     "test:unit": "npm run test:adversarial && npm run test:v3-counts && npm run test:exam-pedagogy",
     "test:preservation": "node scripts/preservation_sentinel.mjs && node --import tsx --test tests/adversarial/progress-preservation.test.ts && python3 -m unittest tests.adversarial.test_curriculum_preservation -v",
     "manifest:before": "node scripts/generate_preservation_manifest.mjs before",
-    "manifest:after": "node scripts/generate_preservation_manifest.mjs after"
+    "manifest:after": "node scripts/generate_preservation_manifest.mjs after",
+    "test:web-track-walk": "WALK_WRANGLER=1 node --import tsx scripts/web_track_learner_walk.mjs",
+    "test:web-track-sync": "node scripts/web_track_sync_check.cjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -118,7 +123,7 @@
     "react-hook-form": "^7.60.0",
     "react-leaflet": "^5.0.0",
     "react-markdown": "^10.1.0",
-    "react-resizable-panels": "^3.0.3",
+    "react-resizable-panels": "^4.24.1",
     "react-syntax-highlighter": "^15.6.1",
     "recharts": "^2.15.4",
     "sharp": "^0.34.3",
@@ -148,5 +153,9 @@
     "tsx": "^4.23.1",
     "tw-animate-css": "^1.3.5",
     "typescript": "^5"
-  }
+  },
+  "trustedDependencies": [
+    "@prisma/client",
+    "prisma"
+  ]
 }

@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+**Read [`AGENTS.md`](./AGENTS.md) first** (the setup prompt calls it `AGENT.md`, which only points
+there). Path: `/AGENTS.md` at the repository root. It holds the process rules for this repository:
+the owner's prime directive, the R0–R8 rounds with a test per round, the decision red team,
+non-tautological testing, review roles (`docs/process/REVIEW_ROLES.md`), and the `chore(lint)`
+cyclomatic complexity ceiling of 10. If `AGENTS.md` is missing, recreate it before doing anything else.
+
 The agent policy for this repository is **[`AGENTS.md`](./AGENTS.md)**, at the repository
 root: `/Users/pabloillescas/Documents/GitHub/pyarcana/AGENTS.md`.
 
@@ -12,12 +18,23 @@ Read it before doing anything here. It is binding, and it outranks habit. In par
   would reject your choice, the choice is already wrong.
 - **Every trade-off is stated, never absorbed.** Work left undone is named.
 - **A real test for every task and every round.** Tautological tests are worse than no
-  test: they convert an unverified claim into a green check.
-- **`chore(lint)` complexity ceiling.** `node scripts/complexity_gate.mjs` — cyclomatic
-  complexity 15, enforced as a ratchet.
+  test: they convert an unverified claim into a green check. A test models both the correct
+  behaviour and the defect, so it passes now and alerts if the issue comes back.
+- **`chore(lint)` complexity ceiling.** `node scripts/complexity_gate.mjs` and
+  `python3.12 scripts/complexity_gate_py.py` — cyclomatic complexity 10, enforced as a ratchet.
+- **Try the alternatives before choosing.** A pre-execution round compares at least two
+  routes at small scale; a red-team round attacks the chosen one before it ships.
+- **Simulate drift.** Code that reads lesson content gets a test that applies the edits a
+  future round will make. `npm run test:static-journeys` runs CI's browser journeys locally.
+- **Fail loudly.** Tests, gates and scripts report what failed, where, expected against
+  actual, and the next step. A gate that cannot run says `REFUSED` and why.
 - **One failed hypothesis, then research.** If a fix hypothesis fails once, search for
   how others solved the same error before trying a second guess.
 - **A blocked or rate-limited dependency is a stop, not a retry.** Surface it.
+- **Reconsider the approach after 3 failed rounds**, **flag similar bugs together**, and
+  **focus later reviews on newly modified code.**
+- **Simulate the platform's budgets.** Count subrequests, D1 queries and rows written against
+  the documented limit in a test, and stop cleanly before the platform does.
 
 ## The reviewer-fixer round
 
@@ -30,14 +47,18 @@ their own, because a round can close every finding and still leave the writing w
 ## Writing course content
 
 Learner-facing Spanish follows **[`audit/fixer/writing_rules.md`](./audit/fixer/writing_rules.md)** —
-distilled, checkable rules citing the full guides they came from:
+distilled, checkable rules citing the full guides they came from. They cover every string a
+learner reads, interface labels and figure captions, titles, descriptions and step texts
+included; `AGENTS.md` says how each change is checked and proposed:
 
 - `ReviewerFixer/Solarized Website Content Comprehension Auditor & Rewriter.md`
 - `ReviewerFixer/PYARCANA — MODO REVISOR ESCÉPTICO Y ANTI-COMPLACENCIA.md`
 - `ReviewerFixer/_GRAMMAR_SUBPLAN.md`
 - `docs/policies/HANDCRAFTED_WRITING_PROTOCOL.md` (canonical; the `.docx` is a generated copy)
 
-Measured by `python3 scripts/prose_quality_audit.py`.
+Measured by `python3 scripts/prose_quality_audit.py`. What earlier rounds learned about
+explaining terms, exemplifying techniques and using the dependency graphs:
+**[`docs/agents/lesson-writing.md`](./docs/agents/lesson-writing.md)**.
 
 ## Verifying content
 
@@ -51,4 +72,5 @@ npm run test:ux-gates           # glossary, first-use, identifiers, a11y, contra
 npm run test:python-content     # executes every lesson snippet
 npm run test:course-complete
 node scripts/complexity_gate.mjs
+python3.12 scripts/complexity_gate_py.py
 ```

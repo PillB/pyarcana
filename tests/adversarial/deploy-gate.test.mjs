@@ -52,7 +52,9 @@ describe('deploy gate', () => {
   })
 
   it('checks out, stamps and deploys the tested commit, never github.sha', () => {
-    assert.match(CODE, /- uses: actions\/checkout@v4\n {8}with:\n {10}ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/)
+    // Any release of checkout, or a commit pin with its comment: the test guards the ref, not the
+    // version. Pinning v4 here failed Dependabot's checkout bump (#126) nine times (Nov 2026).
+    assert.match(CODE, /- uses: actions\/checkout@(?:v\d+(?:\.\d+)*|[0-9a-f]{40})(?: #[^\n]*)?\n {8}with:\n {10}ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/)
     assert.match(CODE, /PYARCANA_DEPLOY_SHA: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/)
     assert.doesNotMatch(CODE, /github\.sha\b/)
   })

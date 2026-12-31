@@ -1,78 +1,34 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Play, Loader2, RotateCcw, Terminal, CheckCircle2, XCircle, Zap } from 'lucide-react'
+import { Play, Loader2, RotateCcw, Square, Terminal, CheckCircle2, XCircle, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { PYODIDE_CDN } from '@/lib/pyodide'
+import { PythonRunner, RUN_TIME_LIMIT_MS, type RunHandle, type RunResult, type WorkerLike } from '@/lib/python-runner'
+import { siteAsset } from '@/lib/runtime-mode'
+import { resolveEditorKey } from '@/components/course/code-playground-keys'
+import { readDraft, writeDraft } from '@/components/course/code-drafts'
+import { describeDifference, firstDifference } from '@/components/course/code-playground-diff'
 
-// Pyodide is loaded from CDN — only once per session
-let pyodidePromise: Promise<any> | null = null
+// Python runs in a Web Worker (public/python-worker.js) so a run that never ends cannot freeze the
+// tab; src/lib/python-runner.ts stops it on request or after RUN_TIME_LIMIT_MS. One runner per page.
+// Subresource Integrity for pyodide.js: the worker fetches it with this hash before importing it.
+// Hash of the exact bytes at PYODIDE_CDN (v0.26.2). Recompute when bumping PYODIDE_VERSION:
+// `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
+const PYODIDE_INTEGRITY = 'sha384-tVslJOEkg7nVRW3Y3/ReGX0NnonNrbcmt1R5qFbQXQdGa2chRkoJYHAjAsv3zoTq'
 
-function loadPyodide(): Promise<any> {
-  if (pyodidePromise) return pyodidePromise
+let pythonRunner: PythonRunner | null = null
 
-  pyodidePromise = new Promise((resolve, reject) => {
-    if (typeof window === 'undefined') {
-      reject(new Error('Window not available'))
-      return
-    }
-
-    // Load the script
-    const existingScript = document.getElementById('pyodide-script')
-    if (!existingScript) {
-      const script = document.createElement('script')
-      script.id = 'pyodide-script'
-      script.src = `${PYODIDE_CDN}pyodide.js`
-      script.async = true
-      // Subresource Integrity: if the CDN is compromised or a MITM swaps the
-      // script, the browser will refuse to execute it. Hash computed from the
-      // exact bytes at the URL above (v0.26.2). Recompute when bumping
-      // PYODIDE_VERSION: `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
-      script.integrity = 'sha384-tVslJOEkg7nVRW3Y3/ReGX0NnonNrbcmt1R5qFbQXQdGa2chRkoJYHAjAsv3zoTq'
-      script.crossOrigin = 'anonymous'
-      script.onload = async () => {
-        try {
-          // @ts-ignore - loadPyodide is injected by the script
-          const pyodide = await window.loadPyodide({
-            indexURL: PYODIDE_CDN,
-          })
-          // Store globally so subsequent loads can find it
-          // @ts-ignore
-          window.pyodide = pyodide
-          resolve(pyodide)
-        } catch (err) {
-          reject(err)
-        }
-      }
-      script.onerror = () => reject(new Error('Failed to load Pyodide script'))
-      document.head.appendChild(script)
-    } else {
-      // Script already loaded, try to get pyodide
-      // @ts-ignore
-      if (window.pyodide) {
-        // @ts-ignore
-        resolve(window.pyodide)
-      } else {
-        // Wait for it
-        const interval = setInterval(() => {
-          // @ts-ignore
-          if (window.pyodide) {
-            clearInterval(interval)
-            // @ts-ignore
-            resolve(window.pyodide)
-          }
-        }, 200)
-        setTimeout(() => {
-          clearInterval(interval)
-          reject(new Error('Pyodide load timeout'))
-        }, 30000)
-      }
-    }
-  })
-
-  return pyodidePromise
+function getPythonRunner(): PythonRunner {
+  if (!pythonRunner) {
+    pythonRunner = new PythonRunner({
+      createWorker: () => new Worker(siteAsset('/python-worker.js')) as unknown as WorkerLike,
+      init: { indexURL: PYODIDE_CDN, integrity: PYODIDE_INTEGRITY },
+    })
+  }
+  return pythonRunner
 }
 
 interface CodePlaygroundProps {
@@ -81,6 +37,8 @@ interface CodePlaygroundProps {
   hint?: string
   title?: string
   className?: string
+  /** Keeps what the learner typed when the editor is unmounted and mounted again (code-drafts.ts). */
+  draftKey?: string
   /** Stable selector for Playwright max suite */
   testId?: string
 }
@@ -90,34 +48,99 @@ interface OutputLine {
   content: string
 }
 
+const TIME_LIMIT_S = Math.round(RUN_TIME_LIMIT_MS / 1000)
+
+/** The editor textarea's line box (0.875rem text, line-height 1.65); the gutter uses the same. */
+export const EDITOR_LINE_HEIGHT = 'calc(0.875rem * 1.65)'
+
+/** What the learner reads after a run, one line per printed line plus a closing note. */
+export function toOutputLines(result: RunResult): OutputLine[] {
+  const lines: OutputLine[] = result.lines.map((l) => ({ type: l.stream, content: l.text }))
+  if (result.outcome === 'error') {
+    // Extract just the Python error (last line usually)
+    const errLines = (result.error ?? '').split('\n').filter((l) => l.trim())
+    return [...lines, { type: 'stderr', content: errLines[errLines.length - 1] || (result.error ?? '') }]
+  }
+  if (result.outcome === 'stopped') return [...lines, { type: 'system', content: 'Ejecución detenida.' }]
+  if (result.outcome === 'timeout') {
+    return [
+      ...lines,
+      {
+        type: 'stderr',
+        content: `Se detuvo después de ${TIME_LIMIT_S} s. Si tu código tiene un bucle que nunca termina (por ejemplo, while True sin break), corrígelo y vuelve a ejecutarlo.`,
+      },
+    ]
+  }
+  if (result.outcome === 'unavailable') return [{ type: 'stderr', content: result.error ?? 'Python no está disponible.' }]
+  return lines.length > 0 ? lines : [{ type: 'system', content: '✓ Código ejecutado (sin output)' }]
+}
+
+/** Compared with the expected output only when the run finished; a stopped run gets no verdict. */
+export function verdict(result: RunResult, lines: OutputLine[], expectedOutput?: string): boolean | null {
+  if (!expectedOutput) return null
+  // One normalization for the verdict and the diagnostic (firstDifference), so a failed verdict always
+  // has a first differing line to show. Trailing spaces on a line are invisible and are not a mistake.
+  if (result.outcome === 'ok') return firstDifference(expectedOutput, stdoutOf(lines)) === null
+  return result.outcome === 'error' ? false : null
+}
+
+/** What to read under a wrong verdict: the first differing line, or where an error stopped the run. */
+export function mismatchNote(result: RunResult, lines: OutputLine[], expectedOutput?: string): string | null {
+  if (!expectedOutput) return null
+  if (result.outcome === 'error') return 'Tu código se detuvo con un error antes de terminar: lee la última línea en rojo de la salida.'
+  if (result.outcome !== 'ok') return null
+  const d = firstDifference(expectedOutput, stdoutOf(lines))
+  return d ? describeDifference(d) : null
+}
+
+function stdoutOf(lines: OutputLine[]): string {
+  return lines
+    .filter((l) => l.type === 'stdout')
+    .map((l) => l.content)
+    .join('\n')
+    .trim()
+}
+
 export function CodePlayground({
   initialCode = '',
   expectedOutput,
   hint,
   title = 'Editor interactivo',
   className,
+  draftKey,
   testId,
 }: CodePlaygroundProps) {
-  const [code, setCode] = useState(initialCode)
+  const [code, setCode] = useState(() => readDraft(draftKey) ?? initialCode)
   const [output, setOutput] = useState<OutputLine[]>([])
   const [loading, setLoading] = useState(false)
   const [pyodideReady, setPyodideReady] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const runHandleRef = useRef<RunHandle | null>(null)
   const [showHint, setShowHint] = useState(false)
   const [passed, setPassed] = useState<boolean | null>(null)
+  const [mismatch, setMismatch] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const escapeArmedRef = useRef(false)
+  const keyboardHelpId = useId()
   const lineNumbersRef = useRef<HTMLDivElement>(null)
-  const pyodideRef = useRef<any>(null)
+
+  useEffect(() => writeDraft(draftKey, code, initialCode), [draftKey, code, initialCode])
 
   useEffect(() => {
-    loadPyodide()
-      .then((pyodide) => {
-        pyodideRef.current = pyodide
-        // @ts-ignore
-        window.pyodide = pyodide
-        setPyodideReady(true)
-      })
+    const runner = getPythonRunner()
+    // One subscription carries every load state, so a replacement worker that fails after Stop
+    // reaches this editor too, not only the first load.
+    const unsubscribe = runner.onStateChange((state) => {
+      setPyodideReady(state.ready)
+      setLoadError(state.error ?? null)
+    })
+    runner
+      .ready()
+      .then(() => setPyodideReady(true))
       .catch((err) => setLoadError(err.message || 'Error cargando Pyodide'))
+    return () => {
+      unsubscribe()
+    }
   }, [])
 
   // Map Python import names to Pyodide package names.
@@ -138,6 +161,10 @@ export function CodePlayground({
     requests: 'requests',
     beautifulsoup4: 'beautifulsoup4',
     bs4: 'beautifulsoup4',
+    // Unvendored from Pyodide's standard library: without loadPackage, `import sqlite3` raises
+    // ModuleNotFoundError in the browser (S12, S28, S29 theory examples; live test 2026-12-25).
+    sqlite3: 'sqlite3',
+    jinja2: 'jinja2',
   }
 
   const detectRequiredPackages = (src: string): string[] => {
@@ -159,78 +186,40 @@ export function CodePlayground({
   }
 
   const runCode = useCallback(async () => {
-    if (!pyodideReady || !pyodideRef.current) return
+    // After a failed load, Run tries again: ready() starts a fresh worker.
+    if (!pyodideReady && !loadError) return
     setLoading(true)
     setOutput([])
     setPassed(null)
+    setMismatch(null)
 
-    // Capture stdout/stderr — set BEFORE any package-load messages so we can
-    // surface progress to the student.
-    const captured: OutputLine[] = []
+    // Auto-load any third-party packages the student's code imports.
+    // This keeps the educational code clean (no `import micropip` boilerplate
+    // at the top of every demo) while still making numpy/pandas/sklearn work.
+    const packages = detectRequiredPackages(code)
+    const handle = getPythonRunner().start(code, packages, (stage) => {
+      // The loading notice shows while packages load and is dropped before the run, so the
+      // expected-output check still passes.
+      setOutput(stage === 'packages' ? [{ type: 'system', content: `Cargando paquetes: ${packages.join(', ')} (primera vez ~5-15s)...` }] : [])
+    })
+    runHandleRef.current = handle
+    const result = await handle.result
+    runHandleRef.current = null
+    const lines = toOutputLines(result)
+    setOutput(lines)
+    setPassed(verdict(result, lines, expectedOutput))
+    setMismatch(mismatchNote(result, lines, expectedOutput))
+    setLoading(false)
+  }, [code, pyodideReady, loadError, expectedOutput])
 
-    try {
-      const pyodide = pyodideRef.current
-
-      pyodide.setStdout({
-        batched: (text: string) => {
-          captured.push({ type: 'stdout', content: text })
-        },
-      })
-      pyodide.setStderr({
-        batched: (text: string) => {
-          captured.push({ type: 'stderr', content: text })
-        },
-      })
-
-      // Auto-load any third-party packages the student's code imports.
-      // This keeps the educational code clean (no `import micropip` boilerplate
-      // at the top of every demo) while still making numpy/pandas/sklearn work.
-      const packages = detectRequiredPackages(code)
-      if (packages.length > 0) {
-        captured.push({
-          type: 'system',
-          content: `Cargando paquetes: ${packages.join(', ')} (primera vez ~5-15s)...`,
-        })
-        setOutput([...captured])
-        await pyodide.loadPackage(packages)
-        // Drop the loading notice so the expected-output check still passes.
-        captured.pop()
-      }
-
-      // Run the code
-      await pyodide.runPythonAsync(code)
-
-      if (captured.length === 0) {
-        captured.push({ type: 'system', content: '✓ Código ejecutado (sin output)' })
-      }
-      setOutput(captured)
-
-      // Check expected output
-      if (expectedOutput) {
-        const actualOutput = captured
-          .filter((l) => l.type === 'stdout')
-          .map((l) => l.content)
-          .join('\n')
-          .trim()
-        const expected = expectedOutput.trim()
-        setPassed(actualOutput === expected)
-      }
-    } catch (err: any) {
-      const errorMsg = err.message || String(err)
-      // Extract just the Python error (last line usually)
-      const lines = errorMsg.split('\n').filter((l: string) => l.trim())
-      const pythonError = lines[lines.length - 1] || errorMsg
-      setOutput([{ type: 'stderr', content: pythonError }])
-      setPassed(false)
-    } finally {
-      setLoading(false)
-    }
-  }, [code, pyodideReady, expectedOutput])
+  // Stops this editor's own run, queued or active, never another editor's.
+  const stopRun = () => runHandleRef.current?.cancel()
 
   const reset = () => {
     setCode(initialCode)
     setOutput([])
     setPassed(null)
+    setMismatch(null)
     setShowHint(false)
   }
 
@@ -241,20 +230,21 @@ export function CodePlayground({
     }
   }
 
-  // Tab key support
+  // Tab inserts four spaces; Shift+Tab, or Escape then Tab, leaves the editor (code-playground-keys.ts).
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Tab') {
-      e.preventDefault()
-      const start = e.currentTarget.selectionStart
-      const end = e.currentTarget.selectionEnd
-      const newCode = code.substring(0, start) + '    ' + code.substring(end)
-      setCode(newCode)
-      setTimeout(() => {
-        if (textareaRef.current) {
-          textareaRef.current.selectionStart = textareaRef.current.selectionEnd = start + 4
-        }
-      }, 0)
-    }
+    const { action, escapeArmed } = resolveEditorKey(e.key, e.shiftKey, escapeArmedRef.current)
+    escapeArmedRef.current = escapeArmed
+    if (action !== 'indent') return
+    e.preventDefault()
+    const start = e.currentTarget.selectionStart
+    const end = e.currentTarget.selectionEnd
+    const newCode = code.substring(0, start) + '    ' + code.substring(end)
+    setCode(newCode)
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.selectionStart = textareaRef.current.selectionEnd = start + 4
+      }
+    }, 0)
   }
 
   const lineCount = code.split('\n').length
@@ -291,23 +281,32 @@ export function CodePlayground({
             data-testid={testId ? `${testId}-reset` : 'playground-reset'}
           >
             <RotateCcw className="h-3 w-3" />
-            Reset
+            Reiniciar
           </Button>
-          <Button
-            variant="default"
-            size="sm"
-            onClick={runCode}
-            disabled={!pyodideReady || loading}
-            className="h-7 gap-1 px-3 text-xs"
-            data-testid={testId ? `${testId}-run` : 'playground-run'}
-          >
-            {loading ? (
-              <Loader2 className="h-3 w-3 animate-spin" />
-            ) : (
+          {loading ? (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={stopRun}
+              className="h-7 gap-1 px-3 text-xs"
+              data-testid={testId ? `${testId}-stop` : 'playground-stop'}
+            >
+              <Square className="h-3 w-3" />
+              Detener
+            </Button>
+          ) : (
+            <Button
+              variant="default"
+              size="sm"
+              onClick={runCode}
+              disabled={!pyodideReady && !loadError}
+              className="h-7 gap-1 px-3 text-xs"
+              data-testid={testId ? `${testId}-run` : 'playground-run'}
+            >
               <Play className="h-3 w-3" />
-            )}
-            Run
-          </Button>
+              Ejecutar
+            </Button>
+          )}
         </div>
       </div>
 
@@ -331,7 +330,8 @@ export function CodePlayground({
           style={{ minWidth: '3rem' }}
         >
           {Array.from({ length: lineCount }, (_, i) => (
-            <div key={i} className="leading-[1.65]">
+            // Same line box as the editor's 0.875rem × 1.65, or the numbers drift off their lines (M5).
+            <div key={i} style={{ height: EDITOR_LINE_HEIGHT, lineHeight: EDITOR_LINE_HEIGHT }}>
               {i + 1}
             </div>
           ))}
@@ -340,6 +340,7 @@ export function CodePlayground({
         <textarea
           data-initial-code={initialCode}
           aria-label="Editor de código Python"
+          aria-describedby={keyboardHelpId}
           ref={textareaRef}
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -349,17 +350,20 @@ export function CodePlayground({
           className="code-block flex-1 resize-none bg-transparent py-4 pl-2 pr-4 text-[0.875rem] leading-[1.65] text-[var(--code-fg)] outline-none"
           style={{ fontFamily: 'var(--font-geist-mono), monospace', tabSize: 4, minHeight: '120px' }}
         />
+        <span id={keyboardHelpId} className="sr-only">
+          Tab inserta cuatro espacios. Para salir del editor con el teclado, usa Mayús+Tab, o pulsa Escape y luego Tab.
+        </span>
       </div>
 
       {/* Output area */}
       <div className="border-t border-border/60 bg-muted/20">
         <div className="px-4 py-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-          Output
+          Salida
         </div>
         <div className="code-block code-block-dark min-h-[60px] overflow-x-auto p-4">
           {output.length === 0 ? (
             <span className="code-tok-line-num">
-              {pyodideReady ? 'Presiona Run para ejecutar tu código...' : 'Cargando Python...'}
+              {pyodideReady ? 'Presiona Ejecutar para correr tu código...' : 'Cargando Python...'}
             </span>
           ) : (
             output.map((line, i) => (
@@ -395,13 +399,16 @@ export function CodePlayground({
             {passed ? (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                ¡Correcto! El output coincide con lo esperado.
+                ¡Correcto! La salida coincide con la esperada.
               </>
             ) : (
-              <>
-                <XCircle className="h-4 w-4" />
-                Output diferente al esperado. Revisa tu código.
-              </>
+              <span className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-2">
+                  <XCircle className="h-4 w-4" />
+                  La salida no coincide con la esperada. Revisa tu código.
+                </span>
+                {mismatch && <span className="text-xs font-normal" data-testid={testId ? `${testId}-mismatch` : 'playground-mismatch'}>{mismatch}</span>}
+              </span>
             )}
           </motion.div>
         )}

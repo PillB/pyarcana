@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useState, useEffect } from 'react'
+import { Fragment, useMemo, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   BookOpen,
@@ -28,6 +28,7 @@ import {
   ArrowRight,
   LayoutGrid,
   ChevronDown,
+  Play,
 } from 'lucide-react'
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
@@ -49,7 +50,9 @@ import {
 } from '@/components/ui/popover'
 import { useSession } from 'next-auth/react'
 import { useProgressStore, SUB_STEPS, type SubStep } from '@/lib/progress-store'
-import type { CourseSection } from '@/lib/types'
+import type { CourseSection, TheoryBlock, WeDoStep } from '@/lib/types'
+import { theoryPlayground } from '@/lib/course/theory-playground'
+import { weDoGrading } from '@/lib/course/wedo-grading'
 import {
   SELF_CHECK_PASS_PCT,
   authoredOrders,
@@ -58,17 +61,28 @@ import {
   optionOrders,
   revealsKey,
 } from '@/lib/self-check'
+import { needsCompletionRepair, quizPassChanges, stepToggleChanges } from '@/lib/section-completion'
 import { CodeBlock } from './CodeBlock'
 import { Callout } from './Callout'
-import { InlineText, RichText } from './RichText'
+import { InlineField, InlineText, RichText } from './RichText'
 import { FigureFrame } from './Figure'
+import { withAtlasFigures } from '@/lib/course/atlas-figures'
 import { SectionScreenshot } from './SectionScreenshot'
 import { proseSegments, shotsAfter } from '@/lib/course/section-shots'
 import { SetupIntroLink } from '@/components/setup/SetupIntroLink'
+import { WebTrackLink } from '@/components/tracks/WebTrackLink'
 import { SteppedCode } from './SteppedCode'
+import { AUTOCHECK_BELOW_PASS_HINT, autocheckHeading } from '@/lib/course/autocheck-result'
 import { ProgressRing } from './ProgressRing'
+import { SectionMilestoneNote } from './SectionMilestoneNote'
+import { StepNavButtons, StepNextInline } from './StepNavButtons'
+import { TheoryOutline, TheoryPartView } from './TheoryParts'
+import { theoryParts, tickCompletesTheory } from '@/lib/course/theory-parts'
+import { followOtherTabs, followProgressReset, useTheoryCheckpoints } from '@/lib/theory-checkpoints'
+import type { StepTarget } from '@/lib/course/step-nav'
 import { ExamView } from './ExamView'
 import { CodePlayground } from './CodePlayground'
+import { readDraft } from '@/components/course/code-drafts'
 import { t, useI18n } from '@/lib/i18n'
 import { popIn, riseIn } from '@/lib/entrance'
 
@@ -80,10 +94,11 @@ interface SectionViewProps {
    */
   animateEntrance: boolean
   section: CourseSection
-  onPrev: () => void
-  onNext: () => void
-  hasNext: boolean
-  hasPrev: boolean
+  /** The whole course, in order, and where `section` sits in it: the ← → buttons walk it. */
+  sections: readonly CourseSection[]
+  position: number
+  /** Open another section on a given step (the page's own handler, which also updates the URL). */
+  onSelectSection: (id: string, step?: SubStep) => void
   onOpenAuth: () => void
   activeSubStep?: SubStep
   onActiveSubStepChange?: (step: SubStep) => void
@@ -100,10 +115,9 @@ const TAB_META: Record<SubStep, { icon: React.ElementType; labelKey: string; col
 export function SectionView({
   animateEntrance,
   section,
-  onPrev,
-  onNext,
-  hasNext,
-  hasPrev,
+  sections,
+  position,
+  onSelectSection,
   onOpenAuth,
   activeSubStep,
   onActiveSubStepChange,
@@ -124,15 +138,28 @@ export function SectionView({
   const { data: session } = useSession()
   const {
     completedSubSteps,
+    completedSections,
     toggleSubStep,
-    toggleSectionComplete,
     quizScores,
     setQuizScore,
     setLastVisited,
   } = useProgressStore()
 
   const subStepsDone = completedSubSteps[section.id] || []
-  const allDone = SUB_STEPS.every((s) => subStepsDone.includes(s))
+  const sectionComplete = completedSections.includes(section.id)
+  // One answer to "is this section done" for the header, the menu and the dashboard: completedSections.
+  const allDone = sectionComplete
+  // A step marked last (not only the check) completes the section (section-completion.ts).
+  const toggleStep = (step: SubStep) => {
+    const { markSection } = stepToggleChanges(step, subStepsDone, sectionComplete, SUB_STEPS)
+    toggleSubStep(section.id, step)
+    if (markSection) markSectionComplete(section.id)
+  }
+  // Repairs what the old rule left: every step done, section never recorded. Adds only.
+  const repair = needsCompletionRepair(subStepsDone, sectionComplete, SUB_STEPS)
+  useEffect(() => {
+    if (repair) markSectionComplete(section.id)
+  }, [repair, section.id])
 
   // Scroll: new sections open at top; returning to a section restores the last offset.
   // Positions are session-scoped (sessionStorage) so refresh keeps resume only for this tab.
@@ -184,6 +211,21 @@ export function SectionView({
       window.removeEventListener('scroll', onScroll)
     }
   }, [section.id])
+
+  // A step in this section: switch the tab and bring its top into view, as a page turn does.
+  // Another section: the page's handler, which restores that section's scroll or opens at top.
+  const goToStep = (target: StepTarget) => {
+    const destination = sections[target.section]
+    if (!destination) return
+    if (destination.id !== section.id) {
+      onSelectSection(destination.id, target.step)
+      return
+    }
+    setActiveTab(target.step)
+    // Instant, like turning a page: a smooth scroll started here is cut short when the old tab
+    // unmounts and the page height changes (browser walk, 19 Nov 2026: it stopped at y=1665).
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
 
   const sectionProgress = Math.round(
     (subStepsDone.length / SUB_STEPS.length) * 100
@@ -274,7 +316,7 @@ export function SectionView({
             {section.level}
           </span>
           {allDone && (
-            <Badge className="ml-auto gap-1 bg-green-600 text-white h-5 px-1.5 text-[10px]">
+            <Badge className="ml-auto gap-1 bg-green-600 text-white h-5 px-1.5 text-[10px]" data-testid="section-complete-badge">
               <Award className="h-3 w-3" />
               Completada
             </Badge>
@@ -284,6 +326,8 @@ export function SectionView({
 
       {/* Section 1 assumes a computer that is already set up; Sesión 0 is the way there. */}
       <SetupIntroLink when={section.index === 1} className="mb-3" />
+      {/* The optional web track: a detour on S12 and S13, required from the advanced level (src/lib/tracks). */}
+      <WebTrackLink sectionId={section.id} className="mb-3" />
 
       {/* Tabs — compact horizontal, no per-trigger CheckCircle (uses color) */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as SubStep)}>
@@ -297,10 +341,13 @@ export function SectionView({
                 key={step}
                 value={step}
                 data-testid={`tab-${step}`}
-                className="flex flex-row items-center justify-center gap-1.5 py-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                // The word stays visible at every width. Icon-only tabs on phones left a newcomer guessing
+                // what a book or a rocket means, and `hidden` also removed the tab's accessible name, so a
+                // screen reader announced five unnamed tabs. On phones the label wraps under the icon.
+                className="flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 whitespace-normal data-[state=active]:bg-background data-[state=active]:shadow-sm"
               >
-                <Icon className={cn('h-3.5 w-3.5', meta.color, done && 'opacity-100')} />
-                <span className="text-[10px] sm:text-xs hidden sm:inline">{tr(meta.labelKey)}</span>
+                <Icon aria-hidden="true" className={cn('h-3.5 w-3.5', meta.color, done && 'opacity-100')} />
+                <span data-testid={`tab-label-${step}`} className="text-[10px] leading-tight text-center sm:text-xs">{tr(meta.labelKey)}</span>
                 {done && <CheckCircle2 className="h-3 w-3 text-green-600 sm:hidden" />}
               </TabsTrigger>
             )
@@ -314,19 +361,19 @@ export function SectionView({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="mt-3 mx-12 lg:ml-0 lg:mr-24"
+            className="mt-3 mx-0 sm:mx-12 lg:ml-0 lg:mr-24"
           >
             <TabsContent value="theory" className="mt-0 focus-visible:outline-none">
-              <TheoryTab section={section} onDone={() => toggleSubStep(section.id, 'theory')} done={subStepsDone.includes('theory')} />
+              <TheoryTab section={section} onDone={() => toggleStep('theory')} done={subStepsDone.includes('theory')} />
             </TabsContent>
             <TabsContent value="ido" className="mt-0 focus-visible:outline-none">
-              <IDoTab section={section} onDone={() => toggleSubStep(section.id, 'ido')} done={subStepsDone.includes('ido')} />
+              <IDoTab section={section} onDone={() => toggleStep('ido')} done={subStepsDone.includes('ido')} />
             </TabsContent>
             <TabsContent value="wedo" className="mt-0 focus-visible:outline-none">
-              <WeDoTab section={section} onDone={() => toggleSubStep(section.id, 'wedo')} done={subStepsDone.includes('wedo')} />
+              <WeDoTab section={section} onDone={() => toggleStep('wedo')} done={subStepsDone.includes('wedo')} />
             </TabsContent>
             <TabsContent value="youdo" className="mt-0 focus-visible:outline-none">
-              <YouDoTab section={section} onDone={() => toggleSubStep(section.id, 'youdo')} done={subStepsDone.includes('youdo')} />
+              <YouDoTab section={section} onDone={() => toggleStep('youdo')} done={subStepsDone.includes('youdo')} />
             </TabsContent>
             <TabsContent value="quiz" className="mt-0 focus-visible:outline-none">
               {session?.user ? (
@@ -338,11 +385,12 @@ export function SectionView({
               ) : (
                 <QuizTab
                   section={section}
+                  courseIds={sections.map((s) => s.id)}
                   onDone={() => {
-                    toggleSubStep(section.id, 'quiz')
-                    if (allDone || subStepsDone.length >= SUB_STEPS.length - 1) {
-                      toggleSectionComplete(section.id)
-                    }
+                    // A pass only adds (quizPassChanges): toggling here un-finished the section.
+                    const { markQuiz, markSection } = quizPassChanges(subStepsDone, completedSections.includes(section.id), SUB_STEPS)
+                    if (markQuiz) toggleSubStep(section.id, 'quiz')
+                    if (markSection) markSectionComplete(section.id)
                   }}
                   done={subStepsDone.includes('quiz')}
                   score={quizScores[section.id] || 0}
@@ -354,48 +402,17 @@ export function SectionView({
             </TabsContent>
           </motion.div>
         </AnimatePresence>
+        <StepNextInline sections={sections} position={position} activeStep={activeTab} onGo={goToStep} />
       </Tabs>
 
-      {/* HUD FABs — game-style overlay navigation (replaces bottom nav) */}
-      {/* Bottom-left: Prev section */}
-      <motion.button
-        initial={popIn(animateEntrance, 0.8)}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-        onClick={onPrev}
-        disabled={!hasPrev}
-        data-testid="section-prev"
-        aria-label={tr('course.previousSection')}
-        className={cn(
-          'fixed left-3 bottom-4 z-40 h-11 w-11 lg:h-12 lg:w-12 rounded-full shadow-lg backdrop-blur-md',
-          'bg-card/90 border border-border flex items-center justify-center',
-          'hover:bg-card transition-colors',
-          !hasPrev && 'opacity-40 cursor-not-allowed'
-        )}
-      >
-        <ChevronLeft className="h-5 w-5" />
-      </motion.button>
-
-      {/* Bottom-right: Next section */}
-      <motion.button
-        initial={popIn(animateEntrance, 0.8)}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-        onClick={onNext}
-        disabled={!hasNext}
-        data-testid="section-next"
-        aria-label={tr('course.nextSection')}
-        className={cn(
-          'fixed right-3 bottom-4 z-40 h-11 w-11 lg:h-12 lg:w-12 rounded-full shadow-lg backdrop-blur-md',
-          'bg-primary text-primary-foreground border border-primary/50 flex items-center justify-center',
-          'hover:bg-primary/90 transition-colors',
-          !hasNext && 'opacity-40 cursor-not-allowed'
-        )}
-      >
-        <ArrowRight className="h-5 w-5" />
-      </motion.button>
+      {/* HUD FABs: ← → walk the course one step (tab) at a time, and say where they go. */}
+      <StepNavButtons
+        animateEntrance={animateEntrance}
+        sections={sections}
+        position={position}
+        activeStep={activeTab}
+        onGo={goToStep}
+      />
 
       {/* Bottom-center: 5-dot progress strip + Mark done — floating above FABs */}
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden md:flex items-center gap-2 bg-card/90 border border-border rounded-full px-3 py-1.5 shadow-md backdrop-blur-md">
@@ -418,83 +435,125 @@ export function SectionView({
 }
 
 // === Theory Tab ===
+/**
+ * Adds a section to completedSections unless it is there: idempotent, unlike the store's toggle, so a
+ * repeated effect (React StrictMode runs effects twice in development) can never un-complete it.
+ */
+function markSectionComplete(sectionId: string) {
+  useProgressStore.setState((s) => (s.completedSections.includes(sectionId) ? s : { completedSections: [...s.completedSections, sectionId] }))
+}
+
 function TheoryTab({ section, onDone, done }: { section: CourseSection; onDone: () => void; done: boolean }) {
+  const lang = useI18n((state) => state.lang)
+  const parts = useMemo(() => theoryParts(section.theory, t('theory.parts.intro', lang)), [section.theory, lang])
+  // The atlas figures the owner chose, anchored into their blocks (src/lib/course/atlas-figures.ts).
+  const theory = useMemo(() => withAtlasFigures(section.id, section.theory), [section.id, section.theory])
+  useEffect(() => followOtherTabs(window), [])
+  useEffect(() => followProgressReset(useProgressStore), [])
+  const readMap = useTheoryCheckpoints((s) => s.read)
+  const toggleCheckpoint = useTheoryCheckpoints((s) => s.toggle)
+  const readParts = readMap[section.id] ?? []
+  // Ticking the last unread part completes the theory step. Only ever adds: unticking a part
+  // later leaves the step as it is, like every other «Desmarcar» in the course is explicit.
+  const markPart = (key: string) => {
+    const completes = tickCompletesTheory(parts, readParts, key, done)
+    toggleCheckpoint(section.id, key)
+    if (completes) onDone()
+  }
+  // One block, rendered inline here so its heading markup stays in TheoryTab.
+  const renderBlock = (block: CourseSection['theory'][number], i: number) => {
+    const body = (
+      <>
+        {/* A real heading, not the first paragraph. The heading used to be joined onto
+            the paragraphs and handed to RichText, so every theory heading in the course
+            rendered as a 15px <p> indistinguishable from the prose under it, and a
+            screen reader had no heading to jump to (WCAG 1.3.1). An optional block's
+            heading lives in its collapsible trigger instead. */}
+        {!block.optional && (
+          <h3 className="text-lg font-semibold tracking-tight text-foreground">
+            <InlineText text={block.heading} />
+          </h3>
+        )}
+        {/* A screenshot (D23) or an anchored figure splits the prose right after
+            the paragraph it shows. */}
+        {proseSegments(block).map((seg, k) => (
+          <Fragment key={k}>
+            <RichText sectionId={section.id} content={seg.markdown} after={seg.before || undefined} />
+            {seg.shots.map((id) => <SectionScreenshot key={id} id={id} />)}
+            {seg.figures.map((f) => <FigureFrame key={f.id} figure={f} />)}
+          </Fragment>
+        ))}
+        {/* Spatial contiguity: the figure sits between the prose it
+            explains and the code that follows, never in a gallery. */}
+        {block.figure && <FigureFrame figure={block.figure} />}
+        {block.code && (
+          <CodeBlock
+            code={block.code.code}
+            language={block.code.language}
+            title={block.code.title}
+            output={block.code.output}
+          />
+        )}
+        {shotsAfter(block, 'code').map((id) => <SectionScreenshot key={id} id={id} />)}
+        {block.callout && (
+          <Callout type={block.callout.type} title={block.callout.title && <InlineText text={block.callout.title} />}>
+            <InlineText text={block.callout.content} />
+          </Callout>
+        )}
+        {shotsAfter(block, 'callout').map((id) => <SectionScreenshot key={id} id={id} />)}
+      </>
+    )
+
+    // Optional deeper dive: collapsed by default so the section's main
+    // thread stays readable. The heading moves into the trigger.
+    if (block.optional) {
+      return (
+        <Collapsible key={i} className="rounded-lg border border-dashed border-sky-300 dark:border-sky-800">
+          <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-sky-950/40">
+            <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 transition-transform group-data-[state=open]:rotate-180" />
+            {/* min-w-0: a flex-1 item defaults to min-width:auto and refuses to
+                shrink below its text, pushing the badge past a 320px viewport.
+                Same defect the Callout already carries a regression test for. */}
+            <span className="min-w-0 flex-1 font-semibold"><InlineText text={block.heading} /></span>
+            <Badge variant="outline" className="shrink-0 text-xs font-normal">
+              Profundización opcional
+            </Badge>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="space-y-4 px-4 pb-4">{body}</CollapsibleContent>
+        </Collapsible>
+      )
+    }
+
+    return (
+      <div key={i} className="space-y-4">
+        {body}
+      </div>
+    )
+  }
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <BookOpen className="h-5 w-5 text-sky-600" />
         <h2 className="text-xl font-semibold">Teoría</h2>
       </div>
-      {section.theory.map((block, i) => {
-        const body = (
-          <>
-            {/* A real heading, not the first paragraph. The heading used to be joined onto
-                the paragraphs and handed to RichText, so every theory heading in the course
-                rendered as a 15px <p> indistinguishable from the prose under it, and a
-                screen reader had no heading to jump to (WCAG 1.3.1). An optional block's
-                heading lives in its collapsible trigger instead. */}
-            {!block.optional && (
-              <h3 className="text-lg font-semibold tracking-tight text-foreground">
-                <InlineText text={block.heading} />
-              </h3>
-            )}
-            {/* A screenshot (D23) splits the prose right after the paragraph it shows. */}
-            {proseSegments(block).map((seg, k) => (
-              <Fragment key={k}>
-                <RichText sectionId={section.id} content={seg.markdown} after={seg.before || undefined} />
-                {seg.shots.map((id) => <SectionScreenshot key={id} id={id} />)}
-              </Fragment>
-            ))}
-            {/* Spatial contiguity: the figure sits between the prose it
-                explains and the code that follows, never in a gallery. */}
-            {block.figure && <FigureFrame figure={block.figure} />}
-            {block.code && (
-              <CodeBlock
-                code={block.code.code}
-                language={block.code.language}
-                title={block.code.title}
-                output={block.code.output}
-              />
-            )}
-            {shotsAfter(block, 'code').map((id) => <SectionScreenshot key={id} id={id} />)}
-            {block.callout && (
-              <Callout type={block.callout.type} title={block.callout.title && <InlineText text={block.callout.title} />}>
-                <InlineText text={block.callout.content} />
-              </Callout>
-            )}
-            {shotsAfter(block, 'callout').map((id) => <SectionScreenshot key={id} id={id} />)}
-          </>
-        )
-
-        // Optional deeper dive: collapsed by default so the section's main
-        // thread stays readable. The heading moves into the trigger.
-        if (block.optional) {
-          return (
-            <Collapsible key={i} className="rounded-lg border border-dashed border-sky-300 dark:border-sky-800">
-              <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-lg px-4 py-3 text-left hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-sky-950/40">
-                <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 transition-transform group-data-[state=open]:rotate-180" />
-                {/* min-w-0: a flex-1 item defaults to min-width:auto and refuses to
-                    shrink below its text, pushing the badge past a 320px viewport.
-                    Same defect the Callout already carries a regression test for. */}
-                <span className="min-w-0 flex-1 font-semibold"><InlineText text={block.heading} /></span>
-                <Badge variant="outline" className="shrink-0 text-xs font-normal">
-                  Profundización opcional
-                </Badge>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-4 px-4 pb-4">{body}</CollapsibleContent>
-            </Collapsible>
-          )
-        }
-
-        return (
-          <div key={i} className="space-y-4">
-            {body}
-          </div>
-        )
-      })}
+      <TheoryOutline parts={parts} read={readParts} theoryDone={done} />
+      {parts.length === 0
+        ? theory.map(renderBlock)
+        : parts.map((part, i) => (
+            <TheoryPartView
+              key={part.key}
+              part={part}
+              number={i + 1}
+              total={parts.length}
+              read={readParts.includes(part.key)}
+              onToggle={() => markPart(part.key)}
+            >
+              {part.blocks.map((i) => renderBlock(theory[i], i))}
+            </TheoryPartView>
+          ))}
 
       {/* Interactive playground — appears in every section's theory tab */}
-      <InteractivePlaygroundDemo sectionId={section.id} sectionTitle={section.title} />
+      <InteractivePlaygroundDemo sectionId={section.id} sectionTitle={section.title} theory={section.theory} />
 
       <MarkDoneButton onDone={onDone} done={done} label="Marcar teoría como leída" />
     </div>
@@ -566,6 +625,42 @@ function IDoTab({ section, onDone, done }: { section: CourseSection; onDone: () 
 }
 
 // === We Do Tab ===
+/**
+ * The We Do step's own editor: the starter code, runnable, checked against the solution's output
+ * (UX report 25 Dec: the We Do had no autograder, only «Ver solución»). Mounted on demand, so a tab
+ * with two dozen steps does not render two dozen editors. Which steps are graded is decided, and
+ * documented, in wedo-grading.ts.
+ */
+function WeDoEditor({ step, exId }: { step: WeDoStep; exId: string }) {
+  const [open, setOpen] = useState(() => readDraft(exId) !== undefined)
+  const grading = weDoGrading(step)
+  if (!grading || grading.mode === 'unavailable') return null
+  if (!open) {
+    return (
+      <Button variant="secondary" size="sm" className="gap-2" onClick={() => setOpen(true)} data-testid={`wedo-open-editor-${exId}`}>
+        <Play className="h-4 w-4" />
+        Resolver aquí
+      </Button>
+    )
+  }
+  return (
+    <div className="space-y-2">
+      {grading.mode === 'ungraded' && (
+        <p className="text-xs text-muted-foreground" data-testid={`wedo-ungraded-${exId}`}>
+          Este ejercicio no se corrige solo porque {grading.reason}: compara tu salida con la de la solución.
+        </p>
+      )}
+      <CodePlayground
+        initialCode={step.starterCode.code}
+        expectedOutput={grading.mode === 'graded' ? grading.expectedOutput : undefined}
+        title={step.starterCode.title}
+        draftKey={exId}
+        testId={`wedo-editor-${exId}`}
+      />
+    </div>
+  )
+}
+
 function WeDoTab({ section, onDone, done }: { section: CourseSection; onDone: () => void; done: boolean }) {
   const [showSolutions, setShowSolutions] = useState<Record<number, boolean>>({})
 
@@ -641,6 +736,7 @@ function WeDoTab({ section, onDone, done }: { section: CourseSection; onDone: ()
                   title={step.starterCode.title}
                 />
               </div>
+              <WeDoEditor step={step} exId={exId} />
               <div>
                 <Button
                   variant="outline"
@@ -771,6 +867,22 @@ function YouDoTab({ section, onDone, done }: { section: CourseSection; onDone: (
             </div>
           )}
 
+          {project.solutionCode && (
+            <details className="rounded-lg border border-border p-3" data-testid="you-do-solution">
+              <summary className="cursor-pointer text-sm font-semibold text-foreground">
+                Solución de referencia del proyecto
+              </summary>
+              <div className="mt-3">
+                <CodeBlock
+                  code={project.solutionCode.code}
+                  language={project.solutionCode.language}
+                  title={project.solutionCode.title}
+                  output={project.solutionCode.output}
+                />
+              </div>
+            </details>
+          )}
+
           <Callout type="tip" title="Tip para tu portafolio">
             <RichText content={project.portfolioNote} sectionId={section.id} />
           </Callout>
@@ -851,12 +963,14 @@ function YouDoTab({ section, onDone, done }: { section: CourseSection; onDone: (
 // === Quiz Tab ===
 function QuizTab({
   section,
+  courseIds,
   onDone,
   done,
   score,
   onSubmitScore,
 }: {
   section: CourseSection
+  courseIds: readonly string[]
   onDone: () => void
   done: boolean
   score: number
@@ -904,7 +1018,7 @@ function QuizTab({
         <h2 className="text-xl font-semibold">Autocheck — Verifica tu aprendizaje</h2>
       </div>
       <Callout type="info" title="¿Para qué este quiz?">
-        Intentar recordar lo aprendido te ayuda a retenerlo mejor que volver a leerlo. Contesta sin mirar la teoría; las opciones cambian de orden en cada intento. Con 70% o más desbloqueas la siguiente sección y ves las respuestas correctas y sus explicaciones. Si no llegas, repasa y reintenta.
+        Intentar recordar lo aprendido te ayuda a retenerlo mejor que volver a leerlo. Contesta sin mirar la teoría; las opciones cambian de orden en cada intento. Con 70% o más apruebas el Autocheck y ves las respuestas correctas y sus explicaciones. Las insignias de competencia piden más: 85% en el examen de la sección y 85% de promedio en los Autocheck de las secciones que piden. Si no llegas, repasa y reintenta.
       </Callout>
 
       {questions.map((q, qIdx) => {
@@ -930,6 +1044,7 @@ function QuizTab({
                       key={oIdx}
                       onClick={() => handleSelect(qIdx, oIdx)}
                       disabled={submitted}
+                      aria-pressed={isSelected}
                       data-testid={`sc-q-${qIdx}-opt-${oIdx}`}
                       className={cn(
                         'flex w-full items-center gap-3 rounded-lg border p-3 text-left text-sm transition-all',
@@ -976,7 +1091,7 @@ function QuizTab({
                   )}
                 >
                   <strong>{isCorrect ? '✓ Correcto. ' : '✗ Incorrecto. '}</strong>
-                  {q.explanation}
+                  <InlineField text={q.explanation} />
                 </div>
               )}
             </div>
@@ -1006,21 +1121,22 @@ function QuizTab({
             </div>
           </div>
           <div className="text-lg font-bold">
-            {reveal ? '¡Buenazo! Sección completada' : 'Casi, vuelve a intentarlo'}
+            {autocheckHeading(reveal)}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {correct} de {total} correctas ({pct}%)
           </p>
+          <SectionMilestoneNote show={reveal} sectionId={section.id} courseIds={courseIds} />
           {!reveal && (
             <p className="mt-2 text-sm text-muted-foreground" data-testid="sc-below-pass">
-              Verás las respuestas correctas y sus explicaciones cuando alcances el 70%; ahora repasa la teoría y el I Do de esta sección y reintenta.
+              {AUTOCHECK_BELOW_PASS_HINT}
             </p>
           )}
           <div className="mt-4 flex justify-center gap-2">
             <Button variant="outline" onClick={handleRetry} className="gap-2">
               Reintentar
             </Button>
-            {reveal && (
+            {reveal && !done && (
               <Button className="gap-2" onClick={onDone}>
                 <Award className="h-4 w-4" />
                 Marcar como completada
@@ -1034,23 +1150,38 @@ function QuizTab({
 }
 
 // === Mark Done Button ===
+// Done, it is a status with a separate, explicit undo. A green «Completado» that was itself the
+// toggle read as a status, and one click erased the step (learner walkthrough W07).
 function MarkDoneButton({ onDone, done, label }: { onDone: () => void; done: boolean; label: string }) {
+  if (done) {
+    return (
+      <div className="flex w-full items-center justify-between gap-3 rounded-md bg-green-600 px-4 py-2 text-white" data-testid="step-done">
+        <span className="flex items-center gap-2 text-sm font-medium" role="status">
+          <CheckCircle2 className="h-4 w-4" />
+          Completado
+        </span>
+        <button
+          type="button"
+          onClick={onDone}
+          className="min-h-11 rounded-md px-3 text-sm underline underline-offset-2 hover:bg-white/10"
+          data-testid="step-undo"
+        >
+          Desmarcar
+        </button>
+      </div>
+    )
+  }
   return (
-    <Button
-      onClick={onDone}
-      variant={done ? 'secondary' : 'default'}
-      className={cn('w-full gap-2', done && 'bg-green-600 text-white hover:bg-green-700')}
-      size="lg"
-    >
+    <Button onClick={onDone} className="w-full gap-2" size="lg">
       <CheckCircle2 className="h-4 w-4" />
-      {done ? 'Completado' : label}
+      {label}
     </Button>
   )
 }
 
 // === Interactive Playground Demo ===
 // Per-section code examples that students can run in the browser
-function InteractivePlaygroundDemo({ sectionId, sectionTitle }: { sectionId: string; sectionTitle: string }) {
+function InteractivePlaygroundDemo({ sectionId, sectionTitle, theory }: { sectionId: string; sectionTitle: string; theory: TheoryBlock[] }) {
   const demos: Record<string, { code: string; expectedOutput?: string; hint?: string; title: string }> = {
     'setup': {
       title: 'Practica el intérprete y tu primer script',
@@ -1247,7 +1378,8 @@ def monto_usable(row):
         return False, "cast_monto"
     return True, None
 
-for row in csv.DictReader(io.StringIO(raw)):
+parsed_rows = list(csv.DictReader(io.StringIO(raw)))
+for row in parsed_rows:
     usable, reason = monto_usable(row)
     if usable:
         clean.append({
@@ -1255,11 +1387,11 @@ for row in csv.DictReader(io.StringIO(raw)):
             "monto": str(Decimal(row["monto"]).quantize(Decimal("0.01"))),
         })
     else:
-        quarantine.append({"raw": row, "reason": reason})
+        quarantine.append({"parsed_row": row, "reason": reason})
 
 manifest = {
     "sha256_12": hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12],
-    "n_in": len(clean) + len(quarantine),
+    "n_in": len(parsed_rows),
     "n_clean": len(clean),
     "n_quarantine": len(quarantine),
 }
@@ -1271,7 +1403,7 @@ print("clean", json.dumps(clean, ensure_ascii=False, sort_keys=True))
 print("quarantine", json.dumps(quarantine, ensure_ascii=False, sort_keys=True))
 print("manifest", json.dumps(manifest, sort_keys=True))`,
       expectedOutput: `clean [{"id": "C001", "monto": "10.50"}, {"id": "C003", "monto": "3.00"}]
-quarantine [{"raw": {"id": "C002", "monto": "x"}, "reason": "cast_monto"}]
+quarantine [{"parsed_row": {"id": "C002", "monto": "x"}, "reason": "cast_monto"}]
 manifest {"n_clean": 2, "n_in": 3, "n_quarantine": 1, "reconcile_ok": true, "sha256_12": "0181876342b5"}`,
       hint: 'Cambia el monto de C002 por 7.25 y comprueba cómo cambian clean, quarantine y el manifest.',
     },
@@ -1710,56 +1842,54 @@ cubo(3) = 27`,
       hint: 'Cambia maxsize de lru_cache a 1 y observa como cambia el cache_info',
     },
     'wxpython-gui': {
-      title: 'Practica eventos y callbacks (simulado)',
-      code: `# Simulacion de eventos GUI (sin wxPython en Pyodide)
-# Concepto: como funcionan los callbacks de eventos
+      title: 'Practica un quality gate con cuarentena',
+      code: `# Practica un quality gate: cada fila queda en clean o en cuarentena
+lote = [
+    {"cliente_id": "C010", "region": "Lima", "monto": 120.0},
+    {"cliente_id": "C011", "region": "Ica", "monto": None},
+    {"cliente_id": "C012", "region": "Puno", "monto": 80.0},
+    {"cliente_id": "C012", "region": "Puno", "monto": 95.0},
+    {"cliente_id": "C013", "region": "Ica", "monto": 15000.0},
+]
 
-class Button:
-    """Simula un boton de GUI con event binding."""
-    def __init__(self, name):
-        self.name = name
-        self.callback = None
-    
-    def bind(self, event_type, callback):
-        """Vincula un callback a un evento (como wx.EVT_BUTTON)."""
-        self.callback = callback
-        print(f"  {self.name}: evento '{event_type}' vinculado")
-    
-    def click(self):
-        """Simula un clic del usuario."""
-        if self.callback:
-            print(f"  {self.name}: CLICK detectado!")
-            self.callback()
-        else:
-            print(f"  {self.name}: sin callback vinculado")
+def razon(fila, repetidas):
+    if fila["cliente_id"] is None or fila["monto"] is None:
+        return "null_required"
+    if fila["cliente_id"] in repetidas:
+        return "dup_conflict"  # este lote no trae copias exactas
+    if not 0 <= fila["monto"] <= 10000:
+        return "domain_error"
+    return None
 
-# Crear botones como en wxPython
-btn_saludar = Button("btn_saludar")
-btn_salir = Button("btn_salir")
+ids = [f["cliente_id"] for f in lote if f["cliente_id"] is not None]
+repetidas = {i for i in ids if ids.count(i) > 1}
+clean, quarantine = [], []
+for fila in lote:
+    r = razon(fila, repetidas)
+    if r is None:
+        clean.append(fila)
+    else:
+        quarantine.append({**fila, "reason": r})
 
-# Definir callbacks (event handlers)
-def on_saludar(event=None):
-    print("    -> Hola desde el boton saludar!")
-
-def on_salir(event=None):
-    print("    -> Cerrando aplicacion...")
-
-# Vincular eventos (como btn.Bind(wx.EVT_BUTTON, handler))
-btn_saludar.bind("EVT_BUTTON", on_saludar)
-btn_salir.bind("EVT_BUTTON", on_salir)
-
-# Simular clics
-print("Simulando clics:")
-btn_saludar.click()
-btn_salir.click()`,
-      expectedOutput: `  btn_saludar: evento 'EVT_BUTTON' vinculado
-  btn_salir: evento 'EVT_BUTTON' vinculado
-Simulando clics:
-  btn_saludar: CLICK detectado!
-    -> Hola desde el boton saludar!
-  btn_salir: CLICK detectado!
-    -> Cerrando aplicacion...`,
-      hint: 'Anade un tercer boton con su propio callback y haz clic en el',
+metrics = {
+    "rows_in": len(lote),
+    "rows_clean": len(clean),
+    "rows_quarantine": len(quarantine),
+    "pass": len(quarantine) == 0,
+}
+print("clean", [f["cliente_id"] for f in clean])
+for q in quarantine:
+    print("cuarentena", q["cliente_id"], q["reason"])
+print(metrics)
+print("cuadra", metrics["rows_in"] == metrics["rows_clean"] + metrics["rows_quarantine"])`,
+      expectedOutput: `clean ['C010']
+cuarentena C011 null_required
+cuarentena C012 dup_conflict
+cuarentena C012 dup_conflict
+cuarentena C013 domain_error
+{'rows_in': 5, 'rows_clean': 1, 'rows_quarantine': 4, 'pass': False}
+cuadra True`,
+      hint: 'Cambia el monto de C013 a 9000 y predice qué cambia en metrics. Después borra una de las filas de C012 y vuelve a ejecutar: ¿cuántas filas quedan en clean?',
     },
     'packaging': {
       title: 'Practica semver y dependencias',
@@ -1936,7 +2066,7 @@ cursor.executemany("INSERT INTO clientes VALUES (?,?,?,?,?)", clientes)
 conn.commit()
 
 # Query: todos los clientes de Lima
-cursor.execute("SELECT * FROM clientes WHERE ciudad = ?", ("Lima","))
+cursor.execute("SELECT * FROM clientes WHERE ciudad = ?", ("Lima",))
 lima = cursor.fetchall()
 print(f"Clientes de Lima: {len(lima)}")
 for c in lima:
@@ -4189,7 +4319,8 @@ print(f"  Overlap: {overlap}/{total} ({overlap/total:.0%})")`,
       hint: 'Anade mas keywords de la job desc a tu CV para aumentar el overlap',
     },
   }
-  const demo = demos[sectionId]
+  // A section whose old demo is off-topic opens on one of its own theory examples instead.
+  const demo = theoryPlayground(sectionId, theory) ?? demos[sectionId]
   if (!demo) return null
 
   return (
@@ -4199,7 +4330,7 @@ print(f"  Overlap: {overlap}/{total} ({overlap/total:.0%})")`,
         <h3 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-subdisplay)' }}>Pruébalo tú mismo</h3>
       </div>
       <Callout type="tip" title="Editor interactivo en tu navegador">
-        Este editor corre Python de verdad en tu browser (con Pyodide). Modifica el código, presiona <strong>Run</strong>, y experimenta. No necesitas instalar nada.
+        Este editor corre Python de verdad en tu browser (con Pyodide). Modifica el código, presiona <strong>Ejecutar</strong> y experimenta. No necesitas instalar nada.
       </Callout>
       <CodePlayground
         initialCode={demo.code}

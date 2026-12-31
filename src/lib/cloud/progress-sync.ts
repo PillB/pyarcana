@@ -46,6 +46,7 @@ import {
 } from '@/lib/cloud/progress-merge'
 import { isPlainObject, readRaw, writeRaw, type KeyValueStorage } from '@/lib/cloud/storage'
 import { fnv1a32 } from '@/lib/cloud/experiments'
+import { sanitizeCheckpoints, THEORY_CHECKPOINTS_KEY } from '@/lib/theory-checkpoints'
 import { decideForce, FORCE_FLOOR_MS, type ForceDecision, type ForceState, INITIAL_FORCE_STATE } from '@/lib/cloud/force-sync'
 
 export const ARCHIVE_PREFIX = `${PROGRESS_STORAGE_KEY}.archive.`
@@ -88,6 +89,12 @@ export interface SyncDeps {
   onSynced?: (ms: number) => void
   /** [0, 1) for retry jitter; Math.random by default. */
   random?: () => number
+  /**
+   * The server answered 401 while this sync still had an account: the session ended elsewhere
+   * (expired, "sign out everywhere", deleted). The page's session state must learn it, or the
+   * account panel keeps saying "signed in" while every change is refused (runtime.ts re-reads /v1/me).
+   */
+  onUnauthorized?: () => void
 }
 
 /** A failure worth retrying by itself: offline, timeout, 5xx, or the server asking to wait. */
@@ -105,7 +112,7 @@ function retryAfterMs(r: ApiResult<unknown>): number | null {
 /** What a learner sees as their progress (force-sync rule 5): no change log, no lastVisited. */
 function progressHash(state: unknown): string {
   const s = isPlainObject(state) ? state : {}
-  return String(fnv1a32(stableStringify([s.completedSections ?? [], s.completedSubSteps ?? {}, s.quizScores ?? {}, s.bookmarks ?? []])))
+  return String(fnv1a32(stableStringify([s.completedSections ?? [], s.completedSubSteps ?? {}, s.quizScores ?? {}, s.bookmarks ?? [], s.theoryParts ?? {}])))
 }
 
 function hintMs(data: Record<string, unknown>): number {
@@ -148,7 +155,32 @@ export function archiveLocalProgress(storage: KeyValueStorage | null, ownerId: s
   const raw = readRaw(storage, PROGRESS_STORAGE_KEY)
   if (raw === null) return { ok: false, key }
   const ok = writeRaw(storage, key, raw) && readRaw(storage, key) === raw
-  return { ok, key }
+  return { ok: ok && archiveLocalParts(storage, key), key }
+}
+
+/** Where the theory parts of an archived copy are kept: beside it, under the archive prefix. */
+export const archivePartsKey = (archive: string) => `${archive}.parts`
+
+/**
+ * The theory parts read are replaced by the account's on "Usar solo mi cuenta", like the
+ * progress, so they are archived with it, byte for byte. True when there were none to copy.
+ */
+function archiveLocalParts(storage: KeyValueStorage | null, archive: string): boolean {
+  const raw = readRaw(storage, THEORY_CHECKPOINTS_KEY)
+  if (raw === null) return true
+  const key = archivePartsKey(archive)
+  return writeRaw(storage, key, raw) && readRaw(storage, key) === raw
+}
+
+/** The parts archived beside a progress archive; empty when there are none or they are unreadable. */
+function readArchivedParts(storage: KeyValueStorage | null, archive: string) {
+  try {
+    const parsed: unknown = JSON.parse(readRaw(storage, archivePartsKey(archive)) ?? 'null')
+    const state = isPlainObject(parsed) ? parsed.state : null
+    return sanitizeCheckpoints(isPlainObject(state) ? state.read : null)
+  } catch {
+    return {}
+  }
 }
 
 export interface ArchiveInfo {
@@ -212,6 +244,8 @@ function fullState(partial: Partial<ProgressState>, isHydratedFromServer: boolea
     bookmarks: partial.bookmarks ?? [],
     startDate: partial.startDate ?? null,
     isHydratedFromServer,
+    // "Usar solo mi cuenta" adopts the account's theory parts too; none there means none here.
+    theoryParts: partial.theoryParts ?? {},
   }
 }
 
@@ -233,6 +267,8 @@ export class ProgressSync {
   lastError: string | null = null
   private readonly deps: SyncDeps & { scheduler: Scheduler }
   private accountId: string | null = null
+  /** The account the server state below (rev, ack, hints) was learnt from; survives sign-out. */
+  private lastAccountId: string | null = null
   private baseRev = 0
   private changes: ChangeLog
   private applying = false
@@ -280,7 +316,15 @@ export class ProgressSync {
 
   start(accountId: string): Promise<SyncStatus> {
     this.attach()
+    // Straight from account A to B (no sign-out between, e.g. a session replaced in the panel):
+    // A's revision, ack and pending choice must not follow B.
+    if (this.lastAccountId !== null && this.lastAccountId !== accountId) {
+      this.cancelTimer()
+      this.pending = null
+      this.forgetAccount()
+    }
     this.accountId = accountId
+    this.lastAccountId = accountId
     return this.enqueue(() => this.pullNow())
   }
 
@@ -369,16 +413,34 @@ export class ProgressSync {
     this.cancelTimer()
     await this.enqueue(() => this.push(false))
     this.accountId = null
-    this.baseRev = 0
     this.pending = null
+    this.forgetAccount()
     this.setStatus('signed_out')
+  }
+
+  /**
+   * One instance serves the whole page, so the next sign-in may be another account. Everything
+   * learnt from this account's server goes: its revision, the document it acknowledged (else
+   * "Combinar" into an empty account B matched A's ack and reported synced with nothing uploaded),
+   * and its back-off and budget hints. The change log and the local progress stay.
+   */
+  private forgetAccount(): void {
+    this.baseRev = 0
+    this.ackedJson = null
+    this.lastSyncMs = 0
+    this.retries = 0
+    this.notBefore = 0
+    this.budgetCheckAt = 0
+    this.minIntervalMs = 0
+    this.lastError = null
+    this.force = INITIAL_FORCE_STATE
   }
 
   /** Merge an archived copy back in (additive), record it, and queue an upload. */
   restoreArchive(key: string): { ok: boolean; added: number } {
     const parsed = ARCHIVE_KEY.test(key) ? parsePersistedEnvelope(readRaw(this.deps.storage, key)) : null
     if (!parsed || !parsed.ok || parsed.reason === 'empty') return { ok: false, added: 0 }
-    const incoming = cleanIncomingState(parsed.state, parsed.version)
+    const incoming = { ...cleanIncomingState(parsed.state, parsed.version), theoryParts: readArchivedParts(this.deps.storage, key) }
     const r = unionInto(this.deps.store.getState(), this.changes, incoming, this.deps.now())
     this.apply(r.state, r.changes)
     this.markDirty()
@@ -484,7 +546,9 @@ export class ProgressSync {
     if (retryable(result)) this.scheduleRetry(result)
     if (!result.ok && result.reason === 'budget_saver') return this.setStatus('deferred')
     if (isUnavailable(result)) return this.setStatus('offline')
-    return this.setStatus(result.status === 401 ? 'signed_out' : 'error')
+    if (result.status !== 401) return this.setStatus('error')
+    if (this.accountId !== null) this.deps.onUnauthorized?.()
+    return this.setStatus('signed_out')
   }
 
   private async pullNow(): Promise<SyncStatus> {

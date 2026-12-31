@@ -197,3 +197,49 @@ test("GET /v1/admin/usage: admins see today's totals by route, 14 days and the l
   assert.equal(r.body.config.controller, true);
   assert.equal((await api(env, "GET", "/v1/admin/usage", { cookie: me.token })).body.config, undefined, "not for a learner");
 });
+
+// --- Workers/D1 audit 2026-12-08: D1's own daily-limit refusal is shed, not a 500 ---------------
+
+import { d1DailyLimit } from "../src/usage.mjs";
+
+/**
+ * An env whose D1 refuses every call with `message`, as D1 does once the day's free rows are spent.
+ * @param {string} message Error message.
+ * @returns {Promise<Object>} Env.
+ */
+async function refusingEnv(message) {
+  const h = await createHarness();
+  const fail = async () => {
+    throw new Error(message);
+  };
+  const statement = () => ({ bind: () => statement(), first: fail, all: fail, run: fail, raw: fail });
+  h.env.DB = { prepare: statement, batch: fail, exec: fail };
+  return h.env;
+}
+
+test("D1's daily write-limit refusal answers 503 budget_saver with Retry-After until 00:05 UTC, with CORS", async () => {
+  const env = await refusingEnv("D1_ERROR: Your account has exceeded D1's free tier daily row write limit. Upgrade to a paid plan or wait until tomorrow (midnight UTC) to continue.");
+  const lines = [];
+  const res = await api(env, "GET", "/v1/me", { log: (l) => lines.push(l) });
+  assert.equal(res.status, 503);
+  assert.deepEqual(res.body, { ok: false, reason: "budget_saver", cause: "d1_daily_limit", retryAfter: secondsUntilReset(NOW) });
+  assert.equal(res.headers.get("retry-after"), String(secondsUntilReset(NOW)));
+  assert.ok(res.headers.get("access-control-allow-origin"), "the browser can read the answer");
+  assert.match(lines.join("\n"), /d1 daily write limit reached/);
+});
+
+test("the read-limit refusal is matched in any case and with a typographic apostrophe", async () => {
+  const env = await refusingEnv("your account has EXCEEDED D1’s free tier daily row read limit.");
+  assert.equal((await api(env, "GET", "/v1/me")).status, 503);
+  assert.equal(d1DailyLimit(new Error("Your account has exceeded D1's free tier daily row read limit.")), "read");
+});
+
+test("any other D1 error stays a 500: the shed is for the documented refusal only", async () => {
+  const env = await refusingEnv("D1_ERROR: no such table: accounts");
+  const res = await api(env, "GET", "/v1/me");
+  assert.equal(res.status, 500);
+  assert.equal(res.body.reason, "internal_error");
+  for (const value of [null, undefined, "", 42, { message: "daily row write limit" }, new Error("free tier daily limit")]) {
+    assert.equal(d1DailyLimit(value), null, String(value && value.message));
+  }
+});

@@ -33,6 +33,8 @@ export function SetupStepView({
   const tr = (key: string) => t(key, lang)
   const spec = step.shot ? SETUP_SHOTS.find((s) => s.id === step.shot) : undefined
   const checkId = `done-${step.id}`
+  // Every «Hecho» box shares one label; the step title, as their description, tells them apart.
+  const titleId = `setup-title-${step.id}`
   return (
     <li
       className={`rounded-lg border p-4 ${done ? 'border-green-500/40 bg-green-500/5' : 'border-border bg-card'}`}
@@ -40,7 +42,7 @@ export function SetupStepView({
       data-step-id={step.id}
       data-done={done ? '1' : '0'}
     >
-      <h3 className="flex items-baseline gap-2 text-lg font-semibold">
+      <h3 id={titleId} className="flex items-baseline gap-2 text-lg font-semibold">
         <span className="text-sm tabular-nums text-muted-foreground">{number}</span>
         <InlineText text={step.title} />
       </h3>
@@ -101,6 +103,7 @@ export function SetupStepView({
           type="checkbox"
           checked={done}
           onChange={onToggle}
+          aria-describedby={titleId}
           className="h-5 w-5 accent-green-600"
           data-testid="setup-step-done"
         />

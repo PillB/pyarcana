@@ -47,9 +47,11 @@ CANONICAL_ORIGIN = "https://pyarcana.dev"
 SITE_PATH = ""
 # Version string of the Terms the sign-in panel shows; sign-in must echo it exactly.
 TERMS_VERSION = "2026-10-05"
-# The named holder of the personal-data bank (Ley 29733 art. 18): the legal entity being formed.
-# Empty = sign-up closed: only ADMIN_EMAILS may create an account; existing accounts sign in as
-# usual. Must equal the site's CLOUD_CONFIG.legal.sellerName (pinned by a test).
+# The named holder of the personal-data bank (Ley 29733 art. 18). Empty here, always: the name
+# lives in ~/.config/pyarcana/holder on the owner's computer (the repository is public) and
+# deploy.sh passes it with --var CONTROLLER_NAME:<name> for that deploy, together with the same
+# holder for the site's build (NEXT_PUBLIC_HOLDER_*). Empty = sign-up closed: only ADMIN_EMAILS may
+# create an account; existing accounts sign in as usual.
 CONTROLLER_NAME = ""
 # Trial length (days), grace after a failed renewal (days), absolute session cap (days).
 TRIAL_DAYS = "7"
@@ -149,5 +151,14 @@ EVENTS_ENABLED = "true"
 [triggers]
 crons = ["17 9 * * *", "7 * * * *"]
 
+# Workers Logs: keep every line the worker writes (errors, the D1-limit 503) and drop the
+# automatic one-record-per-request log. The Free plan ingests 0.5 GB a day per account and stops
+# ingesting at the limit, which was reached on 2026-12-11; per-request records were most of it.
+# Request counts, errors and CPU time stay in Workers Metrics, which this setting does not touch.
+# head_sampling_rate is left at its default of 1, so no error line is ever sampled away.
 [observability]
 enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false

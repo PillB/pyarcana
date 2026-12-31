@@ -39,6 +39,7 @@ import {
   clearSessionCookie,
   corsHeaders,
   csrfFailure,
+  hintForSessionCookie,
   isStateChanging,
   json,
   networkKey,
@@ -47,7 +48,9 @@ import {
   readBodyBytes,
   readJsonBody,
   SESSION_COOKIE,
-  sessionCookie
+  sessionCookie,
+  SIGNED_IN_HINT_COOKIE,
+  signedInHintCookie
 } from "./http.mjs";
 import { handleUnlinkIdentity } from "./identities.mjs";
 import { handleJwks } from "./license.mjs";
@@ -55,7 +58,8 @@ import { handleGetMe } from "./me.mjs";
 import { handleDeleteAccount, handleExport } from "./privacy.mjs";
 import { handleGetProgress, handlePutProgress, PROGRESS_BODY_CAP } from "./progress.mjs";
 import { DEFAULT_PROVIDERS } from "./providers.mjs";
-import { handleAdminReports, handlePatchReport, handleQaAttachment, handleQaReport, handleQaReports } from "./report-triage.mjs";
+import { handleAdminReports, handlePatchReport, handleQaAttachment, handleQaReport, handleQaReports, handleReviewReport } from "./report-triage.mjs";
+import { handleVerifyReport, handleWithdrawVerification } from "./report-verify.mjs";
 import { handleMyReports, handleSubmitReport, REPORT_BODY_CAP } from "./reports.mjs";
 import { handleGrantRole, handleListRoles, handleRevokeRole } from "./roles.mjs";
 import { handleAdminSurveys, handleSubmitSurvey } from "./surveys.mjs";
@@ -97,7 +101,7 @@ function qaRoute(path, handler) {
 /**
  * The route table. `auth`: "session" (required) | "optional" | undefined.
  * `needs`: config the route cannot run without. `bodyCap`: bytes.
- * `access`: "admin" | "qa" (gate.mjs). `audit`: the admin audit action name.
+ * `access`: "admin" | "qa" | "qa_review" (gate.mjs). `audit`: the admin audit action name.
  */
 export const ROUTES = [
   { method: "GET", path: "/v1/health", handler: handleHealth, needs: [] },
@@ -131,6 +135,9 @@ export const ROUTES = [
   { method: "POST", path: "/v1/qa/sessions", handler: handleQaSession, needs: DB_PEPPER, auth: "session", access: "qa", bodyCap: QA_SESSION_BODY_CAP },
   qaRoute("/v1/qa/reports/:id", handleQaReport),
   qaRoute("/v1/qa/reports/:id/attachments/:aid", handleQaAttachment),
+  { method: "POST", path: "/v1/qa/reports/:id/verifications", handler: handleVerifyReport, needs: DB_PEPPER, auth: "session", access: "qa" },
+  { method: "PATCH", path: "/v1/qa/reports/:id", handler: handleReviewReport, needs: DB_PEPPER, auth: "session", access: "qa_review" },
+  { method: "DELETE", path: "/v1/qa/reports/:id/verifications", handler: handleWithdrawVerification, needs: DB_PEPPER, auth: "session", access: "qa" },
   { method: "POST", path: "/v1/me/link/google", handler: handleLinkGoogle, needs: DB_PEPPER, auth: "session" },
   { method: "POST", path: "/v1/me/link/microsoft", handler: handleLinkMicrosoft, needs: DB_PEPPER, auth: "session" },
   { method: "DELETE", path: "/v1/me/identities/:provider", handler: handleUnlinkIdentity, needs: DB_PEPPER, auth: "session" },
@@ -239,11 +246,31 @@ export function routePath(pathname) {
  * @param {number|function|undefined} now Injected clock.
  * @returns {number} Epoch seconds.
  */
-function resolveNow(now) {
+export function resolveNow(now) {
   if (typeof now === "function") {
     return Math.floor(now());
   }
   return Number.isFinite(now) ? Math.floor(now) : Math.floor(Date.now() / 1000);
+}
+
+/**
+ * The Set-Cookie values for a response: the session cookie a handler or renewal set, the signed-in
+ * hint that follows it (same lifetime, removed with it), and the hint for a live session that
+ * started before the hint existed.
+ * @param {Object} ctx Request context.
+ * @param {{setCookie?: string}} result Handler or stage result.
+ * @returns {string[]} Set-Cookie values.
+ */
+export function responseCookies(ctx, result) {
+  const cookie = result.setCookie || ctx.renewCookie;
+  const cookies = cookie ? [cookie] : [];
+  const hint = hintForSessionCookie(cookie);
+  if (hint) {
+    cookies.push(hint);
+  } else if (ctx.session && !readCookie(ctx.request, SIGNED_IN_HINT_COOKIE)) {
+    cookies.push(signedInHintCookie(Number(ctx.session.expires_at) - ctx.now));
+  }
+  return cookies;
 }
 
 /**
@@ -254,10 +281,9 @@ function resolveNow(now) {
  * @returns {Response} Response.
  */
 function respond(ctx, result) {
-  const headers = { ...(ctx.route && ctx.route.webhook ? {} : corsHeaders(ctx.request, ctx.env)), ...(result.headers || {}) };
-  const cookie = result.setCookie || ctx.renewCookie;
-  if (cookie) {
-    headers["set-cookie"] = cookie;
+  const headers = new Headers({ ...(ctx.route && ctx.route.webhook ? {} : corsHeaders(ctx.request, ctx.env)), ...(result.headers || {}) });
+  for (const cookie of responseCookies(ctx, result)) {
+    headers.append("set-cookie", cookie);
   }
   if (result.raw) {
     return new Response(result.raw, { status: result.status, headers });

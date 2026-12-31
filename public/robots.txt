@@ -9,23 +9,28 @@ User-agent: Googlebot
 Allow: /
 Disallow: /capstones/
 Disallow: /verify
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /capstones/
 Disallow: /verify
+Disallow: /api/
 
 User-agent: Twitterbot
 Allow: /
 Disallow: /capstones/
 Disallow: /verify
+Disallow: /api/
 
 User-agent: facebookexternalhit
 Allow: /
 Disallow: /capstones/
 Disallow: /verify
+Disallow: /api/
 
 User-agent: *
 Allow: /
 Disallow: /capstones/
 Disallow: /verify
+Disallow: /api/

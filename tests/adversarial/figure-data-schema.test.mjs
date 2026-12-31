@@ -12,18 +12,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
+import { figureRefs } from '../../scripts/lib/figure_refs.mjs'
 
 const SECTIONS = 'src/lib/course/sections'
 const DATA = 'src/components/course/figures/data'
 
-/** figure id -> the section files that reference it */
+/** figure id -> the section files that reference it, block-level or paragraph-anchored */
 function attachments() {
   const map = new Map()
   for (const f of readdirSync(SECTIONS).filter((n) => n.endsWith('.ts'))) {
     const src = readFileSync(`${SECTIONS}/${f}`, 'utf8')
-    for (const m of src.matchAll(/figure:\s*\{\s*\n?\s*id:\s*["']([^"']+)["']/g)) {
-      if (!map.has(m[1])) map.set(m[1], [])
-      map.get(m[1]).push(f)
+    for (const ref of figureRefs(src)) {
+      if (!map.has(ref.id)) map.set(ref.id, [])
+      map.get(ref.id).push(f)
     }
   }
   return map
@@ -141,8 +142,11 @@ test('no figure hangs on an optional theory block', () => {
     for (const m of src.matchAll(/heading:\s*["'][^"']+["']/g)) {
       const next = src.indexOf('heading:', m.index + 1)
       const block = src.slice(m.index, next < 0 ? src.length : next)
-      const fig = block.match(/figure:\s*\{\s*\n?\s*id:\s*["']([^"']+)["']/)
-      if (fig && /\boptional:\s*true\b/.test(block)) offenders.push(`${fig[1]} (${f})`)
+      // Both attachment kinds: the block-level figure and paragraph-anchored ones.
+      const figs = figureRefs(block)
+      if (figs.length > 0 && /\boptional:\s*true\b/.test(block)) {
+        for (const ref of figs) offenders.push(`${ref.id} (${f})`)
+      }
     }
   }
   assert.deepEqual(offenders, [], 'figures on collapsed blocks are never rendered or measured')

@@ -70,16 +70,132 @@ import exam_bank  # noqa: E402
 #: the longest place, and picking the shortest option then passed S12 for 40.2% of learners.
 #: Below chance, one key in four, a lower count is not better: the length cue is gone when no
 #: length rank gives the key away, which exam-strategy-simulation.test.ts measures for every rank.
-LONGEST_IS_CORRECT_OWED = 1068
+#: 2026-11-09: 1068 -> 1051. Batch-1 item D (owner-approved proposals-02/03): the S03 bank's wrong
+#: options rewritten as S03-level misconceptions, lengths balanced so no length rank passes the bank
+#: (exam-strategy-simulation.test.ts: decisions-rules leaves the "longest" and "clang" owed lists).
+#: 2026-11-11: 1051 -> 1047. Proposal 10 P1 fixes: the rewritten items in setup, decisions-rules,
+#: iteration-summaries and text-unicode-regex got distractors at least as long as the key.
+#: 2026-11-11: 1047 -> 1045. Proposal 10 S01: the two commit-message items (churn, NaN) got a
+#: distractor longer than the key.
+#: 2026-11-17: 1045 -> 1036. Proposal 10 S02: nine basics items got distractors at least as long
+#: as the key (literals, assignment, decimal, f-string and parse items).
+#: 2026-11-17: 1036 -> 1035. Proposal 10 S05: the boundaries item in functions-contracts got
+#: distractors longer than the key.
+#: 2026-11-17: 1035 -> 1034. Proposal 10 S06: the collections dict-counter key lost its
+#: "(o defaultdict/Counter)" aside, which named tools S01-S06 never teach.
+#: 2026-11-18: 1034 -> 1033. Proposal 10 S07: the two-token review item in text-unicode-regex
+#: got a distractor longer than the key.
+#: 2026-11-18: 1033 -> 1032. Proposal 10 S08: the newline="" item in files-ingestion kept its key
+#: wording and got distractors longer than the key.
+#: 2026-11-18: 1032 -> 1029. Proposal 10 S09: three exceptions-logging items (the parser's
+#: exception, the custom-exception item, the regression-evidence item) got distractors at least
+#: as long as the key.
+#: 2026-11-18: 1029 -> 1022. Proposal 10 S10: seven modules-packaging-cli items (import *, the
+#: import cycle, dependencies, compatibility, argparse, --help, stdout contamination) got a
+#: distractor longer than the key; no key was trimmed.
+#: 2026-11-18: 1022 -> 1018. Proposal 10 S11: oop-domain items got distractors longer than the
+#: key, so the key is longest on 4 of 24. Three S10 items went back to key-longest on purpose:
+#: putting the key under one longer distractor everywhere made it second-longest on 17 of 24,
+#: which a "pick the second-longest" learner passed every time. Both banks now spread the key's
+#: length rank (no rank above 7 of 24); see test_proposal10_s10/s11 and the strategy simulation.
+#: 2026-11-21: 1018 -> 1000. Proposal 12 S14: every security (NumPy) distractor was rewritten as
+#: a real misconception; the key's length rank is 1, 2, 3 and 4 on 6 of 24 each, and no key was
+#: trimmed except the S14 parenthetical "(o política explícita de ownership)", a term the
+#: section never teaches.
+#: 2026-11-21: 1000 -> 983. Proposal 12 S15: every stdlib-deep (pandas) distractor was rewritten
+#: as a misconception a learner holds (pandas 2.x copy rules, loc on a numeric Index, na_values
+#: for NA); the key is longest on 6 of 24, down from 23, and the ranks are 6/6/6/6.
+#: 2026-11-21: 983 -> 965. Proposal 12 S16: every wxpython-gui (data quality) distractor was rewritten
+#: as a misconception (keep='first' as the default, the cap as exclusive, assert for drift, the
+#: coma always decimal); the bank leaves the perfect-cue set, and the ranks are 6/6/6/6.
+#: 2026-11-25: 965 -> 947. Proposal 12 S17: every packaging (joins, reshape, groupby) distractor was
+#: rewritten as a misconception (pivot_table summing by default, left keeping orphan transactions,
+#: `<` as the as-of filter); the bank leaves the perfect-cue set, and the ranks are 6/6/6/6.
+#: 2026-11-25: 947 -> 931. Proposal 12 S18: every data-engineering (EDA and uncertainty) distractor was
+#: rewritten as a misconception (bias_pp read as 0.25 points, ddof=0 for a sample, the IC as the range
+#: of the data); the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 931 -> 915. Proposal 12 S19: every databases-orm (visualization and accessibility)
+#: item was rewritten; distractors are misconceptions (an axis from 90 read as harmless, Seaborn as
+#: required, a tooltip without n), the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 915 -> 897. Proposal 12 S20: every rag (Excel automation) item was rewritten;
+#: distractors are misconceptions (data_only read as a formula engine, exists() as proof the master is
+#: intact, the reversed-rows digest as an idempotence test), the key is longest on 6 of 24, and the
+#: ranks are 6/6/6/6.
+#: 2026-11-25: 897 -> 881. Proposal 12 S21: every fastapi (documents and traceable reports) item was
+#: rewritten; distractors are misconceptions (Template escaping by default, None formatted as 0.00,
+#: all() of an empty list read as failing, a missing checklist key read as ready), the key is longest
+#: on 6 of 24, and the ranks are 6/6/6/6. One old item was keyed to a wrong option.
+#: 2026-11-25: 881 -> 863. Proposal 12 S22: every rapidfuzz-entity (email and human approval) item was
+#: rewritten; distractors are misconceptions (BCC read as encryption, an expired draft still usable at
+#: expires_at, approve from draft accepted, a similarity score read as fraud), the key is longest on 6
+#: of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 863 -> 846. Proposal 12 S23: every computer-vision (browser RPA with Playwright) item
+#: was rewritten; distractors are misconceptions (a fixed sleep read as a wait, the download's own hash
+#: as the expected digest, the checkpoint read as idempotence, a handoff that overrides ToS), the key is
+#: longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 846 -> 828. Proposal 12 S24: every rpa-advanced (OCR and Document AI) item was
+#: rewritten; distractors are misconceptions (an upscaled dpi read as a passed gate, the Peruvian
+#: comma read as a decimal, a missing confidence read as 1.0, a size cap read as a zip-bomb guard),
+#: the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 828 -> 811. Proposal 12 S25: every streamlit-dashboards (AI assistant: model choice,
+#: inference ops, structured prompts, golden eval, injection) item was rewritten; distractors are
+#: misconceptions (499 read as 500, TLS read as keeping PII local, a stale cached answer read as a
+#: fallback, a regex read as the injection control), the key is longest on 6 of 24, and the ranks
+#: are 6/6/6/6.
+#: 2026-11-25: 811 -> 794. Proposal 12 S26: every integrator-phase1 (orchestration and the VP
+#: project) item was rewritten; distractors are misconceptions (a cycle read as a shorter order, a
+#: downstream task left pending after a failure, 60 read as over a strict 60 limit, a report replaced
+#: by a status dict in a rollback), the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-11-25: 794 -> 779. Proposal 12 S27: every async-concurrency (pytest strategy) item was
+#: rewritten; distractors are misconceptions (impact alone read as risk, a name containing test read
+#: as collected, -x read as reordering, delete=False read as cleaned up, deleting asserts read as
+#: mutation testing, which was the keyed answer before), the key is longest on 6 of 24, and the ranks
+#: are 6/6/6/6.
+#: 2026-12-25: 779 -> 764. Proposal 16 S28: every llm-agents (data, property and integration tests)
+#: item was rewritten; distractors are misconceptions (a fixed example read as an invariant, the hour
+#: as a seed, determinism read as idempotence, a fixed-response double read as a fake, Testcontainers
+#: read as faster), the old P1 key on deleting the database is gone, the key is longest on 6 of 24,
+#: and the ranks are 6/6/6/6.
+#: 2026-12-25: 779 -> 762. Proposal 16 S29: every mlops (advanced SQL and relational modelling) item
+#: was rewritten; distractors are misconceptions (a TEXT primary key read as NOT NULL, NOT IN read as
+#: skipping a NULL, = NULL read as the open window, INSERT OR REPLACE read as keeping the other
+#: columns, two :memory: connections read as one database), the key is longest on 6 of 24, and the
+#: ranks are 6/6/6/6.
+#: 2026-12-25: 779 -> 761. Proposal 16 S30: every security-infra (probabilistic entity resolution)
+#: item was rewritten; distractors are misconceptions (an AND of fine blocking keys read as
+#: exploding the cost, which was the keyed answer before, missing kept in the denominator, a score of
+#: 0.8 read as an 80 % probability, the mixed pair read as test), the key is longest on 6 of 24, and
+#: the ranks are 6/6/6/6.
+#: 2026-12-25: 779 -> 763 (this section's delta: -16). Proposal 16 S31: every streaming-data (graphs
+#: and relational evidence) item was rewritten; distractors are misconceptions (degree read as distinct
+#: neighbours, a transfer hung from a person, set order read as stable, the largest observed degree
+#: read as the denominator), the key is longest on 6 of 24, and the ranks are 6/6/6/6.
+#: 2026-12-25: 779 -> 763. Proposal 16 S32: every microservices (feature engineering without
+#: leakage) item was rewritten; distractors are misconceptions (skew read as leakage, a window that
+#: counts t, a path coded 0, a split that cuts by date and nothing more), the key is longest on 6 of
+#: 24, and the ranks are 6/6/6/6.
+#: 2026-12-25: S36 alone 779 -> 762. Proposal 16 S36: every ai-apis-advanced (clustering, anomalies and temporal
+#: validation) item was rewritten; distractors are misconceptions (centroids as medians, DBSCAN asking
+#: for k, contamination read as the fraud rate, a PCA axis read as a fraud axis, shuffled rows as a
+#: backtest), the key is longest on 6 of 24, down from 23, and the ranks are 6/6/6/6.
+#: Combined, measured after S28, S29, S30, S31, S32 and S36 merged together (each line above is that
+#: section's own delta from 779): 779 - 15 - 17 - 18 - 16 - 16 - 17 = 680.
+#: 2026-12-25, proposal 16 batch 2 (S33, S34, S35, S37, S38, S39, S40): 680 -> 569, measured on the merged tree.
+#: 2026-12-25, proposal 16 batch 3 (S41 to S46): 569 -> 485, measured on the merged tree.
+#: 2026-12-25, proposal 16 S47-S52: 485 -> 391, measured on the merged tree.
+LONGEST_IS_CORRECT_OWED = 391
 #: Banks at 100%, where a learner needs no knowledge at all. Eleven, not the eight a first look
 #: reported: that number came from printing the top rows of a sorted list and counting the print.
 #: Named, and held exactly: a bank that drops out of this set has been repaired and must leave it.
 #: 2026-10-14: nine. Plan PR 9 repaired apis-sql-geo and evidence-dashboard.
-PERFECT_CUE_BANKS_OWED = frozenset({
-    "architecture-ddd-decisions", "career-strategy",
-    "packaging", "rag", "rapidfuzz-entity", "rpa-advanced", "security", "security-infra",
-    "wxpython-gui",
-})
+#: 2026-11-21: proposal 12 S14 repaired security (NumPy); it leaves the set.
+#: 2026-11-21: proposal 12 S16 repaired wxpython-gui (data quality); it leaves the set.
+#: 2026-11-25: proposal 12 S17 repaired packaging (joins, reshape, groupby); it leaves the set.
+#: 2026-11-25: proposal 12 S20 repaired rag (Excel automation); it leaves the set.
+#: 2026-11-25: proposal 12 S22 repaired rapidfuzz-entity (email and approval); it leaves the set.
+#: 2026-11-25: proposal 12 S24 repaired rpa-advanced (OCR and Document AI); it leaves the set.
+#: 2026-12-25: proposal 16 S30 repaired security-infra (probabilistic entity resolution); it leaves.
+PERFECT_CUE_BANKS_OWED: frozenset[str] = frozenset()
 
 
 def is_longest(question: dict) -> bool:
